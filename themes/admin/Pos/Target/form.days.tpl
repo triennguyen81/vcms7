@@ -9,7 +9,7 @@
 <table class="vs-table vs-table-bordered table table-hover table-striped" style="max-width: {{ (totalDays > settingTotalDays?settingTotalDays:totalDays)*70+380 }}px">
     <thead>
         <tr>
-            <th style="width: 30px;">{% lang global_number = "STT" %}
+            <th style="width: 30px;">{% lang global_number = 'STT' %}
             <th style="width: 150px">{% lang pos_target_product = 'Sản phẩm' %}</th>
 			{% set dates = dateRange.toArray(settingTotalDays, false) %}
             {% for date in dates %}
@@ -50,8 +50,8 @@
     <tfoot>
         <tr>
             <td colspan=8>
-                <p class="inline help-block">{% lang product_quick_create_help = "Không tìm thấy trong danh sách lựa chọn ở trên?" %}</p>
-                <button data-toggle="modal" data-target="#modal-product" data-callback="targetDayCreateProduct" type="button" class="inline btn btn-info"><i class="fa fa-plus"></i> {% lang product_btn_quick_create = "Thêm sản phẩm mới" %}</button>
+                <p class="inline help-block">{% lang product_quick_create_help = 'Không tìm thấy trong danh sách lựa chọn ở trên?' %}</p>
+                <button data-toggle="modal" data-target="#modal-product" data-callback="targetDayCreateProduct" type="button" class="inline btn btn-info"><i class="fa fa-plus"></i> {% lang product_btn_quick_create = 'Thêm sản phẩm mới' %}</button>
             </td>
             <td colspan={{ dates|length-5 }}>&nbsp;</td>
         </tr>

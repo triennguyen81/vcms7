@@ -5,12 +5,12 @@
                 <div class="col-lg-3 col-xs-5 form-group">
                     <label for="first-name">{% lang hospital_doctor_first_name = 'Tên' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                     <input type="text" class="doctor-input-slug form-control" id="first-name" name="first_name" placeholder="" value="{{ doctor.getFirstName }}" required>
-                    <p class="help-block">{% lang hospital_doctor_firstname_help = "Tên của bạn. Ví dụ: Tony." %}</p>
+                    <p class="help-block">{% lang hospital_doctor_firstname_help = 'Tên của bạn. Ví dụ: Tony.' %}</p>
                 </div>
                 <div class="col-lg-3 col-xs-7 form-group">
                     <label for="last-name">{% lang hospital_doctor_last_name = 'Họ' %}</label>
                     <input type="text" class="doctor-input-slug form-control" id="last-name" name="last_name" placeholder="" value="{{ doctor.getLastName }}">
-                    <p class="help-block">{% lang hospital_doctor_lastname_help = "Họ và chữ lót. Ví dụ: Nguyễn Văn." %}</p>
+                    <p class="help-block">{% lang hospital_doctor_lastname_help = 'Họ và chữ lót. Ví dụ: Nguyễn Văn.' %}</p>
                 </div>
                 <div class="col-lg-6 col-xs-7 form-group">
                     <label for="slug">SEO Link <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>

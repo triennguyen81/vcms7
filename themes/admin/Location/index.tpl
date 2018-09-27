@@ -2,7 +2,7 @@
 {% block custom_css %}
 {% include 'Location/list.area.css.tpl' %}
 {% endblock custom_css %}
-{% block header %}{% lang location_header = "Địa danh & Địa điểm" %}{% endblock %}
+{% block header %}{% lang location_header = 'Địa danh & Địa điểm' %}{% endblock %}
 {% block body %}
 <div class="col-md-6">
     {% include 'Location/form.tpl' %}
@@ -11,7 +11,7 @@
     <div class="box">
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
-            <h3 class="box-title">{% lang area_list = "Danh sách khu vực" %}</h3>
+            <h3 class="box-title">{% lang area_list = 'Danh sách khu vực' %}</h3>
         </div>
         <!-- /.box-header -->
         <div class="box-body no-padding">
@@ -47,7 +47,7 @@ $("#frm-add-area").validate({
     },
     messages: {
         title: {
-            required: "{% lang noedit area_required_title = "Bạn chưa nhập vào tiêu đề khu vực." %}"
+            required: "{% lang noedit area_required_title = 'Bạn chưa nhập vào tiêu đề khu vực.' %}"
         }
     }
 });

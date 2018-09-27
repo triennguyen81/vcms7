@@ -2,9 +2,9 @@
     <div class="box box-danger">
         <div class="box-header with-border">
             <i class="fa fa-edit text-light-blue"></i>
-            <h3 class="box-title">{% lang class_lessons = "Bài giảng cho lớp học" %}  <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></h3>
+            <h3 class="box-title">{% lang class_lessons = 'Bài giảng cho lớp học' %}  <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></h3>
             <div class="pull-right">
-                <button data-url="{{ MODULE_URL }}selectList&containerId=lesson-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="add-lessons btn btn-info">{% lang class_add_lessons = "Thêm bài giảng cho lớp học" %}</button>
+                <button data-url="{{ MODULE_URL }}selectList&containerId=lesson-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="add-lessons btn btn-info">{% lang class_add_lessons = 'Thêm bài giảng cho lớp học' %}</button>
             </div>
         </div><!-- .box-header -->
         <div class="box-body">

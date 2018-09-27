@@ -20,7 +20,7 @@
                     <th>{% lang global_status = 'Trạng thái' %}</th>
                     <th>{% lang booking_time = 'Thời gian' %}</th>
                     <th>{% lang global_view = 'Xem' %}</th>
-                    <th style="width: 40px">{% lang global_delete = "Xoá" %}</th>
+                    <th style="width: 40px">{% lang global_delete = 'Xoá' %}</th>
                 </tr>
                 {% for item in items %}
                     <tr>
@@ -32,13 +32,13 @@
                         <td>{{ item.getEmail }}</td>
                         <td>
                            {% if item.getView == 0 %}
-                                <span style="color: red">{% lang booking_receive_status = "Mới nhận" %}</span>
+                                <span style="color: red">{% lang booking_receive_status = 'Mới nhận' %}</span>
                            {% endif %}
                            {% if item.getView == 1 %}
-                                <span style="color: blue">{% lang booking_viewed = "Đã xem" %}</span>
+                                <span style="color: blue">{% lang booking_viewed = 'Đã xem' %}</span>
                            {% endif %}
                            {% if item.getView == 2 %}
-                                <span style="color: green">{% lang booking_replyed = "Đã trả lời" %}</span>
+                                <span style="color: green">{% lang booking_replyed = 'Đã trả lời' %}</span>
                            {% endif %}
                         </td>
                         <td>
@@ -55,8 +55,8 @@
             </table>
         </div><!-- .box-body -->
         <div class="box-footer">
-            <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = "Xóa hết các mục đã chọn" %}">
-                <i class="fa fa-remove"></i> {% lang global_delete = "Xóa" %}
+            <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = 'Xóa hết các mục đã chọn' %}">
+                <i class="fa fa-remove"></i> {% lang global_delete = 'Xóa' %}
             </button>
             {% include 'partials/paging.tpl' %}
         </div><!-- .box-footer -->

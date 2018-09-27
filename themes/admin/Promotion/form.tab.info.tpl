@@ -5,13 +5,13 @@
             <div class="form-group">
                 <label for="title">{% lang promotion_title = 'Tiêu đề' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                 <input type="text" class="inputSlug form-control" id="title" name="title" placeholder="{% lang noedit promotion_title_placeholder = 'Nhập vào tên chương trình' %}" value="{{ promotion.getTitle }}">
-                <p class="help-block">{% lang promotion_title_help = "Ví dụ: Chương trình khuyến mãi 25% Noel 2016" %}.</p>
+                <p class="help-block">{% lang promotion_title_help = 'Ví dụ: Chương trình khuyến mãi 25% Noel 2016' %}.</p>
             </div>
         </div>
         <div class="col-md-6">
             <div class="row picker-container">
                 <div class="form-group col-md-6">
-                    <label>{% lang promotion_start_day = "Thời gian bắt đầu" %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
+                    <label>{% lang promotion_start_day = 'Thời gian bắt đầu' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                     <div class="input-group">
                         <div class="input-group-addon">
                             <i class="fa fa-calendar"></i>
@@ -20,7 +20,7 @@
                     </div>
                 </div>
                 <div class="form-group col-md-6">
-                    <label>{% lang promotion_end_day = "Thời gian kết thúc" %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
+                    <label>{% lang promotion_end_day = 'Thời gian kết thúc' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                     <div class="input-group">
                         <div class="input-group-addon">
                             <i class="fa fa-calendar"></i>
@@ -56,10 +56,10 @@
                 <input type="text" value="{{ promotion.getMinValue }}" name="min_value" class="vsnumber form-control">
                 <span class="input-group-addon" >{% lang product_currency_default = 'đ' %}</span>
             </div>
-            <p class="help-block">{% lang promotion_min_value_help = "Giá trị thấp nhất áp dụng chương trình" %}.</p>
+            <p class="help-block">{% lang promotion_min_value_help = 'Giá trị thấp nhất áp dụng chương trình' %}.</p>
         </div>
         <div class="col-md-3 form-group">
-            <label>{% lang promotion_value_type = "Loại giá trị" %}</label>
+            <label>{% lang promotion_value_type = 'Loại giá trị' %}</label>
             <select id="promotion-value-type" name="value_type" class="form-control"{% if promotion.getId %} disabled{% endif %}>
                 {% for value,text in constant("VSPromotionValueType::TYPE") %}
                 <option value="{{ value }}"{% if value==promotion.getValueType %} selected{% endif %}>{{ LANG.t('promotion_value_type_'~value,text) }}</option>
@@ -108,7 +108,7 @@
         <div class="col-md-6 form-group" id="coupon-code"{{ promotion.getType != constant("VSPromotionType::COUPON_CODE") and promotion is defined ? ' style="display:none;"' }}>
             <div class="row">
                 <div class="col-md-12">
-                    <label>{% lang promotion_coupon_code = "Mã khuyến mãi" %}</label>
+                    <label>{% lang promotion_coupon_code = 'Mã khuyến mãi' %}</label>
                 </div>
                 <div class="col-md-6">
                     <div id="code-container">
@@ -119,28 +119,28 @@
                 </div>
                 {% if not promotion.getId %}
                     <div class="col-md-3">
-                        <button id="generate-btn" type="button" class="btn btn-info">{% lang promotion_coupon_code_generate_btn = "Tạo mã" %}</button>
+                        <button id="generate-btn" type="button" class="btn btn-info">{% lang promotion_coupon_code_generate_btn = 'Tạo mã' %}</button>
                     </div>
                     <div class="col-md-12">
-                        <p id="generate-code-hb" class="help-block">{% lang promotion_coupon_code_hint = "Bấm nút tạo mã ngẫu nhiên hoặc nhập vào mã theo ý bạn" %}.</p>
+                        <p id="generate-code-hb" class="help-block">{% lang promotion_coupon_code_hint = 'Bấm nút tạo mã ngẫu nhiên hoặc nhập vào mã theo ý bạn' %}.</p>
                     </div>
                 {% endif %}
             </div>
         </div>
         {% if SETTING.s('promotion_coupon_code_public_limit_quantity', 0) %}
         <div class="col-md-3 form-group" id="coupon-code-limit-container"{% if promotion.getType != constant("VSPromotionType::COUPON_CODE") or promotion.typeEntity.getType == constant("VSPromotionCouponCodeType::PRIVATE_CODE") %} style="display: none;"{% endif %}>
-            <label>{% lang promotion_coupon_code_public_limit = "Số lượng sử dụng tối đa" %}</label>
+            <label>{% lang promotion_coupon_code_public_limit = 'Số lượng sử dụng tối đa' %}</label>
             <input id="coupon-code-limit" data-coupon-code-id="{{ promotion.typeEntity.getId }}" value="{{ promotion.typeEntity.getType != constant("VSPromotionCouponCodeType::MULTI_CODE") ? promotion.typeEntity.getLimit : 0 }}" name="coupon_code[limit]" type="number" class="form-control" style="text-align: right;" />
-            <p class="help-block">{% lang promotion_coupon_code_public_limit_help = "Để trống hoặc giá trị 0 nếu không giới hạn" %}.</p>
+            <p class="help-block">{% lang promotion_coupon_code_public_limit_help = 'Để trống hoặc giá trị 0 nếu không giới hạn' %}.</p>
         </div>
         {% endif %}
         <div class="buying-quantity col-md-3 form-group" {% if promotion.getType != constant("VSPromotionType::QUANTITY") %} style="display: none;"{% endif %}>
-            <label>{% lang promotion_buying_quantity = "Mua với số lượng" %}</label>
+            <label>{% lang promotion_buying_quantity = 'Mua với số lượng' %}</label>
             <input id="buying-quantity" value="{{ promotion.typeEntity.getQuantity }}" name="quantity[quantity]" type="number" class="form-control" style="text-align: right;"{{ promotion.getId?' disabled':'' }} />
-            <p class="help-block">{% lang promotion_buying_quantity_help = "Để trống hoặc giá trị 0 nếu không giới hạn" %}.</p>
+            <p class="help-block">{% lang promotion_buying_quantity_help = 'Để trống hoặc giá trị 0 nếu không giới hạn' %}.</p>
         </div>
         <div class="buying-quantity col-md-3 form-group" {% if promotion.getType != constant("VSPromotionType::QUANTITY") and promotion.getType != constant("VSPromotionType::PRODUCT_GROUP") %} style="display: none;"{% endif %}>
-            <label>{% lang promotion_buying_quantity_type = "Loại giảm giá" %}</label>
+            <label>{% lang promotion_buying_quantity_type = 'Loại giảm giá' %}</label>
             <select name="quantity[type]" class="vs-select" style="width: 100%"{{ promotion.getId?' disabled':'' }}>
                 <option value="1"{{ promotion.typeEntity.getType==1?' selected':'' }}>Giảm trên mỗi (n)</option>
                 <option value="2"{{ promotion.typeEntity.getType==2?' selected':'' }}>Giảm sản phẩm thứ (n) trên mỗi (n)</option>
@@ -151,10 +151,10 @@
         <div class="col-md-12">
             <div class="row" id="members"{{ promotion.getId and (promotion.getType != constant("VSPromotionType::COUPON_CODE") or promotion.typeEntity.getType != constant("VSPromotionCouponCodeType::PRIVATE_CODE")) ? ' style="display:none;"' }}>
                 <div class="col-md-3 form-group">
-                    <label>{% lang promotion_applying_users = "Thành viên nhận ưu đãi" %}</label>
+                    <label>{% lang promotion_applying_users = 'Thành viên nhận ưu đãi' %}</label>
                 </div>
                 <div class="col-md-9">
-                    <button id="add-users" data-url="{{ BASE_URL }}user/selectList&containerId=user-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="btn btn-info">{% lang promotion_choose_user_btn = "Chọn thành viên" %}</button>
+                    <button id="add-users" data-url="{{ BASE_URL }}user/selectList&containerId=user-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="btn btn-info">{% lang promotion_choose_user_btn = 'Chọn thành viên' %}</button>
                 </div>
                 <div class="col-md-12" id="user-list">
                     {% if promotion.getId %}
@@ -169,10 +169,10 @@
             {% if (promotion.typeEntity.getType is not empty and promotion.typeEntity.getType != constant("VSPromotionCouponCodeType::MULTI_CODE")) or promotion is not defined or promotion.typeEntity is empty %}
             <div class="row" id="products">
                 <div class="col-md-3 form-group">
-                    <label>{% lang promotion_applying_products = "Sản phẩm áp dụng chương trình" %}</label>
+                    <label>{% lang promotion_applying_products = 'Sản phẩm áp dụng chương trình' %}</label>
                 </div>
                 <div class="col-md-9">
-                    <button id="add-products" data-url="{{ BASE_URL }}product/selectList&containerId=product-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="btn btn-info">{% lang promotion_choose_product_btn = "Chọn sản phẩm" %}</button>
+                    <button id="add-products" data-url="{{ BASE_URL }}product/selectList&containerId=product-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="btn btn-info">{% lang promotion_choose_product_btn = 'Chọn sản phẩm' %}</button>
                 </div>
                 <div class="col-md-12" id="product-list">
                     {# {% set productQuantity = 0 %}

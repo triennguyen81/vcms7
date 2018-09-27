@@ -46,12 +46,12 @@
             <div class="checkbox">
                 <div class="radio">
                     <label class="no-padding">
-                        <input type="radio" name="is_operating" value="1"{{ category.getIsOperating or category.getIsOperating is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_yes = "Có" %}
+                        <input type="radio" name="is_operating" value="1"{{ category.getIsOperating or category.getIsOperating is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_yes = 'Có' %}
                     </label>
                 </div>
                 <div class="radio">
                     <label class="no-padding">
-                        <input type="radio" name="is_operating" value="0"{{ category.getIsOperating is defined and category.getIsOperating == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_no = "Không" %}
+                        <input type="radio" name="is_operating" value="0"{{ category.getIsOperating is defined and category.getIsOperating == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_no = 'Không' %}
                     </label>
                 </div>
             </div>

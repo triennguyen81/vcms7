@@ -1,7 +1,7 @@
 <div class="box box-info">
         <div class="box-header width-border">
             <i class="fa fa-bars text-light-blue"></i>
-            <h3 class="box-title">{% lang note_recent = "Những ghi chú gần đây" %}</h3>
+            <h3 class="box-title">{% lang note_recent = 'Những ghi chú gần đây' %}</h3>
         </div>
         <div class="box-body no-padding">
             <div class="col-md-12">

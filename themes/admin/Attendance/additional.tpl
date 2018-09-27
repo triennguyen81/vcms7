@@ -19,7 +19,7 @@
                     <div class="input-group-addon">
                          <i class="fa fa-calendar"></i>
                     </div>
-                   <input name="time" id="attendance-checkout-time" class="attendance-datetime form-control" type="text" placeholder="{% lang noedit attendance_datetime_current = "Hiện tại" %}" />
+                   <input name="time" id="attendance-checkout-time" class="attendance-datetime form-control" type="text" placeholder="{% lang noedit attendance_datetime_current = 'Hiện tại' %}" />
                 </div>
             </div>
             <div class="col-md-4 form-group">

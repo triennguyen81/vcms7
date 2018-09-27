@@ -5,7 +5,7 @@ table .alias { font-weight: bold; }
 table .destination { font-weight: bold; color: #00a65a !important; }
 </style>
 {% endblock %}
-{% block header %}{% lang path_index_header = "Quản lý đường dẫn hệ thống" %} {% endblock %}
+{% block header %}{% lang path_index_header = 'Quản lý đường dẫn hệ thống' %} {% endblock %}
 {% block body %}
 <div class="col-lg-8 col-md-10">
     <form id="frm-conflict" method="post" action="{{ MODULE_URL }}conflict">
@@ -15,15 +15,15 @@ table .destination { font-weight: bold; color: #00a65a !important; }
     <div class="box box-info">
         <div class="box-header with-border">
             <i class="fa fa-check-circle text-green"></i>
-            <h3 class="box-title">{% lang path_confirm = "Xác nhận chuyển hướng" %}</h3>
+            <h3 class="box-title">{% lang path_confirm = 'Xác nhận chuyển hướng' %}</h3>
         </div>
         <div class="box-body">
             <div class="callout callout-info">
-                <h4><i class="fa fa-info-circle"></i> {% lang path_input_header = "Đường dẫn đã nhập" %}!</h4>
+                <h4><i class="fa fa-info-circle"></i> {% lang path_input_header = 'Đường dẫn đã nhập' %}!</h4>
                 <dl class="dl-horizontal">
-                    <dt>{% lang path_input_real = "Đường dẫn nguồn" %}:</dt>
+                    <dt>{% lang path_input_real = 'Đường dẫn nguồn' %}:</dt>
                     <dd>{{ inputReal }}</dd>
-                    <dt>{% lang path_input_alias = "Đường dẫn đích" %}:</dt>
+                    <dt>{% lang path_input_alias = 'Đường dẫn đích' %}:</dt>
                     <dd>{{ inputAlias }}</dd>
                 </dl>
             </div>
@@ -50,9 +50,9 @@ table .destination { font-weight: bold; color: #00a65a !important; }
                     <tr>
                         <td>{{ loop.index }}</td>
                         <td>{% if path.getRedirect == constant('VSPath::NON_REDIRECT') %}
-                            <a title="{% lang noedit path_type_noredirect = "Đích" %}" href="javascript:void();"><i class="fa text-green fa-crosshairs"></i></a>
+                            <a title="{% lang noedit path_type_noredirect = 'Đích' %}" href="javascript:void();"><i class="fa text-green fa-crosshairs"></i></a>
                             {% else %}
-                            <a title="{% lang noedit path_type_redirect = "Chuyển hướng" %}" href="javascript:void();"><i class="fa text-aqua fa-arrow-circle-right"></i></a>
+                            <a title="{% lang noedit path_type_redirect = 'Chuyển hướng' %}" href="javascript:void();"><i class="fa text-aqua fa-arrow-circle-right"></i></a>
                             {% endif %}</td>
                         <td>
                             <a target="_blank" href="{{ ROOT_URL }}{{ langPath }}{{ PATH.getByReal(path.getReal,constant('VSPath::NON_REDIRECT')).getAlias }}"><i class="fa fa-external-link"></i></a>

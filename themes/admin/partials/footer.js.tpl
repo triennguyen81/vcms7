@@ -69,8 +69,8 @@ $(document).ready(function(){
 
 $vsAdmin.toggleStatus({
     selector: '.vs-status',
-    enabledText: '{% lang global_btn_status_enabled = "Đang ở trạng thái vô hiệu hóa, bấm vào đây để KÍCH HOẠT" %}',
-    disabledText: '{% lang global_btn_status_disabled = "Đang ở trạng thái kích hoạt, bấm vào đây để VÔ HIỆU HOÁ" %}'
+    enabledText: '{% lang global_btn_status_enabled = 'Đang ở trạng thái vô hiệu hóa, bấm vào đây để KÍCH HOẠT' %}',
+    disabledText: '{% lang global_btn_status_disabled = 'Đang ở trạng thái kích hoạt, bấm vào đây để VÔ HIỆU HOÁ' %}'
 });
 // Activate menu
 $vsAdmin.autoActivateMenu();

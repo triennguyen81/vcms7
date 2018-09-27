@@ -5,7 +5,7 @@
 <div class="row">
     <div class="col-md-12 form-group">
         <div class="pull-right">
-            <button class="btn btn-info" type="submit">{% lang business_add_selected_business = "Thêm doanh nghiệp đã chọn" %}</button>
+            <button class="btn btn-info" type="submit">{% lang business_add_selected_business = 'Thêm doanh nghiệp đã chọn' %}</button>
         </div>
     </div>
 </div>
@@ -16,7 +16,7 @@
                 <input value="{{ filters['search'] }}" name="search" type="text" class="filter-input form-control" placeholder="{% lang noedit business_filter_title_placeholder="Nhập vào tên doanh nghiệp" %}" />
             </div>
             <div class="col-md-1">
-                <button id="btn-filter" type="button" class="btn btn-default">{% lang business_filter_btn = "Tìm" %}</button>
+                <button id="btn-filter" type="button" class="btn btn-default">{% lang business_filter_btn = 'Tìm' %}</button>
             </div>
         </div>
         <table id="treetable" class="table table-hover table-striped">
@@ -25,9 +25,9 @@
                     <th><input id="chkAllBusinesses" name="chkAll" class="minimal" type="checkbox" /></th>
                     <th>ID</th>
                     <th>{% lang global_image = 'Hình ảnh' %}</th>
-                    <th>{% lang business_title = "Tên doanh nghiệp" %}</th>
-                    <th>{% lang business_phone = "Điện thoại" %}</th>
-                    <th>{% lang business_email = "Email" %}</th>
+                    <th>{% lang business_title = 'Tên doanh nghiệp' %}</th>
+                    <th>{% lang business_phone = 'Điện thoại' %}</th>
+                    <th>{% lang business_email = 'Email' %}</th>
                     <th>{% lang business_created_at = 'Thời gian tạo' %}</th>
                 </tr>
             </thead>
@@ -63,7 +63,7 @@
 <div class="row">
     <div class="col-md-12 form-group">
         <div class="pull-right">
-            <button class="btn btn-info" type="submit">{% lang business_add_selected_business = "Thêm doanh nghiệp đã chọn" %}</button>
+            <button class="btn btn-info" type="submit">{% lang business_add_selected_business = 'Thêm doanh nghiệp đã chọn' %}</button>
         </div>
     </div>
 </div>
@@ -136,7 +136,7 @@ $('#frm-add-businesses').submit(function(e){
 </script>
 {% else %}
 <div class="callout callout-info">
-    <h4>{% lang business_select_list_empty = "Không có doanh nghiệp nào để thực hiện yêu cầu của bạn" %}</h4>
-    <p>{% lang business_select_list_hint = "Có thể bạn chưa thêm doanh nghiệp nào vào hệ thống trước đó, hoặc bạn đã thêm hết toàn bộ doanh nghiệp" %}.</p>
+    <h4>{% lang business_select_list_empty = 'Không có doanh nghiệp nào để thực hiện yêu cầu của bạn' %}</h4>
+    <p>{% lang business_select_list_hint = 'Có thể bạn chưa thêm doanh nghiệp nào vào hệ thống trước đó, hoặc bạn đã thêm hết toàn bộ doanh nghiệp' %}.</p>
 </div>
 {% endif %}

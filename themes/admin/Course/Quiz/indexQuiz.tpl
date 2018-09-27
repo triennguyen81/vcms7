@@ -12,7 +12,7 @@
                 <span style="color:darkred; text-transform: uppercase;font-size:25px;"><i class="fa fa-book"></i> {{lecture.getTitle }}</span>
             </div>
             <div class="pull-right">
-                <a href="{{ MODULE_URL }}addQuizQuestion/{{ lecture.getId }}" class="btn btn-primary"><i class="fa fa-plus"></i> {% lang quiz_btn_add = "Thêm câu hỏi" %}</a>
+                <a href="{{ MODULE_URL }}addQuizQuestion/{{ lecture.getId }}" class="btn btn-primary"><i class="fa fa-plus"></i> {% lang quiz_btn_add = 'Thêm câu hỏi' %}</a>
             </div>
         </div>
     </div>
@@ -39,11 +39,11 @@
                     
                    <tr>
                         <th style="width:20px"><input id="chkAllQuestion_{{ question.getId }}" name="chkAll" class="minimal" type="checkbox"></th>
-                        <th style="min-width:250px">{% lang quiz_answer = "Câu trã lời" %} </th>
-                        <th style="min-width:250px">{% lang quiz_explain = "Giải thích" %}</th>
-                        <th style="width:150px">{% lang quiz_result = "Kết quả" %}</th>
-                        <th style="width:100px">{% lang quiz_edit = "Chỉnh sửa" %}</th>
-                        <th style="width:50px">{% lang quiz_delete = "Xoá" %}</th>
+                        <th style="min-width:250px">{% lang quiz_answer = 'Câu trã lời' %} </th>
+                        <th style="min-width:250px">{% lang quiz_explain = 'Giải thích' %}</th>
+                        <th style="width:150px">{% lang quiz_result = 'Kết quả' %}</th>
+                        <th style="width:100px">{% lang quiz_edit = 'Chỉnh sửa' %}</th>
+                        <th style="width:50px">{% lang quiz_delete = 'Xoá' %}</th>
                     </tr>
                         {% for answer in question.getAnswers %}                
                         <tr>

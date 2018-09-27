@@ -10,14 +10,14 @@
 
 </style>
 {% endblock %}
-{% block header %}{% lang menu_header = "Quản lý Menu" %}{% endblock %}
+{% block header %}{% lang menu_header = 'Quản lý Menu' %}{% endblock %}
 {% block body %}
 {% hasperm 'menu/add' 'menu/edit' %}
 <div class="col-md-5">
     <div class="nav-tabs-custom">
         <ul class="nav nav-tabs">
-            <li class="active"><a href="#choose-menu" data-toggle="tab">{% lang menu_choose_menu = "Chọn menu để chỉnh sửa" %}</a></li>
-            <li><a href="#create-menu" data-toggle="tab">{% lang menu_or_create_new = "Hoặc tạo menu mới" %}</a></li>
+            <li class="active"><a href="#choose-menu" data-toggle="tab">{% lang menu_choose_menu = 'Chọn menu để chỉnh sửa' %}</a></li>
+            <li><a href="#create-menu" data-toggle="tab">{% lang menu_or_create_new = 'Hoặc tạo menu mới' %}</a></li>
         </ul>
         <div class="tab-content">
             <div class="tab-pane active" id="choose-menu">
@@ -31,7 +31,7 @@
                             {% endfor %}
                             </select>
                             <span class="input-group-btn">
-                                <button type="submit" class="btn btn-primary">{% lang menu_btn_choose = "Chọn" %}</button>
+                                <button type="submit" class="btn btn-primary">{% lang menu_btn_choose = 'Chọn' %}</button>
                             </span>
                         </div>
                     </form>
@@ -43,9 +43,9 @@
                     <div class="col-md-12">
                         <form role="form" class="form-horizontal" action="{{ MODULE_URL }}add" method="post">
                             <div class="input-group">
-                                <input placeholder="{% lang menu_new_placeholder = "Nhập vào tên menu" %}" class="form-control" type="text" name="title" />
+                                <input placeholder="{% lang menu_new_placeholder = 'Nhập vào tên menu' %}" class="form-control" type="text" name="title" />
                                 <span class="input-group-btn">
-                                    <button type="submit" class="btn btn-primary">{% lang menu_btn_add = "Thêm" %}</button>
+                                    <button type="submit" class="btn btn-primary">{% lang menu_btn_add = 'Thêm' %}</button>
                                 </span>
                             </div>
                         </form>
@@ -59,7 +59,7 @@
         <div class="box-header with-border">
             <i class="fa fa-plus-circle text-light-blue"></i>
             <h3 class="box-title">
-                {% lang menu_create_title = "Thêm Vào Menu" %}
+                {% lang menu_create_title = 'Thêm Vào Menu' %}
             </h3>
         </div>
         <div class="box-body">
@@ -78,10 +78,10 @@
     <div class="box">
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
-            <h3 class="box-title">{% lang menu_structure = "Điều Chỉnh Cấu Trúc" %}</h3>
+            <h3 class="box-title">{% lang menu_structure = 'Điều Chỉnh Cấu Trúc' %}</h3>
             <div class="pull-right btn-group">
-                {% if ADMIN.isRoot %}<button type="button" data-toggle="modal" data-target="#modal-reset" data-objurl="{{ MODULE_URL }}reset" title="{% lang noedit menu_btn_reset = "Thiết lập lại vị trí" %}" class="btn btn-default"><i class="fa fa-retweet"></i></button>{% endif %}
-                <button class="btn btn-danger btn-delete" data-title="{{ chosenMenu.getTitle }}" data-url="{{ MODULE_URL }}delete/{{ chosenMenu.getId }}" data-toggle="modal" data-target="#modal-confirm" type="button" value="" title="{% lang noedit menu_btn_delete = "Xoá menu này" %}"><i class="fa fa-remove"></i></button>
+                {% if ADMIN.isRoot %}<button type="button" data-toggle="modal" data-target="#modal-reset" data-objurl="{{ MODULE_URL }}reset" title="{% lang noedit menu_btn_reset = 'Thiết lập lại vị trí' %}" class="btn btn-default"><i class="fa fa-retweet"></i></button>{% endif %}
+                <button class="btn btn-danger btn-delete" data-title="{{ chosenMenu.getTitle }}" data-url="{{ MODULE_URL }}delete/{{ chosenMenu.getId }}" data-toggle="modal" data-target="#modal-confirm" type="button" value="" title="{% lang noedit menu_btn_delete = 'Xoá menu này' %}"><i class="fa fa-remove"></i></button>
             </div>
             {% if chosenMenu.getId %}
             <div class="row">
@@ -90,14 +90,14 @@
                     <div class="col-md-8">
                         <div class="input-group">
                             <input class="form-control" type="text" name="title" value="{{ chosenMenu.getTitle }}" />
-                            <span class="input-group-btn"><button class="btn btn-success btn-save" type="submit" title="{% lang noedit menu_btn_save = "Lưu chỉnh sửa cho menu này" %}"><i class="fa fa-save"></i></button></span>
+                            <span class="input-group-btn"><button class="btn btn-success btn-save" type="submit" title="{% lang noedit menu_btn_save = 'Lưu chỉnh sửa cho menu này' %}"><i class="fa fa-save"></i></button></span>
                         </div>
                     </div>
                     <div class="col-md-4"><label class="control-label">({{ chosenMenu.getKey }})</label></div>
                     </form>
                 </div>
             </div>
-            {% else %}<p>{% lang menu_no_chosen = "Chưa có menu nào được chọn hay được tạo, Vui lòng chọn menu kế bên để điều chỉnh cấu trúc" %}</p>
+            {% else %}<p>{% lang menu_no_chosen = 'Chưa có menu nào được chọn hay được tạo, Vui lòng chọn menu kế bên để điều chỉnh cấu trúc' %}</p>
             {% endif %}
         </div>
         <!-- /.box-header -->

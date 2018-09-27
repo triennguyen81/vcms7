@@ -10,9 +10,9 @@
 {% endblock custom_css %}
 {% block header %}
     {% if REQUEST.vs(1) == 'searching' %}
-        {% lang global_searching_header = "Tìm Sản phẩm" %}
+        {% lang global_searching_header = 'Tìm Sản phẩm' %}
     {% else %}
-        {% lang global_header = "Quản lý Sản phẩm" %}
+        {% lang global_header = 'Quản lý Sản phẩm' %}
     {% endif %}
 {% endblock %}
 {% block body %}
@@ -54,8 +54,8 @@
                 </div>
             </form>
             <div class="pull-right btn-group">
-                {% if SETTING.s('product_allow_export',0) %}<a class="btn btn-info" title="{% lang product_export_excel = "Xuất sản phẩm ra file Excel" %}" href="{{ MODULE_URL }}export"><i class="fa fa-download"></i></a>{% endif %}
-                {% if SETTING.s('product_allow_import',0) %}<a class="btn btn-info" title="{% lang product_import_excel = "Nhập sản phẩm qua file Excel" %}" data-toggle="modal" data-target="#modal-import" href="#"><i class="fa fa-upload"></i></a>{% endif %}
+                {% if SETTING.s('product_allow_export',0) %}<a class="btn btn-info" title="{% lang product_export_excel = 'Xuất sản phẩm ra file Excel' %}" href="{{ MODULE_URL }}export"><i class="fa fa-download"></i></a>{% endif %}
+                {% if SETTING.s('product_allow_import',0) %}<a class="btn btn-info" title="{% lang product_import_excel = 'Nhập sản phẩm qua file Excel' %}" data-toggle="modal" data-target="#modal-import" href="#"><i class="fa fa-upload"></i></a>{% endif %}
             </div>
         </div><!-- .box-body -->
     </div><!-- .box.box-info -->
@@ -81,7 +81,7 @@
                 </a>
                 {% endif %}
                 {% hasperm 'full' %}
-                <button data-toggle="modal" data-target="#modal-reset-path" class="btn btn-default" type="button" title="{% lang noedit path_reset_btn_title = "Thiết lập lại đường dẫn" %}"><i class="fa fa-code-fork"></i></button>
+                <button data-toggle="modal" data-target="#modal-reset-path" class="btn btn-default" type="button" title="{% lang noedit path_reset_btn_title = 'Thiết lập lại đường dẫn' %}"><i class="fa fa-code-fork"></i></button>
                 {% endperm %}
                 {% hasperm 'product/add' %}
                 <a href="{{ MODULE_URL }}add{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-primary" title="{% lang product_add = 'Thêm sản phẩm' %}">
@@ -109,23 +109,23 @@
                         {% hasperm 'product/edit' %}
                         <th>&nbsp;</th>
                         {% endperm %}
-                        <th><a title="{% lang noedit global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">ID</a></th>
+                        <th><a title="{% lang noedit global_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">ID</a></th>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
                             <th>{% lang global_image = 'Hình ảnh' %}</th>
                         {% endif %}
-                        <th><a title="{% lang noedit global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang global_title = "Tiêu đề" %}</a></th>
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_price', 1) %}<th>{% lang product_price = "Giá bán" %}</th>{% endif %}
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_type', 0) %}<th>{% lang product_type = "Loại" %}</th>{% endif %}
+                        <th><a title="{% lang noedit global_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang global_title = 'Tiêu đề' %}</a></th>
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_price', 1) %}<th>{% lang product_price = 'Giá bán' %}</th>{% endif %}
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_type', 0) %}<th>{% lang product_type = 'Loại' %}</th>{% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
                             <th style="width: 250px">{% lang global_category = 'Danh mục' %}</th>
                         {% endif %}
                         {% hasperm 'product/edit' %}
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_order', 1) %}<th style="width: 100px"><hasperm><a title="{% lang noedit global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}&sort=order{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang global_order = 'Thứ tự' %}</a></hasperm></th>{% endif %}
-                        <th style="width: 80px"><hasperm>{% lang global_status = "Trạng thái" %}</hasperm></th>
-                        <th style="width: 40px"><hasperm>{% lang global_edit = "Sửa" %}</hasperm></th>
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_order', 1) %}<th style="width: 100px"><hasperm><a title="{% lang noedit global_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}&sort=order{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang global_order = 'Thứ tự' %}</a></hasperm></th>{% endif %}
+                        <th style="width: 80px"><hasperm>{% lang global_status = 'Trạng thái' %}</hasperm></th>
+                        <th style="width: 40px"><hasperm>{% lang global_edit = 'Sửa' %}</hasperm></th>
                         {% endperm %}
                         {% hasperm 'product/delete' %}
-                        <th style="width: 40px"><hasperm>{% lang global_delete = "Xoá" %}</hasperm></th>
+                        <th style="width: 40px"><hasperm>{% lang global_delete = 'Xoá' %}</hasperm></th>
                         {% endperm %}
                     </tr>
                 </thead>
@@ -152,7 +152,7 @@
                                 {% endif %}
                             </td>
                             {% endif %}
-                            <td>{% if disablePublic == 0 %}<a href="{{ ROOT_URL }}{{ languageBase }}{{row.getItemSlug }}" target="_blank" title="{% lang noedit product_view_public_title = "Xem nội dung ngoài website" %}"><i class="fa fa-external-link"></i></a>{% endif %}
+                            <td>{% if disablePublic == 0 %}<a href="{{ ROOT_URL }}{{ languageBase }}{{row.getItemSlug }}" target="_blank" title="{% lang noedit product_view_public_title = 'Xem nội dung ngoài website' %}"><i class="fa fa-external-link"></i></a>{% endif %}
                                 {% hasperm 'nolock' 'product/edit' %}<a href="#" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle|raw }}</a>{% noperm %}
                                 {{ row.getTitle|raw }}{% endperm %}
                                 <p class="help-block">{% lang product_sku = 'Mã' %}: {{ row.getSku }}</p>
@@ -177,7 +177,7 @@
                                     <input name="hdId[]" type="hidden" class="form-control" value="{{ row.getId }}" />
                                 </td>
                                 {% endif %}
-                                <td><a class="vs-status" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a></td>
+                                <td><a class="vs-status" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a></td>
                                 <td>
                                     <a href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ REQUEST.vs(1) != 'index' ? '&back=' ~ REQUEST.vs() }}">
                                         <i class="fa fa-2x fa-edit">&nbsp;</i>

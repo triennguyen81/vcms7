@@ -65,7 +65,7 @@
                             <input name="hdId[]" type="hidden" class="form-control" value="{{ row.getId }}" />
                         </td>
                         <td>
-                            <a title="{% lang noedit newsletter_btn_remove_object_hint = "Xoá đối tượng này" %}" data-url="{{ MODULE_URL }}removeObject/{{ newsletter.getId }}/article/{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
+                            <a title="{% lang noedit newsletter_btn_remove_object_hint = 'Xoá đối tượng này' %}" data-url="{{ MODULE_URL }}removeObject/{{ newsletter.getId }}/article/{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
                         </td>
                     </tr>
                 {% endfor %}
@@ -131,13 +131,13 @@
                             <input name="hdId[]" type="hidden" class="form-control" value="{{ row.getId }}" />
                         </td>
                         <td id="td-{{ row.getId }}">
-                            <a class="vs-status" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} data-extend="content" href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a>
+                            <a class="vs-status" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} data-extend="content" href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a>
                         </td>
                         <td>
-                            <a title="{% lang noedit newsletter_btn_edit_hint = "Sửa nội dung tin này" %}" href="{{ MODULE_URL }}contentsEdit/{{ row.getId }}/{{ newsletter.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>
+                            <a title="{% lang noedit newsletter_btn_edit_hint = 'Sửa nội dung tin này' %}" href="{{ MODULE_URL }}contentsEdit/{{ row.getId }}/{{ newsletter.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>
                         </td>
                         <td>
-                            <a title="{% lang noedit newsletter_btn_delete_hint = "Xoá tin này" %}" data-url="{{ MODULE_URL }}contentsDelete/{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
+                            <a title="{% lang noedit newsletter_btn_delete_hint = 'Xoá tin này' %}" data-url="{{ MODULE_URL }}contentsDelete/{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
                         </td>
                     </tr>
                 {% endfor %}

@@ -88,17 +88,17 @@
                 <thead>
                     <tr>
                         <th>&nbsp;</th>
-                        <th><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}quantity&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">ID</a></th>
+                        <th><a title="{% lang global_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}quantity&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">ID</a></th>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
                             <th>{% lang global_image = 'Hình ảnh' %}</th>
                         {% endif %}
-                        <th><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}quantity&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{{ LANG.t(REQUEST.vs(0) ~ '_title', 'Tiêu đề') }}</a></th>
+                        <th><a title="{% lang global_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}quantity&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{{ LANG.t(REQUEST.vs(0) ~ '_title', 'Tiêu đề') }}</a></th>
                         <th>{{ LANG.t(REQUEST.vs(0) ~ '_type', "Loại") }}</th>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
                             <th>{% lang global_category = 'Danh mục' %}</th>
                         {% endif %}
                         {% hasperm 'product/edit' %}
-                        <th style="width: 150px"><hasperm><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}quantity&sort=quantity{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang product_quantity = "Số lượng" %}</a></hasperm></th>
+                        <th style="width: 150px"><hasperm><a title="{% lang global_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}quantity&sort=quantity{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang product_quantity = 'Số lượng' %}</a></hasperm></th>
                         <th style="width: 80px"><hasperm>{{ LANG.t(REQUEST.vs(0) ~ '_status', 'Trạng thái') }}</hasperm></th>
                         <th style="width: 40px"><hasperm>{{ LANG.t(REQUEST.vs(0) ~ '_edit', 'Sửa') }}</hasperm></th>
                         {% endperm %}
@@ -224,7 +224,7 @@ jQuery(function ($) {
             }
 
             if (!listProductChecked.length) {
-                swal('{% lang global_error = "Lỗi" %}', '{% lang product_not_checked = "Chưa có sản phẩm nào được chọn" %}', 'error');
+                swal('{% lang global_error = 'Lỗi' %}', '{% lang product_not_checked = 'Chưa có sản phẩm nào được chọn' %}', 'error');
                 return;
             }
 
@@ -265,7 +265,7 @@ jQuery(function ($) {
             }
 
             if (!listProductChecked.length) {
-                swal('{% lang global_error = "Lỗi" %}', '{% lang product_not_checked = "Chưa có sản phẩm nào được chọn" %}', 'error');
+                swal('{% lang global_error = 'Lỗi' %}', '{% lang product_not_checked = 'Chưa có sản phẩm nào được chọn' %}', 'error');
                 return;
             }
 

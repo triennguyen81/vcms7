@@ -53,10 +53,10 @@ $("#frm-admin").validate({
     },
     messages: {
         latitude: {
-            required: "{% lang noedit contact_information_require_latitude = "Bạn chưa nhập tọa độ Latitude" %}",
+            required: "{% lang noedit contact_information_require_latitude = 'Bạn chưa nhập tọa độ Latitude' %}",
         },
         longitude: {
-            required: "{% lang noedit contact_information_require_longitude = "Bạn chưa nhập tọa độ Longitude" %}",
+            required: "{% lang noedit contact_information_require_longitude = 'Bạn chưa nhập tọa độ Longitude' %}",
         }
     }
 });

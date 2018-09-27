@@ -6,7 +6,7 @@
 .menu-icon { text-align: center; display: inline-block; width: 32px; height: 32px; line-height: 32px; border: 1px solid #ddd; background: #f4f4f4; color: #444; border-radius: 3px; }
 </style>
 {% endblock %}
-{% block header %}{% lang adminmenu_index_header = "Quản lý menu admin" %} {% endblock %}
+{% block header %}{% lang adminmenu_index_header = 'Quản lý menu admin' %} {% endblock %}
 {% block body %}
 {% if ADMIN.hasPermission('adminmenu/index') %}
 <div class="col-md-4">

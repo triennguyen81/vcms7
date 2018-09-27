@@ -26,10 +26,10 @@
                         <tr>
                             <th style="width: 50px">ID</th>
                             <th>{% lang accounting_name = 'Tên tài khoản' %}</th>
-                            <th class="accounting-list-action" style="width: 100px">{% lang accounting_action = "Tác vụ" %}</th>
-                            <th>{% lang accounting_currency = "Tiền tệ" %}</th>
-                            <th>{% lang accounting_owner = "Chủ tài khoản" %}</th>
-                            <th class="hidden-xs">{% lang accounting_created_at = "Ngày tạo" %}</th>
+                            <th class="accounting-list-action" style="width: 100px">{% lang accounting_action = 'Tác vụ' %}</th>
+                            <th>{% lang accounting_currency = 'Tiền tệ' %}</th>
+                            <th>{% lang accounting_owner = 'Chủ tài khoản' %}</th>
+                            <th class="hidden-xs">{% lang accounting_created_at = 'Ngày tạo' %}</th>
                         </tr>
                     </thead>
                     <tbody>

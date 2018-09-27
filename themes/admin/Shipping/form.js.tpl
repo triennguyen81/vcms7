@@ -52,13 +52,13 @@ $(document).ready(function() {
         },
         messages: {
             title: {
-                required: "{% lang shipping_input_title = "Vui lòng nhập tên sản phẩm" %}"
+                required: "{% lang shipping_input_title = 'Vui lòng nhập tên sản phẩm' %}"
             },
             sku: {
-                required: "{% lang noedit shipping_input_sku = "Vui lòng nhập mã sản phẩm" %}"
+                required: "{% lang noedit shipping_input_sku = 'Vui lòng nhập mã sản phẩm' %}"
             },
             slug: {
-                required: "{% lang noedit shipping_input_slug = "Vui lòng nhập đường dẫn SEO" %}"
+                required: "{% lang noedit shipping_input_slug = 'Vui lòng nhập đường dẫn SEO' %}"
             }
         },
     });

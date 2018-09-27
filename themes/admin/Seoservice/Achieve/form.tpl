@@ -5,7 +5,7 @@
         <i class="fa fa-bars text-light-blue"></i>
         <h3 class="box-title">
         {% if category.getId %}{% lang seoservice_edit_category = 'Chỉnh sửa lĩnh vực'%}
-        {% else %}{% lang seoservice_new_category = "Thêm lĩnh vực" %}{% endif %}</h3>
+        {% else %}{% lang seoservice_new_category = 'Thêm lĩnh vực' %}{% endif %}</h3>
         <div class="box-tools pull-right">
             <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-plus"></i>
             </button>

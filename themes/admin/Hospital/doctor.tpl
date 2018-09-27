@@ -36,7 +36,7 @@
             <h3 class="box-title">{% lang hospital_doctor_list = 'Danh sách Bác sĩ' %}</h3>
             <div class="pull-right">
                 <a href="{{ MODULE_URL }}createdoctor{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-info">
-                    <i class="fa fa-plus"></i> {% lang hospital_doctor_btn_create = "Thêm mới" %}
+                    <i class="fa fa-plus"></i> {% lang hospital_doctor_btn_create = 'Thêm mới' %}
                 </a>
             </div>
         </div>
@@ -98,18 +98,18 @@
                             </th>
                         {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_id', 1) %}
-                            <th><a title="{% lang noedit doctor_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">ID</a></th>
+                            <th><a title="{% lang noedit doctor_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">ID</a></th>
                         {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
                             <th style="width: 120px">{% lang hospital_doctor_picture = 'Hình' %}</th>
                         {% endif %}
-                        <th class="sorting"><a title="{% lang noedit doctor_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{{ LANG.t(REQUEST.vs(0) ~ '_doctor_name', 'Họ tên') }}</a></th>
+                        <th class="sorting"><a title="{% lang noedit doctor_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{{ LANG.t(REQUEST.vs(0) ~ '_doctor_name', 'Họ tên') }}</a></th>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
                             <th>{% lang hospital_doctor_category = 'Khoa' %}</th>
                         {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
                             <th style="width: 100px">
-                                <a title="{% lang noedit doctor_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=order{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                                <a title="{% lang noedit doctor_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=order{{ REQUEST.get('order') == '' ? '&order=desc' }}">
                                     {% lang global_order = 'Thứ tự' %}
                                 </a>
                             </th>
@@ -153,8 +153,8 @@
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
                             <td>
                                 {% for category in doctor.getParents %}
-                                {% if not category.isRoot %}<a href="{{ ROOT_URL }}{{ languageBase }}{{ category.getItemSlug }}" target="_blank" title="{% lang noedit doctor_view_public_title = "Xem nội dung ngoài website" %}"><i class="fa fa-external-link"></i></a>{% endif %}
-                                <a title="{% lang noedit doctor_view_category = "Xem bài viết thuộc danh mục" %} {{ category.getTitle }}" href="{{ MODULE_URL }}search&categories[]={{ category.getId }}">
+                                {% if not category.isRoot %}<a href="{{ ROOT_URL }}{{ languageBase }}{{ category.getItemSlug }}" target="_blank" title="{% lang noedit doctor_view_public_title = 'Xem nội dung ngoài website' %}"><i class="fa fa-external-link"></i></a>{% endif %}
+                                <a title="{% lang noedit doctor_view_category = 'Xem bài viết thuộc danh mục' %} {{ category.getTitle }}" href="{{ MODULE_URL }}search&categories[]={{ category.getId }}">
                                     <span class="label label-default">{{ category.getTitle }}</span>
                                 </a><br>
                                 {% endfor %}
@@ -169,16 +169,16 @@
                         {% hasperm REQUEST.vs(0)~'/edit' %}
                             <td id="td-{{ doctor.getId }}">
                             {% if ADMIN.hasPermission(REQUEST.vs(0)~'/editAll') or ADMIN.getId == doctor.getAuthorId %}
-                                <a class="vs-status" data-extend='doctor' data-id="{{ doctor.getId }}" data-status={{ doctor.getStatus?'true':'false' }} href="#" title="{% if doctor.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ doctor.getStatus?'on':'off' }}"></i></a>
+                                <a class="vs-status" data-extend='doctor' data-id="{{ doctor.getId }}" data-status={{ doctor.getStatus?'true':'false' }} href="#" title="{% if doctor.getStatus %}{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ doctor.getStatus?'on':'off' }}"></i></a>
                             {% endif %}
                             </td>
                         {% endperm %}
                         <td class="btn-group">
                             {% hasperm ADMIN.hasPermission(REQUEST.vs(0)~'/doctor/edit') %}
-                            <a class="btn btn-primary" title="{% lang noedit doctor_btn_edit_hint = "Sửa nội dung bài này" %}" href="{{ MODULE_URL }}editdoctor/{{ doctor.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ paramsReturn is defined ? '&' ~ paramsReturn }}"><i class="fa fa-edit"></i></a>
+                            <a class="btn btn-primary" title="{% lang noedit doctor_btn_edit_hint = 'Sửa nội dung bài này' %}" href="{{ MODULE_URL }}editdoctor/{{ doctor.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ paramsReturn is defined ? '&' ~ paramsReturn }}"><i class="fa fa-edit"></i></a>
                             {% endperm %}
                             {% hasperm REQUEST.vs(0)~'/doctor/delete' %}
-                            <a class="btn btn-danger" title="{% lang noedit doctor_btn_delete_hint = "Xoá bài này" %}" data-url="{{ MODULE_URL }}delete/doctor/{{ doctor.getId }}" data-extend="doctor" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="fa fa-close"></i></a>
+                            <a class="btn btn-danger" title="{% lang noedit doctor_btn_delete_hint = 'Xoá bài này' %}" data-url="{{ MODULE_URL }}delete/doctor/{{ doctor.getId }}" data-extend="doctor" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="fa fa-close"></i></a>
                             {% endperm %}
                         </td>
                     </tr>

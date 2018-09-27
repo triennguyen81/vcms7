@@ -177,7 +177,7 @@
 }
 </style>
 {% endblock %}
-{% block header %}{% lang credential_index_header = "Quản lý thông tin đăng nhập" %} {% endblock %}
+{% block header %}{% lang credential_index_header = 'Quản lý thông tin đăng nhập' %} {% endblock %}
 {% block body %}
 <div class="col-md-4">
     {% include 'Credential/form.tpl' %}

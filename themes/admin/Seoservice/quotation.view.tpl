@@ -4,17 +4,17 @@
 .position-check { padding-left: 15px; }
 </style>
 {% endblock %}
-{% block header %}{% lang seoservice_index_header = "Xem báo giá" %} {% endblock %}
+{% block header %}{% lang seoservice_index_header = 'Xem báo giá' %} {% endblock %}
 {% block body %}
 <div class="col-md-12">
     <form action="{{ MODULE_URL }}MultiUpdate" method="post">
     <div class="box box-info">
         <div class="box-header width-border">
             <i class="fa fa-bars text-light-blue"></i>
-            <h3 class="box-title">{% lang seoservice_quotation = "Bảng báo giá từ khoá" %}</h3>
+            <h3 class="box-title">{% lang seoservice_quotation = 'Bảng báo giá từ khoá' %}</h3>
             <div class="pull-right">
                 <select id="quotation-time" style="width: 140px;" class="vs-select" name="quotation_time">
-                    <option value="0">{% lang seoservice_select_quotation_time = "Chọn lần báo giá" %}</option>
+                    <option value="0">{% lang seoservice_select_quotation_time = 'Chọn lần báo giá' %}</option>
                     {% for item in quotationTimes %}
                     <option value="{{ item }}">Lần {{ item }}</option>
                     {% endfor %}
@@ -62,18 +62,18 @@
                 <thead>
                     <tr>
                         <th style="width: 20px"><input name="chkAll" class="minimal" type="checkbox"></th>
-                        <th>{% lang seoservice_quotation_keyword = "Từ khoá" %}</th>
-                        <th>{% lang seoservice_quotation_volume = "Lượng tìm kiếm" %}</th>
-                        <th>{% lang seoservice_quotation_cpc = "CPC" %}</th>
-                        <th>{% lang seoservice_quotation_difficulty = "Độ khó" %}</th>
-                        <th>{% lang seoservice_quotation_position = "Vị trí hiện tại" %}</th>
-                        <th>{% lang seoservice_quotation_position_price10 = "Top 10" %}</th>
+                        <th>{% lang seoservice_quotation_keyword = 'Từ khoá' %}</th>
+                        <th>{% lang seoservice_quotation_volume = 'Lượng tìm kiếm' %}</th>
+                        <th>{% lang seoservice_quotation_cpc = 'CPC' %}</th>
+                        <th>{% lang seoservice_quotation_difficulty = 'Độ khó' %}</th>
+                        <th>{% lang seoservice_quotation_position = 'Vị trí hiện tại' %}</th>
+                        <th>{% lang seoservice_quotation_position_price10 = 'Top 10' %}</th>
                         {% for checkedPosition in checkedPositions %}
-                        <th>{% lang seoservice_quotation_position_price = "Top" %} {{ checkedPosition }}</th>
+                        <th>{% lang seoservice_quotation_position_price = 'Top' %} {{ checkedPosition }}</th>
                         {% endfor %}
-                        <th>{% lang seoservice_quotation_m10 = "Duy trì Top 10" %}</th>
+                        <th>{% lang seoservice_quotation_m10 = 'Duy trì Top 10' %}</th>
                         {% for checkedPosition in checkedPositions %}
-                        <th>{% lang seoservice_quotation_m = "Duy trì top" %} {{ checkedPosition }}</th>
+                        <th>{% lang seoservice_quotation_m = 'Duy trì top' %} {{ checkedPosition }}</th>
                         {% endfor %}
                     </tr>
                 </thead>
@@ -104,7 +104,7 @@
         </div><!-- .box-body -->
         <div class="box-footer">
             <div class="btn-group">
-                <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_button_delete_title = "Xóa hết các mục đã chọn" %}"><i class="fa fa-remove"></i> {% lang global_button_delete = "Xóa" %}</button>
+                <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_button_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i> {% lang global_button_delete = 'Xóa' %}</button>
             </div>
             {% include 'partials/paging.tpl' %}
         </div>

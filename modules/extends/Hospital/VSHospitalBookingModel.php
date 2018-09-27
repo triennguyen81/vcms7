@@ -37,25 +37,52 @@ class VSHospitalBookingModel extends VSModelBackend {
          $this->_entity = VSEntity::getInstance()->load($this);
      }
 
-     // public function getAll($active = false)
-     // {
-     //     $elements = array();
-     //     $where    = array($this->_fieldPrefix . '' => );
-     //     if ($active) {
-     //         $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
-     //     }
-     //     $elements['where'] = $where;
-     //     $elements['pagesize'] = ;
-     //
-     //     $data     = $this->getPaging($elements);
-     //     $items = array();
-     //     foreach ($data as $k => $v) {
-     //         $item                     = clone $this->_entity->init($v);
-     //         $items[$item->getId()] = $item;
-     //     }
-     //
-     //     $this->_items = array_merge($items, $this->_items);
-     //
-     //     return $items;
-     // }
+     public function getAll($filters = [])
+     {
+         $limit = VSSetting::s(VSRequest::vs(0) . '_admin_limit', 15);
+         if (!empty($filters['limit'])) {
+             $limit = $filters['limit'];
+         }
+
+         $isSearch = false;
+         $sql      = 'SELECT b.* FROM ' . $this->_tableName . ' b ';
+         /**
+          * Determine condition
+          */
+         $conditions   = [];
+         if (!empty($filters['user_id'])) {
+             $conditions[] = 'b.' . $this->_fieldPrefix . 'user_id=' . intval($filters['user_id']);
+         }
+
+         /**
+          * For sorting
+          */
+         $order = '';
+         if ($isSearch === false) {
+             // Default sorting
+             $orderSetting = 'created_at';
+             $order = 'ORDER BY b.' . $this->_fieldPrefix . $orderSetting . ' DESC';
+             if (isset($filters['sort'])) {
+                 $filters['sort'] = VSArray::removeNull($filters['sort']);
+             }
+
+             if (!empty($filters['sort'])) {
+                 $order = 'ORDER BY ' . $this->_buildSortQuery($filters['sort']);
+             }
+         }
+
+         $paging = false;
+         if (!empty($filters['paging'])) {
+             $paging = $filters['paging'];
+         }
+
+         if(!empty($conditions)) $sql .= 'WHERE ' . VSString::implode(' AND ', $conditions);
+         $sql .= ' '.$order;
+
+         $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
+
+         $bookings = $this->parseEntities($data);
+
+         return $bookings;
+     }
 }

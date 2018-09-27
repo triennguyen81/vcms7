@@ -29,8 +29,8 @@
             <div class="pull-right">
                 <div id="sticker" class="pull-right">
                     <div class="pull-right btn-group">
-                        <button type="button" class="btn btn-default vs-back"><i class="fa fa-close"></i> {% lang global_btn_cancel = "Bỏ qua" %}</button>
-                        <button type="submit" class="pull-left btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = "Lưu" %}</button>
+                        <button type="button" class="btn btn-default vs-back"><i class="fa fa-close"></i> {% lang global_btn_cancel = 'Bỏ qua' %}</button>
+                        <button type="submit" class="pull-left btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = 'Lưu' %}</button>
                     </div>
                 </div>
             </div>
@@ -43,7 +43,7 @@
                             <div class="form-group">
                                 <label for="email">{% lang admin_email = 'Email' %} <small class="label bg-red">{% lang admin_required = 'Bắt buộc' %}</small></label>
                                 <input type="email" class="form-control" id="email" name="email" placeholder="" value="{{ admin.getEmail }}">
-                                <p class="help-block">{% lang admin_email_help = "Nhập vào đúng địa chỉ email để thuận tiện cho việc lấy lại mật khẩu." %}</p>
+                                <p class="help-block">{% lang admin_email_help = 'Nhập vào đúng địa chỉ email để thuận tiện cho việc lấy lại mật khẩu.' %}</p>
                             </div>
                         </div>
                         <div class="col-lg-6 col-xs-6">
@@ -66,15 +66,15 @@
                         <div class="col-lg-6 col-xs-6">
                             <div class="form-group">
                                 <label for="password">{% lang admin_new_password = 'Mật khẩu mới' %}{% if not admin.getId %} <small class="label bg-red">{% lang admin_required = 'Bắt buộc' %}</small>{% endif %}</label>
-                                <input type="password" class="form-control" id="password" name="password" placeholder="{% lang admin_password_help = "Tối thiểu 6 ký tự." %}">
-                                <p class="help-block">{% lang admin_new_password_help = "Để trống nếu không muốn thay đổi." %}</p>
+                                <input type="password" class="form-control" id="password" name="password" placeholder="{% lang admin_password_help = 'Tối thiểu 6 ký tự.' %}">
+                                <p class="help-block">{% lang admin_new_password_help = 'Để trống nếu không muốn thay đổi.' %}</p>
                             </div>
                         </div>
                         <div class="col-lg-6 col-xs-6">
                             <div class="form-group">
                                 <label for="confirm_password">{% lang admin_confirm_password = 'Nhập lại Mật khẩu' %}{% if not admin.getId %} <small class="label bg-red">{% lang admin_required = 'Bắt buộc' %}</small>{% endif %}</label>
                                 <input type="password" class="form-control" id="confirm_password" name="confirm_password" placeholder="">
-                                <p class="help-block">{% lang admin_confirmpass_help = "Nhập mật khẩu bạn đã nhập trước đó." %}</p>
+                                <p class="help-block">{% lang admin_confirmpass_help = 'Nhập mật khẩu bạn đã nhập trước đó.' %}</p>
                             </div>
                         </div>
                         {% endif %}
@@ -86,14 +86,14 @@
                             <div class="form-group">
                                 <label for="first_name">{% lang admin_first_name = 'Tên' %} <small class="label bg-red">{% lang admin_required = 'Bắt buộc' %}</small></label>
                                 <input type="text" class="form-control" id="first_name" name="first_name" placeholder="" value="{{ admin.getFirstName }}" required>
-                                <p class="help-block">{% lang admin_firstname_help = "Tên của bạn. Ví dụ: Tony." %}</p>
+                                <p class="help-block">{% lang admin_firstname_help = 'Tên của bạn. Ví dụ: Tony.' %}</p>
                             </div>
                         </div>
                         <div class="col-lg-7 col-xs-7">
                             <div class="form-group">
                                 <label for="last_name">{% lang admin_last_name = 'Họ' %}</label>
                                 <input type="text" class="form-control" id="last_name" name="last_name" placeholder="" value="{{ admin.getLastName }}">
-                                <p class="help-block">{% lang admin_lastname_help = "Họ và chữ lót. Ví dụ: Nguyễn Văn." %}</p>
+                                <p class="help-block">{% lang admin_lastname_help = 'Họ và chữ lót. Ví dụ: Nguyễn Văn.' %}</p>
                             </div>
                         </div>
                         </hasperm>
@@ -115,7 +115,7 @@
                             <option value="{{ language.getId }}"{% if language.getId == admin.getLanguagesId %} selected{% endif %}>{{ language.getNative }}</option>
                             {% endfor %}
                         </select>
-                        <p class="help-block">{% lang admin_language_help = "Ngôn ngữ sử dụng khi quản trị hệ thống." %}</p>
+                        <p class="help-block">{% lang admin_language_help = 'Ngôn ngữ sử dụng khi quản trị hệ thống.' %}</p>
                     </div>
                 </div>
             </div>
@@ -123,8 +123,8 @@
         <!-- /.box-body -->
         <div class="box-footer">
             <div class="pull-right btn-group">
-                <button type="button" class="btn btn-default vs-back"><i class="fa fa-close"></i> {% lang global_btn_cancel = "Bỏ qua" %}</button>
-                <button type="submit" class="pull-left btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = "Lưu" %}</button>
+                <button type="button" class="btn btn-default vs-back"><i class="fa fa-close"></i> {% lang global_btn_cancel = 'Bỏ qua' %}</button>
+                <button type="submit" class="pull-left btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = 'Lưu' %}</button>
             </div>
         </div>
         <!-- /.box-footer-->

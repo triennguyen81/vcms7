@@ -127,6 +127,10 @@ $vsAdmin = {
     hideMessage: function() {
         $('.ajax-message').hide('slow');
     },
+    showSuccess: function($message, $title) {
+        $('#ajax-success-msg').html($message);
+        $('#ajax-success').show('slow');
+    },
     showInfo: function($message, $title) {
         $('#ajax-info-msg').html($message);
         $('#ajax-info').show('slow');

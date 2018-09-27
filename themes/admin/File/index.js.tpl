@@ -6,7 +6,7 @@ blockPage();
 var $page = 1;
 $(window).scroll(function() {
     if($(window).scrollTop() + $(window).height() == $(document).height()) {
-        blockPage('<h1>{% lang file_loading_more = "Đang tải thêm file..." %}</h1>');
+        blockPage('<h1>{% lang file_loading_more = 'Đang tải thêm file...' %}</h1>');
 
         $vsAdmin.post('{{ MODULE_URL }}loadpage',{
             data: {
@@ -64,7 +64,7 @@ $(document).ready(function() {
             if($isError) {
                 // Reset error message
                 $('#ajax-error-msg').html('')
-                .append('{% lang file_folder_multi_delete_not_empty = "Hệ thống <b>không cho phép xoá thư mục không rỗng</b>. Trong danh sách mà bạn chọn có chứa các thư mục sau không rỗng" %}:<br />')
+                .append('{% lang file_folder_multi_delete_not_empty = 'Hệ thống <b>không cho phép xoá thư mục không rỗng</b>. Trong danh sách mà bạn chọn có chứa các thư mục sau không rỗng' %}:<br />')
                 .append($html);
                 $('#ajax-error').show('slow');
 

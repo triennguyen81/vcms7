@@ -45,8 +45,8 @@
 
             <div class="pull-right">
                 {% if SETTING.s('email_send_tool', 0) %}
-                    <a href="{{ MODULE_URL }}createTask" class="btn btn-primary" title="{% lang email_task_create_btn = "Tạo tác vụ" %}"><i class="fa fa-send"></i> {% lang email_task_create_btn = "Tạo tác vụ" %}</a>
-                    <a href="{{ MODULE_URL }}send" class="btn btn-primary" title="{% lang email_quick_send_btn = "Gửi nhanh" %}"><i class="fa fa-send"></i> {% lang email_quick_send_btn = "Gửi nhanh" %}</a>
+                    <a href="{{ MODULE_URL }}createTask" class="btn btn-primary" title="{% lang email_task_create_btn = 'Tạo tác vụ' %}"><i class="fa fa-send"></i> {% lang email_task_create_btn = 'Tạo tác vụ' %}</a>
+                    <a href="{{ MODULE_URL }}send" class="btn btn-primary" title="{% lang email_quick_send_btn = 'Gửi nhanh' %}"><i class="fa fa-send"></i> {% lang email_quick_send_btn = 'Gửi nhanh' %}</a>
                 {% endif %}
                 {% if groups is not empty %}
                     <div class="btn-group">
@@ -58,7 +58,7 @@
                         </ul>
                     </div>
                 {% endif %}
-                <a class="btn btn-info" title="{% lang email_import_excel = "Nhập email qua file Excel" %}" data-toggle="modal" data-target="#modal-import" href="#"><i class="fa fa-upload"></i></a>
+                <a class="btn btn-info" title="{% lang email_import_excel = 'Nhập email qua file Excel' %}" data-toggle="modal" data-target="#modal-import" href="#"><i class="fa fa-upload"></i></a>
                 <a href="{{ MODULE_URL }}export" class="btn btn-info" title="{% lang email_export = 'Xuất danh sách ra file excel' %}">
                     <i class="fa fa-download"></i>
                 </a>
@@ -79,7 +79,7 @@
                     <th>{% lang email_phone = 'Điện thoại' %}</th>
                     <th>{% lang email_register_date = 'Ngày đăng ký' %}</th>
                     <th>{% lang global_status = 'Trạng thái' %}</th>
-                    <th style="width: 40px">{% lang global_delete = "Xoá" %}</th>
+                    <th style="width: 40px">{% lang global_delete = 'Xoá' %}</th>
                 </tr>
                 {% for row in items %}
                     <tr>
@@ -106,18 +106,18 @@
                         </td>
                         <td>{{ row.getCreatedAt|date(SETTING.s('datetime_date_input_format', 'd/m/Y')) }}</td>
                         <td id="td-{{ row.getId }}">
-                            <a class="vs-status" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a>
+                            <a class="vs-status" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a>
                         </td>
                         <td>
-                            <a title="{% lang noedit email_btn_delete_hint = "Xoá email này" %}" data-url="{{ MODULE_URL }}delete/{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
+                            <a title="{% lang noedit email_btn_delete_hint = 'Xoá email này' %}" data-url="{{ MODULE_URL }}delete/{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
                         </td>
                     </tr>
                 {% endfor %}
             </table>
         </div><!-- .box-body -->
         <div class="box-footer">
-            <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = "Xóa hết các mục đã chọn" %}">
-                <i class="fa fa-remove"></i> {% lang global_delete = "Xóa" %}
+            <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = 'Xóa hết các mục đã chọn' %}">
+                <i class="fa fa-remove"></i> {% lang global_delete = 'Xóa' %}
             </button>
             {% include 'partials/paging.tpl' %}
         </div><!-- .box-footer -->

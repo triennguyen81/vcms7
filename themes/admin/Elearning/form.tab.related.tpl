@@ -4,7 +4,7 @@
     <div class="row">
         <div class="col-md-12 form-group">
             <div class="pull-right">
-                <button data-url="{{MODULE_URL}}selectListExercise&containerExerciseId=exercises-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="add-articles btn btn-info">{% lang class_exercises = "Bài tập cho lớp học" %}</button>
+                <button data-url="{{MODULE_URL}}selectListExercise&containerExerciseId=exercises-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="add-articles btn btn-info">{% lang class_exercises = 'Bài tập cho lớp học' %}</button>
             </div>
         </div>
     </div>
@@ -42,7 +42,7 @@
     <div class="row">
         <div class="col-md-12 form-group">
             <div class="pull-right">
-                <button data-url="{{MODULE_URL}}selectListExercise&containerId=exercises-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="add-articles btn btn-info">{% lang class_exercises = "Bài tập cho lớp học" %}</button>
+                <button data-url="{{MODULE_URL}}selectListExercise&containerId=exercises-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="add-articles btn btn-info">{% lang class_exercises = 'Bài tập cho lớp học' %}</button>
             </div>
         </div>
     </div>

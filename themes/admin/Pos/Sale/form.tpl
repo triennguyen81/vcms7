@@ -11,7 +11,7 @@
     <div class="box box-info">
         <div class="box-header">
             <div class="pull-right btn-group">
-                <a href="{{ MODULE_URL }}all" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = "Quay lại" %}</a>
+                <a href="{{ MODULE_URL }}all" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = 'Quay lại' %}</a>
                 <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = 'Lưu' %}</button>
             </div>
             <i class="fa fa-sign-in text-light-blue"></i>
@@ -31,7 +31,7 @@
                         <div class="input-group-addon">
                             <i class="fa fa-calendar"></i>
                         </div>
-                       <input type="text" placeholder="{% lang noedit pos_date_today = "Hôm nay" %}" class="datepicker form-control" name="date" />
+                       <input type="text" placeholder="{% lang noedit pos_date_today = 'Hôm nay' %}" class="datepicker form-control" name="date" />
                     </div>
                 </div>
             </div>
@@ -39,7 +39,7 @@
                 <table class="table table-bordered table-hover table-striped" style="max-width: 800px;">
                     <thead>
                         <tr>
-                            <th style="width: 30px;">{% lang pos_no = "STT" %}
+                            <th style="width: 30px;">{% lang pos_no = 'STT' %}
                             <th style="min-width: 150px;">{% lang pos_product = 'Sản phẩm' %}</th>
                             <th style="width: 80px;">{% lang pos_quantity = 'Số lượng' %}</th>
                             {% hasperm 'pos/owner' %}<th style="width: 100px;">{% lang pos_price = 'Giá' %}</th>{% endperm %}
@@ -86,13 +86,13 @@
                 </table>
             </div>
             <div class="form-group">
-                <label>{% lang pos_note = "Ghi chú" %}</label>
+                <label>{% lang pos_note = 'Ghi chú' %}</label>
                 <textarea rows=5 name="note" class="form-control" placeholder="{% lang pos_note_placeholder = 'Bạn cần ghi chú? Nhập nội dung tại đây...' %}"></textarea>
             </div>
         </div><!-- .box-body -->
         <div class="box-footer">
             <div class="pull-right btn-group">
-                <a href="{{ MODULE_URL }}all" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = "Quay lại" %}</a>
+                <a href="{{ MODULE_URL }}all" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = 'Quay lại' %}</a>
                 <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = 'Lưu' %}</button>
             </div>
         </div>

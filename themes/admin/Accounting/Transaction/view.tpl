@@ -15,7 +15,7 @@
                 - {% lang accounting_total_transaction = 'Tổng số giao dịch' %}: <b>{{ transactions|length }}</b>
             </p>
             <div class="pull-right btn-group">
-                <a href="{{ MODULE_URL }}" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = "Quay lại" %}</a>
+                <a href="{{ MODULE_URL }}" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = 'Quay lại' %}</a>
                 <a title="{% lang accounting_transaction_btn_create_title = 'Thêm giao dịch mới cho tài khoản này' %}" href="{{ MODULE_URL }}transaction/create/{{ accounting.getId }}" class="btn btn-primary"><i class="fa fa-plus"></i> {% lang global_btn_create = 'Thêm mới' %}</a>
                 {% hasperm 'accounting/lock' %}
                 <a data-toggle="modal" data-target="#modal-accounting-lock" href="#" title="{% lang accounting_lock_title = 'Khoá sổ quỹ' %}" data-url="{{ MODULE_URL }}lock/{{ accounting.getId }}" class="btn btn-primary"><i class="fa fa-lock"></i> {% lang accounting_btn_lock = 'Khoá sổ' %}</a>

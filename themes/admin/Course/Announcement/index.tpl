@@ -33,7 +33,7 @@
                 <div class="pull-right">
                     {% hasperm 'course/addAnnouncement' %}
                     <hasperm>
-                        <a href="{{ MODULE_URL }}addAnnouncement/{{ course.getId }}" class="btn btn-primary"><i class="fa fa-plus"></i> {% lang course_announcement_btn_add = "Thêm thông báo mới" %}</a>
+                        <a href="{{ MODULE_URL }}addAnnouncement/{{ course.getId }}" class="btn btn-primary"><i class="fa fa-plus"></i> {% lang course_announcement_btn_add = 'Thêm thông báo mới' %}</a>
                     </hasperm>
                     {% endperm %}
                 </div>           
@@ -48,8 +48,8 @@
                         {% endif %}
                         {% endif %}
                         <th style="width:50px;">ID</th>
-                        <th style="width:100px">{% lang course_announcement_title = "Tiêu đề" %}</th>
-                        <th style="width:200px;">{% lang course_announcement_content = "Nội dung" %}</th>
+                        <th style="width:100px">{% lang course_announcement_title = 'Tiêu đề' %}</th>
+                        <th style="width:200px;">{% lang course_announcement_content = 'Nội dung' %}</th>
                         <th style="width:80px">{% lang course_announcement_author_id = 'Người đăng' %}</th>         
                         <th style="width:100px">{% lang course_updated_at = 'Lần cập nhật cuối' %}</th>
                         <th style="width:100px">{% lang course_announcement_comment = 'Xem bình luận' %}</th>                                  
@@ -91,7 +91,7 @@
                     {% hasperm 'course/changeorder' %}
                     <td id="td-{{ row.getId }}">
                         <hasperm>
-                            <a class="vs-status" data-extend="announcement" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a>
+                            <a class="vs-status" data-extend="announcement" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a>
                         </hasperm>
                     </td>
                     {% endperm %}

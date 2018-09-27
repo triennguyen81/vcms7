@@ -10,9 +10,9 @@
 {% endblock custom_css %}
 {% block header %}
     {% if REQUEST.vs(1) == 'searching' %}
-        {% lang global_searching_header = "Tìm Sản phẩm" %}
+        {% lang global_searching_header = 'Tìm Sản phẩm' %}
     {% else %}
-        {% lang global_header = "Quản lý Sản phẩm" %}
+        {% lang global_header = 'Quản lý Sản phẩm' %}
     {% endif %}
 {% endblock %}
 {% block body %}
@@ -87,15 +87,15 @@
                         {% hasperm 'shipping/edit' %}
                         <th>&nbsp;</th>
                         {% endperm %}
-                        <th><a title="{% lang noedit global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">ID</a></th>
-                        <th><a title="{% lang noedit global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang global_title = "Tiêu đề" %}</a></th>
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_price', 1) %}<th>{% lang shipping_price = "Giá bán" %}</th>{% endif %}
+                        <th><a title="{% lang noedit global_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">ID</a></th>
+                        <th><a title="{% lang noedit global_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang global_title = 'Tiêu đề' %}</a></th>
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_price', 1) %}<th>{% lang shipping_price = 'Giá bán' %}</th>{% endif %}
                         {% hasperm 'shipping/edit' %}
-                        <th style="width: 80px"><hasperm>{% lang global_status = "Trạng thái" %}</hasperm></th>
-                        <th style="width: 40px"><hasperm>{% lang global_edit = "Sửa" %}</hasperm></th>
+                        <th style="width: 80px"><hasperm>{% lang global_status = 'Trạng thái' %}</hasperm></th>
+                        <th style="width: 40px"><hasperm>{% lang global_edit = 'Sửa' %}</hasperm></th>
                         {% endperm %}
                         {% hasperm 'shipping/delete' %}
-                        <th style="width: 40px"><hasperm>{% lang global_delete = "Xoá" %}</hasperm></th>
+                        <th style="width: 40px"><hasperm>{% lang global_delete = 'Xoá' %}</hasperm></th>
                         {% endperm %}
                     </tr>
                 </thead>
@@ -115,7 +115,7 @@
                             </td>
                             {% if SETTING.s(REQUEST.vs(0) ~ '_show_price', 1) %}<td>{% lang shipping_currency_default = 'đ' %} {{ row.getPrice|number_format(2) }}</td>{% endif %}
                             {% hasperm 'nolock' 'shipping/edit' %}
-                                <td><a class="vs-status" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a></td>
+                                <td><a class="vs-status" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a></td>
                                 <td>
                                     <a href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ REQUEST.vs(1) != 'index' ? '&back=' ~ REQUEST.vs() }}">
                                         <i class="fa fa-2x fa-edit">&nbsp;</i>

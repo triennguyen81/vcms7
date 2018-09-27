@@ -7,7 +7,7 @@
     <div class="row">
         <div class="col-md-12 form-group">
             <div class="pull-right">
-                <button type="button" id="bundle-add-option" class="btn btn-info">{% lang product_add_bundle_option = "Thêm tuỳ chọn" %}</button>
+                <button type="button" id="bundle-add-option" class="btn btn-info">{% lang product_add_bundle_option = 'Thêm tuỳ chọn' %}</button>
             </div>
         </div>
     </div>

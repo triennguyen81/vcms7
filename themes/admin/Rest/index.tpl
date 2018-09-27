@@ -7,7 +7,7 @@
 }
 </style>
 {% endblock %}
-{% block header %}{% lang rest_index_header = "Quản lý REST" %} {% endblock %}
+{% block header %}{% lang rest_index_header = 'Quản lý REST' %} {% endblock %}
 {% block body %}
     {% include 'Rest/form.tpl' %}
     {% include 'Rest/list.tpl' %}

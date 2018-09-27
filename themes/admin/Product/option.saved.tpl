@@ -9,11 +9,11 @@
             </div>
             <div class="box-body option-content">
                 <div class="form-group col-md-4">
-                    <label>{% lang product_option_title = "Tiêu đề" %}</label>
+                    <label>{% lang product_option_title = 'Tiêu đề' %}</label>
                     <input data-fname="product_options_title" data-id="{{ option.getId }}" value="{{ option.getTitle }}" type="text" class="product-option-field-autosave form-control" />
                 </div>
                 <div class="form-group col-md-4">
-                    <label>{% lang product_option_input_type = "Kiểu nhập liệu" %}</label>
+                    <label>{% lang product_option_input_type = 'Kiểu nhập liệu' %}</label>
                     <select data-fname="product_options_type" data-id="{{ option.getId }}" class="product-option-field-autosave form-control">
                         {% for inputType in optionInputType.sameGroup(option.getType) %}
                         <option{{ inputType.value==option.getType?' selected':'' }} data-type="{{ inputType.group }}" value="{{ inputType.value }}">{{ inputType.name }}</option>
@@ -23,7 +23,7 @@
                 <div class="form-group col-md-2">
                     <label>&nbsp;</label>
                     <div class="checkbox">
-                        <input data-fname="product_options_required" value="1" data-id="{{ option.getId }}" {% if option.getRequired %} checked{% endif %} type="checkbox" class="product-option-field-autosave minimal" /> {% lang product_option_require = "Bắt buộc" %}
+                        <input data-fname="product_options_required" value="1" data-id="{{ option.getId }}" {% if option.getRequired %} checked{% endif %} type="checkbox" class="product-option-field-autosave minimal" /> {% lang product_option_require = 'Bắt buộc' %}
                     </div>
                 </div>
                 <div class="form-group col-md-2">
@@ -36,16 +36,16 @@
                     <thead>
                         <tr>
                             {% if optionInputType.getGroup(option.getType) == 'select' %}
-                            <th>{% lang product_option_item_title = "Tiêu đề" %}</th>
+                            <th>{% lang product_option_item_title = 'Tiêu đề' %}</th>
                             {% endif %}
-                            <th>{% lang product_price = "Giá" %}</th>
-                            <th>{% lang product_price_type = "Loại giá" %}</th>
-                            <th>{% lang product_option_item_sku = "Mã tuỳ chọn" %}</th>
+                            <th>{% lang product_price = 'Giá' %}</th>
+                            <th>{% lang product_price_type = 'Loại giá' %}</th>
+                            <th>{% lang product_option_item_sku = 'Mã tuỳ chọn' %}</th>
                             {% if optionInputType.getGroup(option.getType) == 'text' %}
-                            <th>{% lang product_option_item_max_characters = "Số ký tự tối đa" %}</th>
+                            <th>{% lang product_option_item_max_characters = 'Số ký tự tối đa' %}</th>
                             {% elseif optionInputType.getGroup(option.getType) == 'file' %}
-                            <th>{% lang product_option_item_extensions = "Đuôi file cho phép" %}</th>
-                            <th>{% lang product_option_item_max_size = "Kích thước ảnh tối đa" %}</th>
+                            <th>{% lang product_option_item_extensions = 'Đuôi file cho phép' %}</th>
+                            <th>{% lang product_option_item_max_size = 'Kích thước ảnh tối đa' %}</th>
                             <th>&nbsp;</th>
                             {% elseif optionInputType.getGroup(option.getType) == 'select' %}
                             <th>&nbsp;</th>
@@ -65,8 +65,8 @@
                             </td>
                             <td>
                                 <select data-id="{{ item.getId }}" data-fname="product_option_items_price_type" class="price-type product-option-item-autosave form-control">
-                                    <option{{ item.getPriceType==constant('VSProductPriceType::FIXED')?' selected':'' }} value="{{ constant('VSProductPriceType::FIXED') }}">{% lang product_price_type_fixed = "Số tiền" %}</option>
-                                    <option{{ item.getPriceType==constant('VSProductPriceType::PERCENT')?' selected':'' }} value="{{ constant('VSProductPriceType::PERCENT') }}">{% lang product_price_type_percent = "Phần trăm" %}</option>
+                                    <option{{ item.getPriceType==constant('VSProductPriceType::FIXED')?' selected':'' }} value="{{ constant('VSProductPriceType::FIXED') }}">{% lang product_price_type_fixed = 'Số tiền' %}</option>
+                                    <option{{ item.getPriceType==constant('VSProductPriceType::PERCENT')?' selected':'' }} value="{{ constant('VSProductPriceType::PERCENT') }}">{% lang product_price_type_percent = 'Phần trăm' %}</option>
                                 </select>
                             </td>
                             <td><input data-id="{{ item.getId }}" data-fname="product_option_items_sku" value="{{ item.getSku }}" type="text" class="sku product-option-item-autosave form-control" /></td>
@@ -84,7 +84,7 @@
                     </tbody>
                     {% if optionInputType.getGroup(option.getType) == 'select' %}
                     <tfoot>
-                        <tr><td colspan=5><button data-id="{{ option.getId }}" type="button" class="add-value btn btn-default">{% lang product_option_addvalue = "Thêm giá trị" %}</button></td></tr>
+                        <tr><td colspan=5><button data-id="{{ option.getId }}" type="button" class="add-value btn btn-default">{% lang product_option_addvalue = 'Thêm giá trị' %}</button></td></tr>
                     </tfoot>
                     {% endif %}
                 </table>

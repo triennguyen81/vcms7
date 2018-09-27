@@ -30,17 +30,17 @@ $("#frm-admin").validate({
     messages: {
         email: {
             required: "{% lang noedit admin_required_email = "Bạn chưa nhập vào địa chỉ mail "%}",
-            email: "{% lang noedit admin_invalid_email = "Địa chỉ email không hợp lệ" %}"
+            email: "{% lang noedit admin_invalid_email = 'Địa chỉ email không hợp lệ' %}"
         },
         first_name: {
-            required: "{% lang noedit admin_required_firstname = "Bạn chưa nhập vào tên" %}"
+            required: "{% lang noedit admin_required_firstname = 'Bạn chưa nhập vào tên' %}"
         },
         password: {
-            required: "{% lang noedit admin_require_password = "Bạn chưa nhập vào mật khẩu" %}",
-            minlength: "{% lang noedit admin_password_length = "Mật khẩu phải có ít nhất 6 ký tự" %}"
+            required: "{% lang noedit admin_require_password = 'Bạn chưa nhập vào mật khẩu' %}",
+            minlength: "{% lang noedit admin_password_length = 'Mật khẩu phải có ít nhất 6 ký tự' %}"
         },
         confirm_password: {
-            equalTo: "{% lang noedit admin_password_not_match = "Mật khẩu không trùng khớp" %}"
+            equalTo: "{% lang noedit admin_password_not_match = 'Mật khẩu không trùng khớp' %}"
         }
     }
 });

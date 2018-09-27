@@ -11,8 +11,8 @@
         </h3>
         <div id="sticker" class="pull-right">
             <div class="btn-group pull-right">
-                {% if area.getId is not empty  %}<button type="reset" name="cancel" class="btn btn-default"><i class="fa fa-close"></i> {% lang global_btn_cancel = "Bỏ qua" %}</button>{% endif %}
-                <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = "Lưu" %}</button>
+                {% if area.getId is not empty  %}<button type="reset" name="cancel" class="btn btn-default"><i class="fa fa-close"></i> {% lang global_btn_cancel = 'Bỏ qua' %}</button>{% endif %}
+                <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = 'Lưu' %}</button>
             </div>
         </div>
     </div><!-- .box-header -->
@@ -63,7 +63,7 @@
         </div>
         {% endif %}
         {% if SETTING.s('location_area_file_image' , '0') %}
-        <p class="help-block">{% lang location_area_image_help = "Chọn hình ảnh cho khu vực này." %}</p>
+        <p class="help-block">{% lang location_area_image_help = 'Chọn hình ảnh cho khu vực này.' %}</p>
             {% set fileSettingGroup = REQUEST.vs(2) ~ '_category' %}
             {% include "File/data.tpl" %}
         {% endif %}
@@ -90,12 +90,12 @@
                 <div class="checkbox">
                     <div class="radio">
                         <label class="no-padding">
-                            <input type="radio" name="status" value="1"{{ area.getStatus or area.getStatus is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
+                            <input type="radio" name="status" value="1"{{ area.getStatus or area.getStatus is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = 'Kích hoạt' %}
                         </label>
                     </div>
                     <div class="radio">
                         <label class="no-padding">
-                            <input type="radio" name="status" value="0"{{ area.getStatus is defined and area.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
+                            <input type="radio" name="status" value="0"{{ area.getStatus is defined and area.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = 'Vô hiệu hóa' %}
                         </label>
                     </div>
                 </div>
@@ -104,7 +104,7 @@
     </div><!-- .box-body -->
     <div class="box-footer">
         <div class="btn-group pull-right">
-            {% if area.getId is not empty  %}<button type="reset" name="cancel" class="btn btn-default"><i class="fa fa-close"></i> {% lang global_btn_cancel = "Bỏ qua" %}</button>{% endif %}
+            {% if area.getId is not empty  %}<button type="reset" name="cancel" class="btn btn-default"><i class="fa fa-close"></i> {% lang global_btn_cancel = 'Bỏ qua' %}</button>{% endif %}
             <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = 'Lưu' %}</button>
         </div>
     </div>

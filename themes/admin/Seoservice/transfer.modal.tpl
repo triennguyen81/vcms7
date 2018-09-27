@@ -37,7 +37,7 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="pull-left btn btn-default" data-dismiss="modal"><i class="fa fa-close"></i> {% lang global_btn_cancel = "Bỏ qua" %}</button>
+                <button type="button" class="pull-left btn btn-default" data-dismiss="modal"><i class="fa fa-close"></i> {% lang global_btn_cancel = 'Bỏ qua' %}</button>
                 <button type="submit" class="btn btn-primary"><i class="fa fa-mail-forward"></i> Chuyển</button>
             </div>
         </div><!-- /.modal-content -->

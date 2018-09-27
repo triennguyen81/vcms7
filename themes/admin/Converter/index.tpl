@@ -1,13 +1,13 @@
 {% extends 'layout.tpl' %}
 {% block header %}
-    {% lang converter_header = "Chuyển đổi dữ liệu" %}
+    {% lang converter_header = 'Chuyển đổi dữ liệu' %}
 {% endblock %}
 {% block body %}
 <div class="col-md-6" style="max-width: 400px">
     <div class="box">
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
-            <h3 class="box-title">{% lang converter_title = "Chọn công cụ" %}</h3>
+            <h3 class="box-title">{% lang converter_title = 'Chọn công cụ' %}</h3>
         </div>
         <div class="box-body">
             <form action="{{ MODULE_URL }}convert"  method="post">
@@ -15,7 +15,7 @@
                 <table class="table table-hover table-striped">
                     <thead>
                         <tr>
-                            <th>{% lang converter_tool_name = "Tên" %}</th>
+                            <th>{% lang converter_tool_name = 'Tên' %}</th>
                             <th>&nbsp;</th>
                         </tr>
                     </thead>
@@ -41,7 +41,7 @@
     <div class="box">
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
-            <h3 class="box-title">{% lang converter_title = "Chuyển đổi dữ liệu" %}</h3>
+            <h3 class="box-title">{% lang converter_title = 'Chuyển đổi dữ liệu' %}</h3>
         </div>
         <div class="box-body">
             <form action="{{ MODULE_URL }}convert"  method="post">
@@ -49,8 +49,8 @@
                 <table class="table table-hover table-striped">
                     <thead>
                         <tr>
-                            <th>{% lang converter_source_module = "Module nguồn" %}</th>
-                            <th>{% lang converter_destination_module = "Module đích" %}</th>
+                            <th>{% lang converter_source_module = 'Module nguồn' %}</th>
+                            <th>{% lang converter_destination_module = 'Module đích' %}</th>
                         </tr>
                     </thead>
                     <tbody>

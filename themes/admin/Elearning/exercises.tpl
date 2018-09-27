@@ -10,9 +10,9 @@
             <h3 class="box-title">{% lang exercises_list = 'Danh sách Bài tập' %}</h3>
             <div class="pull-right">
                 {% if filters is not empty %}
-                <a href="{{ MODULE_URL }}" class="btn btn-default">{% lang global_btn_view_full = "Xem đầy đủ" %}</a>
+                <a href="{{ MODULE_URL }}" class="btn btn-default">{% lang global_btn_view_full = 'Xem đầy đủ' %}</a>
                 {% endif %}
-                <a href="{{ MODULE_URL }}createexercise{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-info">{% lang global_btn_create = "Thêm mới" %}</a>
+                <a href="{{ MODULE_URL }}createexercise{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-info">{% lang global_btn_create = 'Thêm mới' %}</a>
             </div>
         </div>
         <!-- /.box-header -->
@@ -37,9 +37,9 @@
                         {% if SETTING.s('exercise_show_image', 1) %}
                         <th style="width: 120px">{% lang article_picture = 'Hình' %}</th>
                         {% endif %}
-                        <th class="sorting"><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}exercises&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang lesson_title = 'Tiêu đề' %}</a></th>
+                        <th class="sorting"><a title="{% lang global_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}exercises&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang lesson_title = 'Tiêu đề' %}</a></th>
                         <th>
-                            <a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=teacher_id{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                            <a title="{% lang global_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=teacher_id{{ REQUEST.get('order') == '' ? '&order=desc' }}">
                                 {% lang lesson_teacher = 'Giảng viên' %}
                             </a>
                         </th>
@@ -65,9 +65,9 @@
                             {% endif %}
                         </td>
                         {% endif %}
-                        <td><a title="{% lang lesson_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a></td>
+                        <td><a title="{% lang lesson_edit_hint = 'Bấm vào đây để chỉnh sửa tiêu đề' %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a></td>
                         <td>
-                            <a title="{% lang lesson_view_teacher = "Xem bài giảng bởi" %} {% if row.getTeacherId == 0 %}{% lang elearning_no_teacher = "Chưa có" %}{% else %}{{ teachers[row.getTeacherId].getName }}{% endif %}" href="{{MODULE_URL}}&teacher={{ row.getTeacherId }}">
+                            <a title="{% lang lesson_view_teacher = 'Xem bài giảng bởi' %} {% if row.getTeacherId == 0 %}{% lang elearning_no_teacher = 'Chưa có' %}{% else %}{{ teachers[row.getTeacherId].getName }}{% endif %}" href="{{MODULE_URL}}&teacher={{ row.getTeacherId }}">
                                 {{ row.getTeacherId ? teachers[row.getTeacherId].getName }}
                             </a>
                         </td>
@@ -79,8 +79,8 @@
                             <a href="javascript:setStatus({{ row.getId }},'enable')" title="{% lang noedit global_btn_disable = 'Trạng thái đang tắt, bấm vào đây để BẬT' %}"><i class="fa fa-2x fa-toggle-off"></i></a>
                             {% endif %}
                         </td>
-                        <td><a title="{% lang lesson_btn_edit_hint = "Sửa bài giảng này" %}" href="{{ MODULE_URL }}editexercises/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                        <td><a title="{% lang lesson_btn_delete_hint = "Xoá bài giảng này" %}" data-objact="deleteexercise" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
+                        <td><a title="{% lang lesson_btn_edit_hint = 'Sửa bài giảng này' %}" href="{{ MODULE_URL }}editexercises/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
+                        <td><a title="{% lang lesson_btn_delete_hint = 'Xoá bài giảng này' %}" data-objact="deleteexercise" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                     </tr>
                 {% endfor %}
                 </tbody>

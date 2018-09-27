@@ -32,7 +32,7 @@
                             {% endfor %}
                     </select>
                          <div class="form-group">
-                        <label for="costs-special_from">{% lang costs_from_date = "Từ ngày" %}</label>
+                        <label for="costs-special_from">{% lang costs_from_date = 'Từ ngày' %}</label>
                         <div class="input-group">
                             <div class="input-group-addon">
                                 <i class="fa fa-calendar"></i>
@@ -41,7 +41,7 @@
                         </div>
                     </div>
                     <div class="form-group">
-                        <label for="costs-special_to">{% lang costs_to_date = "Đến ngày" %}</label>
+                        <label for="costs-special_to">{% lang costs_to_date = 'Đến ngày' %}</label>
                         <div class="input-group">
                             <div class="input-group-addon">
                                 <i class="fa fa-calendar"></i>
@@ -71,7 +71,7 @@
             <h3 class="box-title">{% lang cost_list = 'Danh sách Chi phí' %}</h3>
         <!--     <div class="pull-right">
                 <a href="{{ MODULE_URL }}create{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-info">
-                    {% lang store_btn_create = "Thêm mới" %}
+                    {% lang store_btn_create = 'Thêm mới' %}
                 </a>
             </div> -->
         </div>
@@ -130,7 +130,7 @@
                 {% endfor %}
                 </tbody>
                   <div>
-                <span style="float: right;margin-right: 34px;"><strong>{% lang costs_sum = "Số tiền tổng cộng" %}</strong> {{sum |number_format('2','.',',')}}</span>
+                <span style="float: right;margin-right: 34px;"><strong>{% lang costs_sum = 'Số tiền tổng cộng' %}</strong> {{sum |number_format('2','.',',')}}</span>
                 </div>
             </table>
           

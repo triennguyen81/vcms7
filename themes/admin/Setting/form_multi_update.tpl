@@ -4,7 +4,7 @@
             <h3 class="box-title">{{ group.setting_groups_name }}</h3>
             <div class="btn-group btn-group-xs pull-right">
                 <a href="{{ MODULE_URL }}add/{{ group.setting_groups_id }}" class="btn btn-info" title="{{ LANG.t(REQUEST.vs(0) ~ '_create', "Thêm mới cấu hình") }}"><i class="fa fa-cog"></i></a>
-                <a href="{{ MODULE_URL }}editGroup/{{ group.setting_groups_id }}" class="btn btn-info" title="{% lang global_btn_edit = "Sửa" %}"><i class="fa fa-edit"></i></a>
+                <a href="{{ MODULE_URL }}editGroup/{{ group.setting_groups_id }}" class="btn btn-info" title="{% lang global_btn_edit = 'Sửa' %}"><i class="fa fa-edit"></i></a>
                 <a href="{{ MODULE_URL }}deleteGroup/{{ group.setting_groups_id }}" class="btn btn-danger" title="{{ LANG.t('global_delete',"Xóa") }}"><i class="fa fa-remove"></i></a>
             </div><!-- .box-tools -->
         </div>
@@ -45,7 +45,7 @@
                         {% endif %}
                         <div class="input-group-btn">
                             <button class="btn btn-success quick_update_single" type="button" value="{{ s.settings_key }}" title="{{ LANG.t('setting_quick_update', "Cập nhật nhanh cấu hình này") }}"><i class="fa fa-save"></i></button>
-                            <a href="{{ MODULE_URL }}edit/{{ s.settings_id }}" class="btn btn-info" value="{{ s.settings_key }}" title="{% lang global_btn_edit = "Sửa" %}"><i class="fa fa-edit"></i></a>
+                            <a href="{{ MODULE_URL }}edit/{{ s.settings_id }}" class="btn btn-info" value="{{ s.settings_key }}" title="{% lang global_btn_edit = 'Sửa' %}"><i class="fa fa-edit"></i></a>
                             <button class="btn btn-danger quick_delete_single" type="button" value="{{ s.settings_key }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_quick_delete', "Xóa nhanh cấu hình này") }}"><i class="fa fa-remove"></i></button>
                         </div>
                     </div><!-- .input-group -->

@@ -30,7 +30,7 @@
             </div>
             <ul class="nav nav-tabs">
                 <li class="active">
-                    <a id="tab-article-info" href="#article-info" data-toggle="tab">{% lang lecture_tab_detail = "Thông tin" %}</a>
+                    <a id="tab-article-info" href="#article-info" data-toggle="tab">{% lang lecture_tab_detail = 'Thông tin' %}</a>
                 </li>
                 {% if (REQUEST.vs(5) == constant('VSCourseLectureType::ARTICLE') ) %}
                       <li>
@@ -68,15 +68,15 @@
                                             <textarea rows="3" class="form-control" id="lecture_introduce" name="introduce" value="{{ lecture.getIntroduce }}">{{ lecture.getIntroduce }}</textarea>
                                         </div>
                                         <div class="form-group">
-                                                <label class="no-margin">{% lang global_status = "Trạng thái" %}</label>
+                                                <label class="no-margin">{% lang global_status = 'Trạng thái' %}</label>
                                                 <div class="radio">
                                                     <label class="no-padding">
-                                                        <input type="radio" name="status" value="1"{{ lecture.getStatus or data is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
+                                                        <input type="radio" name="status" value="1"{{ lecture.getStatus or data is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = 'Kích hoạt' %}
                                                     </label>
                                                 </div>
                                                 <div class="radio">
                                                     <label class="no-padding">
-                                                        <input type="radio" name="status" value="0"{{ data is defined and lecture.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
+                                                        <input type="radio" name="status" value="0"{{ data is defined and lecture.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = 'Vô hiệu hóa' %}
                                                     </label>
                                                 </div>
                                         </div>

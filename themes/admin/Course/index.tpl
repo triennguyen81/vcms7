@@ -27,7 +27,7 @@
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{% lang course_list = 'Danh sách Khóa học' %}</h3>
             <div class="pull-right">
-                <a href="{{ MODULE_URL }}create" class="btn btn-primary"><i class="fa fa-plus"></i> {% lang course_btn_add = "Thêm Khóa học mới" %}</a>
+                <a href="{{ MODULE_URL }}create" class="btn btn-primary"><i class="fa fa-plus"></i> {% lang course_btn_add = 'Thêm Khóa học mới' %}</a>
             </div>
         </div>
         <!-- /.box-header -->
@@ -35,7 +35,7 @@
             <table id="treetable" class="table table-responsive table-hover table-striped">
                 <tr>
                     <th style="width:20px"><input id="chkAllCourses" name="chkAll" class="minimal" type="checkbox"></th>
-                    <th style="width:150px;">{% lang course_image = "Hình ảnh" %}</th>
+                    <th style="width:150px;">{% lang course_image = 'Hình ảnh' %}</th>
                     <th style="width:250px">{% lang course_title = 'Tiêu đề' %}</th>
                     <th style="width:200px">{% lang course_teacher = 'Tên giảng viên' %}</th>
                     <th style="width:150px">{% lang course_category = 'Danh mục' %}</th>
@@ -63,9 +63,9 @@
 
                         <td>
                                 {% for category in course.getParents %}
-                                {# {% if not category.isRoot %}<a href="{{ ROOT_URL }}{{ languageBase }}{{ category.getItemSlug }}" target="_blank" title="{% lang noedit article_view_public_title = "Xem nội dung ngoài website" %}"><i class="fa fa-external-link"></i></a>
+                                {# {% if not category.isRoot %}<a href="{{ ROOT_URL }}{{ languageBase }}{{ category.getItemSlug }}" target="_blank" title="{% lang noedit article_view_public_title = 'Xem nội dung ngoài website' %}"><i class="fa fa-external-link"></i></a>
                                 {% else %}<i class="fa fa-external-link text-disabled"></i> {% endif %} #}
-                                <a title="{% lang noedit article_view_category = "Xem bài viết thuộc danh mục" %} {{ category.getTitle }}" href="{{ MODULE_URL }}&category={{ category.getId }}">
+                                <a title="{% lang noedit article_view_category = 'Xem bài viết thuộc danh mục' %} {{ category.getTitle }}" href="{{ MODULE_URL }}&category={{ category.getId }}">
                                     <span class="label label-default">{{ category.getTitle }}</span>
                                 </a><br>
                                 {% endfor %}

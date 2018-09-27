@@ -4,7 +4,7 @@
     <div class="row">
         <div class="col-md-12 form-group">
             <div class="pull-right">
-                <button id="add-businesses" data-url="{{ BASE_URL }}business/selectList&containerId=business-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="btn btn-info">{% lang product_choose_business_btn = "Chọn doanh nghiệp" %}</button>
+                <button id="add-businesses" data-url="{{ BASE_URL }}business/selectList&containerId=business-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="btn btn-info">{% lang product_choose_business_btn = 'Chọn doanh nghiệp' %}</button>
             </div>
         </div>
     </div>
@@ -16,7 +16,7 @@
     <div class="row">
         <div class="col-md-12 form-group">
             <div class="pull-right">
-                <button id="add-businesses" data-url="{{ BASE_URL }}business/selectList&containerId=business-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="btn btn-info">{% lang product_choose_business_btn = "Chọn doanh nghiệp" %}</button>
+                <button id="add-businesses" data-url="{{ BASE_URL }}business/selectList&containerId=business-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="btn btn-info">{% lang product_choose_business_btn = 'Chọn doanh nghiệp' %}</button>
             </div>
         </div>
     </div>

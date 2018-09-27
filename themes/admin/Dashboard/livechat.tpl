@@ -4,7 +4,7 @@
 {% endblock %}
 
 {% block header %}
-    {% lang frontpage_header_livechat = "Live chat support" %}
+    {% lang frontpage_header_livechat = 'Live chat support' %}
 {% endblock %}
 
 {% block body %}

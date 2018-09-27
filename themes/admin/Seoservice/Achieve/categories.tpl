@@ -1,7 +1,7 @@
 <div class="box box-info">
     <div class="box-header width-border">
         <i class="fa fa-bars text-light-blue"></i>
-        <h3 class="box-title">{% lang seoservice_category_list = "Lĩnh vực" %}</h3>
+        <h3 class="box-title">{% lang seoservice_category_list = 'Lĩnh vực' %}</h3>
     </div>
     <div class="box-body table-responsive">
         <table class="table table-responsive table-hover table-striped">

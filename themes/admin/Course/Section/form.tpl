@@ -49,15 +49,15 @@
                         <textarea rows="3" class="form-control" id="section_result" name="result" value="{{ section.getResult }}">{{ section.getResult }}</textarea>
                     </div>
                     <div class="col-md-12 form-group">
-                        <label class="no-margin">{% lang global_status = "Trạng thái" %}</label>
+                        <label class="no-margin">{% lang global_status = 'Trạng thái' %}</label>
                         <div class="radio">
                             <label class="no-padding">
-                                <input type="radio" name="status" value="1"{{ section.getStatus or data is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
+                                <input type="radio" name="status" value="1"{{ section.getStatus or data is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = 'Kích hoạt' %}
                             </label>
                         </div>
                         <div class="radio">
                             <label class="no-padding">
-                                <input type="radio" name="status" value="0"{{ data is defined and section.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
+                                <input type="radio" name="status" value="0"{{ data is defined and section.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = 'Vô hiệu hóa' %}
                             </label>
                         </div>
                     </div>

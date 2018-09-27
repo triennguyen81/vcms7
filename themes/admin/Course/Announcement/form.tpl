@@ -69,19 +69,19 @@
                         <div class="col-md-4 form-group">
                             <label for="banners_key">{% lang courses_key = 'Khoá' %}</label>
                             <input type="text" class="form-control" id="banners_key" name="key" value="{{ banner.getKey }}">
-                            <p class="help-block">{% lang courses_key_help = "Lưu ý: Tính năng này chỉ dành cho Root Admin của VCMS để thiết kế thuộc tính." %}
+                            <p class="help-block">{% lang courses_key_help = 'Lưu ý: Tính năng này chỉ dành cho Root Admin của VCMS để thiết kế thuộc tính.' %}
                             </div>
                             {% endif %}
                             <div class="col-md-4 form-group">
-                                <label>{% lang global_status = "Trạng thái" %}</label>
+                                <label>{% lang global_status = 'Trạng thái' %}</label>
                                 <div class="radio">
                                     <label class="no-padding">
-                                        <input type="radio" name="status" value="1" {{ announcement.getStatus == 1 ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
+                                        <input type="radio" name="status" value="1" {{ announcement.getStatus == 1 ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = 'Kích hoạt' %}
                                     </label>
                                 </div>
                                 <div class="radio">
                                     <label class="no-padding">
-                                        <input type="radio" name="status" value="0" {{ announcement.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
+                                        <input type="radio" name="status" value="0" {{ announcement.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = 'Vô hiệu hóa' %}
                                     </label>
                                 </div>
                             </div>

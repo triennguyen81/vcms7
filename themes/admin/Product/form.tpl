@@ -25,9 +25,9 @@
                     <button id="submit-btn" name="submit" type="submit" value="save" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_save = 'Lưu' %}</button>
                     <a href="#" data-toggle="dropdown" class="btn btn-primary"><i class="fa fa-caret-down"></i></a>
                     <ul class="dropdown-menu">
-                        <li><a data-type="review" class="save-function" href="#">{% lang product_save_review = "Chỉ lưu" %}</a></li>
-                        <li><a data-type="duplicate" class="save-function" href="#">{% lang product_save_duplicate = "Lưu & Nhân bản" %}</a></li>
-                        <li><a data-type="add" class="save-function" href="#">{% lang product_save_new = "Lưu & Tạo mới" %}</a></li>
+                        <li><a data-type="review" class="save-function" href="#">{% lang product_save_review = 'Chỉ lưu' %}</a></li>
+                        <li><a data-type="duplicate" class="save-function" href="#">{% lang product_save_duplicate = 'Lưu & Nhân bản' %}</a></li>
+                        <li><a data-type="add" class="save-function" href="#">{% lang product_save_new = 'Lưu & Tạo mới' %}</a></li>
                     </ul>
                     <button type="button" name="cancel" class="btn btn-default" onclick="location.href='{{ MODULE_URL ~ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) }}'"><i class="fa fa-close"></i> {% lang global_cancel = 'Bỏ qua' %}</button>
                 </div>

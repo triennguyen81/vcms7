@@ -29,7 +29,7 @@
                         <option value="{{ type }}"{{ type == searchType?' selected'}}>{{ LANG.t('file_search_type_'~type, text) }}</option>
                         {% endfor %}
                     </select>
-                    <input style="width: 235px; float: none; display: inline; vertical-align: top" name="keyword" class="inline form-control" placeholder="{% lang noedit file_search_placeholder = "Nhập vào tên folder hoặc file cần tìm" %}" value="{{ keyword }}" />
+                    <input style="width: 235px; float: none; display: inline; vertical-align: top" name="keyword" class="inline form-control" placeholder="{% lang noedit file_search_placeholder = 'Nhập vào tên folder hoặc file cần tìm' %}" value="{{ keyword }}" />
                     <span class="input-group-btn inline">
                         <button class="btn btn-default"><i class="fa fa-search"></i></button>
                     </span>

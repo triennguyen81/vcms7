@@ -52,7 +52,7 @@
                         <td>{{answer.getAuthorId}}</td>
                         <td>{{ question.getContent | raw }} </td>
                         <td id="td-{{ answer.getId }}">
-                            <a class="vs-status" data-id="{{ answer.getId }}" data-status={{ answer.getStatus?'true':'false' }} data-extend="answer" href="#" title="{% if answer.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ answer.getStatus?'on':'off' }}"></i></a>
+                            <a class="vs-status" data-id="{{ answer.getId }}" data-status={{ answer.getStatus?'true':'false' }} data-extend="answer" href="#" title="{% if answer.getStatus %}{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ answer.getStatus?'on':'off' }}"></i></a>
                         </td>
                         <td><a data-url="{{ MODULE_URL }}delete/Answer/{{ answer.getId }}" data-title="{{ answer.getTitle }}" data-toggle="modal" data-target="#modal-confirm" href="#"<i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                     </tr>

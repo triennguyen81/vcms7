@@ -2,7 +2,7 @@
     <div class="box-header">
         <i class="fa fa-bars text-light-blue"></i>
         <h3 class="box-title">{% lang label_list = 'Danh sách' %} {{ module.getName }}</h3>
-        {% if ADMIN.isRoot %}<div class="pull-right"><button data-toggle="modal" data-target="#modal-reset" data-objurl="{{ MODULE_URL }}reset" title="{% lang noedit label_btn_reset = "Thiết lập lại vị trí" %}" class="btn btn-default"><i class="fa fa-retweet"></i></button></div>{% endif %}
+        {% if ADMIN.isRoot %}<div class="pull-right"><button data-toggle="modal" data-target="#modal-reset" data-objurl="{{ MODULE_URL }}reset" title="{% lang noedit label_btn_reset = 'Thiết lập lại vị trí' %}" class="btn btn-default"><i class="fa fa-retweet"></i></button></div>{% endif %}
     </div>
     <!-- /.box-header -->
     <div class="box-body no-padding">

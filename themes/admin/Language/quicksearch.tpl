@@ -4,13 +4,13 @@
         <div class="row">
             <div class="col-md-3"><i class="fa fa-search text-light-blue"></i>
                 <h3 class="box-title">
-                    {% lang language_quick_search = "Tìm nhanh và dịch" %}
+                    {% lang language_quick_search = 'Tìm nhanh và dịch' %}
                 </h3>
             </div>
             <div class="col-md-9">
                 <div class="row">
                     <div class="col-md-5">
-                        <input name="lang_search_value" type="text" class="form-control" placeholder="{% lang noedit language_search_keywords = "Nhập vào từ khoá" %}" value="{{ REQUEST.post('lang_search_value') }}" />
+                        <input name="lang_search_value" type="text" class="form-control" placeholder="{% lang noedit language_search_keywords = 'Nhập vào từ khoá' %}" value="{{ REQUEST.post('lang_search_value') }}" />
                     </div>
                     <div class="col-md-3">
                         <select name="lang_search_code" class="form-control select2">
@@ -29,7 +29,7 @@
                     </div>
                     <div class="col-md-1">
                         <button type="submit" class="btn btn-primary">
-                        {% lang language_btn_search = "Tìm" %}
+                        {% lang language_btn_search = 'Tìm' %}
                         </button>
                     </div>
                 </div>

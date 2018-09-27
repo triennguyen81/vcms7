@@ -49,7 +49,7 @@
             <h3 class="box-title">{% lang cost_list = 'Danh sách Chi phí' %}</h3>
             <div class="pull-right">
                 <a href="{{ MODULE_URL }}create{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-info btn-add">
-                    {% lang store_btn_create = "Thêm mới" %}
+                    {% lang store_btn_create = 'Thêm mới' %}
                 </a>
             </div>
         </div>
@@ -113,9 +113,9 @@
                            <td >
                             <a class="cost_show index-show" href="#" data-id='{{row.getId}}'><i  class="fa fa-eye"></i></a>
                         </td>
-                        <td><a class="index-view" title="{% lang article_btn_edit_hint = "Sửa nội dung bài này" %}" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><img src="{{ VENDOR_THEME_URL }}update.png"
+                        <td><a class="index-view" title="{% lang article_btn_edit_hint = 'Sửa nội dung bài này' %}" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><img src="{{ VENDOR_THEME_URL }}update.png"
                         height="15" width="15"></a></td>
-                        <td><!-- <a title="{% lang article_btn_delete_hint = "Xoá bài này" %}" data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a> -->
+                        <td><!-- <a title="{% lang article_btn_delete_hint = 'Xoá bài này' %}" data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a> -->
                         </td>
                     </tr>
                 {% endfor %}

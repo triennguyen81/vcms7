@@ -22,8 +22,8 @@
                 <div class="table-responsive">
                     <div class="col-md-2">
                         <div id="sticker">
-                            <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = "Xóa hết các mục đã chọn" %}">
-                                <i class="fa fa-remove"></i> {% lang global_delete = "Xóa" %}
+                            <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = 'Xóa hết các mục đã chọn' %}">
+                                <i class="fa fa-remove"></i> {% lang global_delete = 'Xóa' %}
                             </button>
                         </div>
                     </div>
@@ -39,7 +39,7 @@
                             <th>{{ LANG.t('user_gender',"Giới tính") }}</th>
                             <th>{{ LANG.t('user_register_date',"Ngày đăng ký") }}</th>
                             <th style="width: 80px">{{ LANG.t('global_status',"Trạng thái") }}</th>
-                            <th style="width: 50px">{% lang global_btn_edit = "Sửa" %}</th>
+                            <th style="width: 50px">{% lang global_btn_edit = 'Sửa' %}</th>
                             <th style="width: 50px">{{ LANG.t('global_delete',"Xóa") }}</th>
                         </tr>
                         {% for item in items %}
@@ -69,7 +69,7 @@
                             <td>{{ item.getRegisterDate }}</td>
                             <td id="td-{{ item.getId }}">
                                 <hasperm>
-                                    <a class="vs-status" data-id="{{ item.getId }}" data-status={{ item.getStatus?'true':'false' }} href="#" title="{% if item.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ item.getStatus?'on':'off' }}"></i></a>
+                                    <a class="vs-status" data-id="{{ item.getId }}" data-status={{ item.getStatus?'true':'false' }} href="#" title="{% if item.getStatus %}{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ item.getStatus?'on':'off' }}"></i></a>
                                 </hasperm>
                             </td>
                             <td>

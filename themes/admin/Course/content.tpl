@@ -29,7 +29,7 @@
         <div class="box-header">
             <h2 class="box-title"><i class="fa fa-book"></i> {{ course.getTitle }}</h2>
             <div class="pull-right">
-                <a href="{{ MANAGE_URL }}addSection" class="btn btn-primary"><i class="fa fa-plus"></i> {% lang course_btn_add_section = "Thêm Chương mới" %}</a>
+                <a href="{{ MANAGE_URL }}addSection" class="btn btn-primary"><i class="fa fa-plus"></i> {% lang course_btn_add_section = 'Thêm Chương mới' %}</a>
             </div>
         </div>
     </div>
@@ -47,7 +47,7 @@
                         <a href="{{ MANAGE_URL }}editSection/{{ section.getId }}" class="btn btn-default clickable"><i class="fa fa-edit text-blue">&nbsp;</i></a>
                         <a data-url="{{ MODULE_URL }}delete/section/{{ section.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#" class="btn btn-default clickable"><i class="text-red fa fa-close">&nbsp;</i></a>
                     </div>
-                    <button class="btn btn-primary dropdown-toggle clickable" type="button" data-toggle="dropdown">{% lang lecture_btn_add = "Thêm Bài Học" %}
+                    <button class="btn btn-primary dropdown-toggle clickable" type="button" data-toggle="dropdown">{% lang lecture_btn_add = 'Thêm Bài Học' %}
                     <span class="caret"></span></button>
                     <ul class="dropdown-menu">
                     {% for type,value in constant('VSCourseLectureType::TYPES') %}
@@ -60,11 +60,11 @@
                 <table id="treetable" class="table table-responsive table-hover table-striped">
                     <tr>
                         <th style="width:20px"><input id="chkAllCourses" name="chkAll" class="minimal" type="checkbox"></th>
-                        <th style="width:150px;">{% lang lecture_order = "Số thứ tự" %}</th>
-                        <th style="width:100px;">{% lang lecture_title = "Tên bài hoc" %}</th>
-                        <th style="width:150px;">{% lang lecture_introduce = "GIỚI THIỆU" %}</th>
-                        <th style="width:200px;">{% lang lecture_description = "MÔ TẢ" %}</th>
-                        <th style="width:80px;">{% lang lecture_type = "Loại" %}</th>
+                        <th style="width:150px;">{% lang lecture_order = 'Số thứ tự' %}</th>
+                        <th style="width:100px;">{% lang lecture_title = 'Tên bài hoc' %}</th>
+                        <th style="width:150px;">{% lang lecture_introduce = 'GIỚI THIỆU' %}</th>
+                        <th style="width:200px;">{% lang lecture_description = 'MÔ TẢ' %}</th>
+                        <th style="width:80px;">{% lang lecture_type = 'Loại' %}</th>
                         <th style="width:80px">{% lang global_status = 'Trạng thái' %}</th>
                         <th style="width:40px">{% lang global_edit = 'Sửa' %}</th>
                         <th style="width:40px">{% lang global_delete = 'Xoá' %}</th>
@@ -93,7 +93,7 @@
                             </select>
                         </td>
                         <td id="td-{{lecture.getId }}">
-                            <a class="vs-status" data-id="{{ lecture.getId }}" data-status={{ lecture.getStatus?'true':'false' }} href="#" title="{% if lecture.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ lecture.getStatus?'on':'off' }}"></i></a>
+                            <a class="vs-status" data-id="{{ lecture.getId }}" data-status={{ lecture.getStatus?'true':'false' }} href="#" title="{% if lecture.getStatus %}{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ lecture.getStatus?'on':'off' }}"></i></a>
                         </td>
                         <td>
                             <a href="{{ MANAGE_URL }}editLecture/{{ lecture.getId }}/{{ lecture.getType }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>

@@ -12,11 +12,22 @@
 
 require_once __DIR__ . DS . "VSVersion" . PHP_EXT;
 class VSSystem {
+	public static function requireFile($path = '') {
+		$path = str_replace(['\\','/'], DS, $path);
+
+		$fullPath = VS_ROOT_PATH.$path;
+
+		if(!VSFile::exists($fullPath)) {
+			throw new VSException(__METHOD__.' - File not found: '.$fullPath);
+		}
+
+		require_once $fullPath;
+	}
 
 	public static function hasMethod($object, $name)  {
 		return method_exists($object, $name);
 	}
-	
+
 	public static function hasClass($name = '') {
 		return class_exists($name);
 	}

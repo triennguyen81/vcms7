@@ -29,22 +29,22 @@
                 <div class="form-group col-md-3">
                     <label for="title">{% lang contact_department_title = 'Tên bộ phận' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                     <input type="text" class="form-control" id="title" name="title" value="{{ information.getTitle }}">
-                    <p class="help-block">{% lang contact_department_title_help = "Ví dụ: Hỗ trợ kỹ thuật, Phòng kinh doanh,..." %}.</p>
+                    <p class="help-block">{% lang contact_department_title_help = 'Ví dụ: Hỗ trợ kỹ thuật, Phòng kinh doanh,...' %}.</p>
                 </div>
                 <div class="form-group col-md-3">
                     <label for="email">{% lang contact_department_email = 'Email' %}</label>
                     <input type="text" class="{{ information.email is not empty?'field-string-autoupdate ' }}form-control" id="email" {% if information.email.getId is empty %}name="fields[string][emails][0]"{% else %}data-id="{{ information.email.getId }}"{% endif %} value="{{ information.email }}">
-                    <p class="help-block">{% lang contact_department_email_help = "Ví dụ: sales@vietsol.net" %}.</p>
+                    <p class="help-block">{% lang contact_department_email_help = 'Ví dụ: sales@vietsol.net' %}.</p>
                 </div>
                 <div class="form-group col-md-3">
                     <label for="phone">{% lang contact_department_phone = 'Điện thoại' %}</label>
                     <input type="text" class="{{ information.phone is not empty?'field-string-autoupdate ' }}form-control" id="phone" {% if information.phone.getId is empty %}name="fields[string][phones][0]"{% else %}data-id="{{ information.phone.getId }}"{% endif %} value="{{ information.phone }}">
-                    <p class="help-block">{% lang contact_department_phone_help = "Ví dụ: +84-28-6296 2066" %}.</p>
+                    <p class="help-block">{% lang contact_department_phone_help = 'Ví dụ: +84-28-6296 2066' %}.</p>
                 </div>
                 <div class="form-group col-md-3">
                     <label for="fax">{% lang contact_department_fax = 'Fax' %}</label>
                     <input type="text" class="{{ information.fax is not empty?'field-string-autoupdate ' }}form-control" id="fax" {% if information.fax.getId is empty %}name="fields[string][faxes][0]"{% else %}data-id="{{ information.fax.getId }}"{% endif %} value="{{ information.fax }}">
-                    <p class="help-block">{% lang contact_department_phone_help = "Ví dụ: +84-28-6296 2066" %}.</p>
+                    <p class="help-block">{% lang contact_department_phone_help = 'Ví dụ: +84-28-6296 2066' %}.</p>
                 </div>
             </div>
             <div class="row">

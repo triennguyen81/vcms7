@@ -10,7 +10,7 @@
     <div class="box box-info">
         <div class="box-header">
             <div class="pull-right btn-group">
-                <a href="{{ MODULE_URL }}" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = "Quay lại" %}</a>
+                <a href="{{ MODULE_URL }}" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = 'Quay lại' %}</a>
                 <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = 'Lưu' %}</button>
             </div>
             <i class="fa fa-sign-in text-light-blue"></i>
@@ -31,7 +31,7 @@
                             <div class="input-group-addon">
                                 <i class="fa fa-calendar"></i>
                             </div>
-                           <input type="text" placeholder="{% lang noedit warehouse_date_today = "Hôm nay" %}" class="datepicker form-control" name="date" />
+                           <input type="text" placeholder="{% lang noedit warehouse_date_today = 'Hôm nay' %}" class="datepicker form-control" name="date" />
                         </div>
                     </div>
                 </div>
@@ -40,7 +40,7 @@
                         <table class="vs-table vs-table-bordered table table-responsive table-hover table-striped" style="max-width: 1000px;">
                             <thead>
                                 <tr>
-                                    <th style="width: 30px;" rowspan=2>{% lang warehouse_no = "STT" %}
+                                    <th style="width: 30px;" rowspan=2>{% lang warehouse_no = 'STT' %}
                                     <th rowspan=2>{% lang warehouse_product = 'Sản phẩm' %}</th>
                                     <th style="width: 120px;" rowspan=2>{% lang warehouse_title_quantity = 'Số lượng' %}</th>
                                     <th style="width: 180px;" rowspan=2>{% lang warehouse_unit = 'Đơn vị tính' %}</th>
@@ -84,13 +84,13 @@
                 </div>
             </div>
             <div class="col-lg-6 form-group">
-                <label>{% lang warehouse_note = "Ghi chú" %}</label>
+                <label>{% lang warehouse_note = 'Ghi chú' %}</label>
                 <textarea rows=5 name="note" class="form-control" placeholder="{% lang warehouse_note_placeholder = 'Bạn cần ghi chú? Nhập nội dung tại đây...' %}"></textarea>
             </div>
         </div><!-- .box-body -->
         <div class="box-footer">
             <div class="pull-right btn-group">
-                <a href="{{ MODULE_URL }}" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = "Quay lại" %}</a>
+                <a href="{{ MODULE_URL }}" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = 'Quay lại' %}</a>
                 <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = 'Lưu' %}</button>
             </div>
             <p class="help-block"><i class="fa fa-exclamation-circle text-yellow"></i> {% lang warehouse_tracking_warning = 'Vui lòng cân nhắc kỹ trước khi muốn xoá những hạng mục trên. Những hạng mục bị xoá cũng sẽ bị xoá khỏi bảng báo cáo ghi nhận nhập hàng.' %}</p>

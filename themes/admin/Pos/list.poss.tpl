@@ -5,15 +5,15 @@
         <thead>
             <tr>
                 <th style="width: 30px">
-                    <a title="{% lang noedit global_sort_by_this_column = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}all&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">ID</a>
+                    <a title="{% lang noedit global_sort_by_this_column = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}all&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">ID</a>
                 </th>
                 <th class="pos-title">
-                    <a title="{% lang noedit global_sort_by_this_column = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}all&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang pos_name = 'Tên cửa hàng' %}</a>
+                    <a title="{% lang noedit global_sort_by_this_column = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}all&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang pos_name = 'Tên cửa hàng' %}</a>
                 </th>
-                <th class="pos-list-action" style="min-width: 135px">{% lang pos_action = "Tác vụ" %}</th>
+                <th class="pos-list-action" style="min-width: 135px">{% lang pos_action = 'Tác vụ' %}</th>
                 <th class="hidden-xs hidden-sm" style="width: 120px">{% lang pos_phone = 'Điện thoại' %}</th>
                 <th class="hidden-xs hidden-sm hidden-md" style="width: 200px">{% lang pos_address = 'Địa chỉ' %}</th>
-                <th class="hidden-xs hidden-sm"><a title="{% lang noedit global_sort_by_this_column = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}all&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang pos_created_at = "Ngày tạo" %}</a></th>
+                <th class="hidden-xs hidden-sm"><a title="{% lang noedit global_sort_by_this_column = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}all&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang pos_created_at = 'Ngày tạo' %}</a></th>
                 {% hasperm 'pos/edit' %}<th class="pos-list-action" style="width: 80px"><hasperm>{% lang global_status = 'Trạng thái' %}</hasperm></th>{% endperm %}
                 {% if ADMIN.hasPermission('pos/edit') or ADMIN.hasPermission('pos/recover') or ADMIN.hasPermission('pos/trash') or ADMIN.hasPermission('pos/delete') %}<th class="pos-list-action" style="min-width: 95px">{% lang pos_function = 'Điều chỉnh' %}</th>{% endif %}
             </tr>
@@ -52,7 +52,7 @@
                 <td class="hidden-xs hidden-sm">{{ row.getPhone }}</td>
                 <td class="hidden-xs hidden-sm hidden-md">{{ row.getAddress }}</td>
                 <td class="hidden-xs hidden-sm">{{ row.getCreatedAt|date('d/m/Y') }}</td>
-                {% hasperm 'pos/edit' %}<td class="pos-list-action"><hasperm><a class="vs-status" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang noedit global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang noedit global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a></hasperm></td>{% endperm %}
+                {% hasperm 'pos/edit' %}<td class="pos-list-action"><hasperm><a class="vs-status" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang noedit global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang noedit global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a></hasperm></td>{% endperm %}
                 <td class="btn-group pos-list-action">
                 {% if REQUEST.vs(2) != 'trash' %}{% hasperm 'pos/edit' %}<a href="{{ MODULE_URL }}edit/{{ row.getId }}" class="btn btn-info"><i class="fa fa-edit"></i></a>{% endperm %}{% endif %}
                 {% if (REQUEST.vs(2) == 'trash' or REQUEST.vs(2) == 'all') and row.isDeleted %}

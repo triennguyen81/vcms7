@@ -24,9 +24,9 @@
                     <button id="submit-btn" name="submit" type="submit" value="save" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_save = 'Lưu' %}</button>
                     <a href="#" data-toggle="dropdown" class="btn btn-primary"><i class="fa fa-caret-down"></i></a>
                     <ul class="dropdown-menu">
-                        <li><a data-type="review" class="save-function" href="#">{% lang product_save_review = "Chỉ lưu" %}</a></li>
-                        <li><a data-type="duplicate" class="save-function" href="#">{% lang product_save_duplicate = "Lưu & Nhân bản" %}</a></li>
-                        <li><a data-type="add" class="save-function" href="#">{% lang product_save_new = "Lưu & Tạo mới" %}</a></li>
+                        <li><a data-type="review" class="save-function" href="#">{% lang product_save_review = 'Chỉ lưu' %}</a></li>
+                        <li><a data-type="duplicate" class="save-function" href="#">{% lang product_save_duplicate = 'Lưu & Nhân bản' %}</a></li>
+                        <li><a data-type="add" class="save-function" href="#">{% lang product_save_new = 'Lưu & Tạo mới' %}</a></li>
                     </ul>
                     <button type="button" name="cancel" class="btn btn-default" onclick="location.href='{{ MODULE_URL ~ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) }}'"><i class="fa fa-close"></i> {% lang global_cancel = 'Bỏ qua' %}</button>
                 </div>
@@ -37,10 +37,10 @@
             <table class="table table-responsive table-hover table-striped">
                 <thead>
                     <tr>
-                        <th style="width: 30px;">{% lang product_unit_no = "STT" %}</th>
-                        <th style="width: 250px;">{% lang product_unit_product = "Sản phẩm" %}</th>
-                        <th style="width: 116px;">{% lang product_unit_exchange_from = "Quy đổi từ" %}</th>
-                        <th>{% lang product_unit_exchange = "Quy đổi" %}</th>
+                        <th style="width: 30px;">{% lang product_unit_no = 'STT' %}</th>
+                        <th style="width: 250px;">{% lang product_unit_product = 'Sản phẩm' %}</th>
+                        <th style="width: 116px;">{% lang product_unit_exchange_from = 'Quy đổi từ' %}</th>
+                        <th>{% lang product_unit_exchange = 'Quy đổi' %}</th>
                         <th style="width: 50px;"></th>
                     </tr>
                 </thead>
@@ -62,8 +62,8 @@
                 <tfoot>
                     <tr>
                         <td colspan=5>
-                            <p class="inline help-block">{% lang product_quick_create_help = "Không tìm thấy trong danh sách lựa chọn ở trên?" %}</p>
-                            <button data-toggle="modal" data-target="#modal-product" type="button" class="inline btn btn-info"><i class="fa fa-plus"></i> {% lang product_btn_quick_create = "Thêm sản phẩm mới" %}</button>
+                            <p class="inline help-block">{% lang product_quick_create_help = 'Không tìm thấy trong danh sách lựa chọn ở trên?' %}</p>
+                            <button data-toggle="modal" data-target="#modal-product" type="button" class="inline btn btn-info"><i class="fa fa-plus"></i> {% lang product_btn_quick_create = 'Thêm sản phẩm mới' %}</button>
                         </td>
                     </tr>
                 </tfoot>

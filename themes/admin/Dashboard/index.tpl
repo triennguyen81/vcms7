@@ -6,9 +6,9 @@
   <!-- <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/daterangepicker/daterangepicker-bs3.css"> -->
 {% endblock %}
 {% block header %}
-  {% lang frontpage_header = "Dashboard" %}
+  {% lang frontpage_header = 'Dashboard' %}
   <small>
-  {% lang frontpage_sm_header = "Bảng điều khiển" %}
+  {% lang frontpage_sm_header = 'Bảng điều khiển' %}
   </small>
 {% endblock %}
 {% block body %}

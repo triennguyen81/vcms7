@@ -8,6 +8,8 @@
  * @since VCMS 7.5
  */
 
+require_once __DIR__.DS.'Type'.DS.'autoload'.PHP_EXT;
+
 class VSHospitalModel extends VSModelBackend {
-    
+
 }

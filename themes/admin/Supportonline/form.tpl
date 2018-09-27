@@ -6,9 +6,9 @@
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                     <h4 class="modal-title">
                     {% if data.getId %}
-                        <i class="fa fa-edit text-light-blue"></i> {% lang supportonline_edit = "Chỉnh sửa thông tin" %}
+                        <i class="fa fa-edit text-light-blue"></i> {% lang supportonline_edit = 'Chỉnh sửa thông tin' %}
                     {% else %}
-                        <i class="fa fa-plus-circle text-light-blue"></i> {% lang supportonline_add = "Thêm nhân sự mới" %}
+                        <i class="fa fa-plus-circle text-light-blue"></i> {% lang supportonline_add = 'Thêm nhân sự mới' %}
                     {% endif %}</h4>
                   </div>
                   <div class="modal-body">
@@ -16,58 +16,58 @@
                         <div class="box-body">
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label>{% lang global_name = "Tên" %} <small class="label bg-red">{% lang global_required = "Bắt buộc" %}</small></label>
+                                    <label>{% lang global_name = 'Tên' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                                     <input tabindex=1 class="form-control" type="text" name="name" value="{{ data.getName }}" />
                                 </div>
                                 <div class="form-group">
-                                    <label>{% lang supportonline_phone = "Điện thoại" %}</label>
+                                    <label>{% lang supportonline_phone = 'Điện thoại' %}</label>
                                     <input tabindex=3 class="form-control" type="text" name="phone" value="{{ data.getPhone }}" />
                                 </div>
                                 <div class="form-group">
-                                    <label>{% lang supportonline_skype = "Skype" %}</label>
+                                    <label>{% lang supportonline_skype = 'Skype' %}</label>
                                     <input tabindex=5 class="form-control" type="text" name="skype" value="{{ data.getSkype }}" />
                                 </div>
                                 <div class="form-group">
-                                    <label>{% lang supportonline_zalo = "Zalo" %}</label>
+                                    <label>{% lang supportonline_zalo = 'Zalo' %}</label>
                                     <input tabindex=5 class="form-control" type="text" name="zalo" value="{{ data.getZalo }}" />
                                 </div>
                                 <div class="form-group">
-                                    <label for="support_online_labels">{% lang supportonline_dep = "Phòng ban/Bộ phận" %} <small class="label bg-red"></small></label>
+                                    <label for="support_online_labels">{% lang supportonline_dep = 'Phòng ban/Bộ phận' %} <small class="label bg-red"></small></label>
                                     {% set fieldName = 'support_online_labels' %}
                                     {% include 'Label/checklist.tpl' %}
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label>{% lang supportonline_email = "Email" %}</label>
+                                    <label>{% lang supportonline_email = 'Email' %}</label>
                                     <input tabindex=2 class="form-control" type="text" name="email" value="{{ data.getEmail }}" />
                                 </div>
                                 <div class="form-group">
-                                    <label>{% lang supportonline_mobile = "Di động" %}</label>
+                                    <label>{% lang supportonline_mobile = 'Di động' %}</label>
                                     <input tabindex=4 class="form-control" type="text" name="mobile" value="{{ data.getMobile }}" />
                                 </div>
                                 <div class="form-group">
-                                    <label>{% lang supportonline_yahoo = "Yahoo" %}</label>
+                                    <label>{% lang supportonline_yahoo = 'Yahoo' %}</label>
                                     <input tabindex=6 class="form-control" type="text" name="yahoo" value="{{ data.getYahoo }}" />
                                 </div>
                                 <div class="form-group">
-                                    <label>{% lang supportonline_viber = "Viber" %}</label>
+                                    <label>{% lang supportonline_viber = 'Viber' %}</label>
                                     <input tabindex=6 class="form-control" type="text" name="viber" value="{{ data.getViber }}" />
                                 </div>
                                 <div class="form-group">
-                                    <label>{% lang supportonline_order = "Thứ tự" %}</label>
+                                    <label>{% lang supportonline_order = 'Thứ tự' %}</label>
                                     <input type="text" class="form-control" name="order" value="{{ data.getOrder }}" />
                                 </div>
                                 <div class="form-group">
-                                    <label>{% lang global_status = "Trạng thái" %}</label>
+                                    <label>{% lang global_status = 'Trạng thái' %}</label>
                                     <div class="radio">
                                         <label class="no-padding">
-                                            <input class="minimal" type="radio" name="status" value="1"{{ data.getStatus or data.getStatus is not defined ? 'checked="checked"' }} /> {% lang global_enable = "Kích hoạt" %}
+                                            <input class="minimal" type="radio" name="status" value="1"{{ data.getStatus or data.getStatus is not defined ? 'checked="checked"' }} /> {% lang global_enable = 'Kích hoạt' %}
                                         </label>
                                     </div>
                                     <div class="radio">
                                         <label class="no-padding">
-                                            <input class="minimal" type="radio" name="status" value="0"{{ data.getStatus is defined and data.getStatus == 0 ? 'checked="checked"' }} /> {% lang global_disable = "Vô hiệu hóa" %}
+                                            <input class="minimal" type="radio" name="status" value="0"{{ data.getStatus is defined and data.getStatus == 0 ? 'checked="checked"' }} /> {% lang global_disable = 'Vô hiệu hóa' %}
                                         </label>
                                     </div>
                                 </div>
@@ -77,8 +77,8 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                  <button type="submit" class="pull-left btn btn-primary">{% if edit %}{% lang project_btn_edit = "Chỉnh sửa" %}{% else %}{% lang project_btn_add = "Thêm" %}{% endif %}</button>
-                  <button type="button" class="btn btn-default" {% if edit %}onclick="location.href='{{ MODULE_URL }}'"{% else %}data-dismiss="modal"{% endif %}>{% lang project_form_close = "Bỏ qua" %}</button>
+                  <button type="submit" class="pull-left btn btn-primary">{% if edit %}{% lang project_btn_edit = 'Chỉnh sửa' %}{% else %}{% lang project_btn_add = 'Thêm' %}{% endif %}</button>
+                  <button type="button" class="btn btn-default" {% if edit %}onclick="location.href='{{ MODULE_URL }}'"{% else %}data-dismiss="modal"{% endif %}>{% lang project_form_close = 'Bỏ qua' %}</button>
                 </div>
             </div><!-- /.modal-content -->
         </div><!-- /.modal-dialog -->

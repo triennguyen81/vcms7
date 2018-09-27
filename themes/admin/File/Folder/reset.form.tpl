@@ -13,7 +13,7 @@ Sau khi bấm nút thực hiện, hệ thống sẽ tự động xử lý và re
 </div>
 <div class="form-group">
 	<div class="col-xs-12">
-        <button class="btn btn-primary pull-right" type="submit">{% lang file_import_btn = "Thực hiện" %}</button>
+        <button class="btn btn-primary pull-right" type="submit">{% lang file_import_btn = 'Thực hiện' %}</button>
     </div>
 </div>
 </form>

@@ -9,7 +9,7 @@
 <table class="table table-responsive table-hover table-striped" style="max-width: 1000px;">
     <thead>
         <tr>
-            <th style="width: 30px" rowspan="2">{% lang global_number = "STT" %}
+            <th style="width: 30px" rowspan="2">{% lang global_number = 'STT' %}
             <th>{% lang pos_title = 'Tên cửa hàng' %}</th>
             <th style="width: 200px">{% lang pos_role = 'Vai trò' %}</th>
             <th style="width: 80px">{% lang pos_reset = 'Huỷ vai trò' %}</th>

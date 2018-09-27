@@ -12,5 +12,5 @@
         <tbody>
         </tbody>
     </table>
-    <button id="btn-file-start-upload" class="btn btn-primary">{% lang file_btn_start_upload = "Bắt đầu tải file" %}</button>
+    <button id="btn-file-start-upload" class="btn btn-primary">{% lang file_btn_start_upload = 'Bắt đầu tải file' %}</button>
 </div>

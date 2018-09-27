@@ -2,10 +2,10 @@
     <table class="text-option table-dragable table table-hover table-striped">
         <thead>
             <tr>
-                <th>{% lang product_price = "Giá" %}</th>
-                <th>{% lang product_price_type = "Loại giá" %}</th>
-                <th>{% lang product_option_item_sku = "Mã tuỳ chọn" %}</th>
-                <th>{% lang product_option_item_max_characters = "Số ký tự tối đa" %}</th>
+                <th>{% lang product_price = 'Giá' %}</th>
+                <th>{% lang product_price_type = 'Loại giá' %}</th>
+                <th>{% lang product_option_item_sku = 'Mã tuỳ chọn' %}</th>
+                <th>{% lang product_option_item_max_characters = 'Số ký tự tối đa' %}</th>
             </tr>
         </thead>
         <tbody class="option-item-container">
@@ -16,8 +16,8 @@
                 </td>
                 <td>
                     <select name="product_option_new_item_price_type" class="form-control">
-                        <option value="{{ constant('VSProductPriceType::FIXED') }}">{% lang product_price_type_fixed = "Số tiền" %}</option>
-                        <option value="{{ constant('VSProductPriceType::PERCENT') }}">{% lang product_price_type_percent = "Phần trăm" %}</option>
+                        <option value="{{ constant('VSProductPriceType::FIXED') }}">{% lang product_price_type_fixed = 'Số tiền' %}</option>
+                        <option value="{{ constant('VSProductPriceType::PERCENT') }}">{% lang product_price_type_percent = 'Phần trăm' %}</option>
                     </select>
                 </td>
                 <td><input name="product_option_new_item_sku" type="text" class="form-control" /></td>
@@ -28,11 +28,11 @@
     <table class="file-option table-dragable table table-hover table-striped">
         <thead>
             <tr>
-                <th>{% lang product_price = "Giá" %}</th>
-                <th>{% lang product_price_type = "Loại giá" %}</th>
-                <th>{% lang product_option_item_sku = "Mã tuỳ chọn" %}</th>
-                <th>{% lang product_option_item_extensions = "Đuôi file cho phép" %}</th>
-                <th>{% lang product_option_item_max_size = "Kích thước ảnh tối đa" %}</th>
+                <th>{% lang product_price = 'Giá' %}</th>
+                <th>{% lang product_price_type = 'Loại giá' %}</th>
+                <th>{% lang product_option_item_sku = 'Mã tuỳ chọn' %}</th>
+                <th>{% lang product_option_item_extensions = 'Đuôi file cho phép' %}</th>
+                <th>{% lang product_option_item_max_size = 'Kích thước ảnh tối đa' %}</th>
                 <th>&nbsp;</th>
             </tr>
         </thead>
@@ -44,8 +44,8 @@
                 </td>
                 <td>
                     <select name="product_option_new_item_price_type" class="form-control">
-                        <option value="{{ constant('VSProductPriceType::FIXED') }}">{% lang product_price_type_fixed = "Số tiền" %}</option>
-                        <option value="{{ constant('VSProductPriceType::PERCENT') }}">{% lang product_price_type_percent = "Phần trăm" %}</option>
+                        <option value="{{ constant('VSProductPriceType::FIXED') }}">{% lang product_price_type_fixed = 'Số tiền' %}</option>
+                        <option value="{{ constant('VSProductPriceType::PERCENT') }}">{% lang product_price_type_percent = 'Phần trăm' %}</option>
                     </select>
                 </td>
                 <td><input name="product_option_new_item_sku" type="text" class="form-control" /></td>
@@ -58,10 +58,10 @@
     <table class="select-option table-dragable table table-hover table-striped">
         <thead>
             <tr>
-                <th>{% lang product_option_item_title = "Tiêu đề" %}</th>
-                <th>{% lang product_price = "Giá" %}</th>
-                <th>{% lang product_price_type = "Loại giá" %}</th>
-                <th>{% lang product_option_item_sku = "Mã tuỳ chọn" %}</th>
+                <th>{% lang product_option_item_title = 'Tiêu đề' %}</th>
+                <th>{% lang product_price = 'Giá' %}</th>
+                <th>{% lang product_price_type = 'Loại giá' %}</th>
+                <th>{% lang product_option_item_sku = 'Mã tuỳ chọn' %}</th>
                 <th>&nbsp;</th>
             </tr>
         </thead>
@@ -74,8 +74,8 @@
                 <td><input name="product_option_new_item_price" type="text" class="vsnumber form-control" /></td>
                 <td>
                     <select name="product_option_new_item_price_type" class="form-control">
-                        <option value="{{ constant('VSProductPriceType::FIXED') }}">{% lang product_price_type_fixed = "Số tiền" %}</option>
-                        <option value="{{ constant('VSProductPriceType::PERCENT') }}">{% lang product_price_type_percent = "Phần trăm" %}</option>
+                        <option value="{{ constant('VSProductPriceType::FIXED') }}">{% lang product_price_type_fixed = 'Số tiền' %}</option>
+                        <option value="{{ constant('VSProductPriceType::PERCENT') }}">{% lang product_price_type_percent = 'Phần trăm' %}</option>
                     </select>
                 </td>
                 <td><input name="product_option_new_item_sku" type="text" class="reset form-control" /></td>
@@ -83,15 +83,15 @@
             </tr>
         </tbody>
         <tfoot>
-            <tr><td colspan=5><button type="button" class="add-value btn btn-default">{% lang product_option_addvalue = "Thêm giá trị" %}</button></td></tr>
+            <tr><td colspan=5><button type="button" class="add-value btn btn-default">{% lang product_option_addvalue = 'Thêm giá trị' %}</button></td></tr>
         </tfoot>
     </table>
     <table class="date-time-option table-dragable table table-hover table-striped">
         <thead>
             <tr>
-                <th>{% lang product_price = "Giá" %}</th>
-                <th>{% lang product_price_type = "Loại giá" %}</th>
-                <th>{% lang product_option_item_sku = "Mã tuỳ chọn" %}</th>
+                <th>{% lang product_price = 'Giá' %}</th>
+                <th>{% lang product_price_type = 'Loại giá' %}</th>
+                <th>{% lang product_option_item_sku = 'Mã tuỳ chọn' %}</th>
             </tr>
         </thead>
         <tbody class="connected-sortable">
@@ -102,8 +102,8 @@
                 </td>
                 <td>
                     <select name="product_option_new_item_price_type" class="form-control">
-                        <option value="{{ constant('VSProductPriceType::FIXED') }}">{% lang product_price_type_fixed = "Số tiền" %}</option>
-                        <option value="{{ constant('VSProductPriceType::PERCENT') }}">{% lang product_price_type_percent = "Phần trăm" %}</option>
+                        <option value="{{ constant('VSProductPriceType::FIXED') }}">{% lang product_price_type_fixed = 'Số tiền' %}</option>
+                        <option value="{{ constant('VSProductPriceType::PERCENT') }}">{% lang product_price_type_percent = 'Phần trăm' %}</option>
                     </select>
                 </td>
                 <td><input name="product_option_new_item_sku" type="text" class="form-control" /></td>

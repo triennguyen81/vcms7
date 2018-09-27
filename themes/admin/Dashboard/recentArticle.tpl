@@ -16,7 +16,7 @@
                     <i class="fa fa-newspaper-o" aria-hidden="true"></i>
                   </div>
                   <div class="product-info">
-                  <a title="{% lang noedit article_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" data-name="title" class="editable-text product-title" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getTitle }}" data-url="{{ BASE_URL }}/article/updateField" href="javascript:void(0);">
+                  <a title="{% lang noedit article_edit_hint = 'Bấm vào đây để chỉnh sửa tiêu đề' %}" data-name="title" class="editable-text product-title" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getTitle }}" data-url="{{ BASE_URL }}/article/updateField" href="javascript:void(0);">
                   {{ STRING.safeTruncate(item.getTitle, 80) }}
                       <span class="label label-warning pull-right">{{item.getCreatedAt}}</span></a>
                   </div>

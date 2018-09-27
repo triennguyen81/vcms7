@@ -49,7 +49,7 @@
             <h3 class="box-title">{% lang email_tasks_list = 'Danh sách tác vụ gửi email' %}</h3>
 
             <div class="pull-right">
-                <a href="{{ MODULE_URL }}createTask" class="btn btn-primary" title="{% lang email_task_create_btn = "Tạo tác vụ" %}"><i class="fa fa-send"></i> {% lang email_task_create_btn = "Tạo tác vụ" %}</a>
+                <a href="{{ MODULE_URL }}createTask" class="btn btn-primary" title="{% lang email_task_create_btn = 'Tạo tác vụ' %}"><i class="fa fa-send"></i> {% lang email_task_create_btn = 'Tạo tác vụ' %}</a>
             </div>
         </div>
         <div class="box-body table-responsive no-padding">
@@ -97,10 +97,10 @@
                         {% endif %}
                         </td>
                         <td>
-                            <a title="{% lang noedit email_task_btn_edit_hint = "Sửa nội dung tác vụ này" %}" href="{{ MODULE_URL }}editTask/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ paramsReturn is defined ? '&' ~ paramsReturn }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>
+                            <a title="{% lang noedit email_task_btn_edit_hint = 'Sửa nội dung tác vụ này' %}" href="{{ MODULE_URL }}editTask/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ paramsReturn is defined ? '&' ~ paramsReturn }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>
                         </td>
                         <td>
-                            <a title="{% lang noedit email_task_btn_delete_hint = "Xoá tác vụ này" %}" data-url="{{ MODULE_URL }}deleteTask/{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
+                            <a title="{% lang noedit email_task_btn_delete_hint = 'Xoá tác vụ này' %}" data-url="{{ MODULE_URL }}deleteTask/{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
                         </td>
                     </tr>
                 {% endfor %}

@@ -4,10 +4,10 @@
     <div class="modal-content">
       <div class="modal-header">
         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-        <h4 class="modal-title">{% lang category_migrate = "Chuyển danh mục sang module khác" %}</h4>
+        <h4 class="modal-title">{% lang category_migrate = 'Chuyển danh mục sang module khác' %}</h4>
       </div>
       <div class="modal-body">
-        <p>{% lang category_migrate_help = "Tác vụ này sẽ chuyển danh mục đến vị trí bất kỳ của một module khác. Lưu ý rằng nếu bạn chuyển danh mục có chứa danh mục khác, toàn bộ danh mục con cũng sẽ bị chuyển theo. Để bắt đầu việc chuyển danh mục, bắt đầu bằng cách chọn Module bên dưới." %}</p>
+        <p>{% lang category_migrate_help = 'Tác vụ này sẽ chuyển danh mục đến vị trí bất kỳ của một module khác. Lưu ý rằng nếu bạn chuyển danh mục có chứa danh mục khác, toàn bộ danh mục con cũng sẽ bị chuyển theo. Để bắt đầu việc chuyển danh mục, bắt đầu bằng cách chọn Module bên dưới.' %}</p>
         <div class="row">
             <div class="col-md-6">
                 <div class="form-group">

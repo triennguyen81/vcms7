@@ -38,6 +38,85 @@ class VSHospitalBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_service_header', 'Quản lý dịch vụ'), $link);
     }
 
+    public function postBookingReply()
+    {
+        VSJson::process(function () {
+            $data = $this->request->post();
+
+            if(empty(trim($data['content']))) {
+                throw new VSException('Nội dung không được để trống', 'hospital_booking_reply_content_empty');
+            }
+
+            $booking = VSModel::load($this->model, 'Booking')->getItem($data['booking_id']);
+            // If title is empty set to default
+            $title = $data['title'];
+            if (empty($data['title'])) {
+                $title = $this->lang->t('hospital_booking_reply_default_title',
+                    '[' . VSSetting::s('global_website_name', 'Viet Solution') . '] Phản hồi thông tin đặt lịch khám #' .
+                    $booking->getId()
+                );
+            }
+
+            // Send notification to admin email
+            $mail = VSMail::getInstance();
+            $mail->addReplyTo($data['from']);
+            $mail->addTo($booking->getEmail(), $booking->getName());
+            $ccs = explode(';', $data['cc']);
+            foreach($ccs as $cc) {
+                $mail->addCc($cc);
+            }
+
+            // Just for developer debug
+            if(DEBUG) {
+                $toDevEmail = VSSetting::s('email_dev_address', 'tech@vietsol.net');
+                $toDevName = VSSetting::s('email_dev_name', 'VS System Adminstrator');
+                $mail->addCc($toDevEmail, $toDevName);
+            }
+
+            $mail->setSubject($title);
+            $mail->setMessage($data['content']);
+
+            $mail->send();
+
+            $result['message'] = $this->lang->t('hospital_booking_reply_success', 'Email phản hồi đã được gửi thành công!');
+
+            return $result;
+        });
+    }
+
+    public function viewBooking()
+    {
+        $bookingId = $this->request->vs(2);
+
+        try {
+            $booking = VSModel::load($this->model, 'Booking')->getItem($bookingId);
+            $this->view->render('Hospital/booking.view', [
+                'booking' => $booking,
+            ]);
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to('hospital/booking');
+        }
+    }
+
+    public function deleteBooking()
+    {
+        $bookingId = $this->request->vs(2);
+        $this->delete(VSModel::load($this->model, 'Booking'));
+    }
+
+    public function booking()
+    {
+        $modelBooking = VSModel::load($this->model, 'Booking');
+        $bookings     = $modelBooking->getAll([
+            'paging' => true,
+        ]);
+
+        $this->view->render('Hospital/booking.list', [
+            'bookings' => $bookings,
+        ]);
+    }
+
     public function postSaveDoctor()
     {
         $doctor = $this->_checkRequestId($this->modelDoctor);
@@ -52,14 +131,13 @@ class VSHospitalBackendController extends VSControllerBackend
         if (empty($errors)) {
             try {
                 $this->modelDoctor->start();
-                if(false === $doctor) {
+                if (false === $doctor) {
                     $doctor = $this->modelDoctor->add($data);
                     VSAlert::setSuccess(VSString::format(
                         $this->lang->t('hospital_doctor_add_success', 'Thêm thông tin bác sĩ <b>%s</b> (#%d) thành công!'),
                         $doctor->fullname(), $doctor->getId()
                     ));
-                }
-                else {
+                } else {
                     $doctor = $this->modelDoctor->edit($doctor->getId(), $data);
                     VSAlert::setSuccess(VSString::format(
                         $this->lang->t('hospital_doctor_edit_success', 'Chỉnh sửa thông tin bác sĩ <b>%s</b> (#%d) thành công!'),
@@ -80,18 +158,19 @@ class VSHospitalBackendController extends VSControllerBackend
 
         $this->view->render('Hospital/doctor.form', [
             'doctor'     => $this->modelDoctor->parseInput($this->request->post()),
-            'categories' => $categories
+            'categories' => $categories,
         ]);
     }
 
-    public function editDoctor() {
+    public function editDoctor()
+    {
         $doctor = $this->_checkRequestId($this->modelDoctor);
 
         $rootCategory = $this->modelCategory->getModuleRoot($this->request->vs(0));
         $categories   = $this->modelCategory->getChildren($rootCategory->getId());
         // ddd($categories);
         $this->view->render('Hospital/doctor.form', [
-            'doctor' => $doctor,
+            'doctor'     => $doctor,
             'categories' => $categories,
         ]);
     }

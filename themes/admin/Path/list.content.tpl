@@ -13,9 +13,9 @@
     <td>{{ item.getAltAlias }}</td>
     {% endif %}
     <td>{% if item.getRedirect == constant('VSPath::NON_REDIRECT') %}
-        <a title="{% lang noedit path_type_noredirect = "Đích" %}" href="javascript:void();"><i class="fa text-green fa-crosshairs"></i></a>
+        <a title="{% lang noedit path_type_noredirect = 'Đích' %}" href="javascript:void();"><i class="fa text-green fa-crosshairs"></i></a>
         {% else %}
-        <a title="{% lang noedit path_type_redirect = "Chuyển hướng" %}" href="javascript:void();"><i class="fa text-aqua fa-arrow-circle-right"></i></a>
+        <a title="{% lang noedit path_type_redirect = 'Chuyển hướng' %}" href="javascript:void();"><i class="fa text-aqua fa-arrow-circle-right"></i></a>
         {% endif %}
     </td>
     <td>

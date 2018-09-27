@@ -126,13 +126,13 @@ $(document).ready(function() {
         },
         messages: {
             title: {
-                required: "{% lang product_input_title = "Vui lòng nhập tên sản phẩm" %}"
+                required: "{% lang product_input_title = 'Vui lòng nhập tên sản phẩm' %}"
             },
             sku: {
-                required: "{% lang noedit product_input_sku = "Vui lòng nhập mã sản phẩm" %}"
+                required: "{% lang noedit product_input_sku = 'Vui lòng nhập mã sản phẩm' %}"
             },
             slug: {
-                required: "{% lang noedit product_input_slug = "Vui lòng nhập đường dẫn SEO" %}"
+                required: "{% lang noedit product_input_slug = 'Vui lòng nhập đường dẫn SEO' %}"
             }
         },
     });

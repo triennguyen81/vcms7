@@ -80,7 +80,7 @@ class VSHospitalInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('time')->setDateTime()->addComment('Thời gian book')
                 ->addColumn('doctor_id')->setInt()->unsigned()->addComment('Id bác sĩ')
                 ->addColumn('doctor_name')->setVarchar(64)->addComment('Tên bác sĩ')
-                ->addCreatedAt()->addUpdatedAt()
+                ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addForeignKey('user_id', 'id', 'users')->fkDelete('SET NULL')->fkUpdate('CASCADE')
                 ->addForeignKey('doctor_id', 'id', 'doctors')->fkDelete('SET NULL')->fkUpdate('CASCADE')
         ;

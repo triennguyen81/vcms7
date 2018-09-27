@@ -3,7 +3,7 @@
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/timepicker/bootstrap-timepicker.min.css">
 {% endblock %}
 {% block header %}
-    {% lang class_header = "Quản lý lớp học" %}
+    {% lang class_header = 'Quản lý lớp học' %}
 {% endblock %}
 {% block body %}
 <div class="col-md-12">
@@ -14,8 +14,8 @@
             {% if not edit %}<i class="fa fa-plus-circle text-light-blue"></i>
             {% else %}<i class="fa fa-edit text-light-blue"></i>{% endif %}
             <h3 class="box-title">
-                {% if not class.getId %}{% lang elearning_create_class_title = "Tạo Lớp học mới" %}
-                {% else %}{% lang elearning_edit_class_title = "Chỉnh sửa Lớp học: " %} <b>{{ class.getTitle }}</b>{% endif %}
+                {% if not class.getId %}{% lang elearning_create_class_title = 'Tạo Lớp học mới' %}
+                {% else %}{% lang elearning_edit_class_title = 'Chỉnh sửa Lớp học: ' %} <b>{{ class.getTitle }}</b>{% endif %}
             </h3>
             <div id="sticker" class="pull-right">
                 <div class="pull-right btn-group">
@@ -29,7 +29,7 @@
              <div class="nav-tabs-custom">
                 <ul class="nav nav-tabs">
                     <li class="active">
-                        <a id="tab-class-info" href="#class-info" data-toggle="tab">{% lang elearning_class_tab_detail = "Nội dung chính" %}</a>
+                        <a id="tab-class-info" href="#class-info" data-toggle="tab">{% lang elearning_class_tab_detail = 'Nội dung chính' %}</a>
                     </li>
                     <li>
                         <a id="tab-class-teacher" href="#class-teacher" data-toggle="tab">{% lang elearning_class_tab_teacher = "Giáo viên"%}</a>

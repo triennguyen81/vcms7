@@ -109,7 +109,7 @@
                         <!-- <ul class="menu">
                         {% for item in modules %}
                         <li>
-                        <a title="{% lang noedit module_not_uptodate = "Module này cần được cập nhật" %}" href="vsadmin.php?vs=module/upgrade/{{ item.getId }}"><i class="text-red fa-1x fa fa-refresh"></i><span>{{item.getTitle}}</span></a>
+                        <a title="{% lang noedit module_not_uptodate = 'Module này cần được cập nhật' %}" href="vsadmin.php?vs=module/upgrade/{{ item.getId }}"><i class="text-red fa-1x fa fa-refresh"></i><span>{{item.getTitle}}</span></a>
                           </li>
                         {% endfor %}
                         </ul>

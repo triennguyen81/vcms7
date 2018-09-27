@@ -37,7 +37,7 @@
             <div class="nav-tabs-custom">
                 <ul class="nav nav-tabs">
                     <li class="active">
-                        <a id="tab-article-info" href="#article-info" data-toggle="tab">{% lang article_tab_detail = "Nội dung chính" %}</a>
+                        <a id="tab-article-info" href="#article-info" data-toggle="tab">{% lang article_tab_detail = 'Nội dung chính' %}</a>
                     </li>
                     {% if SETTING.s(REQUEST.vs(0) ~ '_show_image_by_tab', 0) and SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
                         <li>

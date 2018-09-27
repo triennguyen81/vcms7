@@ -2,10 +2,10 @@
 <div class="box box-info">
     <div class="box-header width-border">
         <i class="fa fa-bars text-light-blue"></i>
-        <h3 class="box-title">{% lang adminmenu_current_list = "Danh sách Menu" %}</h3>
+        <h3 class="box-title">{% lang adminmenu_current_list = 'Danh sách Menu' %}</h3>
         <div id="sticker" class="btn-group">
-            <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang noedit global_btn_order_title = "Cập nhật thứ tự" %}"><i class="fa fa-sort-numeric-desc"></i> {% lang global_btn_order = "Sắp xếp" %}</button>
-            <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = "Xóa hết các mục đã chọn" %}"><i class="fa fa-remove"></i> {% lang global_btn_delete = "Xóa" %}</button>
+            <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang noedit global_btn_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-sort-numeric-desc"></i> {% lang global_btn_order = 'Sắp xếp' %}</button>
+            <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i> {% lang global_btn_delete = 'Xóa' %}</button>
         </div>
     </div>
     <div class="box-body table-responsive no-padding">
@@ -13,10 +13,10 @@
             <tr>
                 <th style="width: 20px"><input name="chkAll" class="minimal" type="checkbox"></th>
                 <th style="width: 20px">&nbsp;</th>
-                <th>{% lang adminmenu_title = "Tiêu đề" %}</th>
-                <th style="width: 100px">{% lang global_order = "Thứ tự" %}</th>
-                <th style="width: 80px">{% lang adminmenu_status = "Trạng thái" %}</th>
-                <th style="width: 100px">{% lang adminmenu_action = "Tác vụ" %}</th>
+                <th>{% lang adminmenu_title = 'Tiêu đề' %}</th>
+                <th style="width: 100px">{% lang global_order = 'Thứ tự' %}</th>
+                <th style="width: 80px">{% lang adminmenu_status = 'Trạng thái' %}</th>
+                <th style="width: 100px">{% lang adminmenu_action = 'Tác vụ' %}</th>
             </tr>
             {% for menu in items %}
             <tr>
@@ -25,13 +25,13 @@
                 </td>
                 <td>{% if menu.getIcon is not empty %}<div class="menu-icon"><i class="fa {{ menu.getIcon }}"></i></div>{% endif %}</td>
                 <td>
-                    <b><a title="{% lang noedit article_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ menu.getId }}" data-value="{{ menu.getTitle }}" data-url="{{ MODULE_URL }}editTitle" href="javascript:void(0);">{{ menu.getTitle }}</a></b>
+                    <b><a title="{% lang noedit article_edit_hint = 'Bấm vào đây để chỉnh sửa tiêu đề' %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ menu.getId }}" data-value="{{ menu.getTitle }}" data-url="{{ MODULE_URL }}editTitle" href="javascript:void(0);">{{ menu.getTitle }}</a></b>
                 </td>
                 <td>
                     <input name="chkOrder[]" type="text" class="form-control" value="{{ menu.getOrder }}" />
                     <input name="hdId[]" type="hidden" class="form-control" value="{{ menu.getId }}" />
                 </td>
-                <td><a class="vs-status" data-id="{{ menu.getId }}" data-status={{ menu.getStatus?'true':'false' }} href="#" title="{% if menu.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ menu.getStatus?'on':'off' }}"></i></a></td>
+                <td><a class="vs-status" data-id="{{ menu.getId }}" data-status={{ menu.getStatus?'true':'false' }} href="#" title="{% if menu.getStatus %}{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ menu.getStatus?'on':'off' }}"></i></a></td>
                 <td class="btn-group">
                     <a href="{{ MODULE_URL }}edit/{{ menu.getId }}" class="btn btn-default"><i class="fa fa-edit"></i></a>
                     <a data-url="{{ MODULE_URL }}delete/{{ menu.getId }}" data-title="{{ menu.getTitle }}" data-toggle="modal" data-target="#modal-confirm" href="#" class="btn btn-danger"><i class="fa fa-close"></i></a>
@@ -45,13 +45,13 @@
                         </td>
                         <td>{% if childMenu.getIcon is not empty %}<div class="menu-icon"><i class="fa {{ childMenu.getIcon }}"></i></div>{% endif %}</td>
                         <td>
-                            <i class="fa fa-angle-double-right">&nbsp;</i> <a title="{% lang noedit article_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ childMenu.getId }}" data-value="{{ childMenu.getTitle }}" data-url="{{ MODULE_URL }}editTitle" href="javascript:void(0);">{{ childMenu.getTitle }}</a>
+                            <i class="fa fa-angle-double-right">&nbsp;</i> <a title="{% lang noedit article_edit_hint = 'Bấm vào đây để chỉnh sửa tiêu đề' %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ childMenu.getId }}" data-value="{{ childMenu.getTitle }}" data-url="{{ MODULE_URL }}editTitle" href="javascript:void(0);">{{ childMenu.getTitle }}</a>
                         </td>
                         <td>
                             <input name="chkOrder[]" type="text" class="form-control" value="{{ childMenu.getOrder }}" />
                             <input name="hdId[]" type="hidden" class="form-control" value="{{ childMenu.getId }}" />
                         </td>
-                        <td><a class="vs-status" data-id="{{ childMenu.getId }}" data-status={{ childMenu.getStatus?'true':'false' }} href="#" title="{% if childMenu.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ childMenu.getStatus?'on':'off' }}"></i></a></td>
+                        <td><a class="vs-status" data-id="{{ childMenu.getId }}" data-status={{ childMenu.getStatus?'true':'false' }} href="#" title="{% if childMenu.getStatus %}{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ childMenu.getStatus?'on':'off' }}"></i></a></td>
                         <td class="btn-group">
                             <a href="{{ MODULE_URL }}edit/{{ childMenu.getId }}" class="btn btn-default"><i class="fa fa-edit"></i></a>
                             <a data-url="{{ MODULE_URL }}delete/{{ childMenu.getId }}" data-title="{{ childMenu.getTitle }}" data-toggle="modal" data-target="#modal-confirm" href="#" class="btn btn-danger"><i class="fa fa-close"></i></a>

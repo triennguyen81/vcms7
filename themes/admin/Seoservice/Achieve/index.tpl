@@ -3,7 +3,7 @@
 <style>
 </style>
 {% endblock %}
-{% block header %}{% lang seoservice_achieve_header = "Thành tích SEO" %} {% endblock %}
+{% block header %}{% lang seoservice_achieve_header = 'Thành tích SEO' %} {% endblock %}
 {% block body %}
 <div class="col-lg-12">
     {% include 'Seoservice/Achieve/form.tpl' %}

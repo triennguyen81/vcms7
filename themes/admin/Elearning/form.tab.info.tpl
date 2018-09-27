@@ -3,17 +3,17 @@
         <div class="col-md-4">
             <div class="form-group">
                 <label for="title">{% lang article_title = 'Tiêu đề' %} <small class="label bg-red">{% lang article_required = 'Bắt buộc' %}</small></label>
-                <input type="text" class="form-control inputSlug" id="title" name="title" placeholder="{% lang noedit article_title_placeholder = "Nhập vào tên bài viết" %}" value="{{ lesson.getTitle }}">
-                <p class="help-block">{% lang article_title_help = "Tên bài viết hiển thị trên trang nội dung" %}.</p>
+                <input type="text" class="form-control inputSlug" id="title" name="title" placeholder="{% lang noedit article_title_placeholder = 'Nhập vào tên bài viết' %}" value="{{ lesson.getTitle }}">
+                <p class="help-block">{% lang article_title_help = 'Tên bài viết hiển thị trên trang nội dung' %}.</p>
             </div>
             <div class="form-group">
                 <label for="intro">{% lang article_intro = 'Giới thiệu ngắn' %}</label>
                 <textarea rows="3" class="form-control" id="intro" name="intro" placeholder="">{{ lesson.getIntro }}</textarea>
-                <p class="help-block">{% lang article_intro_help = "Xuất hiện ở các trang danh sách bài viết" %}.</p>
+                <p class="help-block">{% lang article_intro_help = 'Xuất hiện ở các trang danh sách bài viết' %}.</p>
             </div>
             <div class="row">
                 <div class="form-group col-md-6">
-                    <label>{% lang article_order = "Thứ tự" %}</label>
+                    <label>{% lang article_order = 'Thứ tự' %}</label>
                     <input type="number" value="{{ lesson.getOrder }}" name="order" class="form-control" />
                 </div>
                 <div class="form-group col-md-6">
@@ -35,7 +35,7 @@
                 </div>
             </div>
             <div class="form-group">
-                <label>{% lang lesson_teacher = "Giảng viên" %}</label>
+                <label>{% lang lesson_teacher = 'Giảng viên' %}</label>
                 <select name="teacher_id" class="form-control select2">
                     {% for teacher in teachers %}
                     <option value="{{ teacher.getId }}"{{ lesson.getTeacherId==teacher.getId?' selected':'' }}>{{ teacher.getName }}</option>

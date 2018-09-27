@@ -2,22 +2,22 @@
     <div class="row">
         <div class="col-md-4">
             <div class="form-group">
-                <label>{% lang elarning_class_title = "Tiêu đề" %}  <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
+                <label>{% lang elarning_class_title = 'Tiêu đề' %}  <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                 <input name="title" class="form-control" value='{{class.getTitle}}'/>
             </div>
             <div class="form-group">
-                <label>{% lang elarning_class_sku = "Mã lớp" %}  <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
+                <label>{% lang elarning_class_sku = 'Mã lớp' %}  <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                 <input name="sku" class="form-control" value='{{class.getSku}}'/>
             </div>
             <div class="form-group">
-                <label>{% lang elarning_class_intro = "Mô tả" %}</label>
+                <label>{% lang elarning_class_intro = 'Mô tả' %}</label>
                 <textarea name="intro" class="form-control">{{class.getIntro}}</textarea>
             </div>
         </div>
         <div class="col-md-4">
             <div class="row form-group">
                 <div class="col-md-12">
-                    <label>{% lang elarning_class_register_time = "Thời hạn đăng ký" %}</label>
+                    <label>{% lang elarning_class_register_time = 'Thời hạn đăng ký' %}</label>
                 </div>
                 <div class="col-md-7">
                     <div class="input-group">
@@ -34,7 +34,7 @@
             </div>
             <div class="row form-group">
                 <div class="col-md-12">
-                    <label>{% lang elarning_class_start_time = "Thời gian bắt đầu" %}</label>
+                    <label>{% lang elarning_class_start_time = 'Thời gian bắt đầu' %}</label>
                 </div>
                 <div class="col-md-7">
                     <div class="input-group">
@@ -51,7 +51,7 @@
             </div>
             <div class="row form-group">
                 <div class="col-md-12">
-                    <label>{% lang elarning_class_end_time = "Thời gian kết thúc" %}</label>
+                    <label>{% lang elarning_class_end_time = 'Thời gian kết thúc' %}</label>
                 </div>
                 <div class="col-md-7">
                     <div class="input-group">
@@ -69,7 +69,7 @@
         </div>
         <div class="col-md-4">
             <div class="form-group">
-                <label>{% lang elarning_class_duration = "Thời lượng" %}</label>
+                <label>{% lang elarning_class_duration = 'Thời lượng' %}</label>
                 <div class="row">
                     <div class="col-md-4">
                         <input name="duration" type="number" class="form-control" value="{{class.getDuration}}"/>
@@ -89,7 +89,7 @@
                 </div>
             </div>
             <div class="form-group">
-                <label>{% lang elarning_class_total_duration = "Tổng thời lượng" %}</label>
+                <label>{% lang elarning_class_total_duration = 'Tổng thời lượng' %}</label>
                 <div class="row">
                     <div class="col-md-4">
                         <input name="total_duration" type="number" class="form-control" value="{{class.getTotalDuration}}"/>

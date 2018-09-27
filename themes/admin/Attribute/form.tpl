@@ -43,7 +43,7 @@
                         <div class="form-group">
                             <label for="key">{% lang attribute_key = 'Khoá' %}</label>
                             <input type="text" class="form-control" id="key" name="key" value="{{ attribute.getKey }}">
-                            <p class="help-block">{% lang attribute_key_help = "Lưu ý: Tính năng này chỉ dành cho Root Admin của VCMS để thiết kế thuộc tính." %}
+                            <p class="help-block">{% lang attribute_key_help = 'Lưu ý: Tính năng này chỉ dành cho Root Admin của VCMS để thiết kế thuộc tính.' %}
                         </div>
                     {% endperm %}
                     <input id="attribute-type" type="hidden" value="{{ attribute.getType }}">
@@ -59,7 +59,7 @@
                         </select>
                         <p class="help-block">{% lang attribute_type_help = "Vui lòng chọn kỹ kiểu thuộc tính. Bạn không thể thay đổi sau khi đã lưu."%}</p>
                         {% else %}
-                        <label>{% lang attribute_type_chosen = "Kiểu thuộc tính đã chọn" %}</label>
+                        <label>{% lang attribute_type_chosen = 'Kiểu thuộc tính đã chọn' %}</label>
                         <p><b><i>{{ LANG.t('attribute_type_'~attribute.getType) }}</i></b></p>
                         {% endif %}
                     </div>
@@ -90,30 +90,30 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="form-group">
-                                <label>{% lang adminmenu_status = "Trạng thái" %}</label>
+                                <label>{% lang adminmenu_status = 'Trạng thái' %}</label>
                                 <div class="radio">
                                     <label class="no-padding">
-                                        <input type="radio" name="status" value="1"{{ attribute.getStatus or attribute.getStatus is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
+                                        <input type="radio" name="status" value="1"{{ attribute.getStatus or attribute.getStatus is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = 'Kích hoạt' %}
                                     </label>
                                 </div>
                                 <div class="radio">
                                     <label class="no-padding">
-                                        <input type="radio" name="status" value="0"{{ attribute.getStatus is defined and attribute.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
+                                        <input type="radio" name="status" value="0"{{ attribute.getStatus is defined and attribute.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = 'Vô hiệu hóa' %}
                                     </label>
                                 </div>
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="form-group">
-                                <label>{% lang attribute_apply_filter = "Đưa vào bộ lọc" %}?</label>
+                                <label>{% lang attribute_apply_filter = 'Đưa vào bộ lọc' %}?</label>
                                 <div class="radio">
                                     <label class="no-padding">
-                                        <input id="in-filter" type="radio" name="apply_filter" value="1"{{ attribute.getApplyFilter or attribute.getApplyFilter is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_yes = "Có" %}
+                                        <input id="in-filter" type="radio" name="apply_filter" value="1"{{ attribute.getApplyFilter or attribute.getApplyFilter is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_yes = 'Có' %}
                                     </label>
                                 </div>
                                 <div class="radio">
                                     <label class="no-padding">
-                                        <input id="no-filter" type="radio" name="apply_filter" value="0"{{ attribute.getApplyFilter is defined and attribute.getApplyFilter == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_no = "Không" %}
+                                        <input id="no-filter" type="radio" name="apply_filter" value="0"{{ attribute.getApplyFilter is defined and attribute.getApplyFilter == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_no = 'Không' %}
                                     </label>
                                 </div>
                             </div>
@@ -142,7 +142,7 @@
             </div>
         </div>
         <div class="box-body">
-            <p>{% lang attribute_group_add_help = "Chọn nhóm thuộc tính để thêm thuộc tính này cho nhóm." %}</p>
+            <p>{% lang attribute_group_add_help = 'Chọn nhóm thuộc tính để thêm thuộc tính này cho nhóm.' %}</p>
             <div class="row">
             {% for group in groups %}
                 <div class="col-md-3">
@@ -217,7 +217,7 @@
                         </td>
                         <td>
                             <button class="btn btn-danger ajax_remove_item" data-item-id="{{ row.getId }}" data-attribute-id={{ attribute.getId }} type="button">
-                                {% lang attribute_item_delete = "Xóa" %}
+                                {% lang attribute_item_delete = 'Xóa' %}
                             </button>
                         </td>
                     </div>
@@ -388,7 +388,7 @@ $(document).ready(function() {
                       + '   </td>'
                       + '   <td>'
                       + '       <div class="form-group">'
-                      + '           <button class="btn btn-danger remove_item" type="button">{% lang attribute_item_delete = "Xóa" %}</button>'
+                      + '           <button class="btn btn-danger remove_item" type="button">{% lang attribute_item_delete = 'Xóa' %}</button>'
                       + '       </div>'
                       + '   </td>';
 
