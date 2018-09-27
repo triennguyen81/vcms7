@@ -49,11 +49,80 @@ class VSHospitalPublicController extends VSControllerPublic
         }
     }
 
-    public function postBooking() {
-        ddd($this->request->post());
-        $this->validate->run($this->request->post(), [
+    public function bookingSuccess() {
+        $bookingId = $this->request->vs(2);
 
+        $booking = null;
+        try {
+            $booking = $modelBooking->getItem($bookingId);
+        }
+        catch(VSException $e) {
+            VSAlert::setError($this->lang->t('hospital_booking_no_booking', 'Thông tin đặt lịch không tồn tại'));
+        }
+
+        $this->view->render('Hospital/booking.success', [
+            'booking' => $booking
         ]);
+    }
+
+    public function postBooking() {
+        $postData = $this->request->post();
+        $data = $this->validate->run($this->request->post(), [
+            'last_name' => 'required',
+            'first_name' => 'required',
+            'birthday' => 'required',
+            'gender' => 'required',
+            'phone' => 'required',
+            'email' => 'required|valid_email',
+            'time' => 'required',
+            'auth_code' => 'required'
+        ]);
+
+        $errors = $this->validate->getErrors($this);
+
+        try {
+            $date = VSDateTime::createFromFormat('d/m/Y', $data['time']);
+            $currentTime = VSDateTime::create();
+            if($date->isEarlier($currentTime)) {
+                $errors[] = $this->lang->t('hospital_booking_time_earlier', 'Ngày đặt lịch sớm hơn hiện tại');
+            }
+        }
+        catch(InvalidArgumentException $e) {
+            $errors[] = $this->lang->t('hospital_invalid_date', 'Định dạng ngày không đúng');
+        }
+
+        $modelAuth = VSModel::load($this->model, 'Auth');
+        $modelBooking = VSModel::load($this->model, 'Booking');
+
+        if(empty($errors)) {
+            try {
+                // First authenticate code
+                $modelAuth->validate($data['email'], $data['auth_code']);
+
+                $modelUser = VSModel::load('User');
+                $user = $modelUser->getLoggedIn();
+                if(null !== $user) $data['user_id'] = $user->getId();
+
+
+                $modelBooking->start();
+                $bookingId = $modelBooking->add($data);
+                $modelBooking->end();
+
+                VSAlert::setSuccess($this->lang->t('hospital_booking_success', 'Đặt lịch khám thành công'));
+                VSRedirect::to('hospital/bookingsuccess/'.$bookingId);
+            }
+            catch(VSException $e) {
+                $errors[] = $e->message();
+            }
+        }
+
+        if(!empty($errors)) {
+            VSAlert::setError($errors);
+            $this->view->render('Hospital/booking.form', [
+                'booking' => $modelBooking->parseInput($postData),
+                'auth' => $modelAuth->parseInput($postData)
+            ]);
+        }
     }
 
     public function postSendCode() {
@@ -74,7 +143,7 @@ class VSHospitalPublicController extends VSControllerPublic
 
             $modelAuth = VSModel::load($this->model, 'Auth');
             $modelAuth->start();
-            $modelAuth->add($data);
+            $modelAuth->cleanExpire()->removeByEmail($data['email'])->add($data);
             $modelAuth->end();
 
             $mail = VSMail::getInstance();
@@ -88,6 +157,7 @@ class VSHospitalPublicController extends VSControllerPublic
             $mail->send();
 
             $result['code'] = $data['code'];
+            $result['message'] = $this->lang->t('hospital_send_code_success', 'Email xác nhận mã code đã được gửi thành công!');
 
             return $result;
         });

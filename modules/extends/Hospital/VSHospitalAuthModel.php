@@ -15,6 +15,50 @@ class VSHospitalAuthModel extends VSModelBackend {
      protected $_fieldPrefix    = 'hospital_booking_auths_';
      //protected $_multipleCategory = true;
 
+     public function validate($email = '', $code = '') {
+         $email = trim($email);
+         $code = trim($code);
+
+         if(empty($email) || empty($code)) {
+             throw new VSException(__METHOD__.' - Email or code is empty to validate');
+         }
+
+         // First cleaning all expired
+         $this->cleanExpire();
+         $data = $this->first([], [
+             $this->_fieldPrefix.'email' => $email,
+             $this->_fieldPrefix.'code' => $code
+         ]);
+
+         if(empty($data)) {
+             throw new VSException('Mã xác thực bạn nhập vào đã hết hạn hoặc không đúng', 'hospital_auth_no_data');
+         }
+
+         $this->removeByEmail($email);
+
+         return true;
+     }
+
+     public function cleanExpire() {
+         $timeout = abs(intval(VSSetting::s('hospital_auth_expire', 30)));
+         if(empty($timeout)) $timeout = 30;
+
+         $sql = 'DELETE FROM '.$this->_tableName.'
+            WHERE '.$this->_fieldPrefix.'created_at <= (NOW() - INTERVAL ? MINUTE)';
+         $this->query($sql, [$timeout]);
+
+         return $this;
+     }
+
+     public function removeByEmail($email = '') {
+         if(empty($email)) return;
+
+         $this->massDelete([
+            $this->_fieldPrefix.'email' => $email
+         ]);
+
+         return $this;
+     }
      /**
       * Get instance of object for Singleton.
       * @return $__instance - Instance of object.
