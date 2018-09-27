@@ -73,8 +73,8 @@
             {% endfor %}
         </div><!-- .box-body -->
         <div class="box-footer">
-            <button type="submit" class="btn btn-primary" title="{{ LANG.t('global_update', "Lưu") }}">
-                <i class="fa fa-save"></i> {{ LANG.t('global_update', "Lưu") }}
+            <button type="submit" class="btn btn-primary" title="{% lang global_update = 'Lưu' %}">
+                <i class="fa fa-save"></i> {% lang global_update = 'Lưu' %}
             </button>
         </div><!-- .box-footer -->
     </div><!-- .box.box-info -->

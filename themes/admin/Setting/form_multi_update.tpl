@@ -44,7 +44,7 @@
                             </select>
                         {% endif %}
                         <div class="input-group-btn">
-                            <button class="btn btn-success quick_update_single" type="button" value="{{ s.settings_key }}" title="{{ LANG.t('setting_quick_update', "Cập nhật nhanh cấu hình này") }}"><i class="fa fa-save"></i></button>
+                            <button class="btn btn-success quick_update_single" type="button" value="{{ s.settings_key }}" title="{% lang setting_quick_update = 'Cập nhật nhanh cấu hình này' %}"><i class="fa fa-save"></i></button>
                             <a href="{{ MODULE_URL }}edit/{{ s.settings_id }}" class="btn btn-info" value="{{ s.settings_key }}" title="{% lang global_btn_edit = 'Sửa' %}"><i class="fa fa-edit"></i></a>
                             <button class="btn btn-danger quick_delete_single" type="button" value="{{ s.settings_key }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_quick_delete', "Xóa nhanh cấu hình này") }}"><i class="fa fa-remove"></i></button>
                         </div>
@@ -67,8 +67,8 @@
                     {% endfor %}
                     </select>
                     <div class="input-group-btn">
-                        <button name="action_change_group" type="submit" class="btn btn-success" title="{{ LANG.t('setting_button_move_group', "Chuyển nhóm") }}" value="1"><i class="fa fa-save"></i></button>
-                        <button name="action_delete_multi_setting" class="btn btn-danger" type="submit" title="{{ LANG.t('setting_button_multi_delete', "Xóa hết các cấu hình đã chọn") }}" value="1"><i class="fa fa-remove"></i></button>
+                        <button name="action_change_group" type="submit" class="btn btn-success" title="{% lang setting_button_move_group = 'Chuyển nhóm' %}" value="1"><i class="fa fa-save"></i></button>
+                        <button name="action_delete_multi_setting" class="btn btn-danger" type="submit" title="{% lang setting_button_multi_delete = 'Xóa hết các cấu hình đã chọn' %}" value="1"><i class="fa fa-remove"></i></button>
                     </div>
                 </div><!-- .input-group -->
             </div><!-- .col-md-8 -->

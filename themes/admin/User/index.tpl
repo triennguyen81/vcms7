@@ -1,5 +1,5 @@
 {% extends 'layout.tpl' %}
-{% block header %}{{ LANG.t('user_index_header', "Quản lý thành viên") }} {% endblock %}
+{% block header %}{% lang user_index_header = 'Quản lý thành viên' %} {% endblock %}
 {% block body %}
 {% include 'User/filter.tpl' %}
 <div class="col-md-12">

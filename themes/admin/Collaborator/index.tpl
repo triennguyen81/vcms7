@@ -1,5 +1,5 @@
 {% extends 'layout.tpl' %}
-{% block header %}{{ LANG.t('collaborator_index_header', "Quản lý thành viên") }} {% endblock %}
+{% block header %}{% lang collaborator_index_header = 'Quản lý thành viên' %} {% endblock %}
 {% block body %}
 {% include 'Collaborator/filter.tpl' %}
 <div class="col-md-12">
