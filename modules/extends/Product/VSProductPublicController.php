@@ -327,7 +327,7 @@ class VSProductPublicController extends VSControllerPublic
         if (empty($description)) {
             $defaultText  = $this->lang->t('product_default_category_meta_description', 'Sản phẩm %s cao cấp chất lượng');
             $categoryText = $titleTag;
-            $parentTitles = array();
+            $parentTitles = [];
             foreach ($categoryPath as $pathItem) {
                 $parentTitles[] = $pathItem->getTitle();
             }
@@ -396,7 +396,7 @@ class VSProductPublicController extends VSControllerPublic
     public function detail()
     {
         $productId = intval($this->request->vs(2));
-        $vars      = array();
+        $vars      = [];
 
         // Get product
         try {
@@ -557,7 +557,7 @@ class VSProductPublicController extends VSControllerPublic
 
                 if (!empty($params['category'])) {
                     if (!isset($params['categories'])) {
-                        $params['categories'] = array();
+                        $params['categories'] = [];
                     }
 
                     $params['categories'] += array($params['category']);
@@ -596,9 +596,9 @@ class VSProductPublicController extends VSControllerPublic
         ));
     }
 
-    private function __buildParameters($params = array())
+    private function __buildParameters($params = [])
     {
-        $parts = array();
+        $parts = [];
         foreach ($params as $param => $value) {
             if (in_array($param, array('vs', 'page'))) {
                 continue;
@@ -700,7 +700,7 @@ class VSProductPublicController extends VSControllerPublic
         }
 
         // Get attributes that allow filters
-        $attributes = array();
+        $attributes = [];
         if (isset($this->modelAttribute) && VSSetting::s(VSRequest::vs(0) . '_public_filter_load_attributes', 1)) {
             $this->modelAttribute->loadByObjects($products);
             $attributes = $this->modelAttribute->getByFilter();
@@ -733,8 +733,11 @@ class VSProductPublicController extends VSControllerPublic
 
         $canonicalPath = VSPath::getAlias('product/filter'.$filterPath, 1);
         $this->view->setCanonical(VSURL::base().$canonicalPath);
+        // Build language key
+        $languageKey = str_replace(['/',':',','], '_', $filterPath);
+        $this->view->setTitleTag($this->lang->t('product_filter_title_tag'.$languageKey, 'Lọc sản phẩm'));
+        $this->view->setTitleTag($this->lang->t('product_filter_desc_tag'.$languageKey, 'Lọc sản phẩm'));
 
-        $this->view->setTitleTag($this->lang->t('product_filter_title_tag', 'Lọc sản phẩm'));
         $this->view->addNav($this->lang->t('product_filter_title_tag'));
         $this->view->render('Product/' . $template, array(
             'products'    => $products,
