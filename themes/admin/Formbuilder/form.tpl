@@ -53,7 +53,7 @@
                             </option>
                         {% endfor %}
                         </select>
-                        <p class="help-block">{% lang filter_type_help = "Vui lòng chọn kỹ loại lọc. Bạn không thể thay đổi sau khi đã lưu."%}</p>
+                        <p class="help-block">{% lang filter_type_help = 'Vui lòng chọn kỹ loại lọc. Bạn không thể thay đổi sau khi đã lưu.' %}</p>
                         {% else %}
                         <label>{% lang filter_type_chosen = 'Kiểu lọc đã chọn' %}</label>
                         <p><b><i>{{ LANG.t('filter_type_'~filter.getType) }}</i></b></p>

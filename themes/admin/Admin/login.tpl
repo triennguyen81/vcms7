@@ -86,7 +86,7 @@ $("#frm").validate({
     },
     messages: {
         email: {
-            required: "{% lang noedit admin_required_email = "Vui lòng nhập vào địa chỉ mail "%}",
+            required: "{% lang noedit admin_required_email = 'Vui lòng nhập vào địa chỉ mail ' %}",
             email: "{% lang noedit admin_invalid_email = 'Địa chỉ email không hợp lệ' %}"
         },
         password: {

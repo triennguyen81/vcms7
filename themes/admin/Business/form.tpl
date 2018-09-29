@@ -27,7 +27,7 @@
                         <div class="col-md-6">
                             <label for="slug">{% lang article_slug = 'SEO link' %} <small class="label bg-red">{% lang article_required = 'Bắt buộc' %}</small></label>
                             <input type="text" class="form-control returnSlug" id="slug" name="slug" placeholder="{% lang noedit article_seolink_placeholder = 'ten-bai-viet' %}" value="{{ business.getSlug }}"/>
-                            <p class="help-block">{% lang article_slug_help = "SEO link tự động thêm hậu tố nếu bị trùng lặp"%}.</p>
+                            <p class="help-block">{% lang article_slug_help = 'SEO link tự động thêm hậu tố nếu bị trùng lặp' %}.</p>
                         </div>
                     </div>
                     <div class="row">

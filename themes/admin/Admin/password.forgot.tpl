@@ -67,7 +67,7 @@ $("#frm").validate({
     },
     messages: {
         email:{
-            required: "{% lang noedit admin_required_email = "Bạn chưa nhập vào địa chỉ mail "%}",
+            required: "{% lang noedit admin_required_email = 'Bạn chưa nhập vào địa chỉ mail ' %}",
             email: "{% lang noedit admin_invalid_email = 'Địa chỉ email không hợp lệ' %}",
             remote: "{% lang noedit admin_forgotpass_not_existed_email = 'Email này không tồn tại!' %}"
         }

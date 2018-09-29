@@ -37,7 +37,7 @@
         <div class="form-group">
             <label>{% lang adminmenu_order = 'Thứ tự' %}</label>
             <input type="text" class="form-control" name="order" value="{{ adminmenu.getOrder }}" />
-            <p class="help-block">{% lang adminmenu_order_help = "Nhập vào số thứ tự để sắp xếp. Thứ tự càng cao sẽ được ưu tiên sắp xếp trước."%}</p>
+            <p class="help-block">{% lang adminmenu_order_help = 'Nhập vào số thứ tự để sắp xếp. Thứ tự càng cao sẽ được ưu tiên sắp xếp trước.' %}</p>
         </div>
         <div class="form-group">
             <label>{% lang adminmenu_status = 'Trạng thái' %}</label>

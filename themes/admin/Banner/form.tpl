@@ -33,14 +33,14 @@
                 <div class="col-md-4 form-group">
                     <div class="row">
                         <div class="col-md-6">
-                            <label>{% lang banner_width = "Chiều rộng"%}</label>
+                            <label>{% lang banner_width = 'Chiều rộng' %}</label>
                             <div class="input-group">
                                 <input value="{{ banner.getWidth }}" name="width" type="number" class="form-control" />
                                 <span class="input-group-addon">px</span>
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <label>{% lang banner_height = "Chiều cao"%}</label>
+                            <label>{% lang banner_height = 'Chiều cao' %}</label>
                             <div class="input-group">
                                 <input value="{{ banner.getHeight }}" name="height" type="number" class="form-control" />
                                 <span class="input-group-addon">px</span>

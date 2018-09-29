@@ -28,7 +28,7 @@
                     <a id="tab-class-info" href="#group-info" data-toggle="tab">{% lang forum_group_tab_info = 'Nội dung chính' %}</a>
                 </li>
                 <li>
-                    <a id="tab-class-teacher" href="#group-user" data-toggle="tab">{% lang forum_group_tab_user = "Thành viên"%}</a>
+                    <a id="tab-class-teacher" href="#group-user" data-toggle="tab">{% lang forum_group_tab_user = 'Thành viên' %}</a>
                 </li>
             </ul>
             <div class="tab-content">

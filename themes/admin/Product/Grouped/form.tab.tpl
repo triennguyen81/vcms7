@@ -20,7 +20,7 @@
                     <th>{% lang product_image = 'Hình ảnh' %}</th>
                     <th>{% lang product_name = 'Tên sản phẩm' %}</th>
                     <th>{% lang product_sku = 'Mã sản phẩm' %}</th>
-                    <th>{% lang product_price = "Giá"%}</th>
+                    <th>{% lang product_price = 'Giá' %}</th>
                     <th>{% lang product_quantity = 'Số lượng' %}</th>
                     <th>{% lang product_action = 'Tác vụ' %}</th>
                 </tr>

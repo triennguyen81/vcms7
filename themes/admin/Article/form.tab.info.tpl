@@ -11,14 +11,14 @@
                     <label for="title_tag">{% lang article_title_tag = 'Thẻ tiêu đề' %}</label>
                     <div class="pull-right text-muted">{% lang global_char_no = 'Số ký tự' %}: <strong><span id="title_tag_count">{{ article.getTitleTag|length }}</span></strong>/70</div>
                     <input type="text" class="ch-count form-control" data-max-length="70" id="title_tag" name="title_tag" placeholder="" value="{{ article.getTitleTag }}"/>
-                    <p class="help-block">{% lang article_titletag_help = "Thẻ tiêu đề &lt;title&gt; hiển thị trên trình duyệt hoặc trên Google"%}.</p>
+                    <p class="help-block">{% lang article_titletag_help = 'Thẻ tiêu đề &lt;title&gt; hiển thị trên trình duyệt hoặc trên Google' %}.</p>
                 </div>
             </div>
             <div class="row">
                 <div class="form-group col-md-6">
                     <label for="slug">{% lang article_slug = 'SEO link' %} <small class="label bg-red">{% lang article_required = 'Bắt buộc' %}</small></label>
                     <input type="text" class="form-control returnSlug" id="slug" name="slug" placeholder="{% lang noedit article_seolink_placeholder = 'ten-bai-viet' %}" value="{{ article.getSlug }}"/>
-                    <p class="help-block">{% lang article_slug_help = "SEO link tự động thêm hậu tố nếu bị trùng lặp"%}.</p>
+                    <p class="help-block">{% lang article_slug_help = 'SEO link tự động thêm hậu tố nếu bị trùng lặp' %}.</p>
                 </div>
                 <div class="form-group col-md-6">
                     <label for="keyword">{% lang article_keyword = 'Từ khóa' %}</label>

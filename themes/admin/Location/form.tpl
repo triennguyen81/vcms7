@@ -20,7 +20,7 @@
         <div class="form-group">
             <label for="title">{% lang area_title = 'Tiêu đề' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
             <input type="text" class="form-control inputSlug" id="title" name="title" placeholder="" value="{{ area.getTitle }}">
-            <p class="help-block">{% lang area_title_help = "Tiêu đề hay tên khu vực. Ví dụ: Thành phố Hồ Chí Minh."%}</p>
+            <p class="help-block">{% lang area_title_help = 'Tiêu đề hay tên khu vực. Ví dụ: Thành phố Hồ Chí Minh.' %}</p>
         </div>
         <div class="form-group">
             <label>{% lang area_parent_id = 'Khu vực cha' %}</label>
@@ -29,7 +29,7 @@
                 <option value="{{ parent.getId }}" selected>{{ parent.getTitle }}</option>
                 {% endfor %}
             </select>
-            <p class="help-block">{% lang area_parent_help = "Để trống nếu là khu vực gốc."%}</p>
+            <p class="help-block">{% lang area_parent_help = 'Để trống nếu là khu vực gốc.' %}</p>
         </div>
         <div class="form-group">
             <label>Chuyển đến vị trí</label>

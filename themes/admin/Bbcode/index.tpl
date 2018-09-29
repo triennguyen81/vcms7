@@ -65,7 +65,7 @@ $("#frm").validate({
     },
     messages: {
         title: {
-            required: "{% lang noedit adminmenu_required_title = "Bạn chưa nhập vào tiêu đề "%}",
+            required: "{% lang noedit adminmenu_required_title = 'Bạn chưa nhập vào tiêu đề ' %}",
         },
     }
 });

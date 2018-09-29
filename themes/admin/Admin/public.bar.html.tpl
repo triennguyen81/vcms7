@@ -26,7 +26,7 @@
             <input type="hidden" name="code" value="{{ langCode }}" />
             <div class="col-md-4">
                 <div class="form-group">
-                    <label>{% lang seo_title_tag = 'Thẻ tiêu đề' %}</label><div class="pull-right text-muted">{% lang seo_character_count = "Số ký tự"%}: <strong><span id="seo-title_count">{{ seo['title']|length }}</span></strong>/70</div>
+                    <label>{% lang seo_title_tag = 'Thẻ tiêu đề' %}</label><div class="pull-right text-muted">{% lang seo_character_count = 'Số ký tự' %}: <strong><span id="seo-title_count">{{ seo['title']|length }}</span></strong>/70</div>
                     <input id="seo-title" data-max-length="70" name="title" value="{{ seo['title'] }}" type="text" class="ch-count form-control" />
                 </div>
                 <div class="form-group">
@@ -36,7 +36,7 @@
             </div>
             <div class="col-md-4">
                 <div class="form-group">
-                    <label>Meta description</label><div class="pull-right text-muted">{% lang seo_character_count = "Số ký tự"%}: <strong><span id="seo-description_count">{{ seo['description']|length }}</span></strong>/320</div>
+                    <label>Meta description</label><div class="pull-right text-muted">{% lang seo_character_count = 'Số ký tự' %}: <strong><span id="seo-description_count">{{ seo['description']|length }}</span></strong>/320</div>
                     <textarea id="seo-description" data-max-length="320" name="description" rows="5" class="ch-count form-control">{{ seo['description'] }}</textarea>
                 </div>
             </div>

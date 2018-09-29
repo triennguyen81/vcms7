@@ -57,7 +57,7 @@
                             </option>
                         {% endfor %}
                         </select>
-                        <p class="help-block">{% lang attribute_type_help = "Vui lòng chọn kỹ kiểu thuộc tính. Bạn không thể thay đổi sau khi đã lưu."%}</p>
+                        <p class="help-block">{% lang attribute_type_help = 'Vui lòng chọn kỹ kiểu thuộc tính. Bạn không thể thay đổi sau khi đã lưu.' %}</p>
                         {% else %}
                         <label>{% lang attribute_type_chosen = 'Kiểu thuộc tính đã chọn' %}</label>
                         <p><b><i>{{ LANG.t('attribute_type_'~attribute.getType) }}</i></b></p>

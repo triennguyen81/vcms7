@@ -153,7 +153,7 @@ $("#frm-send").validate({
     },
     messages: {
         /*to: {
-            required: "{% lang noedit email_send_required_email = "Bạn chưa nhập vào địa chỉ mail "%}",
+            required: "{% lang noedit email_send_required_email = 'Bạn chưa nhập vào địa chỉ mail ' %}",
             email: "{% lang noedit email_send_invalid_email = 'Địa chỉ email không hợp lệ' %}"
         },*/
         title: {

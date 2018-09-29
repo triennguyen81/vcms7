@@ -97,7 +97,7 @@
                             <label>{% lang user_province = 'Tỉnh/Thành' %}</label>
                             <select data-id="{{ data.getProvince }}" id="province" name="province" class="form-control vs-select">
                                 {% if not data.getProvince %}
-                                <option value="">--{% lang user_province_choose = "Chọn Tỉnh/Thành"%}--</option>
+                                <option value="">--{% lang user_province_choose = 'Chọn Tỉnh/Thành' %}--</option>
                                 {% endif %}
                                 {% for province in provinces %}
                                 <option value="{{ province.getId }}"{% if data.getProvince==province.getId %} selected{% endif %}>{{ province.getTitle }}</option>
