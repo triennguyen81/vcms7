@@ -736,7 +736,7 @@ class VSProductPublicController extends VSControllerPublic
         // Build language key
         $languageKey = str_replace(['/',':',','], '_', $filterPath);
         $this->view->setTitleTag($this->lang->t('product_filter_title_tag'.$languageKey, 'Lọc sản phẩm'));
-        $this->view->setTitleTag($this->lang->t('product_filter_desc_tag'.$languageKey, 'Lọc sản phẩm'));
+        $this->view->setMetaDescription($this->lang->t('product_filter_desc_tag'.$languageKey, 'Lọc sản phẩm'));
 
         $this->view->addNav($this->lang->t('product_filter_title_tag'));
         $this->view->render('Product/' . $template, array(
