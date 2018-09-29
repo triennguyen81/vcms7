@@ -309,7 +309,7 @@ class VSCategoryBackendController extends VSControllerBackend
 
             VSModel::load('Path')->addPath($category);
 
-            $msg = $this->lang->t('add_success', 'Thêm Danh mục mới thành công!');
+            $msg = $this->lang->t('category_add_success', 'Thêm Danh mục mới thành công!');
             VSAlert::setSuccess($msg);
             VSRedirect::to('category/index/' . $moduleName);
         } catch (VSException $e) {
