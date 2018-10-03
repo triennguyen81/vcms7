@@ -35,6 +35,44 @@ class VSUserBackendController extends VSControllerBackend
         $this->view->addGlobal('maxBirthYear', intval(date('Y')) - 1);
     }
 
+    public function postGetData() {
+        VSJson::process(function() {
+            $userId = $this->request->post('user_id');
+            $user = $this->model->getItem($userId);
+
+            $result['user'] = $user->toArray();
+
+            return $result;
+        });
+    }
+
+    public function suggest() {
+        $keyword   = trim($this->request->get('keyword'));
+        $page      = $this->request->get('page');
+        $ignoreIds = $this->request->get('ignore_ids');
+
+        if (strlen($keyword) < 3) {
+            return VSJson::response([]);
+        }
+
+        $users = $this->model->suggest($keyword, $ignoreIds);
+
+        $result = [];
+        foreach ($users as $user) {
+            $a['id']   = $user->getId();
+            $a['text'] = $user->getFirstName() . ' ' . $user->getLastName();
+            $result[]  = $a;
+        }
+
+        // if (empty($result)) {
+        //     if ($this->model->countByKeyword($keyword) > 0) {
+        //         $result[] = array('hasSelected' => true);
+        //     }
+        // }
+
+        VSJson::response($result);
+    }
+
     /**
      * View user detail in admin.
      */
@@ -212,7 +250,7 @@ class VSUserBackendController extends VSControllerBackend
 
     public function add()
     {
-        $provinces = array();
+        $provinces = [];
         if (VSModule::checkInstall('Location')) {
             // Get location
             $modelLocation = VSModel::load("Location");

@@ -11,6 +11,10 @@
 
 class VSFileTypeImage implements VSFileTypeInterface
 {
+    public function canCreateThumb() {
+        return true;
+    }
+
     public static function getNoImageThumbURL($width = 0, $height = 0, $cropMethod = 0, $backgroundColor = -1)
     {
         $baseURL = BASE_URL;

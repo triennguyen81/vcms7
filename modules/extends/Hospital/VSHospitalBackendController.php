@@ -38,12 +38,215 @@ class VSHospitalBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_service_header', 'Quản lý dịch vụ'), $link);
     }
 
+    public function getPatientDataByUserId()
+    {
+        VSJson::process(function () {
+            $userId       = $this->request->get('user_id');
+            $modelPatient = VSModel::load($this->model, 'Patient');
+            $patient      = $modelPatient->getByUserId($userId);
+
+            $result['patient'] = $patient->toArray();
+
+            return $result;
+        });
+    }
+
+    public function suggestPatient()
+    {
+        $keyword   = trim($this->request->get('keyword'));
+        $page      = $this->request->get('page');
+        $ignoreIds = $this->request->get('ignore_ids');
+
+        if (strlen($keyword) < 3) {
+            return VSJson::response([]);
+        }
+
+        $modelPatient = VSModel::load($this->model, 'Patient');
+        $patients     = $modelPatient->suggest($keyword, $ignoreIds);
+
+        $result = [];
+        foreach ($patients as $userId => $patient) {
+            $a['id']   = $userId;
+            $a['text'] = $patient->user()->name();
+            $result[]  = $a;
+        }
+
+        // if (empty($result)) {
+        //     if ($this->model->countByKeyword($keyword) > 0) {
+        //         $result[] = array('hasSelected' => true);
+        //     }
+        // }
+
+        VSJson::response($result);
+    }
+
+    public function postSaveExamReport()
+    {
+        $modelUser       = VSModel::load('User');
+        $modelPatient    = VSModel::load($this->model, 'Patient');
+        $modelExamReport = VSModel::load($this->model, 'ExamReport');
+        $examReport      = $this->_checkRequestId($modelExamReport);
+
+        $data = $this->validate->run($this->request->post(), [
+            'title'         => 'required',
+            'date'          => 'required',
+            'patient_code'  => 'required',
+            'patient_email' => 'required|valid_email',
+        ]);
+
+        $errors = $this->validate->getErrors($this);
+
+        if (empty($errors)) {
+            try {
+                // Checking if there is patient exist
+                $isCreatedNewUser    = false;
+                $isCreatedNewPatient = false;
+                $patient             = $modelPatient->getByCode($data['patient_code']);
+                // New patient
+                if (null === $patient) {
+                    $dataPatient['code'] = $data['patient_code'];
+                    // Checking if there is user registered with input email
+                    $user = $modelUser->getByEmail($data['patient_email']);
+                    if (null === $user) {
+                        // Creating new user
+                        $modelUser->start();
+                        $randomPassword = VSString::random(6);
+                        $userId         = $modelUser->add([
+                            'first_name' => $data['patient_code'],
+                            'email'      => $data['patient_email'],
+                            'password'   => VSPassword::hash($randomPassword),
+                        ]);
+                        $modelUser->end();
+
+                        $isCreatedNewUser = true;
+                        $user             = $modelUser->getItem($userId);
+                        $user->setRawPassword($randomPassword);
+                        VSAlert::setInfo(VSString::format(
+                            $this->lang->t('hospital_exam_report_new_user_created', 'Tài khoản người dùng <b>%s</b> được khởi tạo trên hệ thống với email <b>%s</b>'),
+                            $user->name(), $user->getEmail()
+                        ));
+                    }
+
+                    // Checking if patient exist by user
+                    $patient = $modelPatient->getByUser($user);
+                    if (null === $patient) {
+                        $modelPatient->start();
+                        $patientId = $modelPatient->add([
+                            'user_id' => $user->getId(),
+                            'code'    => $data['patient_code'],
+                        ]);
+                        $modelPatient->start();
+
+                        $isCreatedNewPatient = true;
+                        $patient             = $modelPatient->getItem($patientId);
+                        VSAlert::setInfo(VSString::format(
+                            $this->lang->t('hospital_exam_report_new_patient_created', 'Thông tin bệnh nhân với mã <b>%s</b> được khởi tạo mới trên hệ thống'),
+                            $patient->getCode()
+                        ));
+                    } elseif ($patient->getCode() != $data['patient_code']) {
+                        VSAlert::setInfo(VSString::format(
+                            $this->lang->t('hospital_exam_report_patient_info', 'Bệnh nhân có tài khoản email <b>%s</b> hiện đang có mã bệnh nhân là <b>%s</b>'),
+                            $user->getEmail(), $patient->getCode()
+                        ));
+                        throw new VSException(
+                            'Mã bệnh nhân <b>%s</b> mà bạn nhập không trùng khớp với tài khoản có email <b>%s</b>',
+                            'hospital_exam_report_new_patient_wrong_code', $data['patient_code'], $user->getEmail()
+                        );
+                    }
+                }
+
+                $data['patient_id'] = $patient->getId();
+                $data['date']       = VSDateTime::createFromFormat('d/m/Y', $data['date'])
+                    ->format(VSDateTime::DB_DATE);
+
+                $modelExamReport->start();
+                if (false === $examReport) {
+                    $examReportId = $modelExamReport->add($data);
+                    $examReport   = $modelExamReport->getItem($examReportId);
+                    VSAlert::setSuccess(VSString::format(
+                        $this->lang->t('hospital_exam_add_success', 'Kết quả xét nghiệm <b>%s</b> cho bệnh nhân với mã <b>%s</b> được thêm thành công'),
+                        $examReport->getTitle(), $examReport->getPatientCode()
+                    ));
+
+                    $mail = VSMail::getInstance();
+                    $mail->addTo($user->getEmail(), $user->name());
+                    $mail->setSubject(
+                        '[' . VSSetting::s('global_website_name', 'Viet Solution') . '] ' .
+                        $this->lang->t('hospital_exam_report_email_title', 'Kết quả xét nghiệm')
+                    );
+
+                    $mail->setMessage($this->view->render('Hospital/exam.report.notify.email', [
+                        'user'    => $user,
+                        'patient' => $patient,
+                        'report'  => $examReport,
+                    ], false));
+                    $mail->send();
+                } else {
+                    $modelExamReport->edit($examReport->getId(), $data);
+                    VSAlert::setSuccess(VSString::format(
+                        $this->lang->t('hospital_exam_edit_success', 'Kết quả xét nghiệm <b>%s</b> cho bệnh nhân với mã <b>%s</b> được cập nhật thành công'),
+                        $examReport->getTitle(), $examReport->getPatientCode()
+                    ));
+                }
+                $modelExamReport->end();
+
+                VSRedirect::to('hospital/examreport');
+            } catch (VSException $e) {
+                $errors[] = $e->message();
+            }
+        }
+
+        VSAlert::setError($errors);
+        $this->view->render('Hospital/exam.report.form', [
+            'user'    => $modelUser->parseInput([
+                'email' => $data['patient_email']
+            ]),
+            'patient' => $modelPatient->parseInput([
+                'code' => $data['patient_code']
+            ]),
+            'report'  => $modelExamReport->parseInput($this->request->post()),
+        ]);
+    }
+
+    public function createExamReport()
+    {
+        $this->view->render('Hospital/exam.report.form');
+    }
+
+    public function editExamReport()
+    {
+        $examReport = $this->_checkRequestId(VSModel::load($this->model, 'ExamReport'));
+
+        $this->view->render('Hospital/exam.report.form', [
+            'user' => $examReport->patient()->user(),
+            'patient' => $examReport->patient(),
+            'report' => $examReport
+        ]);
+    }
+
+    public function deleteExamReport()
+    {
+        $this->delete(VSModel::load($this->model, 'ExamReport'));
+    }
+
+    public function examReport()
+    {
+        $modelExamReport = VSModel::load($this->model, 'ExamReport');
+        $reports         = $modelExamReport->getAll([
+            'paging' => true,
+        ]);
+
+        $this->view->render('Hospital/exam.reports', [
+            'reports' => $reports,
+        ]);
+    }
+
     public function postBookingReply()
     {
         VSJson::process(function () {
             $data = $this->request->post();
 
-            if(empty(trim($data['content']))) {
+            if (empty(trim($data['content']))) {
                 throw new VSException('Nội dung không được để trống', 'hospital_booking_reply_content_empty');
             }
 
@@ -62,14 +265,14 @@ class VSHospitalBackendController extends VSControllerBackend
             $mail->addReplyTo($data['from']);
             $mail->addTo($booking->getEmail(), $booking->getName());
             $ccs = explode(';', $data['cc']);
-            foreach($ccs as $cc) {
+            foreach ($ccs as $cc) {
                 $mail->addCc($cc);
             }
 
             // Just for developer debug
-            if(DEBUG) {
+            if (DEBUG) {
                 $toDevEmail = VSSetting::s('email_dev_address', 'tech@vietsol.net');
-                $toDevName = VSSetting::s('email_dev_name', 'VS System Adminstrator');
+                $toDevName  = VSSetting::s('email_dev_name', 'VS System Adminstrator');
                 $mail->addCc($toDevEmail, $toDevName);
             }
 

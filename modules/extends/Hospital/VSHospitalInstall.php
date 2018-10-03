@@ -5,7 +5,7 @@
  * @package Hospital
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.0
+ * @version 1.1.1
  * @since VCMS 7.5
  */
 class VSHospitalInstall extends VSInstaller implements VSInstallerInterface
@@ -31,7 +31,7 @@ class VSHospitalInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Bệnh viện');
         $this->_setDescription('Module quản lý các vấn đề và nội dung liên quan đến bệnh viện.');
         $this->_setClass($this);
-        $this->_setVersion('1.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.1.1'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
         $this->_setDependencies(['Category', 'Article', 'User', 'Profile']);
@@ -42,6 +42,7 @@ class VSHospitalInstall extends VSInstaller implements VSInstallerInterface
     {
         // Adding menu
         $this->addMenu('Bệnh viện','hospital')->setIcon('hospital-o')
+            ->addMenu('Lịch đặt khám', 'hospital/booking')->setIcon('calendar')
             ->addMenu('Khoa', 'category/index/hospital')->setIcon('th-large')
             ->addMenu('Dịch vụ', 'hospital/service')->setIcon('ambulance')
             ->addMenu('Bác sĩ', 'hospital/doctor')->setIcon('user-md');
@@ -83,6 +84,20 @@ class VSHospitalInstall extends VSInstaller implements VSInstallerInterface
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addForeignKey('user_id', 'id', 'users')->fkDelete('SET NULL')->fkUpdate('CASCADE')
                 ->addForeignKey('doctor_id', 'id', 'doctors')->fkDelete('SET NULL')->fkUpdate('CASCADE')
+        ->addVersion('1.1.1')
+            ->addTable('hospital_patients')->setPrimaryKey('id')->setInt()->unsigned()
+                ->addColumn('user_id')->setInt()->unsigned()->addComment('Id user bệnh nhân')
+                ->addColumn('code')->setVarchar(32)->addComment('Mã bệnh nhân')
+                ->addIndex('user_id')->unique()
+                ->addIndex('code')
+                ->addForeignKey('user_id', 'id', 'users')->fkDelete('SET NULL')->fkUpdate('CASCADE')
+            ->addTable('hospital_exam_reports')->setPrimaryKey('id')->setInt()->unsigned()
+                ->addColumn('patient_id')->setInt()->unsigned()->addComment('Id bệnh nhân')
+                ->addColumn('title')->setVarchar(256)->addComment('Tên xét nghiệm')
+                ->addColumn('date')->setDate()->addComment('Ngày lấy mẫu')
+                ->addStatus()->addCreatedAt()->addUpdatedAt()
+                ->addIndex('patient_id')->addIndex('date')
+                ->addForeignKey('patient_id', 'id', 'hospital_patients')->fkDelete('SET NULL')->fkUpdate('CASCADE')
         ;
 
         parent::_init();

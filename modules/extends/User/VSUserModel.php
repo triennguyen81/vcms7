@@ -20,16 +20,32 @@ class VSUserModel extends VSModelBackend
 
     protected $_tableGroup = TABLE_PREFIX.'users_groups';
     protected $_groupPrefix = 'users_groups_';
-    protected $users = array();
-    
+    protected $users = [];
+
     public function __construct()
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function getByIds($ids=array(), $pageSize = 0){
-        if(empty($ids)) return array();
+    public function suggest($keyword = '', $ignoreIds = '', $limit = 30)
+    {
+        $condition = $this->_fieldPrefix . 'first_name LIKE (' . $this->doQuote('%' . $keyword . '%') . ')
+        OR ' . $this->_fieldPrefix . 'last_name LIKE (' . $this->doQuote('%' . $keyword . '%') . ')
+        OR ' . $this->_fieldPrefix . 'email LIKE(' . $this->doQuote('%' . $keyword . '%') . ')';
+
+        if (!empty($ignoreIds)) {
+            $condition = '(' . $condition . ') AND ' . $this->_primaryKey . ' NOT IN(' . $ignoreIds . ')';
+        }
+
+        $sql  = 'SELECT * FROM ' . $this->_tableName . ' WHERE ' . $condition . ' LIMIT 0,' . $limit;
+        $data = $this->query($sql);
+
+        return $this->parseEntities($data);
+    }
+
+    public function getByIds($ids=[], $pageSize = 0){
+        if(empty($ids)) return [];
 
         $sql = 'SELECT u.* FROM '.$this->_tableName.' u '.
                ' WHERE '.$this->_fieldPrefix.'id in('.VSString::implode(',',$ids).')'.
@@ -43,7 +59,7 @@ class VSUserModel extends VSModelBackend
      * Add an user. Override method of parent.
      * @param  array $data - Data to add.
      */
-    public function add($data = array()) {
+    public function add($data = []) {
         $this->start();
         $userId = parent::add($data);
 
@@ -61,7 +77,7 @@ class VSUserModel extends VSModelBackend
      * @param  array   $groupIds - List of group id.
      * @return boolean
      */
-    public function removeGroups($userId = 0, $groupIds = array()) {
+    public function removeGroups($userId = 0, $groupIds = []) {
         if(empty($groupIds)) return;
 
         $sql = 'DELETE FROM '.$this->_tableGroup.
@@ -83,7 +99,7 @@ class VSUserModel extends VSModelBackend
      * @param  array   $groupIds - List of groups' id.
      * @return boolean
      */
-    public function addGroups($userId = 0, $groupIds = array()) {
+    public function addGroups($userId = 0, $groupIds = []) {
         if(empty(VSSetting::s('user_use_group',0)) || empty($groupIds)) return;
 
         if(empty($userId)) {
@@ -96,7 +112,7 @@ class VSUserModel extends VSModelBackend
             $this->_groupPrefix . 'user_id' => $userId,
         );
 
-        $arrValues = $arrBind = array();
+        $arrValues = $arrBind = [];
         foreach ($groupIds as $id) {
             $data[$this->_groupPrefix . 'group_id']        = $id;
 
@@ -129,7 +145,7 @@ class VSUserModel extends VSModelBackend
      */
     public function getByGroupId($groupId = 0) {
         $groupId = intval($groupId);
-        if(empty($groupId)) return array();
+        if(empty($groupId)) return [];
 
         $sql = 'SELECT u.* FROM '.$this->_tableName.' u '.
             'LEFT JOIN '.$this->_tableGroup.' ug '.
@@ -143,13 +159,13 @@ class VSUserModel extends VSModelBackend
         return $users;
     }
 
-    public function getAll($filters = array())
+    public function getAll($filters = [])
     {
         $select = 'u.*';
         /**
          * Build condition
          */
-        $condition   = array();
+        $condition   = [];
         // First name and last name
         if(!empty($filters['search'])) {
             $condition[] = 'MATCH(u.'.$this->_fieldPrefix.'first_name,u.'.$this->_fieldPrefix.'last_name) '.
@@ -343,13 +359,13 @@ class VSUserModel extends VSModelBackend
         return $data;
     }
 
-    private function __buildTimeCondition(&$condition,$filters,$rules=array()) {
+    private function __buildTimeCondition(&$condition,$filters,$rules=[]) {
         if(empty($filters) || empty($rules)) return;
 
         $dateArray = array('d' => 'day','m' => 'month','Y' => 'year');
-        $format = array();
-        $mysqlFormat = array();
-        $value = array();
+        $format = [];
+        $mysqlFormat = [];
+        $value = [];
         foreach($dateArray as $fm => $type) {
             $key = $rules['prefix'].'_'.$type;
             if(!isset($filters[$key]) || empty($filters[$key])) continue;
@@ -382,29 +398,26 @@ class VSUserModel extends VSModelBackend
 
     public function getByEmail($email, $isActive = false)
     {
-        $where = array($this->_fieldPrefix . 'email' => $email);
+        $where = [$this->_fieldPrefix . 'email' => $email];
 
         if ($isActive) {
-            $where = array_merge($where, array($this->_fieldPrefix.'status' => 1));
+            $where = VSArray::merge($where, [$this->_fieldPrefix.'status' => 1]);
         }
 
-        $data = $this->get(array(), $where);
+        $data = $this->first([], $where);
 
         if (empty($data)) {
-            throw new VSException('There is no user or user with specified email is inactive','user_no_email');
+            return null;
         }
 
-        $user                         = $this->parseEntity(current($data));
-        $this->_items[$user->getId()] = $user;
-
-        return $user;
+        return $this->parseEntity($data);
     }
 
     /**
      * Login an user.
      * @param  array  $data - Input login data.
      */
-    public function login($data = array()) {
+    public function login($data = []) {
         try {
             // Get user by email
             $user = $this->getByEmail($data['email']);
