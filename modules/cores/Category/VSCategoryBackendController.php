@@ -156,18 +156,21 @@ class VSCategoryBackendController extends VSControllerBackend
     {
         $result = true;
         try {
+            $this->model->start();
             $processedCount = $this->model->reset();
-            $msg            = sprintf(
+            $this->model->end();
+
+            VSAlert::setSuccess(VSString::format(
                 $this->lang->t('category_reset_success', '%d danh mục được thiết lập lại thành công!'),
                 $processedCount
-            );
-            VSAlert::setSuccess($msg);
+            ));
 
             if (false === $processedCount) {
                 VSRedirect::to('admin');
             }
 
         } catch (VSException $e) {
+            $this->model->back();
             VSAlert::setError($e->message());
             $result = false;
         }
@@ -582,11 +585,16 @@ class VSCategoryBackendController extends VSControllerBackend
 
     public function postMove()
     {
-        $data = $this->request->post();
-        try {
+        VSJson::process(function(){
+            $data = $this->request->post();
+
+            $this->model->start();
             $this->model->move($data['item_id'], $data['parent_id'], $data['order']);
-        } catch (VSException $e) {
-            echo $e->message();
-        }
+            $this->model->end();
+
+            $result['message'] = $this->lang->t('category_move_success', 'Vị trí mới đã được lưu');
+
+            return $result;
+        });
     }
 }
