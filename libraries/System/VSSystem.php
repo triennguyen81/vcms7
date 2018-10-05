@@ -12,6 +12,24 @@
 
 require_once __DIR__ . DS . "VSVersion" . PHP_EXT;
 class VSSystem {
+	/**
+	 * Set PHP memory limit.
+	 * @param  integer $size - In MB.
+	 * @return string - Returns the old value on success, FALSE on failure.
+	 */
+	public static function setMemoryLimit($size = 0) {
+		$size = intval($size);
+		if(empty($size)) return false;
+		
+		return self::iniSet('memory_limit', $size.'M')
+	}
+
+	public static function iniSet($key = '', $value = '') {
+		if(!self::hasFunction('ini_set')) return;
+
+		return ini_set($key, $value);
+	}
+
 	public static function requireFile($path = '') {
 		$path = str_replace(['\\','/'], DS, $path);
 
