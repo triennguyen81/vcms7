@@ -20,8 +20,8 @@ class VSSystem {
 	public static function setMemoryLimit($size = 0) {
 		$size = intval($size);
 		if(empty($size)) return false;
-		
-		return self::iniSet('memory_limit', $size.'M')
+
+		return self::iniSet('memory_limit', $size.'M');
 	}
 
 	public static function iniSet($key = '', $value = '') {

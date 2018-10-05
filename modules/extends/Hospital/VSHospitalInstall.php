@@ -45,7 +45,8 @@ class VSHospitalInstall extends VSInstaller implements VSInstallerInterface
             ->addMenu('Lịch đặt khám', 'hospital/booking')->setIcon('calendar')
             ->addMenu('Khoa', 'category/index/hospital')->setIcon('th-large')
             ->addMenu('Dịch vụ', 'hospital/service')->setIcon('ambulance')
-            ->addMenu('Bác sĩ', 'hospital/doctor')->setIcon('user-md');
+            ->addMenu('Bác sĩ', 'hospital/doctor')->setIcon('user-md')
+            ->addMenu('Kết quả xét nghiệm', 'hospital/examreport')->setIcon('vcard');
         // Adding settings
 
         // Table schema

@@ -88,5 +88,9 @@ if ($adminLoginStatus === true) {
         $actionName     = "denied";
     }
 }
+// Some system setting
+if(!empty(VSSetting::s('system_admin_memory_limit', 0))) {
+    VSSystem::setMemoryLimit(VSSetting::s('system_admin_memory_limit', 0));
+}
 
 VSController::getInstance()->load($controllerName, $actionName);
