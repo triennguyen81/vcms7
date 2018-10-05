@@ -3,7 +3,8 @@
 {% include 'File/form.upload.js.tpl' %}
 <script>
 blockPage();
-
+// Lazy loading page-header
+{% if currentFolder.getId %}
 var $page = 1;
 $(window).scroll(function() {
    if($(window).scrollTop() + $(window).height() == $(document).height()) {
@@ -30,7 +31,7 @@ $(window).scroll(function() {
       $page++;
    }
 });
-
+{% endif %}
 $(document).ready(function() {
     unBlockPage();
 
