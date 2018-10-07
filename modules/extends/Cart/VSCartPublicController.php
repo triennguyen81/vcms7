@@ -60,7 +60,7 @@ class VSCartPublicController extends VSControllerPublic
             $user = null;
             // Cart recommended bought product
             $productLimit   = VSSetting::s('cart_recommended_bought_product_limit', 8);
-            $boughtProducts = array();
+            $boughtProducts = [];
             if (VSModule::checkInstall('User')) {
                 $modelUser = VSModel::load('User');
                 $user      = $modelUser->getLoggedIn();
@@ -136,7 +136,7 @@ class VSCartPublicController extends VSControllerPublic
      * for both get and post method.
      * @param  array $data
      */
-    private function __addItem($data = array())
+    private function __addItem($data = [])
     {
         $productId = intval($data['product_id']);
         $quantity  = empty($data['quantity']) ? 1 : $data['quantity'];
@@ -144,13 +144,13 @@ class VSCartPublicController extends VSControllerPublic
 
         // Check if current request is from ajax
         if ($isAjax) {
-            $result = array('status' => true, 'message' => '');
+            $result = ['status' => true, 'message' => ''];
         }
 
         try {
             $product = $this->modelProduct->getItem($productId);
             // For configurable or bundle
-            $productItems = array();
+            $productItems = [];
             // Configurable product process
             if ($product->getType() == VSProductType::CONFIGURABLE) {
                 $configurableId = $data['configurable_id'];
@@ -197,7 +197,12 @@ class VSCartPublicController extends VSControllerPublic
                 $product->getTitle()
             );
             // Trigger post add to cart
-            VSEvent::trigger('cart/postAdd');
+            VSEvent::deprecated('cart/postAdd', [
+                'alternate' => 'cart/addItem',
+                'method' => __METHOD__,
+                'line' => __FILE__.','.__LINE__
+            ]);
+            VSEvent::trigger('cart/postAddItem');
 
             // If request is not ajax calling, make redirection
             if (!$isAjax) {
@@ -283,14 +288,21 @@ class VSCartPublicController extends VSControllerPublic
     {
         $id     = intval($this->request->vs(2));
         $subId  = intval($this->request->vs(3));
-        $errors = array();
+        $errors = [];
 
         try {
             $this->model->remove($id, $subId);
             $cart = $this->model->get();
 
             // Clear applied coupon code if cart total is not valid.
-            VSEvent::trigger('cart/remove');
+            // Trigger post add to cart
+            VSEvent::deprecated('cart/remove', [
+                'alternate' => 'cart/removeItem',
+                'method' => __METHOD__,
+                'line' => __FILE__.','.__LINE__
+            ]);
+            
+            VSEvent::trigger('cart/removeItem');
 
             // Clear all cart data if there is no item
             if (empty($cart->items())) {
@@ -314,6 +326,7 @@ class VSCartPublicController extends VSControllerPublic
     {
         $data = $this->request->post();
         $this->model->update($data['product_amount']);
+        VSEvent::trigger('cart/update');
         VSAlert::setSuccess($this->lang->t('cart_update_product_amount_success', 'Cập nhập số lượng sản phẩm trong giỏ hàng thành công.'));
 
         VSRedirect::to($this->request->vs(0));

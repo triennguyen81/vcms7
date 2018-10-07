@@ -34,7 +34,10 @@ class VSPromotionPublicController extends VSControllerPublic
         $this->modelProduct    = VSModel::load('Product');
     }
 
-    public function postUse()
+    /**
+     * Action process coupon code using.
+     */
+    public function postUseCouponCode()
     {
         $code = $this->request->post('coupon_code');
 

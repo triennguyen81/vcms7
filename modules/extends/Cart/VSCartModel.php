@@ -7,7 +7,9 @@
  * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
+
 require_once __DIR__ . DS . 'VSCartEntity' . PHP_EXT;
+VSEvent::load('Cart');
 
 class VSCartModel
 {

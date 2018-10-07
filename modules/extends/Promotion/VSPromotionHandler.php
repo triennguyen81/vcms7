@@ -44,7 +44,7 @@ class VSPromotionHandler
      */
     const COUPON_CODE_MULTI_KEY = 'promotion_multi_coupon_code_ids';
 
-    public function getApplyingCouponCode(VSProductEntity $product) {
+    public function getApplyingCouponCodeByProduct(VSProductEntity $product) {
         if (null !== $this->__inputCouponCode
             && $this->__inputCouponCode->hasProduct($product)) {
             return $this->__inputCouponCode;
@@ -59,7 +59,7 @@ class VSPromotionHandler
         return null;
     }
 
-    public function isApplyingCouponCode(VSProductEntity $product)
+    public function isProductApplyingCouponCode(VSProductEntity $product)
     {
         if (null !== $this->__inputCouponCode
             && $this->__inputCouponCode->hasProduct($product)) {
@@ -96,7 +96,7 @@ class VSPromotionHandler
      * @param  VSPromotionEntity $promotion - The coupon code promotion to apply.
      * @return self
      */
-    public function applyPrivateCouponCodePromotion(VSPromotionEntity $promotion)
+    public function applyPrivateCouponCode(VSPromotionEntity $promotion)
     {
         $this->__inputMultiCouponCodes = [];
         $this->__inputCouponCode       = $promotion;
@@ -104,7 +104,7 @@ class VSPromotionHandler
         return $this;
     }
 
-    public function applyMultiCouponCodePromotion(VSPromotionEntity $promotion)
+    public function applyMultiCouponCode(VSPromotionEntity $promotion)
     {
         $this->__inputCouponCode = null;
         $this->__inputMultiCouponCodes[$promotion->getId()] = $promotion;
@@ -125,11 +125,11 @@ class VSPromotionHandler
         $couponCode = $promotion->typeEntity();
 
         if ($couponCode->getType() == VSPromotionCouponCodeType::PUBLIC_MCODE) {
-            $this->applyMultiCouponCodePromotion($promotion);
+            $this->applyMultiCouponCode($promotion);
         }
 
         if ($couponCode->getType() == VSPromotionCouponCodeType::PRIVATE_CODE) {
-            $this->applyPrivateCouponCodePromotion($promotion);
+            $this->applyPrivateCouponCode($promotion);
         }
 
         $this->save();
@@ -218,7 +218,7 @@ class VSPromotionHandler
         }
 
         $quantity  = $item->quantity();
-        $promotion = $this->getApplyingCouponCode($product);
+        $promotion = $this->getApplyingCouponCodeByProduct($product);
 
         if (empty($quantity) || empty($promotion)) {
             return 0;
@@ -284,36 +284,75 @@ class VSPromotionHandler
         return $totalDiscount;
     }
 
-    public function removeInputCouponCode()
-    {
-        VSSession::forget(self::PROMOTION_SAVING_KEY);
-        $this->__inputCouponCodePromotion = null;
-    }
-
-    public function getInputCouponCode()
-    {
-        if (null === $this->__inputCouponCodePromotion) {
-            return false;
+    public function removeInputMultiCouponCode(VSPromotionEntity $promotion) {
+        if(isset($this->__inputMultiCouponCodes[$promotion->getId()])) {
+            unset($this->__inputMultiCouponCodes[$promotion->getId()]);
         }
 
-        return $this->__inputCouponCodePromotion;
+        VSSession::set(self::COUPON_CODE_MULTI_KEY, VSArray::keys($this->__inputMultiCouponCodes));
+
+        return $this;
     }
 
-    public function addInputCouponCodePromotion(VSPromotionEntity $promotion)
+    public function removeInputPrivateCouponCode() {
+        $this->__inputCouponCode = null;
+        VSSession::forget(self::COUPON_CODE_KEY);
+
+        return $this;
+    }
+
+    public function removeInputCouponCodeByPromotion(VSPromotionEntity $promotion)
     {
-        if ($promotion->getType() != VSPromotionType::COUPON_CODE) {
-            return;
+        $couponCode = $promotion->typeEntity();
+        if ($couponCode->getType() == VSPromotionCouponCodeType::PUBLIC_MCODE) {
+            $this->removeInputMultiCouponCode($promotion);
+            return $this;
         }
 
-        $this->__inputCouponCodePromotion = $promotion;
-        $this->add($promotion);
+        // if ($couponCode->getType() == VSPromotionCouponCodeType::PRIVATE_CODE) {
+        $this->removeInputPrivateCouponCode();
+        // }
 
-        VSSession::set(self::PROMOTION_SAVING_KEY, $promotion->getId());
+        // $this->save();
 
-        if ($code = VSRequest::post('coupon_code')) {
-            VSSession::set(self::COUPON_CODE_KEY, VSRequest::post('coupon_code'));
-        }
+        return $this;
+
+        // VSSession::forget(self::PROMOTION_SAVING_KEY);
+        // $this->__inputCouponCodePromotion = null;
+        // Clear session
+        VSSession::forget(self::COUPON_CODE_KEY);
+        VSSession::forget(self::COUPON_CODE_MULTI_KEY);
+        // Clear stored variables
+        $this->__inputCouponCode = null;
+        $this->__inputMultiCouponCodes = [];
     }
+
+    public function getInputCouponCodes()
+    {
+        $inputCouponCodes = $this->__inputMultiCouponCodes;
+
+        if (null !== $this->__inputCouponCode) {
+            $inputCouponCodes[] = $this->__inputCouponCode;
+        }
+
+        return $inputCouponCodes;
+    }
+
+    // public function addInputCouponCodePromotion(VSPromotionEntity $promotion)
+    // {
+    //     if ($promotion->getType() != VSPromotionType::COUPON_CODE) {
+    //         return;
+    //     }
+    //
+    //     $this->__inputCouponCodePromotion = $promotion;
+    //     $this->add($promotion);
+    //
+    //     // VSSession::set(self::PROMOTION_SAVING_KEY, $promotion->getId());
+    //
+    //     if ($code = VSRequest::post('coupon_code')) {
+    //         VSSession::set(self::COUPON_CODE_KEY, VSRequest::post('coupon_code'));
+    //     }
+    // }
 
     public function calculateOrderItemCoinEarning(VSPromotionEntity $promotion, VSOrderItemEntity $orderItem)
     {
@@ -614,15 +653,17 @@ class VSPromotionHandler
         if (!empty($multiCouponCodePromotionIds)) {
             $promotions = $this->modelPromotion->getByIds($multiCouponCodePromotionIds);
             foreach ($promotions as $promotion) {
-                $this->applyMultiCouponCodePromotion($promotion);
+                $this->applyMultiCouponCode($promotion);
             }
         }
 
         $couponCodePromotionId = VSSession::get(self::COUPON_CODE_KEY);
-        try {
-            $promotion = $this->modelPromotion->getItem($couponCodePromotionId);
-            $this->applyPrivateCouponCodePromotion($promotion);
-        } catch (VSException $e) {}
+        if(!empty($couponCodePromotionId)) {
+            try {
+                $promotion = $this->modelPromotion->getItem($couponCodePromotionId);
+                $this->applyPrivateCouponCode($promotion);
+            } catch (VSException $e) {}
+        }
 
         // $promotionId = VSSession::get(self::PROMOTION_SAVING_KEY);
         // if (!empty($promotionId)) {
