@@ -165,11 +165,26 @@ class VSPromotionHandler
     }
 
     /**
+     * Clear all input coupon codes.
+     * @return self
+     */
+    public function clearInputCouponCodes() {
+        // Clear session
+        VSSession::forget(self::COUPON_CODE_KEY);
+        VSSession::forget(self::COUPON_CODE_MULTI_KEY);
+        // Clear stored variables
+        $this->__inputCouponCode = null;
+        $this->__inputMultiCouponCodes = [];
+
+        $this;
+    }
+
+    /**
      * Clean all applied promotion.
      */
     public function clear()
     {
-        $this->removeInputCouponCode();
+        $this->clearInputCouponCodes();
         VSSession::forget(self::PROMOTION_LOG_KEY);
     }
 
@@ -320,11 +335,11 @@ class VSPromotionHandler
         // VSSession::forget(self::PROMOTION_SAVING_KEY);
         // $this->__inputCouponCodePromotion = null;
         // Clear session
-        VSSession::forget(self::COUPON_CODE_KEY);
-        VSSession::forget(self::COUPON_CODE_MULTI_KEY);
-        // Clear stored variables
-        $this->__inputCouponCode = null;
-        $this->__inputMultiCouponCodes = [];
+        // VSSession::forget(self::COUPON_CODE_KEY);
+        // VSSession::forget(self::COUPON_CODE_MULTI_KEY);
+        // // Clear stored variables
+        // $this->__inputCouponCode = null;
+        // $this->__inputMultiCouponCodes = [];
     }
 
     public function getInputCouponCodes()

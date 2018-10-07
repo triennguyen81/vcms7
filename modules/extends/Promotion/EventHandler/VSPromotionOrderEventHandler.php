@@ -22,8 +22,8 @@ class VSPromotionOrderEventHandler extends VSEventHandler implements VSEventHand
         // $modelProduct = VSModel::load('Product');
         // $cartProducts = $modelProduct->getByIds($cart->productIds());
         // Log used coupon code
-        $modelCouponCode = VSModel::load($modelPromotion, 'CouponCode/');
-        $modelCouponCode->log($user, $order);
+        // $modelCouponCode = VSModel::load($modelPromotion, 'CouponCode/');
+        // $modelCouponCode->log($user, $order);
         // Cleaning applied promotion
         $promotionHandler  = VSPromotionHandler::getInstance();
         $savedPromotionIds = $promotionHandler->getSavedPromotionIds();
