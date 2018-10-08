@@ -857,7 +857,7 @@ class VSOrderPublicController extends VSControllerPublic
 
             // Adding promotion logs
             $cart = $this->modelCart->get();
-            VSEvent::trigger('order/paymentreturn', $user, $order, $cart);
+            VSEvent::trigger('order/paymentreturn', $order, $user, $cart);
 
             // Clearing cart
             $this->modelCart->clear();
