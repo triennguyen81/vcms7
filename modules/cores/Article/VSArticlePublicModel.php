@@ -622,7 +622,7 @@ class VSArticlePublicModel extends VSModelPublic
         if(!empty($filters['search'])) {
             $keyword = VSString::unicodeAlphaNumeric($filters['search']);
             $kwLimit = VSSetting::s('article_search_keyword_limit', 3);
-            $noSpace = str_replace(' ', '', $cleanKeyword);
+            $noSpace = str_replace(' ', '', $keyword);
 
             if (strlen($noSpace) < $kwLimit) {
                 throw new VSException(
@@ -632,9 +632,9 @@ class VSArticlePublicModel extends VSModelPublic
             }
 
             if (VSSetting::s('article_search_fulltext', 1)) {
-                $conditions[] = 'MATCH(a.' . $this->_fieldPrefix . 'title) AGAINST(' . $this->doQuote($cleanKeyword) . ' IN NATURAL LANGUAGE MODE) ';
+                $conditions[] = 'MATCH(a.' . $this->_fieldPrefix . 'title) AGAINST(' . $this->doQuote($keyword) . ' IN NATURAL LANGUAGE MODE) ';
             } else {
-                $conditions .= 'a.' . $this->_fieldPrefix . 'title LIKE ' . $this->doQuote('%'.$cleanKeyword.'%');
+                $conditions[]= 'a.' . $this->_fieldPrefix . 'title LIKE ' . $this->doQuote('%'.$keyword.'%');
             }
 
             $isSearch = true;
