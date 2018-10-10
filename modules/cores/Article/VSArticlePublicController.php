@@ -519,6 +519,8 @@ class VSArticlePublicController extends VSControllerPublic
         try {
             $filters['limit'] = VSSetting::s(VSRequest::vs(0) . '_public_search_page_size', 10);
             $filters['paging'] = VSSetting::s(VSRequest::vs(0) . '_public_search_paging', 1);
+
+            if(!empty($filters['keyword'])) $filters['search'] = $filters['keyword'];
             $articles = $this->model->getAll($filters);
         } catch (VSException $e) {
             VSAlert::setError($e->message());

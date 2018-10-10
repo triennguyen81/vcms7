@@ -619,6 +619,26 @@ class VSArticlePublicModel extends VSModelPublic
          * Determine condition
          */
         $conditions = [];
+        if(!empty($filters['search'])) {
+            $keyword = VSString::unicodeAlphaNumeric($filters['search']);
+            $kwLimit = VSSetting::s('article_search_keyword_limit', 3);
+            $noSpace = str_replace(' ', '', $cleanKeyword);
+
+            if (strlen($noSpace) < $kwLimit) {
+                throw new VSException(
+                    'Từ khoá tìm kiếm phải có ít nhất %d ký tự không bao gồm khoảng trắng và các ký tự đặc biệt',
+                    'article_search_keyword_length_error', $kwLimit
+                );
+            }
+
+            if (VSSetting::s('article_search_fulltext', 1)) {
+                $conditions[] = 'MATCH(a.' . $this->_fieldPrefix . 'title) AGAINST(' . $this->doQuote($cleanKeyword) . ' IN NATURAL LANGUAGE MODE) ';
+            } else {
+                $conditions .= 'a.' . $this->_fieldPrefix . 'title LIKE ' . $this->doQuote('%'.$cleanKeyword.'%');
+            }
+
+            $isSearch = true;
+        }
         // Virtual filter
         // Custom filter
         if (!empty($filters['modules']) && $this->_entity->hasField('virtual')) {
