@@ -15,6 +15,7 @@ class VSArticleStatus
     const ACTIVE    = 1;
     const ON_HOME   = 2;
     const HIGHLIGHT = 3;
+    const NOT_DISABLE = 10;
 
     const STATUS = array(
         self::DISABLE   => 'Vô hiệu hóa',

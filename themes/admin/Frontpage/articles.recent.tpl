@@ -15,9 +15,11 @@
                     <img src="{{ FILE.getFeatured(item).getThumbURL(50,50) }}">
                   </div>
                   <div class="product-info">
-                  <a title="{% lang noedit article_edit_hint = 'Bấm vào đây để chỉnh sửa tiêu đề' %}" data-name="title" class="editable-text product-title" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getTitle }}" data-url="{{ BASE_URL }}/article/updateField" href="javascript:void(0);">
-                  {{ STRING.safeTruncate(item.getTitle, 80) }}
-                      <span class="label label-warning pull-right">{{item.getCreatedAt}}</span></a>
+                      <a title="{% lang noedit article_edit_hint = 'Bấm vào đây để chỉnh sửa tiêu đề' %}" data-name="title" class="editable-text product-title" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getTitle }}" data-url="{{ BASE_URL }}/article/updateField" href="javascript:void(0);">
+                          {{ STRING.safeTruncate(item.getTitle, 80) }}
+                          <span class="label label-warning pull-right">{{item.getCreatedAt}}</span>
+                      </a>
+                      <i class="help-block">{% lang frontpage_article_posted_by = 'Gửi bởi' %}: {{ item.author.getFirstName }}</i>
                   </div>
                 </li>
                 {% endfor %}

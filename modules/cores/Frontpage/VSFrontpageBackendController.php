@@ -11,7 +11,6 @@
 class VSFrontpageBackendController extends VSControllerBackend
 {
     private static $__instance = null;
-    private static $modeModule = null;
     public $model;
 
     /**
@@ -23,7 +22,7 @@ class VSFrontpageBackendController extends VSControllerBackend
         if (null === self::$__instance) {
             self::$__instance = new self();
         }
-        $modeModule = VSModule::getInstance();
+
         return self::$__instance;
     }
 
@@ -37,7 +36,10 @@ class VSFrontpageBackendController extends VSControllerBackend
 
         // Get recent Article in admin
         $modelArticle       = VSModel::load('Article');
-        $recentArticles = $modelArticle->getRecent();
+        $recentArticles = $modelArticle->getRecent([
+            'load_authors' => true
+        ]);
+
         VSFileHandler::requestFeatured('Article', VSArray::keys($recentArticles));
 
         return $recentArticles;
@@ -127,11 +129,6 @@ class VSFrontpageBackendController extends VSControllerBackend
                 $this->view->addGlobal('itemContact', $contactModel->getAll());
                 // ddd($contactModel->getAll());
             }
-            // TOTAL_VISITORS
-            if (VSModule::checkInstall('Log')) {
-                $this->view->addGlobal('TOTAL_VISITORS', VSLog::getInstance()->countTotalVisitors());
-                $this->view->addGlobal('VISITORS_ONLINE', VSLog::getInstance()->countVisitorsOnline());
-            }
 
             // $vars = array(
             //     'totalDisk'   => $totalDisk,
@@ -171,7 +168,7 @@ class VSFrontpageBackendController extends VSControllerBackend
             }
 
             // Render fronpage  template
-            $this->view->render('Dashboard/index', $vars);
+            $this->view->render('Frontpage/index', $vars);
         } else {
             VSRedirect::to(VSSetting::s('admin_home_page_url', 'admin'));
         }
@@ -179,6 +176,6 @@ class VSFrontpageBackendController extends VSControllerBackend
 
     public function livechat()
     {
-        $this->view->render('Dashboard/livechat');
+        $this->view->render('Frontpage/livechat');
     }
 }
