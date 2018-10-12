@@ -72,6 +72,52 @@ class VSReviewModel extends VSModelBackend {
         return true;
     }
 
+    public function getAll($filters = [])
+    {
+        $limit = VSSetting::s(VSRequest::vs(0) . '_admin_limit', 15);
+        if (!empty($filters['limit'])) {
+            $limit = $filters['limit'];
+        }
+
+        $isSearch = false;
+        $sql      = 'SELECT r.* FROM ' . $this->_tableName . ' r ';
+        /**
+         * Determine condition
+         */
+        $conditions   = [];
+
+        /**
+         * For sorting
+         */
+        $order = '';
+        if ($isSearch === false) {
+            // Default sorting
+            $orderSetting = 'created_at';
+            $order = 'ORDER BY r.' . $this->_fieldPrefix . $orderSetting . ' DESC';
+            if (isset($filters['sort'])) {
+                $filters['sort'] = VSArray::removeNull($filters['sort']);
+            }
+
+            if (!empty($filters['sort'])) {
+                $order = 'ORDER BY ' . $this->_buildSortQuery($filters['sort']);
+            }
+        }
+
+        $paging = false;
+        if (!empty($filters['paging'])) {
+            $paging = $filters['paging'];
+        }
+
+        if(!empty($conditions)) $sql .= 'WHERE ' . VSString::implode(' AND ', $conditions);
+        $sql .= ' '.$order;
+
+        $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
+
+        $bookings = $this->parseEntities($data);
+
+        return $bookings;
+    }
+
     public function __construct() {
         parent::__construct();
 
