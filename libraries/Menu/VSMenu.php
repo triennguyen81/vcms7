@@ -39,7 +39,7 @@ class VSMenu extends VSBinaryTree
         }
 
         $root = $this->getRoot();
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_fieldPrefix . 'key'       => $key,
             $this->_fieldPrefix . 'parent_id' => $root->getId(),
         ));
@@ -66,9 +66,9 @@ class VSMenu extends VSBinaryTree
      * @return boolean
      * @throws VSException
      */
-    public function createJsonCache($cachePath = '', $menuItems = array())
+    public function createJsonCache($cachePath = '', $menuItems = [])
     {
-        $jsonCacheObjects = array();
+        $jsonCacheObjects = [];
         foreach ($menuItems as $item) {
             $jsonCacheEntity = new VSMenuJsonCacheEntity();
             $jsonCacheEntity->setId($item->getId());
@@ -96,7 +96,7 @@ class VSMenu extends VSBinaryTree
             return;
         }
 
-        $menuItems = array();
+        $menuItems = [];
         foreach ($cacheContent as $row) {
             $jsonCacheEntity = new VSMenuJsonCacheEntity();
             $jsonCacheEntity->init($row);
