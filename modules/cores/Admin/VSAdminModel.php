@@ -118,6 +118,8 @@ class VSAdminModel extends VSAdmin
             throw new VSException('Có lỗi xảy ra trong quá trình ghi nhận thông tin đăng nhập', 'admin_login_add_login_error');
         }
 
+        $this->__updateLastLogin($admin->getId());
+        
         if (false === $remember) {
             VSSession::set('admin_id', $admin->getId());
             VSSession::set('admin_login_token', $token);
@@ -248,7 +250,6 @@ class VSAdminModel extends VSAdmin
 
         $this->__createSession($admin, $remember);
         $failedLoginModel->removeByAdminId($admin->getId());
-        $this->__updateLastLogin($admin->getId());
 
         return $admin;
     }

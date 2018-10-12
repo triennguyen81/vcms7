@@ -32,17 +32,31 @@ class VSFrontpageBackendController extends VSControllerBackend
         parent::__construct();
     }
 
+    private function __getRecentArticles() {
+        if (!VSModule::checkInstall('Article')) return;
+
+        // Get recent Article in admin
+        $modelArticle       = VSModel::load('Article');
+        $recentArticles = $modelArticle->getRecent();
+        VSFileHandler::requestFeatured('Article', VSArray::keys($recentArticles));
+
+        return $recentArticles;
+    }
+
+    private function __getTotalArticles() {
+        $modelArticle       = VSModel::load('Article');
+        return $modelArticle->countByStatus();
+    }
+
     public function index()
     {
         if (VSSetting::s('global_admin_dashboard', 1)) {
+            $vars = [
+                'recentArticles' => $this->__getRecentArticles(),
+                'totalArticles' => $this->__getTotalArticles()
+            ];
 
-            if (VSModule::checkInstall('Article')) {
-                // Get recent Article in admin
-                $article       = VSModel::load('Article');
-                $recentArticle = $article->getRecent();
-                $this->view->addGlobal('recentArticle', $recentArticle);
-                $this->view->addGlobal('totalArticle', $article->countByStatus());
-            }
+
             // if (VSModule::checkInstall('Product')) {
             //     // Get recent Product in admin
             //     $this->modelProduct = VSModel::load('Product');
@@ -68,10 +82,13 @@ class VSFrontpageBackendController extends VSControllerBackend
             $cpuload = floor(VSSystem::getServerLoad());
             // Get info admin member
             $admins      = VSModel::load('Admin');
-            $members     = $admins->getAll();
-            $totalMember = count($members);
+            $vars['admins']     = $admins->getAll([
+                'limit' => 8,
+                'sort' => ['last_login' => 'DESC']
+            ]);
+            // ddd($vars['admins'][12]->lastLogin()->humanDiff());
+            // $totalMember = count($members);
 
-            $VSNews = null;
             // Get news of vietsol.net
             if (VSSetting::s('admin_dashboard_enable_news_feed', 1)) {
                 $response = VSRequest::doGet('https://www.vietsol.net/rss/tin-tuc-viet-solution',[],[
@@ -82,12 +99,10 @@ class VSFrontpageBackendController extends VSControllerBackend
                 }
 
                 if (false !== $rss) {
-                    $VSNews = $rss->channel->item;
+                    $vars['VSNews'] = $rss->channel->item;
                 }
-
             }
 
-            $VSTechNews = null;
             // Get news of vietsol.net
             if (VSSetting::s('admin_dashboard_enable_blog_feed', 1)) {
                 $response = VSRequest::doGet('https://blog.vietsol.net/article/rss/article',[],[
@@ -99,7 +114,7 @@ class VSFrontpageBackendController extends VSControllerBackend
                 }
 
                 if (false !== $rss) {
-                    $VSTechNews = $rss->channel->item;
+                    $vars['VSTechNews'] = $rss->channel->item;
                 }
 
             }
@@ -118,19 +133,19 @@ class VSFrontpageBackendController extends VSControllerBackend
                 $this->view->addGlobal('VISITORS_ONLINE', VSLog::getInstance()->countVisitorsOnline());
             }
 
-            $vars = array(
-                'totalDisk'   => $totalDisk,
-                'freeDisk'    => $freeDisk,
-                'usedDisk'    => $usedDisk,
-                'percentFree' => $percentFree,
-                'percentUsed' => $percentUsed,
-                'totalMember' => $totalMember,
-                'members'     => $members,
-                'cpuload'     => $cpuload,
-                'VSNews'      => $VSNews,
-                'VSTechNews'  => $VSTechNews,
-                'freeRam'     => $freeRam,
-            );
+            // $vars = array(
+            //     'totalDisk'   => $totalDisk,
+            //     'freeDisk'    => $freeDisk,
+            //     'usedDisk'    => $usedDisk,
+            //     'percentFree' => $percentFree,
+            //     'percentUsed' => $percentUsed,
+            //     'totalMember' => $totalMember,
+            //     'members'     => $members,
+            //     'cpuload'     => $cpuload,
+            //     'VSNews'      => $VSNews,
+            //     'VSTechNews'  => $VSTechNews,
+            //     'freeRam'     => $freeRam,
+            // );
             if (VSModule::checkInstall('Module')) {
                 $modules         = VSModel::load('Module');
                 $vars['modules'] = $modules->getAll();
@@ -154,6 +169,7 @@ class VSFrontpageBackendController extends VSControllerBackend
                 $vars['unpaidOrder']   = $modelOrder->countByStatus(VSOrderStatus::PENDING_UNPAID);
                 $vars['itemOrders']    = $modelOrder->getAll();
             }
+
             // Render fronpage  template
             $this->view->render('Dashboard/index', $vars);
         } else {

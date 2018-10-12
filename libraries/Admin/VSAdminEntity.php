@@ -280,12 +280,12 @@ class VSAdminLastLogin {
     }
 
     public static function create($stringTime = '') {
-        $instance = new self();
-
+        self::$__dt = null;
+        
         if($stringTime != '0000-00-00 00:00:00') {
-            $instance->__dt = VSDateTime::createFromFormat(VSDateTime::DB_DATETIME, $stringTime);
+            self::$__dt = VSDateTime::createFromFormat(VSDateTime::DB_DATETIME, $stringTime);
         }
 
-        return $instance;
+        return new self();
     }
 }

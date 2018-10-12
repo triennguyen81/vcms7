@@ -11,14 +11,14 @@
         <!-- /.info-box -->
     </div>
    <div class="clearfix visible-sm-block"></div>
-{% if totalArticle is not empty %}
+{% if totalArticles is not empty %}
     <div class="col-md-3 col-sm-6 col-xs-12">
         <div class="info-box">
             <span class="info-box-icon bg-red"><i class="fa fa-bookmark-o" aria-hidden="true"></i></span>
 
             <div class="info-box-content">
                 <span class="info-box-text">{% lang dashboard_total_article = 'Tổng số bài viết' %}</span>
-                <span class="info-box-number">{{ totalArticle|number_format }}</span>
+                <span class="info-box-number">{{ totalArticles|number_format }}</span>
             </div>
             <!-- /.info-box-content -->
         </div>

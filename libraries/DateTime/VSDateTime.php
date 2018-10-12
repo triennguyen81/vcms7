@@ -198,33 +198,7 @@ class VSDateTime extends DateTime
         $dt1 = self::create();
         $interval = $dt1->diff($dt);
 
-        $lang = VSLanguage::loadLanguage();
-        if ($interval->y > 1) {
-            return $interval->format(
-                '%Y ' . $lang->t('datetime_year', 'năm') . ' ' .
-                $lang->t('datetime_ago', 'trước')
-            );
-        }
-
-        if ($interval->y > 0) {
-            $months = 12 + $interval->format('%M');
-
-            return $months . ' ' . $lang->t('datetime_month', 'tháng') . ' ' . $lang->t('datetime_ago', 'trước');
-        }
-
-        if ($interval->d > 0) {
-            return $interval->format('%a') . ' ' . $lang->t('datetime_day', 'ngày') . ' ' . $lang->t('datetime_ago', 'trước');
-        }
-
-        if ($interval->h > 0) {
-            return $interval->format('%H') . ' ' . $lang->t('datetime_hour', 'giờ') . ' ' . $lang->t('datetime_ago', 'trước');
-        }
-
-        if ($interval->m > 0) {
-            return $interval->format('%I') . ' ' . $lang->t('datetime_minute', 'phút') . ' ' . $lang->t('datetime_ago', 'trước');
-        }
-
-        return $interval->format('%S') . ' ' . $lang->t('datetime_second', 'giây') . ' ' . $lang->t('datetime_ago', 'trước');
+        return $interval->humanDiff();
     }
 
     /**

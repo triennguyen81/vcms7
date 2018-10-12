@@ -11,6 +11,36 @@
 class VSDateTimeInterval extends DateInterval {
     private $__dti = null;
 
+    public function humanDiff() {
+        $lang = VSLanguage::loadLanguage();
+        if ($this->__dti->y > 1) {
+            return $this->__dti->format(
+                '%Y ' . $lang->t('datetime_year', 'năm') . ' ' .
+                $lang->t('datetime_ago', 'trước')
+            );
+        }
+
+        if ($this->__dti->y > 0) {
+            $months = 12 + $this->__dti->format('%M');
+
+            return $months . ' ' . $lang->t('datetime_month', 'tháng') . ' ' . $lang->t('datetime_ago', 'trước');
+        }
+
+        if ($this->__dti->d > 0) {
+            return $this->__dti->format('%a') . ' ' . $lang->t('datetime_day', 'ngày') . ' ' . $lang->t('datetime_ago', 'trước');
+        }
+
+        if ($this->__dti->h > 0) {
+            return $this->__dti->format('%H') . ' ' . $lang->t('datetime_hour', 'giờ') . ' ' . $lang->t('datetime_ago', 'trước');
+        }
+
+        if ($this->__dti->m > 0) {
+            return $this->__dti->format('%I') . ' ' . $lang->t('datetime_minute', 'phút') . ' ' . $lang->t('datetime_ago', 'trước');
+        }
+
+        return $this->__dti->format('%S') . ' ' . $lang->t('datetime_second', 'giây') . ' ' . $lang->t('datetime_ago', 'trước');
+    }
+
     public function toMinutes() {
         return $this->__dti->i+$this->__dti->h*60;
     }
