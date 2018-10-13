@@ -3,6 +3,15 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6{
     font-family: Calibri, Arial, Candara, Segoe, 'Segoe UI', Optima, Arial, sans-serif;
 }
 .skin-blue .main-header .navbar .dropdown-menu li a.btn-info { background-color: #00c0ef; }
+.sidebar-menu>li {
+    border-top: 1px solid #fff;
+    border-bottom: 1px solid #dbdbdb;
+}
+
+.main-header { box-shadow: 0 1px 3px 1px; }
+.main-sidebar, .left-sidebar { box-shadow: inset -3px 0 8px -4px rgba(0,0,0,.07); }
+.content-wraper, .right-side { background: #f9f9f9; }
+
 .mce-tinymce.mce-fullscreen{
     z-index: 9999
 }
