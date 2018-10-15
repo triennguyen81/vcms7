@@ -139,7 +139,8 @@ class VSHospitalPublicController extends VSControllerPublic
 
         $booking = null;
         try {
-            $booking = $modelBooking->getItem($bookingId);
+            $modelBooking = VSModel::load($this->model, 'Booking');
+            $booking      = $modelBooking->getItem($bookingId);
         } catch (VSException $e) {
             VSAlert::setError($this->lang->t('hospital_booking_no_booking', 'Thông tin đặt lịch không tồn tại'));
         }
