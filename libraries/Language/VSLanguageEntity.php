@@ -9,11 +9,18 @@
  */
 class VSLanguageEntity extends VSEntity
 {
-    public function getItemSlug() {
-        if($this->isDefault()) return BASE_URL;
+    /**
+     * Just caching the default state so that we don't need to process for later use.
+     * @var boolean
+     */
+    private $__isDefault = null;
 
-        return BASE_URL.$this->getCode().'/';
+    public function getItemSlug() {
+        if($this->isDefault()) return '';
+
+        return $this->getCode();
     }
+
     /**
      * Check if language is active
      * @return boolean
@@ -33,15 +40,18 @@ class VSLanguageEntity extends VSEntity
      */
     public function isDefault()
     {
-        if(!defined('VS_ADMIN')) {
-            $defaultLangCode = VSSetting::s('global_language_default_public', VSLanguage::DEFAULT_LANGUAGE);
-        }
-        else $defaultLangCode = VSSetting::s('global_language_default_admin', VSLanguage::DEFAULT_LANGUAGE);
+        if(null === $this->__isDefault) {
+            if(!defined('VS_ADMIN')) {
+                $defaultLangCode = VSSetting::s('global_language_default_public', VSLanguage::DEFAULT_LANGUAGE);
+            }
+            else $defaultLangCode = VSSetting::s('global_language_default_admin', VSLanguage::DEFAULT_LANGUAGE);
 
-        if ($this->getCode() == $defaultLangCode) {
-            return true;
+            $this->__isDefault = false;
+            if ($this->getCode() == $defaultLangCode) {
+                $this->__isDefault = true;
+            }
         }
 
-        return false;
+        return $this->__isDefault;
     }
 }

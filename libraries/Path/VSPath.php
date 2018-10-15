@@ -68,12 +68,8 @@ class VSPath extends VSModelBackend
      * Setting language.
      * @param  VSLanguageEntity $language - Language want to set.
      */
-    public function setLanguage($language)
+    public function setLanguage(VSLanguageEntity $language)
     {
-        if (!$language instanceof VSLanguageEntity) {
-            throw new VSException(__METHOD__ . ' - Language must be instance of VSLanguageEntity');
-        }
-
         $this->_language = $language;
 
         return $this;
@@ -319,7 +315,7 @@ class VSPath extends VSModelBackend
      * @param boolean $returnModuleSlug If false, return false if path of item does not exist
      * @return string/false return string of slug, false if failed
      */
-    public function getItemSlug($entity, $returnModuleSlug)
+    public function getItemSlug(VSEntity $entity, $returnModuleSlug)
     {
         $uniqueIndex = $entity->getModuleName() . $entity->getId();
         if (isset($this->__itemSlugs[$uniqueIndex])) {
