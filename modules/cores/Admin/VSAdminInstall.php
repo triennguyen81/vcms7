@@ -118,7 +118,7 @@ class VSAdminInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex('phone')
         ->addVersion('1.2.4')
             ->addTable('admin')
-                ->addColumn('skin')->setVarchar(30)->notNull()->defaultValue('blue')->addComment('Giao diện sử dụng')
+                ->addColumn('skin')->setVarchar(30)->notNull()->defaultValue('green-light')->addComment('Giao diện sử dụng')
         ;
 
         parent::_init();
