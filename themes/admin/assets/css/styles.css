@@ -2,6 +2,9 @@ body,
 h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6{
     font-family: Calibri, Arial, Candara, Segoe, 'Segoe UI', Optima, Arial, sans-serif;
 }
+
+body:not([class*="skin-"]) .sidebar a { color: #fff; }
+.skin-blue .main-sidebar { background-color: rgba(40,40,40,.6) !important; }
 .skin-blue .main-header .navbar .dropdown-menu li a.btn-info { background-color: #00c0ef; }
 
 .sidebar-menu>li { border-top: 1px solid #666; border-bottom: 1px solid #434343; }
