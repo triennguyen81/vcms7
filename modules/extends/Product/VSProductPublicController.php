@@ -364,7 +364,7 @@ class VSProductPublicController extends VSControllerPublic
             'load_category' => VSSetting::s(VSRequest::vs(0) . '_public_category_load_category_for_products', 0),
         ));
 
-        if (VSSetting::s(VSRequest::vs(0) . '_public_category_load_recents', 0)) {
+        if (VSSetting::s(VSRequest::vs(0) . '_public_category_load_recent', 0)) {
             $recentProducts = $this->model->getRecent(VSSetting::s(VSRequest::vs(0) . '_public_category_recents_limit', 10), VSArray::keys($products), VSSetting::s(VSRequest::vs(0) . '_public_category_load_categories_for_recent_products', 0));
             $this->view->addGlobal('recentProducts', $recentProducts);
             VSFileHandler::requestFeatured('Product', VSArray::keys($recentProducts));

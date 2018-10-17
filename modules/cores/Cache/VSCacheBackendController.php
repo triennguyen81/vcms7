@@ -57,7 +57,7 @@ class VSCacheBackendController extends VSControllerBackend
         if(VSDir::remove(VS_CACHE_PATH.'html')) {
             VSAlert::setSuccess('HTML cache đã được reset thành công');
         } else {
-            VSAlert::setError('Reset HTML cache thất bại');exit;
+            VSAlert::setError('Reset HTML cache thất bại');
         }
     }
 
