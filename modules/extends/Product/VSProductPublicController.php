@@ -473,7 +473,7 @@ class VSProductPublicController extends VSControllerPublic
             $metaDescription = $product->getDescription();
             // If user not input meta description, get article introduction
             if (empty($metaDescription)) {
-                $metaDescription = VSString::stripTags(VSString::htmlDecode($product->getIntro()));
+                $metaDescription = $product->getTitle().": ".VSString::stripTags(VSString::htmlDecode($product->getIntro()));
             }
 
             // If user also not input introduction, cut it from the beginning of content
