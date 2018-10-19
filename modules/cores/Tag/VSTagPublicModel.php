@@ -150,7 +150,7 @@ class VSTagPublicModel extends VSTag
         $sql = 'SELECT c.* FROM ' . $this->_tableObject . ' tobj
             RIGHT JOIN ' . $tblName . ' c ON c.' . $primaryKey . ' = tobj.' . $this->_prefixObject . 'item_id
             WHERE c.'.$fieldPrefix.'status = 1 AND tobj.' . $this->_prefixObject . 'tags_id = ' . $tag->getId() . '
-            AND tobj.' . $this->_prefixObject . 'object_type = ' . $this->doQuote($moduleName);
+            AND tobj.' . $this->_prefixObject . 'object_type = ' . $this->doQuote($moduleName) .' ORDER BY '.$fieldPrefix. 'published_at DESC';
 
         $data     = $this->getPagingByCustomSQL($sql, $pageSize, true);
         $contents = $modelObj->parseEntities($data);
