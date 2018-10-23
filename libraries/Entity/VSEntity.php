@@ -309,6 +309,8 @@ class VSEntity
             $this->__itemSlug = VSLanguagePublic::getInstance()->getLanguage()->getItemSlug().'/'.$this->__itemSlug;
         }
 
+        $this->__itemSlug = trim($this->__itemSlug, '/');
+        
         return $this->__itemSlug;
     }
 

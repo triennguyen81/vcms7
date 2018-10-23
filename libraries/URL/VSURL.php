@@ -63,6 +63,10 @@ class VSURL
         return BASE_ADMIN_URL . '?vs=';
     }
 
+    public static function root() {
+        return BASE_URL;
+    }
+
     /**
      * Get base URL. Depend on public or admin application, this method will return the appropirate base URL.
      * @return string
