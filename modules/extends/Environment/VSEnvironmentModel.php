@@ -12,7 +12,12 @@
 require_once __DIR__.DS.'API'.DS.'VSEnvironmentAPI'.PHP_EXT;
 
 class VSEnvironmentModel extends VSModelBackend {
-    public function getAPIController() {
-        return VSEnvironmentAPI::getController();
+    /**
+     * Get API Controller by specified name.
+     * @param  string $apiName - Name of API to get Controller.
+     * @return object - Environment API controller.
+     */
+    public function getAPIController($apiName = '', VSController $mainController = null) {
+        return VSEnvironmentAPI::getController($apiName, $mainController);
     }
 }

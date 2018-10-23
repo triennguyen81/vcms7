@@ -34,6 +34,11 @@ class VSURL
         return VSString::implode('&', $paramStrings);
     }
 
+    /**
+     * Serialize an array to string of URL.
+     * @param  array  $params
+     * @return string
+     */
     public static function serialize($params = [])
     {
         $params       = VSArray::removeNull($params);

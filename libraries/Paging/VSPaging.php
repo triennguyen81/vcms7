@@ -18,6 +18,10 @@ class VSPaging
     private static $__maxDisplayPage  = 5;
     private static $__checkPage       = true;
 
+    public function getPagingElements() {
+        return self::$__pagingElements;
+    }
+
     public function setCheckPage($checkPage = true)
     {
         self::$__checkPage = $checkPage;
@@ -33,14 +37,14 @@ class VSPaging
 
     }
 
-    private static function __buildNumber($currentPage, $totalPage)
+    public static function buildNumber($currentPage, $totalPage)
     {
         if ($totalPage < self::$__maxDisplayPage) {
             for ($i = 1; $i <= $totalPage; $i++) {
                 self::$__pagingElements[$i] = $i;
             }
 
-            return;
+            return self::getInstance();
         }
 
         $halfDisplayPage = floor(self::$__maxDisplayPage / 2);
@@ -50,7 +54,7 @@ class VSPaging
             }
             self::$__pagingElements['dot']  = '...';
             self::$__pagingElements['last'] = $totalPage;
-            return;
+            return self::getInstance();;
         }
 
         self::$__pagingElements['first'] = 1;
@@ -80,12 +84,14 @@ class VSPaging
             }
             self::$__pagingElements['dot1'] = "...";
             self::$__pagingElements['last'] = $totalPage;
-            return;
+            return self::getInstance();;
         }
 
         for ($i = $currentPage + 1; $i <= $totalPage; $i++) {
             self::$__pagingElements[$i] = $i;
         }
+
+        return self::getInstance();
     }
 
     /**
@@ -155,7 +161,7 @@ class VSPaging
                 self::__buildText($currentPage, $totalPage);
                 break;
             default:
-                self::__buildNumber($currentPage, $totalPage);
+                self::buildNumber($currentPage, $totalPage);
                 break;
         }
 

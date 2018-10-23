@@ -1,0 +1,269 @@
+<?php
+class VSQtscAPI extends VSEnvironmentAPI
+{
+    private static $__baseURL = '';
+    private static $__token   = '';
+    /**
+     * Store waste water factors for later use
+     * @var array
+     */
+    private static $__wasteWaterFactors = [];
+
+    public static function getWasteWaterStatistic($filters = []) {
+        // Initialize statistic object
+        $statistic = VSQtscWasteWaterStatistic::create();
+        // Getting list of factors and assign to statistic
+        $statistic->addFactors(self::getWasteWaterFactors(true));
+        // Getting data
+        $params      = [];
+        // ddd(VSDateTime::createFromFormat('U', 1526058000));
+        // ddd(VSDateTime::createFromFormat('U', 1528650000));
+
+        // $currentTime = VSDateTime::createFromFormat('U', 1528650000);
+        $currentTime = VSDateTime::create();
+        // If there is no end time, make it current
+        if (empty($filters['end_time'])) {
+            $params['endtime'] = $currentTime->format('U');
+        } else {
+            $params['endtime'] = $filters['end_time'];
+        }
+
+        // If there is no start time, make it one hours
+        if (empty($filters['start_time'])) {
+            $params['starttime'] = $currentTime->sub(new DateInterval('P7D'))->format('U');
+        } else {
+            $params['starttime'] = $filters['start_time'];
+        }
+
+        if(empty($filters['limit'])) $params['limit'] = 24;
+        else $params['limit'] = $filters['limit'];
+
+        if(empty($filters['factor'])) $params['factor'] = -1;
+        else $params['factor'] = $filters['factor'];
+
+        if(!empty($filters['page'])) $params['page'] = intval($filters['page']);
+
+        $response = self::get('api/wastewater/stistics', $params);
+        $data = VSJson::decode($response);
+        // ddd($data);
+        // Statistic paging
+        $statistic->setPaging(VSPaging::buildNumber(
+            intval($data['next'])-1, $data['total_pages']
+        ));
+        $statistic->setTotalRecords($data['count']);
+
+        // Making statistic
+        $factorStatistics = [];
+        foreach($data['statistics'] as $row) {
+            $factorStatistic = new VSQtscWasteWaterFactorStatistic($row);
+            $statistic->addFactorStatistic($factorStatistic);
+            // $factorStatistics[$factorStatistic->getId()] = $factorStatistic;
+        }
+
+        // Making statistic records
+        foreach($data['results'] as $row) {
+            $row['CnlNum'] = $row['cnlnum'];
+            $row['TextWithUnit'] = $row['textwithunit'];
+
+            $factorRecord = new VSQtscWasteWaterFactorRecord($row);
+            $statistic->addFactorRecord($factorRecord);
+        }
+
+        return $statistic;
+    }
+
+    public static function getWasteWaterHistory($filters = [])
+    {
+        // Initialize statistic object
+        $history = VSQtscWasteWaterHistory::create();
+        // Getting list of factors and assign to statistic
+        $history->addFactors(self::getWasteWaterFactors(true));
+
+        $params      = [];
+        // ddd(VSDateTime::createFromFormat('U', 1526058000));
+        // ddd(VSDateTime::createFromFormat('U', 1528650000));
+
+        // $currentTime = VSDateTime::createFromFormat('U', 1528650000);
+        $currentTime = VSDateTime::create();
+        // If there is no end time, make it current
+        if (empty($filters['end_time'])) {
+            $params['endtime'] = $currentTime->format('U');
+        } else {
+            $params['endtime'] = $filters['end_time'];
+        }
+
+        // If there is no start time, make it one hours
+        if (empty($filters['start_time'])) {
+            $params['starttime'] = $currentTime->sub(new DateInterval('PT1H'))->format('U');
+        } else {
+            $params['starttime'] = $filters['start_time'];
+        }
+
+        if(empty($filters['limit'])) $params['limit'] = 24;
+        else $params['limit'] = $filters['limit'];
+
+        if(empty($filters['factor'])) $params['factor'] = -1;
+        else $params['factor'] = $filters['factor'];
+
+        if(!empty($filters['page'])) $params['page'] = intval($filters['page']);
+
+        $response = self::get('api/wastewater/history', $params);
+
+        switch($filters['data_type']) {
+            case 'json': return $response;
+            case 'array':
+                // if($filters['sort']) {
+                //     krsort($data['results']);
+                //     $data['results'] = array_values($data['results']);
+                //     // foreach ($data['results'] as $key => $value) {
+                //     //     $data['results'][$key]['time'] = VSDateTime::createFromFormat('U', $value['event_timestamp'])
+                //     //         ->format(VSDateTime::DB_DATETIME);
+                //     // }
+                // }
+
+                return VSJson::decode($response);
+        }
+
+        // ddd($data);
+        // Statistic paging
+        $history->setPaging(VSPaging::buildNumber(
+            intval($data['next'])-1, $data['total_pages']
+        ));
+        $history->setTotalRecords($data['count']);
+
+        // Making statistic
+        // $factorStatistics = [];
+        // foreach($data['statistics'] as $row) {
+        //     $factorStatistic = new VSQtscWasteWaterFactorStatistic($row);
+        //     $statistic->addFactorStatistic($factorStatistic);
+        //     // $factorStatistics[$factorStatistic->getId()] = $factorStatistic;
+        // }
+
+        // Making statistic records
+        foreach($data['results'] as $historyRow) {
+            $historyRecord = new VSQtscWasteWaterHistoryRecord($historyRow);
+
+            foreach($historyRow['data']['content'] as $factorRecordRow) {
+                $factorRecord = new VSQtscWasteWaterFactorRecord($factorRecordRow);
+                $historyRecord->addFactorRecord($factorRecord);
+            }
+
+            $history->addRecord($historyRecord);
+        }
+
+        return $history;
+    }
+
+    public static function getCurrentWasteWaterStats()
+    {
+        $responseData = VSJson::decode(self::get('api/wastewater/history'));
+        $data         = VSArray::first($responseData['results'])['data']['content'];
+
+        return $data;
+    }
+
+    public static function getWasteWaterFactorById($id = 0) {
+        $factors = self::getWasteWaterFactors();
+
+        return $factors[$id];
+    }
+
+    public static function getWasteWaterFactors($sortById = false)
+    {
+        if(!empty(self::$__wasteWaterFactors)) return self::$__wasteWaterFactors;
+
+        $response = self::get('api/wastewater/factor');
+
+        $data = VSJson::decode($response);
+
+        $factors = [];
+        foreach($data as $row) {
+            $factor = new VSQtscWasteWaterFactor($row);
+            $factors[$factor->getId()] = $factor;
+        }
+
+        if($sortById) {
+            ksort($factors);
+        }
+
+        return $factors;
+    }
+
+    /**
+     * Just make sure path will have slash at the end.
+     * @param  string $path
+     * @return string
+     */
+    public static function makePath($path = '')
+    {
+        return trim($path, '/') . '/';
+    }
+
+    public static function init()
+    {
+        self::$__baseURL = self::makePath(VSSetting::s('environment_waste_water_api_url', ''));
+        // Checking if base URL is empty
+        if (empty(self::$__baseURL)) {
+            throw new VSException(__METHOD__ . ' - API URL is empty');
+        }
+
+        // Checking token
+        self::$__token = VSSetting::s('environment_waste_water_api_token', '');
+        if (empty(self::$__token)) {
+            self::getToken();
+            // Update new setting
+            $setting     = VSSetting::getInstance();
+            $settingItem = $setting->getByKey('environment_waste_water_api_token');
+            $setting->edit($settingItem->getId(), array(
+                'value' => self::$__token,
+            ));
+        }
+    }
+
+    public static function get($path = '', $params = [], $headers = [])
+    {
+        $url = self::$__baseURL . self::makePath($path).'?'.VSURL::serialize($params);
+        // if($path != 'api/wastewater/factor') ddd($url);
+
+        $headers['Authorization'] = 'Token ' . self::$__token;
+        $response                 = VSRequest::doGet($url, $headers, [
+            'verify' => false,
+        ]);
+        // if($path != 'api/wastewater/factor') var_dump($response->body);
+
+        if ($response->status_code != 200) {
+            $data = VSJson::decode($response->body);
+            throw new VSException($data['non_field_errors'][0]);
+        }
+
+        return $response->body;
+    }
+
+    public static function post($path = '', $params = [], $headers = [])
+    {
+        $url      = self::$__baseURL . self::makePath($path);
+        $response = VSRequest::doPost($params, $url, $headers, [
+            'verify' => false,
+        ]);
+
+        if ($response->status_code != 200) {
+            $data = VSJson::decode($response->body);
+            throw new VSException($data['non_field_errors'][0]);
+        }
+
+        $data = VSJson::decode($response->body);
+        return $data;
+    }
+
+    public static function getToken()
+    {
+        $data = self::post('api-token-auth', [
+            'username' => VSSetting::s('environment_waste_water_api_username', 'qtsc_api'),
+            'password' => VSSetting::s('environment_waste_water_api_password', 'password'),
+        ]);
+
+        self::$__token = $data['token'];
+
+        return self::$__token;
+    }
+}
