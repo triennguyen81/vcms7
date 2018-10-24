@@ -501,6 +501,7 @@ class VSMenuBackendController extends VSControllerBackend
             }
             // Getting list of articles
             $modelArticle     = VSModel::load('Article');
+            $modelArticle->virtualFilter = false;
             $vars['articles'] = $modelArticle->getRecent();
             // Getting module root categories
             $modelCategory    = VSModel::load('Category');

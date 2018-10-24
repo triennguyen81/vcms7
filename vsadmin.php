@@ -93,4 +93,8 @@ if(!empty(VSSetting::s('system_admin_memory_limit', 0))) {
     VSSystem::setMemoryLimit(VSSetting::s('system_admin_memory_limit', 0));
 }
 
+if(!empty(VSSetting::s('system_admin_post_max_size', 0))) {
+    VSSystem::iniSet('post_max_size', VSSetting::s('system_admin_post_max_size', 0));
+}
+
 VSController::getInstance()->load($controllerName, $actionName);
