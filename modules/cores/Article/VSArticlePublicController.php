@@ -395,6 +395,11 @@ class VSArticlePublicController extends VSControllerPublic
                 }
             }
 
+            if(VSSetting::s(VSRequest::vs(0).'_has_reviews', 0)) {
+                $modelReview = VSModel::load('Review');
+                $modelReview->loadByObject($article);
+            }
+
             $vars = array(
                 'article'              => $article,
                 'sameCategoryArticles' => $sameCategoryArticles,

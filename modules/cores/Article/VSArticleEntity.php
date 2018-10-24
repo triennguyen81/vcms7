@@ -37,11 +37,22 @@ class VSArticleEntity extends VSEntity
      */
     private $__attributes = array();
     private $__publishedAt = null;
+    private $__review = null;
 
+    public function review() {
+        return $this->__review;
+    }
+
+    public function setReview(VSReview $review) {
+        $this->__review = $review;
+
+        return $this;
+    }
+    
     public function __toString() {
         return $this->getTitle();
     }
-    
+
     public function getContent($length = null, $raw = false, $substr = '...') {
         $content = parent::getContent();
 

@@ -11,19 +11,25 @@
 
 class VSReview {
     private $__average = 0;
+    private $__total = 0;
     private $__items = [];
 
+    public function total() {
+        return $this->__total;
+    }
+    
     public function average() {
         return $this->__average;
     }
-    
+
     public function addItems($items = []) {
         $this->__items = $items;
 
         return $this;
     }
 
-    public function __construct($average = 0) {
+    public function __construct($average = 0, $total = 0) {
         $this->__average = $average;
+        $this->__total = $total;
     }
 }
