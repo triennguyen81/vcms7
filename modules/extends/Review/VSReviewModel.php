@@ -22,9 +22,11 @@ class VSReviewModel extends VSModelBackend {
             AND '.$this->_fieldPrefix.'object_id = '.$object->getId().'
             AND '.$this->_fieldPrefix.'status = 1';
 
-        $avgSql = 'SELECT AVG('.$this->_fieldPrefix.'rate) AS avg_review FROM '.$this->_tableName.$conditionString;
-        $avgResult = VSArray::first($this->query($avgSql));
-        $review = new VSReview($avgResult['avg_review']);
+        $sumSql = 'SELECT sum('.$this->_fieldPrefix.'rate) AS sum_review
+                COUNT(*) as sum_total
+            FROM '.$this->_tableName.$conditionString;
+        $sumResult = VSArray::first($this->query($sumSql));ddd($sumResult);
+        $review = new VSReview($sumResult['sum_review'], $sumResult['sum_total']);
 
         if(VSSetting::s($moduleName.'_review_load_items', 0)) {
             $sql = 'SELECT * FROM '.$this->_tableName.$conditionString;
