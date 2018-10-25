@@ -310,7 +310,7 @@ class VSEntity
         }
 
         $this->__itemSlug = trim($this->__itemSlug, '/');
-        
+
         return $this->__itemSlug;
     }
 

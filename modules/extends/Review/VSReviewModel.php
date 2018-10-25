@@ -22,10 +22,10 @@ class VSReviewModel extends VSModelBackend {
             AND '.$this->_fieldPrefix.'object_id = '.$object->getId().'
             AND '.$this->_fieldPrefix.'status = 1';
 
-        $sumSql = 'SELECT sum('.$this->_fieldPrefix.'rate) AS sum_review
+        $sumSql = 'SELECT AVG('.$this->_fieldPrefix.'rate) AS sum_review,
                 COUNT(*) as sum_total
             FROM '.$this->_tableName.$conditionString;
-        $sumResult = VSArray::first($this->query($sumSql));ddd($sumResult);
+        $sumResult = VSArray::first($this->query($sumSql));
         $review = new VSReview($sumResult['sum_review'], $sumResult['sum_total']);
 
         if(VSSetting::s($moduleName.'_review_load_items', 0)) {
@@ -54,21 +54,20 @@ class VSReviewModel extends VSModelBackend {
 
     public function __validate($data = []) {
 
-        if(empty($data['email']) || empty($data['cookie']) || empty($data['rate'])
+        if(empty($data['cookie']) || empty($data['rate'])
         || empty($data['object_type']) || empty($data['object_id'])
         || $data['rate'] < 1 || $data['rate'] > 10) {
-            throw new VSException('Yêu cầu của bạn không hợp lệ', 'reviews_send_invalid');
+            throw new VSException('Yêu cầu của bạn không hợp lệ', 'review_send_invalid');
         }
 
         $result = $this->count(
             $this->_fieldPrefix.'object_type = '.$this->doQuote($data['object_type']).'
             AND '.$this->_fieldPrefix.'object_id = '.$data['object_id'].'
-            AND ('.$this->_fieldPrefix.'email = '.$this->doQuote($data['email']).'
-                OR '.$this->_fieldPrefix.'cookie = '.$this->doQuote($data['cookie']).')'
+            AND '.$this->_fieldPrefix.'cookie = '.$this->doQuote($data['cookie'])
         );
 
         if($result > 0) {
-            throw new VSException('Bạn đã gửi đánh giá trước đó', 'reviews_send_has_sent');
+            throw new VSException('Bạn đã gửi đánh giá trước đó', 'review_send_has_sent');
         }
 
         return true;

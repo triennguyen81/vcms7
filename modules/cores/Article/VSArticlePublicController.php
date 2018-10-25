@@ -206,7 +206,16 @@ class VSArticlePublicController extends VSControllerPublic
             }
         }
 
-        if (VSSetting::s($moduleName . '_status_highlight', 0) && VSSetting::s($moduleName . '_public_category_show_highlight', 1)) {
+        if (VSSetting::s($moduleName . '_public_category_load_children', 0)) {
+            $childrens = $this->modelCategory->getChildren($categoryId);
+            if (!empty($childrens)) {
+                $cateIds = VSArray::merge($cateIds, VSArray::keys($childrens));
+            }
+
+            $category->setChildren($childrens);
+        }
+
+        if (VSSetting::s($moduleName . '_status_highlight', 0) && VSSetting::s($moduleName . '_public_category_show_highlight', 0)) {
             $filters['limit']  = VSSetting::s($moduleName . '_public_category_highlight_limit', 1);
             $filters['status'] = VSArticleStatus::HIGHLIGHT;
 
