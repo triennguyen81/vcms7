@@ -27,6 +27,14 @@ window.onload = function() {
  * @type {Object}
  */
 var $vs = {
+    touchHandle: function($callback) {
+        if(('ontouchstart' in window) || window.DocumentTouch && document instanceof DocumentTouch) {
+            $('body').addClass('touch');
+            if(typeof $callback == 'function') {
+                $callback();
+            }
+        }
+    },
     hideMessage: function() {
         $('.ajax-message').hide('slow');
     },
