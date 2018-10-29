@@ -76,7 +76,9 @@ class VSTagPublicController extends VSControllerPublic
             }
             $this->view->setMetaDescription($metaDescription);
 
-            $contents = $this->model->getContents($moduleName, $tagSlug, VSSetting::s(VSRequest::vs(2) . '_tag_public_limit', 12));
+            $contents = $this->model->getContents($moduleName, $tagSlug, [
+                'limit' => VSSetting::s(VSRequest::vs(2) . '_tag_public_limit', 12)
+            ]);
 
             $templatePath = $this->__getTemplatePath($moduleName);
             VSFileHandler::requestFeatured(VSString::ucFirst($moduleName), VSArray::keys($contents));

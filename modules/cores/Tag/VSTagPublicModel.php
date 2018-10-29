@@ -138,22 +138,26 @@ class VSTagPublicModel extends VSTag
         return $item;
     }
 
-    public function getContents($moduleName = '', $slug = '', $pageSize = 0)
+    public function getContents($moduleName = '', $slug = '', $filters = [])
     {
         $tag = $this->getBySlug($slug);
 
-        $modelObj   = VSModel::load($moduleName);
-        $tblName    = $modelObj->getTableName();
-        $primaryKey = $modelObj->getPrimaryKey();
-        $fieldPrefix = $modelObj->getFieldPrefix();
+        $modelObject   = VSModel::load($moduleName);
+        $tblName    = $modelObject->getTableName();
+        $primaryKey = $modelObject->getPrimaryKey();
+        $fieldPrefix = $modelObject->getFieldPrefix();
 
+        $sortBy = $modelObject->hasField('published_at')?'published_at':'created_at';
         $sql = 'SELECT c.* FROM ' . $this->_tableObject . ' tobj
             RIGHT JOIN ' . $tblName . ' c ON c.' . $primaryKey . ' = tobj.' . $this->_prefixObject . 'item_id
             WHERE c.'.$fieldPrefix.'status = 1 AND tobj.' . $this->_prefixObject . 'tags_id = ' . $tag->getId() . '
-            AND tobj.' . $this->_prefixObject . 'object_type = ' . $this->doQuote($moduleName) .' ORDER BY '.$fieldPrefix. 'published_at DESC';
+            AND tobj.' . $this->_prefixObject . 'object_type = ' . $this->doQuote($moduleName) .' ORDER BY '.$fieldPrefix. $sortBy.' DESC';
+
+        if(empty($filters['limit'])) $pageSize = VSSetting::s('tag_public_default_limit', 12);
+        else $pageSize = $filters['limit'];
 
         $data     = $this->getPagingByCustomSQL($sql, $pageSize, true);
-        $contents = $modelObj->parseEntities($data);
+        $contents = $modelObject->parseEntities($data);
 
         return $contents;
     }
