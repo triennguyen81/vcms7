@@ -2,7 +2,7 @@
     <div class="row">
         <div class="col-md-12 form-group">
             <div class="pull-right">
-                <button data-title="{% lang noedit product_create_configurable = "Tạo cấu hình" %}" data-url="{{ MODULE_URL }}configurable/create" data-toggle="modal" data-target="#modal-ajax" type="button" id="btn-create-configurable" class="btn btn-info">{% lang product_create_configurable = "Tạo cấu hình" %}</button>
+                <button data-title="{% lang noedit product_create_configurable = 'Tạo cấu hình' %}" data-url="{{ MODULE_URL }}configurable/create" data-toggle="modal" data-target="#modal-ajax" type="button" id="btn-create-configurable" class="btn btn-info">{% lang product_create_configurable = 'Tạo cấu hình' %}</button>
             </div>
         </div>
     </div>

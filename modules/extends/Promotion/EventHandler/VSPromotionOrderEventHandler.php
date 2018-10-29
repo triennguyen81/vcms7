@@ -15,25 +15,28 @@ class VSPromotionOrderEventHandler extends VSEventHandler implements VSEventHand
         VSEvent::listen('order/paymentreturn', 'VSPromotionOrderEventHandler::finalize');
     }
 
-    public static function finalize(VSUserEntity $user, VSOrderEntity $order)
+    public static function finalize(VSOrderEntity $order, VSUserEntity $user = null)
     {
         $modelPromotion = VSModel::load('Promotion');
         // $modelPromotion->getActiveByProducts($cartProducts, VSDateTime::create()->toDateTimeString());
         // $modelProduct = VSModel::load('Product');
         // $cartProducts = $modelProduct->getByIds($cart->productIds());
         // Log used coupon code
-        $modelCouponCode = VSModel::load($modelPromotion, 'CouponCode/');
-        $modelCouponCode->log($user, $order);
+        // $modelCouponCode = VSModel::load($modelPromotion, 'CouponCode/');
+        // $modelCouponCode->log($user, $order);
         // Cleaning applied promotion
         $promotionHandler  = VSPromotionHandler::getInstance();
         $savedPromotionIds = $promotionHandler->getSavedPromotionIds();
         // ddd($savedPromotionIds);
         if (!empty($savedPromotionIds)) {
-            $data = array(
-                'user_id'     => $user->getId(),
+            $data = [
                 'order_id'    => $order->getId(),
                 'order_total' => $order->getTotal() - $order->getShippingFee(),
-            );
+            ];
+
+            if (null !== $user) {
+                $data['user_id'] = $user->getId();
+            }
 
             $modelPromotionLog = VSModel::load($modelPromotion, 'PromotionLog');
             foreach ($savedPromotionIds as $promotionId => $valid) {

@@ -56,8 +56,8 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="pull-left btn btn-default" data-dismiss="modal"><i class="fa fa-close"></i> {% lang global_btn_cancel = "Bỏ qua" %}</button>
-                <button type="submit" class="btn btn-primary"><i class="fa fa-plus"></i> {% lang global_btn_add = "Thêm" %}</button>
+                <button type="button" class="pull-left btn btn-default" data-dismiss="modal"><i class="fa fa-close"></i> {% lang global_btn_cancel = 'Bỏ qua' %}</button>
+                <button type="submit" class="btn btn-primary"><i class="fa fa-plus"></i> {% lang global_btn_add = 'Thêm' %}</button>
             </div>
         </div><!-- /.modal-content -->
     </div><!-- /.modal-dialog -->

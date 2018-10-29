@@ -2,7 +2,7 @@
 
 {% block custom_css %}{% endblock %}
 
-{% block header %}{% lang business_index_header = "Doanh nghiệp/Chi nhánh/Văn phòng" %} {% endblock %}
+{% block header %}{% lang business_index_header = 'Doanh nghiệp/Chi nhánh/Văn phòng' %} {% endblock %}
 
 {% block body %}
 <div class="col-md-12">
@@ -26,7 +26,7 @@
     <div class="box box-info">
         <div class="box-header width-border">
             <i class="fa fa-bars text-light-blue"></i>
-            <h3 class="box-title">{% lang business_current_list = "Danh sách doanh nghiệp" %}</h3>
+            <h3 class="box-title">{% lang business_current_list = 'Danh sách doanh nghiệp' %}</h3>
             <div class="pull-right">
                 <a href="{{ MODULE_URL }}add" class="btn btn-primary"><i class="fa fa-plus"></i> {% lang business_add = 'Thêm doanh nghiệp' %}</a>
             </div>
@@ -35,18 +35,18 @@
             <table class="table table-responsive table-hover table-striped">
                 <tr>
                     <th style="width: 20px"><input id="chkAllBusinesses" name="chkAllBusinesses" class="minimal" type="checkbox"></th>
-                    <th>{% lang business_name = "Tên doanh nghiệp" %}</th>
-                    <th>{% lang business_short_name = "Tên viết tắt" %}</th>
+                    <th>{% lang business_name = 'Tên doanh nghiệp' %}</th>
+                    <th>{% lang business_short_name = 'Tên viết tắt' %}</th>
                     <th>Email</th>
-                    <th>{% lang business_phone = "Điện thoại" %}</th>
+                    <th>{% lang business_phone = 'Điện thoại' %}</th>
                     <th style="width: 100px">
-                        <a title="{% lang noedit global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=order{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                        <a title="{% lang noedit global_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=order{{ REQUEST.get('order') == '' ? '&order=desc' }}">
                             {% lang global_order = 'Thứ tự' %}
                         </a>
                     </th>
-                    <th style="width: 80px">{% lang business_status = "Trạng thái" %}</th>
-                    <th style="width: 40px">{% lang business_edit_action = "Sửa" %}</th>
-                    <th style="width: 40px">{% lang business_delete_action = "Xoá" %}</th>
+                    <th style="width: 80px">{% lang business_status = 'Trạng thái' %}</th>
+                    <th style="width: 40px">{% lang business_edit_action = 'Sửa' %}</th>
+                    <th style="width: 40px">{% lang business_delete_action = 'Xoá' %}</th>
                 </tr>
                 {% for row in items %}
                 <tr>
@@ -71,7 +71,7 @@
         <div class="box-footer">
             <div class="btn-group">
                 <button name="action_multi_change_order" class="btn btn-info btn-multi" type="submit" value="1" title="{% lang noedit global_btn_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-sort-numeric-desc"></i></button>
-                <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = "Xóa hết các mục đã chọn" %}"><i class="fa fa-remove"></i> {% lang global_btn_delete = "Xóa" %}</button>
+                <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i> {% lang global_btn_delete = 'Xóa' %}</button>
             </div>
             {% include 'partials/paging.tpl' %}
         </div>

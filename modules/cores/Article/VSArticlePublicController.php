@@ -206,7 +206,16 @@ class VSArticlePublicController extends VSControllerPublic
             }
         }
 
-        if (VSSetting::s($moduleName . '_status_highlight', 0) && VSSetting::s($moduleName . '_public_category_show_highlight', 1)) {
+        if (VSSetting::s($moduleName . '_public_category_load_children', 0)) {
+            $childrens = $this->modelCategory->getChildren($categoryId);
+            if (!empty($childrens)) {
+                $cateIds = VSArray::merge($cateIds, VSArray::keys($childrens));
+            }
+
+            $category->setChildren($childrens);
+        }
+
+        if (VSSetting::s($moduleName . '_status_highlight', 0) && VSSetting::s($moduleName . '_public_category_show_highlight', 0)) {
             $filters['limit']  = VSSetting::s($moduleName . '_public_category_highlight_limit', 1);
             $filters['status'] = VSArticleStatus::HIGHLIGHT;
 
@@ -245,11 +254,6 @@ class VSArticlePublicController extends VSControllerPublic
         // Set category nav
         if (VSSetting::s($moduleName . '_public_category_show_category_breadcrumb', 1)) {
             $categoryPath = $this->modelCategory->getPath($category->getId());
-            if (VSSetting::s($moduleName . '_public_category_load_categories', 0) == 0) {
-                // Remove root category
-                VSArray::shift($categoryPath);
-            }
-
             foreach ($categoryPath as $c) {
                 $this->view->addNav($c->getTitle(), $c->getItemSlug());
             }
@@ -323,11 +327,20 @@ class VSArticlePublicController extends VSControllerPublic
                 $this->modelAttribute->loadByObjects(array($article->getId() => $article));
             }
 
-            $limit = VSSetting::s($moduleName . '_public_detail_other_limit', 5);
+            $limit    = VSSetting::s($moduleName . '_public_detail_other_limit', 5);
+            $ignoreId = false;
+            if (VSSetting::s($moduleName . '_public_detail_other_ignore_current', 1)) {
+                $ignoreId = $article->getId();
+            }
+
             // Getting same category article
             $sameCategoryArticles = array();
             if (VSSetting::s($moduleName . '_public_detail_show_same_category', 0)) {
-                $sameCategoryArticles = $this->model->getSameCategory($article, false, $limit);
+                $sameCategoryArticles = $this->model->getSameCategory($article, [
+                    'load_category' => false,
+                    'limit'         => $limit,
+                    'ignore_id'     => $ignoreId,
+                ]);
 
                 if (VSSetting::s($moduleName . '_public_view_detail_load_tags', 0)) {
                     $this->modelTag->loadByObjects($sameCategoryArticles);
@@ -337,7 +350,8 @@ class VSArticlePublicController extends VSControllerPublic
             // Get recent articles
             $recentArticles = array();
             if (VSSetting::s($moduleName . '_public_detail_show_recent_article', 0)) {
-                $recentArticles = $this->model->virtualFilters(array($this->request->vs(0)))->getRecent(VSSetting::s($moduleName . '_public_detail_recent_limit', 5));
+                $recentArticles = $this->model->virtualFilters([$this->request->vs(0)])
+                    ->getRecent(VSSetting::s($moduleName . '_public_detail_recent_limit', 5));
 
                 if (VSSetting::s($moduleName . '_public_view_detail_load_tags', 0)) {
                     $this->modelTag->loadByObjects($recentArticles);
@@ -388,6 +402,11 @@ class VSArticlePublicController extends VSControllerPublic
                 if (VSSetting::s($moduleName . '_public_view_detail_load_tags', 0)) {
                     $this->modelTag->loadByObjects($olderArticles);
                 }
+            }
+
+            if(VSSetting::s(VSRequest::vs(0).'_has_reviews', 0)) {
+                $modelReview = VSModel::load('Review');
+                $modelReview->loadByObject($article);
             }
 
             $vars = array(
@@ -481,19 +500,42 @@ class VSArticlePublicController extends VSControllerPublic
      */
     public function postSearch()
     {
-        $keyword = $this->request->post('keyword');
-        VSRedirect::to($this->request->vs(0) . '/search/' . $keyword);
+        $data = $this->request->post();
+
+        $date = '';
+        if(isset($data['year'])) {
+            $date = $data['year'];
+            unset($data['year']);
+        }
+        if(isset($data['month'])) {
+            $date .= '-'.$data['month'];
+            unset($data['month']);
+        }
+        if(isset($data['day'])) {
+            $date .= '-'.$data['day'];
+            unset($data['day']);
+        }
+
+        if(!empty($date)) $data['date'] = trim($date,'-');
+
+        VSRedirect::to($this->request->vs(0) . '/search?' . VSURL::serialize($data));
     }
 
     public function search()
     {
-        $keyword = $this->request->vs(2);
+        $filters = VSArray::removeKeys($this->request->get(), ['vs','page']);
+
+        if(isset($filters['type'])) {
+            $filters['modules'] = [ $filters['type'] ];
+            unset($filters['type']);
+        }
 
         try {
-            $articles = $this->model->searchTitle($keyword, array(
-                'pagesize' => VSSetting::s(VSRequest::vs(0) . '_public_search_page_size', 10),
-                'paging'   => VSSetting::s(VSRequest::vs(0) . '_public_search_paging', 1),
-            ));
+            $filters['limit'] = VSSetting::s(VSRequest::vs(0) . '_public_search_page_size', 10);
+            $filters['paging'] = VSSetting::s(VSRequest::vs(0) . '_public_search_paging', 1);
+
+            if(!empty($filters['keyword'])) $filters['search'] = $filters['keyword'];
+            $articles = $this->model->getAll($filters);
         } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
@@ -519,7 +561,7 @@ class VSArticlePublicController extends VSControllerPublic
 
         $this->view->render('Article/search', array(
             'articles' => $articles,
-            'keyword'  => $keyword,
+            'filters'  => $filters,
         ));
     }
 }

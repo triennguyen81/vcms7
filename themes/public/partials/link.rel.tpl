@@ -5,11 +5,13 @@
 * 3. Remember to remove the <link href="{{ CANONICAL }}" rel="canonical"> in layout.tpl.
 #}
 <link href="{{ CANONICAL }}" rel="canonical">
+{# Uncomment this if there is AMP version enabled
 <link href="{{ AMP_URL }}" rel="amphtml">
+#}
 {# for prev & next #}
 {% if paging is not empty %}
-    {% set pagingURL = CANONICAL|replace({'?page=':'',currentPage:''}) %}
     {% set currentPage = REQUEST.get('page') is not empty?REQUEST.get('page'):1 %}
+    {% set pagingURL = CANONICAL|replace({'?page=':'',currentPage:''}) %}
     {% if currentPage > 2 %}<link rel="prev" href="{{ pagingURL }}?page={{ currentPage-1 }}" />{% endif %}
     {# First page doesn't have `page` parameter #}
     {% if currentPage == 2 %}<link rel="prev" href="{{ pagingURL }}" />{% endif %}

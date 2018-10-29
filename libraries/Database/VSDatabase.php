@@ -6,11 +6,34 @@
  * @package Database
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.0
+ * @version 1.1
  * @since VCMs 7.5, Database 1.0
  */
 
 require_once VS_VENDOR_PATH . 'PDO_Class_Wrapper' . DS . 'class' . DS . 'class.pdowrapper' . PHP_EXT;
+
+/**
+ * Just constant defined class.
+ */
+class VSDBSearchType {
+    /**
+     * Normal search type, this using SQL LIKE syntax
+     * @var integer
+     */
+    const NORMAL = 0;
+
+    /**
+     * Fulltext search with binary mode
+     * @var integer
+     */
+    const FT_BINARY = 1;
+
+    /**
+     * Fulltext search with natural language mode
+     * @var integer
+     */
+    const FT_NATURAL = 2;
+}
 
 class VSDatabase
 {
@@ -48,6 +71,47 @@ class VSDatabase
 
     public function __construct()
     {
+    }
+
+    /**
+     * Build normal search string.
+     * Using for building search conditions with LIKE syntax.
+     * @param  array    $fields  - Fields to search.
+     * @param  mixed    $matches - String or array of keywords.
+     * @param  boolean  $begin   - Specify if search is begining with or end with. NULL value is for both.
+     * @return string
+     */
+    public static function buildNormalSearchString($fields = [], $matches = [], $begin = null) {
+        $keyword = is_array($matches)?VSString::implode($matches,'%'):VSString::replace($matches,' ','%');
+
+        $pattern = '%'.$keyword.'%';
+        if(false === $begin) $pattern = '%'.$keyword;
+        if(true === $begin) $pattern = $keyword.'%';
+
+        $strings = [];
+        foreach($fields as $field) {
+            $strings[] = $field.' LIKE '.self::$__db->doQuote($pattern);
+        }
+
+        return '('.VSString::implode($strings, ' OR ').')';
+    }
+
+    /**
+     * Build natural fulltext search string.
+     * Using for building search conditions with natural language search mode.
+     * @param  array  $fields  - Fields to search.
+     * @param  array  $matches - String or array of keywords.
+     * @return string
+     */
+    public static function buildNaturalFulltextSearchString($fields = [], $matches = []) {
+        $keyword = is_array($matches)?VSString::implode($matches,' '):$matches;
+
+        return 'MATCH('.VSString::implode($fields, ',').')
+            AGAINST('.self::$__db->doQuote($matches).' IN NATURAL LANGUAGE MODE)';
+    }
+
+    public static function buildBinaryFulltextSearchString($fileds = [], $matches = []) {
+        throw new VSException('This function currently does not implemented yet by VCMS.');
     }
 
     public static function switchDatabase($object, $host, $database, $username, $password) {

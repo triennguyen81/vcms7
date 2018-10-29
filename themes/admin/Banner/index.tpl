@@ -30,7 +30,7 @@
             <div class="pull-right">
             {% hasperm 'banner/add' %}
                 <hasperm>
-                    <a href="{{ MODULE_URL }}add" class="btn btn-primary"><i class="fa fa-plus"></i> {% lang banner_btn_add = "Thêm Banner mới" %}</a>
+                    <a href="{{ MODULE_URL }}add" class="btn btn-primary"><i class="fa fa-plus"></i> {% lang banner_btn_add = 'Thêm Banner mới' %}</a>
                 </hasperm>
             {% endperm %}
             </div>
@@ -46,12 +46,12 @@
                     {% endif %}
                     {% endif %}
                     <th style="width:50px;">ID</th>
-                    <th style="width:150px;">{% lang banner_photo = "Hình ảnh" %}</th>
+                    <th style="width:150px;">{% lang banner_photo = 'Hình ảnh' %}</th>
                     <th style="width:250px">{% lang banner_title = 'Tiêu đề' %}</th>
                     {% if SETTING.s('banner_show_not_approved', 0) %}
                         <th style="width:200px">{% lang banner_not_approved = 'Chưa duyệt' %}</th>
                     {% endif %}
-                    <th>{% lang banner_description = "Mô tả" %}</th>
+                    <th>{% lang banner_description = 'Mô tả' %}</th>
                     <th style="200px">{% lang banner_code = 'Khóa' %}</th>
                     {% hasperm 'banner/changeorder' %}
                         <th style="width:100px"><hasperm>{% lang global_order = 'Thứ tự' %}</hasperm></th>
@@ -107,7 +107,7 @@
                         {% hasperm 'banner/changeorder' %}
                             <td id="td-{{ banner.getId }}">
                                 <hasperm>
-                                    <a class="vs-status" data-id="{{ banner.getId }}" data-status={{ banner.getStatus?'true':'false' }} href="#" title="{% if banner.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ banner.getStatus?'on':'off' }}"></i></a>
+                                    <a class="vs-status" data-id="{{ banner.getId }}" data-status={{ banner.getStatus?'true':'false' }} href="#" title="{% if banner.getStatus %}{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ banner.getStatus?'on':'off' }}"></i></a>
                                 </hasperm>
                             </td>
                         {% endperm %}

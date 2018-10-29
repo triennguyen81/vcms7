@@ -13,6 +13,52 @@
 require_once __DIR__ . DS . "VSVersion" . PHP_EXT;
 class VSSystem {
 	/**
+	 * Set PHP memory limit.
+	 * @param  integer $size - In MB.
+	 * @return string - Returns the old value on success, FALSE on failure.
+	 */
+	public static function setMemoryLimit($size = 0) {
+		$size = intval($size);
+		if(empty($size)) return false;
+
+		return self::iniSet('memory_limit', $size.'M');
+	}
+
+	public static function iniSet($key = '', $value = '') {
+		if(!self::hasFunction('ini_set')) return;
+
+		return ini_set($key, $value);
+	}
+
+	public static function requireFile($path = '') {
+		$path = str_replace(['\\','/'], DS, $path);
+
+		$fullPath = VS_ROOT_PATH.$path;
+
+		if(!VSFile::exists($fullPath)) {
+			throw new VSException(__METHOD__.' - File not found: '.$fullPath);
+		}
+
+		require_once $fullPath;
+	}
+
+	public static function hasMethod($object, $name)  {
+		return method_exists($object, $name);
+	}
+
+	public static function hasClass($name = '') {
+		return class_exists($name);
+	}
+	/**
+	 * Check if system has function.
+	 * @param  string  $name
+	 * @return boolean
+	 */
+	public static function hasFunction($name = '') {
+		return function_exists($name);
+	}
+
+	/**
 	 * Initialize for system.
 	 */
 	public static function init() {
@@ -24,7 +70,7 @@ class VSSystem {
 		// Register some process called when application shutdown
 		register_shutdown_function('VSSystem::shutdown');
 	}
-	
+
 	/**
 	 * Get server info for both Windows and Linux
 	 * @return [type] [description]

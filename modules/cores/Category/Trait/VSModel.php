@@ -11,6 +11,14 @@
 
 trait VSCategoryModelTrait
 {
+    public function getPath($categoryId = 0) {
+        $items = parent::getPath($categoryId);
+        foreach($items as $item) {
+            if(!empty($item->getKey())) unset($items[$item->getId()]);
+        }
+
+        return $items;
+    }
     /**
      * For product suggestion.
      * @param  string  $keyword

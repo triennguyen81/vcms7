@@ -6,7 +6,7 @@
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                 <h4 class="modal-title">
                 <i class="fa fa-plus-circle text-light-blue"></i>
-                {% lang profile_modal_create_title = "Tạo nhanh người dùng mới" %}
+                {% lang profile_modal_create_title = 'Tạo nhanh người dùng mới' %}
                 </h4>
             </div>
             <div class="modal-body">
@@ -22,14 +22,14 @@
                                 <div class="form-group">
                                     <label for="first-name">{% lang profile_firstname = 'Tên' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                                     <input type="text" class="form-control" id="first-name" name="first_name" placeholder="" required>
-                                    <p class="help-block">{% lang profile_firstname_help = "Tên của bạn. Ví dụ: Tony." %}</p>
+                                    <p class="help-block">{% lang profile_firstname_help = 'Tên của bạn. Ví dụ: Tony.' %}</p>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="last_name">{% lang profile_lastname = 'Họ' %}</label>
                                     <input type="text" class="form-control" id="last_name" name="last_name" placeholder="">
-                                    <p class="help-block">{% lang profile_lastname_help = "Họ và chữ lót. Ví dụ: Nguyễn Văn." %}</p>
+                                    <p class="help-block">{% lang profile_lastname_help = 'Họ và chữ lót. Ví dụ: Nguyễn Văn.' %}</p>
                                 </div>
                             </div>
                         </div>
@@ -62,8 +62,8 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="pull-left btn btn-default" data-dismiss="modal">{% lang global_btn_cancel = "Bỏ qua" %}</button>
-                <button type="submit" class="btn btn-primary">{% lang global_btn_add = "Thêm" %}</button>
+                <button type="button" class="pull-left btn btn-default" data-dismiss="modal">{% lang global_btn_cancel = 'Bỏ qua' %}</button>
+                <button type="submit" class="btn btn-primary">{% lang global_btn_add = 'Thêm' %}</button>
             </div>
         </div><!-- /.modal-content -->
     </div><!-- /.modal-dialog -->

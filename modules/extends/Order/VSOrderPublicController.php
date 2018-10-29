@@ -666,11 +666,11 @@ class VSOrderPublicController extends VSControllerPublic
                     $promotionHandler  = VSPromotionHandler::getInstance();
                     $totalCartDiscount = $promotionHandler->totalDiscount() + $usedCoinValue;
 
-                    if ($promotionHandler->getInputCouponCode()) {
-                        if ($promotionHandler->getInputCouponCode()->typeEntity()->getType() == VSPromotionCouponCodeType::MULTI_CODE) {
-                            $totalCartDiscount = (($cart->total() - $totalCartDiscount) * $promotionHandler->getInputCouponCode()->getValue() / 100);
-                        }
-                    }
+                    // if ($promotionHandler->getInputCouponCodes()) {
+                    //     if ($promotionHandler->getInputCouponCode()->typeEntity()->getType() == VSPromotionCouponCodeType::MULTI_CODE) {
+                    //         $totalCartDiscount = (($cart->total() - $totalCartDiscount) * $promotionHandler->getInputCouponCode()->getValue() / 100);
+                    //     }
+                    // }
                 }
 
                 $data['total'] = $cart->total() - $totalCartDiscount;
@@ -793,11 +793,11 @@ class VSOrderPublicController extends VSControllerPublic
                 $promotionHandler  = VSPromotionHandler::getInstance();
                 $totalCartDiscount = $promotionHandler->totalDiscount() + $usedCoinValue;
 
-                if ($promotionHandler->getInputCouponCode()) {
-                    if ($promotionHandler->getInputCouponCode()->typeEntity()->getType() == VSPromotionCouponCodeType::MULTI_CODE) {
-                        $discountByMultiCode = (($cart->total() - $totalCartDiscount) * $promotionHandler->getInputCouponCode()->getValue() / 100);
-                    }
-                }
+                // if ($promotionHandler->getInputCouponCode()) {
+                //     if ($promotionHandler->getInputCouponCode()->typeEntity()->getType() == VSPromotionCouponCodeType::MULTI_CODE) {
+                //         $discountByMultiCode = (($cart->total() - $totalCartDiscount) * $promotionHandler->getInputCouponCode()->getValue() / 100);
+                //     }
+                // }
 
                 $vars['promotionHandler'] = $promotionHandler;
             }
@@ -857,7 +857,7 @@ class VSOrderPublicController extends VSControllerPublic
 
             // Adding promotion logs
             $cart = $this->modelCart->get();
-            VSEvent::trigger('order/paymentreturn', $user, $order, $cart);
+            VSEvent::trigger('order/paymentreturn', $order, $user, $cart);
 
             // Clearing cart
             $this->modelCart->clear();

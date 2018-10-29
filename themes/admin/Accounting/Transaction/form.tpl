@@ -7,7 +7,7 @@
     <div class="box box-info">
         <div class="box-header">
             <div class="pull-right btn-group">
-                <a href="{{ MODULE_URL }}{{ transaction.getId?'transaction/view/'~accounting.getId }}" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = "Quay lại" %}</a>
+                <a href="{{ MODULE_URL }}{{ transaction.getId?'transaction/view/'~accounting.getId }}" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = 'Quay lại' %}</a>
                 <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = 'Lưu' %}</button>
             </div>
             <i class="fa fa-sign-in text-light-blue"></i>
@@ -29,11 +29,11 @@
                             <div class="input-group-addon">
                                 <i class="fa fa-calendar"></i>
                             </div>
-                           <input value="{{ transaction.date.displayDate }}" type="text" placeholder="{% lang noedit accounting_transaction_date_today = "Hôm nay" %}" class="datepicker form-control" name="date" />
+                           <input value="{{ transaction.date.displayDate }}" type="text" placeholder="{% lang noedit accounting_transaction_date_today = 'Hôm nay' %}" class="datepicker form-control" name="date" />
                         </div>
                     </div>
                     <div class="col-lg-4 col-sm-6 col-xs-12 form-group">
-                        <label>{% lang accounting_transaction_type = "Loại giao dịch" %}</label>
+                        <label>{% lang accounting_transaction_type = 'Loại giao dịch' %}</label>
                         <select id="transaction-type" name="type" class="vs-select form-control">
                             {% for key, text in constant('VSAccountingTransactionType::TYPE') %}
                             <option value="{{ key }}"{{ key == transaction.getType?' selected' }}>{{ LANG.t('accounting_transaction_type_'~key, text) }}</option>
@@ -88,7 +88,7 @@
         </div><!-- .box-body -->
         <div class="box-footer">
             <div class="pull-right btn-group">
-                <a href="{{ MODULE_URL }}" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = "Quay lại" %}</a>
+                <a href="{{ MODULE_URL }}" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = 'Quay lại' %}</a>
                 <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = 'Lưu' %}</button>
             </div>
         </div>

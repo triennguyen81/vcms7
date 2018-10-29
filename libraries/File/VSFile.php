@@ -309,6 +309,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
     public static function downloadExcel($emails)
     {
         // Create new PHPExcel object
+        require_once 'vendor/Excel/PHPExcel.php';
         $objPHPExcel = new PHPExcel();
 
         // Set document properties
@@ -372,6 +373,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
     public static function loadExcel($file = '')
     {
         // Create new PHPExcel object
+        require_once 'vendor/Excel/PHPExcel.php';
         $objPHPExcel = new PHPExcel();
 
         return PHPExcel_IOFactory::load($file);
@@ -391,6 +393,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
 
         // Initialize Excel file
         // Create new PHPExcel object
+        require_once 'vendor/Excel/PHPExcel.php';
         $objPHPExcel = new PHPExcel();
 
         // Set document properties
@@ -447,6 +450,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
     public static function exportUsers($columns = array(), $data = array())
     {
         // Create new PHPExcel object
+        require_once 'vendor/Excel/PHPExcel.php';
         $objPHPExcel = new PHPExcel();
 
         // Set document properties
@@ -523,6 +527,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
     public static function exportUserPromotion($users, $code)
     {
         // Create new PHPExcel object
+        require_once 'vendor/Excel/PHPExcel.php';
         $objPHPExcel = new PHPExcel();
 
         // Set document properties

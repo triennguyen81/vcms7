@@ -10,9 +10,8 @@
             {% if SETTING.s(REQUEST.vs(0) ~ '_show_company_info_button', 1) %}
                 <div class="pull-right btn-group">
                     {% if SETTING.s('contact_download', 0) %}
-                    {% hasperm 'contact/download' %}<a href="{{ MODULE_URL }}download" class="btn btn-info"><i class="fa fa-download"></i> {% lang contact_btn_export = "Download" %}</a>{% endperm %}
+                    {% hasperm 'contact/download' %}<a href="{{ MODULE_URL }}download" class="btn btn-info"><i class="fa fa-download"></i> {% lang contact_btn_export = 'Download' %}</a>{% endperm %}
                     {% endif %}
-                    <a class="btn btn-primary" id="edit_info"><i class="fa fa-bank"></i> {% lang contact_btinfo = "Thông tin công ty" %}</a>
                 </div>
             {% endif %}
         </div><!-- .box-header -->
@@ -28,7 +27,7 @@
                     <th>{% lang contact_status = 'Trạng thái' %}</th>
                     <th>{% lang contact_receive = 'Ngày nhận' %}</th>
                     <th>{% lang global_view = 'Xem' %}</th>
-                    <th style="width: 40px">{% lang global_delete = "Xoá" %}</th>
+                    <th style="width: 40px">{% lang global_delete = 'Xoá' %}</th>
                 </tr>
                 {% for item in items %}
                     <tr>
@@ -40,13 +39,13 @@
                         <td>{{ item.getEmail }}</td>
                         <td>
                            {% if item.getView == 1 %}
-                                <span style="color: red">{% lang contact_receive_status = "Mới nhận" %}</span>
+                                <span style="color: red">{% lang contact_receive_status = 'Mới nhận' %}</span>
                            {% endif %}
                            {% if item.getView == 2 %}
-                                <span style="color: blue">{% lang contact_viewed = "Đã xem" %}</span>
+                                <span style="color: blue">{% lang contact_viewed = 'Đã xem' %}</span>
                            {% endif %}
                            {% if item.getView == 3 %}
-                                <span style="color: green">{% lang contact_replyed = "Đã trả lời" %}</span>
+                                <span style="color: green">{% lang contact_replyed = 'Đã trả lời' %}</span>
                            {% endif %}
                         </td>
                         <td>
@@ -63,8 +62,8 @@
             </table>
         </div><!-- .box-body -->
         <div class="box-footer">
-            <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = "Xóa hết các mục đã chọn" %}">
-                <i class="fa fa-remove"></i> {% lang global_delete = "Xóa" %}
+            <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = 'Xóa hết các mục đã chọn' %}">
+                <i class="fa fa-remove"></i> {% lang global_delete = 'Xóa' %}
             </button>
             {% include 'partials/paging.tpl' %}
         </div><!-- .box-footer -->

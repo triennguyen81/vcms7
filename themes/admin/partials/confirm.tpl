@@ -3,18 +3,18 @@
     <div class="modal-content">
       <div class="modal-header">
         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-        <h4 class="modal-title text-blue"><i class="icon fa fa-exclamation-circle"></i> {% lang global_delete_confirm = "Xác nhận xoá" %}: <b id="h4-name"></b></h4>
+        <h4 class="modal-title text-blue"><i class="icon fa fa-exclamation-circle"></i> {% lang global_delete_confirm = 'Xác nhận xoá' %}: <b id="h4-name"></b></h4>
       </div>
       <div class="modal-body">
           <div class="alert alert-warning alert-dismissible">
                 <button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
-                <h4><i class="icon fa fa-warning"></i> <span id="confirm-title">{% lang global_delete_confirm_message = "Bạn có chắc muốn xoá đối tượng này" %}</span>?</h4>
+                <h4><i class="icon fa fa-warning"></i> <span id="confirm-title">{% lang global_delete_confirm_message = 'Bạn có chắc muốn xoá đối tượng này' %}</span>?</h4>
                 <p id="help-message"></p>
           </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-default" data-dismiss="modal">{% lang global_no = "Không" %}</button>
-        <a id="btn-confirm" href="" role="button" class="btn btn-primary">{% lang global_yes = "Có" %}</a>
+        <button type="button" class="btn btn-default" data-dismiss="modal">{% lang global_no = 'Không' %}</button>
+        <a id="btn-confirm" href="" role="button" class="btn btn-primary">{% lang global_yes = 'Có' %}</a>
       </div>
     </div><!-- /.modal-content -->
   </div><!-- /.modal-dialog -->

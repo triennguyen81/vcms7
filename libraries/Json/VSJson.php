@@ -32,9 +32,14 @@ class VSJson
      */
     private static $__path = VS_CONFIG_PATH . 'json' . DS;
 
+    /**
+     * Function to handler callback process that will response JSON.
+     * @param  string $callback - Callback function for the process.
+     * @param  object $model    - A model to handle transaction.
+     */
     public static function process($callback, $model = null)
     {
-        $result = array('status' => true, 'message' => '');
+        $result = ['status' => true, 'message' => ''];
 
         try {
             $data = $callback($result);
@@ -206,8 +211,10 @@ class VSJson
      */
     public static function response($data)
     {
+        $jsonString = is_array($data)?self::encode($data):$data;
+
         header('Content-Type: application/json');
-        echo self::encode($data);
+        echo $jsonString;
         exit();
     }
 

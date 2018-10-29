@@ -36,7 +36,7 @@
             </select>
         </div>
         <div class="form-group">
-            <label for="intro">{% lang category_intro = 'Intro' %}</label>
+            <label for="intro">{{ LANG.t(REQUEST.vs(2)~'_category_intro', 'Mô tả') }}</label>
             <textarea rows="3" class="form-control vcms-rte" id="intro" name="intro" placeholder="">{{ category.getIntro }}</textarea>
         </div>
         {% if SETTING.s(REQUEST.vs(2) ~ '_category_fileinput_show_image', 0) %}
@@ -66,12 +66,12 @@
                 <div class="checkbox">
                     <div class="radio">
                         <label class="no-padding">
-                            <input type="radio" name="status" value="1"{{ category.getStatus or category.getStatus is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
+                            <input type="radio" name="status" value="1"{{ category.getStatus or category.getStatus is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = 'Kích hoạt' %}
                         </label>
                     </div>
                     <div class="radio">
                         <label class="no-padding">
-                            <input type="radio" name="status" value="0"{{ category.getStatus is defined and category.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
+                            <input type="radio" name="status" value="0"{{ category.getStatus is defined and category.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = 'Vô hiệu hóa' %}
                         </label>
                     </div>
                 </div>

@@ -11,7 +11,7 @@
 }
 </style>
 {% endblock %}
-{% block header %}{% lang seoservice_index_header = "Quản lý dịch vụ SEO" %} {% endblock %}
+{% block header %}{% lang seoservice_index_header = 'Quản lý dịch vụ SEO' %} {% endblock %}
 {% block body %}
     {% include 'Seoservice/client.form.tpl' %}
     {% include 'Seoservice/client.list.tpl' %}

@@ -13,8 +13,8 @@
           </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-default" data-dismiss="modal">{% lang global_no = "Không" %}</button>
-        <a id="btn-confirm" href="" role="button" class="btn btn-primary">{% lang global_yes = "Có" %}</a>
+        <button type="button" class="btn btn-default" data-dismiss="modal">{% lang global_no = 'Không' %}</button>
+        <a id="btn-confirm" href="" role="button" class="btn btn-primary">{% lang global_yes = 'Có' %}</a>
       </div>
     </div><!-- /.modal-content -->
   </div><!-- /.modal-dialog -->

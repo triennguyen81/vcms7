@@ -1,11 +1,11 @@
 <div class="box box-info">
     <div class="box-header width-border">
         <i class="fa fa-bars text-light-blue"></i>
-        <h3 class="box-title">{% lang credential_list = "Danh sách thông tin đăng nhập" %}</h3>
+        <h3 class="box-title">{% lang credential_list = 'Danh sách thông tin đăng nhập' %}</h3>
         <div class="col-md-6 box-tools pull-right">
             <form method="post" action="{{ MODULE_URL }}search">
                 <div class="input-group row">
-                    <input name="keyword" class="form-control" placeholder="{% lang noedit credential_search_placeholder = "Nhập vào từ khoá cần tìm" %}" value="{{ searchKeyword }}" />
+                    <input name="keyword" class="form-control" placeholder="{% lang noedit credential_search_placeholder = 'Nhập vào từ khoá cần tìm' %}" value="{{ searchKeyword }}" />
                     <span class="input-group-btn">
                         <button class="btn btn-default"><i class="fa fa-search"></i></button>
                     </span>
@@ -35,7 +35,7 @@
         </div><!-- .nav-tabs-custom -->
     </div><!-- .box-body -->
     <div class="box-footer">
-        <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = "Xóa hết các mục đã chọn" %}"><i class="fa fa-remove"></i> {% lang global_btn_delete = "Xóa" %}</button>
+        <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i> {% lang global_btn_delete = 'Xóa' %}</button>
     </div>
     </form>
 </div><!-- .box-info -->

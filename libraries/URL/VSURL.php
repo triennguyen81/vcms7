@@ -12,14 +12,17 @@
 
 class VSURL
 {
+    private static $__baseURL = null;
+    private static $__languageBase = null;
+
     public static function encode($url = '') {
         return urlencode($url);
     }
 
-    public static function serializeArray($param = '', $array = array())
+    public static function serializeArray($param = '', $array = [])
     {
         $array        = VSArray::removeNull($array);
-        $paramStrings = array();
+        $paramStrings = [];
         foreach ($array as $key => $value) {
             if (VSString::valid($key)) {
                 $paramStrings[] = $param . "[$key]=" . $value;
@@ -31,10 +34,15 @@ class VSURL
         return VSString::implode('&', $paramStrings);
     }
 
-    public static function serialize($params = array())
+    /**
+     * Serialize an array to string of URL.
+     * @param  array  $params
+     * @return string
+     */
+    public static function serialize($params = [])
     {
         $params       = VSArray::removeNull($params);
-        $paramStrings = array();
+        $paramStrings = [];
         foreach ($params as $param => $value) {
             if (is_array($value)) {
                 $paramStrings[] = self::serializeArray($param, $value);
@@ -55,22 +63,34 @@ class VSURL
         return BASE_ADMIN_URL . '?vs=';
     }
 
+    public static function root() {
+        return BASE_URL;
+    }
+
     /**
      * Get base URL. Depend on public or admin application, this method will return the appropirate base URL.
      * @return string
      */
     public static function base()
     {
-        $baseURL = BASE_URL;
+        if(null === self::$__baseURL) {
+            // If application is not admin, there should be language path included
+            if (!defined('VS_ADMIN')) {
+                self::$__baseURL = BASE_URL;
 
-        if (!defined('VS_ADMIN')) {
-            $language = VSLanguagePublic::getInstance()->getLanguage();
-            if (!$language->isDefault()) {
-                $baseURL .= $language->getCode() . '/';
+                if(null === self::$__languageBase) {
+                    $language = VSLanguagePublic::getInstance()->getLanguage();
+                    self::$__languageBase = $language->getCode();
+
+                    if (!$language->isDefault()) {
+                        self::$__baseURL .= self::$__languageBase . '/';
+                    }
+                }
+            } else {
+                self::$__baseURL = BASE_ADMIN_URL . '?vs=';
             }
-            return $baseURL;
         }
 
-        return BASE_ADMIN_URL . '?vs=';
+        return self::$__baseURL;
     }
 }

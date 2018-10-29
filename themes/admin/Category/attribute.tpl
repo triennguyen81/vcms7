@@ -10,7 +10,7 @@
                 </option>
             {% endfor %}
         </select>
-        <p class="help-block">{% lang attribute_choose_group_help = "Vui lòng kiểm tra và chọn kỹ nhóm thuộc tính. Sau khi lưu, bạn không thể chọn lại nhóm thuộc tính khác." %}</p>
+        <p class="help-block">{% lang attribute_choose_group_help = 'Vui lòng kiểm tra và chọn kỹ nhóm thuộc tính. Sau khi lưu, bạn không thể chọn lại nhóm thuộc tính khác.' %}</p>
     </div>
     {% elseif attributeSets|length == 1 %}
     <div class="col-md-12"><input type="hidden" name="attribute_group_select" value="{{ (attributeSets|first).getId }}" /></div>

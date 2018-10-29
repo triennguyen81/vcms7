@@ -7,7 +7,7 @@
 <div class="row">
     <div class="col-md-12 form-group">
         <div class="pull-right">
-            <button class="btn btn-info" type="submit">{% lang product_add_selected_product = "Thêm sản phẩm đã chọn" %}</button>
+            <button class="btn btn-info" type="submit">{% lang product_add_selected_product = 'Thêm sản phẩm đã chọn' %}</button>
         </div>
     </div>
 </div>
@@ -19,11 +19,11 @@
                     <th><input id="chkAllProducts" name="chkAll" class="minimal" type="checkbox" /></th>
                     <th>ID</th>
                     <th>{% lang global_image = 'Hình ảnh' %}</th>
-                    <th>{% lang product_title = "Tên sản phẩm" %}</th>
-                    <th>{% lang product_sku = "Mã sản phẩm" %}</th>
-                    <th>{% lang product_type = "Loại" %}</th>
-                    <th>{% lang product_price = "Giá bán" %}</th>
-                    <th>{% lang product_quantity = "Số lượng" %}</th>
+                    <th>{% lang product_title = 'Tên sản phẩm' %}</th>
+                    <th>{% lang product_sku = 'Mã sản phẩm' %}</th>
+                    <th>{% lang product_type = 'Loại' %}</th>
+                    <th>{% lang product_price = 'Giá bán' %}</th>
+                    <th>{% lang product_quantity = 'Số lượng' %}</th>
                 </tr>
             </thead>
             <tbody>
@@ -54,7 +54,7 @@
 <div class="row">
     <div class="col-md-12 form-group">
         <div class="pull-right">
-            <button class="btn btn-info" type="submit">{% lang product_add_selected_product = "Thêm sản phẩm đã chọn" %}</button>
+            <button class="btn btn-info" type="submit">{% lang product_add_selected_product = 'Thêm sản phẩm đã chọn' %}</button>
         </div>
     </div>
 </div>

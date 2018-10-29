@@ -14,7 +14,7 @@
     {% endif %}
     <div class="col-md-2">
         <select name="author" class="select2 form-control">
-            <option value="">{% lang article_search_all_authors = "Tất cả người gửi" %}</option>
+            <option value="">{% lang article_search_all_authors = 'Tất cả người gửi' %}</option>
             {% for author in users %}
                 <option value="{{ author.getId }}"{{ REQUEST.get('author') == author.getId ? ' selected="selected"' }}>
                     {{ author.getFirstName }}, {{ author.getLastName }}
@@ -27,7 +27,7 @@
             <div class="input-group-addon">
                 <i class="fa fa-calendar"></i>
             </div>
-           <input type="text" placeholder="{% lang noedit article_search_from = "Từ ngày" %}" class="datepicker form-control" name="from" value="{{ REQUEST.get('from') }}"/>
+           <input type="text" placeholder="{% lang noedit article_search_from = 'Từ ngày' %}" class="datepicker form-control" name="from" value="{{ REQUEST.get('from') }}"/>
         </div>
     </div>
     <div class="col-md-2">
@@ -35,7 +35,7 @@
             <div class="input-group-addon">
                 <i class="fa fa-calendar"></i>
             </div>
-            <input type="text" placeholder="{% lang noedit article_search_to = "Đến ngày" %}" class="datepicker form-control" name="to" value="{{ REQUEST.get('to') }}"/>
+            <input type="text" placeholder="{% lang noedit article_search_to = 'Đến ngày' %}" class="datepicker form-control" name="to" value="{{ REQUEST.get('to') }}"/>
         </div>
     </div>
     <div class="col-md-1">

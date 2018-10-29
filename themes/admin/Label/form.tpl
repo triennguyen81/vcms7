@@ -19,7 +19,7 @@
             <div class="form-group">
                 <label for="title">{% lang label_key = 'Khoá' %}</label>
                 <input type="text" class="form-control" id="key" name="key" value="{{ label.getKey }}">
-                <p class="help-block">{% lang label_key_help = "Lưu ý: Tính năng này chỉ dành cho Root Admin của VCMS để thiết kế thuộc tính." %}
+                <p class="help-block">{% lang label_key_help = 'Lưu ý: Tính năng này chỉ dành cho Root Admin của VCMS để thiết kế thuộc tính.' %}
             </div>
             {% endif %}
             {% if SETTING.s(REQUEST.vs(0) ~ '_show_parent', 1) %}

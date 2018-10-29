@@ -5,8 +5,8 @@
  * @package Contact
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
- * @version 1.1
- * @since VCMS 7.0, Contact 1.0
+ * @version 1.2
+ * @since VCMS 7.0
  */
 
 class VSContactInstall extends VSInstaller implements VSInstallerInterface
@@ -32,7 +32,7 @@ class VSContactInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Quản trị Form liên hệ');
         $this->_setDescription('Module quản lý thông tin liên hệ của khách hàng');
         $this->_setClass($this);
-        $this->_setVersion('1.1.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.2'); // Declare current version of module, this should be version of module source code package
 
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
@@ -45,6 +45,7 @@ class VSContactInstall extends VSInstaller implements VSInstallerInterface
         // Adding menu
         $this->addMenu('Thông tin liên hệ', 'contact')->setIcon('envelope')
             ->addMenu('Danh sách', 'contact/index')->setIcon('list')
+            ->addMenu('Bộ phận', 'contact/department')->setIcon('th-large')
             ->addMenu('Cấu hình', 'setting/contact')->setIcon('cog')
         ;
 
@@ -64,21 +65,22 @@ class VSContactInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('contacts')
                 ->addColumn('path')->setVarchar(512)->addComment('Đường dẫn liên hệ từ')
                 ->addColumn('page_title')->setVarchar(512)->addComment('Tiêu đề từ trang')
+        ->addVersion('1.2')
+            ->addTable('contact_informations')->setPrimaryKey('id')->setSmallInt()->unsigned()
+                ->addTitle('Tiêu đề phòng ban/văn phòng')->addDescription()->addStatus()
+                ->addColumn('order')->setSmallInt()->addComment('Sắp xếp')
+            ->addTable('contact_information_strings')->setPrimaryKey('id')->setSmallInt()->unsigned()
+                ->addColumn('information_id')->setSmallInt()->unsigned('Id thông phòng ban/văn phòng')
+                ->addColumn('key')->setVarchar(32)->addComment('Khóa')
+                ->addColumn('value')->setVarchar(128)
+                ->addForeignKey('information_id', 'id', 'contact_informations')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ->addTable('contact_information_locations')->setPrimaryKey('id')->setSmallInt()->unsigned()
+                ->addColumn('information_id')->setSmallInt()->unsigned('Id thông phòng ban/văn phòng')
+                ->addAddress('Địa chỉ vị trí')
+                ->addColumn('longitude')->setFloat()->addComment('Toạ độ X')
+                ->addColumn('latitude')->setFloat()->addComment('Toạ độ Y')
+                ->addForeignKey('information_id', 'id', 'contact_informations')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
-
-        // parent::_init();
-        // Just sample functions
-        // ->addVersion('1.1')
-        //     ->addTable('test4')->setPrimaryKey('id')->setInt(8)
-        //     ->dropColumn('col_2','test3_groups')
-        //     ->dropColumn('col_3','test3_groups')
-        // ->addVersion('1.2')
-        //      ->dropColumn('col_4','test3_groups')
-        //      ->renameColumn('col_5','col_6','test3_groups')
-        // ->addVersion('2.1')
-        //     ->addTable('test6')->setPrimaryKey('id')->setInt(8)->unsigned()
-        // ->addVersion('3.2')
-        //     ->addTable('test7')->setPrimaryKey('id')->setInt(8)->unsigned();
     }
 
     public function initData()

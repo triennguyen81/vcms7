@@ -7,7 +7,7 @@
     <div class="row">
         <div class="col-md-12 form-group">
             <div class="pull-right">
-                <button type="button" id="btn-add-grouped" class="btn btn-info">{% lang product_add_grouped_product = "Thêm sản phẩm vào nhóm" %}</button>
+                <button type="button" id="btn-add-grouped" class="btn btn-info">{% lang product_add_grouped_product = 'Thêm sản phẩm vào nhóm' %}</button>
             </div>
         </div>
     </div>
@@ -17,12 +17,12 @@
             <thead>
                 <tr>
                     <th>ID</th>
-                    <th>{% lang product_image = "Hình ảnh" %}</th>
-                    <th>{% lang product_name = "Tên sản phẩm" %}</th>
-                    <th>{% lang product_sku = "Mã sản phẩm" %}</th>
-                    <th>{% lang product_price = "Giá"%}</th>
-                    <th>{% lang product_quantity = "Số lượng" %}</th>
-                    <th>{% lang product_action = "Tác vụ" %}</th>
+                    <th>{% lang product_image = 'Hình ảnh' %}</th>
+                    <th>{% lang product_name = 'Tên sản phẩm' %}</th>
+                    <th>{% lang product_sku = 'Mã sản phẩm' %}</th>
+                    <th>{% lang product_price = 'Giá' %}</th>
+                    <th>{% lang product_quantity = 'Số lượng' %}</th>
+                    <th>{% lang product_action = 'Tác vụ' %}</th>
                 </tr>
             </thead>
             <tbody id="table-grouped-product-body">

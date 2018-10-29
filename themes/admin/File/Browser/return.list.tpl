@@ -7,8 +7,6 @@
 
 {% set isReponsive = (browserSetting.limit(1) > 1) and browserSetting.responsive %}
 
-{% set fileIcon = {pdf:'pdf',doc:'word',docx:'word',xls:'excel',xlsx:'excel'} %}
-
 {% for fid,fileData in listFileData %}
 {% if isReponsive %}
 	<div class="file-container col-lg-3 col-md-4 col-sm-6">
@@ -28,10 +26,10 @@
 		<div class="thumbnail{{ fileData.featured == 1 or (fileData.featured is empty and browserSetting.limit(1) == 1) ? ' featured' }}{{ fileData.isApproved or not browserSetting.show_approve(0) ? '' : ' file-not-approved' }}">
 			<input data-file-id="{{ fileData.file.getId }}" class="file-selected"{% if browserSetting.objectId is empty %} name="files[object][{{ browserObject }}][{{ browserSetting.group }}][{{ fileData.file.getId }}][file_id]" value="{{ fileData.file.getId }}"{% endif %} type="hidden" />
 	        <div class="file_image">
-				{% if fileData.file.getExtension in fileIcon|keys %}
+				{% if not fileData.file.type.canCreateThumb %}
 					<div class="media">
 						<div class="media-left">
-							<a target="_blank" href="{{ fileData.getURL }}"><i class="fa fa-file-{{ fileIcon[fileData.file.getExtension] }}-o fa-5x" aria-hidden="true" ></i></a>
+							<a target="_blank" href="{{ fileData.getURL }}"><i class="fa {{ fileData.file.type.getIcon }} fa-5x" aria-hidden="true" ></i></a>
 						</div>
 						<div class="media-body text-left">
 							<a target="_blank" href="{{ fileData.getURL }}">{{ fileData.file.getFileName }}</a>

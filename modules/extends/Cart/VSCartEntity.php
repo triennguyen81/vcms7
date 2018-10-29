@@ -79,6 +79,10 @@ class VSCartEntity
         return $this->__shipping;
     }
 
+    /**
+     * Final total is total after apply shipping fee and coin using amount for cart.
+     * @return float
+     */
     public function finalTotal()
     {
         // Get shipping fee
@@ -110,8 +114,18 @@ class VSCartEntity
      */
     public function calculateTotal()
     {
+        $promotionHandler = null;
+        if (VSModule::checkInstall('Promotion')) {
+            $promotionHandler = VSPromotionHandler::getInstance();
+        }
+
         $total = 0;
         foreach ($this->__items as $id => $item) {
+            if(null !== $promotionHandler) {
+                $total += $promotionHandler->calculateCartItemTotal($item);
+                continue;
+            }
+
             $total += $item->total();
         }
 

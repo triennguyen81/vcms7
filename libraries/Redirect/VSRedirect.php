@@ -64,7 +64,7 @@ class VSRedirect
             if ($path == '/') {
                 header("location: " . VSURL::base());
             } else {
-                header("location: " . VSURL::base() . $path);
+                header("location: ". VSURL::base().$path);
             }
         }
         exit();

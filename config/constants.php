@@ -7,7 +7,7 @@
  * @since 7.0
  */
 
-define('VERSION', '7.5');
+define('VERSION', '7.5.1');
 // VS prefix
 define('VS', 'VS');
 // PHP extension constant
@@ -60,7 +60,6 @@ if (defined('VS_INSTALL')) {
 }
 
 define('BASE_URL', $_SERVER['REQUEST_SCHEME'] . '://' . $_SERVER['HTTP_HOST'] . LOCAL_URL); // Base URL
-define('VS_URI', '?vs='); // VS URI
 define('BASE_ADMIN_URL', BASE_URL . BASE_ADMIN); // Base Admin Url
 define('VS_VENDOR_PATH', VS_ROOT_PATH . 'vendor' . DS); // Vendor path constant
 define('VS_LIBS_PATH', VS_ROOT_PATH . 'libraries' . DS); // VCMS Library path

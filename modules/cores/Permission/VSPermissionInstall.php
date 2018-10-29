@@ -35,7 +35,7 @@ class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
         $this->_setVersion('1.1.1'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
-        $this->_setDependencies('Admin');
+        $this->_setDependencies(['Admin','Module']);
         parent::__construct();
     }
 
@@ -57,10 +57,10 @@ class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
             ->addStatus()->addCreatedAt()->addUpdatedAt()
         // Permission schema
             ->addTable('permissions')->setPrimaryKey('id')->setSmallInt(6)->unsigned()
-            ->addTitle('Tên quyền')->notNull()->addDescription()
-            ->addColumn('path')->setVarchar(1024)->addComment('Đường dẫn phân quyền')
-            ->addStatus()->addCreatedAt()->addUpdatedAt()
-            ->addIndex(['title', 'path'])->fullText()
+                ->addTitle('Tên quyền')->notNull()->addDescription()
+                ->addColumn('path')->setVarchar(1024)->addComment('Đường dẫn phân quyền')
+                ->addStatus()->addCreatedAt()->addUpdatedAt()
+                ->addIndex(['title', 'path'])->fullText()
         // Group & Permission relationship
             ->addTable('groups_permissions')->setPrimaryKey('id')->setSmallInt(6)->unsigned()
             ->addColumn('groups_id')->setTinyInt(3)->unsigned()->addComment('Id group')
@@ -141,7 +141,7 @@ class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
 
     public function initData()
     {
-        $permissionModel = VSModel::load('Permission');
+        $modelPermission = VSModel::load('Permission');
         $permissions     = [
             [
                 'title'       => 'Chọn chế độ quản trị',
@@ -200,19 +200,19 @@ class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
         ];
 
         foreach ($permissions as $data) {
-            if (!$permissionModel->add($data)) {
+            if (!$modelPermission->add($data)) {
                 throw new VSException('Có lỗi xảy ra trong quá trình tạo các phân quyền mặc định');
             }
         }
 
-        $groupModel = VSModel::load($permissionModel, 'Group');
-        if (!($groupDevId = $groupModel->add(['title' => 'Developers']))) {
+        $modelGroup = VSModel::load($modelPermission, 'Group');
+        if (!($groupDevId = $modelGroup->add(['title' => 'Developers']))) {
             throw new VSException('Có lỗi xảy ra trong quá trình tạo tài khoản Developer');
         }
 
-        $fullPermission = $permissionModel->getByPath('full');
+        $fullPermission = $modelPermission->getByPath('full');
 
-        $groupModel->addPermission($groupDevId, $fullPermission->getId());
+        $modelGroup->addPermission($groupDevId, $fullPermission->getId());
 
         return true;
     }

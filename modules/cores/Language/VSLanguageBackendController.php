@@ -90,7 +90,7 @@ class VSLanguageBackendController extends VSControllerBackend
             VSAlert::setError($e->message());
         }
 
-        VSRedirect::to('language');
+        VSRedirect::to('language/all');
     }
 
     public function export()
@@ -130,7 +130,7 @@ class VSLanguageBackendController extends VSControllerBackend
             $xml->download($filename);
         } catch (VSException $e) {
             VSAlert::setError($e->message());
-            VSRedirect::to('language');
+            VSRedirect::to('language/all');
         }
     }
 
@@ -180,7 +180,7 @@ class VSLanguageBackendController extends VSControllerBackend
             ));
         } catch (VSException $e) {
             VSAlert::setError($e->message());
-            VSRedirect::to('language');
+            VSRedirect::to('language/all');
         }
     }
 
@@ -320,7 +320,7 @@ class VSLanguageBackendController extends VSControllerBackend
 
             if (empty($defaultLanguage)) {
                 VSAlert::setError($this->lang->t('language_no_default', 'Ngôn ngữ mặc định với mã %s chưa tồn tại, vui lòng thay đổi mã mặc định trong cấu hình hoặc tạo ngôn ngữ với mã này'), $defaultLangCode);
-                VSRedirect::to('language');
+                VSRedirect::to('language/all');
                 return;
             }
 
@@ -349,7 +349,7 @@ class VSLanguageBackendController extends VSControllerBackend
             ));
         } catch (VSException $e) {
             VSAlert::setError($e->message());
-            VSRedirect::to('language');
+            VSRedirect::to('language/all');
         }
     }
 
@@ -368,7 +368,7 @@ class VSLanguageBackendController extends VSControllerBackend
     public function postEdit()
     {
         if ($this->request->post('cancel')) {
-            VSRedirect::to('language');
+            VSRedirect::to('language/all');
             return;
         }
 
@@ -396,7 +396,7 @@ class VSLanguageBackendController extends VSControllerBackend
             $msg = sprintf($this->lang->t('language_edit_success', 'Ngôn ngữ %s (#%d) được cập nhật thành công'),
                 $languageItem->getName(), $languageItem->getId());
             VSAlert::setSuccess($msg);
-            VSRedirect::to('language');
+            VSRedirect::to('language/all');
         } catch (VSException $e) {
             VSAlert::setError($e->message());
             $this->view->render('language/index', array(
@@ -424,7 +424,7 @@ class VSLanguageBackendController extends VSControllerBackend
             ));
         } catch (VSException $e) {
             VSAlert::setError($e->message());
-            VSRedirect::to('language');
+            VSRedirect::to('language/all');
         }
     }
 
@@ -471,6 +471,6 @@ class VSLanguageBackendController extends VSControllerBackend
         $msg = sprintf($this->lang->t('language_add_success', 'Thêm ngôn ngữ %s thành công'),
             $language->getName());
         VSAlert::setSuccess($msg);
-        VSRedirect::to('language');
+        VSRedirect::to('language/all');
     }
 }

@@ -33,39 +33,39 @@
                 <div class="col-md-4 form-group">
                     <div class="row">
                         <div class="col-md-6">
-                            <label>{% lang banner_width = "Chiều rộng"%}</label>
+                            <label>{% lang banner_width = 'Chiều rộng' %}</label>
                             <div class="input-group">
                                 <input value="{{ banner.getWidth }}" name="width" type="number" class="form-control" />
                                 <span class="input-group-addon">px</span>
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <label>{% lang banner_height = "Chiều cao"%}</label>
+                            <label>{% lang banner_height = 'Chiều cao' %}</label>
                             <div class="input-group">
                                 <input value="{{ banner.getHeight }}" name="height" type="number" class="form-control" />
                                 <span class="input-group-addon">px</span>
                             </div>
                         </div>
                     </div>
-                    <p class="help-block">{% lang banner_size_help = "Để trống nếu muốn để kích thước mặc định." %}</p>
+                    <p class="help-block">{% lang banner_size_help = 'Để trống nếu muốn để kích thước mặc định.' %}</p>
                 </div>
                 {% if ADMIN.isRoot %}
                     <div class="col-md-4 form-group">
                         <label for="banners_key">{% lang banner_key = 'Khoá' %}</label>
                         <input type="text" class="form-control" id="banners_key" name="key" value="{{ banner.getKey }}">
-                        <p class="help-block">{% lang banner_key_help = "Lưu ý: Tính năng này chỉ dành cho Root Admin của VCMS để thiết kế thuộc tính." %}
+                        <p class="help-block">{% lang banner_key_help = 'Lưu ý: Tính năng này chỉ dành cho Root Admin của VCMS để thiết kế thuộc tính.' %}
                     </div>
                 {% endif %}
                 <div class="col-md-4 form-group">
-                    <label>{% lang global_status = "Trạng thái" %}</label>
+                    <label>{% lang global_status = 'Trạng thái' %}</label>
                     <div class="radio">
                         <label class="no-padding">
-                            <input type="radio" name="status" value="1"{{ banner.getStatus or data is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
+                            <input type="radio" name="status" value="1"{{ banner.getStatus or data is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = 'Kích hoạt' %}
                         </label>
                     </div>
                     <div class="radio">
                         <label class="no-padding">
-                            <input type="radio" name="status" value="0"{{ data is defined and banner.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
+                            <input type="radio" name="status" value="0"{{ data is defined and banner.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = 'Vô hiệu hóa' %}
                         </label>
                     </div>
                 </div>

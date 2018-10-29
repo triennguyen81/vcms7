@@ -40,11 +40,11 @@
                         <ul class="nav nav-tabs">
                         {% if newsletterInstalled %}
                             <li class="active">
-                                <a id="tab-email-content-newsletter" href="#email-content-newsletter" data-toggle="tab">{% lang email_content_newsletter = "Nội dung bản tin" %}</a>
+                                <a id="tab-email-content-newsletter" href="#email-content-newsletter" data-toggle="tab">{% lang email_content_newsletter = 'Nội dung bản tin' %}</a>
                             </li>
                         {% endif %}
                             <li>
-                                <a id="tab-email-content" href="#email-content" data-toggle="tab">{% lang email_content_html = "Nội dung tùy biến" %}</a>
+                                <a id="tab-email-content" href="#email-content" data-toggle="tab">{% lang email_content_html = 'Nội dung tùy biến' %}</a>
                             </li>
                         </ul>
                         <div class="tab-content">
@@ -153,14 +153,14 @@ $("#frm-send").validate({
     },
     messages: {
         /*to: {
-            required: "{% lang noedit email_send_required_email = "Bạn chưa nhập vào địa chỉ mail "%}",
-            email: "{% lang noedit email_send_invalid_email = "Địa chỉ email không hợp lệ" %}"
+            required: "{% lang noedit email_send_required_email = 'Bạn chưa nhập vào địa chỉ mail ' %}",
+            email: "{% lang noedit email_send_invalid_email = 'Địa chỉ email không hợp lệ' %}"
         },*/
         title: {
-            required: "{% lang noedit email_send_required_title = "Bạn chưa nhập vào tiêu đề" %}"
+            required: "{% lang noedit email_send_required_title = 'Bạn chưa nhập vào tiêu đề' %}"
         },
         /*content: {
-            required: "{% lang noedit email_send_required_content = "Bạn chưa nhập vào nội dung" %}"
+            required: "{% lang noedit email_send_required_content = 'Bạn chưa nhập vào nội dung' %}"
         }*/
     },
     submitHandler: sendMail

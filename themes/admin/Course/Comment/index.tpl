@@ -38,7 +38,7 @@
                         {% endif %}
                         {% endif %}
                         <th style="width:50px;">ID</th>
-                        <th style="width:200px;">{% lang courses_announcement_comments_content = "Nội dung" %}</th>
+                        <th style="width:200px;">{% lang courses_announcement_comments_content = 'Nội dung' %}</th>
                         <th style="width:80px">{% lang courses_announcement_comments_author_id = 'Tác giả' %}</th>                                           
                         {% hasperm 'course/changeorder' %}
                         
@@ -75,7 +75,7 @@
                     {% hasperm 'course/changeorder' %}
                     <td id="td-{{ row.getId }}">
                         <hasperm>
-                            <a class="vs-status" data-extend="Comment" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a>
+                            <a class="vs-status" data-extend="Comment" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a>
                         </hasperm>
                     </td>
                     {% endperm %}

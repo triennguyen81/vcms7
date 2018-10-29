@@ -6,7 +6,7 @@
 <div class="row">
     <div class="col-md-12 form-group">
         <div class="pull-right">
-            <button class="btn btn-info" type="submit">{% lang article_add_selected_article = "Thêm bài viết đã chọn" %}</button>
+            <button class="btn btn-info" type="submit">{% lang article_add_selected_article = 'Thêm bài viết đã chọn' %}</button>
         </div>
     </div>
 </div>
@@ -19,7 +19,7 @@
             {% if modules|length > 0 %}
             <div class="col-md-2">
                 <select name="module" class="filter-input form-control select2">
-                    <option value="0">{% lang article_module_all = "Tất cả nội dung" %}</option>
+                    <option value="0">{% lang article_module_all = 'Tất cả nội dung' %}</option>
                     {% for module in modules %}
                     <option value="{{ module.getClass }}"{% if filters['module']==module.getClass %} selected{% endif %}>{{ module.getName }}</option>
                     {% endfor %}
@@ -27,7 +27,7 @@
             </div>
             {% endif %}
             <div class="col-md-1">
-                <button id="btn-filter" type="button" class="btn btn-default">{% lang article_filter_btn = "Tìm" %}</button>
+                <button id="btn-filter" type="button" class="btn btn-default">{% lang article_filter_btn = 'Tìm' %}</button>
             </div>
         </div>
         <table id="treetable" class="table table-hover table-striped">
@@ -36,7 +36,7 @@
                     <th><input id="chkAllArticles" name="chkAll" class="minimal" type="checkbox" /></th>
                     <th>ID</th>
                     <th>{% lang global_image = 'Hình ảnh' %}</th>
-                    <th>{% lang article_title = "Tên bài viết" %}</th>
+                    <th>{% lang article_title = 'Tên bài viết' %}</th>
                     <th>{% lang article_published = 'Thời gian đăng' %}</th>
                 </tr>
             </thead>
@@ -67,7 +67,7 @@
 <div class="row">
     <div class="col-md-12 form-group">
         <div class="pull-right">
-            <button class="btn btn-info" type="submit">{% lang article_add_selected_article = "Thêm bài viết đã chọn" %}</button>
+            <button class="btn btn-info" type="submit">{% lang article_add_selected_article = 'Thêm bài viết đã chọn' %}</button>
         </div>
     </div>
 </div>
@@ -143,7 +143,7 @@ $('#frm-add-articles').submit(function(e){
 </script>
 {% else %}
 <div class="callout callout-info">
-    <h4>{% lang article_select_list_empty = "Không có bài viết nào để thực hiện yêu cầu của bạn" %}</h4>
-    <p>{% lang article_select_list_hint = "Có thể bạn chưa thêm bài viết nào vào hệ thống trước đó, hoặc bạn đã thêm hết toàn bộ bài viết" %}.</p>
+    <h4>{% lang article_select_list_empty = 'Không có bài viết nào để thực hiện yêu cầu của bạn' %}</h4>
+    <p>{% lang article_select_list_hint = 'Có thể bạn chưa thêm bài viết nào vào hệ thống trước đó, hoặc bạn đã thêm hết toàn bộ bài viết' %}.</p>
 </div>
 {% endif %}

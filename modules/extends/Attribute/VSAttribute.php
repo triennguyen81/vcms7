@@ -47,7 +47,12 @@ class VSAttribute
 
     public function title($public = true)
     {
-        return $public ? $this->__entity->getPublicTitle() : $this->__entity->getTitle();
+        $title = $this->__entity->getTitle();
+        if($public && !empty($this->__entity->getPublicTitle())) {
+            $title = $this->__entity->getPublicTitle();
+        }
+
+        return $title;
     }
 
     public function value()

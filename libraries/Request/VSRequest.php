@@ -728,20 +728,7 @@ class VSRequest
      */
     public static function uri()
     {
-        foreach (static::resolvers() as $key => $resolver) {
-            $key = is_numeric($key) ? $resolver : $key;
-            if (isset($_SERVER[$key])) {
-                if (is_callable($resolver)) {
-                    $uri = $resolver($_SERVER[$key]);
-                    if ($uri !== false) {
-                        return $uri;
-                    }
-
-                } else {
-                    return $_SERVER[$key];
-                }
-            }
-        }
+        return $_SERVER['REQUEST_URI'];
     }
 
     /**

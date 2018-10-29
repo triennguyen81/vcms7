@@ -20,11 +20,11 @@
         <div class="nav-tabs-custom">
             <ul class="nav nav-tabs">
                 <li class="active">
-                    <a id="tab-newsletter-info" href="#newsletter-info" data-toggle="tab">{% lang newsletter_tab_info = "Nội dung chính" %}</a>
+                    <a id="tab-newsletter-info" href="#newsletter-info" data-toggle="tab">{% lang newsletter_tab_info = 'Nội dung chính' %}</a>
                 </li>
                 {% if SETTING.s('newsletter_show_images', 1) %}
                     <li>
-                        <a id="tab-newsletter-images" href="#newsletter-images" data-toggle="tab">{% lang newsletter_tab_images = "Banner hình ảnh" %}</a>
+                        <a id="tab-newsletter-images" href="#newsletter-images" data-toggle="tab">{% lang newsletter_tab_images = 'Banner hình ảnh' %}</a>
                     </li>
                 {% endif %}
             </ul>

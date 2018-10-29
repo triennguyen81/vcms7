@@ -310,6 +310,8 @@ class VSFileModel extends VSFile
      */
     public function loadData($objectType, $objectId, $group = '', $filters = [])
     {
+        $types = $this->modelType->getAll(array('paging' => false));
+
         $conditions   = [];
         $conditions[] = 'fd.' . $this->_prefixData . 'object_type = ' . $this->doQuote($objectType) . '
         AND fd.' . $this->_prefixData . 'object_id = ' . intval($objectId);
@@ -335,6 +337,10 @@ class VSFileModel extends VSFile
             $file                          = $this->parseEntity($row);
             $fileData                      = new VSFileData($file, $row);
             $listFileData[$fileData->id()] = $fileData;
+
+            if (isset($types[$file->getTypeId()])) {
+                $file->setType($types[$file->getTypeId()]);
+            }
         }
 
         return $listFileData;

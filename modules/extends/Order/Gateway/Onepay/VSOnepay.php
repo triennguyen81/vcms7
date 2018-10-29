@@ -139,7 +139,7 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
 
         $orderInfo = $this->null2unknown($responseData['vpc_OrderInfo']);
         // $orderId   = VSString::replace($orderInfo, VSSetting::s('order_code_prefix', 'VSO'));
-        $order     = $this->checkOrder($controller, $orderInfo);
+        $order = $this->checkOrder($controller, $orderInfo);
         // Define Variables
         // ----------------
         // Extract the available receipt fields from the VPC Response
@@ -147,12 +147,15 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
         // Standard Receipt Data
         // Amount calculating with shipping fee
         $amount = $order->getTotal();
-        if($order->getShippingFee() > 0) $amount += $order->getShippingFee();
-        $amount = intval($amount*100); // Convert for onepay
+        if ($order->getShippingFee() > 0) {
+            $amount += $order->getShippingFee();
+        }
+
+        $amount = intval($amount * 100); // Convert for onepay
 
         $responseAmount = intval($this->null2unknown($responseData['vpc_Amount']));
         if ($amount != $responseAmount
-        && empty(VSSetting::s('payment_gateway_onepay_enable_promotion', 0))) {
+            && empty(VSSetting::s('payment_gateway_onepay_enable_promotion', 0))) {
             throw new VSException('Số tiền bạn đã thanh toán không trùng khớp với hoá đơn', 'order_paid_amount_not_match');
         }
 
@@ -177,11 +180,22 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
             $order->setStatus(VSOrderStatus::PENDING_UNPAID);
         } else {
             $order->setStatus(VSOrderStatus::PENDING_PAID);
-            $order->setTotal($responseAmount/100);
+            if ($amount != $responseAmount
+                && !empty(VSSetting::s('payment_gateway_onepay_enable_promotion', 0))) {
+                $lang    = VSLanguagePublic::getInstance();
+                $notes[] = $lang->t('order_onepay_promotion_note', 'Đơn hàng có áp dụng khuyến mãi Onepay');
+                if (!empty($order->getNote())) {
+                    $notes[] = $order->getNote();
+                }
+
+                $order->setNote(VSString::implode($notes, '<br />'));
+                $order->setTotal($responseAmount / 100);
+            }
+
         }
 
         // Transaction id on payment gateway
-        if(!empty($responseData['vpc_TransactionNo'])) {
+        if (!empty($responseData['vpc_TransactionNo'])) {
             $order->setTransactionId($responseData['vpc_TransactionNo']);
         }
 
@@ -192,7 +206,8 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
      * IPN response error.
      * @param  VSOrderPublicController $controller
      */
-    public function ipnError(VSOrderPublicController $controller) {
+    public function ipnError(VSOrderPublicController $controller)
+    {
         echo 'responsecode=0';
         exit();
     }
@@ -208,9 +223,9 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
         $this->__init($type);
         $order = $this->__processResponse($controller, $type);
 
-        $data = array();
-        foreach($order->getMappingData() as $k => $v) {
-            $data[VSString::replace($k,'orders_')] = $v;
+        $data = [];
+        foreach ($order->getMappingData() as $k => $v) {
+            $data[VSString::replace($k, 'orders_')] = $v;
         }
 
         // Update payment type
@@ -230,11 +245,10 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
     public function finalize(VSOrderPublicController $controller)
     {
         // Set onepay payment type
-        $data = array();
         $type = $controller->request->vs(3);
         switch ($type) {
             case 'intl':
-                $data['payment_type'] = VSPaymentType::ONEPAY_INTL;
+                $paymentType = VSPaymentType::ONEPAY_INTL;
                 break;
             case 'local':
                 $data['payment_type'] = VSPaymentType::ONEPAY_LOCAL;
@@ -245,13 +259,17 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
         }
 
         $this->__init($type);
-        // Processing response data and return order if success
-        $order = $this->__processResponse($controller, $type);
 
-        if($order->getStatus()==VSOrderStatus::PENDING_PAID) {
-            // Change status from checking out to avoid order cleaning checking out later
-            $data['status'] = VSOrderStatus::PENDING_UNPAID;
-        }
+        // Processing response data and return order if success
+        $order                = $this->__processResponse($controller, $type);
+        $data                 = [];
+        $data                 = $order->toArray(true);
+        $data['payment_type'] = $paymentType;
+
+        // if ($order->getStatus() == VSOrderStatus::PENDING_PAID) {
+        //     // Change status from checking out to avoid order cleaning checking out later
+        //     $data['status'] = VSOrderStatus::PENDING_UNPAID;
+        // }
 
         // Update payment type
         $controller->model->edit($order->getId(), $data);
@@ -265,7 +283,7 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
      * @param  array  $responseData
      * @return array - Hash data.
      */
-    private function __buildHashData($responseData = array())
+    private function __buildHashData($responseData = [])
     {
         $md5HashData = '';
         // Sort all the incoming vpc response fields and leave out any with no value
@@ -293,7 +311,7 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
         // Get order
         // Get order id from url
         $orderId = intval($controller->request->vs(2));
-        $order = $controller->model->getLastCheckingOut($orderId);
+        $order   = $controller->model->getLastCheckingOut($orderId);
         //Version 2.0
 
         // *********************
@@ -323,8 +341,11 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
 
         // Amount calculating with shipping fee
         $amount = $order->getTotal();
-        if($order->getShippingFee() > 0) $amount += $order->getShippingFee();
-        $amount = intval($amount*100); // Convert for onepay
+        if ($order->getShippingFee() > 0) {
+            $amount += $order->getShippingFee();
+        }
+
+        $amount = intval($amount * 100); // Convert for onepay
 
         $postData = array(
             'AgainLink'          => urlencode(VSRequest::referrer()),
@@ -360,7 +381,7 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
 
         $md5HashData = '';
 
-        if(VSSetting::s('payment_gateway_onepay_enable_promotion', 0)) {
+        if (VSSetting::s('payment_gateway_onepay_enable_promotion', 0)) {
             $postData['vpc_Promotion_List'] = VSSetting::s('payment_gateway_onepay_pr_default_promotion_pids', 'A57A96B7390309AD9FC02D4824C43B56');
         }
 
@@ -417,25 +438,26 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
 
         $this->__init($type);
 
-        $URL = $this->__getURL($type);
+        $URL    = $this->__getURL($type);
         $vpcURL = $this->__buildURL($controller, $type, $URL);
         // ddd($vpcURL);
         VSRedirect::to($vpcURL);
     }
 
-    public function queryDR($controller) {
+    public function queryDR($controller)
+    {
         $type = $controller->request->post('type');
         $this->__init($type);
     }
 
-    private function __getURL($type = '') {
+    private function __getURL($type = '')
+    {
         switch ($type) {
             case 'intl':
-                if(VSSetting::s('payment_gateway_onepay_enable_promotion', 0)) {
+                if (VSSetting::s('payment_gateway_onepay_enable_promotion', 0)) {
                     // When enable Onepay promotion
-                    $URL = VSSetting::s('payment_gateway_onepay_intl_pr_url', 'https://mtf.onepay.vn/promotion/vpcpr.op').'?';
-                }
-                else {
+                    $URL = VSSetting::s('payment_gateway_onepay_intl_pr_url', 'https://mtf.onepay.vn/promotion/vpcpr.op') . '?';
+                } else {
                     $URL = VSSetting::s('payment_gateway_onepay_intl_url', 'https://mtf.onepay.vn/vpcpay/vpcpay.op') . '?';
                 }
 

@@ -18,11 +18,11 @@
                     <tr>
                         <th style="width: 50px">ID</th>
                         <th>{% lang warehouse_name = 'Tên kho hàng' %}</th>
-                        <th class="warehouse-list-action" style="width: 260px">{% lang warehouse_action = "Tác vụ" %}</th>
+                        <th class="warehouse-list-action" style="width: 260px">{% lang warehouse_action = 'Tác vụ' %}</th>
                         <th class="hidden-xs" style="width: 120px">{% lang warehouse_phone = 'Điện thoại' %}</th>
                         <th class="hidden-xs hidden-sm" style="width: 250px">{% lang warehouse_address = 'Địa chỉ' %}</th>
                         <th class="hidden-xs" style="width: 100px">{% lang warehouse_creator = 'Người tạo' %}</th>
-                        <th class="hidden-xs">{% lang warehouse_created_at = "Ngày tạo" %}</th>
+                        <th class="hidden-xs">{% lang warehouse_created_at = 'Ngày tạo' %}</th>
                     </tr>
                 </thead>
                 <tbody>

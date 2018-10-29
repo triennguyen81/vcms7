@@ -9,7 +9,7 @@
 {% endblock custom_css %}
 
 {% block header %}
-    {% lang error_page404_header = "Trang lỗi 404" %}
+    {% lang error_page404_header = 'Trang lỗi 404' %}
 {% endblock header %}
 
 {% block body %}

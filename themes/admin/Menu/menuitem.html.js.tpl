@@ -1,4 +1,19 @@
 <script>
+$('body').on('submit', '#frm-menu-image', function($e) {
+    $e.preventDefault();
+
+    $vsAdmin.post($(this).attr('action'), {
+        data: $(this).serialize(),
+        success: function($response) {
+            $('#menu-image-message').text('').hide();
+            $('.ekko-lightbox .close').trigger('click');
+        },
+        fail: function($response) {
+            $('#menu-image-message').text($response.message).show();
+        }
+    });
+});
+
 $(document).click(function(e){
     if($(e.target).closest('.dropdown-menu-items').length != 0
     || $(e.target).closest('.menu-dropdown').length != 0) return;

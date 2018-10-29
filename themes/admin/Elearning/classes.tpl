@@ -1,6 +1,6 @@
 {% extends 'layout.tpl' %}
 {% block header %}
-    {% lang elarning_class_header = "Quản lý lớp học" %}
+    {% lang elarning_class_header = 'Quản lý lớp học' %}
 {% endblock header %}
 {% block body %}
 <div class="col-md-12">
@@ -10,9 +10,9 @@
             <h3 class="box-title">{% lang class_list = 'Danh sách Lớp học' %}</h3>
             <div class="pull-right">
                 {% if filters is not empty %}
-                <a href="{{ MODULE_URL }}" class="btn btn-default">{% lang global_btn_view_full = "Xem đầy đủ" %}</a>
+                <a href="{{ MODULE_URL }}" class="btn btn-default">{% lang global_btn_view_full = 'Xem đầy đủ' %}</a>
                 {% endif %}
-                <a href="{{ MODULE_URL }}createclass{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-info">{% lang global_btn_create = "Thêm mới" %}</a>
+                <a href="{{ MODULE_URL }}createclass{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-info">{% lang global_btn_create = 'Thêm mới' %}</a>
             </div>
         </div>
         <!-- /.box-header -->
@@ -34,7 +34,7 @@
                             </div>
                         </th>
                         <th>ID</th>
-                        <th class="sorting"><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}classes&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang lesson_title = 'Tiêu đề' %}</a></th>
+                        <th class="sorting"><a title="{% lang global_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}classes&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang lesson_title = 'Tiêu đề' %}</a></th>
                         <th>Mã lớp</th>
                         <th>
                                 {% lang lesson_teacher = 'Giảng viên' %}
@@ -58,10 +58,10 @@
                             <input name="chkId[]" class="minimal chkArticle" type="checkbox" value="{{ row.getId }}">
                         </td>
                         <td>{{ row.getId }}</td>
-                        <td><a title="{% lang lesson_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a></td>
+                        <td><a title="{% lang lesson_edit_hint = 'Bấm vào đây để chỉnh sửa tiêu đề' %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a></td>
                         <td>{{ row.getSku }}</td>
                         <td>
-                            <!-- <a title="{% lang lesson_view_teacher = "Xem bài giảng bởi" %} {% if row.getTeacherId == 0 %}{% lang elearning_no_teacher = "Chưa có" %}{% else %}{{ teachers[row.getTeacherId].getName }}{% endif %}" href="{{MODULE_URL}}&teacher={{ row.getTeacherId }}">
+                            <!-- <a title="{% lang lesson_view_teacher = 'Xem bài giảng bởi' %} {% if row.getTeacherId == 0 %}{% lang elearning_no_teacher = 'Chưa có' %}{% else %}{{ teachers[row.getTeacherId].getName }}{% endif %}" href="{{MODULE_URL}}&teacher={{ row.getTeacherId }}">
                                 {{ row.getTeacherId ? teachers[row.getTeacherId].getName }}
                             </a> -->
                             {% for teacher in row.teachers %}
@@ -77,9 +77,9 @@
                             <a href="javascript:setStatus({{ row.getId }},'enable')" title="{% lang noedit global_btn_disable = 'Trạng thái đang tắt, bấm vào đây để BẬT' %}"><i class="fa fa-2x fa-toggle-off"></i></a>
                             {% endif %}
                         </td>
-                        <td align="center"><a href="javascript:sendEmail({{ row.getId }})" title="{% lang classe_title_send_email = "Send mã vào lớp" %}"><i class="fa fa-2x fa-envelope-o" aria-hidden="true"></i></a></td>
-                        <td><a title="{% lang article_btn_edit_hint = "Sửa nội dung bài này" %}" href="{{ MODULE_URL }}editclass/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                        <td><a title="{% lang article_btn_delete_hint = "Xoá bài này" %}" data-objact="deleteClass" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
+                        <td align="center"><a href="javascript:sendEmail({{ row.getId }})" title="{% lang classe_title_send_email = 'Send mã vào lớp' %}"><i class="fa fa-2x fa-envelope-o" aria-hidden="true"></i></a></td>
+                        <td><a title="{% lang article_btn_edit_hint = 'Sửa nội dung bài này' %}" href="{{ MODULE_URL }}editclass/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
+                        <td><a title="{% lang article_btn_delete_hint = 'Xoá bài này' %}" data-objact="deleteClass" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                     </tr>
                 {% endfor %}
                 </tbody>

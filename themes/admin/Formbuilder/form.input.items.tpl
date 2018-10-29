@@ -40,7 +40,7 @@
 				<div class="col-md-6">
 					<div class="input-group">
 						<div class="input-group-addon">
-							{% lang attribute_date = "Ngày" %}:
+							{% lang attribute_date = 'Ngày' %}:
 						</div>
 						<input type="text" id="datetime-date-{{ attr.getId }}" data-rel="time" data-id="{{ attr.getId }}" class="date-autosave datepicker form-control" value="{{ attributeValues[attr.getId]|date('d/m/Y') }}">
 						<div class="input-group-addon">
@@ -51,7 +51,7 @@
 				<div class="col-md-6">
 					<div class="input-group bootstrap-timepicker">
 						<div class="input-group-addon">
-							{% lang attribute_time = "Thời gian" %}:
+							{% lang attribute_time = 'Thời gian' %}:
 						</div>
 						<input type="text" id="datetime-time-{{ attr.getId }}" data-rel="date" data-id="{{ attr.getId }}" class="time-autosave timepicker form-control" value="{{ attributeValues[attr.getId]|date('H:i') }}">
 						<div class="input-group-addon">
@@ -167,7 +167,7 @@
 				<div class="col-md-6">
 					<div class="input-group">
 						<div class="input-group-addon">
-							{% lang attribute_date = "Ngày" %}:
+							{% lang attribute_date = 'Ngày' %}:
 						</div>
 						<input type="text" name="attribute_{{ attr.getId }}_date" class="datepicker form-control" value="{{ attributeValues[attr.getId] }}">
 						<div class="input-group-addon">
@@ -178,7 +178,7 @@
 				<div class="col-md-6">
 					<div class="input-group bootstrap-timepicker">
 						<div class="input-group-addon">
-							{% lang attribute_time = "Thời gian" %}:
+							{% lang attribute_time = 'Thời gian' %}:
 						</div>
 						<input type="text" name="attribute_{{ attr.getId }}_time" class="timepicker form-control" value="{{ attributeValues[attr.getId] }}">
 						<div class="input-group-addon">

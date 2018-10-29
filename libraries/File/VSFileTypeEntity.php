@@ -16,6 +16,10 @@ class VSFileTypeEntity extends VSEntity
 {
     private $__class = null;
 
+    public function canCreateThumb() {
+        return $this->object()->canCreateThumb();
+    }
+
     public function object()
     {
         if (null === $this->__class) {

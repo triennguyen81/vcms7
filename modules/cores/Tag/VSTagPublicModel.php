@@ -14,6 +14,9 @@ class VSTagPublicModel extends VSTag
     protected $_primaryKey     = 'tags_id';
     protected $_fieldPrefix    = 'tags_';
 
+    protected $_tableObject = TABLE_PREFIX.'tags_objects';
+    protected $_prefixObject = 'tags_objects_';
+
     /**
      * Get instance of object for Singleton.
      * @return $__instance - Instance of object.
@@ -38,7 +41,16 @@ class VSTagPublicModel extends VSTag
 
     public function getForSitemap()
     {
-        $data = $this->get();
+        $moduleName = VSString::removeLast(VSString::removeFirst(VSRequest::vs(2)));
+        if(empty($moduleName)) return [];
+
+        $sql = 'SELECT * FROM '.$this->_tableName.'
+            WHERE '.$this->_primaryKey.' IN(
+                SELECT '.$this->_prefixObject.'tags_id FROM '.$this->_tableObject.'
+                WHERE '.$this->_prefixObject.'object_type = '.$this->doQuote($moduleName).'
+            )';
+
+        $data = $this->query($sql);
 
         return $this->parseEntities($data);
     }
@@ -138,7 +150,7 @@ class VSTagPublicModel extends VSTag
         $sql = 'SELECT c.* FROM ' . $this->_tableObject . ' tobj
             RIGHT JOIN ' . $tblName . ' c ON c.' . $primaryKey . ' = tobj.' . $this->_prefixObject . 'item_id
             WHERE c.'.$fieldPrefix.'status = 1 AND tobj.' . $this->_prefixObject . 'tags_id = ' . $tag->getId() . '
-            AND tobj.' . $this->_prefixObject . 'object_type = ' . $this->doQuote($moduleName);
+            AND tobj.' . $this->_prefixObject . 'object_type = ' . $this->doQuote($moduleName) .' ORDER BY '.$fieldPrefix. 'published_at DESC';
 
         $data     = $this->getPagingByCustomSQL($sql, $pageSize, true);
         $contents = $modelObj->parseEntities($data);

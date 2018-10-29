@@ -31,13 +31,13 @@
                         <div class="radio" style="margin-top: 0">
                             <label class="no-padding">
                                 <input type="radio" name="{{ s.getKey }}" value="1"{{ s.getValue ? 'checked="checked"' }} class="minimal" />
-                                {% lang global_yes = "Có" %}
+                                {% lang global_yes = 'Có' %}
                             </label>
                         </div>
                         <div class="radio">
                             <label class="no-padding">
                                 <input type="radio" name="{{ s.getKey }}" value="0"{{ s.getValue ? '' : 'checked="checked"' }} class="minimal" />
-                                {% lang global_no = "Không" %}
+                                {% lang global_no = 'Không' %}
                             </label>
                         </div>
                     {% endif %}
@@ -73,8 +73,8 @@
             {% endfor %}
         </div><!-- .box-body -->
         <div class="box-footer">
-            <button type="submit" class="btn btn-primary" title="{{ LANG.t('global_update', "Lưu") }}">
-                <i class="fa fa-save"></i> {{ LANG.t('global_update', "Lưu") }}
+            <button type="submit" class="btn btn-primary" title="{% lang global_update = 'Lưu' %}">
+                <i class="fa fa-save"></i> {% lang global_update = 'Lưu' %}
             </button>
         </div><!-- .box-footer -->
     </div><!-- .box.box-info -->

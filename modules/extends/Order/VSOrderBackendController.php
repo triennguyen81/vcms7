@@ -32,6 +32,14 @@ class VSOrderBackendController extends VSControllerBackend
         $this->modelItem = VSModel::load($this->model, "Item");
     }
 
+    public function search() {
+        $filters = VSArray::removeKeys($this->request->get(), ['vs', 'page']);
+
+        $orders = $this->model->getAll($filters);
+
+        $this->view->render('Order/index', [ 'orders' => $orders ]);
+    }
+
     public function postExport()
     {
         $fromDate = $this->request->post('export_from');
@@ -141,10 +149,9 @@ class VSOrderBackendController extends VSControllerBackend
      */
     public function index()
     {
-        $filters = array(
-            'sort'  => $this->request->get('sort'),
-            'order' => $this->request->get('order'),
-        );
+        $filters = [
+            'sort' => [ $this->request->get('sort') => $this->request->get('order')]
+        ];
 
         $orders = $this->model->getAll($filters);
 

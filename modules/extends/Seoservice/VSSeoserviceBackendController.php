@@ -38,6 +38,45 @@ class VSSeoserviceBackendController extends VSControllerBackend
         $this->admin             = VSAdmin::getAuthenticated();
     }
 
+    public function rankingCheck() {
+        $google = 'com.vn';
+        $language = 'vi';
+        $domain = 'cattuongcorp.com';
+        $keyword = 'tấm cách nhiệt mái tôn';
+
+        require_once __DIR__.DS.'Library'.DS.'VSRankChecker.php';
+        $position = VSRankChecker::doChecking($keyword, $domain, $google, $language);
+        ddd($position);
+    }
+
+    public function postRankingCheck() {
+        VSJson::process(function() {
+            $priceId = $this->request->post('id');
+            $price = $this->modelKeywordPrice->getItem($priceId);
+
+            if(!empty($price->getPosition())) {
+                return $price->toArray();
+            }
+
+            require_once __DIR__.DS.'Library'.DS.'VSRankChecker.php';
+
+            $data = $price->toArray();
+            $google = $this->request->post('google');
+            $language = $this->request->post('language');
+            $data['position'] = VSRankChecker::doChecking(
+                $price->keyword()->getKeyword(), $price->website()->getDomain(), $google, $language
+            );
+
+
+            $data['price']          = VSSeoQuotation::calculatePrice($data);
+            $data['position_price'] = VSSeoQuotation::calculatePositionPrice($data['price'], $data['position']);
+
+            $this->modelKeywordPrice->edit($price->getId(), $data);
+
+            return $data;
+        });
+    }
+
     public function postMassTransfer()
     {
         $ownerId    = $this->request->post('owner_id');
@@ -375,14 +414,14 @@ class VSSeoserviceBackendController extends VSControllerBackend
             $excel->setActiveSheetIndex(0)
                 ->setCellValue('A' . $rowCount, $rowCount - 1)
                 ->setCellValue('B' . $rowCount, $price->keyword()->getKeyword())
-                ->setCellValue('C' . $rowCount, VSNumber::format($price->getVolume()))
-                ->setCellValue('D' . $rowCount, VSNumber::format($price->getCpc()))
+                ->setCellValue('C' . $rowCount, $price->getVolume())
+                ->setCellValue('D' . $rowCount, $price->getCpc())
                 ->setCellValue('E' . $rowCount, $price->getDifficulty() * 2)
                 ->setCellValue('F' . $rowCount, $price->getPosition())
-                ->setCellValue('G' . $rowCount, VSNumber::format($price->getPositionPrice()))
-                ->setCellValue('H' . $rowCount, VSNumber::format($price->maintainPrice()))
-                ->setCellValue('I' . $rowCount, VSNumber::format($price->priceAtPosition(5)))
-                ->setCellValue('J' . $rowCount, VSNumber::format($price->maintainPrice(5)));
+                ->setCellValue('G' . $rowCount, $price->getPositionPrice())
+                ->setCellValue('H' . $rowCount, $price->maintainPrice())
+                ->setCellValue('I' . $rowCount, $price->priceAtPosition(5))
+                ->setCellValue('J' . $rowCount, $price->maintainPrice(5));
             $rowCount++;
         }
 
@@ -485,7 +524,8 @@ class VSSeoserviceBackendController extends VSControllerBackend
             $modelKeyword            = VSModel::load($this->model, 'Keyword');
             $this->modelKeywordPrice = VSModel::load($this->model, 'KeywordPrice');
             // Get quotation time of current website
-            $quotationTime = $this->modelKeywordPrice->getLastQuotationTimeByWebsiteId($websiteId) + 1;
+            $quotationTime    = $this->modelKeywordPrice->getLastQuotationTimeByWebsiteId($websiteId) + 1;
+            $needRankingCheck = false;
             foreach ($excel->getWorksheetIterator() as $worksheet) {
                 foreach ($worksheet->getRowIterator() as $row) {
                     $currentRow++;
@@ -554,9 +594,11 @@ class VSSeoserviceBackendController extends VSControllerBackend
                         }
 
                         if ($currentCell == 5) {
-                            $rowData['position'] = $cell->getCalculatedValue();
-                            if (empty($rowData['position'])) {
-                                $rowData['position'] = 300;
+                            $position = $cell->getCalculatedValue();
+                            if (!empty($position)) {
+                                $rowData['position'] = $position;
+                            } else {
+                                $needRankingCheck = true;
                             }
 
                         }
@@ -572,9 +614,13 @@ class VSSeoserviceBackendController extends VSControllerBackend
                         break;
                     }
 
-                    $rowData['price']          = VSSeoQuotation::calculatePrice($rowData);
-                    $rowData['position_price'] = VSSeoQuotation::calculatePositionPrice($rowData['price'], $rowData['position']);
-                    $rowData['time']           = $quotationTime;
+                    // No need to calculate price if position is not set this time
+                    if (isset($rowData['position'])) {
+                        $rowData['price']          = VSSeoQuotation::calculatePrice($rowData);
+                        $rowData['position_price'] = VSSeoQuotation::calculatePositionPrice($rowData['price'], $rowData['position']);
+                    }
+
+                    $rowData['time'] = $quotationTime;
 
                     $this->modelKeywordPrice->add($rowData);
 
@@ -618,7 +664,15 @@ class VSSeoserviceBackendController extends VSControllerBackend
 
             VSRequest::doPost($responseData, 'https://hooks.slack.com/services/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');
 
-            VSRedirect::to('seoservice/viewquotation/' . $websiteId . '/' . $quotationTime);
+            $paramString = '';
+            if ($needRankingCheck) {
+                $paramString = '&google=' . $this->request->post('google') . '&language=' . $this->request->post('language');
+                VSAlert::setWarning(
+                    $this->lang->t('seoservice_rank_checking', 'Hệ thống đang kiểm tra thứ hạng từ khóa, vui lòng chờ hoặc không tắt trình duyệt cho đến khi trang web ngừng tải<br>Refresh lại trang trong trường hợp có từ khóa chưa check được thứ hạng')
+                );
+            }
+
+            VSRedirect::to('seoservice/viewquotation/' . $websiteId . '/' . $quotationTime.$paramString);
         } catch (VSException $e) {
             $clients = $this->model->getAll();
             VSAlert::setError($e->message());

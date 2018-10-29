@@ -7,9 +7,9 @@
     <div class="col-md-12 form-group">
         <div class="pull-right">
         {% if exercise %}
-            <button class="btn btn-info" type="submit">{% lang class_add_selected_exercise = "Thêm bài tập đã chọn" %}</button>
+            <button class="btn btn-info" type="submit">{% lang class_add_selected_exercise = 'Thêm bài tập đã chọn' %}</button>
         {% else %}
-            <button class="btn btn-info" type="submit">{% lang class_add_selected_lessons = "Thêm bài giảng đã chọn" %}</button>
+            <button class="btn btn-info" type="submit">{% lang class_add_selected_lessons = 'Thêm bài giảng đã chọn' %}</button>
         {% endif %}
         </div>
     </div>
@@ -21,7 +21,7 @@
                 <input value="{{ filters['search'] }}" name="search" type="text" class="filter-input form-control" placeholder="{% lang noedit article_filter_title_placeholder="Nhập vào tiêu đề bài viết" %}" />
             </div>
             <div class="col-md-1">
-                <button id="btn-filter" type="button" class="btn btn-default">{% lang article_filter_btn = "Tìm" %}</button>
+                <button id="btn-filter" type="button" class="btn btn-default">{% lang article_filter_btn = 'Tìm' %}</button>
             </div>
         </div>
         <table id="treetable" class="table table-hover table-striped">
@@ -30,9 +30,9 @@
                     <th><input id="chkAllArticles" name="chkAll" class="minimal" type="checkbox" /></th>
                     <th>ID</th>
                     <th>{% lang global_image = 'Hình ảnh' %}</th>
-                    <th>{% lang lesson_title = "Tên bài giảng" %}</th>
-                    <th>{% lang lesson_teacher = "Giảng viên" %}</th>
-                    <th>{% lang lesson_category = "Môn học" %}</th>
+                    <th>{% lang lesson_title = 'Tên bài giảng' %}</th>
+                    <th>{% lang lesson_teacher = 'Giảng viên' %}</th>
+                    <th>{% lang lesson_category = 'Môn học' %}</th>
                 </tr>
             </thead>
             <tbody>
@@ -51,7 +51,7 @@
                     <td>{{ row.getTeacherId ? teachers[row.getTeacherId].getName }}</td>
                     <td>
                         {% for category in row.getParents %}
-                            <a title="{% lang article_view_category = "Xem bài viết thuộc danh mục" %} {{ category.getTitle }}" href="{{ MODULE_URL }}&category={{ category.getId }}">
+                            <a title="{% lang article_view_category = 'Xem bài viết thuộc danh mục' %} {{ category.getTitle }}" href="{{ MODULE_URL }}&category={{ category.getId }}">
                                 <span class="label label-default">
                                     {{ category.getTitle }}
                                 </span>
@@ -68,9 +68,9 @@
     <div class="col-md-12 form-group">
         <div class="pull-right">
             {% if exercise %}
-                <button class="btn btn-info" type="submit">{% lang class_add_selected_exercise = "Thêm bài tập đã chọn" %}</button>
+                <button class="btn btn-info" type="submit">{% lang class_add_selected_exercise = 'Thêm bài tập đã chọn' %}</button>
             {% else %}
-                <button class="btn btn-info" type="submit">{% lang class_add_selected_lessons = "Thêm bài giảng đã chọn" %}</button>
+                <button class="btn btn-info" type="submit">{% lang class_add_selected_lessons = 'Thêm bài giảng đã chọn' %}</button>
             {% endif %}
         </div>
     </div>
@@ -143,7 +143,7 @@ $('#frm-add-articles').submit(function(e){
 </script>
 {% else %}
 <div class="callout callout-info">
-    <h4>{% lang elearning_select_list_empty = "Không có bài giảng nào để thực hiện yêu cầu của bạn" %}</h4>
-    <p>{% lang elearning_select_list_hint = "Có thể bạn chưa thêm bài giảng nào vào hệ thống trước đó, hoặc bạn đã thêm hết toàn bộ bài giảng vào lớp này" %}.</p>
+    <h4>{% lang elearning_select_list_empty = 'Không có bài giảng nào để thực hiện yêu cầu của bạn' %}</h4>
+    <p>{% lang elearning_select_list_hint = 'Có thể bạn chưa thêm bài giảng nào vào hệ thống trước đó, hoặc bạn đã thêm hết toàn bộ bài giảng vào lớp này' %}.</p>
 </div>
 {% endif %}

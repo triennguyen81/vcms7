@@ -14,8 +14,8 @@
             {% if not edit %}<i class="fa fa-plus-circle text-light-blue"></i>
             {% else %}<i class="fa fa-edit text-light-blue"></i>{% endif %}
             <h3 class="box-title">
-                {% if not edit %}{% lang elearning_create_lesson_title = "Tạo Bài giảng mới" %}
-                {% else %}{% lang elearning_edit_lesson_title = "Chỉnh sửa Bài giảng: " %} <b>{{ lesson.getTitle }}</b>{% endif %}
+                {% if not edit %}{% lang elearning_create_lesson_title = 'Tạo Bài giảng mới' %}
+                {% else %}{% lang elearning_edit_lesson_title = 'Chỉnh sửa Bài giảng: ' %} <b>{{ lesson.getTitle }}</b>{% endif %}
             </h3>
             <div id="sticker" class="pull-right">
                 <div class="pull-right btn-group">
@@ -28,16 +28,16 @@
             <div class="nav-tabs-custom">
                 <ul class="nav nav-tabs">
                     <li class="active">
-                        <a id="tab-article-info" href="#article-info" data-toggle="tab">{% lang elearning_tab_detail = "Nội dung chính" %}</a>
+                        <a id="tab-article-info" href="#article-info" data-toggle="tab">{% lang elearning_tab_detail = 'Nội dung chính' %}</a>
                     </li>
                     {% if SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 0) %}
                     <li>
-                        <a id="tab-article-attributes" href="#article-attributes" data-toggle="tab">{% lang elearning_tab_attribute = "Thuộc tính"%}</a>
+                        <a id="tab-article-attributes" href="#article-attributes" data-toggle="tab">{% lang elearning_tab_attribute = 'Thuộc tính' %}</a>
                     </li>
                     {% endif %}
                     {% if SETTING.s(REQUEST.vs(0) ~ '_has_related_exercises',0) %}
                     <li>
-                        <a id="tab-article-related" href="#article-related" data-toggle="tab">{% lang elearning_exercises_tab_realted = "Bài tập liên quan"%}</a>
+                        <a id="tab-article-related" href="#article-related" data-toggle="tab">{% lang elearning_exercises_tab_realted = 'Bài tập liên quan' %}</a>
                     </li>
                     {% endif %}
                 </ul>

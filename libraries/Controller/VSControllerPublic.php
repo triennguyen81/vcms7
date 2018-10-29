@@ -15,7 +15,7 @@
 class VSControllerPublic extends VSController
 {
     private static $__instance = null;
-    public $admin;
+    // public $admin;
 
     /**
      * GetInstance
@@ -57,7 +57,7 @@ class VSControllerPublic extends VSController
         $this->view->addGlobal('SESSION', VSSession::getInstance());
         $this->view->addGlobal('STRING', VSString::getInstance());
 
-        $this->admin = VSAdmin::getInstance()->getAuthenticated();
+        $this->admin = VSAdmin::getAuthenticated();
         $this->view->addGlobal('ADMIN', $this->admin);
 
         $aliasPath = VSPath::getInstance()->getByReal(VSRequest::vs(), VSPath::NON_REDIRECT);
@@ -75,6 +75,58 @@ class VSControllerPublic extends VSController
         $this->view->setCanonical(VSURL::base() . $aliasPath);
         // Adding breadcrumb
         $this->view->addNav($this->lang->t('home_page_link_title', 'Trang chủ'), VSURL::base());
+    }
+
+    /**
+     * Build filter parameters from url.
+     * @param  integer $index - Index of vs param to extract from till the end.
+     * @return array         - List of filter params and its value.
+     */
+    protected function _buildFiltersFromUrl($index = 0)
+    {
+        $filters        = [];
+        $filterPartials = $this->request->from($index);
+        foreach ($filterPartials as $partial) {
+            $parts = VSString::explode($partial, ':');
+            if (!isset($parts[1])) {
+                $filters[$parts[0]] = true;
+            } elseif ($parts[1] == '') {
+                continue;
+            } else {
+                if(VSString::has($parts[1],'|')) {
+                    $subParts = VSString::explode($parts[1], ',');
+                    foreach($subParts as $subPart) {
+                        $values = VSString::explode($subPart, '|');
+                        $filters[$parts[0]][$values[0]] = $values[1];
+                    }
+                }
+                else {
+                    $filters[$parts[0]] = VSString::explode($parts[1], ',');
+                }
+            }
+
+        }
+
+        return $filters;
+    }
+
+    protected function _buildFilterPath($filters = [], $ignores = [])
+    {
+        $path   = '';
+        foreach ($filters as $key => $filter) {
+            if (in_array($key, $ignores)) {
+                continue;
+            }
+
+            if (is_array($filter)) {
+                $path .= '/' . $key . ':' . VSString::implode(',', $filter);
+            } else {
+                $path .= '/' . $key . (!is_bool($filter)?':' . $filter:'');
+            }
+
+        }
+
+        return $path;
     }
 
     /**

@@ -16,7 +16,7 @@
             </h3>
             <div class="btn-group btn-group-xs pull-right">
                 <a href="{{ MODULE_URL }}add" class="btn btn-info" title="{{ LANG.t(REQUEST.vs(0) ~ '_create', "Thêm mới cấu hình") }}"><i class="fa fa-plus"></i></a>
-                <a href="{{ MODULE_URL }}export" class="btn btn-info" title="{% lang noedit setting_export_all = "Xuất dữ liệu toàn bộ cấu hình" %}"><i class="fa fa-upload"></i></a>
+                <a href="{{ MODULE_URL }}export" class="btn btn-info" title="{% lang noedit setting_export_all = 'Xuất dữ liệu toàn bộ cấu hình' %}"><i class="fa fa-upload"></i></a>
                 <button class="btn btn-default" data-widget="collapse"><i class="fa fa-minus"></i></button>
             </div><!-- .box-tools -->
         </div>
@@ -31,8 +31,8 @@
                     </td>
                     <td style="width: 85px">
                         <div class="btn-group btn-group-xs pull-right">
-                            <a href="{{ MODULE_URL }}addGroup/{{ group.setting_groups_id }}" class="btn btn-info" title="{% lang global_btn_add = "Thêm mới" %}"><i class="fa fa-plus"></i></a>
-                            <a href="{{ MODULE_URL }}editGroup/{{ group.setting_groups_id }}" class="btn btn-info" title="{% lang global_btn_edit = "Sửa" %}"><i class="fa fa-edit"></i></a>
+                            <a href="{{ MODULE_URL }}addGroup/{{ group.setting_groups_id }}" class="btn btn-info" title="{% lang global_btn_add = 'Thêm mới' %}"><i class="fa fa-plus"></i></a>
+                            <a href="{{ MODULE_URL }}editGroup/{{ group.setting_groups_id }}" class="btn btn-info" title="{% lang global_btn_edit = 'Sửa' %}"><i class="fa fa-edit"></i></a>
                             <a href="{{ MODULE_URL }}deleteGroup/{{ group.setting_groups_id }}" class="btn btn-danger" title="{{ LANG.t('global_delete',"Xóa") }}"><i class="fa fa-remove"></i></a>
                         </div>
                     </td>

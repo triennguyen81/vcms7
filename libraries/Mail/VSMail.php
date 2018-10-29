@@ -10,7 +10,7 @@
  */
 
 
-use PHPMailer\PHPMailer\Exception;
+use PHPMailer\PHPMailer\Exception as PHPMailerException;
 use PHPMailer\PHPMailer\PHPMailer;
 
 class VSMail
@@ -579,8 +579,8 @@ class VSMail
             // Clear all address after email sent
             $this->_mailer->clearAddresses();
         }
-        catch(PHPMailer\PHPMailer\Exception $e) {
-            throw new VSExcepton($e->getMessage());
+        catch(PHPMailerException $e) {
+            throw new VSException($e->getMessage());
         }
         catch(VSException $e) { throw $e; }
 

@@ -60,7 +60,7 @@
                         <td >
                             <a class="cost_show" href="#" data-id='{{row.getId}}'><i  class="fa fa-eye"></i></a>
                         </td>
-                        <td><a title="{% lang article_btn_edit_hint = "Sửa nội dung bài này" %}" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
+                        <td><a title="{% lang article_btn_edit_hint = 'Sửa nội dung bài này' %}" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                     </tr>
                 {% endfor %}
                 </tbody>

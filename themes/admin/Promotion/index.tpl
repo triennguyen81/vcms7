@@ -16,7 +16,7 @@
             <h3 class="box-title">{% lang promotion_list = 'Danh sách chương trình' %}</h3>
             <div class="pull-right">
                 <a href="{{ MODULE_URL }}create{{ REQUEST.get('page')?'&page=' ~ REQUEST.get('page') }}" class="btn btn-info">
-                    {% lang promotion_btn_create = "Thêm mới" %}
+                    {% lang promotion_btn_create = 'Thêm mới' %}
                 </a>
             </div>
         </div>
@@ -38,37 +38,37 @@
                             </div>
                         </th>
                         <th style="width: 80px">
-                            <a title="{% lang noedit global_sort_by_this_column = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                            <a title="{% lang noedit global_sort_by_this_column = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">
                             ID</a>
                         </th>
                         <th class="sorting">
-                            <a title="{% lang noedit global_sort_by_this_column = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                            <a title="{% lang noedit global_sort_by_this_column = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">
                             {% lang promotion_title = 'Tiêu đề' %}</a>
                         </th>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_type_promotion', 1) %}
                             <th>
-                                <a title="{% lang noedit global_sort_by_this_column = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=type{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                                <a title="{% lang noedit global_sort_by_this_column = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=type{{ REQUEST.get('order') == '' ? '&order=desc' }}">
                                     {% lang promotion_type = 'Loại chương trình' %}
                                 </a>
                             </th>
                         {% endif %}
                         <th style="width: 110px">
-                            <a title="{% lang noedit global_sort_by_this_column = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=start{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                            <a title="{% lang noedit global_sort_by_this_column = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=start{{ REQUEST.get('order') == '' ? '&order=desc' }}">
                                 {% lang promotion_start_datetime = 'Ngày bắt đầu' %}
                             </a>
                         </th>
                         <th style="width: 110px">
-                            <a title="{% lang noedit global_sort_by_this_column = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=end{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                            <a title="{% lang noedit global_sort_by_this_column = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=end{{ REQUEST.get('order') == '' ? '&order=desc' }}">
                                 {% lang promotion_end_datetime = 'Ngày kết thúc' %}
                             </a>
                         </th>
                         <th style="width: 100px">
-                            <a title="{% lang noedit global_sort_by_this_column = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=value{{ REQUEST.get('order') == '' ? '&order=desc' }}">
-                                {% lang promotion_value = "Giá trị" %}
+                            <a title="{% lang noedit global_sort_by_this_column = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=value{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                                {% lang promotion_value = 'Giá trị' %}
                             </a>
                         </th>
                         <th style="width: 80px">
-                            <a title="{% lang noedit global_sort_by_this_column = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=status{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                            <a title="{% lang noedit global_sort_by_this_column = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=status{{ REQUEST.get('order') == '' ? '&order=desc' }}">
                                 {% lang promotion_status = 'Trạng thái' %}
                             </a>
                         </th>
@@ -86,7 +86,7 @@
                             <td>{{ row.getId }}</td>
                         {% endif %}
                         <td>
-                            <a title="{% lang noedit promotion_view_detail = "Chi tiết, báo cáo về chương trình" %}" href="{{ MODULE_URL }}detail/{{ row.getId }}" class="btn btn-info btn-xs"><i class="fa fa-newspaper-o"></i></a> <a title="{% lang noedit promotion_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}"
+                            <a title="{% lang noedit promotion_view_detail = 'Chi tiết, báo cáo về chương trình' %}" href="{{ MODULE_URL }}detail/{{ row.getId }}" class="btn btn-info btn-xs"><i class="fa fa-newspaper-o"></i></a> <a title="{% lang noedit promotion_edit_hint = 'Bấm vào đây để chỉnh sửa tiêu đề' %}"
                             data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}"
                             data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
                             {{ row.getTitle }}</a>
@@ -96,7 +96,7 @@
                                 {{ LANG.t('promotion_type_'~row.getType,promotionTypes[row.getType]) }}
                                 {% if row.getType == constant("VSPromotionType::COUPON_CODE") %}
                                     {% if row.typeEntity.getType == constant("VSPromotionCouponCodeType::PRIVATE_CODE") %}
-                                        <a title="{% lang noedit promotion_export_users = "Tải sanh sách thành viên" %}" class="btn btn-xs btn-info" href="{{ MODULE_URL }}export/{{row.getId}}"><i class="fa fa-download"></i></a>
+                                        <a title="{% lang noedit promotion_export_users = 'Tải sanh sách thành viên' %}" class="btn btn-xs btn-info" href="{{ MODULE_URL }}export/{{row.getId}}"><i class="fa fa-download"></i></a>
                                     {% endif %}
                                     {% if row.typeEntity.getType != constant("VSPromotionCouponCodeType::MULTI_CODE") %}
                                         <br /><b>{{ row.typeEntity.getCode }}</b>
@@ -120,7 +120,7 @@
                             <a href="javascript:setStatus({{ row.getId }},'enable')" title="{% lang noedit global_btn_disable = 'Trạng thái đang tắt, bấm vào đây để BẬT' %}"><i class="fa fa-2x fa-toggle-off"></i></a>
                             {% endif %}
                         </td>
-                        <td><a title="{% lang promotion_btn_edit_hint = "Sửa nội dung bài này" %}" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
+                        <td><a title="{% lang promotion_btn_edit_hint = 'Sửa nội dung bài này' %}" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                         <td>
                             <a data-url="{{ MODULE_URL }}delete/{{ row.getId }}" data-id="{{ row.getId }}" data-title="{{ row.getTitle }}" data-toggle="modal" data-target="#modal-confirm" href="#" data-confirm-title="{% lang promotion_delete_confirm_title = 'Bạn có chắc muốn xoá chương trình này' %}" data-message="{% lang product_delete_message = 'Toàn bộ dữ liệu chương trình khuyến mãi sẽ bị xoá.' %}">
                                 <i class="text-red fa-2x fa fa-close"></i>

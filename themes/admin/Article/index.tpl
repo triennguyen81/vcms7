@@ -39,17 +39,17 @@
             <div class="pull-right">
                 <div class="btn-group">
                     {% hasperm 'article/full' %}
-                    <button data-toggle="modal" data-target="#modal-replace" class="btn btn-default" type="button" title="{% lang noedit article_replace_content = "Thay thế nội dung" %}"><i class="fa fa-terminal"></i></button>
+                    <button data-toggle="modal" data-target="#modal-replace" class="btn btn-default" type="button" title="{% lang noedit article_replace_content = 'Thay thế nội dung' %}"><i class="fa fa-terminal"></i></button>
                     {% endperm %}
                     {% hasperm 'full' %}
-                    <button data-toggle="modal" data-target="#modal-reset-path" class="btn btn-default" type="button" title="{% lang noedit path_reset_btn_title = "Thiết lập lại đường dẫn" %}"><i class="fa fa-code-fork"></i></button>
-                    <button data-toggle="modal" data-target="#modal-migrate" class="btn btn-default" type="button" title="{% lang noedit article_migrate_btn_title = "Chuyển sang module ảo khác" %}"><i class="fa fa-flag"></i></button>
+                    <button data-toggle="modal" data-target="#modal-reset-path" class="btn btn-default" type="button" title="{% lang noedit path_reset_btn_title = 'Thiết lập lại đường dẫn' %}"><i class="fa fa-code-fork"></i></button>
+                    <button data-toggle="modal" data-target="#modal-migrate" class="btn btn-default" type="button" title="{% lang noedit article_migrate_btn_title = 'Chuyển sang module ảo khác' %}"><i class="fa fa-flag"></i></button>
                     {% endperm %}
                 </div>
                 {% hasperm REQUEST.vs(0)~'/create' %}
                     <hasperm>
                         <a href="{{ MODULE_URL }}create{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-info">
-                            <i class="fa fa-plus"></i> {% lang article_btn_create = "Thêm mới" %}
+                            <i class="fa fa-plus"></i> {% lang article_btn_create = 'Thêm mới' %}
                         </a>
                     </hasperm>
                 {% endperm %}
@@ -119,32 +119,32 @@
                             </th>
                         {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_id', 1) %}
-                            <th><a title="{% lang noedit article_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">ID</a></th>
+                            <th><a title="{% lang noedit article_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">ID</a></th>
                         {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
                             <th style="width: 120px">{% lang article_picture = 'Hình' %}</th>
                         {% endif %}
-                        <th class="sorting"><a title="{% lang noedit article_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{{ LANG.t(REQUEST.vs(0) ~ '_title', 'Tiêu đề') }}</a></th>
+                        <th class="sorting"><a title="{% lang noedit article_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{{ LANG.t(REQUEST.vs(0) ~ '_title', 'Tiêu đề') }}</a></th>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_author', 1) %}
                             <th>
-                                <a title="{% lang noedit article_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=author_id{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                                <a title="{% lang noedit article_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=author_id{{ REQUEST.get('order') == '' ? '&order=desc' }}">
                                     {% lang article_author = 'Người gửi' %}
                                 </a>
                             </th>
                         {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
-                            <th>{% lang article_category = "Danh mục " %}</th>
+                            <th>{% lang article_category = 'Danh mục ' %}</th>
                         {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_publish_datetime', 1) %}
                             <th style="width: 120px">
-                                <a title="{% lang noedit article_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=published_at{{ REQUEST.get('order') == '' ? '&order=asc' }}">
+                                <a title="{% lang noedit article_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=published_at{{ REQUEST.get('order') == '' ? '&order=asc' }}">
                                     {{ LANG.t(REQUEST.vs(0) ~ '_published', "Thời gian đăng bài") }}
                                 </a>
                             </th>
                         {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
                             <th style="width: 100px">
-                                <a title="{% lang noedit article_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=order{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                                <a title="{% lang noedit article_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=order{{ REQUEST.get('order') == '' ? '&order=desc' }}">
                                     {% lang global_order = 'Thứ tự' %}
                                 </a>
                             </th>
@@ -194,17 +194,17 @@
                         {% endif %}
                         <td>
                             {% if SETTING.s(REQUEST.vs(0) ~ '_show_public_link', 1) %}
-                                <a href="{{ ROOT_URL }}{{ languageBase }}{{ article.getItemSlug }}" target="_blank" title="{% lang noedit article_view_public_title = "Xem nội dung ngoài website" %}"><i class="fa fa-external-link"></i></a>
+                                <a href="{{ ROOT_URL }}{{ languageBase }}{{ article.getItemSlug }}" target="_blank" title="{% lang noedit article_view_public_title = 'Xem nội dung ngoài website' %}"><i class="fa fa-external-link"></i></a>
                             {% endif %}
                             {% if ADMIN.hasPermission(REQUEST.vs(0)~'/editAll') or ADMIN.getId == article.getAuthorId %}
-                                <a title="{% lang noedit article_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ article.getId }}" data-value="{{ article.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ article.getTitle }}</a>
+                                <a title="{% lang noedit article_edit_hint = 'Bấm vào đây để chỉnh sửa tiêu đề' %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ article.getId }}" data-value="{{ article.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ article.getTitle }}</a>
                             {% else %}
                                 {{ article.getTitle }}
                             {% endif %}
                         </td>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_author', 1) %}
                             <td>
-                                <a title="{% lang noedit article_view_author = "Xem bài viết gửi bởi" %} {% if article.getAuthorId == 0 %}Root{% else %}{{ authors[article.getAuthorId].getFirstName }}{% endif %}" href="{{MODULE_URL}}&author={{ article.getAuthorId }}">
+                                <a title="{% lang noedit article_view_author = 'Xem bài viết gửi bởi' %} {% if article.getAuthorId == 0 %}Root{% else %}{{ authors[article.getAuthorId].getFirstName }}{% endif %}" href="{{MODULE_URL}}&author={{ article.getAuthorId }}">
                                     {{ article.getAuthorId ? authors[article.getAuthorId].getFirstName }}
                                 </a>
                             </td>
@@ -212,8 +212,8 @@
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
                             <td>
                                 {% for category in article.getParents %}
-                                {% if not category.isRoot %}<a href="{{ ROOT_URL }}{{ languageBase }}{{ category.getItemSlug }}" target="_blank" title="{% lang noedit article_view_public_title = "Xem nội dung ngoài website" %}"><i class="fa fa-external-link"></i></a>{% endif %}
-                                <a title="{% lang noedit article_view_category = "Xem bài viết thuộc danh mục" %} {{ category.getTitle }}" href="{{ MODULE_URL }}search&categories[]={{ category.getId }}">
+                                {% if not category.isRoot %}<a href="{{ ROOT_URL }}{{ languageBase }}{{ category.getItemSlug }}" target="_blank" title="{% lang noedit article_view_public_title = 'Xem nội dung ngoài website' %}"><i class="fa fa-external-link"></i></a>{% endif %}
+                                <a title="{% lang noedit article_view_category = 'Xem bài viết thuộc danh mục' %} {{ category.getTitle }}" href="{{ MODULE_URL }}search&categories[]={{ category.getId }}">
                                     <span class="label label-default">{{ category.getTitle }}</span>
                                 </a><br>
                                 {% endfor %}
@@ -231,21 +231,21 @@
                         {% hasperm REQUEST.vs(0)~'/edit' %}
                             <td id="td-{{ article.getId }}">
                             {% if ADMIN.hasPermission(REQUEST.vs(0)~'/editAll') or ADMIN.getId == article.getAuthorId %}
-                                <a class="vs-status" data-id="{{ article.getId }}" data-status={{ article.getStatus?'true':'false' }} href="#" title="{% if article.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ article.getStatus?'on':'off' }}"></i></a>
+                                <a class="vs-status" data-id="{{ article.getId }}" data-status={{ article.getStatus?'true':'false' }} href="#" title="{% if article.getStatus %}{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ article.getStatus?'on':'off' }}"></i></a>
                             {% endif %}
                             </td>
                         {% endperm %}
                         {% hasperm REQUEST.vs(0)~'/edit' %}
                             <td>
                             {% if ADMIN.hasPermission(REQUEST.vs(0)~'/editAll') or ADMIN.getId == article.getAuthorId %}
-                                <a title="{% lang noedit article_btn_edit_hint = "Sửa nội dung bài này" %}" href="{{ MODULE_URL }}edit/{{ article.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ paramsReturn is defined ? '&' ~ paramsReturn }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>
+                                <a title="{% lang noedit article_btn_edit_hint = 'Sửa nội dung bài này' %}" href="{{ MODULE_URL }}edit/{{ article.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ paramsReturn is defined ? '&' ~ paramsReturn }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>
                             {% endif %}
                             </td>
                         {% endperm %}
                         {% hasperm REQUEST.vs(0)~'/delete' %}
                             <td>
                             {% if ADMIN.hasPermission(REQUEST.vs(0)~'/deleteAll') or ADMIN.getId == article.getAuthorId %}
-                                <a title="{% lang noedit article_btn_delete_hint = "Xoá bài này" %}" data-url="{{ MODULE_URL }}delete/{{ article.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
+                                <a title="{% lang noedit article_btn_delete_hint = 'Xoá bài này' %}" data-url="{{ MODULE_URL }}delete/{{ article.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
                             {% endif %}
                             </td>
                         {% endperm %}
@@ -283,7 +283,8 @@ $(document).ready(function() {
 
         $("#sticker").sticky({topSpacing: 60, zIndex: 999});
     {% endif %}
-
+    {% hasperm REQUEST.vs(0) ~ '/multiChangeCategories' %}
+        {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
     // Apply select2 remote search
     $vsAdmin.selectSearch({
         container: $('.select-categories'),
@@ -291,6 +292,8 @@ $(document).ready(function() {
         tags: false,
         multiple: true
     });
+        {% endif %}
+    {% endperm %}
 });
 </script>
 {% endblock custom_js %}

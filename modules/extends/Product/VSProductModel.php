@@ -935,7 +935,7 @@ class VSProductModel extends VSModelBackend
         if (VSSetting::s('product_has_related_product', 0)) {
             $item->addRelatedProducts($this->getRelatedProducts($this, $item->getId()));
         }
-        
+
         if ($item->getType() == VSProductType::CONFIGURABLE) {
             $this->loadConfigurableData($item);
         }
@@ -995,36 +995,35 @@ class VSProductModel extends VSModelBackend
         /**
          * Build condition
          */
-        $condition   = [];
-        $condition[] = 'p.' . $this->_fieldPrefix . 'lang=' . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
+        $conditions   = [];
+        $conditions[] = 'p.' . $this->_fieldPrefix . 'lang=' . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
 
         $isSearch = false;
-        if (isset($filters['search']) && !empty($filters['search'])) {
-            $condition[] = 'MATCH(p.' . $this->_fieldPrefix . 'title,p.' . $this->_fieldPrefix . 'sku) ' .
-            'AGAINST(' . $this->doQuote($filters['search']) . ' IN NATURAL LANGUAGE MODE)';
+        if (!empty($filters['search'])) {
+            $conditions[] = $this->buildSearchString(['title','sku'], $filters['search']);
             $isSearch = true;
         }
 
         // Virtual filter
         $requestModule = VSRequest::vs(0);
         if ($this->_entity->hasField('virtual') && !empty($requestModule)) {
-            $condition[] = 'p.' . $this->_fieldPrefix . 'virtual = ' . $this->doQuote($requestModule);
+            $conditions[] = 'p.' . $this->_fieldPrefix . 'virtual = ' . $this->doQuote($requestModule);
         }
         // Product type
         if (isset($filters['type']) && !empty($filters['type'])) {
-            $condition[] = 'p.' . $this->_fieldPrefix . 'type IN (' . VSString::implode(',', $filters['type']) . ')';
+            $conditions[] = 'p.' . $this->_fieldPrefix . 'type IN (' . VSString::implode(',', $filters['type']) . ')';
         }
         // Ignore ids
         if (isset($filters['ignore_ids']) && !empty($filters['ignore_ids'])) {
-            $condition[] = 'p.' . $this->_primaryKey . ' NOT IN(' . VSString::implode(',', $filters['ignore_ids']) . ')';
+            $conditions[] = 'p.' . $this->_primaryKey . ' NOT IN(' . VSString::implode(',', $filters['ignore_ids']) . ')';
         }
         // Min price
         if (isset($filters['min_price']) && !empty($filters['min_price'])) {
-            $condition[] = 'p.' . $this->_fieldPrefix . 'price >= ' . $this->doQuote($filters['min_price']);
+            $conditions[] = 'p.' . $this->_fieldPrefix . 'price >= ' . $this->doQuote($filters['min_price']);
         }
         // Min quantity
         if (isset($filters['min_quantity']) && !empty($filters['min_quantity'])) {
-            $condition[] = 'p.' . $this->_fieldPrefix . 'quantity >= ' . $this->doQuote($filters['min_quantity']);
+            $conditions[] = 'p.' . $this->_fieldPrefix . 'quantity >= ' . $this->doQuote($filters['min_quantity']);
         }
 
         // Simple filters
@@ -1036,7 +1035,7 @@ class VSProductModel extends VSModelBackend
                     $value = $this->doQuote($value);
                 }
 
-                $condition[] = 'p.' . $this->_fieldPrefix . $field . ' = ' . $value;
+                $conditions[] = 'p.' . $this->_fieldPrefix . $field . ' = ' . $value;
             }
         }
 
@@ -1047,7 +1046,7 @@ class VSProductModel extends VSModelBackend
             if (!empty($categoryIds)) {
                 $joinSql .= 'LEFT JOIN ' . $this->_tableCategoryObject . ' co ' .
                 'ON co.' . $this->_categoryObjectPrefix . 'object_id=p.' . $this->_primaryKey;
-                $condition[] = 'co.' . $this->_categoryObjectPrefix . 'category_id IN (' . VSString::implode(',', $categoryIds) . ')';
+                $conditions[] = 'co.' . $this->_categoryObjectPrefix . 'category_id IN (' . VSString::implode(',', $categoryIds) . ')';
             }
         }
 
@@ -1071,7 +1070,7 @@ class VSProductModel extends VSModelBackend
             }
         }
 
-        $sql .= $joinSql . ' WHERE ' . VSString::implode(' AND ', $condition) . $order;
+        $sql .= $joinSql . ' WHERE ' . VSString::implode(' AND ', $conditions) . $order;
         if (empty($filters['limit'])) {
             $pageSize = VSSetting::s(VSRequest::vs(0) . '_admin_default_pagesize', 15);
         } else {

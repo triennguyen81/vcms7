@@ -57,7 +57,7 @@
                         <td>{{ question.getCreatedAt }}</td>
                         <td>{{ question.getUpdatedAt }}</td>
                         <td id="td-{{ question.getId }}">
-                            <a class="vs-status" data-id="{{ question.getId }}" data-status={{ row.getStatus?'true':'false' }} data-extend="question" href="#" title="{% if question.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ question.getStatus?'on':'off' }}"></i></a>
+                            <a class="vs-status" data-id="{{ question.getId }}" data-status={{ row.getStatus?'true':'false' }} data-extend="question" href="#" title="{% if question.getStatus %}{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ question.getStatus?'on':'off' }}"></i></a>
                         </td>
                         <td><a data-url="{{ MODULE_URL }}delete/question/{{ question.getId }}" data-title="{{ question.getTitle }}" data-toggle="modal" data-target="#modal-confirm" href="#"<i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                     </tr>

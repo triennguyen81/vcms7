@@ -30,7 +30,7 @@ class VSProfileModel extends VSModelBackend {
 
          return $this->parseEntities($data);
      }
-     
+
      /**
       * Get instance of object for Singleton.
       * @return $__instance - Instance of object.

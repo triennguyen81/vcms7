@@ -23,7 +23,7 @@
                     <div class="input-group-addon">
                          <i class="fa fa-calendar"></i>
                     </div>
-                   <input name="date" id="attendance-view-date" class="form-control" type="text" placeholder="{% lang noedit attendance_date_today = "Hôm nay" %}" />
+                   <input name="date" id="attendance-view-date" class="form-control" type="text" placeholder="{% lang noedit attendance_date_today = 'Hôm nay' %}" />
                 </div>
             </div>
             {% hasperm 'attendance/manage' %}
@@ -33,7 +33,7 @@
                     <div class="input-group-addon">
                          <i class="fa fa-user"></i>
                     </div>
-                   <select data-placeholder="{% lang noedit attendance_search_user = "Nhập vào tên, email người dùng" %}" name="user_id" class="select-user form-control">
+                   <select data-placeholder="{% lang noedit attendance_search_user = 'Nhập vào tên, email người dùng' %}" name="user_id" class="select-user form-control">
                        <option></option>
                        {% if user is not empty %}
                        <option value="{{ user.getId }}" selected>{{ user.getFullname }}</option>

@@ -7,11 +7,11 @@ $(document).ready(function(){
 });
 
 $('body').on('click', '.workhour-btn-add', function(){
-    var $differ = $.Deferred();
+    var $defer = $.Deferred();
     var $selector = $(this);
     var $selectProduct = null;
 
-    $differ.done(function(){
+    $defer.done(function(){
         var $row = $selector.parents('tr');
         var $newRow = $row.clone();
         // Make select function for select user
@@ -29,7 +29,7 @@ $('body').on('click', '.workhour-btn-add', function(){
         $selector.parents('tbody').append($newRow);
     });
 
-    $differ.resolve();
+    $defer.resolve();
 
     // Change plus button to delete button
     $(this).replaceWith($('<button title="{% lang employee_workhour_btn_delete_title = 'Xoá thời gian làm việc này' %}" type="button" class="workhour-btn-delete btn btn-danger"><i class="fa fa-close"></i></button>'));

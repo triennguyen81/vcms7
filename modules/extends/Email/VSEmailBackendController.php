@@ -51,10 +51,13 @@ class VSEmailBackendController extends VSControllerBackend
             }
 
             // $contentNewsletter = VSFile::getContent(BASE_URL . $adminLang . 'newsletter/content');
-            $contentNewsletter = VSCurl::getInstance()->start()
-                ->setHeader('Content-Type', 'text/html; charset=utf-8')
-                ->get(BASE_URL . $adminLang . 'newsletter/content')->getResponse();
-            VSCurl::getInstance()->end();
+            // ddd(VSRequest::doGet(BASE_URL . $adminLang . 'newsletter/content'));
+            $contentNewsletter = VSRequest::doGet(BASE_URL . $adminLang . 'newsletter/content')->body;
+            // VSCurl::getInstance()->start()
+            //     ->setHeader('Content-Type', 'text/html; charset=utf-8')
+            //     ->get(BASE_URL . $adminLang . 'newsletter/content')->getResponse();
+            //     ddd(BASE_URL . $adminLang . 'newsletter/content',$contentNewsletter, VSCurl::getInstance()->getError());
+            // VSCurl::getInstance()->end();
         }
 
         return $contentNewsletter;

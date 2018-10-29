@@ -25,8 +25,8 @@
         </a>
         <div class="navbar-custom-menu">
             <ul class="nav navbar-nav">
-                {% if SETTING.s('admin_topmenu_view_public_website', 1) %}<li class="dropdown"><a href="{{ ROOT_URL }}{{ LANG.getContentLanguage.isDefault?'':LANG.getContentLanguage.getCode }}" target="_blank" title="{{ LANG.t('global_visit_website_title', "Xem trang chủ website của bạn") }}"><i class="fa fa-globe"></i> <span class="hidden-xs">{{ LANG.t('global_visit_website', "Xem website") }}</span></a></li>{% endif %}
-                {% if SETTING.s('admin_topmenu_view_public_languages', 1) %}
+                {% if SETTING.s('admin_topmenu_view_public_website', 1) %}<li class="dropdown"><a href="{{ ROOT_URL }}{{ LANG.getContentLanguage.isDefault?'':LANG.getContentLanguage.getCode }}" target="_blank" title="{% lang global_visit_website_title = 'Xem trang chủ website của bạn' %}"><i class="fa fa-globe"></i> <span class="hidden-xs">{% lang global_visit_website = 'Xem website' %}</span></a></li>{% endif %}
+                {% if LANGUAGES|length > 1 and SETTING.s('admin_topmenu_view_public_languages', 1) %}
                 <li class="dropdown tasks-menu"><a data-toggle="dropdown" href="#" title="{{ LANG.t('global_content_language',"Bạn đang quản trị nội dung với ngôn ngữ") }} {{ LANG.getContentLanguage.getNative }}" class="dropdown-toggle"><i class="fa fa-language"></i> <span class="hidden-xs">{{ LANG.getContentLanguage.getNative }}</span></a>
                     <ul class="dropdown-menu">
                     <li class="header">{{ LANG.t('global_choose_content_language',"Chuyển ngôn ngữ quản trị") }}:</li>
@@ -109,7 +109,7 @@
                         <!-- <ul class="menu">
                         {% for item in modules %}
                         <li>
-                        <a title="{% lang noedit module_not_uptodate = "Module này cần được cập nhật" %}" href="vsadmin.php?vs=module/upgrade/{{ item.getId }}"><i class="text-red fa-1x fa fa-refresh"></i><span>{{item.getTitle}}</span></a>
+                        <a title="{% lang noedit module_not_uptodate = 'Module này cần được cập nhật' %}" href="vsadmin.php?vs=module/upgrade/{{ item.getId }}"><i class="text-red fa-1x fa fa-refresh"></i><span>{{item.getTitle}}</span></a>
                           </li>
                         {% endfor %}
                         </ul>
@@ -121,16 +121,16 @@
                 <!-- User Account: style can be found in dropdown.less -->
                 <li class="dropdown user user-menu">
                 <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-                  <img src="{% if ADMIN.getAvatar is not empty %}{{ ADMIN.getAvatar }}{%else%}{{ ADMIN_THEME_URL }}assets/img/avatar_default.png{% endif %}" class="user-image" alt="User Image">
+                  <img src="{% if ADMIN.getAvatar is not empty %}{{ ADMIN.getAvatar }}{% else %}{{ ADMIN_THEME_URL }}assets/img/avatar_default.png{% endif %}" class="user-image" alt="User Image">
                   <span class="hidden-xs">{{ ADMIN.getLastName }} {{ ADMIN.getFirstName }}</span>
                 </a>
                 <ul class="dropdown-menu">
                   <!-- User image -->
                   <li class="user-header">
-                    <img src="{% if ADMIN.getAvatar is not empty %}{{ ADMIN.getAvatar }}{%else%}{{ ADMIN_THEME_URL }}assets/img/avatar_default.png{% endif %}" class="img-circle" alt="User Image">
+                    <img src="{% if ADMIN.getAvatar is not empty %}{{ ADMIN.getAvatar }}{% else %}{{ ADMIN_THEME_URL }}assets/img/avatar_default.png{% endif %}" class="img-circle" alt="User Image">
                     <p>
                       {{ ADMIN.getLastName }} {{ ADMIN.getFirstName }}
-                      <small>{{ ADMIN.getLastlogin }}</small>
+                      <small>{{ ADMIN.lastLogin }}</small>
                     </p>
                   </li>
                   <!-- Menu Body -->
@@ -147,8 +147,10 @@
                   </li>
                 </ul>
               </li>
-              <!-- Control Sidebar Toggle Button -->
               <li>
+                  <a href="#" data-toggle="control-sidebar"><i class="fa fa-gears"></i></a>
+              </li>
+              <!-- Control Sidebar Toggle Button -->
             </ul>
         </div>
     </nav>

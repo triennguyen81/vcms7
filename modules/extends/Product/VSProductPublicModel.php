@@ -376,8 +376,10 @@ class VSProductPublicModel extends VSModelPublic
          * Build condition
          */
         $condition   = [];
-        $condition[] = 'p.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) .
-        ' AND p.' . $this->_fieldPrefix . 'status = 1';
+        $condition[] = 'p.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode());
+
+        $status = 'p.' . $this->_fieldPrefix . 'status > 0';
+        if(!empty($filters['status'])) $status = 'p.'.$this->_fieldPrefix.'status = '.intval($filters['status']);
 
         // Sku & title search
         $isSearch = false;
@@ -829,7 +831,7 @@ class VSProductPublicModel extends VSModelPublic
      * Set a product to list of viewed products.
      * @param  integer $productId - Product id.
      */
-    public function setViewed($productId = 0)
+    public function setViewed(VSProductEntity $product)
     {
         $viewedProducts = VSCookie::get(self::VIEWED);
 
@@ -837,8 +839,8 @@ class VSProductPublicModel extends VSModelPublic
             $viewedProducts = [];
         }
 
-        if (!in_array($productId, $viewedProducts)) {
-            $viewedProducts[] = $productId;
+        if (!in_array($product->getId(), $viewedProducts)) {
+            $viewedProducts[] = $product->getId();
         }
 
         $expireTime = 1 * 365 * 24 * 60; // One year

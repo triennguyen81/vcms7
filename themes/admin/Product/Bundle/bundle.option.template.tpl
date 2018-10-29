@@ -4,15 +4,15 @@
         <div class="box box-info">
             <div class="box-header with-border">
                 <i data-widget="collapse" class="text-light-blue fa fa-chevron-circle-down"></i>
-                <h3 class="box-title">{% lang product_new_option = "Tuỳ chọn mới" %}</h3>
+                <h3 class="box-title">{% lang product_new_option = 'Tuỳ chọn mới' %}</h3>
             </div>
             <div class="box-body option-content">
                 <div class="form-group col-md-4">
-                    <label>{% lang product_option_title = "Tiêu đề" %}</label>
+                    <label>{% lang product_option_title = 'Tiêu đề' %}</label>
                     <input value="" name="option_new_title" type="text" class="form-control" />
                 </div>
                 <div class="form-group col-md-4">
-                    <label>{% lang product_option_input_type = "Kiểu nhập liệu" %}</label>
+                    <label>{% lang product_option_input_type = 'Kiểu nhập liệu' %}</label>
                     <select name="option_new_input_type" class="form-control">
                         <option value="1">Drop-down</option>
                         <option value="2">Radio button</option>
@@ -49,7 +49,7 @@
                 </table>
             </div>
             <div class="box-footer">
-                <button data-url="{{ MODULE_URL }}bundle/new" data-toggle="modal" data-target="#modal-ajax" type="button" class="add-product btn btn-info">{% lang product_add_bundle_products = "Thêm sản phẩm con vào tuỳ chọn" %}</button>
+                <button data-url="{{ MODULE_URL }}bundle/new" data-toggle="modal" data-target="#modal-ajax" type="button" class="add-product btn btn-info">{% lang product_add_bundle_products = 'Thêm sản phẩm con vào tuỳ chọn' %}</button>
             </div>
         </div>
     </div>

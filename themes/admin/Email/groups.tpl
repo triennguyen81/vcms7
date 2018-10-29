@@ -68,27 +68,27 @@
                         </td>
                         <td>{{ item.getId }}</td>
                         <td>
-                            <a title="{% lang noedit newsletter_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getTitle }}" data-url="{{ MODULE_URL }}updateGroupField" href="javascript:void(0);">{{ item.getTitle }}</a>
+                            <a title="{% lang noedit newsletter_edit_hint = 'Bấm vào đây để chỉnh sửa tiêu đề' %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getTitle }}" data-url="{{ MODULE_URL }}updateGroupField" href="javascript:void(0);">{{ item.getTitle }}</a>
                         </td>
                         <td>{{ item.getCreatedAt|date('d/m/Y H:i:s') }}</td>
                         {% hasperm 'newsletter/changestatus' %}
                             <td id="td-{{ item.getId }}">
                                 <hasperm>
-                                    <a class="vs-status" data-id="{{ item.getId }}" data-status={{ item.getStatus?'true':'false' }} data-extend="group" href="#" title="{% if item.getStatus %}{% lang global_btn_status_enable = "Trạng thái đang được bật, bấm vào đây để TẮT" %}{% else %}{% lang global_btn_status_disable = "Trạng thái đang được tắt, bấm vào đây để BẬT" %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ item.getStatus?'on':'off' }}"></i></a>
+                                    <a class="vs-status" data-id="{{ item.getId }}" data-status={{ item.getStatus?'true':'false' }} data-extend="group" href="#" title="{% if item.getStatus %}{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ item.getStatus?'on':'off' }}"></i></a>
                                 </hasperm>
                             </td>
                         {% endperm %}
                         {% hasperm REQUEST.vs(0)~'/edit' %}
                             <td>
                                 <hasperm>
-                                    <a title="{% lang noedit email_group_btn_edit_hint = "Sửa nội dung nhóm email này" %}" href="{{ MODULE_URL }}editGroup/{{ item.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ paramsReturn is defined ? '&' ~ paramsReturn }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>
+                                    <a title="{% lang noedit email_group_btn_edit_hint = 'Sửa nội dung nhóm email này' %}" href="{{ MODULE_URL }}editGroup/{{ item.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ paramsReturn is defined ? '&' ~ paramsReturn }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>
                                 </hasperm>
                             </td>
                         {% endperm %}
                         {% hasperm REQUEST.vs(0)~'/delete' %}
                             <td>
                                 <hasperm>
-                                <a title="{% lang noedit email_group_btn_delete_hint = "Xoá nhóm email này" %}" data-url="{{ MODULE_URL }}delete/group/{{ item.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
+                                <a title="{% lang noedit email_group_btn_delete_hint = 'Xoá nhóm email này' %}" data-url="{{ MODULE_URL }}delete/group/{{ item.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
                                 </hasperm>
                             </td>
                         {% endperm %}

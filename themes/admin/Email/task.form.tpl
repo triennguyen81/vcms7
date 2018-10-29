@@ -43,9 +43,9 @@
                 <div class="col-md-12" id="send-result"></div>
                 <div class="col-md-3">
                     <div class="form-group">
-                        <label for="from-name">{% lang email_send_from_name = "Tên người gửi" %}</label>
+                        <label for="from-name">{% lang email_send_from_name = 'Tên người gửi' %}</label>
                         <input placeholder="{{ SETTING.s('email_public_from_name','Admin') }}" id="from-name" name="name_from" type="text" class="form-control" value="{{ task.getNameFrom }}" />
-                        <p class="help-block">{% lang email_send_from_name_help = "Để trống nếu sử dụng tên mặc định" %}.</p>
+                        <p class="help-block">{% lang email_send_from_name_help = 'Để trống nếu sử dụng tên mặc định' %}.</p>
                     </div>
                     <div class="form-group">
                         <label>{% lang email_task_select_groups = 'Chọn nhóm email nhận' %}</label>
@@ -57,15 +57,15 @@
                         <p class="help-block">{% lang email_task_select_groups_help = 'Nếu không có nhóm nào được chọn thì hệ thống sẽ gửi cho tất cả các email đã đăng ký mà không bị vô hiệu hóa' %}</p>
                     </div>
                     <div class="form-group">
-                        <label for="title">{% lang email_send_title = "Tiêu đề email" %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
+                        <label for="title">{% lang email_send_title = 'Tiêu đề email' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                         <input id="title" name="title" type="text" class="form-control" value="{{ task.getTitle }}" />
                     </div>
                     {% if newsletterInstalled %}
                     <div class="form-group">
                         <label for="select-content">{% lang email_select_content = 'Chọn nội dung gửi' %}</label>
                         <select id="select-content" name="content_selected" class="form-control">
-                            <option value="newsletter" data-tab="#tab-email-content-newsletter">{% lang email_content_newsletter = "Nội dung bản tin" %}</option>
-                            <option value="html" data-tab="#tab-email-content">{% lang email_content_html = "Nội dung tùy biến" %}</option>
+                            <option value="newsletter" data-tab="#tab-email-content-newsletter">{% lang email_content_newsletter = 'Nội dung bản tin' %}</option>
+                            <option value="html" data-tab="#tab-email-content">{% lang email_content_html = 'Nội dung tùy biến' %}</option>
                         </select>
                     </div>
                     {% endif %}
@@ -81,11 +81,11 @@
                         <ul class="nav nav-tabs">
                         {% if newsletterInstalled %}
                             <li class="active">
-                                <a id="tab-email-content-newsletter" href="#email-content-newsletter" data-toggle="tab">{% lang email_content_newsletter = "Nội dung bản tin" %}</a>
+                                <a id="tab-email-content-newsletter" href="#email-content-newsletter" data-toggle="tab">{% lang email_content_newsletter = 'Nội dung bản tin' %}</a>
                             </li>
                         {% endif %}
                             <li>
-                                <a id="tab-email-content" href="#email-content" data-toggle="tab">{% lang email_content_html = "Nội dung tùy biến" %}</a>
+                                <a id="tab-email-content" href="#email-content" data-toggle="tab">{% lang email_content_html = 'Nội dung tùy biến' %}</a>
                             </li>
                         </ul>
                         <div class="tab-content">

@@ -1,6 +1,8 @@
 {% extends 'layout.tpl' %}
 {% block header %}
-{% if accounting.getId %}{% lang accounting_edit_header = 'Chỉnh sửa tài khoản' %}{% endblock %}
+    {% if accounting.getId %}{% lang accounting_edit_header = 'Chỉnh sửa tài khoản' %}
+    {% else %}{% lang accounting_add_header = 'Tạo tài khoản mới'%}{% endif %}
+{% endblock %}
 {% block body %}<!-- Default box -->
 <form id="frm-pos" name="frm" role="form" action="{{ MODULE_URL }}save/{{ pos.getId }}" method="post">
     <div class="col-lg-12" style="max-width: 1240px;">
@@ -8,12 +10,12 @@
             <div class="box-header with-border">
                 <i class="fa fa-info-circle text-light-blue"></i>
                 <h3 class="box-title">
-                    {% lang pos_info_title = 'Thông tin cửa hàng' %}
+                    {% lang accounting_info_title = 'Thông tin tài khoản' %}
                 </h3>
                 <div id="sticker" class="pull-right">
                     <div class="pull-right btn-group">
                         <a href="{{ MODULE_URL }}" class="btn btn-default"><i class="fa fa-close"></i> {% lang global_btn_cancel = 'Bỏ qua' %}</a>
-                        {% if not pos.getId %}
+                        {% if not accounting.getId %}
                         <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_create = 'Tạo mới' %}</button>
                         {% else %}
                         <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = 'Lưu' %}</button>
@@ -22,35 +24,53 @@
                 </div>
             </div>
             <div class="box-body">
-                <div class="nav-tabs-custom">
-                    <ul class="nav nav-tabs">
-                        <li class="active">
-                            <a href="#pos-info" data-toggle="tab">{% lang pos_tab_general_info = 'Thông tin chung' %}</a>
-                        </li>
-                        <li>
-                            <a href="#pos-target" data-toggle="tab">{% lang pos_tab_target = 'Thiết lập chỉ tiêu' %}</a>
-                        </li>
-                        <li>
-                            <a href="#pos-warehouse" data-toggle="tab">{% lang pos_tab_warehouse = 'Kho hàng' %}</a>
-                        </li>
-                    </ul><!-- .nav nav-tabs -->
-                    <div class="tab-content">
-                        <div id="pos-info" class="tab-pane active">
-                            {% include 'Pos/form.tab.info.tpl' %}
+                <div class="row">
+                    <div class="col-md-4 form-group">
+                        <label>Tên tài khoản</label>
+                        <input class="form-control" type="text" name="title" value="{{ accounting.getTitle }}">
+                    </div>
+                    <div class="col-md-2 form-group">
+                        <label>Loại đối tượng sở hữu</label>
+                        <select name="object_type" class="vs-select form-control">
+                            <option value="Admin">Cá nhân</option>
+                            <option value="Business">Doanh nghiệp</option>
+                            <option value="Pos">Cửa hàng</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 form-group">
+                        <label>Đối tượng</label>
+                        <select id="select-object" name="object_type" class="vs-select form-control">
+                            <option value="admin">Cá nhân</option>
+                            <option value="business">Doanh nghiệp</option>
+                            <option value="pos">Cửa hàng</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 form-group">
+                        <label>Tiền tệ</label>
+                        <select id="select-object-id" name="object_id" class="form-control">
+                            {% for currency in currencies %}
+                            <option value="{{ currency.getId }}"{{ currency.getIsDefault?' selected'}}>{{ currency.getTitle }} ({{ currency.getIsoCode }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label>Mô tả</label>
+                        <textarea class="form-control" name="description"></textarea>
+                    </div>
+                    <div class="col-md-2 form-group">
+                        <label>{% lang article_status = 'Trạng thái' %}</label>
+                        <div>
+                            <input type="radio" id="status" name="status" class="minimal" value="0" {% if accounting.getStatus == 0 %} checked {% endif %}> {% lang accounting_disable = 'Khóa' %}
+                            <br/>
+                            <input type="radio" id="status" name="status" class="minimal" value="1" {% if not data or accounting.getStatus == 1 %} checked {% endif %}> {% lang article_enable = 'Hoạt động' %}
                         </div>
-                        <div id="pos-target" class="tab-pane">
-                            {% include 'Pos/form.tab.target.tpl' %}
-                        </div>
-                        <div id="pos-warehouse" class="tab-pane">
-                            {% include 'Pos/form.tab.warehouse.tpl' %}
-                        </div>
-                    </div><!-- .tab-content -->
-                </div><!-- .nav-tabs-custom -->
+                    </div>
+                </div>
             </div>
             <div class="box-footer">
                 <div class="pull-right btn-group">
                     <a href="{{ MODULE_URL }}" class="btn btn-default"><i class="fa fa-close"></i> {% lang global_btn_cancel = 'Bỏ qua' %}</a>
-                    {% if not pos.getId %}
+                    {% if not accounting.getId %}
                     <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_create = 'Tạo mới' %}</button>
                     {% else %}
                     <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_btn_save = 'Lưu' %}</button>
@@ -62,11 +82,5 @@
 </form>
 {% endblock %}
 {% block custom_js %}
-{% include 'partials/confirm.tpl' %}
-{% include 'Pos/form.js.tpl' %}
-{% include 'Admin/form.modal.tpl' %}
-{% include 'Admin/form.modal.js.tpl' %}
-{% include 'Warehouse/input.js.tpl' %}
-{% include 'Product/Form/modal.tpl' %}
-{% include 'Product/Form/modal.js.tpl' %}
+    {% include 'Accounting/form.js.tpl' %}
 {% endblock %}

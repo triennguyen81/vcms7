@@ -5,7 +5,7 @@
 <div class="row">
     <div class="col-md-12 form-group">
         <div class="pull-right">
-            <button class="btn btn-info" type="submit">{% lang product_add_selected_product = "Thêm sản phẩm đã chọn" %}</button>
+            <button class="btn btn-info" type="submit">{% lang product_add_selected_product = 'Thêm sản phẩm đã chọn' %}</button>
         </div>
     </div>
 </div>
@@ -17,20 +17,20 @@
             </div>
             <div class="col-md-3">
                 <select name="categories[]" class="filter-input select2" style="width:100%">
-                    <option value="0">{% lang noedit product_filter_all_categories = "Tất cả danh mục" %}</option>
+                    <option value="0">{% lang noedit product_filter_all_categories = 'Tất cả danh mục' %}</option>
                     {% for category in categories %}
                     <option value="{{ category.getId }}"{% if category.getId in filters['categories'] %} selected{% endif %}>{{ category.getTitle }}</option>
                     {% endfor %}
                 </select>
             </div>
             <div class="col-md-2">
-                <input value="{{ filters['min_price'] }}" name="min_price" type="text" class="vsnumber filter-input form-control" placeholder="{% lang product_filter_min_price = "Giá tối thiểu" %}" />
+                <input value="{{ filters['min_price'] }}" name="min_price" type="text" class="vsnumber filter-input form-control" placeholder="{% lang product_filter_min_price = 'Giá tối thiểu' %}" />
             </div>
             <div class="col-md-2">
-                <input value="{{ filters['min_quantity'] }}" name="min_quantity" type="text" class="vsnumber filter-input form-control" placeholder="{% lang product_filter_min_quantity = "Số lượng tối thiểu" %}" />
+                <input value="{{ filters['min_quantity'] }}" name="min_quantity" type="text" class="vsnumber filter-input form-control" placeholder="{% lang product_filter_min_quantity = 'Số lượng tối thiểu' %}" />
             </div>
             <div class="col-md-1">
-                <button id="btn-filter" type="button" class="btn btn-default">{% lang product_filter_btn = "Lọc" %}</button>
+                <button id="btn-filter" type="button" class="btn btn-default">{% lang product_filter_btn = 'Lọc' %}</button>
             </div>
         </div>
         <table id="treetable" class="table table-hover table-striped">
@@ -39,11 +39,11 @@
                     <th><input id="chkAllProducts" name="chkAll" class="minimal" type="checkbox" /></th>
                     <th>ID</th>
                     <th>{% lang global_image = 'Hình ảnh' %}</th>
-                    <th>{% lang product_title = "Tên sản phẩm" %}</th>
-                    <th>{% lang product_sku = "Mã sản phẩm" %}</th>
-                    <th>{% lang product_type = "Loại" %}</th>
-                    <th>{% lang product_price = "Giá bán" %}</th>
-                    <th>{% lang product_quantity = "Số lượng" %}</th>
+                    <th>{% lang product_title = 'Tên sản phẩm' %}</th>
+                    <th>{% lang product_sku = 'Mã sản phẩm' %}</th>
+                    <th>{% lang product_type = 'Loại' %}</th>
+                    <th>{% lang product_price = 'Giá bán' %}</th>
+                    <th>{% lang product_quantity = 'Số lượng' %}</th>
                 </tr>
             </thead>
             <tbody>
@@ -74,7 +74,7 @@
 <div class="row">
     <div class="col-md-12 form-group">
         <div class="pull-right">
-            <button class="btn btn-info" type="submit">{% lang product_add_selected_product = "Thêm sản phẩm đã chọn" %}</button>
+            <button class="btn btn-info" type="submit">{% lang product_add_selected_product = 'Thêm sản phẩm đã chọn' %}</button>
         </div>
     </div>
 </div>
@@ -154,7 +154,7 @@ $('#frm-add-products').submit(function(e){
 </script>
 {% else %}
 <div class="callout callout-info">
-    <h4>{% lang product_select_list_empty = "Không có sản phẩm nào để thực hiện yêu cầu của bạn" %}</h4>
-    <p>{% lang product_select_list_hint = "Có thể bạn chưa thêm sản phẩm nào vào hệ thống trước đó, hoặc bạn đã thêm hết toàn bộ sản phẩm vào làm sản phẩm" %}.</p>
+    <h4>{% lang product_select_list_empty = 'Không có sản phẩm nào để thực hiện yêu cầu của bạn' %}</h4>
+    <p>{% lang product_select_list_hint = 'Có thể bạn chưa thêm sản phẩm nào vào hệ thống trước đó, hoặc bạn đã thêm hết toàn bộ sản phẩm vào làm sản phẩm' %}.</p>
 </div>
 {% endif %}

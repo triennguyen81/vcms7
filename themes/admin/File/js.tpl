@@ -71,8 +71,8 @@ $(document).ready(function(){
 		        }
 		    }
 		    if (listFileChecked.length > limit) {
-		    	var msg = '{% lang file_data_over_limit = "Số file chọn đã vượt quá giới hạn cho phép" %}';
-		    	swal('{% lang global_error = "Lỗi!" %}', msg, 'error');
+		    	var msg = '{% lang file_data_over_limit = 'Số file chọn đã vượt quá giới hạn cho phép' %}';
+		    	swal('{% lang global_error = 'Lỗi!' %}', msg, 'error');
         		return false;
 			}
 
@@ -102,8 +102,8 @@ $(document).ready(function(){
 		    }
 
 		    if (listFileChecked.length > limit) {
-		    	var msg = '{% lang file_data_over_limit = "Số file chọn đã vượt quá giới hạn cho phép" %}';
-		    	swal('{% lang global_error = "Lỗi!" %}', msg, 'error');
+		    	var msg = '{% lang file_data_over_limit = 'Số file chọn đã vượt quá giới hạn cho phép' %}';
+		    	swal('{% lang global_error = 'Lỗi!' %}', msg, 'error');
         		return false;
 			}
 

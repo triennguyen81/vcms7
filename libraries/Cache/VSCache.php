@@ -66,12 +66,27 @@ class VSCache
      */
     public function save()
     {
-        // Put some ignore action here
-        $ignoreModules = ['contact'];
-        $ignoreActions = ['search','filter'];
-        if ($this->__liveTime < 1 || VSRequest::isPOST() || empty(VSSetting::s('cache_html_enable', 0))
-        || in_array(VSRequest::vs(0), $ignoreModules) || in_array(VSRequest::vs(1), $ignoreActions)) {
+        if ($this->__liveTime < 1 || VSRequest::isPOST() || empty(VSSetting::s('cache_html_enable', 0))) {
             return;
+        }
+
+        // Global ingore configuration
+        $cacheConfigPath = VS_LIBS_PATH.'Cache'.DS.'global.json';
+        if(VSFile::exists($cacheConfigPath)) {
+            $config = VSJson::decodeFile($cacheConfigPath);
+            if(in_array(VSRequest::vs(1), $config['ignoreActions'])) return;
+        }
+
+        $requestModuleName = VSString::ucFirst(VSRequest::vs(0));
+        if(!empty($requestModuleName)) {
+            // Module ignore configuration
+            $moduleName = VSVirtual::translateModule($requestModuleName);
+            $modulePath = VSModule::getPath($moduleName);
+            $moduleCacheConfigPath = $modulePath.'cache.json';
+            if(VSFile::exists($moduleCacheConfigPath)) {
+                $moduleConfig = VSJson::decodeFile($moduleCacheConfigPath);
+                if(true === $moduleConfig['moduleIgnore']) return;
+            }
         }
 
         $filePath = $this->getFilePath();

@@ -30,7 +30,7 @@
             <div class="nav-tabs-custom">
                 <ul class="nav nav-tabs">
                     <li class="active">
-                        <a id="tab-article-info" href="#article-info" data-toggle="tab">{% lang lecture_tab_detail = "Thông tin" %}</a>
+                        <a id="tab-article-info" href="#article-info" data-toggle="tab">{% lang lecture_tab_detail = 'Thông tin' %}</a>
                     </li>
                     <li>
                         <a id="tab-article-attributes" href="#article-attributes" data-toggle="tab">{{ LANG.t(REQUEST.vs(0) ~ '_tab_attribute', 'Nội dung bài học') }}</a>
@@ -55,15 +55,15 @@
                               </div>    
                                     <div class="col-md-12">
                       <div class="col-md-4">
-                              <label>{% lang global_status = "Trạng thái" %}</label>
+                              <label>{% lang global_status = 'Trạng thái' %}</label>
                               <div class="radio">
                                   <label class="no-padding">
-                                      <input type="radio" name="status" value="1"{{ lecture.getStatus or data is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
+                                      <input type="radio" name="status" value="1"{{ lecture.getStatus or data is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = 'Kích hoạt' %}
                                   </label>
                               </div>
                               <div class="radio">
                                   <label class="no-padding">
-                                      <input type="radio" name="status" value="0"{{ data is defined and lecture.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
+                                      <input type="radio" name="status" value="0"{{ data is defined and lecture.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = 'Vô hiệu hóa' %}
                                   </label>
                               </div>
                          </div>     

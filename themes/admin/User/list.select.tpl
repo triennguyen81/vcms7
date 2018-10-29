@@ -12,8 +12,8 @@
 <div class="row">
     <div class="col-md-12 form-group">
         <div class="pull-right">
-            <button type="button" id="filter-btn" class="btn btn-default">{% lang user_filter_btn = "Lọc" %}</button>
-            <button class="btn btn-info" type="submit">{% lang user_add_selected = "Thêm người dùng đã chọn" %}</button>
+            <button type="button" id="filter-btn" class="btn btn-default">{% lang user_filter_btn = 'Lọc' %}</button>
+            <button class="btn btn-info" type="submit">{% lang user_add_selected = 'Thêm người dùng đã chọn' %}</button>
         </div>
     </div>
 </div>
@@ -22,7 +22,7 @@
         <div class="row" id="filter" style="display:none;">
             <div class="col-md-4 form-group">
                 <label>Họ Tên</label>
-                <input value="{{ filters['search'] }}" name="search" type="text" class="filter-input form-control" placeholder="{% lang noedit user_filter_name_placeholder = "Nhập vào họ tên người dùng" %}" />
+                <input value="{{ filters['search'] }}" name="search" type="text" class="filter-input form-control" placeholder="{% lang noedit user_filter_name_placeholder = 'Nhập vào họ tên người dùng' %}" />
             </div>
             <div class="col-md-8 form-group">
                 <label>Ngày sinh:</label>
@@ -110,11 +110,11 @@
                 <tr>
                     <th><input id="chkAllusers" name="chkAll" class="minimal" type="checkbox" /></th>
                     <th>ID</th>
-                    <th>{% lang user_name = "Tên người dùng" %}</th>
-                    <th>{% lang user_gender = "Giới tính" %}</th>
-                    <th>{% lang user_birthday = "Sinh nhật" %}</th>
-                    <th>{% lang user_email = "Email" %}</th>
-                    <th>{% lang user_phone = "Điện thoại" %}</th>
+                    <th>{% lang user_name = 'Tên người dùng' %}</th>
+                    <th>{% lang user_gender = 'Giới tính' %}</th>
+                    <th>{% lang user_birthday = 'Sinh nhật' %}</th>
+                    <th>{% lang user_email = 'Email' %}</th>
+                    <th>{% lang user_phone = 'Điện thoại' %}</th>
                 </tr>
             </thead>
             <tbody>
@@ -140,7 +140,7 @@
 <div class="row">
     <div class="col-md-12 form-group">
         <div class="pull-right">
-            <button class="btn btn-info" type="submit">{% lang user_add_selected = "Thêm người dùng đã chọn" %}</button>
+            <button class="btn btn-info" type="submit">{% lang user_add_selected = 'Thêm người dùng đã chọn' %}</button>
         </div>
     </div>
 </div>
@@ -215,7 +215,7 @@ $('#frm-add-users').submit(function(e){
 </script>
 {% else %}
 <div class="callout callout-info">
-    <h4>{% lang user_select_list_empty = "Không có người dùng nào để thực hiện yêu cầu của bạn" %}</h4>
-    <p>{% lang user_select_list_hint = "Có thể bạn chưa có người dùng nào đăng ký, hoặc bạn đã thêm hết toàn bộ người dùng" %}.</p>
+    <h4>{% lang user_select_list_empty = 'Không có người dùng nào để thực hiện yêu cầu của bạn' %}</h4>
+    <p>{% lang user_select_list_hint = 'Có thể bạn chưa có người dùng nào đăng ký, hoặc bạn đã thêm hết toàn bộ người dùng' %}.</p>
 </div>
 {% endif %}

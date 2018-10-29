@@ -10,7 +10,7 @@
         <base href="{{ BASE_URL }}">
         {% include 'partials/link.rel.tpl' %}
         {% include 'partials/meta.tpl' %}
-        {% include 'partials/google.structured.tpl' %}
+        {% include 'partials/gmarkup.tpl' %}
         {% include 'partials/header.css.tpl' %}
         {% block custom_css %}{% endblock %}
     </head>

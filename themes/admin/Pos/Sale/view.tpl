@@ -46,7 +46,7 @@
                         <div class="input-group-addon">
                              <i class="fa fa-calendar"></i>
                         </div>
-                       <input id="pos-sale-view-date" class="form-control" type="text" placeholder="{% lang noedit accounting_transaction_date_today = "Hôm nay" %}" />
+                       <input id="pos-sale-view-date" class="form-control" type="text" placeholder="{% lang noedit accounting_transaction_date_today = 'Hôm nay' %}" />
                     </div>
                 </div>
                 <div class="col-md-2 btn-group">

@@ -11,13 +11,17 @@
  */
 class VSLocation {
     private $__id = 0;
-    private $__title = "";
+    private $__title = '';
+
+    public function __toString() {
+        return $this->__title;
+    }
 
     public function getTitle() {
         return $this->__title;
     }
 
-    public function setTitle($title = "") {
+    public function setTitle($title = '') {
         $this->__title = $title;
     }
 
@@ -29,7 +33,7 @@ class VSLocation {
         $this->__id = intval($id);
     }
 
-    public function __construct($id = 0, $title = "") {
+    public function __construct($id = 0, $title = '') {
         $this->setId($id);
         $this->setTitle($title);
     }

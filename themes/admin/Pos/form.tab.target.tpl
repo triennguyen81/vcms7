@@ -5,7 +5,7 @@
             <table class="table table-hover table-striped" style="max-width: 1000px;">
                 <thead>
                     <tr>
-                        <th class="pos-target-no-head">{% lang pos_no = "STT" %}</th>
+                        <th class="pos-target-no-head">{% lang pos_no = 'STT' %}</th>
                         <th class="pos-target-product">{% lang pos_target_product = 'Sản phẩm' %}</th>
                         {% set weekdays = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] %}
                         {% for d in weekdays %}
@@ -50,8 +50,8 @@
                 <tfoot>
                     <tr>
                         <td colspan=2 align="right">
-                            <p class="inline help-block">{% lang product_quick_create_help = "Không tìm thấy trong danh sách lựa chọn ở trên?" %}</p>
-                            <button data-toggle="modal" data-target="#modal-product" data-callback="targetCreateProduct" type="button" class="pos-product-btn-add inline btn btn-info"><i class="fa fa-plus"></i> {% lang product_btn_quick_create = "Thêm sản phẩm mới" %}</button>
+                            <p class="inline help-block">{% lang product_quick_create_help = 'Không tìm thấy trong danh sách lựa chọn ở trên?' %}</p>
+                            <button data-toggle="modal" data-target="#modal-product" data-callback="targetCreateProduct" type="button" class="pos-product-btn-add inline btn btn-info"><i class="fa fa-plus"></i> {% lang product_btn_quick_create = 'Thêm sản phẩm mới' %}</button>
                         </td>
                         <td colspan=8>&nbsp;</td>
                     </tr>

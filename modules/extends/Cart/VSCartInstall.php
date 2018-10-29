@@ -5,7 +5,7 @@
  * @package Cart
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.0
+ * @version 1.0.1
  */
 class VSCartInstall extends VSInstaller implements VSInstallerInterface
 {
@@ -26,11 +26,11 @@ class VSCartInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Quản lý giỏ hàng");
-        $this->_setDescription("Module quản lý Giỏ hàng");
+        $this->_setTitle('Quản lý giỏ hàng');
+        $this->_setDescription('Module quản lý Giỏ hàng');
         $this->_setClass($this);
-        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.3"); // Compatible version of CMS
+        $this->_setVersion('1.0.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion('7.3'); // Compatible version of CMS
         $this->_setDependencies('Product');
         // ->_setDependencies(array('dep1','dep2'));
 

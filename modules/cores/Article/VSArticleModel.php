@@ -484,15 +484,15 @@ class VSArticleModel extends VSModelBackend
         return $items;
     }
 
-    public function getRecent()
+    public function getRecent($filters = [])
     {
-        $where = array(
-            $this->_fieldPrefix . 'lang'   => VSLanguageBackend::getInstance()->getContentLanguage()->getCode(),
-            $this->_fieldPrefix . 'status' => 1,
-        );
+        $filters['status'] = VSArticleStatus::NOT_DISABLE;
+        $filters['sort'] = [
+            'created_at' => 'DESC',
+            'published_at' => 'DESC'
+        ];
 
-        $data     = $this->get([], $where, 'ORDER BY ' . $this->_fieldPrefix . 'created_at DESC LIMIT 0,15');
-        $articles = $this->parseEntities($data);
+        $articles = $this->getAll($filters);
 
         return $articles;
     }
@@ -518,7 +518,7 @@ class VSArticleModel extends VSModelBackend
          * Determine condition
          */
         $condition   = [];
-        $condition[] = 'a.' . $this->_fieldPrefix . 'lang=' . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
+        $condition[] = 'a.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
         // Get modules category
         // Identify request module
         $requestModule = VSRequest::vs(0);
@@ -546,7 +546,12 @@ class VSArticleModel extends VSModelBackend
         }
 
         if (isset($filters['status'])) {
-            $condition[] = 'a.' . $this->_fieldPrefix . 'status=' . intval($filters['status']);
+            if($filters['status'] == VSArticleStatus::NOT_DISABLE) {
+                $condition[] = 'a.' . $this->_fieldPrefix . 'status > '.VSArticleStatus::DISABLE;
+            }
+            else {
+                $condition[] = 'a.' . $this->_fieldPrefix . 'status=' . intval($filters['status']);
+            }
         }
 
         /**
@@ -578,7 +583,28 @@ class VSArticleModel extends VSModelBackend
         $sql .= 'WHERE ' . VSString::implode(' AND ', $condition) . ' ' . $order;
         $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
 
-        $articles = $this->parseEntities($data);
+        $articles = [];
+        if(!empty($filters['load_authors'])) {
+            $authorIds = [];
+            foreach($data as $row) {
+                $article = $this->parseEntity($row);
+                $articles[$article->getId()] = $article;
+                $authorIds[] = $article->getAuthorId();
+            }
+
+            $authorIds  = array_unique($authorIds);
+            if(!empty($authorIds)) {
+                $modelAdmin = VSModel::load('Admin');
+                $authors    = $modelAdmin->getAdmins($authorIds);
+                foreach($articles as $article) {
+                    if(!isset($authors[$article->getAuthorId()])) continue;
+
+                    $article->setAuthor($authors[$article->getAuthorId()]);
+                }
+            }
+        } else {
+            $articles = $this->parseEntities($data);
+        }
 
         $modelCategoryObject->mapItems($articles, $categories);
 

@@ -11,5 +11,6 @@
 
 interface VSFileTypeInterface
 {
+    public function canCreateThumb();
     public function getThumbURL(VSFileEntity $file, $width = 0, $height = 0, $cropMethod = 0, $backgroundColor = '');
 }

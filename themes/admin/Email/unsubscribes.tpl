@@ -47,7 +47,7 @@
                         <td>{{ row.getPhone }}</td>
                         <td>{{ row.getCreatedAt|date('d/m/Y - H:i:s') }}</td>
                         <td>
-                            <a title="{% lang noedit email_task_btn_delete_hint = "Xoá tác vụ này" %}" data-url="{{ MODULE_URL }}deleteUnsubscribe/{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
+                            <a title="{% lang noedit email_task_btn_delete_hint = 'Xoá tác vụ này' %}" data-url="{{ MODULE_URL }}deleteUnsubscribe/{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
                         </td>
                     </tr>
                 {% endfor %}

@@ -9,11 +9,11 @@
             </div>
             <div class="box-body option-content">
                 <div class="form-group col-md-4">
-                    <label>{% lang product_option_title = "Tiêu đề" %}</label>
+                    <label>{% lang product_option_title = 'Tiêu đề' %}</label>
                     <input data-fname="product_bundle_options_title" data-id="{{ option.getId }}" value="{{ option.getTitle }}" type="text" class="option-field-autosave form-control" />
                 </div>
                 <div class="form-group col-md-4">
-                    <label>{% lang product_option_input_type = "Kiểu nhập liệu" %}</label>
+                    <label>{% lang product_option_input_type = 'Kiểu nhập liệu' %}</label>
                     <select data-fname="product_bundle_options_input_type" data-id="{{ option.getId }}" class="option-field-autosave form-control">
                         <option value="1"{% if option.getInputType == 1 %} selected{% endif %}>Drop-down</option>
                         <option value="2"{% if option.getInputType == 2 %} selected{% endif %}>Radio button</option>
@@ -64,7 +64,7 @@
                 </table>
             </div>
             <div class="box-footer">
-                <button data-id="{{ option.getId }}" data-url="{{ MODULE_URL }}bundle/edit/{{ option.getId }}" data-toggle="modal" data-target="#modal-ajax" type="button" class="add-product btn btn-info">{% lang product_add_bundle_products = "Thêm sản phẩm con vào tuỳ chọn" %}</button>
+                <button data-id="{{ option.getId }}" data-url="{{ MODULE_URL }}bundle/edit/{{ option.getId }}" data-toggle="modal" data-target="#modal-ajax" type="button" class="add-product btn btn-info">{% lang product_add_bundle_products = 'Thêm sản phẩm con vào tuỳ chọn' %}</button>
             </div>
         </div>
     </div>

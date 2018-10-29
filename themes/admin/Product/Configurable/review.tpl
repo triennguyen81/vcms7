@@ -1,7 +1,7 @@
 {% if productData is empty %}
 <div class="callout callout-info">
-    <h4>{% lang product_configurable_empty = "Không có sản phẩm" %}</h4>
-    <p>{% lang product_configurable_empty_hint = "Có lỗi xảy ra trong quá trình tạo sản phẩm. Vui lòng thử lại." %}.</p>
+    <h4>{% lang product_configurable_empty = 'Không có sản phẩm' %}</h4>
+    <p>{% lang product_configurable_empty_hint = 'Có lỗi xảy ra trong quá trình tạo sản phẩm. Vui lòng thử lại.' %}.</p>
 </div>
 {% else %}
 <form id="frm-create-configurable-product" action="{{ MODULE_URL }}configurable/createproduct" method="post">
@@ -12,8 +12,8 @@
     <table class="table table-hover table-striped">
         <thead>
             <tr>
-                <th>{% lang product_name = "Tên sản phẩm" %}</th>
-                <th>{% lang product_sku = "Mã sản phẩn" %}</th>
+                <th>{% lang product_name = 'Tên sản phẩm' %}</th>
+                <th>{% lang product_sku = 'Mã sản phẩn' %}</th>
                 {% for attribute in attributes %}
                 <th>{{ attribute.getTitle }}</th>
                 {% endfor %}

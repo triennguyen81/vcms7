@@ -28,12 +28,13 @@ class VSProfileInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Hồ sơ cá nhân");
-        $this->_setDescription("Module quản lý hồ sơ cá nhân");
+        $this->_setTitle('Hồ sơ cá nhân');
+        $this->_setDescription('Module quản lý hồ sơ cá nhân');
         $this->_setClass($this);
-        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.5"); // Compatible version of CMS
-        $this->_setParentClass('Admin');
+        $this->_setVersion('1.0.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion('7.5'); // Compatible version of CMS
+        // $this->_setParentClass('Admin');
+        $this->_setDependencies(['Language', 'Admin']);
         parent::__construct();
     }
 
@@ -43,7 +44,7 @@ class VSProfileInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
 
         // Table schema
-        $this->_installerData->addVersion("1.0")
+        $this->_installerData->addVersion('1.0')
             ->addTable('profiles')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('first_name')->setVarchar(32)->addComment('Tên admin')
                 ->addColumn('last_name')->setVarchar(32)->addComment('Họ admin')
@@ -59,6 +60,14 @@ class VSProfileInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex('admin_id')->unique()
                 ->addForeignKey('admin_id', 'id', 'admin')->fkDelete('SET NULL')->fkUpdate('CASCADE')
                 ->addForeignKey('creator_id', 'id', 'admin')->fkDelete('SET NULL')->fkUpdate('CASCADE')
+        ->addVersion('1.0.1')
+            ->addTable('profiles')
+                ->addColumn('slug')->setVarchar(128)->addComment('Slug profile')
+                ->addIndex(['first_name', 'last_name'], 'ft_name')->fullText()
+            ->addTable('profile_languages')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('profile_id')->setInt(11)->unsigned()->addComment('Id profile')
+                ->addColumn('language_id')->setTinyInt(3)->unsigned()->addComment('Id ngôn ngữ')
+                ->addIndex('profile_id')
         ;
 
         parent::_init();

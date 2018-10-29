@@ -10,7 +10,7 @@
  * @package Entity
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.1
+ * @version 1.1.1
  */
 
 class VSEntity
@@ -61,6 +61,18 @@ class VSEntity
      * value is datatype as string, boolean, number
      */
     private $__properties = array();
+
+    /**
+     * Just store language slug for later use
+     * @var string
+     */
+    private $__languageSlug = null;
+
+    /**
+     * Just store for later use
+     * @var string
+     */
+    private $__itemSlug = null;
 
     /**
      * VSModel could not initialize VSLanguage in its constructor because VSLanguage extends this class.
@@ -289,7 +301,17 @@ class VSEntity
      */
     public function getItemSlug($returnModuleSlug = true)
     {
-        return VSPath::getInstance()->getItemSlug($this, $returnModuleSlug);
+        if(null !== $this->__itemSlug) return $this->__itemSlug;
+
+        $this->__itemSlug = VSPath::getInstance()->getItemSlug($this, $returnModuleSlug);
+
+        if(defined('VS_VCMS') && null === $this->__languageSlug) {
+            $this->__itemSlug = VSLanguagePublic::getInstance()->getLanguage()->getItemSlug().'/'.$this->__itemSlug;
+        }
+
+        $this->__itemSlug = trim($this->__itemSlug, '/');
+
+        return $this->__itemSlug;
     }
 
     /**

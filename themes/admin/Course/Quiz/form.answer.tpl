@@ -37,10 +37,10 @@
                 <div class="col-md-6 form-group">
                     <label>{% lang quiz_result = 'Kết quả' %}</label>
                     <div class="radio">
-                            <input type="radio" name="result" value="1"{{ answer.getResult == 1 ? 'checked = "checked"' }} class="minimal" /> {% lang quiz_enable = "Đúng" %}
+                            <input type="radio" name="result" value="1"{{ answer.getResult == 1 ? 'checked = "checked"' }} class="minimal" /> {% lang quiz_enable = 'Đúng' %}
                     </div>
                     <div class="radio">
-                            <input type="radio" name="result" value="0"{{ answer.getResult == 0 ? 'checked = "checked"' }}  class="minimal" /> {% lang quiz_disable = "Sai" %}
+                            <input type="radio" name="result" value="0"{{ answer.getResult == 0 ? 'checked = "checked"' }}  class="minimal" /> {% lang quiz_disable = 'Sai' %}
                     </div>
                 </div>
                 <div class="col-md-6 form-group">

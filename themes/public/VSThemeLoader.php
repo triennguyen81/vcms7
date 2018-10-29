@@ -31,7 +31,8 @@ class VSThemeLoader {
 	}
 
 	public function home($controller) {
-		echo $a = ('<h1>Welcome to VCMS. VCMS Version 7.5  was installed success</h1>');
+		//
+		$controller->view->render('Frontpage/index');
 	}
 
 }

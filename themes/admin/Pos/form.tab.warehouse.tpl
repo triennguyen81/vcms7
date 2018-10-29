@@ -9,7 +9,7 @@
                     <div class="input-group-addon">
                         <i class="fa fa-calendar"></i>
                     </div>
-                   <input type="text" placeholder="{% lang noedit warehouse_deposit_today = "Hôm nay" %}" class="datepicker form-control" name="warehouse[date]" />
+                   <input type="text" placeholder="{% lang noedit warehouse_deposit_today = 'Hôm nay' %}" class="datepicker form-control" name="warehouse[date]" />
                 </div>
             </div>
             <div class="col-md-8 col-sm-12 col-xs-8">
@@ -35,7 +35,7 @@
             <table class="table table-hover table-striped" style="max-width: 1000px;">
                 <thead>
                     <tr>
-                        <th style="width: 30px;" rowspan="2">{% lang warehouse_no = "STT" %}
+                        <th style="width: 30px;" rowspan="2">{% lang warehouse_no = 'STT' %}
                         <th rowspan=2>{% lang warehouse_product = 'Sản phẩm' %}</th>
                         <th style="width: 120px;" rowspan="2">{% lang warehouse_deposit = 'Nhập kho' %}</th>
                         <th style="width: 120px;" rowspan="2">{% lang warehouse_quantity = 'Tồn kho' %}</th>
@@ -92,8 +92,8 @@
                 <tfoot>
                     <tr>
                         <td colspan=5>
-                            <p class="inline help-block">{% lang warehouse_product_quick_create_help = "Không tìm thấy trong danh sách lựa chọn ở trên?" %}</p>
-                            <button data-toggle="modal" data-target="#modal-warehouse-product" data-callback="warehouseCreateProduct" type="button" class="warehouse-product-btn-create inline btn btn-info"><i class="fa fa-plus"></i> {% lang warehouse_product_btn_quick_create = "Thêm sản phẩm mới" %}</button>
+                            <p class="inline help-block">{% lang warehouse_product_quick_create_help = 'Không tìm thấy trong danh sách lựa chọn ở trên?' %}</p>
+                            <button data-toggle="modal" data-target="#modal-warehouse-product" data-callback="warehouseCreateProduct" type="button" class="warehouse-product-btn-create inline btn btn-info"><i class="fa fa-plus"></i> {% lang warehouse_product_btn_quick_create = 'Thêm sản phẩm mới' %}</button>
                         </td>
                         {% if pos.getId %}<td colspan="4"></td>{% endif %}
                     </tr>

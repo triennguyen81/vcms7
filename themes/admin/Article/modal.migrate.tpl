@@ -4,10 +4,10 @@
     <div class="modal-content">
       <div class="modal-header">
         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-        <h4 class="modal-title">{% lang article_migrate = "Chuyển bài viết sang module khác" %}</h4>
+        <h4 class="modal-title">{% lang article_migrate = 'Chuyển bài viết sang module khác' %}</h4>
       </div>
       <div class="modal-body">
-        <p>{% lang article_migrate_help = "Tác vụ này sẽ chuyển bài viết sang module ảo khác sử dụng module Article. Để bắt đầu việc chuyển bài viết, bắt đầu bằng cách chọn Module bên dưới." %}</p>
+        <p>{% lang article_migrate_help = 'Tác vụ này sẽ chuyển bài viết sang module ảo khác sử dụng module Article. Để bắt đầu việc chuyển bài viết, bắt đầu bằng cách chọn Module bên dưới.' %}</p>
         <div class="row">
             <div class="col-md-6">
                 <div class="form-group">

@@ -18,11 +18,11 @@
                     <th><input id="chkAllProducts" name="chkAll" class="minimal" type="checkbox" /></th>
                     <th>ID</th>
                     <th>{% lang global_image = 'Hình ảnh' %}</th>
-                    <th>{% lang product_title = "Tên sản phẩm" %}</th>
-                    <th>{% lang product_sku = "Mã sản phẩm" %}</th>
-                    <th>{% lang product_type = "Loại" %}</th>
-                    <th>{% lang product_price = "Giá bán" %}</th>
-                    <th>{% lang product_quantity = "Số lượng" %}</th>
+                    <th>{% lang product_title = 'Tên sản phẩm' %}</th>
+                    <th>{% lang product_sku = 'Mã sản phẩm' %}</th>
+                    <th>{% lang product_type = 'Loại' %}</th>
+                    <th>{% lang product_price = 'Giá bán' %}</th>
+                    <th>{% lang product_quantity = 'Số lượng' %}</th>
                 </tr>
             </thead>
             <tbody>

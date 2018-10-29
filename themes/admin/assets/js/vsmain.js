@@ -127,6 +127,10 @@ $vsAdmin = {
     hideMessage: function() {
         $('.ajax-message').hide('slow');
     },
+    showSuccess: function($message, $title) {
+        $('#ajax-success-msg').html($message);
+        $('#ajax-success').show('slow');
+    },
     showInfo: function($message, $title) {
         $('#ajax-info-msg').html($message);
         $('#ajax-info').show('slow');
@@ -454,4 +458,15 @@ $vsAdmin = {
 $(document).ready(function() {
     $vsAdmin.initCheck();
     $vsAdmin.initSelect();
+    $(document).on('click', function($e) {
+        if($($e.target).closest('.vs-select-list').length == 0) {
+            $('.vs-select-list ul').hide();
+        }
+    })
+
+    $('.vs-select-list').click(function($e) {
+        if($($e.target).closest('.vs-select-list ul').length > 0) return;
+
+        $(this).find('ul').toggle();
+    });
 });

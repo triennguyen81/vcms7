@@ -30,7 +30,7 @@
             <div class="row">
                 <div class="col-md-12">
                     <p class="text-center">
-                        <strong class="help-block inline">{% lang pos_sale_in_daterange = "Hoạt động bán hàng trong thời gian" %}:</strong> <strong><i>{{ dateRange.toString('dS M, Y',30) }}</i></strong>
+                        <strong class="help-block inline">{% lang pos_sale_in_daterange = 'Hoạt động bán hàng trong thời gian' %}:</strong> <strong><i>{{ dateRange.toString('dS M, Y',30) }}</i></strong>
                     </p>
                     <div class="chart" style="height: 200px;">
                         <!-- Sales Chart Canvas -->

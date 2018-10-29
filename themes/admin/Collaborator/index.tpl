@@ -1,5 +1,5 @@
 {% extends 'layout.tpl' %}
-{% block header %}{{ LANG.t('collaborator_index_header', "Quản lý thành viên") }} {% endblock %}
+{% block header %}{% lang collaborator_index_header = 'Quản lý thành viên' %} {% endblock %}
 {% block body %}
 {% include 'Collaborator/filter.tpl' %}
 <div class="col-md-12">
@@ -17,8 +17,8 @@
                 <div class="table-responsive">
                     <div class="col-md-2">
                         <div id="sticker">
-                            <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = "Xóa hết các mục đã chọn" %}">
-                                <i class="fa fa-remove"></i> {% lang global_delete = "Xóa" %}
+                            <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = 'Xóa hết các mục đã chọn' %}">
+                                <i class="fa fa-remove"></i> {% lang global_delete = 'Xóa' %}
                             </button>
                         </div>
                     </div>
@@ -26,7 +26,7 @@
                         <tr>
                             <th style="width: 50px"><input id="chkAllCollaborators" class="minimal" type="checkbox"></th>
                             <th>#</th>
-                            <th>{% lang collaborator_name = "Họ Tên" %}</th>
+                            <th>{% lang collaborator_name = 'Họ Tên' %}</th>
                             <th>{{ LANG.t('collaborator_email',"Email") }}</th>
                             <th>{{ LANG.t('collaborator_phone',"Số điện thoại") }}</th>
                             <th style="width: 50px">{{ LANG.t('global_edit',"Sửa") }}</th>

@@ -54,7 +54,8 @@ class VSView
         return VSLanguagePublic::getInstance()->t(VSRequest::vs(0) . '_title', $moduleName);
     }
 
-    public static function getTitleTag() {
+    public static function getTitleTag()
+    {
         return self::$__titleTag;
     }
 
@@ -73,7 +74,8 @@ class VSView
         self::$__metaDescription = $desc;
     }
 
-    public function getMetaKeyword() {
+    public function getMetaKeyword()
+    {
         return self::$__metaKeyword;
     }
 
@@ -82,7 +84,8 @@ class VSView
         self::$__metaKeyword = $kw;
     }
 
-    public static function getCanonical() {
+    public static function getCanonical()
+    {
         return self::$__canonical;
     }
 
@@ -336,14 +339,14 @@ class VSView
             $requestModule = VSVirtual::translateModule($requestName);
 
             $controllerName = VSController::parse($requestModule);
-            $controller     = VSLoad::getInstance()->get($controllerName);
+            $controller = VSLoad::getInstance()->get($controllerName);
 
             if ($controller instanceof VSController) {
                 $controller->finalize();
             }
         }
 
-        if (!defined('VS_INSTALL') && !empty($moduleName) && !empty($functionName)) {
+        if (defined('VS_VCMS') && !empty($moduleName) && !empty($functionName)) {
             // Translate module name if this request is in virutal app
             $moduleName = VSVirtual::getInstance()->translateView($moduleName, $functionName);
         }
