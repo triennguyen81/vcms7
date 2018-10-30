@@ -1,0 +1,19 @@
+/**
+ * Some standard style for vcms
+ */
+.editor {
+    img { max-width: 100%; width: auto; height: auto; display: block; margin: 20px auto; }
+    frame { max-width: 100%; height: auto; }
+}
+
+.menu-message { margin: 20px 0; }
+
+$facebook-color: #3B5998;
+$twitter-color: #1da1f2;
+$youtube-color: #c4302b;
+$linkedin-color: #0077B5;
+
+.bgcolor-facebook, .bgcolor-hover-facebook:hover { background: $facebook-color; }
+.bgcolor-youtube, .bgcolor-hover-youtube:hover { background: $youtube-color; }
+.bgcolor-twitter, .bgcolor-hover-twitter:hover { background: $twitter-color; }
+.bgcolor-linkedin, .bgcolor-hover-linkedin:hover { background: $linkedin-color; }
