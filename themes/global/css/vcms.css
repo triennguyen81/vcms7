@@ -1,11 +1,1 @@
-/**
- * Some standard style for vcms
- */
-.editor {}
-.editor img { max-width: 100%; width: auto; height: auto; display: block; margin: 20px auto; }
-.editor frame { max-width: 100%; height: auto; }
-.menu-message { margin: 20px 0; }
-.bgcolor-facebook, .bgcolor-hover-facebook:hover { background: #3B5998; }
-.bgcolor-youtube, .bgcolor-hover-youtube:hover { background: #c4302b; }
-.bgcolor-twitter, .bgcolor-hover-twitter:hover { background: #1da1f2; }
-.bgcolor-linkedin, .bgcolor-hover-linkedin:hover { background: #0077B5; }
+.editor img{max-width:100%;width:auto;height:auto;display:block;margin:20px auto}.editor frame{max-width:100%;height:auto}.menu-message{margin:20px 0}.bgcolor-facebook,.bgcolor-hover-facebook:hover{background:#3b5998}.bgcolor-youtube,.bgcolor-hover-youtube:hover{background:#c4302b}.bgcolor-twitter,.bgcolor-hover-twitter:hover{background:#1da1f2}.bgcolor-linkedin,.bgcolor-hover-linkedin:hover{background:#0077b5}/*# sourceMappingURL=vcms.css.map */
