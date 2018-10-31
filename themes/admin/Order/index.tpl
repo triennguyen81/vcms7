@@ -12,7 +12,7 @@
     clear: both;
 }
 .order-action .btn-group { display: none; margin-top: 5px; }
-tbody tr { height: 90px; }
+#table-order tbody tr { height: 90px; }
 tr:hover .btn-group { display: block; }
 
 </style>
@@ -36,7 +36,7 @@ tr:hover .btn-group { display: block; }
             </div>
             <div class="box-body">
                 <div class="table-responsive">
-                    <table class="table table-hover table-striped">
+                    <table id="table-order" class="table table-hover table-striped">
                         <thead>
                             <tr>
                                 <th><a title="{% lang global_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">

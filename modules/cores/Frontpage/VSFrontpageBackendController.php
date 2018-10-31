@@ -164,7 +164,9 @@ class VSFrontpageBackendController extends VSControllerBackend
                 $vars['atmOrder']      = $modelOrder->countByStatus(VSOrderStatus::PENDING_ATM);
                 $vars['deliveOrder']   = $modelOrder->countByStatus(VSOrderStatus::DELIVERY);
                 $vars['unpaidOrder']   = $modelOrder->countByStatus(VSOrderStatus::PENDING_UNPAID);
-                $vars['itemOrders']    = $modelOrder->getAll();
+                $vars['itemOrders']    = $modelOrder->getAll([
+                    'sort' => [ 'id' => 'DESC' ]
+                ]);
             }
 
             // Render fronpage  template
