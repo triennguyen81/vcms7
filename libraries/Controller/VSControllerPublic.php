@@ -204,12 +204,11 @@ class VSControllerPublic extends VSController
             // ddd($reason);
             header('HTTP/1.0 404 Not Found', true, 404);
 
-            // if controller not found then call init & finalize when show page 404
-            if ($this->getClassName() === 'VSControllerPublic') {
-                // Commented by Tony Nguyen, this generate some settings or dynamic variable by URL
-                // $this->init();
-                // $this->finalize();
+            $publicLoader = VSThemeLoader::getInstance();
+            if(VSSystem::hasMethod($publicLoader, 'errorLoader')) {
+                $publicLoader->errorLoader($this);
             }
+
             // clear breadcrumb when view page 404
             $this->view->clearNav();
             $this->view->render('Error/404', array(
