@@ -51,6 +51,11 @@
                     </div>
                 </div>
             {% endif %}
+            {% if article.getId %}
+            <div class="pull-right">
+                <a class="btn btn-danger" data-title="{{ article.getTitle }}" title="{% lang noedit article_btn_delete_hint = 'Xoá bài này' %}" data-url="{{ MODULE_URL }}delete/{{ article.getId }}&return={{ REQUEST.vs(0)~'/index' }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="fa fa-close"></i> {% lang global_btn_delete = 'Xóa' %}</a>
+            </div>
+            {% endif %}
         </div>
         <div class="col-md-3">
             {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'published_at' %}
@@ -123,7 +128,6 @@
                     {% if SETTING.s(REQUEST.vs(0)~'_status_highlight',0) %}
                         <input type="radio" id="status" name="status" class="minimal" value="3" {% if article.getStatus == constant('VSArticleStatus::HIGHLIGHT') %} checked {% endif %}> {% lang article_status_highlight = 'Nổi bật' %}
                     {% endif %}
-
                 </div>
             </div>
         </div>

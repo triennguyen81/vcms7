@@ -391,6 +391,10 @@ class VSControllerBackend extends VSController
             VSAlert::setError($e->message());
         }
 
+        if(!empty(VSRequest::get('return'))) {
+            VSRedirect::to(VSRequest::get('return'));
+        }
+        
         VSRedirect::to(VSRequest::referrer());
     }
 
