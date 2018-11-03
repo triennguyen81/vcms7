@@ -1,3 +1,3 @@
 <script type="application/ld+json">
-{% include 'Schema/WebPage.json.tpl' %}
+{% block schema %}{% include 'Schema/WebPage.json.tpl' %}{% endblock %}
 </script>
