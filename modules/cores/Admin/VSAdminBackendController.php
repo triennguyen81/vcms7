@@ -36,7 +36,7 @@ class VSAdminBackendController extends VSControllerBackend
     public function postChangeSkin() {
         VSJson::process(function(){
             $name = $this->request->post('name');
-            
+
             $this->model->start();
             $this->model->updateField($this->admin->getId(), 'skin', $name);
             $this->model->end();
@@ -584,6 +584,8 @@ class VSAdminBackendController extends VSControllerBackend
         $modelFailedLogin = VSModel::load($this->model, 'FailedLogin');
         $modelFailedLogin->loadByAdmins($admins);
 
+        VSFileHandler::requestFeatured('Admin', VSArray::keys($admins));
+        
         $this->view->render('admin/list', array(
             'admins' => $admins,
         ));

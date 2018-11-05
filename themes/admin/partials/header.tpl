@@ -121,13 +121,14 @@
                 <!-- User Account: style can be found in dropdown.less -->
                 <li class="dropdown user user-menu">
                 <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-                  <img src="{% if ADMIN.getAvatar is not empty %}{{ ADMIN.getAvatar }}{% else %}{{ ADMIN_THEME_URL }}assets/img/avatar_default.png{% endif %}" class="user-image" alt="User Image">
+                    {% set avatar = FILE.getFeatured(ADMIN) %}
+                  <img src="{% if avatar.id > 0 %}{{ FILE.getFeatured(ADMIN).getThumbURL(25,25) }}{% else %}{{ ADMIN_THEME_URL }}assets/img/avatar_default.png{% endif %}" class="user-image" alt="User Image">
                   <span class="hidden-xs">{{ ADMIN.getLastName }} {{ ADMIN.getFirstName }}</span>
                 </a>
                 <ul class="dropdown-menu">
                   <!-- User image -->
                   <li class="user-header">
-                    <img src="{% if ADMIN.getAvatar is not empty %}{{ ADMIN.getAvatar }}{% else %}{{ ADMIN_THEME_URL }}assets/img/avatar_default.png{% endif %}" class="img-circle" alt="User Image">
+                    <img src="{% if avatar.id > 0 %}{{ FILE.getFeatured(ADMIN).getThumbURL(90,90) }}{% else %}{{ ADMIN_THEME_URL }}assets/img/avatar_default.png{% endif %}" class="img-circle" alt="User Image">
                     <p>
                       {{ ADMIN.getLastName }} {{ ADMIN.getFirstName }}
                       <small>{{ ADMIN.lastLogin }}</small>

@@ -97,6 +97,9 @@
                 <input type="checkbox" id="status" name="status" class="minimal" value="1" {% if not data or admin.getStatus %} checked {% endif %}> {% lang admin_active = 'Kích hoạt' %}
             </div>
         </div>
+        <div class="form-group">
+            {% fileinput 'Admin' = admin.getId group='image' %}
+        </div>
     </div>
 </div>
 {% if groups is not empty %}

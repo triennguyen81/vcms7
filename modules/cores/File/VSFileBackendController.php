@@ -110,12 +110,15 @@ class VSFileBackendController extends VSControllerBackend
         });
     }
 
-    private function __visibleFileData() {
-        VSJson::process(function(){
+    private function __visibleFileData()
+    {
+        VSJson::process(function () {
             $fileDataId = $this->request->post('file_data_id');
-            $fileData = $this->modelData->getItem($fileDataId);
-            $value = 1;
-            if($fileData->getVisible()) $value = 0;
+            $fileData   = $this->modelData->getItem($fileDataId);
+            $value      = 1;
+            if ($fileData->getVisible()) {
+                $value = 0;
+            }
 
             $this->modelData->start();
             $this->modelData->updateField($fileDataId, 'visible', $value);
@@ -123,8 +126,9 @@ class VSFileBackendController extends VSControllerBackend
         });
     }
 
-    private function __approveFileData() {
-        VSJson::process(function(){
+    private function __approveFileData()
+    {
+        VSJson::process(function () {
             $fileDataId = $this->request->post('file_data_id');
             $this->modelData->start();
             $this->modelData->updateField($fileDataId, 'is_approved', 1);
@@ -141,9 +145,9 @@ class VSFileBackendController extends VSControllerBackend
         $action = VSString::toLower($this->request->vs(2));
 
         switch ($action) {
-            case 'approve': $this->__approveFileData();
+            case 'approve':$this->__approveFileData();
                 break;
-            case 'visible': $this->__visibleFileData();
+            case 'visible':$this->__visibleFileData();
                 break;
             case 'delete':$this->__deleteFileData();
                 break;
@@ -490,13 +494,13 @@ class VSFileBackendController extends VSControllerBackend
         $page    = $this->request->get('page');
 
         if (strlen($keyword) < 3) {
-            return VSJson::response(array());
+            return VSJson::response([]);
         }
 
         $rootFolder = $this->modelFolder->getNode();
         $folders    = $this->modelFolder->suggest($keyword);
 
-        $result = array();
+        $result = [];
 
         foreach ($folders as $folder) {
             $a['id']   = $folder->getId();
@@ -772,7 +776,7 @@ class VSFileBackendController extends VSControllerBackend
         return $folder;
     }
 
-    private function __importProcess($folderId = 0, $objects = array(), $depth = 0)
+    private function __importProcess($folderId = 0, $objects = [], $depth = 0)
     {
         foreach ($objects as $object) {
             if ($object instanceof VSDirectoryObject) {
@@ -924,28 +928,32 @@ class VSFileBackendController extends VSControllerBackend
         $this->view->render($theme, $data);
     }
 
-    public function postLoadPage() {
-        VSJson::process(function(){
+    public function postLoadPage()
+    {
+        VSJson::process(function () {
             $folderId = $this->request->post('folder_id');
-            $folder = $this->modelFolder->getItem($folderId);
+            $folder   = $this->modelFolder->getItem($folderId);
 
-            $page = $this->request->post('page');
-            $start = $page*30;
+            $page  = $this->request->post('page');
+            $start = $page * 30;
 
-            $files   = $this->model->getByFolder($folder, array(
-                'start' => $start
+            $files = $this->model->getByFolder($folder, array(
+                'start' => $start,
             ));
 
             $selectType = $this->request->post('select_type');
-            $template = 'File/index.files';
-            if(!empty($selectType)) {
+            $template   = 'File/index.files';
+            if (!empty($selectType)) {
                 $template = 'File/Browser/index.files';
             }
 
-            if(empty($selectType)) $selectType = 'radio';
+            if (empty($selectType)) {
+                $selectType = 'radio';
+            }
+
             $result['html'] = $this->view->render($template, array(
-                'files' => $files,
-                'selectType' => $selectType
+                'files'      => $files,
+                'selectType' => $selectType,
             ), false);
 
             return $result;
@@ -979,7 +987,7 @@ class VSFileBackendController extends VSControllerBackend
         $filters = VSArray::removeKeys($this->request->get(), array('vs', 'page'));
         $files   = $this->model->getByFolder($currentFolder, $filters);
         /*foreach ($files as $v) {
-            $v->getThumbURL(100, 90);
+        $v->getThumbURL(100, 90);
         }*/
 
         return array(
@@ -995,19 +1003,24 @@ class VSFileBackendController extends VSControllerBackend
         VSJson::process(function () {
             $fileIds = $this->request->post('chk_file_ids');
             $files   = $this->model->getByIds($fileIds);
+            $types   = $this->modelType->getAll(array('paging' => false));
 
-            $listFileData = array();
+            $listFileData = [];
             foreach ($files as $file) {
                 $fileData       = new VSFileData($file);
                 $listFileData[] = $fileData;
+
+                if (isset($types[$file->getTypeId()])) {
+                    $file->setType($types[$file->getTypeId()]);
+                }
             }
 
-            $options = array(
+            $options = [
                 'object'     => $this->request->get('object'),
                 'group'      => $this->request->get('group'),
                 'alternate'  => $this->request->get('alternate'),
                 'responsive' => $this->request->get('responsive') ? $this->request->get('responsive') : false,
-            );
+            ];
 
             $browserSetting = new VSFileBrowserSetting($options);
 
