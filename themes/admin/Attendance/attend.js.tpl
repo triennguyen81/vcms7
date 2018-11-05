@@ -1,6 +1,9 @@
 <script src="{{ GLOBAL_ASSETS_URL }}js/vcms.js" type="text/javascript"></script>
 <script src="{{ GLOBAL_ASSETS_URL }}js/vs.cookie.js" type="text/javascript"></script>
+<script src="{{ GLOBAL_ASSETS_URL }}js/vs.time.js" type="text/javascript"></script>
 <script>
+$vsTime.run($('#timer'), '{{ now|date('c') }}');
+
 var $internalCheckin = false;
 var $needToValidate = {{ attendanceSid?'true':'false'}};
 $('#attend-validate-panel').ready(function() {
