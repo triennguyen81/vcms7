@@ -15,7 +15,7 @@ require_once __DIR__ . DS . 'VSAttendanceHandler' . PHP_EXT;
 class VSAttendanceBackendController extends VSControllerERP
 {
     private static $__instance = null;
-    public $user = null;
+    public $user               = null;
 
     /**
      * getInstance
@@ -34,45 +34,47 @@ class VSAttendanceBackendController extends VSControllerERP
     {
         parent::__construct();
         $this->model = VSModel::load($this);
-        $this->user = VSAdmin::getAuthenticated();
+        $this->user  = VSAdmin::getAuthenticated();
     }
 
-    public function postReport() {
+    public function postReport()
+    {
         try {
             $inputMonth = $this->request->post('month');
-            if(!empty($inputMonth)) {
+            if (!empty($inputMonth)) {
                 $dt = VSDateTime::createFromFormat('m/Y', $inputMonth);
             } else {
                 $dt = VSDateTime::create();
             }
 
             $userId = $this->request->post('user_id');
-            if(!$this->user->hasPermission('attendance/report/manage')) {
+            if (!$this->user->hasPermission('attendance/report/manage')) {
                 $userId = $this->user->getId();
             }
 
-            $modelReport = VSModel::load($this->model,'Report');
-            $report = $modelReport->generateByUserId($userId, $dt);
-        }
-        catch(VSException $e) {
+            $modelReport = VSModel::load($this->model, 'Report');
+            $report      = $modelReport->generateByUserId($userId, $dt);
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
 
         VSRedirect::to('attendance/report');
     }
 
-    public function report() {
+    public function report()
+    {
         $modelReport = VSModel::load($this->model, 'Report');
-        $reports = $modelReport->getAll();
+        $reports     = $modelReport->getAll();
 
         // Trick for auto paging
         $this->model = $modelReport;
         $this->view->render('Attendance/report', [
-            'reports' => $reports
+            'reports' => $reports,
         ]);
     }
 
-    public function postWorkhours() {
+    public function postWorkhours()
+    {
         $data = $this->request->post();
 
         try {
@@ -84,20 +86,20 @@ class VSAttendanceBackendController extends VSControllerERP
             VSAlert::setSuccess(
                 $this->lang->t('attendance_workhour_save_success', 'Thời gian làm việc đã được thiết lập thành công')
             );
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
 
         VSRedirect::to('attendance/workhours');
     }
 
-    public function workhours() {
+    public function workhours()
+    {
         $modelWorkhour = VSModel::load($this->model, 'Workhour');
-        $workhours = $modelWorkhour->getCurrent();
+        $workhours     = $modelWorkhour->getCurrent();
 
-        $this->view->render('Attendance/workhours',[
-            'workhours' => $workhours
+        $this->view->render('Attendance/workhours', [
+            'workhours' => $workhours,
         ]);
     }
 
@@ -186,20 +188,25 @@ class VSAttendanceBackendController extends VSControllerERP
         VSRedirect::to('attendance/all');
     }
 
-    public function postAll() {
+    public function postAll()
+    {
         $dateRange = $this->request->post('date');
-        $dates = VSString::explode($dateRange, ' - ');
-        $dtStart = VSDateTime::createFromFormat('d-m-Y', $dates[0]);
-        $dtEnd = VSDateTime::createFromFormat('d-m-Y', $dates[1]);
+        $dates     = VSString::explode($dateRange, ' - ');
+        $dtStart   = VSDateTime::createFromFormat('d-m-Y', $dates[0]);
+        $dtEnd     = VSDateTime::createFromFormat('d-m-Y', $dates[1]);
 
-        $path = 'attendance/all&start_date='.$dtStart->format('Y-m-d').
-            '&end_date='.$dtEnd->format('Y-m-d');
+        $path = 'attendance/all&start_date=' . $dtStart->format('Y-m-d') .
+        '&end_date=' . $dtEnd->format('Y-m-d');
 
         $userId = $this->request->post('user_id');
-        if(!empty($userId)) $path .= '&user_id='.$userId;
+        if (!empty($userId)) {
+            $path .= '&user_id=' . $userId;
+        }
 
         $status = $this->request->post('status');
-        if($status != -1) $path .= '&status='.$status;
+        if ($status != -1) {
+            $path .= '&status=' . $status;
+        }
 
         VSRedirect::to($path);
     }
@@ -232,12 +239,11 @@ class VSAttendanceBackendController extends VSControllerERP
 
             $attendances = $this->model->getAll($filters);
 
-            if(!empty($filters['user_id'])) {
+            if (!empty($filters['user_id'])) {
                 $modelUser = VSModel::load('Admin');
-                $user = $modelUser->getItem($filters['user_id']);
+                $user      = $modelUser->getItem($filters['user_id']);
             }
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
         // $handler = VSAttendanceHandler::getInstance();
@@ -247,7 +253,7 @@ class VSAttendanceBackendController extends VSControllerERP
             'startTime'   => $dtStart,
             'endTime'     => $dtEnd,
             'attendances' => $attendances,
-            'user' => $user,
+            'user'        => $user,
         ));
     }
 
@@ -300,7 +306,7 @@ class VSAttendanceBackendController extends VSControllerERP
             // 'attendanceHandler' => VSAttendanceHandler::getInstance(),
             'attendance'    => $attendance,
             'apiURL'        => $apiURL,
-            'attendanceSid' => $attendanceSid,
+            'attendanceSid' => $attendanceSid
         ]);
     }
 }

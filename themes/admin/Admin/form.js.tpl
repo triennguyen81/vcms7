@@ -1,3 +1,4 @@
+{% include 'File/Input/container.js.tpl' %}
 <script src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js" type="text/javascript"></script>
 <script>
 $("#sticker").sticky({topSpacing: 60, zIndex: 999});

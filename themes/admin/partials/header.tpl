@@ -37,13 +37,13 @@
                 </li>
                 {% endif %}
                 {% if ADMIN.hasPermission('admin/changemode') %}
-                <li class="hidden-xs dropdown tasks-menu"><a data-toggle="dropdown" href="#" title="{{ LANG.t('admin_mode_swicth',"Chọn chế độ quản trị") }}" class="dropdown-toggle">{{ LANG.t('admin_mode',"Mode") }}</a>
+                <li class="hidden-xs dropdown tasks-menu"><a data-toggle="dropdown" href="#" title="{% lang admin_mode_swicth = 'Chọn chế độ quản trị' %}" class="dropdown-toggle">{{ LANG.t('admin_mode',"Mode") }}</a>
                     <ul class="dropdown-menu">
                     <li class="header">{{ LANG.t('admin_mode_choose',"Chọn chế độ quản trị") }}:</li>
-                    <li><a title="{{ LANG.t('admin_mode_normal_title',"Chế độ quản lý bình thường") }}" href="{{ BASE_URL }}admin/switchmode&mode=normal&url={{ REQUEST.vs }}">{{ LANG.t('admin_mode_normal',"Bình thường") }}</a></li>
-                    <li><a title="{{ LANG.t('admin_mode_menu_title',"Chế độ quản menu admin") }}" href="{{ BASE_URL }}admin/switchmode&mode=adminmenu&url={{ REQUEST.vs }}">{{ LANG.t('admin_mode_menu',"Menu admin") }}</a></li>
-                    <li><a title="{{ LANG.t('admin_mode_language_title',"Chế độ quản lý ngôn ngữ") }}" href="{{ BASE_URL }}admin/switchmode&mode=language&url={{ REQUEST.vs }}">{{ LANG.t('admin_mode_language',"Ngôn ngữ") }}</a></li>
-                    <li><a title="{{ LANG.t('admin_mode_permission_title',"Chế độ quản lý phân quyền hệ thống") }}" href="{{ BASE_URL }}admin/switchmode&mode=permission&url={{ REQUEST.vs }}">{{ LANG.t('admin_mode_permission',"Phân quyền") }}</a></li>
+                    <li><a title="{% lang admin_mode_normal_title = 'Chế độ quản lý bình thường' %}" href="{{ BASE_URL }}admin/switchmode&mode=normal&url={{ REQUEST.vs }}">{{ LANG.t('admin_mode_normal',"Bình thường") }}</a></li>
+                    <li><a title="{% lang admin_mode_menu_title = 'Chế độ quản menu admin' %}" href="{{ BASE_URL }}admin/switchmode&mode=adminmenu&url={{ REQUEST.vs }}">{{ LANG.t('admin_mode_menu',"Menu admin") }}</a></li>
+                    <li><a title="{% lang admin_mode_language_title = 'Chế độ quản lý ngôn ngữ' %}" href="{{ BASE_URL }}admin/switchmode&mode=language&url={{ REQUEST.vs }}">{{ LANG.t('admin_mode_language',"Ngôn ngữ") }}</a></li>
+                    <li><a title="{% lang admin_mode_permission_title = 'Chế độ quản lý phân quyền hệ thống' %}" href="{{ BASE_URL }}admin/switchmode&mode=permission&url={{ REQUEST.vs }}">{{ LANG.t('admin_mode_permission',"Phân quyền") }}</a></li>
                     </ul>
                 </li>
                 {% endif %}
@@ -51,15 +51,15 @@
                 {% if ADMIN.isRoot and ADMIN.hasPermission('permission/add') %}
                 <li class="dropdown">
                     {% if ADMIN.isPermissionSetup(REQUEST.vs) %}
-                    <a title="{{ LANG.t('global_remove_permission',"Gỡ bỏ đường dẫn này khỏi phân quyền") }}" href="{{ BASE_URL }}permission/remove&path={{ REQUEST.vs }}"><i class="fa fa-unlock-alt"></i></a>
+                    <a title="{% lang global_remove_permission = 'Gỡ bỏ đường dẫn này khỏi phân quyền' %}" href="{{ BASE_URL }}permission/remove&path={{ REQUEST.vs }}"><i class="fa fa-unlock-alt"></i></a>
                     {% else %}
-                    <a title="{{ LANG.t('global_add_permission',"Thiết lập đường dẫn này vào phân quyền") }}" href="{{ BASE_URL }}permission/add&path={{ REQUEST.vs }}"><i class="fa fa-lock"></i></a>
+                    <a title="{% lang global_add_permission = 'Thiết lập đường dẫn này vào phân quyền' %}" href="{{ BASE_URL }}permission/add&path={{ REQUEST.vs }}"><i class="fa fa-lock"></i></a>
                     {% endif %}
                 </li>
                 {% endif %}
                 <!-- Helper function -->
-                {% if HELPER.hasContent %}<li class="dropdown"><a title="{{ LANG.t('global_helper_view',"Xem hướng dẫn sử dụng") }}" data-toggle="modal" data-target="#modal-helper" href="#"><i class="fa fa-question-circle"></i></a></li>
-                {% elseif ADMIN.hasPermission('helper/add') %}<li class="dropdown"><a title="{{ LANG.t('global_no_helper',"Trang này chưa có hướng dẫn sử dụng, bạn muốn tạo nội dung hướng dẫn?") }}" data-toggle="modal" data-target="#modal-helper" href="#"><i class="fa text-red fa-question-circle"></i></a></li>{% endif %}
+                {% if HELPER.hasContent %}<li class="dropdown"><a title="{% lang global_helper_view = 'Xem hướng dẫn sử dụng' %}" data-toggle="modal" data-target="#modal-helper" href="#"><i class="fa fa-question-circle"></i></a></li>
+                {% elseif ADMIN.hasPermission('helper/add') %}<li class="dropdown"><a title="{% lang global_no_helper = 'Trang này chưa có hướng dẫn sử dụng, bạn muốn tạo nội dung hướng dẫn?' %}" data-toggle="modal" data-target="#modal-helper" href="#"><i class="fa text-red fa-question-circle"></i></a></li>{% endif %}
                  <!-- {% if totalContactNew is not empty %} -->
                 <!-- Messages: style can be found in dropdown.less-->
                   <!-- <li class="dropdown messages-menu">
@@ -121,13 +121,14 @@
                 <!-- User Account: style can be found in dropdown.less -->
                 <li class="dropdown user user-menu">
                 <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-                  <img src="{% if ADMIN.getAvatar is not empty %}{{ ADMIN.getAvatar }}{% else %}{{ ADMIN_THEME_URL }}assets/img/avatar_default.png{% endif %}" class="user-image" alt="User Image">
+                    {% set avatar = FILE.getFeatured(ADMIN) %}
+                  <img src="{% if avatar.id > 0 %}{{ FILE.getFeatured(ADMIN).getThumbURL(25,25) }}{% else %}{{ ADMIN_THEME_URL }}assets/img/avatar_default.png{% endif %}" class="user-image" alt="User Image">
                   <span class="hidden-xs">{{ ADMIN.getLastName }} {{ ADMIN.getFirstName }}</span>
                 </a>
                 <ul class="dropdown-menu">
                   <!-- User image -->
                   <li class="user-header">
-                    <img src="{% if ADMIN.getAvatar is not empty %}{{ ADMIN.getAvatar }}{% else %}{{ ADMIN_THEME_URL }}assets/img/avatar_default.png{% endif %}" class="img-circle" alt="User Image">
+                    <img src="{% if avatar.id > 0 %}{{ FILE.getFeatured(ADMIN).getThumbURL(90,90) }}{% else %}{{ ADMIN_THEME_URL }}assets/img/avatar_default.png{% endif %}" class="img-circle" alt="User Image">
                     <p>
                       {{ ADMIN.getLastName }} {{ ADMIN.getFirstName }}
                       <small>{{ ADMIN.lastLogin }}</small>
@@ -136,13 +137,11 @@
                   <!-- Menu Body -->
                   <!-- Menu Footer-->
                   <li class="user-footer">
-                  {% if not ADMIN.isRoot %}
                     <div class="pull-left">
-                      <a href="{{ BASE_URL }}admin" class="btn btn-default btn-flat">{{ LANG.t('admin_myaccount','Tài khoản') }}</a>
+                      <a href="{{ BASE_URL }}admin" class="btn btn-default btn-flat"><i class="fa fa-user"></i> {% lang admin_myaccount = 'Tài khoản' %}</a>
                     </div>
-                    {% endif %}
                     <div class="pull-right">
-                      <a href="{{ BASE_URL }}admin/logout" class="btn btn-info btn-flat">{{ LANG.t('admin_logout','Thoát') }}</a>
+                      <a href="{{ BASE_URL }}admin/logout" class="btn btn-info btn-flat"><i class="fa fa-sign-out"></i> {% lang admin_logout = 'Thoát' %}</a>
                     </div>
                   </li>
                 </ul>

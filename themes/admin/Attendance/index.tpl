@@ -1,6 +1,11 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap-datetimepicker/css/bootstrap-datetimepicker.min.css">
+<style>
+.timer { padding: 15px 0; }
+#timer { font-size: 18px; font-weight: bold; }
+
+</style>
 {% endblock %}
 {% block header %}{% lang attendance_index_header = 'Check in/Check out' %}{% endblock %}
 {% block body %}
