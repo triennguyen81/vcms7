@@ -407,7 +407,7 @@ $(document).ready(function() {
 
     $('.ajax_remove_item').click(function(e){
         e.preventDefault();
-        blockPage();
+        $vsAdmin.blockPage();
 
         var obj = $(this);
 
@@ -424,7 +424,7 @@ $(document).ready(function() {
             }
         });
 
-        unBlockPage();
+        $vsAdmin.unblockPage();
     });
 
     /*$('#item-attribute').on('change','.attribute_item', function() {

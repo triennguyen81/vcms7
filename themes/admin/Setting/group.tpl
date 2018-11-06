@@ -47,7 +47,7 @@ $(document).ready(function(){
     $('.setting_number').bootstrapNumber();
 
     $('.quick_update_single').click(function(){
-        blockPage();
+        $vsAdmin.blockPage();
 
         var key = $(this).val();
         var value = $('#' + key).val();
@@ -72,12 +72,12 @@ $(document).ready(function(){
             notie.alert(3, "Request failed: " + textStatus, 3);
         });
 
-        unBlockPage();
+        $vsAdmin.unblockPage();
     });
 });
 
 function quickUpdateSingle(key, value) {
-    blockPage();
+    $vsAdmin.blockPage();
 
     var request = $.ajax({
         url: "{{ MODULE_URL }}UpdateSingle",
@@ -99,7 +99,7 @@ function quickUpdateSingle(key, value) {
         notie.alert(3, "Request failed: " + textStatus, 3);
     });
 
-    unBlockPage();
+    $vsAdmin.unblockPage();
 }
 </script>
 {% endblock custom_js %}

@@ -357,7 +357,7 @@ class VSAccountingTransactionModel extends VSModelERP {
          $this->modelAdmin = VSModel::load('Admin');
          $this->modelProfile = VSModel::load('Profile');
 
-         $this->admin = VSAdmin::getInstance()->getAuthenticated();
+         $this->admin = VSAdmin::getAuthenticated();
      }
 
      public function getAll($filters = array())

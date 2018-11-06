@@ -394,7 +394,7 @@ $(document).ready(function() {
 
     $('.ajax_remove_item').click(function(e){
         e.preventDefault();
-        blockPage();
+        $vsAdmin.blockPage();
 
         var obj = $(this);
         var request = $.ajax({
@@ -417,7 +417,7 @@ $(document).ready(function() {
             notie.alert(3, "Request failed: " + textStatus, 3);
         });
 
-        unBlockPage();
+        $vsAdmin.unblockPage();
     });
 
     /*$('#item-filter').on('change','.filter_item', function() {

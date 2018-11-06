@@ -110,14 +110,14 @@ $('#preview').draggable({handle: ".modal-header"});*/
 // });
 
 function sendMail() {
-    blockPage();
+    $vsAdmin.blockPage();
 
     var $url = $('#frm-send').attr('action');
     $.post($url,$('#frm-send').serialize())
     .done(function(data){
         $('#send-result').html(data.html);
 
-        unBlockPage();
+        $vsAdmin.unblockPage();
 
         $vsAdmin.post('{{ MODULE_URL }}select', {
             success: function($response) {
@@ -134,7 +134,7 @@ function sendMail() {
     })
     .fail(function(jqXHR, textStatus) {
         notie.alert(3, "Request failed: " + textStatus,3 );
-        unBlockPage();
+        $vsAdmin.unblockPage();
     });
 }
 

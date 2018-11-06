@@ -2,7 +2,7 @@
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 {% include 'File/form.upload.js.tpl' %}
 <script>
-blockPage();
+$vsAdmin.blockPage();
 // Lazy loading page-header
 {% if currentFolder.getId %}
 var $page = 1;
@@ -20,11 +20,11 @@ $(window).scroll(function() {
                 $('#file-browser-body').append($response.html);
                 $vsAdmin.initCheck();
                 $vsAdmin.initCheckAll('#form-multi-update-file', '#chk-all-file', '.chk-file');
-                unBlockPage();
+                $vsAdmin.unblockPage();
             },
             fail: function($response) {
                 notie.alert(3, $response.message, 3);
-                unBlockPage();
+                $vsAdmin.unblockPage();
             }
       });
 
@@ -33,7 +33,7 @@ $(window).scroll(function() {
 });
 {% endif %}
 $(document).ready(function() {
-    unBlockPage();
+    $vsAdmin.unblockPage();
 
     $("#sticker").sticky({topSpacing: 0, zIndex: 999});
 

@@ -37,9 +37,10 @@ class VSArticleBackendController extends VSControllerBackend
         $this->view->addGlobal('hasProduct', VSModule::checkInstall('product'));
     }
 
-    public function postReplace() {
+    public function postReplace()
+    {
         $from = $this->request->post('from');
-        $to = $this->request->post('to');
+        $to   = $this->request->post('to');
 
         try {
             $this->model->start();
@@ -50,8 +51,7 @@ class VSArticleBackendController extends VSControllerBackend
                 $this->lang->t('article_replace_success', 'Bạn đã thay thế toàn bộ <b>%s</b> sang <b>%s</b> cho <b>%d</b> bài viết thành công!'),
                 $from, $to, $rowNumber
             ));
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
         VSRedirect::to(VSRequest::referrer());
@@ -242,8 +242,7 @@ class VSArticleBackendController extends VSControllerBackend
     public function index()
     {
         // Permission checking
-        $admin = VSAdmin::getAuthenticated();
-        if (!$admin->hasPermission(VSRequest::vs(0) . '/all')) {
+        if (!$this->admin->hasPermission(VSRequest::vs(0) . '/all')) {
             VSRedirect::to('permission/denied');
         }
 
@@ -269,19 +268,94 @@ class VSArticleBackendController extends VSControllerBackend
         $authorIds  = array_unique($authorIds);
         $modelAdmin = VSModel::load('Admin');
         $authors    = $modelAdmin->getAdmins($authorIds);
-        $users      = $modelAdmin->getAll(array(
+        $users      = $modelAdmin->getAll([
             'active' => true,
             'paging' => false,
-        ));
+        ]);
 
         VSFileHandler::requestFeatured('Article', VSArray::keys($list));
 
-        $this->view->make(array(
+        // Check if article in list are editing by others
+        $actions = VSAction::load('Article');
+        $actioners = $modelAdmin->getAdmins($actions);
+
+        $this->view->make([
             'list'         => $list,
             'authors'      => $authors,
             'users'        => $users,
+            'actions'      => $actions,
+            'actioners'    => $actioners,
             'paramsReturn' => VSString::replace(VSURL::serialize(VSArray::removeKeys($this->request->get(), array('page'))), 'vs=', 'return='),
-        ));
+        ]);
+    }
+
+    public function postTakeOverAction() {
+        VSJson::process(function() {
+            $articleId = $this->request->post('articleId');
+            // Remove action
+            VSAction::removeById('Article', $articleId);
+
+            $article = $this->model->getItem($articleId);
+            // Saving actions
+            VSAction::save('Article', [$article->getId() => $this->admin->getId()]);
+        });
+    }
+
+    public function postRemoveEditAction() {
+        $articleId = $this->request->post('articleId');
+        // Remove action
+        VSAction::removeById('Article', $articleId);
+    }
+
+    public function postUpdate() {
+        VSJson::process(function() {
+            $result = [
+                'data' => [ 'articleId' => 0 ],
+                'isTakenOver' => false
+            ];
+
+            $data = $this->request->post();
+            if(!empty($data['title']) || !empty($data['title_tag']) || !empty($data['keyword'])
+            || !empty($data['intro'] || !empty($data['description'] || !empty($data['content'])))) {
+                if(empty($data['title'])) $data['title'] = $this->lang->t('article_no_title', 'Chưa có tiêu đề');
+                if(empty($data['slug'])) $data['slug'] = VSString::slugify($data['title']);
+
+                $this->model->start();
+                if(empty($data['id'])) {
+                    $data['status'] = 0;
+                    $artilceId = $result['data']['articleId'] = $this->model->add($data);
+                } else {
+                    $article = $this->model->getItem($data['id']);
+                    // Load editing state
+                    $actions = VSAction::load('Article');
+                    // Check if article is editing by another person
+                    if(isset($actions[$article->getId()]) && $this->admin->getId() != $actions[$article->getId()]) {
+                        // Log and archieve
+                        $log = VSLog::save(VSString::format(
+                            $this->lang->t('article_log_edit', 'Bài viết <b>%s (#%d)</b> được chỉnh sửa bởi <b>%s</b>'),
+                            $article->getTitle(), $article->getId(), $this->admin->getFullname()
+                        ), '', $article);
+
+                        $article->addLog($log);
+                        $modelArchieve = VSModel::load($this->model, 'Archieve');
+                        $modelArchieve->save($article);
+                        $result['isTakenOver'] = true;
+
+                        $modelAdmin = VSModel::load('Admin');
+                        $takener = $modelAdmin->getItem($actions[$article->getId()]);
+                        $result['takener'] = $takener->getFullname();
+                    } else {
+                        $this->model->edit($data['id'], $data);
+                    }
+                }
+                $this->model->end();
+
+                // Saving actions
+                VSAction::save('Article', [$artilceId => $this->admin->getId()]);
+            }
+
+            return $result;
+        });
     }
 
     /**
@@ -289,7 +363,10 @@ class VSArticleBackendController extends VSControllerBackend
      */
     public function postSave()
     {
-        $article = $this->_checkRequestId();
+        $articleId = $this->request->post('id');
+        if(!empty($articleId)) {
+            $article = $this->model->getItem($articleId);
+        }
 
         $data = $this->validate->run($this->request->post(), array(
             'title' => 'required',
@@ -308,14 +385,25 @@ class VSArticleBackendController extends VSControllerBackend
                     $languageCode = $language->getCode() . '/';
                 }
 
-                if (false !== $article) {
+                if (null !== $article) {
                     // Assign for later use
-                    $articleId = $article->getId();
+                    $oldArticle     = clone $article;
+                    $articleId      = $article->getId();
                     $updatedArticle = $this->model->edit($articleId, $data);
                     // Set real path of article
                     $realPath = $this->request->vs(0) . '/detail/' . $articleId;
                     // Deleting cache
                     VSCache::delete($realPath);
+                    // Log and archieve
+                    $log = VSLog::save(VSString::format(
+                        $this->lang->t('article_log_edit', 'Bài viết <b>%s (#%d)</b> được chỉnh sửa bởi <b>%s</b>'),
+                        $article->getTitle(), $article->getId(), $this->admin->getFullname()
+                    ), '', $article);
+
+                    $oldArticle->addLog($log);
+                    $modelArchieve = VSModel::load($this->model, 'Archieve');
+                    $modelArchieve->save($oldArticle);
+
                     // Get public URL
                     $publicURL = $languageCode . VSPath::getAlias($realPath, VSPath::NON_REDIRECT);
                     VSAlert::setSuccess(VSString::format(
@@ -329,6 +417,7 @@ class VSArticleBackendController extends VSControllerBackend
                     }
                 } else {
                     $articleId = $this->model->add($data);
+                    $article   = $this->model->getItem($articleId);
 
                     $publicURL = $languageCode . VSPath::getAlias($this->request->vs(0) . '/detail/' . $articleId, VSPath::NON_REDIRECT);
                     VSAlert::setSuccess(VSString::format(
@@ -336,17 +425,20 @@ class VSArticleBackendController extends VSControllerBackend
                         $data['title'], $articleId, $publicURL
                     ));
 
+                    VSLog::save(VSString::format(
+                        $this->lang->t('article_log_add', 'Bài viết <b>%s (#%d)</b> được tạo bởi <b>%s</b>'),
+                        $data['title'], $articleId, $this->admin->getFullname()
+                    ), '', $article);
+
                     // Add article path
                     if (VSSetting::s('path_auto_add', 1)) {
-                        $article = $this->model->getItem($articleId);
-
                         $modelPath = VSModel::load('Path');
                         $modelPath->addPath($article);
                     }
                 }
 
                 // Add & edit both adding new hreflangs if specified
-                if(VSSetting::s('seo_enable_hreflang', 0)) {
+                if (VSSetting::s('seo_enable_hreflang', 0)) {
                     $modelSEO = VSModel::load('Seo');
                     $modelSEO->addHrefLang('Article', $articleId, $data);
                 }
@@ -354,7 +446,7 @@ class VSArticleBackendController extends VSControllerBackend
                 $this->model->end();
 
                 if (!empty(VSRequest::get('return'))) {
-                    VSRedirect::to(VSURL::base() .VSRequest::get('return').'&'.VSURL::serialize(
+                    VSRedirect::to(VSURL::base() . VSRequest::get('return') . '&' . VSURL::serialize(
                         VSArray::removeKeys(VSRequest::get(), ['vs', 'return'])
                     ));
                 }
@@ -466,31 +558,40 @@ class VSArticleBackendController extends VSControllerBackend
             $article = $this->model->getItem($articleId);
 
             // Permission checking
-            $admin = VSAdmin::getAuthenticated();
-            if (!$admin->hasPermission(VSRequest::vs(0) . '/editAll') && $admin->getId() != $article->getAuthorId()) {
+            if (!$this->admin->hasPermission(VSRequest::vs(0) . '/editAll') && $this->admin->getId() != $article->getAuthorId()) {
                 VSRedirect::to('permission/denied');
             }
 
             $categories = $this->modelCategory->getByModule($this->request->vs(0));
 
-            $arrData = array(
+            $data = array(
                 'categories' => $categories,
                 'article'    => $article,
             );
 
             if (!empty(VSRequest::get('return'))) {
-                $arrData['paramsReturn'] = VSURL::serialize(VSArray::removeKeys($this->request->get(), array('vs', 'page')));
+                $data['paramsReturn'] = VSURL::serialize(VSArray::removeKeys($this->request->get(), array('vs', 'page')));
             }
 
-            if(VSSetting::s('seo_enable_hreflang', 0)) {
-                $modelSEO = VSModel::load('Seo');
-                $arrData['hreflangs'] = $modelSEO->getHrefLang($article);
+            if (VSSetting::s('seo_enable_hreflang', 0)) {
+                $modelSEO             = VSModel::load('Seo');
+                $data['hreflangs'] = $modelSEO->getHrefLang($article);
             }
 
             VSFileHandler::request('Article', $article->getId());
             VSFileHandler::requestFeatured('Product', VSArray::keys($article->products()));
 
-            $this->view->render('Article/form', $arrData);
+            // Check if any other person editing
+            $actions = VSAction::load('Article');
+            if(isset($actions[$article->getId()]) && $this->admin->getId() != $actions[$article->getId()]) {
+                $modelAdmin = VSModel::load('Admin');
+                $data['editingPerson'] = $modelAdmin->getItem($actions[$article->getId()]);
+            } else {
+                // Saving actions
+                VSAction::save('Article', [$article->getId() => $this->admin->getId()]);
+            }
+
+            $this->view->render('Article/form', $data);
         } catch (VSException $e) {
             VSAlert::setError($e->message());
             VSRedirect::to(VSRequest::vs(0));

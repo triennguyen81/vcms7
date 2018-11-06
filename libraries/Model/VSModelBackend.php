@@ -53,6 +53,14 @@ class VSModelBackend extends VSModel
         parent::__construct($this->__db);
     }
 
+    public function getAdmin() {
+        if (null === $this->admin) {
+            $this->admin = VSAdmin::getAuthenticated();
+        }
+
+        return $this->admin;
+    }
+
     /**
      * Get currently logged in user id as creator id or author id.
      * @return integer - Return 1 if it's VCMS REST Account. Otherwise, return id from internal database.
@@ -60,7 +68,7 @@ class VSModelBackend extends VSModel
     protected function _getCreatorId()
     {
         if (null === $this->admin) {
-            $this->admin = VSAdmin::getInstance()->getAuthenticated();
+            $this->admin = VSAdmin::getAuthenticated();
         }
 
         return $this->admin->getId() > 0 ? $this->admin->getId() : 1;
@@ -413,28 +421,6 @@ class VSModelBackend extends VSModel
                 $this->_primaryKey => $id,
             )
         );
-    }
-
-    /**
-     * Create method
-     * @param  array  $data
-     * @return integer
-     */
-    protected function create()
-    {
-        return $this->__db->create($this->_tableName, $this->_variables, $this->_primaryKey);
-    }
-
-    /**
-     * Save method
-     * @param  array   $data
-     * @param  integer $id
-     * @param  array   $where
-     * @return integer
-     */
-    protected function save($id = 0)
-    {
-        return $this->__db->save($this->_tableName, $this->_variables, $this->_primaryKey, $id);
     }
 
     /**

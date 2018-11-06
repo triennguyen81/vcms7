@@ -88,7 +88,7 @@ class VSPermissionNode extends \Twig_Node
         $body       = VSArray::shift($hasPerm);
         $hasPermTag = strpos($body, '<hasperm>');
 
-        $admin    = VSAdmin::getInstance()->getAuthenticated();
+        $admin    = VSAdmin::getAuthenticated();
         $language = VSLanguage::loadLanguage();
 
         $result  = true;

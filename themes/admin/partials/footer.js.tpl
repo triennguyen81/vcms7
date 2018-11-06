@@ -92,22 +92,6 @@ function openPopup(url) {
     var win = window.open(url, 'ResponsiveFilemanager', "scrollbars=1,width=" + w + ",height=" + h + ",top=" + t + ",left=" + l);
 }
 
-function blockPage($msg = '<h1>{{ LANG.t("global_block_page_msg", "Processing...") }}</h1>')
-{
-    $.blockUI({
-        message: $msg,
-        baseZ: 999999,
-        css: {
-            paddingBottom: '15px'
-        }
-    });
-}
-
-function unBlockPage()
-{
-    $.unblockUI();
-}
-
 function initVSBox() {
     var windowHeight = $(window).height();
     var vsbox = $('.vs-box').venobox({

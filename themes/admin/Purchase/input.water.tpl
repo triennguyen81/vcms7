@@ -94,7 +94,7 @@
 <script>
 
     $('#stores_id').on('change',function(){
-        blockPage();
+        $vsAdmin.blockPage();
         var storeId = $(this).val();
         var url = '{{ MODULE_URL }}getPurchaseInputOrderAuto';
         $.get(url,{ storeId: storeId})
@@ -116,7 +116,7 @@
         .fail(function( jqXHR, textStatus ) {
             notie.alert(3, "Request failed: " + textStatus,3 );
         });
-        unBlockPage();
+        $vsAdmin.unblockPage();
     })
 
 </script>

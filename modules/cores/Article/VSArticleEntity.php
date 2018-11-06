@@ -38,6 +38,15 @@ class VSArticleEntity extends VSEntity
     private $__attributes = array();
     private $__publishedAt = null;
     private $__review = null;
+    private $__logs = [];
+
+    public function getLogs() {
+        return $this->__logs;
+    }
+
+    public function addLog($log) {
+        $this->__logs[] = $log;
+    }
 
     public function review() {
         return $this->__review;
@@ -48,7 +57,7 @@ class VSArticleEntity extends VSEntity
 
         return $this;
     }
-    
+
     public function __toString() {
         return $this->getTitle();
     }

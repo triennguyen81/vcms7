@@ -131,7 +131,7 @@ jQuery(function ($) {
 
 <script>
 function setStatus(itemId, status, suffix) {
-    blockPage();
+    $vsAdmin.blockPage();
 
     var url = '{{ MODULE_URL }}statusexercise/' + status;
     if(typeof suffix !== 'undefined') url += suffix;
@@ -155,7 +155,7 @@ function setStatus(itemId, status, suffix) {
         notie.alert(3, "Request failed: " + textStatus,3 );
     });
 
-    unBlockPage();
+    $vsAdmin.unblockPage();
 }
 </script>
 
