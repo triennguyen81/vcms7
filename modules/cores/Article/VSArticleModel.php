@@ -683,7 +683,7 @@ class VSArticleModel extends VSModelBackend
         return $article;
     }
 
-    public function loadLogs(VSArticleEntity $article)
+    public function loadLogs(VSArticleEntity $article, $filters = [])
     {
         $tableLog       = TABLE_PREFIX . 'logs';
         $prefixLog      = 'logs_';
@@ -695,7 +695,14 @@ class VSArticleModel extends VSModelBackend
             WHERE l.' . $prefixLog . 'object_type = ' . $this->doQuote('Article') . '
                 AND l.' . $prefixLog . 'object_id = '.$article->getId().'
             ORDER BY l.'.$prefixLog.'created_at DESC';
-        $data = $this->query($sqlLog);
+
+        $limit = 10;
+        if(!empty($fitlers['limit'])) $limit = $filters['limit'];
+
+        $paging = true;
+        if(!empty($filters['paging'])) $paging = false;
+
+        $data = $this->getPagingByCustomSQL($sqlLog, $limit, $paging);
 
         $modelLog = VSModel::load('Log');
         $modelArchieve = VSModel::load($this, 'Archieve');
@@ -709,9 +716,10 @@ class VSArticleModel extends VSModelBackend
             }
 
             $logs[$log->getId()] = $log;
-            $article->addLog($log);
         }
 
+        $article->setLogs($logs);
+        
         return $logs;
     }
 

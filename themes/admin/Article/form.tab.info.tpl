@@ -64,7 +64,7 @@
                         <tr>
                             <td>{{ log.getDescription|raw }}</td>
                             <td><time>{{ log.getCreatedAt|date('d/m/Y H:i:s') }}</time>
-                            <td>{% if log.getArchieve is not empty %}<a title="{% lang article_view_revision = 'Xem phiên bản này' %}" class="btn-xs btn btn-info"><i class="fa fa-newspaper-o"></i></a>{% endif %}</td>
+                            <td>{% if log.getArchieve is not empty %}<a data-toggle="lightbox" data-remote="{{ MODULE_URL }}viewArchieve/{{ log.getArchieve.getId }}&return={{ REQUEST.get('return') }}" data-title="{{ article.getTitle }}" data-width="1000" title="{% lang article_view_revision = 'Xem phiên bản này' %}" class="btn-xs btn btn-info"><i class="fa fa-newspaper-o"></i></a>{% endif %}</td>
                         </tr>
                         {% endfor %}
                     </table>

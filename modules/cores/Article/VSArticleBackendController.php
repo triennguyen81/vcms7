@@ -547,6 +547,60 @@ class VSArticleBackendController extends VSControllerBackend
         }
     }
 
+    public function revertArchieve() {
+        try {
+            $archieveId = $archieveId = $this->request->vs(2);
+            $modelArchieve = VSModel::load($this->model, 'Archieve');
+            $archievedArticle = $modelArchieve->getItem($archieveId);
+
+            $article = $this->model->getItem($archievedArticle->getArticleId());
+
+            $this->model->start();
+            $this->model->edit($archievedArticle->getArticleId(), [
+                'title' => $archievedArticle->getTitle(),
+                'slug' => $article->getSlug(),
+                'intro' => $archievedArticle->getIntro(),
+                'content' => $archievedArticle->getContent(),
+                'title_tag' => $archievedArticle->getTitleTag(),
+                'keyword' => $archievedArticle->getKeyword(),
+                'description' => $archievedArticle->getDescription()
+            ]);
+
+            // Log and archieve
+            $log = VSLog::save(VSString::format(
+                $this->lang->t('article_log_archieve_revert', 'Bài viết <b>%s (#%d)</b> được phục hồi bởi <b>%s</b> với phiên bản <b>#%d</b>'),
+                $archievedArticle->getTitle(),  $archievedArticle->getArticleId(), $this->admin->getFullname(), $archievedArticle->getId()
+            ), '', 'Article', $archievedArticle->getArticleId());
+
+            $this->model->end();
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('article_archieve_revert_sucess', 'Bài viết <b>%s (#%d)</b> được phục hồi thành công với phiên bản <b>#%d</b>'),
+                $archievedArticle->getTitle(),  $archievedArticle->getArticleId(), $archievedArticle->getId()
+            ));
+        }
+        catch(VSExeption $e) {
+            VSAlert::setError($e->message());
+        }
+
+        VSRedirect::to($this->request->vs(0).'/edit/'.$archievedArticle->getArticleId().'&return='.$this->request->get('return'));
+    }
+
+    public function viewArchieve() {
+        try {
+            $archieveId = $this->request->vs(2);
+            $modelArchieve = VSModel::load($this->model, 'Archieve');
+            $archievedArticle = $modelArchieve->getItem($archieveId);
+        }
+        catch(VSExeption $e) {
+
+        }
+
+        $this->view->render('Article/archieve', [
+            'archievedArticle' => $archievedArticle
+        ]);
+    }
+
     /**
      * Edit form.
      */

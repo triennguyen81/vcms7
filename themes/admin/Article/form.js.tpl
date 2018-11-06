@@ -98,6 +98,7 @@ $(document).ready(function(){
                     clearInterval($intervalUpdate);
                     $vsAdmin.blockPage(
                         '<h4 class="text-yellow"><i class="fa fa-warning"></i> <b>' + $response.takener + '</b>{% lang article_taken_over = 'đã lấy quyền chỉnh sửa và đang chỉnh sửa bài viết này' %}</h4>'
+                        + '<p>{% lang article_taken_over_message = 'Bài viết của bạn đã được lưu thành một phiên bản trong lịch sử bài viết để có thể xem và phục hồi' %}'
                         + '<div class="btn-group">'
                         + '<a href="{{ MODULE_URL }}index" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = 'Quay lại' %}</a>'
                         + '</div>'

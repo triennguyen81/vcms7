@@ -44,6 +44,10 @@ class VSArticleEntity extends VSEntity
         return $this->__logs;
     }
 
+    public function setLogs($logs) {
+        $this->__logs = $logs;
+    }
+
     public function addLog($log) {
         $this->__logs[] = $log;
     }
