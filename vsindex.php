@@ -30,11 +30,6 @@ VSCookie::start();
 // Redirection checking, we put checking here to save process & resource
 VSPath::getInstance()->check();
 
-// Log access
-if (VSModule::checkInstall('Log') && VSSetting::s('log_count_visitors', 0)) {
-    VSLog::getInstance()->logAccess();
-}
-
 // Get controller & action
 $controllerName = VSRequest::getInstance()->getControllerName();
 $actionName     = VSRequest::getInstance()->getActionName();
