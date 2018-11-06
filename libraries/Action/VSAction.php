@@ -27,7 +27,8 @@ class VSAction {
 
     public static function load($moduleName) {
         $savePath = self::SAVE_PATH.$moduleName.'.json';
-
+        if(!VSFile::exists($savePath)) return [];
+        
         $data = VSJson::decodeFile($savePath);
         if(is_array($data)) return $data;
 
