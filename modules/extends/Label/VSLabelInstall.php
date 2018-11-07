@@ -29,11 +29,11 @@ class VSLabelInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Nhãn cấu trúc");
-        $this->_setDescription("Chức năng tương tự như category nhưng tinh giản dữ liệu. Thường dành cho các hệ thống quản lý nội bộ.");
+        $this->_setTitle('Nhãn cấu trúc');
+        $this->_setDescription('Chức năng tương tự như category nhưng tinh giản dữ liệu. Thường dành cho các hệ thống quản lý nội bộ.');
         $this->_setClass($this);
-        $this->_setVersion("1.0.1"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.5"); // Compatible version of CMS
+        $this->_setVersion('1.0.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion('7.5'); // Compatible version of CMS
         // ->_setParentClass('SampleClass');
         parent::__construct();
     }
@@ -47,13 +47,13 @@ class VSLabelInstall extends VSInstaller implements VSInstallerInterface
         /**
          * Label schema.
          */
-        $this->_installerData->addVersion("1.0")
+        $this->_installerData->addVersion('1.0')
             ->addTable('labels')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('parent_id')->setInt(11)->unsigned()->notNull()->addComment('Id cha của Nhãn')
             ->addColumn('left')->setInt(11)->unsigned()->notNull()->addComment('Nhãn trái')
             ->addColumn('right')->setInt(11)->unsigned()->notNull()->addComment('Nhãn phải')
             ->addColumn('key')->setVarchar(32)->addComment('Khóa Nhãn')
-            ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tiêu đề Nhãn')
+            ->addColumn('title')->setVarchar(128)->notNull()->defaultValue('')->addComment('Tiêu đề Nhãn')
             ->addColumn('intro')->setVarchar(1024)->addComment('Intro Nhãn')
             ->addStatus()
             ->addIndex(array('parent_id', 'left', 'right'))

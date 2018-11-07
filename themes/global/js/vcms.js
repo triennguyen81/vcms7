@@ -148,8 +148,8 @@ var $vs = {
     activateMenu: function($container, $path) {
         if(!$vs.isDefined($path) && $path !== false) $path = window.location.href;
 
-        var $item = $($container+" a").filter(function(){
-            return this.href == $path;
+        var $item = $($container+' a').filter(function() {
+            return this.pathname == '/'+$path;
         }).parent();
 
         $item.addClass('active');
