@@ -52,7 +52,7 @@ class VSCategoryInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('right')->setInt(11)->unsigned()->notNull()->addComment('Danh mục phải')
                 ->addColumn('key')->setVarchar(32)->addComment('Khóa Danh mục')
                 ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên Danh mục')
-                ->addColumn('slug')->setVarchar(128)->notNull()->addComment('Slug Danh mục')
+                ->addColumn('slug')->setVarchar(128)->notNull()->defaultValue('')->addComment('Slug Danh mục')
                 ->addColumn('intro')->setVarchar(1024)->addComment('Intro Danh mục')
                 ->addColumn('title_tag')->setVarchar(255)->addComment('Tag tiêu đề Danh mục')
                 ->addColumn('keyword')->setVarchar(255)->addComment('Từ khóa Danh mục')
