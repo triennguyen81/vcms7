@@ -55,7 +55,7 @@ $(document).ready(function() {
     /**
      * Process click select button.
      */
-    $('#file-btn-select').click(function(){
+    $('#file-btn-select').click(function($e){
         var $return = '{{ return }}';
         var $callback = '{{ callback }}';
         var $object = '{{ browserSetting.object|lower }}';
@@ -88,16 +88,19 @@ $(document).ready(function() {
                     data: $('.chk-file:checked').serialize(),
                     success: function($response) {
                         window.parent.$('#file-list-'+$object+'-'+$group).append($response.html);
+                        // Close the box
+                        parent.$('.vbox-close').trigger('click');
                     },
                     fail: function($response) {
                         $vsAdmin.showError($response.message);
+                        return false;
                     }
                 }
             );
         }
 
-        // Close the box
-        parent.$('.vbox-close').trigger('click');
+        $e.preventDefault();
+        return false;
     });
 });
 
