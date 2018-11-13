@@ -320,6 +320,9 @@ class VSArticleBackendController extends VSControllerBackend
                 if(empty($data['title'])) $data['title'] = $this->lang->t('article_no_title', 'Chưa có tiêu đề');
                 if(empty($data['slug'])) $data['slug'] = VSString::slugify($data['title']);
 
+                // Not saving files for autosave because it conflict on key contrainst
+                unset($data['files']);
+                
                 $this->model->start();
                 if(empty($data['id'])) {
                     $data['status'] = 0;
