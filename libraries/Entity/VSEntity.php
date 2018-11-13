@@ -304,7 +304,9 @@ class VSEntity
         if(null !== $this->__itemSlug) return $this->__itemSlug;
 
         $this->__itemSlug = VSPath::getInstance()->getItemSlug($this, $returnModuleSlug);
-
+        if(VSString::has($this->__itemSlug, 'http://')
+        || VSString::has($this->__itemSlug, 'https://')) return $this->__itemSlug;
+        
         if(defined('VS_VCMS') && null === $this->__languageSlug) {
             $this->__itemSlug = VSLanguagePublic::getInstance()->getLanguage()->getItemSlug().'/'.$this->__itemSlug;
         }

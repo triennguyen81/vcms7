@@ -80,7 +80,7 @@ class VSModelBackend extends VSModel
      * @return integer - Id of data added to table.
      * @throws VSException
      */
-    public function add($data = array())
+    public function add($data = array(), $options = [])
     {
         if ($this->_entity->hasField('virtual') && empty($data['virtual'])) {
             $data['virtual'] = VSRequest::vs(0);
@@ -90,7 +90,7 @@ class VSModelBackend extends VSModel
         if ($this->_entity->hasField('slug')) {
             if (VSSetting::s(VSRequest::vs(0) . '_random_slug', 0)) {
                 $data['slug'] .= '-' . VSString::random(32);
-            } else {
+            } elseif(!empty($options['check_slug']) && $options['check_slug'] !== false) {
                 $checkCondition = $this->_fieldPrefix . 'slug = ' . $this->doQuote($data['slug']);
                 if ($this->_entity->hasField('lang')) {
                     $langCode = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();

@@ -22,10 +22,10 @@ class VSArticleArchieveModel extends VSModelBackend
         $data = $article->toArray();
         $data['article_id'] = $article->getId();
         $log = VSArray::last($article->getLogs());
-        
+
         if(!empty($log)) $data['log_id'] = $log->getId();
 
-        $archieveId = $this->add($data);
+        $archieveId = $this->add($data, ['check_slug' => false]);
 
         return $this->getItem($archieveId);
     }
