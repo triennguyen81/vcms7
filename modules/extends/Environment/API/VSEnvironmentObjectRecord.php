@@ -1,7 +1,7 @@
 <?php
-class VSEnvironmentObjectFactorRecord
+class VSEnvironmentObjectRecord
 {
-    private $__factor       = null;
+    private $__object       = null;
     private $__text         = 0;
     private $__textWithUnit = '';
     private $__value        = 0;
@@ -18,9 +18,9 @@ class VSEnvironmentObjectFactorRecord
         return $this->__value;
     }
 
-    public function getFactor()
+    public function getObject()
     {
-        return $this->__factor;
+        return $this->__object;
     }
 
     public function getTime()
@@ -30,7 +30,7 @@ class VSEnvironmentObjectFactorRecord
 
     public function __construct($data = [])
     {
-        $this->__factor       = $data['factor'];
+        $this->__object       = $data['object'];
         $this->__text         = $data['text'];
         $this->__textWithUnit = $data['text_with_unit'];
         $this->__value        = $data['value'];

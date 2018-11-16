@@ -1,9 +1,13 @@
 <?php
 
-class VSEnvironmentFactorStatistic {
+class VSEnvironmentObjectStatistic {
     private $__factor = null;
     private $__total = 0;
     private $__warning = 0;
+
+    public function getTotal() {
+        return $this->__total;
+    }
 
     public function getWarning() {
         return $this->__warning;
@@ -13,7 +17,7 @@ class VSEnvironmentFactorStatistic {
         return $this->__factor->getId();
     }
 
-    public function getFactor() {
+    public function getObject() {
         return $this->__factor;
     }
 

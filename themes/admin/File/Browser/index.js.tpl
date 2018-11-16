@@ -56,6 +56,8 @@ $(document).ready(function() {
      * Process click select button.
      */
     $('#file-btn-select').click(function($e){
+        $vsAdmin.blockPage();
+
         var $return = '{{ return }}';
         var $callback = '{{ callback }}';
         var $object = '{{ browserSetting.object|lower }}';
@@ -68,6 +70,8 @@ $(document).ready(function() {
             if(!$vsSystem.isEmpty($callback)) $vsSystem.call($callback, $data, parent.window);
             if(!$vsSystem.isEmpty($target)) parent.$('#'+$target).val($data);
             if(!$vsSystem.isEmpty($targetImage)) parent.$('#'+$targetImage).attr('src', $data);
+
+            $vsAdmin.unblockPage();
         } else { // For other return type
             var $selectedQuantity = $('.chk-file:checked').length;
             if($selectedQuantity > ($limit-$quantity)) {
@@ -80,6 +84,8 @@ $(document).ready(function() {
                 $('html, body').animate({
                    scrollTop: parseInt($("#file-folder-list").offset().top)
                 }, 0);
+
+                $vsAdmin.unblockPage();
                 return false;
             }
 
@@ -90,9 +96,13 @@ $(document).ready(function() {
                         window.parent.$('#file-list-'+$object+'-'+$group).append($response.html);
                         // Close the box
                         parent.$('.vbox-close').trigger('click');
+
+                        $vsAdmin.unblockPage();
                     },
                     fail: function($response) {
                         $vsAdmin.showError($response.message);
+
+                        $vsAdmin.unblockPage();
                         return false;
                     }
                 }

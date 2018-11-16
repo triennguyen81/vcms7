@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . DS . 'VSQtscAPI' . PHP_EXT;
+
 require_once __DIR__ . DS . 'VSQtscWasteWaterFactor' . PHP_EXT;
 require_once __DIR__ . DS . 'VSQtscWasteWaterStatistic' . PHP_EXT;
 require_once __DIR__ . DS . 'VSQtscWasteWaterFactorStatistic' . PHP_EXT;
@@ -8,22 +9,72 @@ require_once __DIR__ . DS . 'VSQtscWasteWaterFactorRecord' . PHP_EXT;
 require_once __DIR__ . DS . 'VSQtscWasteWaterHistory' . PHP_EXT;
 require_once __DIR__ . DS . 'VSQtscWasteWaterHistoryRecord' . PHP_EXT;
 
+require_once __DIR__ . DS . 'VSQtscLighteningCabinet' . PHP_EXT;
+require_once __DIR__ . DS . 'VSQtscLighteningHistory' . PHP_EXT;
+require_once __DIR__ . DS . 'VSQtscLighteningHistoryRecord' . PHP_EXT;
+
 class VSQtscController extends VSEnvironmentAPIController
 {
     private $__baseURL  = '';
     private $__apiToken = '';
 
+    public function lighteningHistory() {
+        $filters = $this->request->get();
+
+        $cabinets = VSQtscAPI::getLighteningCabinets();
+        // ddd($cabinets);
+        if(empty($filters['cabinet'])
+        || !isset($cabinets[$filters['cabinet']])) $cabinet = VSArray::first($cabinets);
+        else $cabinet = $cabinets[$filters['cabinet']];
+
+        if(empty($filters['start_time'])) $filters['start_time'] = VSDateTime::create()
+            ->sub(new DateInterval('P60D'))->setTime(0,0,0)->format('U');
+
+        if(empty($filters['cabinet'])) {
+            $filters['phone_no'] = VSArray::first($cabinets)->getPhoneNumber();
+        } else $filters['phone_no'] = $filters['cabinet'];
+
+        $filters['report_type'] = '2';
+        $filters['limit'] = -1;
+
+        $history = VSQtscAPI::getLighteningHistory($filters);
+
+        $filters['limit'] = 10;
+        $cabinetHistory = VSQtscAPI::getLighteningHistory($filters);
+        // ddd($cabinetHistory);
+        
+        $this->view->render('Environment/lightening.history', [
+            'history' => $history,
+            'cabinet' => $cabinet,
+            'cabinetHistory' => $cabinetHistory
+        ]);
+    }
+
+    public function lighteningIndex() {
+        $history = VSQtscAPI::getLighteningHistory([
+            'start_time' => VSDateTime::create()->sub(new DateInterval('P29D'))
+                ->setTime(0,0,0)->format('U')
+        ]);
+
+        // $cabinets = VSQtscAPI::getLighteningCabinets(true);
+        // ddd($history);
+
+        $this->view->render('Environment/lightening.index', [
+            'history' => $history,
+        ]);
+    }
+
     public function wasteWaterTest()
     {
-        $filters = $this->request->get();
-        // Making start time default 7 days
-        if (empty($filters['start_time'])) {
-            $filters['start_time'] = VSDateTime::create()
-                ->sub(new DateInterval('P7D'))->format('U');
-        }
-
-        $history = VSQtscAPI::getWasteWaterHistory($filters);
-        ddd($history);
+        // $filters = $this->request->get();
+        // // Making start time default 7 days
+        // if (empty($filters['start_time'])) {
+        //     $filters['start_time'] = VSDateTime::create()
+        //         ->sub(new DateInterval('P7D'))->format('U');
+        // }
+        //
+        // $history = VSQtscAPI::getWasteWaterHistory($filters);
+        ddd(VSQtscAPI::getWasteWaterStatistic());
     }
 
     public function wasteWaterHistory()
@@ -70,7 +121,7 @@ class VSQtscController extends VSEnvironmentAPIController
         ]);
     }
 
-    public function wasteWaterAnnouncement()
+    public function wasteWaterNotification()
     {
         $filters          = $this->request->get();
         $filters['limit'] = 10;
@@ -89,7 +140,7 @@ class VSQtscController extends VSEnvironmentAPIController
 
         $statistic = VSQtscAPI::getWasteWaterStatistic($filters);
 
-        $this->view->render('Environment/wastewater.announcement', [
+        $this->view->render('Environment/wastewater.notification', [
             // 'factors' => $factors,
             'statistic' => $statistic,
         ]);

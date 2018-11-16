@@ -56,6 +56,36 @@ class VSEnvironmentPublicController extends VSControllerPublic
         $apiController->$requestAction();
     }
 
+    public function postLightening() {
+        $apiControllerName = VSSetting::s('environment_lightening_api', 'Qtsc');
+        $apiController = $this->model->getAPIController($apiControllerName, $this);
+
+        $requestAction = $this->request->vs(2);
+        if(empty($requestAction)) $requestAction = 'index';
+
+        $requestAction = 'postLightening'.VSString::toTitle($requestAction);
+        if(!VSSystem::hasMethod($apiController, $requestAction)) {
+            throw new VSException(__METHOD__.' - Request method `'.$requestAction.'` not found');
+        }
+
+        $apiController->$requestAction();
+    }
+
+    public function lightening() {
+        $apiControllerName = VSSetting::s('environment_lightening_api', 'Qtsc');
+        $apiController = $this->model->getAPIController($apiControllerName, $this);
+
+        $requestAction = $this->request->vs(2);
+        if(empty($requestAction)) $requestAction = 'index';
+
+        $requestAction = 'lightening'.VSString::toTitle($requestAction);
+        if(!VSSystem::hasMethod($apiController, $requestAction)) {
+            throw new VSException(__METHOD__.' - Request method `'.$requestAction.'` not found');
+        }
+
+        $apiController->$requestAction();
+    }
+
     public function index()
     {
         $this->view->make();

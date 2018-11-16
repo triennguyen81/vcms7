@@ -8,12 +8,121 @@ class VSQtscAPI extends VSEnvironmentAPI
      * @var array
      */
     private static $__wasteWaterFactors = [];
+    /**
+     * Store lightening cabinits for later use
+     * @var array
+     */
+    private static $__lighteningCabinets = [];
+
+    public static function getLighteningHistory($filters = []) {
+        // Initialize statistic object
+        $history = VSQtscLighteningHistory::create();
+        // Getting list of factors and assign to statistic
+        $history->addObjects(self::getLighteningCabinets());
+
+        $currentTime = VSDateTime::create();
+        // If there is no end time, make it current
+        if (empty($filters['end_time'])) {
+            $params['endtime'] = $currentTime->format('U');
+        } else {
+            $params['endtime'] = $filters['end_time'];
+        }
+
+        // If there is no start time, make it 7 days
+        if (empty($filters['start_time'])) {
+            $params['starttime'] = $currentTime->sub(new DateInterval('P6D'))
+                ->setTime(0,0,0)->format('U');
+        } else {
+            $params['starttime'] = $filters['start_time'];
+        }
+
+        if(!empty($filters['phone_no'])) $params['phone_no'] = $filters['phone_no'];
+
+        if(empty($filters['limit'])) $params['limit'] = 8;
+        else $params['limit'] = $filters['limit'];
+
+        if(!empty($filters['page'])) $params['page'] = intval($filters['page']);
+
+        if(empty($filters['report_type'])) $params['report_type'] = 'REPORT1';
+        else $params['report_type'] = 'REPORT'.$filters['report_type'];
+
+        $response = self::get('api/lighting/history', $params);
+        $data = VSJson::decode($response);
+
+        switch($filters['data_type']) {
+            case 'json': return $response;
+            case 'array':
+                // if($filters['sort']) {
+                //     krsort($data['results']);
+                //     $data['results'] = array_values($data['results']);
+                //     // foreach ($data['results'] as $key => $value) {
+                //     //     $data['results'][$key]['time'] = VSDateTime::createFromFormat('U', $value['event_timestamp'])
+                //     //         ->format(VSDateTime::DB_DATETIME);
+                //     // }
+                // }
+
+                return VSJson::decode($response);
+        }
+
+
+        // Statistic paging
+        $history->setPaging(VSPaging::buildNumber(
+            intval($data['next'])-1, $data['total_pages']
+        ));
+        $history->setTotalRecords($data['count']);
+
+        // Making statistic
+        // $factorStatistics = [];
+        // foreach($data['statistics'] as $row) {
+        //     $factorStatistic = new VSQtscWasteWaterFactorStatistic($row);
+        //     $statistic->addFactorStatistic($factorStatistic);
+        //     // $factorStatistics[$factorStatistic->getId()] = $factorStatistic;
+        // }
+        // ddd($params,$data);
+
+        // Making statistic records
+        foreach($data['results'] as $historyRow) {
+            if($params['report_type'] == 'REPORT2') $historyRow['power_comsumption'] = $historyRow['data'];
+
+            $historyRecord = new VSQtscLighteningHistoryRecord($historyRow);
+            $historyRecord->addCabinet($history->getObjectById($historyRow['phone_no']));
+            // foreach($historyRow['data']['content'] as $factorRecordRow) {
+            //     $factorRecord = new VSQtscWasteWaterFactorRecord($factorRecordRow);
+            //     $historyRecord->addFactorRecord($factorRecord);
+            // }
+
+            $history->addRecord($historyRecord);
+        }
+
+        return $history;
+    }
+
+    public static function getLighteningCabinets($sortById = false) {
+        if(!empty(self::$__lighteningCabinets)) return self::$__lighteningCabinets;
+
+        $response = self::get('api/lighting/cabinet/');
+
+        $data = VSJson::decode($response);
+        ddd($data);
+
+        $cabinets = [];
+        foreach($data as $row) {
+            $cabinet = new VSQtscLighteningCabinet($row);
+            $cabinets[$cabinet->getId()] = $cabinet;
+        }
+
+        if($sortById) {
+            ksort($cabinets);
+        }
+
+        return $cabinets;
+    }
 
     public static function getWasteWaterStatistic($filters = []) {
         // Initialize statistic object
         $statistic = VSQtscWasteWaterStatistic::create();
         // Getting list of factors and assign to statistic
-        $statistic->addFactors(self::getWasteWaterFactors(true));
+        $statistic->addObjects(self::getWasteWaterFactors(true));
         // Getting data
         $params      = [];
         // ddd(VSDateTime::createFromFormat('U', 1526058000));
@@ -28,9 +137,10 @@ class VSQtscAPI extends VSEnvironmentAPI
             $params['endtime'] = $filters['end_time'];
         }
 
-        // If there is no start time, make it one hours
+        // If there is no start time, make it 7 days
         if (empty($filters['start_time'])) {
-            $params['starttime'] = $currentTime->sub(new DateInterval('P7D'))->format('U');
+            $params['starttime'] = $currentTime->sub(new DateInterval('P6D'))
+                ->setTime(0,0,0)->format('U');
         } else {
             $params['starttime'] = $filters['start_time'];
         }
@@ -56,7 +166,7 @@ class VSQtscAPI extends VSEnvironmentAPI
         $factorStatistics = [];
         foreach($data['statistics'] as $row) {
             $factorStatistic = new VSQtscWasteWaterFactorStatistic($row);
-            $statistic->addFactorStatistic($factorStatistic);
+            $statistic->addObjectStatistic($factorStatistic);
             // $factorStatistics[$factorStatistic->getId()] = $factorStatistic;
         }
 
@@ -66,7 +176,7 @@ class VSQtscAPI extends VSEnvironmentAPI
             $row['TextWithUnit'] = $row['textwithunit'];
 
             $factorRecord = new VSQtscWasteWaterFactorRecord($row);
-            $statistic->addFactorRecord($factorRecord);
+            $statistic->addObjectRecord($factorRecord);
         }
 
         return $statistic;
@@ -77,7 +187,7 @@ class VSQtscAPI extends VSEnvironmentAPI
         // Initialize statistic object
         $history = VSQtscWasteWaterHistory::create();
         // Getting list of factors and assign to statistic
-        $history->addFactors(self::getWasteWaterFactors(true));
+        $history->addObjects(self::getWasteWaterFactors(true));
 
         $params      = [];
         // ddd(VSDateTime::createFromFormat('U', 1526058000));
@@ -145,7 +255,7 @@ class VSQtscAPI extends VSEnvironmentAPI
 
             foreach($historyRow['data']['content'] as $factorRecordRow) {
                 $factorRecord = new VSQtscWasteWaterFactorRecord($factorRecordRow);
-                $historyRecord->addFactorRecord($factorRecord);
+                $historyRecord->addObject($factorRecord);
             }
 
             $history->addRecord($historyRecord);
