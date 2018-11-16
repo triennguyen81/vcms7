@@ -54,6 +54,7 @@ class VSFrontpageBackendController extends VSControllerBackend
     {
         if (VSSetting::s('global_admin_dashboard', 1)) {
             $vars = [
+                'VIRTUAL' => VSVirtual::getInstance(),
                 'recentArticles' => $this->__getRecentArticles(),
                 'totalArticles' => $this->__getTotalArticles()
             ];

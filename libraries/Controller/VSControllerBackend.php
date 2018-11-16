@@ -59,6 +59,7 @@ class VSControllerBackend extends VSController
         $this->view->addGlobal('REQUEST', $this->request);
         $this->view->addGlobal('SESSION', VSSession::getInstance());
         $this->view->addGlobal('STRING', VSString::getInstance());
+        $this->view->addGlobal('HTML', VSHTML::getInstance());
         $this->view->addGlobal('ADMIN', $this->admin);
 
         // Load helper
@@ -394,7 +395,7 @@ class VSControllerBackend extends VSController
         if(!empty(VSRequest::get('return'))) {
             VSRedirect::to(VSRequest::get('return'));
         }
-        
+
         VSRedirect::to(VSRequest::referrer());
     }
 
