@@ -50,10 +50,9 @@ class VSPromotionHandler
             return $this->__inputCouponCode;
         }
 
-        $promotion = VSArray::first($product->getPromotions(VSPromotionType::COUPON_CODE));
-        if (null !== $promotion
-        && isset($this->__inputMultiCouponCodes[$promotion->getId()])) {
-            return $promotion;
+        $promotions = $product->getPromotions(VSPromotionType::COUPON_CODE);
+        foreach($promotions as $promotion) {
+            if(isset($this->__inputMultiCouponCodes[$promotion->getId()])) return $promotion;
         }
 
         return null;
@@ -66,10 +65,9 @@ class VSPromotionHandler
             return true;
         }
 
-        $promotion = VSArray::first($product->getPromotions(VSPromotionType::COUPON_CODE));
-        if (null !== $promotion
-        && isset($this->__inputMultiCouponCodes[$promotion->getId()])) {
-            return true;
+        $promotions = $product->getPromotions(VSPromotionType::COUPON_CODE);
+        foreach($promotions as $promotion) {
+            if(isset($this->__inputMultiCouponCodes[$promotion->getId()])) return true;
         }
 
         return false;

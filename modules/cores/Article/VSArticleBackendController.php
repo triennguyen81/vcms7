@@ -276,7 +276,7 @@ class VSArticleBackendController extends VSControllerBackend
         VSFileHandler::requestFeatured('Article', VSArray::keys($list));
 
         // Check if article in list are editing by others
-        $actions = VSAction::load('Article');
+        $actions   = VSAction::load('Article');
         $actioners = $modelAdmin->getAdmins($actions);
 
         $this->view->make([
@@ -289,8 +289,9 @@ class VSArticleBackendController extends VSControllerBackend
         ]);
     }
 
-    public function postTakeOverAction() {
-        VSJson::process(function() {
+    public function postTakeOverAction()
+    {
+        VSJson::process(function () {
             $articleId = $this->request->post('articleId');
             // Remove action
             VSAction::removeById('Article', $articleId);
@@ -301,39 +302,53 @@ class VSArticleBackendController extends VSControllerBackend
         });
     }
 
-    public function postRemoveEditAction() {
+    public function postRemoveEditAction()
+    {
         $articleId = $this->request->post('articleId');
         // Remove action
         VSAction::removeById('Article', $articleId);
     }
 
-    public function postUpdate() {
-        VSJson::process(function() {
+    public function postUpdate()
+    {
+        VSJson::process(function () {
             $result = [
-                'data' => [ 'articleId' => 0 ],
-                'isTakenOver' => false
+                'data'        => ['articleId' => 0],
+                'isTakenOver' => false,
             ];
 
             $data = $this->request->post();
-            if(!empty($data['title']) || !empty($data['title_tag']) || !empty($data['keyword'])
-            || !empty($data['intro'] || !empty($data['description'] || !empty($data['content'])))) {
-                if(empty($data['title'])) $data['title'] = $this->lang->t('article_no_title', 'Chưa có tiêu đề');
-                if(empty($data['slug'])) $data['slug'] = VSString::slugify($data['title']);
+            if (!empty($data['title']) || !empty($data['title_tag']) || !empty($data['keyword'])
+                || !empty($data['intro'] || !empty($data['description'] || !empty($data['content'])))) {
+                if (empty($data['title'])) {
+                    $data['title'] = $this->lang->t('article_no_title', 'Chưa có tiêu đề');
+                }
+
+                if (empty($data['slug'])) {
+                    $data['slug'] = VSString::slugify($data['title']);
+                }
 
                 // Not saving files for autosave because it conflict on key contrainst
                 unset($data['files']);
                 unset($data['attribute_group_select']);
 
                 $this->model->start();
-                if(empty($data['id'])) {
+                if (empty($data['id'])) {
                     $data['status'] = 0;
-                    $artilceId = $result['data']['articleId'] = $this->model->add($data);
+                    $artilceId      = $result['data']['articleId']      = $this->model->add($data);
+                    $artilce        = $this->model->getItem($articleId);
+
+                    // Add article path
+                    if (VSSetting::s('path_auto_add', 1)) {
+                        $modelPath = VSModel::load('Path');
+                        $modelPath->addPath($article);
+                    }
                 } else {
-                    $article = $this->model->getItem($data['id']);
+                    $article = clone $this->model->getItem($data['id']);
                     // Load editing state
                     $actions = VSAction::load('Article');
                     // Check if article is editing by another person
-                    if(isset($actions[$article->getId()]) && $this->admin->getId() != $actions[$article->getId()]) {
+                    if (isset($actions[$article->getId()]) && $this->admin->getId() != $actions[$article->getId()]) {
                         // Log and archieve
                         $log = VSLog::save(VSString::format(
                             $this->lang->t('article_log_edit', 'Bài viết <b>%s (#%d)</b> được chỉnh sửa bởi <b>%s</b>'),
@@ -345,11 +360,16 @@ class VSArticleBackendController extends VSControllerBackend
                         $modelArchieve->save($article);
                         $result['isTakenOver'] = true;
 
-                        $modelAdmin = VSModel::load('Admin');
-                        $takener = $modelAdmin->getItem($actions[$article->getId()]);
+                        $modelAdmin        = VSModel::load('Admin');
+                        $takener           = $modelAdmin->getItem($actions[$article->getId()]);
                         $result['takener'] = $takener->getFullname();
                     } else {
-                        $this->model->edit($data['id'], $data);
+                        $updatedArticle = $this->model->edit($data['id'], $data);
+
+                        if (VSSetting::s('path_auto_add', 1)) {
+                            $modelPath = VSModel::load('Path');
+                            $modelPath->editPath($article, $updatedArticle);
+                        }
                     }
                 }
                 $this->model->end();
@@ -368,7 +388,7 @@ class VSArticleBackendController extends VSControllerBackend
     public function postSave()
     {
         $articleId = $this->request->post('id');
-        if(!empty($articleId)) {
+        if (!empty($articleId)) {
             $article = $this->model->getItem($articleId);
         }
 
@@ -551,57 +571,57 @@ class VSArticleBackendController extends VSControllerBackend
         }
     }
 
-    public function revertArchieve() {
+    public function revertArchieve()
+    {
         try {
-            $archieveId = $archieveId = $this->request->vs(2);
-            $modelArchieve = VSModel::load($this->model, 'Archieve');
+            $archieveId       = $archieveId       = $this->request->vs(2);
+            $modelArchieve    = VSModel::load($this->model, 'Archieve');
             $archievedArticle = $modelArchieve->getItem($archieveId);
 
             $article = $this->model->getItem($archievedArticle->getArticleId());
 
             $this->model->start();
             $this->model->edit($archievedArticle->getArticleId(), [
-                'title' => $archievedArticle->getTitle(),
-                'slug' => $article->getSlug(),
-                'intro' => $archievedArticle->getIntro(),
-                'content' => $archievedArticle->getContent(),
-                'title_tag' => $archievedArticle->getTitleTag(),
-                'keyword' => $archievedArticle->getKeyword(),
-                'description' => $archievedArticle->getDescription()
+                'title'       => $archievedArticle->getTitle(),
+                'slug'        => $article->getSlug(),
+                'intro'       => $archievedArticle->getIntro(),
+                'content'     => $archievedArticle->getContent(),
+                'title_tag'   => $archievedArticle->getTitleTag(),
+                'keyword'     => $archievedArticle->getKeyword(),
+                'description' => $archievedArticle->getDescription(),
             ]);
 
             // Log and archieve
             $log = VSLog::save(VSString::format(
                 $this->lang->t('article_log_archieve_revert', 'Bài viết <b>%s (#%d)</b> được phục hồi bởi <b>%s</b> với phiên bản <b>#%d</b>'),
-                $archievedArticle->getTitle(),  $archievedArticle->getArticleId(), $this->admin->getFullname(), $archievedArticle->getId()
+                $archievedArticle->getTitle(), $archievedArticle->getArticleId(), $this->admin->getFullname(), $archievedArticle->getId()
             ), '', 'Article', $archievedArticle->getArticleId());
 
             $this->model->end();
 
             VSAlert::setSuccess(VSString::format(
                 $this->lang->t('article_archieve_revert_sucess', 'Bài viết <b>%s (#%d)</b> được phục hồi thành công với phiên bản <b>#%d</b>'),
-                $archievedArticle->getTitle(),  $archievedArticle->getArticleId(), $archievedArticle->getId()
+                $archievedArticle->getTitle(), $archievedArticle->getArticleId(), $archievedArticle->getId()
             ));
-        }
-        catch(VSExeption $e) {
+        } catch (VSExeption $e) {
             VSAlert::setError($e->message());
         }
 
-        VSRedirect::to($this->request->vs(0).'/edit/'.$archievedArticle->getArticleId().'&return='.$this->request->get('return'));
+        VSRedirect::to($this->request->vs(0) . '/edit/' . $archievedArticle->getArticleId() . '&return=' . $this->request->get('return'));
     }
 
-    public function viewArchieve() {
+    public function viewArchieve()
+    {
         try {
-            $archieveId = $this->request->vs(2);
-            $modelArchieve = VSModel::load($this->model, 'Archieve');
+            $archieveId       = $this->request->vs(2);
+            $modelArchieve    = VSModel::load($this->model, 'Archieve');
             $archievedArticle = $modelArchieve->getItem($archieveId);
-        }
-        catch(VSExeption $e) {
+        } catch (VSExeption $e) {
 
         }
 
         $this->view->render('Article/archieve', [
-            'archievedArticle' => $archievedArticle
+            'archievedArticle' => $archievedArticle,
         ]);
     }
 
@@ -632,7 +652,7 @@ class VSArticleBackendController extends VSControllerBackend
             }
 
             if (VSSetting::s('seo_enable_hreflang', 0)) {
-                $modelSEO             = VSModel::load('Seo');
+                $modelSEO          = VSModel::load('Seo');
                 $data['hreflangs'] = $modelSEO->getHrefLang($article);
             }
 
@@ -641,8 +661,8 @@ class VSArticleBackendController extends VSControllerBackend
 
             // Check if any other person editing
             $actions = VSAction::load('Article');
-            if(isset($actions[$article->getId()]) && $this->admin->getId() != $actions[$article->getId()]) {
-                $modelAdmin = VSModel::load('Admin');
+            if (isset($actions[$article->getId()]) && $this->admin->getId() != $actions[$article->getId()]) {
+                $modelAdmin            = VSModel::load('Admin');
                 $data['editingPerson'] = $modelAdmin->getItem($actions[$article->getId()]);
             } else {
                 // Saving actions
