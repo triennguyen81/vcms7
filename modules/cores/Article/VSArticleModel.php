@@ -719,7 +719,7 @@ class VSArticleModel extends VSModelBackend
         }
 
         $article->setLogs($logs);
-        
+
         return $logs;
     }
 

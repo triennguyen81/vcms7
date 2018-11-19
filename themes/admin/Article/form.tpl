@@ -29,7 +29,7 @@
             </h3>
             <div id="sticker" class="pull-right">
                 <div class="pull-right btn-group">
-                    <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_save = 'Lưu' %}</button>
+                    <button id="btn-submit" type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_save = 'Lưu' %}</button>
                     {% hasperm REQUEST.vs(0)~'/all' %}<button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ paramsReturn is defined ? STRING.replace(MODULE_URL, REQUEST.vs(0) ~ '/', '') ~ STRING.replace(paramsReturn, 'return=', '') : MODULE_URL ~ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) }}'"><i class="fa fa-reply"></i> {% lang global_cancel = 'Bỏ qua' %}</button>{% endperm %}
                 </div>
             </div>

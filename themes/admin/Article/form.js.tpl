@@ -91,6 +91,7 @@ $(document).ready(function(){
     var $intervalUpdate = setInterval(function() {
         if(!$allowUpdate) return;
 
+        $('#btn-submit').prop('disabled', true).text('{% lang global_btn_auto_saving = 'Đang lưu' %}');
         $vsAdmin.post('{{ MODULE_URL }}update', {
             data: $('#frm').serialize(),
             success: function($response) {
@@ -107,6 +108,8 @@ $(document).ready(function(){
                 if($('#article-id').val() == '' && $response.data.articleId > 0) {
                     $('#article-id').val($response.data.articleId);
                 }
+
+                $('#btn-submit').prop('disabled', false).html('<i class="fa fa-save"></i> {% lang global_btn_save = 'Lưu' %}');
             },
             fail: function() {}
         });

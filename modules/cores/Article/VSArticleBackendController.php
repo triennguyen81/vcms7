@@ -335,8 +335,8 @@ class VSArticleBackendController extends VSControllerBackend
                 $this->model->start();
                 if (empty($data['id'])) {
                     $data['status'] = 0;
-                    $artilceId      = $result['data']['articleId']      = $this->model->add($data);
-                    $artilce        = $this->model->getItem($articleId);
+                    $articleId      = $result['data']['articleId']      = $this->model->add($data);
+                    $article        = $this->model->getItem($articleId);
 
                     // Add article path
                     if (VSSetting::s('path_auto_add', 1)) {

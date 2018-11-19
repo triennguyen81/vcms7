@@ -146,10 +146,10 @@ var $vs = {
      * @param  {selector} $container - The jQuery selector that hold the menu.
      */
     activateMenu: function($container, $path) {
-        if(!$vs.isDefined($path) && $path !== false) $path = window.location.href;
+        if(!$vs.isDefined($path) && $path !== false) $path = window.location.pathname;
 
         var $item = $($container+' a').filter(function() {
-            return this.pathname == '/'+$path;
+            return this.pathname == $path;
         }).parent();
 
         $item.addClass('active');
