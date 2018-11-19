@@ -21,7 +21,7 @@
         <link rel="shortcut icon" href="{{ SETTING.s('global_favicon_url') }}" type="{{ SETTING.s('global_favicon_type', 'image/x-icon') }}">
     {% endif %}
     {% block custom_css %}{% endblock %}
-    <style>.main-footer { margin-left: 0; }</style>
+    <style>.main-footer { margin-left: 0; position: fixed; bottom: 0; width: 100%; }</style>
     <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
     <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
     <!--[if lt IE 9]>
