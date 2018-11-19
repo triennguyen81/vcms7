@@ -87,10 +87,15 @@ class VSTagPublicController extends VSControllerPublic
             $this->view->addNav($tag->getName(), $tagPath . '/' . $tag->getSlug());
             $this->view->setCanonical(VSURL::base() . $tagPath . '/' . $tag->getSlug());
 
+           // Get tags
+			$modelTag = VSModel::load('Tag');
+			$tags = $modelTag->getPopular(VSSetting::s(VSRequest::vs(0) . '_public_detail_tags_limit', 20), 'quantity');
+		
             $this->view->render($templatePath, array(
                 'tag'         => $tag,
                 'tagContents' => $contents,
                 'moduleName'  => $moduleName,
+				'tags'				=> $tags,
             ));
         } catch (VSException $e) {
             $this->error404();
