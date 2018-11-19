@@ -383,10 +383,15 @@ class VSProductPublicController extends VSControllerPublic
             $modelAttribute->loadByObjects(array($category->getId() => $category));
         }
 
+       // Get tags
+		$modelTag = VSModel::load('Tag');
+		$tags = $modelTag->getPopular(VSSetting::s(VSRequest::vs(0) . '_public_detail_tags_limit', 20), 'quantity');
+			
         $this->view->make(array(
             'products'        => $products,
             'productCategory' => $category,
             'categories'      => $categories,
+			'tags'				=> $tags
         ));
     }
 
@@ -589,10 +594,15 @@ class VSProductPublicController extends VSControllerPublic
             $this->view->addNav($title);
         }
 
+        // Get tags
+		$modelTag = VSModel::load('Tag');
+		$tags = $modelTag->getPopular(VSSetting::s(VSRequest::vs(0) . '_public_detail_tags_limit', 20), 'quantity');
+
         $this->view->render('Product/search', array(
             'products'  => $products,
             'keyword'   => $title,
             'totalRows' => $totalRows,
+			'tags'				=> $tags,
         ));
     }
 
