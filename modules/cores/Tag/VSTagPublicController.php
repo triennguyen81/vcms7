@@ -53,7 +53,7 @@ class VSTagPublicController extends VSControllerPublic
             $titleTag = $tag->getTitleTag();
             if (empty($titleTag)) {
                 $titleTag = $this->lang->t(VSRequest::vs(2) . '_tag_title_tag_prefix', 'Chủ đề: ')
-                . $tag->getName() . $this->lang->t(VSRequest::vs(2) . '_tag_title_tag_suffix', '');
+                . $tag->getName();
             }
 
             $this->view->setTitleTag($titleTag);
