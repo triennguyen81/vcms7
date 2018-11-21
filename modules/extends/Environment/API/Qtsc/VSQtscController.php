@@ -42,7 +42,7 @@ class VSQtscController extends VSEnvironmentAPIController
         $filters['limit'] = 10;
         $cabinetHistory = VSQtscAPI::getLighteningHistory($filters);
         // ddd($cabinetHistory);
-        
+
         $this->view->render('Environment/lightening.history', [
             'history' => $history,
             'cabinet' => $cabinet,

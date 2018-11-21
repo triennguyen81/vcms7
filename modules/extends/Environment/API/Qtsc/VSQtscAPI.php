@@ -103,7 +103,6 @@ class VSQtscAPI extends VSEnvironmentAPI
         $response = self::get('api/lighting/cabinet/');
 
         $data = VSJson::decode($response);
-        ddd($data);
 
         $cabinets = [];
         foreach($data as $row) {
