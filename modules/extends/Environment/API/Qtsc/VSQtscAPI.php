@@ -93,7 +93,7 @@ class VSQtscAPI extends VSEnvironmentAPI
 
             $history->addRecord($historyRecord);
         }
-
+// ddd($data['results'],$history);
         return $history;
     }
 
@@ -108,6 +108,11 @@ class VSQtscAPI extends VSEnvironmentAPI
         foreach($data as $row) {
             $cabinet = new VSQtscLighteningCabinet($row);
             $cabinets[$cabinet->getId()] = $cabinet;
+
+            foreach($row['lightpoles'] as $rowLightPole) {
+                $lightPole = new VSQtscLighteningLightPole($rowLightPole);
+                $cabinet->addLightPole($lightPole);
+            }
         }
 
         if($sortById) {

@@ -17,8 +17,12 @@ class VSQtscLighteningHistoryRecord extends VSEnvironmentHistoryRecord {
         return count($this->getPhaseErrors($index));
     }
 
+    public function getStringOfPhaseError($index = 0) {
+        return $this->__errors[$index];
+    }
+
     public function getPhaseErrors($index = 0) {
-        if(!isset($this->__errors)) return [];
+        if(empty($this->__errors)) return [];
 
         $stringPhaseErrors = $this->__errors[$index];
 
@@ -33,10 +37,6 @@ class VSQtscLighteningHistoryRecord extends VSEnvironmentHistoryRecord {
         }
 
         return $errors;
-    }
-
-    public function getError($index = 0) {
-
     }
 
     public function getCabinet() {

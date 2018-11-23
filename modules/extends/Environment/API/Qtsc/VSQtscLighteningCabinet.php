@@ -26,6 +26,17 @@ class VSQtscLighteningCabinet extends VSEnvironmentLighteningCabinet {
     private $__phase2 = null;
     private $__phase3 = null;
     private $__formatedPreset = [];
+    private $__lightPoles = [];
+
+    public function getLightPoles() {
+        return $this->__lightPoles;
+    }
+    
+    public function addLightPole(VSQtscLighteningLightPole $lightPole) {
+        $this->__lightPoles[] = $lightPole;
+
+        return $this;
+    }
 
     public function getPhase3() {
         return $this->__phase3;
