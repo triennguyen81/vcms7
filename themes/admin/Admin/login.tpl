@@ -1,6 +1,8 @@
 {% extends 'blank.tpl' %}
 
-{% block custom_css %}{% endblock %}
+{% block custom_css %}
+<link rel="stylesheet" href="{{ ADMIN_THEME_URL }}assets/css/login.css">
+{% endblock %}
 
 {% block body %}
 <div class="login-box">
