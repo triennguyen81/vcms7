@@ -329,10 +329,9 @@ class VSArticleBackendController extends VSControllerBackend
                 }
 
                 // Not saving files for autosave because it conflict on key contrainst
-                unset($data['files']);
-                unset($data['attribute_group_select']);
+                unset($data['files'], $data['attribute_group_select'], $data['article_ids']);
                 $data['status'] = 0;
-                
+
                 $this->model->start();
                 if (empty($data['id'])) {
 
