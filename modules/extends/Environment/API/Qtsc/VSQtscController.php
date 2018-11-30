@@ -89,7 +89,7 @@ class VSQtscController extends VSEnvironmentAPIController
             'report_type' => '2',
         ]);
 
-        $cabinets = VSQtscAPI::getLighteningCabinets(true);
+        // $cabinets = VSQtscAPI::getLighteningCabinets(true);
         // ddd($cabinets);
 
         $this->view->render('Environment/lightening.index', [
@@ -209,6 +209,21 @@ class VSQtscController extends VSEnvironmentAPIController
 
         $this->view->render('Environment/wastewater.index', [
             'factors' => $factors,
+        ]);
+    }
+
+    public function index() {
+        $history = VSQtscAPI::getLighteningHistory([
+            'start_time'  => VSDateTime::create()->sub(new DateInterval('P29D'))
+                ->setTime(0, 0, 0)->format('U'),
+            'report_type' => '2',
+        ]);
+
+        $factors = VSQtscAPI::getWasteWaterFactors(true);
+
+        $this->view->render('Environment/index', [
+            'history' => $history,
+            'factors' => $factors
         ]);
     }
 

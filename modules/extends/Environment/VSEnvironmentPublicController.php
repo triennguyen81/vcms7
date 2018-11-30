@@ -88,6 +88,13 @@ class VSEnvironmentPublicController extends VSControllerPublic
 
     public function index()
     {
-        $this->view->make();
+        $apiControllerName = VSSetting::s('environment_lightening_api', 'Qtsc');
+        $apiController = $this->model->getAPIController($apiControllerName, $this);
+
+        if(!VSSystem::hasMethod($apiController, 'index')) {
+            throw new VSException(__METHOD__.' - Request method `index` not found');
+        }
+
+        $apiController->index();
     }
 }
