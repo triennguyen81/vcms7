@@ -71,6 +71,8 @@ $(document).ready(function() {
             if(!$vsSystem.isEmpty($target)) parent.$('#'+$target).val($data);
             if(!$vsSystem.isEmpty($targetImage)) parent.$('#'+$targetImage).attr('src', $data);
 
+            // Close the box
+            parent.$('.vbox-close').trigger('click');
             $vsAdmin.unblockPage();
         } else { // For other return type
             var $selectedQuantity = $('.chk-file:checked').length;
