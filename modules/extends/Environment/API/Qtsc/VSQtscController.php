@@ -21,6 +21,8 @@ class VSQtscController extends VSEnvironmentAPIController
 
     public function lighteningHistory()
     {
+        $this->view->addNav($this->lang->t('environment_lightening_history_nav_qtsc', 'Lịch sử'), 'environment/lightening/history');
+
         $filters = $this->request->get();
 
         $cabinets = VSQtscAPI::getLighteningCabinets();
@@ -83,6 +85,8 @@ class VSQtscController extends VSEnvironmentAPIController
 
     public function lighteningIndex()
     {
+        $this->view->addNav($this->lang->t('environment_lightening_index_nav_qtsc', 'Thông số'), 'environment/lightening');
+
         $history = VSQtscAPI::getLighteningHistory([
             'start_time'  => VSDateTime::create()->sub(new DateInterval('P29D'))
                 ->setTime(0, 0, 0)->format('U'),
@@ -112,7 +116,9 @@ class VSQtscController extends VSEnvironmentAPIController
 
     public function wasteWaterHistory()
     {
-        // $filters       = $this->request->get();
+        $this->view->addNav($this->lang->t('environment_wastewater_history_nav_qtsc', 'Lịch sử'), 'environment/history');
+
+        $filters       = $this->request->get();
         // Making default time range 7 days
         if (empty($filters['start_time'])) {
             $startTime             = VSDateTime::create()->sub(new DateInterval('P7D'));
@@ -156,6 +162,8 @@ class VSQtscController extends VSEnvironmentAPIController
 
     public function wasteWaterNotification()
     {
+        $this->view->addNav($this->lang->t('environment_wastewater_notification_nav_qtsc', 'Thông báo'), 'environment/notification');
+
         $filters          = $this->request->get();
         $filters['limit'] = 10;
 
@@ -205,6 +213,8 @@ class VSQtscController extends VSEnvironmentAPIController
 
     public function wasteWaterIndex()
     {
+        $this->view->addNav($this->lang->t('environment_wastewater_nav_qtsc', 'Thông số'), 'environment/wastewater');
+
         $factors = VSQtscAPI::getWasteWaterFactors(true);
 
         $this->view->render('Environment/wastewater.index', [

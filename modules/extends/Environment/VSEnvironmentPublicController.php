@@ -42,6 +42,8 @@ class VSEnvironmentPublicController extends VSControllerPublic
     }
 
     public function wasteWater() {
+        $this->view->addNav($this->lang->t('environment_wastewater_nav', 'Quản lý nước thải'), 'environment/wastewater');
+
         $apiControllerName = VSSetting::s('environment_waste_water_api', 'Qtsc');
         $apiController = $this->model->getAPIController($apiControllerName, $this);
 
@@ -72,6 +74,8 @@ class VSEnvironmentPublicController extends VSControllerPublic
     }
 
     public function lightening() {
+        $this->view->addNav($this->lang->t('environment_lightening_nav', 'Quản lý chiếu sáng'), 'environment/lightening');
+
         $apiControllerName = VSSetting::s('environment_lightening_api', 'Qtsc');
         $apiController = $this->model->getAPIController($apiControllerName, $this);
 
