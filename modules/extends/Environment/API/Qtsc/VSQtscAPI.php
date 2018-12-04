@@ -1,6 +1,7 @@
 <?php
 class VSQtscAPI extends VSEnvironmentAPI
 {
+    const DOWNLOAD_PATH = VS_CACHE_PATH.'qtsc'.DS;
     private static $__baseURL = '';
     private static $__token   = '';
     /**
@@ -186,6 +187,28 @@ class VSQtscAPI extends VSEnvironmentAPI
         return $statistic;
     }
 
+    public static function downloadWasteWaterHistory($filters = []) {
+        $url = self::$__baseURL . self::makePath('api/wastewater/xls/report').'?'.VSURL::serialize($filters);
+        $headers['Authorization'] = 'Token ' . self::$__token;
+
+        // Create file name and download to temporary folder
+        if($filters['report'] == 0) $fileName = 'Bao_cao_quan_tri_ww_';
+        else $fileName = 'Bao_cao_nha_nuoc_ww_';
+        $fileName .= VSDateTime::create()->format('dmY').'.xls';
+        $downloadPath = self::DOWNLOAD_PATH.'WasteWater'.DS;
+
+        VSDir::create($downloadPath);
+        // Creating download file if not existed
+        if(!VSFile::exists($downloadPath.$fileName)) {
+            $response                 = VSRequest::doGet($url, $headers, [
+                'verify' => false,
+                'filename' => $downloadPath.$fileName
+            ]);
+        }
+
+        VSFile::download($downloadPath.$fileName);
+    }
+
     public static function getWasteWaterHistory($filters = [])
     {
         // Initialize statistic object
@@ -271,7 +294,7 @@ class VSQtscAPI extends VSEnvironmentAPI
     public static function getCurrentWasteWaterStats()
     {
         $responseData = VSJson::decode(self::get('api/wastewater/history'));
-        $data         = VSArray::first($responseData['results'])['data']['content'];
+        $data         = VSArray::first($responseData['results']);
 
         return $data;
     }
@@ -337,7 +360,7 @@ class VSQtscAPI extends VSEnvironmentAPI
     public static function get($path = '', $params = [], $headers = [])
     {
         $url = self::$__baseURL . self::makePath($path).'?'.VSURL::serialize($params);
-        // if($path != 'api/wastewater/factor') ddd($url);
+        // if($path != 'api/wastewater/factor') ddd($url,$headers);
 
         $headers['Authorization'] = 'Token ' . self::$__token;
         $response                 = VSRequest::doGet($url, $headers, [

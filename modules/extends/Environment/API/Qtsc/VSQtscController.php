@@ -111,7 +111,24 @@ class VSQtscController extends VSEnvironmentAPIController
         // }
         //
         // $history = VSQtscAPI::getWasteWaterHistory($filters);
-        ddd(VSQtscAPI::getWasteWaterStatistic());
+        $result['data'] = VSQtscAPI::getCurrentWasteWaterStats();
+    }
+
+    public function wasteWaterDownload() {
+        $filters       = $this->request->get();
+        // Making default time range 7 days
+        if (empty($filters['start_time'])) {
+            $startTime             = VSDateTime::create()->sub(new DateInterval('P7D'));
+            $filters['start_time'] = $startTime->format('U');
+        }
+
+        if (empty($filters['end_time'])) {
+            $endTime             = VSDateTime::create();
+            $filters['end_time'] = $endTime->format('U');
+        }
+
+        $filters['limit'] = -1;
+        VSQtscAPI::downloadWasteWaterHistory($filters);
     }
 
     public function wasteWaterHistory()
