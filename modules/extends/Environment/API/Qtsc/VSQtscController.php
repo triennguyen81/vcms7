@@ -19,6 +19,32 @@ class VSQtscController extends VSEnvironmentAPIController
     private $__baseURL  = '';
     private $__apiToken = '';
 
+    public function lighteningDownload() {
+        $filters       = $this->request->get();
+        // Making default time range 7 days
+        if (empty($filters['start_time'])) {
+            $startTime             = VSDateTime::create()->sub(new DateInterval('P7D'));
+            $filters['start_time'] = $startTime->format('U');
+        }
+
+        if (empty($filters['end_time'])) {
+            $endTime             = VSDateTime::create();
+            $filters['end_time'] = $endTime->format('U');
+        }
+
+        if (empty($filters['cabinet'])) {
+            $cabinets = VSQtscAPI::getLighteningCabinets();
+            $cabinet = VSArray::first($cabinets);
+            $filters['cabinet'] = $cabinet->getId();
+        }
+
+        if (empty($filters['report_type'])) {
+            $filters['report_type'] = 2;
+        }
+
+        VSQtscAPI::downloadLighteningReport($filters);
+    }
+
     public function lighteningHistory()
     {
         $this->view->addNav($this->lang->t('environment_lightening_history_nav_qtsc', 'Lịch sử'), 'environment/lightening/history');
@@ -30,6 +56,7 @@ class VSQtscController extends VSEnvironmentAPIController
         if (empty($filters['cabinet'])
             || !isset($cabinets[$filters['cabinet']])) {
             $cabinet = VSArray::first($cabinets);
+            $filters['cabinet'] = $cabinet->getId();
         } else {
             $cabinet = $cabinets[$filters['cabinet']];
         }
@@ -127,7 +154,6 @@ class VSQtscController extends VSEnvironmentAPIController
             $filters['end_time'] = $endTime->format('U');
         }
 
-        $filters['limit'] = -1;
         VSQtscAPI::downloadWasteWaterHistory($filters);
     }
 
