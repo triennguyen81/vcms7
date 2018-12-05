@@ -23,6 +23,6 @@ class VSQtscWasteWaterFactor extends VSEnvironmentWasteWaterFactor
 
         parent::__construct($data);
 
-        $this->__unit = self::MAP_UNITS[$this->getId()];
+        $this->__unit = self::MAP_UNITS[$this->getId()-1];
     }
 }

@@ -210,6 +210,11 @@ class VSQtscController extends VSEnvironmentAPIController
         $filters          = $this->request->get();
         $filters['limit'] = 10;
 
+        if(empty($filters['from'])) {
+            $filters['from'] = VSDateTime::create()->sub(new DateInterval('P6D'))
+                ->format(VSDateTime::DB_DATE);
+        }
+
         if (!empty($filters['from'])) {
             $filters['start_time'] = VSDateTime::createFromFormat(
                 VSDateTime::DB_DATETIME, $filters['from'] . ' 00:00:00'
@@ -227,6 +232,7 @@ class VSQtscController extends VSEnvironmentAPIController
         $this->view->render('Environment/wastewater.notification', [
             // 'factors' => $factors,
             'statistic' => $statistic,
+            'filters' => $filters
         ]);
     }
 
