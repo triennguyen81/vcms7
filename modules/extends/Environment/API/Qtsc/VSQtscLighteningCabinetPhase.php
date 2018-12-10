@@ -6,7 +6,7 @@ class VSQtscLighteningCabinetPhase {
     private $__formatedPreset = [];
 
     public function getStatusAtIndex($index = 0) {
-        return $this->__formatedPreset[$index];
+        return $this->__formatedPreset[$index]['is_on'];
     }
 
     public function getPowerConsumption() {

@@ -122,7 +122,7 @@ class VSQtscController extends VSEnvironmentAPIController
 
         // $cabinets = VSQtscAPI::getLighteningCabinets(true);
         // ddd($cabinets);
-
+// ddd(VSArray::first($history->getCabinets())->getPhase1()->getStatusAtIndex(0));
         $this->view->render('Environment/lightening.index', [
             'history' => $history,
         ]);
