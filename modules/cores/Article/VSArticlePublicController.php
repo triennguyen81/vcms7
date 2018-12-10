@@ -528,6 +528,10 @@ class VSArticlePublicController extends VSControllerPublic
         if(isset($filters['type'])) {
             $filters['modules'] = [ $filters['type'] ];
             unset($filters['type']);
+        } else {
+            if(!empty(VSSetting::s('article_search_modules', ''))) {
+                $filters['modules'] = VSString::explode(VSSetting::s('article_search_modules'), ',');
+            }
         }
 
         try {
