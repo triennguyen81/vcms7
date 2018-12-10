@@ -4,7 +4,7 @@ class VSQtscWasteWaterFactor extends VSEnvironmentWasteWaterFactor
 {
     const MAP_UNITS = [
         'mg/l', 'mg/l', 'mg/l', 'mg/l',
-        'm<sup>3</sup>', 'mg/l', 'mg/l', '',
+        'm<sup>3</sup>/day', 'mg/l', 'mg/l', '',
         'mg/l', 't<sup>o</sup>C', 'mg/l', 'μS',
     ];
 
