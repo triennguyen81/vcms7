@@ -233,6 +233,16 @@ class VSModelBackend extends VSModel
             $this->_editHookProcess($itemId, $data);
         }
 
+        // Processing categories
+        if (isset($data[$this->_fieldPrefix . 'categories']) && !empty($data[$this->_fieldPrefix . 'categories'])) {
+            $modelCategory       = VSModel::load('Category');
+            $modelCategoryObject = VSModel::load($modelCategory, 'Object');
+
+            $categoryIds = $data[$this->_fieldPrefix . 'categories'];
+            $this->_entity->addParentIds($categoryIds);
+            $modelCategoryObject->addToItem($categoryIds, $this->_entity);
+        }
+
         if (!empty($data['files'])) {
             $modelFile = VSModel::load('File');
             $modelFile->addData($item, $data['files']);
