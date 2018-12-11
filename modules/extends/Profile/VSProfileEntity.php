@@ -9,10 +9,26 @@
  */
 
 class VSProfileEntity extends VSEntity {
+    private $__languages = [];
+
+    public function languages() {
+        return $this->__languages;
+    }
+    
+    public function hasLanguage(VSLanguageEntity $language) {
+        return isset($this->__languages[$language->getId()]);
+    }
+
+    public function addLanguages($languages = []) {
+        $this->__languages = $languages;
+
+        return $this;
+    }
+
     public function fullname() {
         $lang = VSLanguageBackend::getInstance();
         $fullnameString = $lang->t('profile_fullname_var', '{last_name} {first_name}');
-        
+
         return strtr($fullnameString, [
             '{last_name}' => $this->getLastName(),
             '{first_name}' => $this->getFirstName()

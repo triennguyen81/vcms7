@@ -14,7 +14,53 @@ class VSProfileModel extends VSModelBackend {
      protected $_tableName      = TABLE_PREFIX . 'profiles';
      protected $_primaryKey     = 'profiles_id';
      protected $_fieldPrefix    = 'profiles_';
-     //protected $_multipleCategory = true;
+
+     public $modelLanguage = null;
+
+     public function getItem($itemId = 0, $reload = false) {
+         $profile = parent::getItem($itemId, $reload);
+         $profile->addLanguages($this->modelLanguage->getByProfileId($profile->getId()));
+
+         return $profile;
+     }
+
+     public function edit($profileId = 0, $data = []) {
+         $profile = parent::edit($profileId, $data);
+
+         $languages = $this->modelLanguage->getByProfileId($profile->getId());
+         $languageIds = VSArray::keys($languages);//ddd($languages,$languageIds, $data['languages']);
+         foreach($data['languages'] as $languageId) {
+             if(in_array($languageId, $languageIds)) continue;
+
+             $dataLanguage = [
+                 'profile_id' => $profile->getId(),
+                 'language_id' => $languageId
+             ];
+
+             $this->modelLanguage->add($dataLanguage);
+         }
+
+         foreach($languageIds as $languageId) {
+             if(in_array($languageId, $data['languages'])) continue;
+             $this->modelLanguage->removeFromProfile($languageId, $profile);
+         }
+
+         return $profile;
+     }
+
+     public function add($data = []) {
+         $profileId = parent::add($data);
+         foreach($data['languages'] as $languageId) {
+             $dataLanguage = [
+                 'profile_id' => $profileId,
+                 'language_id' => $languageId
+             ];
+
+             $this->modelLanguage->add($dataLanguage);
+         }
+
+         return $profileId;
+     }
 
      public function suggest($keyword = '', $ignoreIds = '', $limit = 30) {
          $condition = $this->_fieldPrefix.'first_name LIKE ('.$this->doQuote('%'.$keyword.'%').')
@@ -51,6 +97,8 @@ class VSProfileModel extends VSModelBackend {
      {
          parent::__construct();
          $this->_entity = VSEntity::getInstance()->load($this);
+
+         $this->modelLanguage = VSModel::load($this,'Language');
      }
 
      public function getAll($active = false)

@@ -153,8 +153,7 @@ class VSHospitalPublicController extends VSControllerPublic
     public function postBooking()
     {
         $postData = $this->request->post();
-        $data     = $this->validate->run($this->request->post(), [
-            'last_name'  => 'required',
+        $valids = [
             'first_name' => 'required',
             'birthday'   => 'required',
             'gender'     => 'required',
@@ -162,7 +161,13 @@ class VSHospitalPublicController extends VSControllerPublic
             'email'      => 'required|valid_email',
             'time'       => 'required',
             'auth_code'  => 'required',
-        ]);
+        ];
+
+        if(VSSetting::s('hospital_booking_require_lastname', 0)) {
+            $valid['last_name']  = 'required';
+        }
+
+        $data     = $this->validate->run($this->request->post(), $valids);
 
         $errors = $this->validate->getErrors($this);
 

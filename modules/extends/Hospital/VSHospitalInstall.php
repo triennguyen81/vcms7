@@ -99,6 +99,9 @@ class VSHospitalInstall extends VSInstaller implements VSInstallerInterface
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addIndex('patient_id')->addIndex('date')
                 ->addForeignKey('patient_id', 'id', 'hospital_patients')->fkDelete('SET NULL')->fkUpdate('CASCADE')
+        ->addVersion('1.1.2')
+            ->addTable('hospital_bookings')
+                ->addColumn('address')->setVarchar(255)->addComment('Địa chỉ')
         ;
 
         parent::_init();
