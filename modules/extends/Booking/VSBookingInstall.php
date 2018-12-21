@@ -29,12 +29,12 @@ class VSBookingInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Đặt lịch hẹn");
-        $this->_setDescription("Module quản lý lịch hẹn đối với sản phẩm và dịch vụ.");
+        $this->_setTitle('Đặt lịch hẹn');
+        $this->_setDescription('Module quản lý lịch hẹn đối với sản phẩm và dịch vụ.');
         $this->_setClass($this);
-        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.0'); // Declare current version of module, this should be version of module source code package
 
-        $this->_setCMSVersion("7.5"); // Compatible version of CMS
+        $this->_setCMSVersion('7.5'); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
         $this->_setDependencies('Business');
         parent::__construct();
@@ -47,7 +47,7 @@ class VSBookingInstall extends VSInstaller implements VSInstallerInterface
         ;
 
         // Table schema
-        $this->_installerData->addVersion("1.0")
+        $this->_installerData->addVersion('1.0')
             ->addTable('bookings')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('business_id')->setInt(11)->unsigned()->addComment('Doanh nghiệp, cửa hàng được đặt')
                 ->addColumn('name')->setVarchar(100)->notNull()->addComment('Tên khách hàng')

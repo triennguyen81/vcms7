@@ -9,6 +9,17 @@
  */
 
 class VSHospitalBookingEntity extends VSEntity {
+    private $__department = null;
+
+    public function department() {
+        return $this->__department;
+    }
+    
+    public function setDeparment(VSLabelEntity $department) {
+        $this->__department = $department;
+        return $this;
+    }
+
     public function getName() {
         return $this->getFirstName().' '.$this->getLastName();
     }
