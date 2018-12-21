@@ -264,7 +264,8 @@ class VSHospitalPublicController extends VSControllerPublic
 
         try {
             $doctor = $this->modelDoctor->getItem($doctorId);
-            VSFileHandler::requestFeatured('Hospital_doctor', [$doctor->getId()]);
+            VSFileHandler::requestFeatured('Hospital_doctor', [$doctor->getId()])
+                ->request('Hospital_doctor', [$doctor->getId()]);
 
             $this->view->render('Hospital/doctor', [
                 'doctor' => $doctor,

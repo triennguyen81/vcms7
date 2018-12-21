@@ -37,6 +37,10 @@
                     <p class="help-block">{% lang hospital_doctor_position_help = 'Ví dụ: Trưởng khoa, Phó khoa,...' %}</p>
                 </div>
                 <div class="col-lg-12 form-group">
+                    <label>Giới thiệu ngắn</label>
+                    <textarea name="intro" class="vcms-rte" style="height: 200px;">{{ doctor.getCertificate }}</textarea>
+                </div>
+                <div class="col-lg-12 form-group">
                     <label>Chứng nhận</label>
                     <textarea name="certificate" class="vcms-rte" style="height: 200px;">{{ doctor.getCertificate }}</textarea>
                 </div>
