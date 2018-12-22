@@ -38,7 +38,7 @@
                 </div>
                 <div class="col-lg-12 form-group">
                     <label>Giới thiệu ngắn</label>
-                    <textarea name="intro" class="vcms-rte" style="height: 200px;">{{ doctor.getCertificate }}</textarea>
+                    <textarea name="intro" class="vcms-rte" style="height: 200px;">{{ doctor.profile.getIntro }}</textarea>
                 </div>
                 <div class="col-lg-12 form-group">
                     <label>Chứng nhận</label>
