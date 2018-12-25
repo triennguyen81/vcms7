@@ -33,7 +33,7 @@ class VSHospitalBookingModel extends VSModelBackend {
      public function add($data = []) {
          $modelLabel = VSModel::load('Label');
 
-         if(!empty($data['darpartment_id'])) {
+         if(!empty($data['department_id'])) {
              try {
                  $department = $modelLabel->getItem($data['department_id']);
                  $data['department_title'] = $department->getTitle();
