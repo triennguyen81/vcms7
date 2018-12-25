@@ -105,7 +105,6 @@ class VSHospitalInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('department_id')->setInt(11)->unsigned()->addComment('Id khoa được book')
                 ->addColumn('department_title')->setVarchar(255)->addComment('Tên khoa được book')
                 ->addColumn('symptom')->setVarchar(1024)->addComment('Triệu chứng bệnh')
-                ->addForeignKey('department_id', 'id', 'labels')->fkDelete('SET NULL')->fkUpdate('CASCADE')
         ;
 
         parent::_init();
