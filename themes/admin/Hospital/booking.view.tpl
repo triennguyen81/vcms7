@@ -45,7 +45,7 @@
 				<dt>{% lang hospital_booking_time = 'Thời gian khám' %}:</dt><dd>{{ booking.getTime|date('d/m/Y') }}</dd>
 				<dt>{% lang hospital_booking_created_at = 'Thời điểm đặt' %}:</dt><dd>{{ booking.getCreatedAt|date('d/m/Y h:i:s') }}</dd>
 				<dt>{% lang hospital_booking_department = 'Khoa' %}:</dt><dd>{{ booking.department.getTitle }}</dd>
-				<dt>{% lang hospital_booking_sympton = 'Triệu chứng' %}:</dt><dd>{{ booking.getSympton }}</dd>
+				<dt>{% lang hospital_booking_symptom = 'Triệu chứng' %}:</dt><dd>{{ booking.getSymptom }}</dd>
 			</dl>
 		</div>
 	</div>
