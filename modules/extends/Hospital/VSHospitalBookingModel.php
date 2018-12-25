@@ -17,9 +17,15 @@ class VSHospitalBookingModel extends VSModelBackend {
 
      public function getItem($bookingId = 0, $reload = false) {
          $booking = parent::getItem($bookingId, $reload);
-         $modelLabel = VSModel::load('Label');
-         $department = $modelLabel->getItem($booking->getDepartmentId());
-         $booking->setDeparment($department);
+
+         if(!empty($booking->getDepartmentId())) {
+             try {
+                 $modelLabel = VSModel::load('Label');
+                 $department = $modelLabel->getItem($booking->getDepartmentId());
+                 $booking->setDeparment($department);
+             }
+             catch(VSException $e) {}
+         }
 
          return $booking;
      }
