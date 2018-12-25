@@ -23,11 +23,17 @@ class VSHospitalBookingModel extends VSModelBackend {
 
          return $booking;
      }
-     
+
      public function add($data = []) {
          $modelLabel = VSModel::load('Label');
-         $department = $modelLabel->getItem($data['department_id']);
-         $data['department_title'] = $department->getTitle();
+
+         if(!empty($data['darpartment_id'])) {
+             try {
+                 $department = $modelLabel->getItem($data['department_id']);
+                 $data['department_title'] = $department->getTitle();
+             }
+             catch(VSException $e) {}
+         }
 
          return parent::add($data);
      }

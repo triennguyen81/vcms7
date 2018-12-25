@@ -172,7 +172,7 @@ class VSHospitalPublicController extends VSControllerPublic
         $errors = $this->validate->getErrors($this);
 
         try {
-            $date        = VSDateTime::createFromFormat('d/m/Y', $data['time']);
+            $date        = VSDateTime::createFromFormat('d/m/Y', $this->request->post('time'));
             $currentTime = VSDateTime::create();
             if ($date->isEarlier($currentTime)) {
                 $errors[] = $this->lang->t('hospital_booking_time_earlier', 'Ngày đặt lịch sớm hơn hiện tại');
