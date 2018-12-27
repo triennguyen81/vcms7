@@ -30,15 +30,7 @@
                         <td>{{ item.getPhone }}</td>
                         <td>{{ item.getEmail }}</td>
                         <td>
-                           {% if item.getView == 1 %}
-                                <span style="color: red">{% lang contact_receive_status = 'Mới nhận' %}</span>
-                           {% endif %}
-                           {% if item.getView == 2 %}
-                                <span style="color: blue">{% lang contact_viewed = 'Đã xem' %}</span>
-                           {% endif %}
-                           {% if item.getView == 3 %}
-                                <span style="color: green">{% lang contact_replyed = 'Đã trả lời' %}</span>
-                           {% endif %}
+                           {{ LANG.t('hospital_booking_status_'~item.getStatus, constant('VSBookingStatus::STATUS['~item.getStatus~']') }}
                         </td>
                         <td>
                             <span title="Ngày đặt khám">{{ item.getTime|date('d/m/Y') }}</span>
