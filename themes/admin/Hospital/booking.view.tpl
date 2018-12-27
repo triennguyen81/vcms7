@@ -24,7 +24,7 @@
 				<dt>{% lang hospital_booking_name = 'Họ tên' %}:</dt><dd>{{ booking.getName }}</dd>
 				<dt>{% lang hospital_booking_birtday = 'Ngày sinh' %}:</dt><dd>{{ booking.getBirthday|date('d/m/Y') }}</dd>
 				{% set genders = constant('VSProfileGender::TYPE') %}
-				<dt>{% lang hospital_booking_gender = 'Giới tính' %}:</dt><dd>{{ LANG.t('profile_gender_'~booking.getGender, genders[booking.getGender] }}</dd>
+				<dt>{% lang hospital_booking_gender = 'Giới tính' %}:</dt><dd>{{ LANG.t('profile_gender_'~booking.getGender, genders[booking.getGender]) }}</dd>
 				<dt>Email:</dt><dd>{{ booking.getEmail }}</dd>
 				<dt>{% lang hospital_booking_phone = 'Điện thoại' %}:</dt><dd>{{ booking.getPhone }}</dd>
 				<dt>Địa chỉ:</dt><dd>{{ booking.getAddress }}</dd>
