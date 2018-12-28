@@ -1,6 +1,6 @@
 <script>
 function saveLangItem(textarea) {
-    blockPage();
+    $vsAdmin.blockPage();
 
     var itemid = textarea.data('id');
     var value = textarea.val();
@@ -28,7 +28,7 @@ function saveLangItem(textarea) {
         notie.alert(3, "Request failed: " + textStatus,3 );
     });
 
-    unBlockPage();
+    $vsAdmin.unblockPage();
 }
 
 $(document).ready(function(){

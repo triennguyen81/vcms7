@@ -36,7 +36,7 @@ class VSAdminBackendController extends VSControllerBackend
     public function postChangeSkin() {
         VSJson::process(function(){
             $name = $this->request->post('name');
-            
+
             $this->model->start();
             $this->model->updateField($this->admin->getId(), 'skin', $name);
             $this->model->end();
@@ -266,7 +266,7 @@ class VSAdminBackendController extends VSControllerBackend
 
         if (empty($errors)) {
             try {
-                $admin = VSAdmin::getInstance()->getAuthenticated();
+                $admin = VSAdmin::getAuthenticated();
 
                 $data['email'] = $admin->getEmail();
                 // Begining transaction
@@ -296,7 +296,7 @@ class VSAdminBackendController extends VSControllerBackend
      */
     public function forceChangePassword()
     {
-        $admin = VSAdmin::getInstance()->getAuthenticated();
+        $admin = VSAdmin::getAuthenticated();
         // Just allow who forced change password using this function
         if ($admin->getForceChangePassword() == 0) {
             VSRedirect::to('/');
@@ -313,7 +313,7 @@ class VSAdminBackendController extends VSControllerBackend
         $mode = $this->request->get('mode');
         $url  = $this->request->get('url');
 
-        VSAdmin::getInstance()->getAuthenticated()->setMode($mode);
+        VSAdmin::getAuthenticated()->setMode($mode);
 
         VSRedirect::to($url);
     }
@@ -584,6 +584,8 @@ class VSAdminBackendController extends VSControllerBackend
         $modelFailedLogin = VSModel::load($this->model, 'FailedLogin');
         $modelFailedLogin->loadByAdmins($admins);
 
+        VSFileHandler::requestFeatured('Admin', VSArray::keys($admins));
+        
         $this->view->render('admin/list', array(
             'admins' => $admins,
         ));
@@ -701,7 +703,7 @@ class VSAdminBackendController extends VSControllerBackend
                     $msg = sprintf($this->lang->t('admin_edit_success', 'Admin %s (#%d) được cập nhật thành công'),
                         $admin->getEmail(), $admin->getId());
                     // Set admin language
-                    $loggedInAdmin = VSAdmin::getInstance()->getAuthenticated();
+                    $loggedInAdmin = VSAdmin::getAuthenticated();
                     if ($admin->getId() == $loggedInAdmin->getId()) {
                         VSSession::set('admin_language_id', $data['language_id']);
                     }

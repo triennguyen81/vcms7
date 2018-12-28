@@ -37,3 +37,7 @@
 body.adminbar-expand { margin-top: 35px !important;}
 body.adminbar-expand .admin-panel, body.adminbar-collapse #admin-bar-collapse { display: block; }
 body.adminbar-collapse .admin-panel, body.adminbar-expand #admin-bar-collapse { display: none; }
+
+@media (max-width: 767px) {
+    body.adminbar-expand { margin-top: 0 !important; }
+}

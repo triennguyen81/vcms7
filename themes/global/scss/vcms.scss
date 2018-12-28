@@ -1,0 +1,27 @@
+/**
+ * Some standard style for vcms
+ */
+.editor {
+    img { max-width: 100%; width: auto; height: auto; display: block; margin: 20px auto; }
+    frame { max-width: 100%; height: auto; }
+}
+
+.menu-message { margin: 20px 0; }
+
+$color-facebook: #3B5998;
+$color-google-plus: #d34836;
+$color-twitter: #1da1f2;
+$color-youtube: #c4302b;
+$color-linkedin: #0077B5;
+
+.bgcolor-facebook, .bgcolor-hover-facebook:hover { background: $color-facebook; color: #fff; }
+.bgcolor-google-plus, .bgcolor-hover-google-plus:hover { background: $color-google-plus; color: #fff; }
+.bgcolor-youtube, .bgcolor-hover-youtube:hover { background: $color-youtube; color: #fff; }
+.bgcolor-twitter, .bgcolor-hover-twitter:hover { background: $color-twitter; color: #fff; }
+.bgcolor-linkedin, .bgcolor-hover-linkedin:hover { background: $color-linkedin; color: #fff; }
+.bgcolor-facebook:hover { background: #fff; color: $color-facebook; border: 1px solid $color-facebook; }
+.bgcolor-google-plus:hover { background: #fff; color: $color-google-plus; border: 1px solid $color-google-plus;}
+.bgcolor-youtube:hover { background: #fff; color: $color-youtube; border: 1px solid $color-youtube; }
+.bgcolor-twitter:hover { background: #fff; color: $color-twitter; border: 1px solid $color-twitter; }
+.bgcolor-linkedin:hover { background: #fff; color: $color-linkedin; border: 1px solid $color-linkedin; }
+.social-circle { border-radius: 50%; text-align: center; }

@@ -383,10 +383,15 @@ class VSProductPublicController extends VSControllerPublic
             $modelAttribute->loadByObjects(array($category->getId() => $category));
         }
 
+       // Get tags
+		$modelTag = VSModel::load('Tag');
+		$tags = $modelTag->getPopular(VSSetting::s(VSRequest::vs(0) . '_public_detail_tags_limit', 20), 'quantity');
+			
         $this->view->make(array(
             'products'        => $products,
             'productCategory' => $category,
             'categories'      => $categories,
+			'tags'				=> $tags
         ));
     }
 
@@ -589,10 +594,15 @@ class VSProductPublicController extends VSControllerPublic
             $this->view->addNav($title);
         }
 
+        // Get tags
+		$modelTag = VSModel::load('Tag');
+		$tags = $modelTag->getPopular(VSSetting::s(VSRequest::vs(0) . '_public_detail_tags_limit', 20), 'quantity');
+
         $this->view->render('Product/search', array(
             'products'  => $products,
             'keyword'   => $title,
             'totalRows' => $totalRows,
+			'tags'				=> $tags,
         ));
     }
 
@@ -738,6 +748,9 @@ class VSProductPublicController extends VSControllerPublic
         $this->view->setTitleTag($this->lang->t('product_filter_title_tag'.$languageKey, 'Lọc sản phẩm'));
         $this->view->setMetaDescription($this->lang->t('product_filter_desc_tag'.$languageKey, 'Lọc sản phẩm'));
 
+        $modelTag = VSModel::load('Tag');
+		$tags = $modelTag->getPopular(VSSetting::s(VSRequest::vs(0) . '_public_detail_tags_limit', 20), 'quantity');
+
         $this->view->addNav($this->lang->t('product_filter_title_tag'));
         $this->view->render('Product/' . $template, array(
             'products'    => $products,
@@ -745,6 +758,7 @@ class VSProductPublicController extends VSControllerPublic
             'filterItems' => $filters,
             'filterPath'  => $filterPath,
             'totalRows'   => $this->model->getTotalRows(),
+			'tags'				=> $tags,
         ));
     }
 

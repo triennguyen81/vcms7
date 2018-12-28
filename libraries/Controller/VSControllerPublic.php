@@ -37,7 +37,7 @@ class VSControllerPublic extends VSController
         $this->module = VSModel::load('Module');
         $this->lang   = VSLanguagePublic::getInstance();
 
-        $publicTheme = VSGoogleAmp::isValid() ? VSGoogleAmp::getTheme() : VSSetting::s('global_public_theme', 'public');
+        $publicTheme = VSTheme::get();
 
         require_once VS_THEME_PATH . $publicTheme . DS . 'VSThemeLoader' . PHP_EXT;
         $publicThemePath = VS_THEME_PATH . $publicTheme . '/';
@@ -204,12 +204,11 @@ class VSControllerPublic extends VSController
             // ddd($reason);
             header('HTTP/1.0 404 Not Found', true, 404);
 
-            // if controller not found then call init & finalize when show page 404
-            if ($this->getClassName() === 'VSControllerPublic') {
-                // Commented by Tony Nguyen, this generate some settings or dynamic variable by URL
-                // $this->init();
-                // $this->finalize();
+            $publicLoader = VSThemeLoader::getInstance();
+            if(VSSystem::hasMethod($publicLoader, 'errorLoader')) {
+                $publicLoader->errorLoader($this);
             }
+
             // clear breadcrumb when view page 404
             $this->view->clearNav();
             $this->view->render('Error/404', array(

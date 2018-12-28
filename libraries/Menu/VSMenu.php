@@ -222,6 +222,6 @@ class VSMenu extends VSBinaryTree
         parent::__construct();
 
         $this->_entity = VSEntity::getInstance()->load($this);
-        $this->admin   = VSAdmin::getInstance()->getAuthenticated();
+        $this->admin   = VSAdmin::getAuthenticated();
     }
 }

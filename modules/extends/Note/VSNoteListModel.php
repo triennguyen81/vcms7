@@ -72,7 +72,7 @@ class VSNoteListModel extends VSModelBackend {
      {
          parent::__construct();
          $this->_entity = VSEntity::getInstance()->load($this);
-         $this->admin = VSAdmin::getInstance()->getAuthenticated();
+         $this->admin = VSAdmin::getAuthenticated();
      }
 
      public function getAll()

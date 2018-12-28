@@ -9,7 +9,24 @@
  */
 
 class VSHospitalBookingEntity extends VSEntity {
+    private $__department = null;
+
+    public function department() {
+        return $this->__department;
+    }
+
+    public function setDeparment(VSLabelEntity $department) {
+        $this->__department = $department;
+        return $this;
+    }
+
     public function getName() {
-        return $this->getFirstName().' '.$this->getLastName();
+        $lang = VSLanguage::loadLanguage();
+        $fullnameString = $lang->t('profile_fullname_var', '{last_name} {first_name}');
+
+        return strtr($fullnameString, [
+            '{last_name}' => $this->getLastName(),
+            '{first_name}' => $this->getFirstName()
+        ]);
     }
 }

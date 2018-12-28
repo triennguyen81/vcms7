@@ -38,15 +38,16 @@ class VSArticleModel extends VSModelBackend
      * @param  string $to
      * @return integer - Number of articles affected.
      */
-    public function replace($from = '', $to = '') {
-        if(empty($from)) {
+    public function replace($from = '', $to = '')
+    {
+        if (empty($from)) {
             throw new VSException('Bạn chưa nhập vào nội dung cần thay thế', 'article_replace_empty_from');
         }
 
-        $sql = 'UPDATE '.$this->_tableName.'
-            SET '.$this->_fieldPrefix.'content = REPLACE('
-            .$this->_fieldPrefix.'content,?,?)';
-        $result = $this->query($sql,[$from, $to]);
+        $sql = 'UPDATE ' . $this->_tableName . '
+            SET ' . $this->_fieldPrefix . 'content = REPLACE('
+        . $this->_fieldPrefix . 'content,?,?)';
+        $result = $this->query($sql, [$from, $to]);
 
         return $result;
     }
@@ -251,7 +252,7 @@ class VSArticleModel extends VSModelBackend
         // Make sure slug won't be duplicated when user input manually
         $data['slug'] = VSPath::getInstance()->doSlug($data['slug']);
         // Determine author
-        $posterId          = VSAdmin::getInstance()->getAuthenticated()->getId();
+        $posterId          = VSAdmin::getAuthenticated()->getId();
         $data['author_id'] = intval($posterId);
         // Proccess publishing time
         if (empty($data['publish'])) {
@@ -487,9 +488,9 @@ class VSArticleModel extends VSModelBackend
     public function getRecent($filters = [])
     {
         $filters['status'] = VSArticleStatus::NOT_DISABLE;
-        $filters['sort'] = [
-            'created_at' => 'DESC',
-            'published_at' => 'DESC'
+        $filters['sort']   = [
+            'created_at'   => 'DESC',
+            'published_at' => 'DESC',
         ];
 
         $articles = $this->getAll($filters);
@@ -546,10 +547,9 @@ class VSArticleModel extends VSModelBackend
         }
 
         if (isset($filters['status'])) {
-            if($filters['status'] == VSArticleStatus::NOT_DISABLE) {
-                $condition[] = 'a.' . $this->_fieldPrefix . 'status > '.VSArticleStatus::DISABLE;
-            }
-            else {
+            if ($filters['status'] == VSArticleStatus::NOT_DISABLE) {
+                $condition[] = 'a.' . $this->_fieldPrefix . 'status > ' . VSArticleStatus::DISABLE;
+            } else {
                 $condition[] = 'a.' . $this->_fieldPrefix . 'status=' . intval($filters['status']);
             }
         }
@@ -584,20 +584,22 @@ class VSArticleModel extends VSModelBackend
         $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
 
         $articles = [];
-        if(!empty($filters['load_authors'])) {
+        if (!empty($filters['load_authors'])) {
             $authorIds = [];
-            foreach($data as $row) {
-                $article = $this->parseEntity($row);
+            foreach ($data as $row) {
+                $article                     = $this->parseEntity($row);
                 $articles[$article->getId()] = $article;
-                $authorIds[] = $article->getAuthorId();
+                $authorIds[]                 = $article->getAuthorId();
             }
 
-            $authorIds  = array_unique($authorIds);
-            if(!empty($authorIds)) {
+            $authorIds = array_unique($authorIds);
+            if (!empty($authorIds)) {
                 $modelAdmin = VSModel::load('Admin');
                 $authors    = $modelAdmin->getAdmins($authorIds);
-                foreach($articles as $article) {
-                    if(!isset($authors[$article->getAuthorId()])) continue;
+                foreach ($articles as $article) {
+                    if (!isset($authors[$article->getAuthorId()])) {
+                        continue;
+                    }
 
                     $article->setAuthor($authors[$article->getAuthorId()]);
                 }
@@ -676,14 +678,56 @@ class VSArticleModel extends VSModelBackend
             VSFileHandler::requestFeatured('Article', VSArray::keys($article->articles()));
         }
 
+        $this->loadLogs($article);
+
         return $article;
+    }
+
+    public function loadLogs(VSArticleEntity $article, $filters = [])
+    {
+        $tableLog       = TABLE_PREFIX . 'logs';
+        $prefixLog      = 'logs_';
+        $tableArchieve  = TABLE_PREFIX . 'archieved_articles';
+        $prefixArchieve = 'archieved_articles_';
+        $sqlLog         = 'SELECT l.*, ar.* FROM ' . $tableLog . ' l
+            LEFT JOIN ' . $tableArchieve . ' ar
+                ON ar.' . $prefixArchieve . 'log_id = l.' . $prefixLog . 'id
+            WHERE l.' . $prefixLog . 'object_type = ' . $this->doQuote('Article') . '
+                AND l.' . $prefixLog . 'object_id = '.$article->getId().'
+            ORDER BY l.'.$prefixLog.'created_at DESC';
+
+        $limit = 10;
+        if(!empty($fitlers['limit'])) $limit = $filters['limit'];
+
+        $paging = true;
+        if(!empty($filters['paging'])) $paging = false;
+
+        $data = $this->getPagingByCustomSQL($sqlLog, $limit, $paging);
+
+        $modelLog = VSModel::load('Log');
+        $modelArchieve = VSModel::load($this, 'Archieve');
+
+        $logs = [];
+        foreach($data as $row) {
+            $log = $modelLog->parseEntity($row);
+            if(!empty($row[$prefixArchieve.'id'])) {
+                $archieve = $modelArchieve->parseEntity($row);
+                $log->setArchieve($archieve);
+            }
+
+            $logs[$log->getId()] = $log;
+        }
+
+        $article->setLogs($logs);
+
+        return $logs;
     }
 
     public function countByStatus($status = null)
     {
         $condition = "";
         if (null !== $status) {
-            $condition = $this->_fieldPrefix . 'status=' . intval($status);
+            $condition = $this->_fieldPrefix . 'status = ' . intval($status);
         }
 
         return $this->count($condition);

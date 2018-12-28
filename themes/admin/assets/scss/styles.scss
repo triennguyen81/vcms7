@@ -1,0 +1,72 @@
+body,
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
+    font-family: Calibri, Arial, Candara, Segoe, 'Segoe UI', Optima, Arial, sans-serif;
+}
+
+body:not([class*="skin-"]) .sidebar a { color: #fff; }
+.skin-blue .main-sidebar { background-color: rgba(40,40,40,.6) !important; }
+.skin-blue .main-header .navbar .dropdown-menu li a.btn-info { background-color: #00c0ef; }
+
+.sidebar-menu>li { border-top: 1px solid #666; border-bottom: 1px solid #434343; }
+body[class*="-light"] .sidebar-menu>li { border-top: 1px solid #fff; border-bottom: 1px solid #dbdbdb; }
+.sidebar-menu .treeview-menu>li:first-child { box-shadow: inset 0 3px 8px -4px rgba(0,0,0,1); }
+
+.main-header { box-shadow: 0 1px 3px 1px; }
+.main-sidebar, .left-sidebar { box-shadow: inset -3px 0 8px -4px rgba(0,0,0,1); }
+body[class*="-light"] .main-sidebar, body[class*="-light"] .left-sidebar { box-shadow: inset -3px 0 8px -4px rgba(0,0,0,.4); }
+.content-wraper, .right-side { background: #f9f9f9; }
+.control-sidebar { box-shadow: 0px 0 1px 0px #666; }
+
+.mce-tinymce.mce-fullscreen{
+    z-index: 9999
+}
+
+.sticky-wrapper {
+    width: 200px;
+}
+.datepicker.dropdown-menu {
+	z-index: 10002 !important;
+}
+
+.info-box-icon a { color: #fff; }
+.info-box-icon a:hover { color: #eeeeee; }
+.info-box-number a { color: #333; }
+
+/** CSS for File **/
+.icon-folder { color: #EAD946 }
+
+.list-files .featured { background: #E6C736; box-shadow: 5px 1px 10px 0 #343434; }
+.list-files .file-featured, .list-files .file-remove { z-index: 2; position: absolute; top: -8px; }
+.list-files .file-featured { left: -8px; }
+.list-files .file-featured .iradio_minimal-blue { box-shadow: 2px 2px 5px #888; border-radius: 10px; background-color: #fff; }
+.list-files .file-remove { right: -8px; }
+.list-files .file-not-approved { opacity: 0.5; }
+.list-files .file-approving-container { position: absolute; top: 10%; width: 90%; text-align: center; z-index: 1 }
+.list-files .file-approving-container .file-approving-text { border-radius: 5px; background: rgba(255,255,255,0.6); width: 85%; margin: 0 auto; padding: 10px; }
+.list-files .file-toolbar-container { color: #666; border: 1px solid #ccc; bottom: 5px; right: 5px; padding: 3px 10px; background: rgba(255, 255, 255, 0.8); z-index: 1; position: absolute; }
+.list-files .file-toolbar-container i { cursor: pointer; }
+
+div.picker-container div.col-md-1 div.btn-group {
+    right: 10px;
+}
+
+div.picker-container div.col-md-1 div.btn-group ul.dropdown-menu {
+    right : -26px !important;
+}
+
+.vs-select-list { position: relative; border: 1px solid #d2d6de; height: 34px; padding: 6px 12px; }
+.vs-select-list label { color: #999999; font-weight: normal; }
+.vs-select-list::after { right: 6px; content: ''; border-color: #888 transparent transparent transparent; border-style: solid; border-width: 5px 4px 0 4px; height: 0; margin-left: -4px; margin-top: -2px; position: absolute; top: 50%; width: 0; }
+.vs-select-list ul { z-index: 1; min-width: calc(100% + 2px); left: -1px; top: 32px; position: absolute; list-style: none; margin: 0; padding: 6px 12px; border: 1px solid #d2d6de; background: #fff; display: none; }
+.vs-select-list ul li { white-space: nowrap; padding: 3px 0; }
+.vs-select-list .icheckbox_minimal-blue { margin-right: 6px; }
+/** Make default height for RTE **/
+.vcms-rte { height: 300px; }
+.thumbnail { box-shadow: 3px 3px 6px -4px #000; }
+
+@media only screen and (max-width: 768px) {
+    div.picker-container div.btn-group {
+        float: right;
+        right: 24px !important;
+    }
+}

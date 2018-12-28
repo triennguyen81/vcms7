@@ -54,7 +54,7 @@ class VSPosAdminEventHandler extends VSEventHandler implements VSEventHandlerInt
     }
 
     public static function displayFormTabContent(VSAdminEntity $user = null) {
-        $admin = VSAdmin::getInstance()->getAuthenticated();
+        $admin = VSAdmin::getAuthenticated();
         if(!$admin->hasPermission('pos/owner')) return;
 
         try {
@@ -81,7 +81,7 @@ class VSPosAdminEventHandler extends VSEventHandler implements VSEventHandlerInt
     }
 
     public static function displayFormTab() {
-        $admin = VSAdmin::getInstance()->getAuthenticated();
+        $admin = VSAdmin::getAuthenticated();
         if(!$admin->hasPermission('pos/owner')) return;
 
         echo '<li>

@@ -54,6 +54,7 @@ class VSFrontpageBackendController extends VSControllerBackend
     {
         if (VSSetting::s('global_admin_dashboard', 1)) {
             $vars = [
+                'VIRTUAL' => VSVirtual::getInstance(),
                 'recentArticles' => $this->__getRecentArticles(),
                 'totalArticles' => $this->__getTotalArticles()
             ];
@@ -91,35 +92,42 @@ class VSFrontpageBackendController extends VSControllerBackend
             // ddd($vars['admins'][12]->lastLogin()->humanDiff());
             // $totalMember = count($members);
 
-            // Get news of vietsol.net
-            if (VSSetting::s('admin_dashboard_enable_news_feed', 1)) {
-                $response = VSRequest::doGet('https://www.vietsol.net/rss/tin-tuc-viet-solution',[],[
-                    'transport' => VSRequest::TRANSPORT_SOCKET
-                ]);
-                if (false !== $response) {
-                    $rss = VSXML::parse($response->body);
+            try {
+                // Get news of vietsol.net
+                if (VSSetting::s('admin_dashboard_enable_news_feed', 1)) {
+                    $response = VSRequest::doGet('https://www.vietsol.net/rss/tin-tuc-viet-solution',[],[
+                        'transport' => VSRequest::TRANSPORT_SOCKET,
+                        'timeout' => 0.03,
+                        'connect_timeout' => 0.01
+                    ]);
+                    if (false !== $response) {
+                        $rss = VSXML::parse($response->body);
+                    }
+
+                    if (false !== $rss) {
+                        $vars['VSNews'] = $rss->channel->item;
+                    }
                 }
 
-                if (false !== $rss) {
-                    $vars['VSNews'] = $rss->channel->item;
+                // Get news of vietsol.net
+                if (VSSetting::s('admin_dashboard_enable_blog_feed', 1)) {
+                    $response = VSRequest::doGet('https://blog.vietsol.net/article/rss/article',[],[
+                        'transport' => VSRequest::TRANSPORT_SOCKET,
+                        'timeout' => 0.03,
+                        'connect_timeout' => 0.01
+                    ]);
+
+                    if (false !== $response) {
+                        $rss = VSXML::parse($response->body);
+                    }
+
+                    if (false !== $rss) {
+                        $vars['VSTechNews'] = $rss->channel->item;
+                    }
+
                 }
             }
-
-            // Get news of vietsol.net
-            if (VSSetting::s('admin_dashboard_enable_blog_feed', 1)) {
-                $response = VSRequest::doGet('https://blog.vietsol.net/article/rss/article',[],[
-                    'transport' => VSRequest::TRANSPORT_SOCKET
-                ]);
-
-                if (false !== $response) {
-                    $rss = VSXML::parse($response->body);
-                }
-
-                if (false !== $rss) {
-                    $vars['VSTechNews'] = $rss->channel->item;
-                }
-
-            }
+            catch(VSException $e) {}
 
             // $vsnew = $rss->channel->item;
             // End news
@@ -164,7 +172,9 @@ class VSFrontpageBackendController extends VSControllerBackend
                 $vars['atmOrder']      = $modelOrder->countByStatus(VSOrderStatus::PENDING_ATM);
                 $vars['deliveOrder']   = $modelOrder->countByStatus(VSOrderStatus::DELIVERY);
                 $vars['unpaidOrder']   = $modelOrder->countByStatus(VSOrderStatus::PENDING_UNPAID);
-                $vars['itemOrders']    = $modelOrder->getAll();
+                $vars['itemOrders']    = $modelOrder->getAll([
+                    'sort' => [ 'id' => 'DESC' ]
+                ]);
             }
 
             // Render fronpage  template

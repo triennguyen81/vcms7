@@ -212,7 +212,7 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
                 ->dropIndex(array('files_id', 'object_type', 'item_id'))
         ->addVersion('2.0.6')
             ->addTable('file_data')
-                ->addColumn('is_approved')->setTinyInt(1)->unsigned()->defaultValue(0)->addComment('Trạng thái chờ duyệt')
+                ->addColumn('is_approved')->setTinyInt(1)->unsigned()->defaultValue(1)->addComment('Trạng thái chờ duyệt')
         ->addVersion('2.0.7')
         ->addTable('file_data')
             ->addColumn('visible')->setTinyInt(1)->unsigned()->defaultValue(1)->addComment('Hiển thị')

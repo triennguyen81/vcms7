@@ -4,7 +4,9 @@
 {% block body %}
 <div class="login-box">
     <div class="login-logo">
-        <b>Viet Solution</b> CMS {{ SETTING.s('vcms_version', "7.0") }}
+        {% if SETTING.s('cms_login_logo', '') is empty %}
+        <b>Viet Solution</b> CMS {{ constant('VERSION') }}
+        {% else %}<img src="{{ SETTING.s('cms_login_logo', '') }}" class="img-responsive">{% endif %}
     </div>
     {% include 'partials/messages.tpl' %}
     <!-- /.login-logo -->

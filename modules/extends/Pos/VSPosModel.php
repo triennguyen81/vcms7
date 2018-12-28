@@ -52,7 +52,7 @@ class VSPosModel extends VSModelERP
         $this->modelTarget         = VSModel::load($this, 'Target/');
         $this->modelTargetPrice    = VSModel::load($this, 'Target/TargetPrice');
         $this->modelTargetWeekdays = VSModel::load($this, 'Target/TargetWeekdays');
-        $this->admin               = VSAdmin::getInstance()->getAuthenticated();
+        $this->admin               = VSAdmin::getAuthenticated();
     }
 
     /**

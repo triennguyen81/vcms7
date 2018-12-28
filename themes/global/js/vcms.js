@@ -27,6 +27,14 @@ window.onload = function() {
  * @type {Object}
  */
 var $vs = {
+    touchHandle: function($callback) {
+        if(('ontouchstart' in window) || window.DocumentTouch && document instanceof DocumentTouch) {
+            $('body').addClass('touch');
+            if(typeof $callback == 'function') {
+                $callback();
+            }
+        }
+    },
     hideMessage: function() {
         $('.ajax-message').hide('slow');
     },
@@ -138,10 +146,11 @@ var $vs = {
      * @param  {selector} $container - The jQuery selector that hold the menu.
      */
     activateMenu: function($container, $path) {
-        if(!$vs.isDefined($path) && $path !== false) $path = window.location.href;
+        if(!$vs.isDefined($path) && $path !== false) $path = window.location.pathname;
 
-        var $item = $($container+" a").filter(function(){
-            return this.href == $path;
+        var $item = $($container+' a').filter(function() {
+            console.log($path);;
+            return this.pathname == '/'+$path;
         }).parent();
 
         $item.addClass('active');

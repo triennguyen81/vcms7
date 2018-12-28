@@ -94,6 +94,15 @@ class VSModel
     }
 
     /**
+     * Check if the data has a field.
+     * @param  string  $fieldName - Field name to check.
+     * @return boolean
+     */
+    public function hasField($fieldName) {
+        return $this->_entity->hasField($fieldName);
+    }
+
+    /**
      * Get field prefix for tag module to get object.
      * @return string
      */

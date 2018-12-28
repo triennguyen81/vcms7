@@ -53,7 +53,7 @@ class VSTagPublicController extends VSControllerPublic
             $titleTag = $tag->getTitleTag();
             if (empty($titleTag)) {
                 $titleTag = $this->lang->t(VSRequest::vs(2) . '_tag_title_tag_prefix', 'Chủ đề: ')
-                . $tag->getName() . $this->lang->t(VSRequest::vs(2) . '_tag_title_tag_suffix', '');
+                . $tag->getName();
             }
 
             $this->view->setTitleTag($titleTag);
@@ -76,7 +76,9 @@ class VSTagPublicController extends VSControllerPublic
             }
             $this->view->setMetaDescription($metaDescription);
 
-            $contents = $this->model->getContents($moduleName, $tagSlug, VSSetting::s(VSRequest::vs(2) . '_tag_public_limit', 12));
+            $contents = $this->model->getContents($moduleName, $tagSlug, [
+                'limit' => VSSetting::s(VSRequest::vs(2) . '_tag_public_limit', 12)
+            ]);
 
             $templatePath = $this->__getTemplatePath($moduleName);
             VSFileHandler::requestFeatured(VSString::ucFirst($moduleName), VSArray::keys($contents));
@@ -85,10 +87,15 @@ class VSTagPublicController extends VSControllerPublic
             $this->view->addNav($tag->getName(), $tagPath . '/' . $tag->getSlug());
             $this->view->setCanonical(VSURL::base() . $tagPath . '/' . $tag->getSlug());
 
+           // Get tags
+			$modelTag = VSModel::load('Tag');
+			$tags = $modelTag->getPopular(VSSetting::s(VSRequest::vs(0) . '_public_detail_tags_limit', 20), 'quantity');
+		
             $this->view->render($templatePath, array(
                 'tag'         => $tag,
                 'tagContents' => $contents,
                 'moduleName'  => $moduleName,
+				'tags'				=> $tags,
             ));
         } catch (VSException $e) {
             $this->error404();

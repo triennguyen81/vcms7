@@ -565,7 +565,7 @@ class VSPosSaleModel extends VSModelERP
         $this->_entity = VSEntity::getInstance()->load($this);
 
         $this->modelOrder = VSModel::load('Order');
-        $this->admin      = VSAdmin::getInstance()->getAuthenticated();
+        $this->admin      = VSAdmin::getAuthenticated();
     }
 
     public function getAll($active = false)

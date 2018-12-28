@@ -1,3 +1,39 @@
+{% if article.getId %}
+<script>
+$(document).ready(function() {
+    {% if editingPerson is not empty %}
+    $vsAdmin.blockPage(
+        '<h4 class="text-yellow"><i class="fa fa-warning"></i> {% lang article_editing = '<b>%s</b> đang chỉnh sửa bài viết này' editingPerson.getFullname %}</h4>'
+        + '<h2>{% lang article_editing_question = 'Bạn muốn lấy quyền chỉnh sửa?' %}</h2>'
+        + '<div class="btn-group">'
+        + '<a href="{{ MODULE_URL }}index" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = 'Quay lại' %}</a>'
+        + '<a id="btn-take-over" href="#" class="btn btn-primary"><i class="fa fa-arrow-circle-up"></i> {% lang global_btn_accept = 'Đồng ý' %}</a>'
+        + '</div>'
+    );
+
+    $('body').on('click', '#btn-take-over', function() {
+        $vsAdmin.post('{{ MODULE_URL }}takeOverAction', {
+            data: { articleId: {{ article.getId }}},
+            success: function() {
+                $allowUpdate = true;
+                $vsAdmin.unblockPage();
+            },
+            fail: function() {}
+        });
+    });
+
+    {% endif %}
+    $vsBrowser.close(function() {
+        $vsAdmin.post('{{ MODULE_URL }}removeEditAction', {
+            data: { articleId: {{ article.getId }}},
+            success: function() {},
+            fail: function() {}
+        });
+    });
+});
+</script>
+{% endif %}
+
 {% if SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 1) %}
     {% include 'Attribute/form.input.js.tpl' %}
 {% endif %}
@@ -20,6 +56,7 @@
     {% include 'Product/list.products.js.tpl' %}
 
 <script>
+
 $('#product-list').on('click','.remove-product',function(){
     var $productItem = $(this).parents('.product-item');
     {% if article.getId %}
@@ -46,8 +83,38 @@ $('#product-list').on('click','.remove-product',function(){
 {% endif %}
 <script src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js" type="text/javascript"></script>
 <script src="{{ VENDOR_THEME_URL }}bootstrap-number-input/bootstrap-number-input.js" type="text/javascript"></script>
+<script src="{{ GLOBAL_ASSETS_URL }}js/vs.system.js" type="text/javascript"></script>
+<script src="{{ GLOBAL_ASSETS_URL }}js/vs.browser.js" type="text/javascript"></script>
 <script>
+var $allowUpdate = {{ editingPerson is not empty?'false':'true' }};
 $(document).ready(function(){
+    var $intervalUpdate = setInterval(function() {
+        if(!$allowUpdate) return;
+
+        $('#btn-submit').prop('disabled', true).text('{% lang global_btn_auto_saving = 'Đang lưu' %}');
+        $vsAdmin.post('{{ MODULE_URL }}update', {
+            data: $('#frm').serialize(),
+            success: function($response) {
+                if($response.isTakenOver == true) {
+                    clearInterval($intervalUpdate);
+                    $vsAdmin.blockPage(
+                        '<h4 class="text-yellow"><i class="fa fa-warning"></i> <b>' + $response.takener + '</b>{% lang article_taken_over = 'đã lấy quyền chỉnh sửa và đang chỉnh sửa bài viết này' %}</h4>'
+                        + '<p>{% lang article_taken_over_message = 'Bài viết của bạn đã được lưu thành một phiên bản trong lịch sử bài viết để có thể xem và phục hồi' %}'
+                        + '<div class="btn-group">'
+                        + '<a href="{{ MODULE_URL }}index" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = 'Quay lại' %}</a>'
+                        + '</div>'
+                    );
+                }
+                if($('#article-id').val() == '' && $response.data.articleId > 0) {
+                    $('#article-id').val($response.data.articleId);
+                }
+
+                $('#btn-submit').prop('disabled', false).html('<i class="fa fa-save"></i> {% lang global_btn_save = 'Lưu' %}');
+            },
+            fail: function() {}
+        });
+    }, 10000);
+
     $('.ch-count').keyup(function(){
         var $id = $(this).attr('id');
         var $maxLength = $(this).data('max-length');

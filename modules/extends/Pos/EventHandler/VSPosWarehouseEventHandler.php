@@ -23,7 +23,7 @@
       */
      public static function getWarehouseFilters() {
          $modelPos = VSModel::load('Pos');
-         $user = VSAdmin::getInstance()->getAuthenticated();
+         $user = VSAdmin::getAuthenticated();
 
          $filters['ids'] = $modelPos->getWarehouseIdsByUser($user);
 

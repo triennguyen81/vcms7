@@ -134,7 +134,7 @@ $(document).ready(function() {
 });
 
 $(document).on('click', '.task-groups .close', function() {
-    blockPage();
+    $vsAdmin.blockPage();
 
     var obj = $(this);
 
@@ -145,15 +145,15 @@ $(document).on('click', '.task-groups .close', function() {
         },
         success: function($response) {
             obj.parent().remove();
-            unBlockPage();
+            $vsAdmin.unblockPage();
         },
         fail: function($response) {
             $vsAdmin.showError($response.message);
-            unBlockPage();
+            $vsAdmin.unblockPage();
         }
     });
 
-    unBlockPage();
+    $vsAdmin.unblockPage();
 });
 </script>
 {% endblock custom_js %}

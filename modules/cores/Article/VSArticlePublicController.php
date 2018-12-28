@@ -206,7 +206,16 @@ class VSArticlePublicController extends VSControllerPublic
             }
         }
 
-        if (VSSetting::s($moduleName . '_status_highlight', 0) && VSSetting::s($moduleName . '_public_category_show_highlight', 1)) {
+        if (VSSetting::s($moduleName . '_public_category_load_children', 0)) {
+            $childrens = $this->modelCategory->getChildren($categoryId);
+            if (!empty($childrens)) {
+                $cateIds = VSArray::merge($cateIds, VSArray::keys($childrens));
+            }
+
+            $category->setChildren($childrens);
+        }
+
+        if (VSSetting::s($moduleName . '_status_highlight', 0) && VSSetting::s($moduleName . '_public_category_show_highlight', 0)) {
             $filters['limit']  = VSSetting::s($moduleName . '_public_category_highlight_limit', 1);
             $filters['status'] = VSArticleStatus::HIGHLIGHT;
 
@@ -519,6 +528,10 @@ class VSArticlePublicController extends VSControllerPublic
         if(isset($filters['type'])) {
             $filters['modules'] = [ $filters['type'] ];
             unset($filters['type']);
+        } else {
+            if(!empty(VSSetting::s('article_search_modules', ''))) {
+                $filters['modules'] = VSString::explode(VSSetting::s('article_search_modules'), ',');
+            }
         }
 
         try {
@@ -526,16 +539,20 @@ class VSArticlePublicController extends VSControllerPublic
             $filters['paging'] = VSSetting::s(VSRequest::vs(0) . '_public_search_paging', 1);
 
             if(!empty($filters['keyword'])) $filters['search'] = $filters['keyword'];
+            else {
+                throw new VSException('Vui lòng nhập từ khóa tìm kiếm', 'article_search_empty_keyword');
+            }
+
             $articles = $this->model->getAll($filters);
+
+            $articleQuantity = count($articles);
+            if ($articleQuantity > 0) {
+                VSAlert::setSuccess(sprintf($this->lang->t('article_search_success', 'Tìm được <strong>%d</strong> bài viết với từ khoá <strong>%s</strong>.'), $articleQuantity, $keyword));
+            } else {
+                VSAlert::setSuccess(sprintf($this->lang->t('article_find_not_found', 'Không có bài viết nào phù hợp với từ khoá <strong>%s</strong>.'), $keyword));
+            }
         } catch (VSException $e) {
             VSAlert::setError($e->message());
-        }
-
-        $articleQuantity = count($articles);
-        if ($articleQuantity > 0) {
-            VSAlert::setSuccess(sprintf($this->lang->t('article_search_success', 'Tìm được <strong>%d</strong> bài viết với từ khoá <strong>%s</strong>.'), $articleQuantity, $keyword));
-        } else {
-            VSAlert::setSuccess(sprintf($this->lang->t('article_find_not_found', 'Không có bài viết nào phù hợp với từ khoá <strong>%s</strong>.'), $keyword));
         }
 
         VSFileHandler::requestFeatured('Article', VSArray::keys($articles));

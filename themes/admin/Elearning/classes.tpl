@@ -165,7 +165,7 @@ $('#modal-confirm').on('show.bs.modal', function (event) {
 <!-- Set status class -->
 <script>
 function setStatus(itemId, status, suffix) {
-    blockPage();
+    $vsAdmin.blockPage();
 
     var url = '{{ MODULE_URL }}statusclass/' + status;
     if(typeof suffix !== 'undefined') url += suffix;
@@ -189,11 +189,11 @@ function setStatus(itemId, status, suffix) {
         notie.alert(3, "Request failed: " + textStatus,3 );
     });
 
-    unBlockPage();
+    $vsAdmin.unblockPage();
 }
 
 function sendEmail(classid){
-    blockPage();
+    $vsAdmin.blockPage();
     $("#class-box").append("<div class='overlay'><i class='fa fa-refresh fa-spin'></i></div>");
     var url = '{{ MODULE_URL }}sendemail/' + classid;
     $.get(url,{classid: classid}).done(function(data) {
@@ -211,7 +211,7 @@ function sendEmail(classid){
         $(".overlay").remove();
     });
 
-    unBlockPage();
+    $vsAdmin.unblockPage();
 }
 
 </script>

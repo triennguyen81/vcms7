@@ -12,12 +12,15 @@
               {% for item in recentArticles|slice(0, 10) %}
                 <li class="item">
                 <div class="product-img">
-                    <img src="{{ FILE.getFeatured(item).getThumbURL(50,50) }}">
+                    <img class="thumbnail" src="{{ FILE.getFeatured(item).getThumbURL(50,50) }}">
                   </div>
                   <div class="product-info">
+                      <div class="pull-right text-right">
+                          <span class="label label-warning">{{item.getCreatedAt}}</span><br />
+                          <a href="{{ BASE_URL }}{{ item.getVirtual }}" class="label label-info">{{ LANG.t(item.getVirtual~'_module_name', VIRTUAL.getByClass(item.getVirtual).getName) }}</a>
+                      </div>
                       <a title="{% lang noedit article_edit_hint = 'Bấm vào đây để chỉnh sửa tiêu đề' %}" data-name="title" class="editable-text product-title" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getTitle }}" data-url="{{ BASE_URL }}/article/updateField" href="javascript:void(0);">
                           {{ STRING.safeTruncate(item.getTitle, 80) }}
-                          <span class="label label-warning pull-right">{{item.getCreatedAt}}</span>
                       </a>
                       <i class="help-block">{% lang frontpage_article_posted_by = 'Gửi bởi' %}: {{ item.author.getFirstName }}</i>
                   </div>

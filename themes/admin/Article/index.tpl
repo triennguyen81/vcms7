@@ -6,9 +6,7 @@
 
 {% block custom_css %}
 <style type="text/css">
-.sticky-wrapper {
-    width: 100%
-}
+.sticky-wrapper { width: 100% }
 </style>
 {% endblock %}
 
@@ -154,16 +152,7 @@
                                 <hasperm>{% lang article_status = 'Trạng thái' %}</hasperm>
                             </th>
                         {% endperm %}
-                        {% hasperm REQUEST.vs(0)~'/edit' %}
-                            <th style="width: 40px">
-                                <hasperm>{% lang article_edit = 'Sửa' %}</hasperm>
-                            </th>
-                        {% endperm %}
-                        {% hasperm REQUEST.vs(0)~'/delete' %}
-                            <th style="width: 40px">
-                                <hasperm>{% lang article_delete = 'Xoá' %}</hasperm>
-                            </th>
-                        {% endperm %}
+                        <th style="width: 100px">{% lang global_action = 'Tác vụ' %}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -187,12 +176,15 @@
                             <td>
                             {% if FILE.getFeatured(article) is not empty %}
                                 <a href="{{ FILE.getFeatured(article).getURL }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ FILE.getFeatured(article).getFileName }}" title="{% lang noedit file_view_image = 'Xem hình đầy đủ' %}">
-                                    <img src="{{ FILE.getFeatured(article).getThumbURL(100, 90) }}" alt="{{ FILE.getFeatured(article).file.getName }}" />
+                                    <img class="thumbnail" src="{{ FILE.getFeatured(article).getThumbURL(100, 90) }}" alt="{{ FILE.getFeatured(article).file.getName }}" />
                                 </a>
                             {% endif %}
                             </td>
                         {% endif %}
                         <td>
+                            {% if actions[article.getId] is not empty and actions[article.getId] != ADMIN.getId %}
+                            <p class="text-yellow"><i class="fa fa-warning"></i> {% lang article_editing = '<b>%s</b> đang chỉnh sửa bài viết này' actioners[actions[article.getId]].getFullname %}</p>
+                            {% endif %}
                             {% if SETTING.s(REQUEST.vs(0) ~ '_show_public_link', 1) %}
                                 <a href="{{ ROOT_URL }}{{ languageBase }}{{ article.getItemSlug }}" target="_blank" title="{% lang noedit article_view_public_title = 'Xem nội dung ngoài website' %}"><i class="fa fa-external-link"></i></a>
                             {% endif %}
@@ -235,20 +227,18 @@
                             {% endif %}
                             </td>
                         {% endperm %}
-                        {% hasperm REQUEST.vs(0)~'/edit' %}
-                            <td>
-                            {% if ADMIN.hasPermission(REQUEST.vs(0)~'/editAll') or ADMIN.getId == article.getAuthorId %}
-                                <a title="{% lang noedit article_btn_edit_hint = 'Sửa nội dung bài này' %}" href="{{ MODULE_URL }}edit/{{ article.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ paramsReturn is defined ? '&' ~ paramsReturn }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>
-                            {% endif %}
-                            </td>
-                        {% endperm %}
-                        {% hasperm REQUEST.vs(0)~'/delete' %}
-                            <td>
-                            {% if ADMIN.hasPermission(REQUEST.vs(0)~'/deleteAll') or ADMIN.getId == article.getAuthorId %}
-                                <a title="{% lang noedit article_btn_delete_hint = 'Xoá bài này' %}" data-url="{{ MODULE_URL }}delete/{{ article.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
-                            {% endif %}
-                            </td>
-                        {% endperm %}
+                        <td class="btn-group">
+                            {% hasperm REQUEST.vs(0)~'/edit' %}
+                                {% if ADMIN.hasPermission(REQUEST.vs(0)~'/editAll') or ADMIN.getId == article.getAuthorId %}
+                                    <a class="btn btn-info" title="{% lang noedit article_btn_edit_hint = 'Sửa nội dung bài này' %}" href="{{ MODULE_URL }}edit/{{ article.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ paramsReturn is defined ? '&' ~ paramsReturn }}"><i class="fa fa-edit"></i></a>
+                                {% endif %}
+                            {% endperm %}
+                            {% hasperm REQUEST.vs(0)~'/delete' %}
+                                {% if ADMIN.hasPermission(REQUEST.vs(0)~'/deleteAll') or ADMIN.getId == article.getAuthorId %}
+                                    <a class="btn btn-danger" title="{% lang noedit article_btn_delete_hint = 'Xoá bài này' %}" data-url="{{ MODULE_URL }}delete/{{ article.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="fa fa-close"></i></a>
+                                {% endif %}
+                            {% endperm %}
+                        </td>
                     </tr>
                 {% endfor %}
                 </tbody>

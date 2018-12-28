@@ -69,7 +69,7 @@ class VSLanguageNode extends \Twig_Node
         }
 
         $text  = $lang->t($key, $value);
-        $admin = VSAdmin::getInstance()->getAuthenticated();
+        $admin = VSAdmin::getAuthenticated();
 
         if(defined('VS_ADMIN') && $admin instanceof VSAdminEntity
         && $admin->mode() == 'language') {

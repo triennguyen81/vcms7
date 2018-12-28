@@ -12,7 +12,7 @@
     clear: both;
 }
 .order-action .btn-group { display: none; margin-top: 5px; }
-tbody tr { height: 90px; }
+#table-order tbody tr { height: 90px; }
 tr:hover .btn-group { display: block; }
 
 </style>
@@ -36,7 +36,7 @@ tr:hover .btn-group { display: block; }
             </div>
             <div class="box-body">
                 <div class="table-responsive">
-                    <table class="table table-hover table-striped">
+                    <table id="table-order" class="table table-hover table-striped">
                         <thead>
                             <tr>
                                 <th><a title="{% lang global_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">
@@ -96,7 +96,7 @@ function refreshOrder() {
 }
 {% endif %}
 $('#order-data').on('change','.order-status',function(){
-    blockPage();
+    $vsAdmin.blockPage();
 
     var url = "{{ MODULE_URL }}updatestatus";
     var status = $(this).val();
@@ -107,11 +107,11 @@ $('#order-data').on('change','.order-status',function(){
         }
         else notie.alert(3, data.message,3 );
 
-        unBlockPage();
+        $vsAdmin.unblockPage();
     })
     .fail(function( jqXHR, textStatus ) {
         notie.alert(3, "Request failed: " + textStatus,3 );
-        unBlockPage();
+        $vsAdmin.unblockPage();
     });
 });
 </script>

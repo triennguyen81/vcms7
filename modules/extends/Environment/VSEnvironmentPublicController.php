@@ -42,6 +42,8 @@ class VSEnvironmentPublicController extends VSControllerPublic
     }
 
     public function wasteWater() {
+        $this->view->addNav($this->lang->t('environment_wastewater_nav', 'Quản lý nước thải'), 'environment/wastewater');
+
         $apiControllerName = VSSetting::s('environment_waste_water_api', 'Qtsc');
         $apiController = $this->model->getAPIController($apiControllerName, $this);
 
@@ -56,8 +58,47 @@ class VSEnvironmentPublicController extends VSControllerPublic
         $apiController->$requestAction();
     }
 
+    public function postLightening() {
+        $apiControllerName = VSSetting::s('environment_lightening_api', 'Qtsc');
+        $apiController = $this->model->getAPIController($apiControllerName, $this);
+
+        $requestAction = $this->request->vs(2);
+        if(empty($requestAction)) $requestAction = 'index';
+
+        $requestAction = 'postLightening'.VSString::toTitle($requestAction);
+        if(!VSSystem::hasMethod($apiController, $requestAction)) {
+            throw new VSException(__METHOD__.' - Request method `'.$requestAction.'` not found');
+        }
+
+        $apiController->$requestAction();
+    }
+
+    public function lightening() {
+        $this->view->addNav($this->lang->t('environment_lightening_nav', 'Quản lý chiếu sáng'), 'environment/lightening');
+
+        $apiControllerName = VSSetting::s('environment_lightening_api', 'Qtsc');
+        $apiController = $this->model->getAPIController($apiControllerName, $this);
+
+        $requestAction = $this->request->vs(2);
+        if(empty($requestAction)) $requestAction = 'index';
+
+        $requestAction = 'lightening'.VSString::toTitle($requestAction);
+        if(!VSSystem::hasMethod($apiController, $requestAction)) {
+            throw new VSException(__METHOD__.' - Request method `'.$requestAction.'` not found');
+        }
+
+        $apiController->$requestAction();
+    }
+
     public function index()
     {
-        $this->view->make();
+        $apiControllerName = VSSetting::s('environment_lightening_api', 'Qtsc');
+        $apiController = $this->model->getAPIController($apiControllerName, $this);
+
+        if(!VSSystem::hasMethod($apiController, 'index')) {
+            throw new VSException(__METHOD__.' - Request method `index` not found');
+        }
+
+        $apiController->index();
     }
 }

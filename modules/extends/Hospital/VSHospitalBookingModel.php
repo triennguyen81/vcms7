@@ -15,6 +15,35 @@ class VSHospitalBookingModel extends VSModelBackend {
      protected $_fieldPrefix    = 'hospital_bookings_';
      //protected $_multipleCategory = true;
 
+     public function getItem($bookingId = 0, $reload = false) {
+         $booking = parent::getItem($bookingId, $reload);
+
+         if(!empty($booking->getDepartmentId())) {
+             try {
+                 $modelLabel = VSModel::load('Label');
+                 $department = $modelLabel->getItem($booking->getDepartmentId());
+                 $booking->setDeparment($department);
+             }
+             catch(VSException $e) {}
+         }
+
+         return $booking;
+     }
+
+     public function add($data = []) {
+         $modelLabel = VSModel::load('Label');
+
+         if(!empty($data['department_id'])) {
+             try {
+                 $department = $modelLabel->getItem($data['department_id']);
+                 $data['department_title'] = $department->getTitle();
+             }
+             catch(VSException $e) {}
+         }
+
+         return parent::add($data);
+     }
+
      /**
       * Get instance of object for Singleton.
       * @return $__instance - Instance of object.

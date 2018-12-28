@@ -3,6 +3,7 @@
 <style type="text/css">
 #alphabet-list { display: inline-block; }
 #alphabet-list a { padding-right: 10px; }
+.avatar { padding: 2px; background: #eee; box-shadow: 1px 1px 6px -2px #000; border: 1px solid #ccc; border-radius: 50%; }
 </style>
 {% endblock %}
 {% block header %}{% lang admin_header = 'Tài khoản quản trị viên' %}{% endblock %}
@@ -29,7 +30,7 @@
                     <thead>
                         <tr>
                             <th><a title="{% lang noedit article_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}all&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">ID</a></th>
-                            <!-- <th>{% lang admin_avatar = 'Hình' %}</th> -->
+                            <th>{% lang admin_avatar = 'Hình' %}</th>
                             <th><a title="{% lang noedit article_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}all&sort=last_name{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang admin_lastname = 'Họ' %}</a></th>
                             <th><a title="{% lang noedit article_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}all&sort=first_name{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang admin_firstname = 'Tên' %}</a></th>
                             <th><a title="{% lang noedit article_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}all&sort=email{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang admin_email = 'Email' %}</a></th>
@@ -43,6 +44,7 @@
                         </tr>
                         <tr>
                             <form action="{{ MODULE_URL }}search" method="post">
+                            <th></th>
                             <th></th>
                             <th><input name="last_name" type="text" class="form-control" /></th>
                             <th><input name="first_name" type="text" class="form-control" /></th>
@@ -58,7 +60,7 @@
                     {% for row in admins %}
                         <tr>
                             <td>{{ row.id }}</td>
-                            {# <td>{{ adminImgs[row.getId].getImageThumbUrl(100,100) }}</td> #}
+                            <td><img class="avatar" src="{{ FILE.getFeatured(row).getThumbURL(60,60) }}"></td>
                             <td>{{ row.getLastName }}</td>
                             <td>{{ row.getFirstName }}</td>
                             <td>{{ row.getEmail }}</td>

@@ -278,12 +278,20 @@ class VSContactPublicController extends VSControllerPublic
 
         if (!empty($errors)) {
             VSAlert::setError($errors);
+
+            $modelInformation = VSModel::load($this->model, 'Information');
+            $informations = $modelInformation->getAll(
+                ['status' => 1]
+            );
+            VSFileHandler::requestFeatured(VSRequest::vs(0).'_information', VSArray::keys($informations));
+
             $captcha = VSCaptcha::create();
 
             $this->view->render('Contact/index', array(
                 'contactContent' => VSString::htmlDecode(VSLanguagePublic::getInstance()->t('contact_content')),
                 'contact'        => $this->model->parseEntity($this->request->post(), $this->model->getFieldPrefix()),
                 'captcha'        => $captcha->imageURL(),
+                'informations' => $informations
             ));
         }
     }

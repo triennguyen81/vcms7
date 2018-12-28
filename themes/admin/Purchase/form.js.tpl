@@ -33,7 +33,7 @@ jQuery(function ($) {
             if(k > 0){
                 return false;
             }
-            blockPage();
+            $vsAdmin.blockPage();
 			var url = '{{ MODULE_URL }}add_product';
 			$.get(url,{ id: id })
 		    .done(function(data) {
@@ -51,7 +51,7 @@ jQuery(function ($) {
 		    .fail(function( jqXHR, textStatus ) {
 		        notie.alert(3, "Request failed: " + textStatus,3 );
 		    });
-			unBlockPage();
+			$vsAdmin.unblockPage();
 		});
 
         //This is function remove item product from list order

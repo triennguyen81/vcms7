@@ -163,7 +163,7 @@ $(document).on('click', '#list-selected .close', function() {
 });
 
 $(document).on('click', '.email-groups .close', function() {
-    blockPage();
+    $vsAdmin.blockPage();
 
     var obj = $(this);
 
@@ -174,15 +174,15 @@ $(document).on('click', '.email-groups .close', function() {
         },
         success: function($response) {
             obj.parent().remove();
-            unBlockPage();
+            $vsAdmin.unblockPage();
         },
         fail: function($response) {
             $vsAdmin.showError($response.message);
-            unBlockPage();
+            $vsAdmin.unblockPage();
         }
     });
 
-    unBlockPage();
+    $vsAdmin.unblockPage();
 });
 
 $(document).ready(function(){

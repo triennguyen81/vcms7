@@ -105,7 +105,7 @@
 
 <script>
     $('#stores_id').on('change',function(){
-        blockPage();
+        $vsAdmin.blockPage();
         var store = $(this).val();
         var datetime = $("#date").val();
 
@@ -128,7 +128,7 @@
         .fail(function( jqXHR, textStatus ) {
             notie.alert(3, "Request failed: " + textStatus,3 );
         });
-        unBlockPage();
+        $vsAdmin.unblockPage();
     })
 
     $("#date").change(function(){

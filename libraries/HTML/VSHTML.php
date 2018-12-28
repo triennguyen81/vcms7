@@ -13,6 +13,25 @@ use PHPHtmlParser\Dom;
 
 class VSHTML
 {
+    private static $__instance = null;
+
+    /**
+     * GetInstance
+     * @return $__instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    public function __construct()
+    {
+    }
+    
     /**
      * Load string with HTML format to DOM object.
      * @param  string $html

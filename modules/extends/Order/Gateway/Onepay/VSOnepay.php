@@ -251,7 +251,7 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
                 $paymentType = VSPaymentType::ONEPAY_INTL;
                 break;
             case 'local':
-                $data['payment_type'] = VSPaymentType::ONEPAY_LOCAL;
+                $paymentType = VSPaymentType::ONEPAY_LOCAL;
                 break;
             default:
                 throw new VSException('Không xác định được phương thức thanh toán Onepay', 'onepay_unidentify_type');

@@ -13,10 +13,11 @@
     <div class="box-body no-padding">
         <ul class="users-list clearfix">
         {% for item in admins %}
+            {% set adminAvatar = FILE.getFeatured(item) %}
             <li>
                 <div class="iconAvatar">
-                {% if item.getAvatar is not empty %}
-                    <img src="{{ item.getAvatar }}" alt="User Image">
+                {% if adminAvatar.id > 0 %}
+                    <img src="{{ adminAvatar.getThumbURL(89,89) }}" alt="User Image">
                 {% else %}
                     <img src="{{ ADMIN_THEME_URL }}assets/img/avatar_default.png" alt="{{item.getFirstName}}">
                 {% endif %}

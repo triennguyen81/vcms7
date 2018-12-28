@@ -153,8 +153,7 @@ class VSHospitalPublicController extends VSControllerPublic
     public function postBooking()
     {
         $postData = $this->request->post();
-        $data     = $this->validate->run($this->request->post(), [
-            'last_name'  => 'required',
+        $valids = [
             'first_name' => 'required',
             'birthday'   => 'required',
             'gender'     => 'required',
@@ -162,12 +161,18 @@ class VSHospitalPublicController extends VSControllerPublic
             'email'      => 'required|valid_email',
             'time'       => 'required',
             'auth_code'  => 'required',
-        ]);
+        ];
+
+        if(VSSetting::s('hospital_booking_require_lastname', 0)) {
+            $valid['last_name']  = 'required';
+        }
+
+        $data     = $this->validate->run($this->request->post(), $valids);
 
         $errors = $this->validate->getErrors($this);
 
         try {
-            $date        = VSDateTime::createFromFormat('d/m/Y', $data['time']);
+            $date        = VSDateTime::createFromFormat('d/m/Y', $this->request->post('time'));
             $currentTime = VSDateTime::create();
             if ($date->isEarlier($currentTime)) {
                 $errors[] = $this->lang->t('hospital_booking_time_earlier', 'Ngày đặt lịch sớm hơn hiện tại');
@@ -259,7 +264,8 @@ class VSHospitalPublicController extends VSControllerPublic
 
         try {
             $doctor = $this->modelDoctor->getItem($doctorId);
-            VSFileHandler::requestFeatured('Hospital_doctor', [$doctor->getId()]);
+            VSFileHandler::requestFeatured('Hospital_doctor', [$doctor->getId()])
+                ->request('Hospital_doctor', [$doctor->getId()]);
 
             $this->view->render('Hospital/doctor', [
                 'doctor' => $doctor,

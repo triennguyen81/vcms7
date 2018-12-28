@@ -200,7 +200,7 @@ class VSLanguage extends VSModelBackend
 
         $text = $this->_itemModel->getText($key, $defaultValue);
 
-        $admin = VSAdmin::getInstance()->getAuthenticated();
+        $admin = VSAdmin::getAuthenticated();
         if(null !== $admin && $admin->mode() == 'language'
         && VSSetting::s('admin_language_mode_listing_item', 1) == 1) $this->addPageLanguageItem($key, $text);
 

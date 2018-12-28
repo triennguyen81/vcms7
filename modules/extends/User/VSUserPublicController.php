@@ -453,7 +453,7 @@ class VSUserPublicController extends VSControllerPublic
         $postData = $this->validate->run($postData, $valid);
         $errors   = $this->validate->getErrors($this);
 
-        if (!VSCaptcha::verify($this->request->post('captcha'))) {
+        if (VSSetting::s('user_register_require_captcha', 1) && !VSCaptcha::verify($this->request->post('captcha'))) {
             $errors[] = $this->lang->t('error_wrong_captcha', 'Mã bảo mật bạn nhập không đúng');
         }
 

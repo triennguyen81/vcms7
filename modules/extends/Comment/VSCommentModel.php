@@ -67,7 +67,7 @@ class VSCommentModel extends VSModelBackend
     public function add($data = array())
     {
         if (!isset($data[$this->_fieldPrefix . 'author_id'])) {
-            $data[$this->_fieldPrefix . 'author_id'] = VSAdmin::getInstance()->getAuthenticated()->getId();
+            $data[$this->_fieldPrefix . 'author_id'] = VSAdmin::getAuthenticated()->getId();
         }
 
         $id = parent::add($data);

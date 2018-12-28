@@ -18,7 +18,7 @@ class VSLabelPublicModel extends VSBinaryTree
     protected $_fieldPrefix      = 'labels_';
     protected $_keyField         = 'key';
     protected $_loTable          = TABLE_PREFIX . 'labels_objects';
-    protected $_loPrefix         = "labels_objects_";
+    protected $_loPrefix         = 'labels_objects_';
     protected $_multipleCategory = true;
 
     protected $_rootModules = array();
@@ -52,8 +52,8 @@ class VSLabelPublicModel extends VSBinaryTree
      * @param  string $moduleName - Module name
      * @return array             - List of VSLabelEntity
      */
-    public function getModuleTopLevelLabels($moduleName = "") {
-        $rootLabel = $this->getModuleRootLabel($moduleName);
+    public function getTopLevelByModule($moduleName = '') {
+        $rootLabel = $this->getModuleRoot($moduleName);
         return $this->getChildren($rootLabel->getId());
     }
 
@@ -71,10 +71,10 @@ class VSLabelPublicModel extends VSBinaryTree
 
         $moduleName = VSModule::parse($className);
 
-        $sqlString = "SELECT c.* FROM " . $this->_loTable . " AS co " .
-        "LEFT JOIN " . $this->_tableName . " AS c ON co." . $this->_loPrefix . "labels_id=c." . $this->_fieldPrefix . "id " .
-        "WHERE co." . $this->_loPrefix . "object_type=? AND co." . $this->_loPrefix . "item_id=? " .
-        "ORDER BY co." . $this->_loPrefix . "labels_id";
+        $sqlString = 'SELECT c.* FROM ' . $this->_loTable . ' AS co ' .
+        'LEFT JOIN ' . $this->_tableName . ' AS c ON co.' . $this->_loPrefix . 'labels_id=c.' . $this->_fieldPrefix . 'id ' .
+        'WHERE co.' . $this->_loPrefix . 'object_type=? AND co.' . $this->_loPrefix . 'item_id=? ' .
+        'ORDER BY co.' . $this->_loPrefix . 'labels_id';
 
         $results = $this->query($sqlString, array($moduleName, $itemId));
 

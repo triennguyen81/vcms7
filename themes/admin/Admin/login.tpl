@@ -1,11 +1,15 @@
 {% extends 'blank.tpl' %}
 
-{% block custom_css %}{% endblock %}
+{% block custom_css %}
+<link rel="stylesheet" href="{{ ADMIN_THEME_URL }}assets/css/login.css">
+{% endblock %}
 
 {% block body %}
 <div class="login-box">
     <div class="login-logo">
+        {% if SETTING.s('cms_login_logo', '') is empty %}
         <b>Viet Solution</b> CMS {{ constant('VERSION') }}
+        {% else %}<img src="{{ SETTING.s('cms_login_logo', '') }}" class="img-responsive">{% endif %}
     </div>
     {% include 'partials/messages.tpl' %}
     <!-- /.login-logo -->

@@ -61,7 +61,7 @@
 <script>
 $(document).ready(function(){
     $('.quick_update_single').click(function(){
-        blockPage();
+        $vsAdmin.blockPage();
 
         var key = $(this).val();
         var value = $('#' + key).val();
@@ -86,11 +86,11 @@ $(document).ready(function(){
             notie.alert(3, "Request failed: " + textStatus, 3);
         });
 
-        unBlockPage();
+        $vsAdmin.unblockPage();
     });
 
     $('.quick_delete_single').click(function(){
-        blockPage();
+        $vsAdmin.blockPage();
 
         var key = $(this).val();
 
@@ -109,7 +109,7 @@ $(document).ready(function(){
             notie.alert(3, "Request failed: " + textStatus, 3);
         });
 
-        unBlockPage();
+        $vsAdmin.unblockPage();
     });
 });
 

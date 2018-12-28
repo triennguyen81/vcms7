@@ -5,7 +5,7 @@
  * @package Article
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.5.2
+ * @version 1.6
  * @since VCMS 7.0, Article 1.0
  */
 
@@ -32,9 +32,9 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Bài viết');
         $this->_setDescription('Chức năng quản lý Bài viết.');
         $this->_setClass($this);
-        $this->_setVersion('1.5.3'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.6'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
-        $this->_setDependencies(array('Category', 'Admin'));
+        $this->_setDependencies(['Category', 'Admin', 'Log']);
         // ->_setParentClass('SampleClass');
         parent::__construct();
     }
@@ -106,6 +106,22 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('articles')
                 ->addIndex(['slug','lang'])->unique()
                 ->dropIndex('slug')
+        ->addVersion('1.6')
+            ->addTable('archieved_articles')->setPrimaryKey('id')->setInt()->unsigned()
+                ->addColumn('article_id')->setInt()->unsigned()->addComment('Id bài viết')
+                ->addColumn('log_id')->setBigInt()->unsigned()->addComment('Id log')
+                ->addColumn('title')->setVarchar(128)->addComment('Tiêu đề Bài viết')
+                ->addColumn('slug')->setVarchar(128)->addComment('Slug Bài viết')
+                ->addColumn('intro')->setVarchar(1024)->addComment('Intro Bài viết')
+                ->addColumn('content')->setText()->addComment('Nội dung Bài viết')
+                ->addColumn('title_tag')->setVarchar(128)->addComment('Tag tiêu đề Bài viết')
+                ->addColumn('keyword')->setVarchar(255)->addComment('Từ khóa Bài viết')
+                ->addColumn('description')->setVarchar(320)->addComment('Thẻ meta mô tả')
+                ->addCreatedAt()
+                ->addIndex('log_id')
+                ->addIndex('article_id')
+                ->addForeignKey('article_id', 'id', 'articles')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addForeignKey('log_id', 'id', 'logs')->fkDelete('SET NULL')->fkUpdate('CASCADE')
         ;
         parent::_init();
     }

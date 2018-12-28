@@ -444,35 +444,6 @@ class VSDatabase
     }
 
     /**
-     * Create method
-     * @param  string $table
-     * @param  array  $data
-     * @param  string $primaryKey
-     * @return integer
-     */
-    public function create($table, $data = array(), $primaryKey)
-    {
-        unset($data[$primaryKey]);
-        return self::$__db->insert($table, $data)->getLastInsertId();
-    }
-
-    /**
-     * Save method
-     * @param  string  $table
-     * @param  array   $data
-     * @param  integer  $primaryKey
-     * @param  integer $id
-     * @return integer return amount of affected rows
-     */
-    public function save($table, $data = array(), $primaryKey, $id = 0)
-    {
-        unset($data[$primaryKey]);
-        $where = array($primaryKey => $id);
-
-        return self::$__db->update($table, $data, $where)->affectedRows();
-    }
-
-    /**
      * Delete a record
      * @param  string $table
      * @param  integer $primaryKey

@@ -30,11 +30,6 @@ VSCookie::start();
 // Redirection checking, we put checking here to save process & resource
 VSPath::getInstance()->check();
 
-// Log access
-if (VSModule::checkInstall('Log') && VSSetting::s('log_count_visitors', 0)) {
-    VSLog::getInstance()->logAccess();
-}
-
 // Get controller & action
 $controllerName = VSRequest::getInstance()->getControllerName();
 $actionName     = VSRequest::getInstance()->getActionName();
@@ -47,7 +42,7 @@ $actionName     = $actionName ? $actionName : $defaultAction;
 
 // Check admin login
 VSAdmin::getInstance()->authenticate();
-$admin = VSAdmin::getInstance()->getAuthenticated();
+$admin = VSAdmin::getAuthenticated();
 if (VSSetting::s('global_site_maintenance_mode', 0) == 1
     && null === $admin && VSFile::exists('maintenance.php')) {
     include 'maintenance.php';

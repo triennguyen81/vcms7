@@ -57,7 +57,7 @@ $('#attribute-group').change(function() {
         $(this).data('select',1);
     }
 
-    blockPage();
+    $vsAdmin.blockPage();
 
     var $url = '{{ MODULE_URL }}configurable/attributegroup';
     var $groupId = $(this).val();
@@ -69,7 +69,7 @@ $('#attribute-group').change(function() {
     .fail(function( jqXHR, textStatus ) {
         notie.alert(3, "Request failed: " + textStatus,3 );
     });
-    unBlockPage();
+    $vsAdmin.unblockPage();
 });
 
 $('#frm-configurable-attribute').submit(function(e){

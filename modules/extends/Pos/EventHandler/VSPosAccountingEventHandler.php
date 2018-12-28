@@ -15,7 +15,7 @@ class VSPosAccountingEventHandler extends VSEventHandler implements VSEventHandl
     public function __construct() {
         parent::__construct();
 
-        $this->admin = VSAdmin::getInstance()->getAuthenticated();
+        $this->admin = VSAdmin::getAuthenticated();
     }
 
     public function init() {
@@ -23,7 +23,7 @@ class VSPosAccountingEventHandler extends VSEventHandler implements VSEventHandl
     }
 
     public static function getAccountingFilters() {
-        $user = VSAdmin::getInstance()->getAuthenticated();
+        $user = VSAdmin::getAuthenticated();
         $modelPos = VSModel::load('Pos');
         $ids = $modelPos->getIdsByUser($user);
 

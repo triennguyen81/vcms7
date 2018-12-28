@@ -12,7 +12,6 @@
                     {% if SETTING.s('contact_download', 0) %}
                     {% hasperm 'contact/download' %}<a href="{{ MODULE_URL }}download" class="btn btn-info"><i class="fa fa-download"></i> {% lang contact_btn_export = 'Download' %}</a>{% endperm %}
                     {% endif %}
-                    <a class="btn btn-primary" id="edit_info"><i class="fa fa-bank"></i> {% lang contact_btinfo = 'Thông tin công ty' %}</a>
                 </div>
             {% endif %}
         </div><!-- .box-header -->
