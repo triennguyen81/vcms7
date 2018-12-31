@@ -31,7 +31,7 @@ $('body').on('click','.category-expand', function(){
 {% endif %}
     var $url = "{{ BASE_URL }}category/children{{ categoryString|raw }}";
     var $button = $(this);
-    $.get($url, {id: $id, level: $level, categoryPrefix: '{{ categoryPrefix }}'{% if data.getId %}, itemId: {{ data.getId }}{% endif %} })
+    $.get($url, {id: $id, level: $level, categoryPrefix: '{{ categoryPrefix }}'{% if data.getId %}, objectType: '{{ data.getModuleName }}', itemId: {{ data.getId }}{% endif %} })
     .done(function(data){
         if(data.status == true) {
             $('#category-'+$id).after(data.html);

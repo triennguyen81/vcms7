@@ -129,6 +129,7 @@ class VSCategoryBackendController extends VSControllerBackend
         $parentId    = $this->request->get('id');
         $level       = intval($this->request->get('level')) + 1;
         $categoryIds = VSArray::parseInt($this->request->get('categoryIds'));
+        $objectType = $this->request->get('objectType');
         $itemId      = $this->request->get('itemId');
         $catPrefix   = $this->request->get('catprefix');
 
@@ -142,6 +143,7 @@ class VSCategoryBackendController extends VSControllerBackend
                 'categories'  => $categories,
                 'level'       => $level,
                 'categoryIds' => $categoryIds,
+                'objectType'    => $objectType,
                 'itemId'      => $itemId,
             ), false);
         } catch (VSException $e) {
