@@ -22,6 +22,7 @@
                     <th>{% lang global_action = 'Tác vụ' %}</th>
                 </tr>
                 {% set bookingStatuses = constant('VSBookingStatus::STATUS') %}
+                {% set bookingStatusLabels = constant('VSBookingStatus::LABEL') %}
                 {% for item in bookings %}
                     <tr>
                         <td>
@@ -31,7 +32,7 @@
                         <td>{{ item.getPhone }}</td>
                         <td>{{ item.getEmail }}</td>
                         <td>
-                           {{ LANG.t('hospital_booking_status_'~item.getStatus, bookingStatuses[item.getStatus]) }}
+                           <label class="label label-{{ bookingStatusLabels[item.getStatus] }}">{{ LANG.t('hospital_booking_status_'~item.getStatus, bookingStatuses[item.getStatus]) }}</label>
                         </td>
                         <td>
                             <span title="Ngày đặt khám">{{ item.getTime|date('d/m/Y') }}</span>
