@@ -21,7 +21,13 @@ class VSMenuJsonCacheEntity extends VSEntity {
     public $objectType = '';
     public $objectId = 0;
     public $_object = null;
+    public $items = [];
 
+    public function addItem($item = null) {
+        $this->items[] = $item;
+        return $this;
+    }
+    
     /**
      * The get and set id function for this object to make overwrite method of VSEntity
      * @param  integer $id
