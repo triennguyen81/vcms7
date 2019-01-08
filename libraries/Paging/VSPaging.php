@@ -26,7 +26,7 @@ class VSPaging
     public function getPageSize() {
         return self::$__pageSize;
     }
-    
+
     public function getCurrentPage() {
         return self::$__currentPage;
     }
@@ -149,7 +149,7 @@ class VSPaging
         self::$__pageSize = $pageSize;
 
         // Make sure value is int value or implicit action
-        $currentPage = self::$__currentPage = intval(VSRequest::get('page'));
+        $currentPage = intval(VSRequest::get('page'));
         // Reset current page if it's implicit passing through url with wrong value
         if (self::$__checkPage && isset($_GET['page']) && $currentPage < 2) {
             VSRedirect::r301(ltrim($_GET['vs'],'/'));
@@ -159,6 +159,7 @@ class VSPaging
             $currentPage = 1;
         }
 
+        self::$__currentPage = $currentPage;
         $currentURL = VSRequest::vs();
         $totalPage  = floor(($totalRow - 1) / $pageSize) + 1;
         // 301 Redirect to last page if input page larger than total page
