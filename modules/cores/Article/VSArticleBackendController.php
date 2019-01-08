@@ -661,8 +661,14 @@ class VSArticleBackendController extends VSControllerBackend
             // Check if any other person editing
             $actions = VSAction::load('Article');
             if (isset($actions[$article->getId()]) && $this->admin->getId() != $actions[$article->getId()]) {
-                $modelAdmin            = VSModel::load('Admin');
-                $data['editingPerson'] = $modelAdmin->getItem($actions[$article->getId()]);
+                try {
+                    $modelAdmin            = VSModel::load('Admin');
+                    $data['editingPerson'] = $modelAdmin->getItem($actions[$article->getId()]);
+                }
+                catch(VSException $e) {
+                    // Remove action
+                    VSAction::removeById('Article', $article->getId());
+                }
             } else {
                 // Saving actions
                 VSAction::save('Article', [$article->getId() => $this->admin->getId()]);
