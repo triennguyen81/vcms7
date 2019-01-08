@@ -97,7 +97,7 @@ class VSLanguageModel extends VSLanguage
     public function searchValue($keyword, $langType, $languageId)
     {
         $result                = $this->_modelItem->searchValue($keyword, $langType, $languageId);
-        $this->_pagingElements = $this->_modelItem->getPagingElements();
+        $this->_pagingElements = $this->_modelItem->getPaging();
 
         return $result;
     }

@@ -38,7 +38,7 @@ class VSRestBackendController extends VSControllerBackend
         ), false);
 
         $list = $this->model->getAll();
-        $paging  = $this->model->getPagingElements();
+        $paging  = $this->model->getPaging();
 
         if ($data === false) {
             VSAlert::setError($this->validate->getErrors($this));
@@ -73,7 +73,7 @@ class VSRestBackendController extends VSControllerBackend
 
     public function edit() {
         $list = $this->model->getAll();
-        $paging  = $this->model->getPagingElements();
+        $paging  = $this->model->getPaging();
         $item = $this->model->getItem($this->request->vs(2));
 
         $this->view->render('Rest/index',array(

@@ -85,7 +85,7 @@ class VSContactBackendController extends VSControllerBackend
     {
         $this->view->make(array(
             'items'          => $this->model->getAll(),
-            'paging'         => $this->model->getPagingElements(),
+            'paging'         => $this->model->getPaging(),
             'category'       => $this->request->get('category'),
             'companyName'    => $this->publicLang->t('global_company_name'),
             'contactContent' => VSString::htmlDecode($this->publicLang->t('contact_content', 'Nội dung trang liên hệ')),

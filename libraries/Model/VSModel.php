@@ -51,13 +51,13 @@ class VSModel
      * List of VSEntity object
      * @var array
      */
-    protected $_items = array();
+    protected $_items = [];
 
     /**
      * Paging elements of data set
      * @var array
      */
-    protected $_pagingElements = array();
+    protected $_paging = [];
 
     /**
      * Total rows by paging.
@@ -148,20 +148,20 @@ class VSModel
 
     /**
      * Set the paging elements.
-     * @param  array $pagingElements
+     * @param  array $paging
      */
-    public function setPagingElements($pagingElements = array())
+    public function setPaging($paging = [])
     {
-        $this->_pagingElements = $pagingElements;
+        $this->_paging = $paging;
     }
 
     /**
      * Get paging elements property
      * @return array
      */
-    public function getPagingElements()
+    public function getPaging()
     {
-        return $this->_pagingElements;
+        return $this->_paging;
     }
 
     /**
@@ -169,9 +169,9 @@ class VSModel
      * @param  array  $sort with structure (field => type)
      * @return string       - MySQL order query.
      */
-    protected function _buildSortQuery($sort = array(), $alias = '')
+    protected function _buildSortQuery($sort = [], $alias = '')
     {
-        $arrayOrder = array();
+        $arrayOrder = [];
         foreach ($sort as $key => $order) {
             if (empty($key) || !$this->_entity->hasField($key)) {
                 continue;
@@ -210,13 +210,13 @@ class VSModel
      * @param  array  $data - List of dataset.
      * @return array       - List of VSEntity
      */
-    public function parseEntities($data = array())
+    public function parseEntities($data = [])
     {
         if (empty($data)) {
-            return array();
+            return [];
         }
 
-        $objects = array();
+        $objects = [];
         foreach ($data as $row) {
             if (isset($this->_items[$row[$this->_fieldPrefix . 'id']])) {
                 $object = $this->_items[$row[$this->_fieldPrefix . 'id']];
@@ -239,11 +239,11 @@ class VSModel
      * @param  integer $pageSize number of records in each page, if this value equal zero then return all item (not paging)
      * @return array             array of item entity
      */
-    public function getByIds($ids = array(), $pageSize = 0)
+    public function getByIds($ids = [], $pageSize = 0)
     {
         $ids = VSArray::removeNull($ids);
         if (empty($ids)) {
-            return array();
+            return [];
         }
 
         $sql = 'SELECT * FROM ' . $this->_tableName .
@@ -265,7 +265,7 @@ class VSModel
      */
     public function floodItems()
     {
-        $this->_items = array();
+        $this->_items = [];
     }
     /**
      * Get all items stored in caching array.
@@ -290,7 +290,7 @@ class VSModel
             return $this->_items[$itemId];
         }
 
-        $data = $this->get(array(), array($this->_primaryKey => $itemId));
+        $data = $this->get([], array($this->_primaryKey => $itemId));
         if (empty($data)) {
             $key     = $this->_entity->getModuleName() . '_item_not_exist';
             $message = 'Không tìm thấy đối tượng ' . $this->_entity->getModuleName() . ' với id được cung cấp';
@@ -317,7 +317,7 @@ class VSModel
      */
     public function parseData($entity = null)
     {
-        VSException::deprecated(__METHOD__, 'VSEntity::toArray()');
+        VSException::deprecated(__METHOD__, 'VSEntity::to[]');
     }
 
     /**
@@ -328,10 +328,10 @@ class VSModel
      * @return VSEntity
      * @see self::parseEntity for more information.
      */
-    public function parseInput($data = array(), $item = null)
+    public function parseInput($data = [], $item = null)
     {
         if ($item instanceof VSEntity) {
-            $data = VSArray::merge($item->toArray(), $data);
+            $data = VSArray::merge($item->to[], $data);
         }
 
         $parsedItem = $this->parseEntity($data, $this->_fieldPrefix);
@@ -344,7 +344,7 @@ class VSModel
      * @param  array  $data
      * @return VSEntity
      */
-    public function parseEntity($data = array(), $fieldPrefix = '')
+    public function parseEntity($data = [], $fieldPrefix = '')
     {
         if (isset($data[$this->_fieldPrefix . 'id']) && isset($this->_items[$data[$this->_fieldPrefix . 'id']])) {
             $item = $this->_items[$data[$this->_fieldPrefix . 'id']];
@@ -473,7 +473,7 @@ class VSModel
 
         $sql .= ' LIMIT ' . $startRow . ',' . $pageSize;
         if ($paging === true) {
-            $this->_pagingElements = VSPaging::build($this->_totalRows, $pageSize);
+            $this->_paging = VSPaging::build($this->_totalRows, $pageSize);
         }
 
         return $this->query($sql);
@@ -484,7 +484,7 @@ class VSModel
      * @param $elms (array) - element array with keys: pagesize,columns, where, order
      * @return dataset (array) - same as VSModel::get() data type.
      */
-    public function getPaging($elms = array())
+    public function getPagingData($elms = [])
     {
         $pageSize = empty($elms['pagesize']) ? null : intval($elms['pagesize']);
         if (empty($pageSize)) {
@@ -498,8 +498,8 @@ class VSModel
 
         $startRow = ($currentPage - 1) * $pageSize;
 
-        $columns = empty($elms['columns']) ? array() : $elms['columns'];
-        $where   = empty($elms['where']) ? array() : $elms['where'];
+        $columns = empty($elms['columns']) ? [] : $elms['columns'];
+        $where   = empty($elms['where']) ? [] : $elms['where'];
         $order   = empty($elms['order']) ? '' : 'ORDER BY ' . $elms['order'];
 
         $whereSQL  = '';
@@ -560,7 +560,7 @@ class VSModel
         }
 
         if ($paging === true) {
-            $this->_pagingElements = VSPaging::build($this->_totalRows, $pageSize);
+            $this->_paging = VSPaging::build($this->_totalRows, $pageSize);
         }
 
         $result = $this->get($columns, $where, $sql, $table);
@@ -576,7 +576,7 @@ class VSModel
      * @param  string $tableName
      * @return array
      */
-    protected function get($columns = array(), $where = array(), $sql = '', $tableName = '')
+    protected function get($columns = [], $where = [], $sql = '', $tableName = '')
     {
         if (empty($tableName)) {
             $tableName = $this->_tableName;
@@ -592,10 +592,10 @@ class VSModel
      */
     public function getWithFile()
     {
-        $list          = $this->get(array(), array(), 'ORDER BY file_types_order');
+        $list          = $this->get([], [], 'ORDER BY file_types_order');
         $modleFile     = VSFile::getInstance();
         $modelFileData = $this->load($modleFile, 'VSFileDataModel');
-        $data          = array();
+        $data          = [];
 
         foreach ($list as $k => $v) {
             $item                 = clone $this->_entity->init($v);
@@ -648,7 +648,7 @@ class VSModel
      * @param  string $tableName - Name of specified table.
      * @return array - Record data order by descending id.
      */
-    protected function first($columns = array(), $where = array(), $tableName = '')
+    protected function first($columns = [], $where = [], $tableName = '')
     {
         if (empty($tableName)) {
             $tableName = $this->_tableName;
@@ -670,7 +670,7 @@ class VSModel
             return $result[0];
         }
 
-        return array();
+        return [];
     }
 
     /**
@@ -688,7 +688,7 @@ class VSModel
      * @param  string $field
      * @return array
      */
-    protected function max($field, $where = array())
+    protected function max($field, $where = [])
     {
         return $this->__db->max($this->_tableName, $field, $where);
     }
@@ -805,7 +805,7 @@ class VSModel
      * @param $extra (array) - Optional, extra sql conditions.
      * @author Nam Nguyen <nam.nv@vietsol.net>, edited with paging by BabyWolf (Tony Nguyen)
      */
-    public function search($keyword, $columns = array(), $extra = array())
+    public function search($keyword, $columns = [], $extra = [])
     {
         if (empty($keyword) && empty($extra)) {
             throw new VSException('Không có điều kiện tìm kiếm nào', 'search_condition_empty');
@@ -951,7 +951,7 @@ class VSModel
             $searchSql .= ' LIMIT ' . $startRow . ',' . $pageSize;
             // Build paging
             $paging                = VSPaging::getInstance();
-            $this->_pagingElements = $paging->build($this->_totalRows, $pageSize);
+            $this->_paging = $paging->build($this->_totalRows, $pageSize);
         } elseif (!empty($pagesize)) {
             // Setting limit record set
             $searchSql .= ' LIMIT ' . $pageSize;
@@ -969,7 +969,7 @@ class VSModel
      * @param  array  $arrayBindWhere
      * @return array
      */
-    protected function query($sql, $arrayBindWhere = array())
+    protected function query($sql, $arrayBindWhere = [])
     {
 
         // Does not allow to query to get schema info
