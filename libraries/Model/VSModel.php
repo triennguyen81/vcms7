@@ -317,7 +317,7 @@ class VSModel
      */
     public function parseData($entity = null)
     {
-        VSException::deprecated(__METHOD__, 'VSEntity::to[]');
+        VSException::deprecated(__METHOD__, 'VSEntity::toArray');
     }
 
     /**
@@ -331,7 +331,7 @@ class VSModel
     public function parseInput($data = [], $item = null)
     {
         if ($item instanceof VSEntity) {
-            $data = VSArray::merge($item->to[], $data);
+            $data = VSArray::merge($item->toArray, $data);
         }
 
         $parsedItem = $this->parseEntity($data, $this->_fieldPrefix);

@@ -23,6 +23,18 @@ class VSPaging
     private static $__totalRows = 0;
     private static $__pageSize = 0;
 
+    public function getPageSize() {
+        return self::$__pageSize;
+    }
+    
+    public function getCurrentPage() {
+        return self::$__currentPage;
+    }
+
+    public function getTotalRows() {
+        return self::$__totalRows;
+    }
+
     public function getElements() {
         return self::$__elements;
     }
