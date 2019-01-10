@@ -194,7 +194,7 @@ class VSElearningClassModel extends VSModelBackend {
          if(VSRequest::get('sort'))
             $elements['order'] = $this->_fieldPrefix.VSRequest::get('sort').' '.VSRequest::get('order');
         //  $elements['pagesize'] = ;
-        $data     = $this->getPaging($elements);
+        $data     = $this->getPagingData($elements);
 
         $classes = $this->parseEntities($data);
          //Load Teacher for class(need help upgrade this code to optimize)

@@ -82,7 +82,7 @@ class VSNoteListModel extends VSModelBackend {
                  $this->_fieldPrefix.'admin_id' => $this->admin->getId()
              )
          );
-         $data     = $this->getPaging($elements);
+         $data     = $this->getPagingData($elements);
 
          $lists = $this->parseEntities($data);
 

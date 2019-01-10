@@ -237,7 +237,7 @@ class VSAttributeModel extends VSModelBackend
             $elements             = array();
             $elements['order']    = $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
             $elements['pagesize'] = VSSetting::s('attribute_admin_default_pagesize', 30);
-            $data                 = $this->getPaging($elements);
+            $data                 = $this->getPagingData($elements);
         }
 
         $attributes = $this->parseEntities($data);

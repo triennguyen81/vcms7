@@ -42,7 +42,7 @@ class VSEmailGroupModel extends VSModelBackend
             $elements['where'][$this->_fieldPrefix . 'status'] = 1;
         }
 
-        $list = $this->getPaging($elements);
+        $list = $this->getPagingData($elements);
 
         return $this->parseEntities($list);
     }

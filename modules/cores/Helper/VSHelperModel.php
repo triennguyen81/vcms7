@@ -92,7 +92,7 @@ class VSHelperModel extends VSModelBackend
         }
         $elms['order'] = $this->_fieldPrefix . 'path';
 
-        $helperData = $this->getPaging($elms);
+        $helperData = $this->getPagingData($elms);
         $helpers    = array();
         foreach ($helperData as $k => $v) {
             $helper                    = clone $this->_entity->init($v);

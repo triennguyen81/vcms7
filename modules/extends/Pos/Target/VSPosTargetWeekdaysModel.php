@@ -80,7 +80,7 @@ class VSPosTargetWeekdaysModel extends VSModelBackend {
     public function getAll($active = false)
     {
         $elements = array();
-         $data     = $this->getPaging($elements);
+         $data     = $this->getPagingData($elements);
          $exercises = $this->parseEntities($data);
          return $exercises;
     }

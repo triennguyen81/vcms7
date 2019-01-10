@@ -40,7 +40,7 @@ class VSSeoPublicModel extends VSModelPublic {
     //  public function getAll($loadUsers = false)
     //  {
     //      $elements = array();
-    //      $data     = $this->getPaging($elements);
+    //      $data     = $this->getPagingData($elements);
      //
     //      $coinAccounts = array();
     //      $userIds = array();
