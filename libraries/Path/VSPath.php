@@ -134,7 +134,7 @@ class VSPath extends VSModelBackend
         $setting = VSSetting::s('path_redirect_real', 1);
         // If setting is not set or set to no need to redirect for real path.
         // Just do nothing and return.
-        if (empty($setting)) {
+        if (VSRequest::isPOST() || empty($setting)) {
             return;
         }
 
