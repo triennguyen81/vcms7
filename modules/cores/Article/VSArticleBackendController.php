@@ -330,11 +330,10 @@ class VSArticleBackendController extends VSControllerBackend
 
                 // Not saving files for autosave because it conflict on key contrainst
                 unset($data['files'], $data['attribute_group_select'], $data['article_ids'], $data['articles_categories']);
-                $data['status'] = 0;
 
                 $this->model->start();
                 if (empty($data['id'])) {
-
+                    $data['status'] = 0;
                     $articleId      = $result['data']['articleId']      = $this->model->add($data);
                     $article        = $this->model->getItem($articleId);
 
@@ -662,8 +661,14 @@ class VSArticleBackendController extends VSControllerBackend
             // Check if any other person editing
             $actions = VSAction::load('Article');
             if (isset($actions[$article->getId()]) && $this->admin->getId() != $actions[$article->getId()]) {
-                $modelAdmin            = VSModel::load('Admin');
-                $data['editingPerson'] = $modelAdmin->getItem($actions[$article->getId()]);
+                try {
+                    $modelAdmin            = VSModel::load('Admin');
+                    $data['editingPerson'] = $modelAdmin->getItem($actions[$article->getId()]);
+                }
+                catch(VSException $e) {
+                    // Remove action
+                    VSAction::removeById('Article', $article->getId());
+                }
             } else {
                 // Saving actions
                 VSAction::save('Article', [$article->getId() => $this->admin->getId()]);

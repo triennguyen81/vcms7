@@ -76,7 +76,7 @@ class VSCrontaskModel extends VSModelBackend
         $where             = array();
         $elements['where'] = $where;
 
-        $data = $this->getPaging($elements);
+        $data = $this->getPagingData($elements);
 
         $crontasks = $this->parseEntities($data);
 

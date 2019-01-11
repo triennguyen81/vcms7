@@ -63,7 +63,7 @@ class VSProductUnitModel extends VSModelBackend {
      public function getAll()
      {
          $elements = array();
-         $data     = $this->getPaging($elements);
+         $data     = $this->getPagingData($elements);
 
          $units = $this->parseEntities($data);
 

@@ -194,7 +194,7 @@ class VSVirtualModel extends VSVirtual
         $elms['order'] = $this->_fieldPrefix . 'class';
 
         if($all) $data = $this->get(array(),$where, $elms['order']);
-        else $data  = $this->getPaging($elms);
+        else $data  = $this->getPagingData($elms);
 
         $modules = $this->parseEntities($data);
 

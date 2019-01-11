@@ -728,7 +728,7 @@ class VSArticleModel extends VSModelBackend
         $data = $this->getPagingByCustomSQL($sqlLog, $limit, $paging);
 
         $modelLog = VSModel::load('Log');
-        $modelArchieve = VSModel::load($this, 'Archieve');
+        $modelArchieve = VSModel::load('Article', 'Archieve');
 
         $logs = [];
         foreach($data as $row) {

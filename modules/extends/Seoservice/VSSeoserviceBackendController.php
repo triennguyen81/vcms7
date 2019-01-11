@@ -450,7 +450,7 @@ class VSSeoserviceBackendController extends VSControllerBackend
             $quotationTimes = $this->modelKeywordPrice->getTotalQuotationTimeByWebsiteId($websiteId);
             // Get price list
             $prices         = $this->modelKeywordPrice->getQuotation($websiteId, $quotationTime);
-            $pagingElements = $this->modelKeywordPrice->getPagingElements();
+            $pagingElements = $this->modelKeywordPrice->getPaging();
             $this->view->render('Seoservice/quotation.view', array(
                 'client'           => $client,
                 'website'          => $website,

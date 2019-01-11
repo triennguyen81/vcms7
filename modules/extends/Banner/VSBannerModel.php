@@ -67,7 +67,7 @@ class VSBannerModel extends VSModelBackend
 
         $elements['paging'] = true;
         $elements['order']  = $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
-        $list               = $this->getPaging($elements);
+        $list               = $this->getPagingData($elements);
 
         return $this->parseEntities($list);
     }

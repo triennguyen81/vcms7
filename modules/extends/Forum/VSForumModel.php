@@ -137,7 +137,7 @@ class VSForumModel extends VSModelBackend
 
          $elements['where'] = $where;
 
-         $data     = $this->getPaging($elements);
+         $data     = $this->getPagingData($elements);
          $topics  = $this->parseEntities($data);
 
          return $topics;

@@ -225,7 +225,7 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
     //
     //     $elements['order'] = $this->_fieldPrefix . 'id DESC';
     //
-    //     $data     = $this->getPaging($elements);
+    //     $data     = $this->getPagingData($elements);
     //
     //     $codes = array();
     //     foreach ($data as $v) {

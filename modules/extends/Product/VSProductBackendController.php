@@ -202,7 +202,7 @@ class VSProductBackendController extends VSControllerBackend
         $this->view->render('Product/quantity', array(
             'list'       => $list,
             'categories' => $categories,
-            'paging'     => $this->model->getPagingElements(),
+            'paging'     => $this->model->getPaging(),
         ));
     }
 
@@ -570,7 +570,7 @@ class VSProductBackendController extends VSControllerBackend
 
         $this->view->make(array(
             'products'  => $products,
-            'paging'    => $this->model->getPagingElements(),
+            'paging'    => $this->model->getPaging(),
             'productId' => $productId,
             'addType'   => $addType,
         ));
@@ -600,7 +600,7 @@ class VSProductBackendController extends VSControllerBackend
 
         $this->view->render('Product/Bundle/bundle', array(
             'products' => $products,
-            'paging'   => $this->model->getPagingElements(),
+            'paging'   => $this->model->getPaging(),
             'optionId' => $optionId,
             'addType'  => $addType,
         ));
@@ -631,7 +631,7 @@ class VSProductBackendController extends VSControllerBackend
         $this->view->render('Product/index', array(
             'products'   => $products,
             'categories' => $categories,
-            'paging'     => $this->model->getPagingElements(),
+            'paging'     => $this->model->getPaging(),
         ));
     }
 

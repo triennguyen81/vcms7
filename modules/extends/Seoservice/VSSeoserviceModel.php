@@ -120,7 +120,7 @@ class VSSeoserviceModel extends VSModelBackend
             );
         }
 
-        $data    = $this->getPaging($elements);
+        $data    = $this->getPagingData($elements);
         $clients = $this->parseEntities($data);
 
         return $clients;

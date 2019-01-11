@@ -172,7 +172,7 @@ class VSHospitalPublicController extends VSControllerPublic
         $errors = $this->validate->getErrors($this);
 
         try {
-            $date        = VSDateTime::createFromFormat('d/m/Y', $data['time']);
+            $date        = VSDateTime::createFromFormat('d/m/Y', $this->request->post('time'));
             $currentTime = VSDateTime::create();
             if ($date->isEarlier($currentTime)) {
                 $errors[] = $this->lang->t('hospital_booking_time_earlier', 'Ngày đặt lịch sớm hơn hiện tại');
@@ -199,7 +199,9 @@ class VSHospitalPublicController extends VSControllerPublic
                 $data['birthday'] = VSDateTime::createFromFormat('d/m/Y', $data['birthday'])
                     ->format(VSDateTime::DB_DATE);
                 $data['time'] = $date->format(VSDateTime::DB_DATETIME);
+
                 $modelBooking->start();
+                $data['status'] = VSBookingStatus::NOT_VIEWED;
                 $bookingId = $modelBooking->add($data);
                 $modelBooking->end();
 
@@ -264,7 +266,8 @@ class VSHospitalPublicController extends VSControllerPublic
 
         try {
             $doctor = $this->modelDoctor->getItem($doctorId);
-            VSFileHandler::requestFeatured('Hospital_doctor', [$doctor->getId()]);
+            VSFileHandler::requestFeatured('Hospital_doctor', [$doctor->getId()])
+                ->request('Hospital_doctor', [$doctor->getId()]);
 
             $this->view->render('Hospital/doctor', [
                 'doctor' => $doctor,

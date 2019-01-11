@@ -54,7 +54,7 @@ class VSFileHandler
      * If file does not exist, it will be auto generated from specified file.
      * @see VSFileTypeImage::getThumbURLFromFilePath()
      */
-    public static function getThumbURLFromFilePath($filePath = '', $width = 0, $height = 0, $cropMethod = 0, $backgroundColor = '') {echo $filePath;
+    public static function getThumbURLFromFilePath($filePath = '', $width = 0, $height = 0, $cropMethod = 0, $backgroundColor = '') {
         return VSFileTypeImage::getThumbURLFromFilePath($filePath, $width, $height, $cropMethod, $backgroundColor);
     }
 

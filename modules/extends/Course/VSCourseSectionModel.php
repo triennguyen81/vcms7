@@ -33,7 +33,7 @@ class VSCourseSectionModel extends VSModelBackend
     // {
 
     //     $elements['order']  = $this->_primaryKey . ' DESC';
-    //     $list               = $this->getPaging($elements,false);
+    //     $list               = $this->getPagingData($elements,false);
 
     //     return $this->parseEntities($list);
     // }

@@ -42,7 +42,7 @@ class VSBookingBackendController extends VSControllerBackend
     {
         $this->view->make(array(
             'items'          => $this->model->getAll(),
-            'paging'         => $this->model->getPagingElements(),
+            'paging'         => $this->model->getPaging(),
         ));
     }
 

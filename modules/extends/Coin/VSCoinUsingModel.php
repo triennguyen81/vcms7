@@ -116,7 +116,7 @@ class VSCoinUsingModel extends VSModelBackend {
      public function getAll($active = false)
      {
          $elements = array();
-         $data     = $this->getPaging($elements);
+         $data     = $this->getPagingData($elements);
          $items = array();
          foreach ($data as $k => $v) {
              $item                     = clone $this->_entity->init($v);

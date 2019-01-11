@@ -31,10 +31,10 @@ class VSHospitalInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Bệnh viện');
         $this->_setDescription('Module quản lý các vấn đề và nội dung liên quan đến bệnh viện.');
         $this->_setClass($this);
-        $this->_setVersion('1.1.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.1.2'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
-        $this->_setDependencies(['Category', 'Article', 'User', 'Profile']);
+        $this->_setDependencies(['Category', 'Article', 'User', 'Profile','Label']);
         parent::__construct();
     }
 
@@ -102,6 +102,9 @@ class VSHospitalInstall extends VSInstaller implements VSInstallerInterface
         ->addVersion('1.1.2')
             ->addTable('hospital_bookings')
                 ->addColumn('address')->setVarchar(255)->addComment('Địa chỉ')
+                ->addColumn('department_id')->setInt(11)->unsigned()->addComment('Id khoa được book')
+                ->addColumn('department_title')->setVarchar(255)->addComment('Tên khoa được book')
+                ->addColumn('symptom')->setVarchar(1024)->addComment('Triệu chứng bệnh')
         ;
 
         parent::_init();
@@ -122,6 +125,14 @@ class VSHospitalInstall extends VSInstaller implements VSInstallerInterface
             'intro'        => 'Quản lý dịch vụ của các khoa',
             'class'        => 'DoctorProfile',
             'parent_class' => 'Profile',
+            'status'       => 1,
+        ], false);
+
+        $modelVirtual->add([
+            'name'         => 'Khoa đặt lịch khám',
+            'intro'        => 'Quản lý các khoa dành cho chức năng đặt lịch',
+            'class'        => 'HospitalBookingDepartment',
+            'parent_class' => 'Label',
             'status'       => 1,
         ], false);
     }

@@ -58,7 +58,7 @@ class VSLandingpagePublicModel extends VSModelPublic {
          // $elements['where'] = $where;
          // $elements['pagesize'] = ;
          //
-         // $data     = $this->getPaging($elements);
+         // $data     = $this->getPagingData($elements);
          // $items = array();
          // foreach ($data as $k => $v) {
          //     $item                     = clone $this->_entity->init($v);

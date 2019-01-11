@@ -14,12 +14,29 @@ class VSPaging
     private static $__instance        = null;
     private static $__defaultPageSize = 20;
     private static $__pagingStyle     = "number";
-    private static $__pagingElements  = array();
+    private static $__elements  = [];
     private static $__maxDisplayPage  = 5;
     private static $__checkPage       = true;
 
-    public function getPagingElements() {
-        return self::$__pagingElements;
+    private static $__currentPage = 1;
+    private static $__totalPage = 1;
+    private static $__totalRows = 0;
+    private static $__pageSize = 0;
+
+    public function getPageSize() {
+        return self::$__pageSize;
+    }
+
+    public function getCurrentPage() {
+        return self::$__currentPage;
+    }
+
+    public function getTotalRows() {
+        return self::$__totalRows;
+    }
+
+    public function getElements() {
+        return self::$__elements;
     }
 
     public function setCheckPage($checkPage = true)
@@ -41,7 +58,7 @@ class VSPaging
     {
         if ($totalPage < self::$__maxDisplayPage) {
             for ($i = 1; $i <= $totalPage; $i++) {
-                self::$__pagingElements[$i] = $i;
+                self::$__elements[$i] = $i;
             }
 
             return self::getInstance();
@@ -50,15 +67,15 @@ class VSPaging
         $halfDisplayPage = floor(self::$__maxDisplayPage / 2);
         if ($currentPage <= ($halfDisplayPage + 1)) {
             for ($i = 1; $i <= self::$__maxDisplayPage; $i++) {
-                self::$__pagingElements[$i] = $i;
+                self::$__elements[$i] = $i;
             }
-            self::$__pagingElements['dot']  = '...';
-            self::$__pagingElements['last'] = $totalPage;
+            self::$__elements['dot']  = '...';
+            self::$__elements['last'] = $totalPage;
             return self::getInstance();;
         }
 
-        self::$__pagingElements['first'] = 1;
-        self::$__pagingElements['dot0']  = "...";
+        self::$__elements['first'] = 1;
+        self::$__elements['dot0']  = "...";
 
         $pageAfter  = $totalPage - $currentPage;
         $pageBefore = 0;
@@ -74,21 +91,21 @@ class VSPaging
                 echo $currentPage . " - " . $i;
             }
 
-            self::$__pagingElements[$page] = $page;
+            self::$__elements[$page] = $page;
         }
 
         if (($currentPage + $halfDisplayPage) < $totalPage) {
             for ($i = 1; $i <= $halfDisplayPage; $i++) {
                 $page                          = $currentPage + $i;
-                self::$__pagingElements[$page] = $page;
+                self::$__elements[$page] = $page;
             }
-            self::$__pagingElements['dot1'] = "...";
-            self::$__pagingElements['last'] = $totalPage;
+            self::$__elements['dot1'] = "...";
+            self::$__elements['last'] = $totalPage;
             return self::getInstance();;
         }
 
         for ($i = $currentPage + 1; $i <= $totalPage; $i++) {
-            self::$__pagingElements[$i] = $i;
+            self::$__elements[$i] = $i;
         }
 
         return self::getInstance();
@@ -101,23 +118,23 @@ class VSPaging
     private static function __buildText($currentPage, $totalPage)
     {
         if ($currentPage != 1) {
-            self::$__pagingElements['first']    = 1;
-            self::$__pagingElements['previous'] = $currentPage - 1;
+            self::$__elements['first']    = 1;
+            self::$__elements['previous'] = $currentPage - 1;
         }
 
         if ($currentPage != $totalPage) {
-            self::$__pagingElements['next'] = $currentPage + 1;
-            self::$__pagingElements['last'] = $totalPage;
+            self::$__elements['next'] = $currentPage + 1;
+            self::$__elements['last'] = $totalPage;
         }
 
-        self::$__pagingElements['current'] = $currentPage;
-        self::$__pagingElements['total']   = $totalPage;
+        self::$__elements['current'] = $currentPage;
+        self::$__elements['total']   = $totalPage;
     }
 
     public static function build($totalRow = 0, $pageSize = 0)
     {
-        self::$__pagingElements = array();
-
+        self::$__elements = [];
+        self::$__totalRows = $totalRow;
         // Make sure value is int value or implicit action
         $totalRow = intval($totalRow);
         $pageSize = intval($pageSize);
@@ -129,6 +146,7 @@ class VSPaging
         if ($pageSize < 1) {
             $pageSize = self::$__defaultPageSize;
         }
+        self::$__pageSize = $pageSize;
 
         // Make sure value is int value or implicit action
         $currentPage = intval(VSRequest::get('page'));
@@ -141,6 +159,7 @@ class VSPaging
             $currentPage = 1;
         }
 
+        self::$__currentPage = $currentPage;
         $currentURL = VSRequest::vs();
         $totalPage  = floor(($totalRow - 1) / $pageSize) + 1;
         // 301 Redirect to last page if input page larger than total page
@@ -165,7 +184,7 @@ class VSPaging
                 break;
         }
 
-        return self::$__pagingElements;
+        return self::getInstance();
     }
 
     /**

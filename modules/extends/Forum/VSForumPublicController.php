@@ -304,7 +304,7 @@ class VSForumPublicController extends VSControllerPublic
         $this->view->render('Forum/detailtopic', array(
             'topic'      => $itemTopic,
             'comment'  => $commentTopic,
-            'paging' => $this->modelComment->getPagingElements(),
+            'paging' => $this->modelComment->getPaging(),
             'userCreate' => $userCreate,
             'group'      => $group,
             'users'      => $users

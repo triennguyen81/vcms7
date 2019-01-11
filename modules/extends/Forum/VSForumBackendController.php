@@ -282,7 +282,7 @@ class VSForumBackendController extends VSControllerBackend
             $comment = $this->modelComment->getCommentTopic($topicId);
             $arrData = array('topic' =>$topic,
                 'comment' => $comment,
-                'paging' => $this->modelComment->getPagingElements(),
+                'paging' => $this->modelComment->getPaging(),
                 'user'  => $userList
                 );
             $this->view->render('Forum/comment', $arrData);

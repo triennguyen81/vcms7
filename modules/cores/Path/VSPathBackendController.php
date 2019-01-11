@@ -48,7 +48,7 @@ class VSPathBackendController extends VSControllerBackend
         $paths = $this->model->getAll();
 
         if ($page == 1) {
-            $pagingElements = $this->model->getPagingElements();
+            $pagingElements = $this->model->getPaging();
             VSSession::set('path_clean_max_page', $pagingElements['last']);
         }
 
@@ -160,7 +160,7 @@ class VSPathBackendController extends VSControllerBackend
             ));
 
             if ($page == 1) {
-                $pagingElements = $model->getPagingElements();
+                $pagingElements = $model->getPaging();
 
                 $maxPage = 1;
                 if (!empty($pagingElements)) {

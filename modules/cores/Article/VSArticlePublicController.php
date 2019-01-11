@@ -157,6 +157,75 @@ class VSArticlePublicController extends VSControllerPublic
     /**
      * Render category page.
      */
+    public function postCategory()
+    {
+        VSJson::process(function() {
+            $categoryId = intval($this->request->vs(2));
+            $category   = $this->modelCategory->getItem($categoryId);
+            $moduleName = $this->request->vs(0);
+
+            if ($category->getStatus() == 0) {
+                $this->error404();
+            }
+
+            VSFileHandler::requestFeatured('Category', $category->getId());
+
+            $vars             = [];
+            $vars['category'] = $category;
+            $limit            = VSSetting::s($moduleName . '_public_category_limit', 8);
+
+            // Load attribute for this category
+            if (isset($this->modelAttribute) && VSSetting::s($moduleName . '_category_allow_select_attribute', 0)) {
+                $this->modelAttribute->loadByObjects(array($category->getId() => $category));
+
+                // if category has attribute pagesize then reset limit show list articles
+                if ($category->attribute('pagesize') instanceof VSAttribute) {
+                    if (!empty($category->attribute('pagesize')->value())) {
+                        $limit = intval($category->attribute('pagesize')->value());
+                    }
+                }
+            }
+
+            $filters = [];
+            $cateIds = [$categoryId];
+
+            // Load descendants categories
+            if (VSSetting::s($moduleName . '_public_category_load_descendants', 0)) {
+                $descendants = $this->modelCategory->getDescendants($categoryId);
+                if (!empty($descendants)) {
+                    $cateIds = VSArray::merge($cateIds, VSArray::keys($descendants));
+                }
+            }
+
+            if (VSSetting::s($moduleName . '_public_category_load_children', 0)) {
+                $childrens = $this->modelCategory->getChildren($categoryId);
+                if (!empty($childrens)) {
+                    $cateIds = VSArray::merge($cateIds, VSArray::keys($childrens));
+                }
+
+                $category->setChildren($childrens);
+            }
+
+            $filters['paging'] = true;
+            $filters['limit']  = $limit;
+            $articles          = $this->model->getByCategories($cateIds, $filters);
+            $vars['articles']  = $articles;
+
+            VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
+
+            // Load attribute for articles of this category
+            if (isset($this->modelAttribute) && VSSetting::s($moduleName . '_public_category_load_attributes', 0)) {
+                $this->modelAttribute = VSModel::load('Attribute');
+                $this->modelAttribute->loadByObjects($articles);
+            }
+
+            return ['html' => $this->view->render('Article/items.more', $vars, false)];
+        });
+    }
+
+    /**
+     * Render category page.
+     */
     public function category()
     {
         $categoryId = intval($this->request->vs(2));

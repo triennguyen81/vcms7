@@ -149,7 +149,7 @@ class VSCoinModel extends VSModelBackend
             $elements['order'] = $this->_buildSortQuery($filters['sort']);
         }
 
-        $data = $this->getPaging($elements);
+        $data = $this->getPagingData($elements);
 
         $coinAccounts = array();
         $userIds      = array();
