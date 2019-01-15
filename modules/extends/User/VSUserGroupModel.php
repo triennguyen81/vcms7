@@ -53,7 +53,7 @@ class VSUserGroupModel extends VSModelBackend
 
     public function getAll() {
         $elms['order'] = $this->_primaryKey." DESC";
-        $data = $this->getPaging($elms);
+        $data = $this->getPagingData($elms);
 
         $groups = array();
         foreach($data as $k => $v) {

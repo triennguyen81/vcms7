@@ -21,7 +21,7 @@ class VSBookingStatus {
     ];
 
     const LABEL = [
-        self::NOT_VIEWD => 'danger',
+        self::NOT_VIEWED => 'danger',
         self::VIEWED => 'warning',
         self::REPLIED => 'info',
         self::CONFIRMED => 'success'

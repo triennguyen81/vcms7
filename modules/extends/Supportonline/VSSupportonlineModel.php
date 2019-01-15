@@ -95,7 +95,7 @@ class VSSupportonlineModel extends VSModelBackend
 
         
 
-        $list     = $this->getPaging($elements);
+        $list     = $this->getPagingData($elements);
         $data = array();
         foreach ($list as $k => $v) {
             $item                         = clone $this->_entity->init($v);

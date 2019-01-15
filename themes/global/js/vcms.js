@@ -149,7 +149,6 @@ var $vs = {
         if(!$vs.isDefined($path) && $path !== false) $path = window.location.pathname;
 
         var $item = $($container+' a').filter(function() {
-            console.log($path);;
             return this.pathname == '/'+$path;
         }).parent();
 

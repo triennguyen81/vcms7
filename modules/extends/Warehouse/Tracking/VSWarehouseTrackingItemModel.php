@@ -295,7 +295,7 @@ class VSWarehouseTrackingItemModel extends VSModelBackend
         //
         // $elements['where'] = $where;
         //
-        // $data     = $this->getPaging($elements);
+        // $data     = $this->getPagingData($elements);
         // $this->_poss  = $this->parseEntities($data);
         //
         // return $this->_poss;

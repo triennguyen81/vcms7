@@ -37,7 +37,7 @@ class VSCourseQuizAnswerModel extends VSModelBackend
             'paging' => true,
             'order'  => $this->_primaryKey . ' DESC',
         ];
-        $list  = $this->getPaging($elements);
+        $list  = $this->getPagingData($elements);
         $quizs = $this->parseEntities($list);
 
         $QuizAnswerModel = VSModel::load($this, 'QuizQuestion');

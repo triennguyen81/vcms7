@@ -1,5 +1,12 @@
 <script>
 $vsAdmin.initSelect();
+$('.booking-status').change(function() {
+    $vsAdmin.post('{{ MODULE_URL }}updatebookingstatus', {
+        data: { booking_id: {{ booking.getId }}, status: $(this).val() },
+        success: function($response) {},
+        fail: function($response) {}
+    });
+});
 // if(typeof rteHeight === 'undefined') { var rteHeight = 300; }
 tinymce.init({
     menubar: {{ SETTING.s(REQUEST.vs(0)~'_rte_use_menubar', 1)?'true':'false' }},

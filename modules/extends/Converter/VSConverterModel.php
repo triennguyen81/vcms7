@@ -43,7 +43,7 @@ class VSConverterModel extends VSModelBackend
 
         if(!empty($data['sort'])) $elements['order'] = $data['sort'];
 
-        $dataSet = $this->getPaging($elements);
+        $dataSet = $this->getPagingData($elements);
         $values = array();
         $bindingArray = array();
         foreach($dataSet as $row) {

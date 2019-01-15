@@ -38,6 +38,18 @@ class VSHospitalBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_service_header', 'Quản lý dịch vụ'), $link);
     }
 
+    public function postUpdateBookingStatus() {
+        VSJson::process(function() {
+            $bookingId = $this->request->post('booking_id');
+            $status = $this->request->post('status');
+
+            $modelBooking = VSModel::load($this->model, 'Booking');
+            $modelBooking->edit($bookingId, [
+                'status' => $status
+            ]);
+        });
+    }
+
     public function getPatientDataByUserId()
     {
         VSJson::process(function () {
@@ -410,6 +422,7 @@ class VSHospitalBackendController extends VSControllerBackend
         }
 
         $list = $this->modelDoctor->getAll($filters);
+        $this->model->setPaging($this->modelDoctor->getPaging());
 
         // $authorIds = [];
         // foreach ($list as $article) {

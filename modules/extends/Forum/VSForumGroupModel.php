@@ -250,7 +250,7 @@ class VSForumGroupModel extends VSModelBackend
 
          $elements['where'] = $where;
 
-         $data     = $this->getPaging($elements);
+         $data     = $this->getPagingData($elements);
          $groups  = $this->parseEntities($data);
          return $groups;
     }

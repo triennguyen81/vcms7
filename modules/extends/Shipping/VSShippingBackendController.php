@@ -137,7 +137,7 @@ class VSShippingBackendController extends VSProductBackendController
 
         $this->view->render('Shipping/index', array(
             'shippings'   => $shippings,
-            'paging'     => $this->model->getPagingElements(),
+            'paging'     => $this->model->getPaging(),
         ));
     }
 

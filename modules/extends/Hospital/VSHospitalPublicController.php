@@ -199,7 +199,9 @@ class VSHospitalPublicController extends VSControllerPublic
                 $data['birthday'] = VSDateTime::createFromFormat('d/m/Y', $data['birthday'])
                     ->format(VSDateTime::DB_DATE);
                 $data['time'] = $date->format(VSDateTime::DB_DATETIME);
+
                 $modelBooking->start();
+                $data['status'] = VSBookingStatus::NOT_VIEWED;
                 $bookingId = $modelBooking->add($data);
                 $modelBooking->end();
 
