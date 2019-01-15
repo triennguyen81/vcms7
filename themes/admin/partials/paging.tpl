@@ -1,6 +1,6 @@
 {% if pagingURL is empty %}{% set pagingURL = BASE_URL~REQUEST.vs %}{% endif %}
-{% if paramString is not empty %}{% set pagingURL = pagingURL~"&"~paramString|join('&') %}{% endif %}
-{% set pagingElements = paging.getElements %}
+{% if paramString is not empty %}{% set pagingURL = pagingURL~"&"~PAGING.getParameterString|join('&') %}{% endif %}
+{% set pagingElements = PAGING.getElements %}
 {% if pagingElements.total %}
     {{ LANG.t('global_paging_no',"Trang") }} {{ paging.current }}/{{ paging.total }} {{ LANG.t('global_paging_total',"Tổng số trang") }}
     <ul class="pagination pull-right" style="margin: 2px 0px;">
