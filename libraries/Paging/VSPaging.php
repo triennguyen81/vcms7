@@ -5,8 +5,8 @@
  * @package Paging
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.0
- * @since 7.0
+ * @version 1.1
+ * @since VCMS 7.0
  */
 
 class VSPaging
