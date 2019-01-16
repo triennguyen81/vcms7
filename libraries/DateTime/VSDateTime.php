@@ -241,16 +241,15 @@ class VSDateTime extends DateTime
         return Carbon::now()->day;
     }
 
-    public static function getStartWeek()
+    public static function createAtBegginingOfWeek()
     {
-        $day = date('w');
-        return date(self::DB_DATE, strtotime('-' . $day . ' days'));
+        $day = date('w')-1;
+        return self::createFromFormat('U', strtotime('-' . $day . ' days'))->setTime(0, 0, 0);
     }
 
-    public static function getEndWeek()
+    public static function createAtEndOfWeek()
     {
-        $day = date('w');
-        return date(self::DB_DATE, strtotime('+' . (6 - $day) . ' days'));
+        return self::createAtBegginingOfWeek()->addDay(7);
     }
 
     public static function getNowPath()
