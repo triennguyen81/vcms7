@@ -80,7 +80,7 @@ class VSCoinUsingModel extends VSModelBackend {
          if($this->hasUsing($userId)) {
              $coinUsing = $this->getByUserId($userId);
              $coinUsing->setAmount($coinUsing->getAmount()+$data['amount']);
-             $data = $this->parseData($coinUsing);
+             $data = $coinUsing->toArray();
              parent::edit($coinUsing->getId(),$data);
 
              return $coinUsing->getId();
@@ -116,7 +116,7 @@ class VSCoinUsingModel extends VSModelBackend {
      public function getAll($active = false)
      {
          $elements = array();
-         $data     = $this->getPaging($elements);
+         $data     = $this->getPagingData($elements);
          $items = array();
          foreach ($data as $k => $v) {
              $item                     = clone $this->_entity->init($v);

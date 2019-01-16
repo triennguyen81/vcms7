@@ -60,7 +60,7 @@ class VSElearningAnswerModel extends VSModelBackend {
         //  $elements['where'] = $where;
         //  $elements['pagesize'] = ;
 
-         $data     = $this->getPaging($elements);
+         $data     = $this->getPagingData($elements);
          $answers = $this->parseEntities($data);
 
          return $answers;

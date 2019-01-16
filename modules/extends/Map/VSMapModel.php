@@ -60,7 +60,7 @@ class VSMapModel extends VSModelBackend {
              $this->_fieldPrefix.'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode()
          );
 
-         $data     = $this->getPaging($elements);
+         $data     = $this->getPagingData($elements);
          $maps = $this->parseEntities($data);
 
          return $maps;

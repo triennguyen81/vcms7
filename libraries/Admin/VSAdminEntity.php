@@ -281,8 +281,8 @@ class VSAdminLastLogin {
 
     public static function create($stringTime = '') {
         self::$__dt = null;
-        
-        if($stringTime != '0000-00-00 00:00:00') {
+
+        if($stringTime != '0000-00-00 00:00:00' && !empty($stringTime)) {
             self::$__dt = VSDateTime::createFromFormat(VSDateTime::DB_DATETIME, $stringTime);
         }
 

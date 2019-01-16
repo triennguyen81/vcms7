@@ -22,7 +22,7 @@ class VSEmailUnsubscribedModel extends VSModelBackend
     public function getAll($limit = 0)
     {
         $elements['pagesize'] = $limit;
-        $list                 = $this->getPaging($elements);
+        $list                 = $this->getPagingData($elements);
 
         return $this->parseEntities($list);
     }

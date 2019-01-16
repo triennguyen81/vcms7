@@ -371,6 +371,7 @@ class VSArticleModel extends VSModelBackend
             $whereSql = 'co.' . $this->_categoryObjectPrefix . 'category_id IN (' . VSString::implode(',', $cateIds) . ') ';
         }
 
+        $hasTitleSearch = false;
         if (!empty($title)) {
             if (VSSetting::s("{$moduleName}_search_clean_keyword", 1)) {
                 $cleanKeyword = VSString::unicodeAlphaNumeric($title);
@@ -389,6 +390,8 @@ class VSArticleModel extends VSModelBackend
             } else {
                 $whereSql .= 'AND ' . $this->_fieldPrefix . 'title LIKE ' . $this->doQuote("%$cleanKeyword%") . ' ';
             }
+
+            $hasTitleSearch = true;
         }
 
         if (!empty($extra['from'])) {
@@ -470,7 +473,27 @@ class VSArticleModel extends VSModelBackend
             $whereSql .= VSString::implode(' AND ', $whereArr);
         }
 
-        $result = $this->getPagingByCustomSQL($sql . $whereSql, $pageSize, $paging);
+        $order = '';
+        if(false === $hasTitleSearch) {
+            // Default sorting
+            $orderSetting = 'published_at';
+            if (!empty(VSRequest::vs(0))) {
+                $orderSetting = VSSetting::s(VSRequest::vs(0) . '_order_by', 'published_at');
+            }
+
+            $order = ' ORDER BY a.' . $this->_fieldPrefix . $orderSetting . ' DESC';
+            if (isset($filters['sort'])) {
+                $filters['sort'] = VSArray::removeNull($filters['sort']);
+
+                if (!empty($filters['sort'])) {
+                    $order = ' ORDER BY ' . $this->_buildSortQuery($filters['sort']);
+                }
+            }
+        }
+
+        $sql .= $whereSql.$order;
+
+        $result = $this->getPagingByCustomSQL($sql, $pageSize, $paging);
         $items  = $this->parseEntities($result);
 
         // Get categories

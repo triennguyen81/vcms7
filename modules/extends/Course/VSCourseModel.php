@@ -32,7 +32,7 @@ class VSCourseModel extends VSModelBackend
             'order'  => $this->_primaryKey . ' DESC',
         ];
         // ddd($elements);
-        $list    = $this->getPaging($elements);
+        $list    = $this->getPagingData($elements);
         $courses = $this->parseEntities($list);
 
         $adminModel = VSModel::load('Admin');

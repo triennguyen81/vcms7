@@ -58,7 +58,7 @@ class VSRestModel extends VSModelBackend {
          $elements['where'] = $where;
          $elements['pagesize'] = VSSetting::s('rest_pagesize',30);
 
-         $data     = $this->getPaging($elements);
+         $data     = $this->getPagingData($elements);
          $items = array();
          foreach ($data as $k => $v) {
              $item                     = clone $this->_entity->init($v);

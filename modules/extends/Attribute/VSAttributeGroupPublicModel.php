@@ -91,7 +91,7 @@ class VSAttributeGroupPublicModel extends VSModelPublic
         $elms['order'] = $this->_objectPrefix . 'object_id DESC';
         $elms['table'] = $this->_tableObject;
 
-        $data = $this->getPaging($elms);
+        $data = $this->getPagingData($elms);
 
         $ids = array();
         foreach ($data as $row) {

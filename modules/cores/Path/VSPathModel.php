@@ -1038,7 +1038,7 @@ class VSPathModel extends VSPath
         $elms['where'][$this->_fieldPrefix . 'language_id'] = $this->_language->getId();
         $elms['order']                                      = $this->_fieldPrefix . 'alias';
 
-        $data  = $this->getPaging($elms);
+        $data  = $this->getPagingData($elms);
         $items = array();
         $reals = array();
         foreach ($data as $k => $v) {

@@ -121,7 +121,7 @@ class VSQtscController extends VSEnvironmentAPIController
         ]);
 
         // $cabinets = VSQtscAPI::getLighteningCabinets(true);
-        // ddd($cabinets);
+        // ddd($history);
 // ddd(VSArray::first($history->getCabinets())->getPhase1()->getStatusAtIndex(0));
         $this->view->render('Environment/lightening.index', [
             'history' => $history,
@@ -139,6 +139,7 @@ class VSQtscController extends VSEnvironmentAPIController
         //
         // $history = VSQtscAPI::getWasteWaterHistory($filters);
         $result['data'] = VSQtscAPI::getCurrentWasteWaterStats();
+        ddd($result);
     }
 
     public function wasteWaterDownload() {
@@ -228,7 +229,7 @@ class VSQtscController extends VSEnvironmentAPIController
         }
 
         $statistic = VSQtscAPI::getWasteWaterStatistic($filters);
-
+        // ddd($statistic);
         $this->view->render('Environment/wastewater.notification', [
             // 'factors' => $factors,
             'statistic' => $statistic,
