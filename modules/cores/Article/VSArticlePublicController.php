@@ -228,11 +228,20 @@ class VSArticlePublicController extends VSControllerPublic
      */
     public function category()
     {
-        $categoryId = intval($this->request->vs(2));
-        $category   = $this->modelCategory->getItem($categoryId);
-        $moduleName = $this->request->vs(0);
 
-        if ($category->getStatus() == 0) {
+        try {
+            $categoryId = intval($this->request->vs(2));
+            $category   = $this->modelCategory->getItem($categoryId);
+            $moduleName = $this->request->vs(0);
+
+            if ($category->getStatus() == 0) {
+                throw new VSException(
+                    'Trang mà bạn đang xem đã bị khóa bởi quản trị viên hoặc xóa khỏi hệ thống',
+                    'article_category_disabled'
+                );
+            }
+        }
+        catch(VSException $e) {
             $this->error404();
         }
 
