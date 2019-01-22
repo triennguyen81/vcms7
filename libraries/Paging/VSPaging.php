@@ -25,6 +25,18 @@ class VSPaging
     private static $__totalRows = 0;
     private static $__pageSize = 0;
 
+    /**
+     * Get number of rows in current page
+     * @return integer
+     */
+    public function getRows() {
+        if(!$this->isLastPage()) {
+            return self::$__pageSize;
+        }
+
+        return self::$__totalRows - ((self::$__totalPage-1)*self::$__pageSize);
+    }
+
     public function getParameterString() {
         return self::$__parameterString;
     }

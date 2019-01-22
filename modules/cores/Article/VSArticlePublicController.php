@@ -208,6 +208,8 @@ class VSArticlePublicController extends VSControllerPublic
                 'articles'   => $articles
             ], false);
 
+            $result['totalRows'] = VSPaging::getInstance()->getRows();
+
             return $result;
         });
     }
