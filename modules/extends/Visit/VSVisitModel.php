@@ -21,10 +21,32 @@ class VSVisitModel extends VSModelBackend {
      private $__sessionTimeout = 30;
 
      public function getStatistic() {
-         $totalVisits = $this->count();
-         $totalActive = $this->count($this->_fieldPrefix.'updated_at >= (NOW() - INTERVAL '.$this->__sessionTimeout.' MINUTE)');
+         $stats = new VSVisitStatistic();
+         // Total
+         $stats->setTotal($this->count());
 
-         $stats = new VSVisitStatistic($totalVisits, $totalActive);
+         // Total active session
+         $stats->setTotalActive($this->count(
+             $this->_fieldPrefix.'updated_at >= (NOW() - INTERVAL '.$this->__sessionTimeout.' MINUTE)'
+         ));
+
+         // Count online today
+         $tomorrowStartTime = clone $todayStartTime = VSDateTime::createTodayAtStartTime();
+         $tomorrowStartTime = $tomorrowStartTime->addDay(1);
+         $totalToday = $this->count($this->_fieldPrefix.'updated_at
+            BETWEEN '.$this->doQuote($todayStartTime->format(VSDateTime::DB_DATETIME)).'
+            AND '.$this->doQuote($tomorrowStartTime->format(VSDateTime::DB_DATETIME))
+         );
+         $stats->setTotalToday($totalToday);
+
+         // Count online this week
+         $beginningOfWeek = VSDateTime::createAtBegginingOfWeek();
+         $endOfWeek = VSDateTime::createAtEndOfWeek();
+         $totalThisWeek = $this->count($this->_fieldPrefix.'updated_at
+            BETWEEN '.$this->doQuote($beginningOfWeek->format(VSDateTime::DB_DATETIME)).'
+            AND '.$this->doQuote($endOfWeek->format(VSDateTime::DB_DATETIME))
+         );
+         $stats->setTotalThisWeek($totalThisWeek);
 
          return $stats;
      }

@@ -43,7 +43,7 @@ class VSHospitalPublicJson extends VSControllerPublic
         VSFileHandler::requestFeatured('Hospital_doctor', VSArray::keys($doctors));
 
         $this->model = $this->modelDoctor;
-        $data['html'] = $this->view->render('Hospital/Json/doctors', ['doctors' => $doctors], false);
+        $data['html'] = $this->view->render('Hospital/doctors.list', ['doctors' => $doctors], false);
 
         return $data;
     }

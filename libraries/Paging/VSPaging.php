@@ -5,8 +5,8 @@
  * @package Paging
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.0
- * @since 7.0
+ * @version 1.1
+ * @since VCMS 7.0
  */
 
 class VSPaging
@@ -17,11 +17,35 @@ class VSPaging
     private static $__elements  = [];
     private static $__maxDisplayPage  = 5;
     private static $__checkPage       = true;
+    private static $__hasBuilt = false;
+    private static $__parameterString = '';
 
     private static $__currentPage = 1;
     private static $__totalPage = 1;
     private static $__totalRows = 0;
     private static $__pageSize = 0;
+
+    public function getParameterString() {
+        return self::$__parameterString;
+    }
+
+    public function setParameterString($string = '') {
+        self::$__parameterString = $string;
+
+        return $this;
+    }
+
+    public function hasBuilt() {
+        return self::$__hasBuilt;
+    }
+
+    public function getTotalPage() {
+        return self::$__totalPage;
+    }
+
+    public function isLastPage() {
+        return self::$__currentPage == self::$__totalPage;
+    }
 
     public function getPageSize() {
         return self::$__pageSize;
@@ -135,6 +159,7 @@ class VSPaging
     {
         self::$__elements = [];
         self::$__totalRows = $totalRow;
+        self::$__hasBuilt = true;
         // Make sure value is int value or implicit action
         $totalRow = intval($totalRow);
         $pageSize = intval($pageSize);
@@ -159,9 +184,9 @@ class VSPaging
             $currentPage = 1;
         }
 
-        self::$__currentPage = $currentPage;
         $currentURL = VSRequest::vs();
-        $totalPage  = floor(($totalRow - 1) / $pageSize) + 1;
+        self::$__currentPage = $currentPage;
+        self::$__totalPage = $totalPage  = intval(floor(($totalRow - 1) / $pageSize) + 1);
         // 301 Redirect to last page if input page larger than total page
         if (self::$__checkPage && $totalPage < $currentPage) {
             VSRedirect::r301(ltrim($_GET['vs'] . "?page=" . $totalPage,'/'));

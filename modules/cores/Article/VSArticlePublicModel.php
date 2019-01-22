@@ -31,6 +31,21 @@ class VSArticlePublicModel extends VSModelPublic
 
     private $__virtualFilters = [];
 
+    public function getRandomByCategory(VSCategoryEntity $category, $limit = 0) {
+        // Get list of random article id
+        $sql = 'SELECT '.$this->_prefixCategory.'object_id AS id FROM '.$this->_tableCategory.'
+            WHERE '.$this->_prefixCategory.'object_type = '.$this->doQuote('Article').'
+                AND '.$this->_prefixCategory.'category_id = '.$category->getId().'
+            ORDER BY RAND() LIMIT 0, '.intval($limit);
+        $data = $this->query($sql);
+
+        if(empty($data)) return [];
+        $ids = VSArray::flatten($data);
+        if(empty($ids)) return [];
+
+        return $this->getByIds($ids);
+    }
+
     public function getCategoryRss(VSCategoryEntity $category, $limit = 0)
     {
         // Make default limit

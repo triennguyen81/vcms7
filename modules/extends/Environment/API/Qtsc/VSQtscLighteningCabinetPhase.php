@@ -5,6 +5,20 @@ class VSQtscLighteningCabinetPhase {
     private $__powerConsumption = 0;
     private $__formatedPreset = [];
 
+    public function isOnNow() {
+        $currentTime = VSDateTime::create();
+        $status = null;
+        foreach($this->__formatedPreset as $preset) {
+            if($currentTime->isEarlier($preset['time'])) break;
+
+            $status = $preset['is_on'];
+        }
+
+        if(null === $status) $status = VSArray::last($this->__formatedPreset)['is_on'];
+
+        return $status;
+    }
+
     public function getStatusAtIndex($index = 0) {
         return $this->__formatedPreset[$index]['is_on'];
     }

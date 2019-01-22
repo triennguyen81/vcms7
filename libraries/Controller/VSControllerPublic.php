@@ -181,11 +181,6 @@ class VSControllerPublic extends VSController
             $publicLoader->finalGlobalLoad($this);
         }
 
-        if (!empty($this->model) && method_exists($this->model, 'getPaging') && $paging = $this->model->getPaging()) {
-            $this->view->addGlobal('paging', $paging);
-            $this->view->addGlobal('paramString', VSURL::serialize(VSArray::removeKeys($this->request->get(), array('vs', 'page'))));
-        }
-
         // Load all requested files
         $fileHandler = VSFileHandler::load();
     }

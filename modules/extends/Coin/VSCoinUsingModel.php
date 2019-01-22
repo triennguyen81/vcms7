@@ -80,7 +80,7 @@ class VSCoinUsingModel extends VSModelBackend {
          if($this->hasUsing($userId)) {
              $coinUsing = $this->getByUserId($userId);
              $coinUsing->setAmount($coinUsing->getAmount()+$data['amount']);
-             $data = $this->parseData($coinUsing);
+             $data = $coinUsing->toArray();
              parent::edit($coinUsing->getId(),$data);
 
              return $coinUsing->getId();

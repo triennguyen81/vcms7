@@ -315,6 +315,11 @@ class VSView
         }
 
         self::addGlobal('TITLETAG', self::$__titleTag);
+        if (VSPaging::hasBuilt()) {
+            self::addGlobal('PAGING', VSPaging::getInstance()->setParameterString(
+                VSURL::serialize(VSArray::removeKeys(VSRequest::get(), array('vs', 'page')))
+            ));
+        }
 
         if (!defined('VS_INSTALL')) {
             if (VSSetting::s('facebook_enable_open_graph', 0)) {

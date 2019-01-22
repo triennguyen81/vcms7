@@ -248,6 +248,8 @@ class VSModelBackend extends VSModel
             $modelFile->addData($item, $data['files']);
         }
 
+        $item = $this->getItem($itemId, true);
+        
         return $item;
     }
 

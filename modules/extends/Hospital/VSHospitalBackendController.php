@@ -422,6 +422,7 @@ class VSHospitalBackendController extends VSControllerBackend
         }
 
         $list = $this->modelDoctor->getAll($filters);
+        $this->model->setPaging($this->modelDoctor->getPaging());
 
         // $authorIds = [];
         // foreach ($list as $article) {

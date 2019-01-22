@@ -338,10 +338,10 @@ class VSArticleBackendController extends VSControllerBackend
                     $article        = $this->model->getItem($articleId);
 
                     // Add article path
-                    if (VSSetting::s('path_auto_add', 1)) {
-                        $modelPath = VSModel::load('Path');
-                        $modelPath->addPath($article);
-                    }
+                    // if (VSSetting::s('path_auto_add', 1)) {
+                    //     $modelPath = VSModel::load('Path');
+                    //     $modelPath->addPath($article);
+                    // }
                 } else {
                     $article = clone $this->model->getItem($data['id']);
                     // Load editing state
@@ -365,10 +365,10 @@ class VSArticleBackendController extends VSControllerBackend
                     } else {
                         $updatedArticle = $this->model->edit($data['id'], $data);
 
-                        if (VSSetting::s('path_auto_add', 1)) {
-                            $modelPath = VSModel::load('Path');
-                            $modelPath->editPath($article, $updatedArticle);
-                        }
+                        // if (VSSetting::s('path_auto_add', 1)) {
+                        //     $modelPath = VSModel::load('Path');
+                        //     $modelPath->editPath($article, $updatedArticle);
+                        // }
                     }
                 }
                 $this->model->end();
