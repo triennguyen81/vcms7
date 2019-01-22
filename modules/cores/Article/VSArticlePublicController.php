@@ -63,7 +63,7 @@ class VSArticlePublicController extends VSControllerPublic
             $category = $this->modelCategory->getItem(intval(VSRequest::vs(3)));
             $articles = $this->model->getCategoryRss($category, $rssLimit);
         } else {
-            $articles = $this->model->virtualFilters($virtuals)->getRecent($rssLimit, false, array(), false);
+            $articles = $this->model->virtualFilters($virtuals)->getRecent($rssLimit, false, [], false);
         }
 
         VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
@@ -80,8 +80,8 @@ class VSArticlePublicController extends VSControllerPublic
      */
     public function index()
     {
-        $categories = array();
-        $articles   = array();
+        $categories = [];
+        $articles   = [];
 
         $moduleName = $this->request->vs(0);
         if (empty($moduleName)) {
@@ -104,7 +104,7 @@ class VSArticlePublicController extends VSControllerPublic
             // Getting recent articles
             $loadCategory = VSSetting::s($moduleName . '_public_view_index_recent_load_category', 0);
             $articles     = $this->model->virtualFilters(array($moduleName))
-                ->getRecent($limit, $loadCategory, array(), true);
+                ->getRecent($limit, $loadCategory, [], true);
         }
 
         if (VSSetting::s($moduleName . '_public_view_index_by', 'recent') == 'category') {
@@ -152,6 +152,64 @@ class VSArticlePublicController extends VSControllerPublic
             'categories' => $categories,
         ));
 
+    }
+
+    public function postIndex() {
+        VSJson::process(function() {
+            $categories = [];
+            $articles   = [];
+
+            $moduleName = $this->request->vs(0);
+            if (empty($moduleName)) {
+                $moduleName = 'article';
+            }
+
+            $limit = VSSetting::s($moduleName . '_public_index_limit', 10);
+
+            /**
+             * Load articles
+             */
+            if (VSSetting::s($moduleName . '_public_view_index_by', 'recent') == 'recent') {
+                // Getting recent articles
+                $loadCategory = VSSetting::s($moduleName . '_public_view_index_recent_load_category', 0);
+                $articles     = $this->model->virtualFilters(array($moduleName))
+                    ->getRecent($limit, $loadCategory, [], true);
+            }
+
+            if (VSSetting::s($moduleName . '_public_view_index_by', 'recent') == 'category') {
+                $articles = $this->model->loadByCategories($categories, array('limit' => $limit));
+            }
+
+            if (VSSetting::s($moduleName . '_public_view_index_by', 'recent') == 'order') {
+                $loadCategory = VSSetting::s($moduleName . '_public_view_index_recent_load_category', 0);
+
+                $articles = $this->model->getAll([
+                    'modules'       => [$moduleName],
+                    'limit'         => $limit,
+                    'load_category' => $loadCategory,
+                    'sort'          => array('order' => 'DESC'),
+                    'paging'        => true,
+                ]);
+            }
+
+            // Load attribute for articles
+            if (isset($this->modelAttribute) && VSSetting::s($moduleName . '_public_index_load_attributes', 0)) {
+                $this->modelAttribute = VSModel::load('Attribute');
+                $this->modelAttribute->loadByObjects($articles);
+            }
+
+            VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
+
+            if (VSSetting::s($moduleName . '_public_view_index_load_tags', 0)) {
+                $this->modelTag->loadByObjects($articles);
+            }
+
+            $result['html'] = $this->view->render('Article/items', [
+                'articles'   => $articles
+            ], false);
+
+            return $result;
+        });
     }
 
     /**
@@ -403,7 +461,7 @@ class VSArticlePublicController extends VSControllerPublic
             }
 
             // Getting same category article
-            $sameCategoryArticles = array();
+            $sameCategoryArticles = [];
             if (VSSetting::s($moduleName . '_public_detail_show_same_category', 0)) {
                 $sameCategoryArticles = $this->model->getSameCategory($article, [
                     'load_category' => false,
@@ -417,7 +475,7 @@ class VSArticlePublicController extends VSControllerPublic
             }
 
             // Get recent articles
-            $recentArticles = array();
+            $recentArticles = [];
             if (VSSetting::s($moduleName . '_public_detail_show_recent_article', 0)) {
                 $recentArticles = $this->model->virtualFilters([$this->request->vs(0)])
                     ->getRecent(VSSetting::s($moduleName . '_public_detail_recent_limit', 5));
@@ -428,7 +486,7 @@ class VSArticlePublicController extends VSControllerPublic
             }
 
             // Get newer articles
-            $newerArticles = array();
+            $newerArticles = [];
             if (VSSetting::s($moduleName . '_public_detail_show_newer_article', 0)) {
                 $filters = array(
                     'limit'        => $limit,
@@ -448,7 +506,7 @@ class VSArticlePublicController extends VSControllerPublic
             }
 
             // Get older articles
-            $olderArticles = array();
+            $olderArticles = [];
             if (VSSetting::s($moduleName . '_public_detail_show_older_article', 0)) {
                 $filters = array(
                     'limit'        => $limit,
