@@ -134,12 +134,14 @@ class VSPath extends VSModelBackend
         $setting = VSSetting::s('path_redirect_real', 1);
         // If setting is not set or set to no need to redirect for real path.
         // Just do nothing and return.
-        if (VSRequest::isPOST() || empty($setting)) {
+        if (empty($setting)) {
             return;
         }
 
         // Getting pure url without language code element
         $vs = $this->pure();
+        if(VSRequest::isPOST()) return;
+        
         // Get page parameter
         $page = intval(VSRequest::get('page'));
 
