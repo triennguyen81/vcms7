@@ -27,6 +27,9 @@ window.onload = function() {
  * @type {Object}
  */
 var $vs = {
+    clone: function($object) {
+        return JSON.parse(JSON.stringify($object));
+    },
     touchHandle: function($callback) {
         if(('ontouchstart' in window) || window.DocumentTouch && document instanceof DocumentTouch) {
             $('body').addClass('touch');
