@@ -204,7 +204,7 @@ class VSArticlePublicController extends VSControllerPublic
                 $this->modelTag->loadByObjects($articles);
             }
 
-            $result['html'] = $this->view->render('Article/items', [
+            $result['html'] = $this->view->render('Article/items.more', [
                 'articles'   => $articles
             ], false);
 
