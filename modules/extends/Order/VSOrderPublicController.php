@@ -82,7 +82,7 @@ class VSOrderPublicController extends VSControllerPublic
 
         // Make captcha
         $captchaImg = '';
-        if (empty($user)) {
+        if (empty($user) && VSSetting::s('order_use_captcha', 1)) {
             $captchaImg = VSCaptcha::create()->imageURL();
         }
 
@@ -538,7 +538,7 @@ class VSOrderPublicController extends VSControllerPublic
                 $usedCoinValue = $coinUsingAmount * $coinToValue;
             }
         } // If user not logged in, verify captcha
-        elseif (!VSCaptcha::verify($this->request->post('captcha'))) {
+        elseif (VSSetting::s('order_use_captcha', 1) && !VSCaptcha::verify($this->request->post('captcha'))) {
             $errors[] = $this->lang->t('error_wrong_captcha', 'Mã bảo mật bạn nhập không đúng');
         }
 
