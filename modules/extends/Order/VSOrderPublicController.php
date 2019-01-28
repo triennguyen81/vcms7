@@ -681,12 +681,14 @@ class VSOrderPublicController extends VSControllerPublic
 
                 $data['token'] = VSCookie::system();
                 // Calculate shipping fee
-                $modelShipping        = VSModel::load('Shipping');
-                $data['shipping_fee'] = $modelShipping->calculate([
-                    'province' => $data['receiver_province'],
-                    'district' => $data['receiver_district'],
-                    'ward'     => $data['receiver_ward'],
-                ]);
+                if(VSModule::checkInstall('Shipping')) {
+                    $modelShipping        = VSModel::load('Shipping');
+                    $data['shipping_fee'] = $modelShipping->calculate([
+                        'province' => $data['receiver_province'],
+                        'district' => $data['receiver_district'],
+                        'ward'     => $data['receiver_ward'],
+                    ]);
+                }
 
                 $this->model->start();
                 $orderId = $this->model->add($data);
@@ -745,14 +747,16 @@ class VSOrderPublicController extends VSControllerPublic
             $modelSubItem->loadSubItems($items);
 
             // Calculate shipping fee
-            $modelShipping = VSModel::load('Shipping');
-            $shippingData  = array(
-                'wardId'     => $order->getReceiverWard(),
-                'districtId' => $order->getReceiverDistrict(),
-                'provinceId' => $order->getReceiverProvince(),
-                'amount'     => $order->getTotal(),
-            );
-            $shippingFee = $modelShipping->calculate($shippingData);
+            if(VSModule::checkInstall('Shipping')) {
+                $modelShipping = VSModel::load('Shipping');
+                $shippingData  = array(
+                    'wardId'     => $order->getReceiverWard(),
+                    'districtId' => $order->getReceiverDistrict(),
+                    'provinceId' => $order->getReceiverProvince(),
+                    'amount'     => $order->getTotal(),
+                );
+                $shippingFee = $modelShipping->calculate($shippingData);
+            }
 
             $coinUsingAmount = 0;
             if (VSModule::checkInstall('Coin') && null !== $user) {
