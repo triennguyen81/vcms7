@@ -204,6 +204,7 @@ class VSArticlePublicController extends VSControllerPublic
                 $this->modelTag->loadByObjects($articles);
             }
 
+            $paging = VSPaging::getInstance();
             $result = [
                 'totalRows' => $paging->getRows(),
                 'isLastPage' => $paging->isLastPage()
