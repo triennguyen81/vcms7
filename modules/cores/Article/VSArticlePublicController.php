@@ -204,11 +204,14 @@ class VSArticlePublicController extends VSControllerPublic
                 $this->modelTag->loadByObjects($articles);
             }
 
+            $result = [
+                'totalRows' => $paging->getRows(),
+                'isLastPage' => $paging->isLastPage()
+            ];
+
             $result['html'] = $this->view->render('Article/items.more', [
                 'articles'   => $articles
             ], false);
-
-            $result['totalRows'] = VSPaging::getInstance()->getRows();
 
             return $result;
         });
@@ -279,7 +282,17 @@ class VSArticlePublicController extends VSControllerPublic
                 $this->modelAttribute->loadByObjects($articles);
             }
 
-            return ['html' => $this->view->render('Article/items.more', $vars, false)];
+            $paging = VSPaging::getInstance();
+            $result = [
+                'totalRows' => $paging->getRows(),
+                'isLastPage' => $paging->isLastPage()
+            ];
+
+            $result['html'] = $this->view->render('Article/items.more', [
+                'articles'   => $articles
+            ], false);
+
+            return $result;
         });
     }
 
