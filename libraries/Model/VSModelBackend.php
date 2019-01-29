@@ -210,7 +210,7 @@ class VSModelBackend extends VSModel
      * @param  array   $data
      * @return boolean
      */
-    public function edit($itemId = 0, $data = array())
+    public function edit($itemId = 0, $data = [], $addFile = true)
     {
         if (count($data) < 0) {
             throw new VSException('Không nhận được dữ liệu để cập nhật', 'global_item_update_no_data');
@@ -243,13 +243,13 @@ class VSModelBackend extends VSModel
             $modelCategoryObject->addToItem($categoryIds, $this->_entity);
         }
 
-        if (!empty($data['files'])) {
+        if ($addFile && !empty($data['files'])) {
             $modelFile = VSModel::load('File');
             $modelFile->addData($item, $data['files']);
         }
 
         $item = $this->getItem($itemId, true);
-        
+
         return $item;
     }
 
