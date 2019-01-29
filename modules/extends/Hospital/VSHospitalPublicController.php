@@ -205,6 +205,10 @@ class VSHospitalPublicController extends VSControllerPublic
                 $bookingId = $modelBooking->add($data);
                 $modelBooking->end();
 
+                if (VSSetting::s('hospital_booking_notify_admin_by_email', 1)) {
+                    $this->_notifyAdmin($bookingId);
+                }
+
                 VSAlert::setSuccess($this->lang->t('hospital_booking_success', 'Đặt lịch khám thành công'));
                 VSRedirect::to('hospital/bookingsuccess/' . $bookingId);
             } catch (VSException $e) {
@@ -219,6 +223,45 @@ class VSHospitalPublicController extends VSControllerPublic
                 'auth'    => $modelAuth->parseInput($postData),
             ]);
         }
+    }
+
+    public function _notifyAdmin($bookingId) {
+        if(empty($bookingId)) return;
+
+        $modelBooking = VSModel::load($this->model, 'Booking');
+        $booking = $modelBooking->getItem($bookingId);
+
+        // Send notification to admin email
+        $mail = VSMail::getInstance();
+        // This for make custom sender for specific module
+        if(!empty(VSSetting::s('hospital_booking_admin_email', ''))) {
+            $toEmail = VSSetting::s('hospital_booking_admin_email', '');
+
+            $toName = '';
+            if(!empty(VSSetting::s('hospital_booking_admin_name', '')))  {
+                $toName = VSSetting::s('hospital_booking_admin_name', '');
+            }
+        }
+        else {
+            $toEmail = VSSetting::s('email_admin_address', 'tech@vietsol.net');
+            $toName = VSSetting::s('email_admin_name', 'VS System Adminstrator');
+        }
+
+        $mail->addTo($toEmail, $toName);
+        // Just for developer debug
+        if(DEBUG) {
+            $toDevEmail = VSSetting::s('email_dev_address', 'tech@vietsol.net');
+            $toDevName = VSSetting::s('email_dev_name', 'VS System Adminstrator');
+            $mail->addCc($toDevEmail, $toDevName);
+        }
+
+        $subject = $this->lang->t('hospital_booking_email_notify_subject', 'Đặt lịch khám từ website').' '.VSSetting::s('global_website_name', 'Viet Solution');
+        $mail->setSubject($subject);
+        $mail->setMessage($this->view->render('Hospital/booking.email.notify.admin', [
+            'booking' => $booking,
+        ], false));
+
+        return $mail->send();
     }
 
     public function postSendCode()

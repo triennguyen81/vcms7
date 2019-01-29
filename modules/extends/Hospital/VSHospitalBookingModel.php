@@ -13,7 +13,38 @@ class VSHospitalBookingModel extends VSModelBackend {
      protected $_tableName      = TABLE_PREFIX . 'hospital_bookings';
      protected $_primaryKey     = 'hospital_bookings_id';
      protected $_fieldPrefix    = 'hospital_bookings_';
-     //protected $_multipleCategory = true;
+
+     const NOT_VIEW          = 0;
+     const VIEWED            = 1;
+     const REPLIED           = 2;
+
+     public function countByStatus($status = self::NOT_VIEW)
+     {
+         $status = intval($status);
+         $select = 'COUNT(' . $this->_primaryKey . ') as total';
+         $groupBy = '';
+         $hasVirtual = false;
+         if($this->_entity->hasField('virtual')) {
+             $select .= ', '.$this->_fieldPrefix.'virtual';
+             $groupBy = ' GROUP BY '.$this->_fieldPrefix.'virtual';
+             $hasVirtual = true;
+         }
+
+         $sql    = 'SELECT '.$select.' FROM ' . $this->_tableName . '
+             WHERE ' . $this->_fieldPrefix . 'status = '.$status.$groupBy;
+
+         $data = $this->query($sql);
+
+         $result = [];
+         foreach($data as $row) {
+             $virtualModule = 'hospitalbooking';
+             if($hasVirtual) $virtualModule = $row[$this->_fieldPrefix.'virtual'];
+
+             $result[$virtualModule] = $row['total'];
+         }
+
+         return $result;
+     }
 
      public function getItem($bookingId = 0, $reload = false) {
          $booking = parent::getItem($bookingId, $reload);

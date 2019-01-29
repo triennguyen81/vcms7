@@ -84,6 +84,13 @@ class VSControllerBackend extends VSController
             $totalNewContacts += $modelBooking->countByStatus();
         }
 
+        if (VSModule::checkInstall('Hospital')) {
+            $modelHospital = VSModel::load('Hospital');
+            $modelHospitalBooking = VSModel::load($modelHospital, 'Booking');
+
+            $totalNewContacts += $modelHospitalBooking->countByStatus();
+        }
+
         if (VSSetting::s('banner_show_not_approved', 0)) {
             // Load count banner's image that not approved yet
             $totalNewContacts['banner'] = VSModel::load('File')->countNotApproved('Banner');
