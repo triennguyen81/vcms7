@@ -43,7 +43,7 @@ class VSHospitalDoctorModel extends VSModelBackend
     public function edit($doctorId = 0, $data = []) {
         $doctor = $this->getItem($doctorId);
 
-        $profile = $this->modelProfile->edit($doctor->getProfileId(), $data, false);
+        $profile = $this->modelProfile->edit($doctor->getProfileId(), $data, ['add_file' => false]);
         $doctor = $this->getByProfile($profile);
 
         parent::edit($doctor->getId(), $data);
@@ -53,7 +53,7 @@ class VSHospitalDoctorModel extends VSModelBackend
 
     public function add($data = [])
     {
-        $profileId = $this->modelProfile->add($data);
+        $profileId = $this->modelProfile->add($data, ['add_file' => false]);
 
         $data['profile_id'] = $profileId;
         $doctorId = parent::add($data);
