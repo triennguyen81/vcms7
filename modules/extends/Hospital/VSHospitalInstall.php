@@ -31,7 +31,7 @@ class VSHospitalInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Bệnh viện');
         $this->_setDescription('Module quản lý các vấn đề và nội dung liên quan đến bệnh viện.');
         $this->_setClass($this);
-        $this->_setVersion('1.1.2'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.1.3'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
         $this->_setDependencies(['Category', 'Article', 'User', 'Profile','Label']);
@@ -105,6 +105,9 @@ class VSHospitalInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('department_id')->setInt(11)->unsigned()->addComment('Id khoa được book')
                 ->addColumn('department_title')->setVarchar(255)->addComment('Tên khoa được book')
                 ->addColumn('symptom')->setVarchar(1024)->addComment('Triệu chứng bệnh')
+        ->addVersion('1.1.3')
+            ->addTable('doctors')
+                ->addColumn('order')->setMediumInt()->unsigned()->addComment('Sắp xếp')
         ;
 
         parent::_init();

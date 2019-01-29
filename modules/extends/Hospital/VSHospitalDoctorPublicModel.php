@@ -112,7 +112,7 @@ class VSHospitalDoctorPublicModel extends VSModelPublic
             //     $orderSetting = VSSetting::s(VSRequest::vs(0) . '_order_by', 'published_at');
             // }
 
-            $order = ' ORDER BY d.' . $this->_fieldPrefix . $orderSetting . ' DESC';
+            $order = ' ORDER BY d.' . $this->_fieldPrefix. 'order DESC, d.'.$this->_primaryKey.' DESC';
             if (isset($filters['sort'])) {
                 $filters['sort'] = VSArray::removeNull($filters['sort']);
             }
