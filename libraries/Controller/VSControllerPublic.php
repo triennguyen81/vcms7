@@ -180,9 +180,6 @@ class VSControllerPublic extends VSController
         if (method_exists($publicLoader, 'finalGlobalLoad')) {
             $publicLoader->finalGlobalLoad($this);
         }
-
-        // Load all requested files
-        $fileHandler = VSFileHandler::load();
     }
 
     /**
