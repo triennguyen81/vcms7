@@ -393,6 +393,7 @@ class VSHospitalPublicController extends VSControllerPublic
         $categories   = $this->modelCategory->getByModule('Hospital');
         $rootCategory = VSArray::shift($categories);
 
+        $filters['paging'] = true;
         $doctors = $this->modelDoctor->getAll($filters);
 
         VSFileHandler::requestFeatured('Hospital_doctor', VSarray::keys($doctors));

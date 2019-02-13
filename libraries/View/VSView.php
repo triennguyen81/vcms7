@@ -358,7 +358,7 @@ class VSView
 
         // Load all requested files
         $fileHandler = VSFileHandler::load();
-        
+
         // Load template
         $template = self::$__templateEngine->loadTemplate(ucfirst($moduleName) . DS . $functionName . VIEW_EXT);
         // Render template
