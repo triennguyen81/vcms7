@@ -223,11 +223,11 @@ class VSContactPublicController extends VSControllerPublic
                         'description' => $this->view->render('Contact/gitlab.issue', [
                                             'contact' => $this->model->parseInput($postData)
                                         ], false),
-                        'assignee_ids' => 40 // Doan Cong Hau
+                        'assignee_ids' => 39 // Doan Cong Hau
                     ];
 
                     try {
-                        VSGitlab::newIssue('vietsolution/bsd/hau', $title, $data);
+                        VSGitlab::newIssue(VSSetting::s('gitlab_api_project_id', ''), $title, $data);
                     }
                     catch(VSException $e) {
                         $this->_notifyGitlabError($contactId);
