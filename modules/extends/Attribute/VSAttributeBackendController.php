@@ -265,7 +265,7 @@ class VSAttributeBackendController extends VSControllerBackend
             return;
         }
 
-        VSRedirect::to('attribute');
+        VSRedirect::to('attribute/all');
     }
 
     public function postSearch()

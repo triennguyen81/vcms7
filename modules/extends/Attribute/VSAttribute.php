@@ -66,6 +66,17 @@ class VSAttribute
             return $item->getValue();
         }
 
+        // Parsing some value type
+        switch($this->__entity->getType()) {
+            case VSAttributeType::YESNO:
+                    $this->__value = boolval($this->__value);
+                break;
+
+            case VSAttributeType::NUMBER:
+                    $this->__value = is_int($this->__value)?intval($this->__value):floatval($this->__value);
+                break;
+        }
+
         return $this->__value;
     }
 
