@@ -141,14 +141,14 @@ class VSAttributeBackendController extends VSControllerBackend
         return $group;
     }
 
-    public function index()
+    public function all()
     {
         $list = $this->model->getAll();
 
-        $this->view->make(array(
+        $this->view->render('attribute/all', [
             'list'     => $list,
             'listType' => $this->model->getTypes(),
-        ));
+        ]);
     }
 
     public function add()
