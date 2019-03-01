@@ -258,6 +258,11 @@ class VSArticleModel extends VSModelBackend
         if (empty($data['publish'])) {
             $datetime = VSDateTime::create();
         } else {
+            // If user choose publish time but won't choose date, get current date
+            if(empty($data['start_date'])) {
+                $data['start_date'] = VSDateTime::create()->format('d/m/Y');
+            }
+
             $inputDatetime = $data['start_date'] . ' ' . $data['hour'] . ':' . $data['minute'] . ':00';
             $datetime      = VSDateTime::createFromFormat(
                 VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $inputDatetime);
