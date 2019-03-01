@@ -1130,6 +1130,17 @@ class VSProductBackendController extends VSControllerBackend
         // Check duplicated sku
         if (VSSetting::s('product_check_duplicate_sku', 0) && $this->model->hasSKU($data['sku'], $productId)) {
             $errors['sku'] = $this->lang->t('product_duplicated_sku', 'Mã sản phẩm đã tồn tại, vui lòng nhập lại mã khác');
+        } else {
+            // Check if user input too long SKU
+            $data['sku'] = trim($data['sku']);
+            $skuLength = 50;
+            if(strlen($data['sku'] > $skuLength)) {
+                $data['sku'] = substr($data['sku'], 0, $skuLength);
+                VSAlert::setWarning(VSString::format(
+                    $this->lang->t('product_long_sku_warning', 'Mã sản phẩm bạn nhập dài hơn %d ký tự, hệ thống tự động cắt bớt thành %s'),
+                    $skuLength, $data['sku']
+                ));
+            }
         }
 
         if (empty($errors)) {
