@@ -311,7 +311,7 @@ class VSFileModel extends VSFile
     public function loadData($objectType, $objectId, $group = '', $filters = [])
     {
         $types = $this->modelType->getAll(array('paging' => false));
-        
+
         $conditions   = [];
         $conditions[] = 'fd.' . $this->_prefixData . 'object_type = ' . $this->doQuote($objectType) . '
         AND fd.' . $this->_prefixData . 'object_id = ' . intval($objectId);
@@ -490,7 +490,7 @@ class VSFileModel extends VSFile
      * @param  array $data
      * @return VSFileEntity
      */
-    public function add($data = [])
+    public function add($data = [], $options = [])
     {
         if (empty($data['name'])) {
             throw new VSException('Tên file rỗng', 'file_add_empty_name');

@@ -72,7 +72,7 @@ class VSBannerModel extends VSModelBackend
         return $this->parseEntities($list);
     }
 
-    private function __addImages($bannerId = 0, $imageData = array())
+    private function __addImages($bannerId = 0, $imageData = [])
     {
         if (empty($bannerId) || empty($imageData)) {
             return;
@@ -90,7 +90,7 @@ class VSBannerModel extends VSModelBackend
         }
     }
 
-    public function edit($bannerId = 0, $data = array())
+    public function edit($bannerId = 0, $data = [], $option = [])
     {
         parent::edit($bannerId, $data);
         $this->__addImages($bannerId, $data['banner_images']);
@@ -102,7 +102,7 @@ class VSBannerModel extends VSModelBackend
      * @param array $data array of data
      * @return int retunr id of new banner, throw a error if fail
      */
-    public function add($data = array())
+    public function add($data = [], $options = [])
     {
         $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
         if (empty($data['key'])) {
@@ -130,7 +130,7 @@ class VSBannerModel extends VSModelBackend
 
         $key      = VSString::filterDataKey($key);
         $langCode = VSLanguagePublic::getInstance()->getLanguage()->getCode();
-        $data     = $this->get(array(), array(
+        $data     = $this->get([], array(
             $this->_fieldPrefix . 'lang' => $langCode,
             $this->_fieldPrefix . 'key'  => $key,
         ));
