@@ -29,7 +29,7 @@ class VSUserBackendController extends VSControllerBackend
         parent::__construct();
 
         $this->model      = VSModel::load($this);
-        $this->modelGroup = VSModel::load($this->model, "Group");
+        $this->modelGroup = VSModel::load($this->model, 'Group');
 
         $this->view->addGlobal('minBirthYear', intval(date('Y')) - 100);
         $this->view->addGlobal('maxBirthYear', intval(date('Y')) - 1);
@@ -186,7 +186,7 @@ class VSUserBackendController extends VSControllerBackend
             ));
         } catch (VSException $e) {
             VSAlert::setError($e->message());
-            VSRedirect::to($this->request->vs(0) . "/group");
+            VSRedirect::to($this->request->vs(0) . '/group');
         }
     }
 
@@ -200,7 +200,7 @@ class VSUserBackendController extends VSControllerBackend
                 $group = $this->modelGroup->getItem($id);
             } catch (VSException $e) {
                 VSAlert::setError($e->message());
-                VSRedirect::to(VSRequest::vs(0) . "/group");
+                VSRedirect::to(VSRequest::vs(0) . '/group');
             }
         }
 
@@ -223,7 +223,7 @@ class VSUserBackendController extends VSControllerBackend
                     VSAlert::setSuccess($this->lang->t(VSRequest::vs(0) . '_add_group_success', 'Thêm nhóm thành viên thành công.'));
                 }
 
-                VSRedirect::to(VSRequest::vs(0) . "/group");
+                VSRedirect::to(VSRequest::vs(0) . '/group');
             } catch (VSException $e) {
                 $errors[] = $e->message();
             }
@@ -253,7 +253,7 @@ class VSUserBackendController extends VSControllerBackend
         $provinces = [];
         if (VSModule::checkInstall('Location')) {
             // Get location
-            $modelLocation = VSModel::load("Location");
+            $modelLocation = VSModel::load('Location');
             $locController = $modelLocation->getAPIController();
             $provinces     = $locController->getProvinces();
             // $districts = $locController->getAreas($user->getProvince(), 'district');
@@ -279,7 +279,7 @@ class VSUserBackendController extends VSControllerBackend
 
             if (VSModule::checkInstall('Location')) {
                 // Get location
-                $modelLocation = VSModel::load("Location");
+                $modelLocation = VSModel::load('Location');
                 $locController = $modelLocation->getAPIController();
                 $provinces     = $locController->getProvinces();
                 $districts     = $locController->getAreas($user->getProvince(), 'district');
@@ -293,7 +293,7 @@ class VSUserBackendController extends VSControllerBackend
             $this->view->render('User/form', $viewData);
         } catch (VSException $e) {
             VSAlert::setError($e->message());
-            VSRedirect::to("user");
+            VSRedirect::to('user');
         }
     }
 
@@ -315,14 +315,14 @@ class VSUserBackendController extends VSControllerBackend
 
         if (!empty($postData['day']) && !empty($postData['month']) && !empty($postData['year'])) {
             if ($postData['day'] < 10) {
-                $postData['day'] = "0{$postData['day']}";
+                $postData['day'] = '0'.$postData['day'];
             }
 
             if ($postData['month'] < 10) {
-                $postData['month'] = "0{$postData['month']}";
+                $postData['month'] = '0'.$postData['month'];
             }
 
-            $postData['birthday'] = "{$postData['year']}-{$postData['month']}-{$postData['day']}";
+            $postData['birthday'] = $postData['year'].'-'.$postData['month'].'-'.$postData['day'];
         }
 
         $this->validate->filterRules(array(
@@ -406,9 +406,9 @@ class VSUserBackendController extends VSControllerBackend
                 return;
             }
 
-            if (VSModule::checkInstall("Coin")) {
+            if (VSModule::checkInstall('Coin')) {
                 $user      = $this->model->getItem($userId);
-                $modelCoin = VSModel::load("Coin");
+                $modelCoin = VSModel::load('Coin');
                 $modelCoin->addAccount($user);
             }
 
@@ -418,10 +418,67 @@ class VSUserBackendController extends VSControllerBackend
         VSRedirect::to(VSRequest::vs(0));
     }
 
+    private function __exportToExcel($data = []) {
+        // Creating excel file
+        $excel = VSFileTypeExcel::create([
+            'author' => $this->admin->getName(),
+            'title'  => 'User Data (VCMS v'.VERSION.')',
+        ]);
+
+        // Retrieve column name by fetching keys of first record
+        $first   = VSArray::first($data);
+        $columns = VSArray::keys($first);
+        // Creating header
+        $i           = 0;
+        $columnRange = range('A', 'Z');
+        foreach ($columns as $key => $column) {
+            // Ignore Id and password
+            if (VSString::has($column, 'users_id') || VSString::has($column, 'password')) {
+                continue;
+            }
+            // Make column name prettier from database field name
+            // Remove table prefix
+            $columnName = VSString::replace($column, 'users_');
+            // Convert underscore to space
+            $columnName = ucwords(VSString::replace($columnName, '_', ' '));
+            // Set column name to excel file
+            $excel->setActiveSheetIndex(0)->setCellValue($columnRange[$i] . '1', $columnName);
+            $i++;
+        }
+
+        // Fill data
+        $rowIndex = 2;
+        $gender = array(1 => 'Nam', 2 => 'Nữ', 3 => 'Khác');
+        foreach ($data as $row) {
+            $columnIndex = 0;
+            foreach ($row as $key => $cellValue) {
+                // Ignore Id and password
+                if (VSString::has($key, 'users_id') || VSString::has($key, 'password')) {
+                    continue;
+                }
+                // Convert gender
+                if (VSString::has($key, 'gender')) {
+                    $cellValue = $gender[$cellValue];
+                }
+
+                $excel->setActiveSheetIndex(0)->setCellValue($columnRange[$columnIndex] . $rowIndex, $cellValue);
+                $columnIndex++;
+            }
+
+            $rowIndex++;
+        }
+
+        // Start exporting
+        $excel->getActiveSheet()->setTitle($this->lang->t('user_list_excel_title', 'Danh sách thành viên'))
+            ->getStyle('C2:J' . ($rowIndex - 1))->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_RIGHT);
+        $fileName = $_SERVER['HTTP_HOST'] . ' - ' . $this->lang->t('user_list_excel_filename', 'Danh sách thành viên').' '.date('Y-m-d');
+        VSFileTypeExcel::download($fileName, $excel);
+    }
+
     public function export()
     {
         if (VSSetting::s('user_allow_excel_export', 0) == 0) {
-            VSAlert::setError($this->lang->t('user_not_allow_export', "Hệ thống không hỗ trợ chức năng xuất dữ liệu thành viên"));
+            VSAlert::setError($this->lang->t('user_not_allow_export', 'Hệ thống không hỗ trợ chức năng xuất dữ liệu thành viên'));
             VSRedirect::to('user');
         }
 
@@ -431,20 +488,17 @@ class VSUserBackendController extends VSControllerBackend
 
         $data = $this->model->getAll($filters);
         if (!empty($data)) {
-            $first   = current($data);
-            $columns = VSArray::keys($first);
-
-            VSFile::getInstance()->exportUsers($columns, $data);
+            $this->__exportToExcel($data);
         }
 
-        VSAlert::setError($this->lang->t('user_export_empty', "Không có dữ liệu để tải về"));
+        VSAlert::setError($this->lang->t('user_export_empty', 'Không có dữ liệu để tải về'));
         VSRedirect::to('user');
     }
 
     public function postIndex()
     {
         $filters = VSArray::removeEmpty($this->request->post());
-        VSRedirect::to("user&" . VSURL::serialize($filters));
+        VSRedirect::to('user&' . VSURL::serialize($filters));
     }
 
     /**
@@ -458,7 +512,7 @@ class VSUserBackendController extends VSControllerBackend
         $users = $this->model->getAll($filters);
 
         $hasCoinFilters = false;
-        if (VSModule::checkInstall("Coin")) {
+        if (VSModule::checkInstall('Coin')) {
             $hasCoinFilters = true;
         }
 
