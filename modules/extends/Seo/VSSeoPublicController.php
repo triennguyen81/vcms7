@@ -31,7 +31,7 @@ class VSSeoPublicController extends VSControllerPublic
     {
         parent::__construct();
 
-        $this->model = VSModel::load($this);
+        $this->model           = VSModel::load($this);
         $this->__cacheLiveTime = VSSetting::s('seo_xml_sitemap_cache_time', 86400);
     }
 
@@ -76,11 +76,21 @@ class VSSeoPublicController extends VSControllerPublic
 
     private function __xmlSitemap($fileName = '')
     {
-        $extend   = VSString::removeLast(VSString::removeFirst($this->request->vs(2)));
-        if($extend == 'xml') $extend = '';
+        $extend = VSString::removeLast(VSString::removeFirst($this->request->vs(2)));
+        if ($extend == 'xml') {
+            $extend = '';
+        }
 
-        $sitemapCachePath = $this->__cachePath . VSString::toLower($fileName);
-        if(!empty($extend)) $sitemapCachePath .= '.'.$extend;
+        // Identify sitemap cache path
+        $languagePath     = VSLanguagePublic::getInstance()->getLanguage()->getItemSlug();
+        $sitemapCachePath = $this->__cachePath
+            . (empty($languagePath) ? '' : ($languagePath . '/'))
+            . VSString::toLower($fileName);
+
+        if (!empty($extend)) {
+            $sitemapCachePath .= '.' . $extend;
+        }
+
         $sitemapCachePath .= '.xml';
 
         $this->__loadCache($sitemapCachePath);
