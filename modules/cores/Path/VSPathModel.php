@@ -164,7 +164,7 @@ class VSPathModel extends VSPath
         } else {
             VSArray::shift($path);
             $firstCategory = current($path);
-            $slug          = $firstCategory->getSlug();
+            $slug          = empty($firstCategory)?'':$firstCategory->getSlug();
         }
 
         return trim($slug, '/');
