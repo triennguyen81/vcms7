@@ -160,7 +160,7 @@ class VSPathBackendController extends VSControllerBackend
             ));
 
             if ($page == 1) {
-                $pagingElements = $model->getPaging();
+                $pagingElements = VSPaging::getInstance()->getElements();
 
                 $maxPage = 1;
                 if (!empty($pagingElements)) {
