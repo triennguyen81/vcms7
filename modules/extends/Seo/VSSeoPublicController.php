@@ -57,12 +57,19 @@ class VSSeoPublicController extends VSControllerPublic
         exit();
     }
 
+    /**
+     * Load sitemap from cache.
+     * If there is no cache, just ignore so that other process can run.
+     * Otherwise, exit after render the cache file.
+     * @param  string $path - Path to load cache.
+     */
     private function __loadCache($path = '')
     {
         if (!VSFile::exists($path)) {
             return;
         }
 
+        // Remove cache if it's expired
         $fileTime = filemtime($path);
         if ($fileTime < time() - $this->__cacheLiveTime) {
             unlink($path);
@@ -76,6 +83,9 @@ class VSSeoPublicController extends VSControllerPublic
 
     private function __xmlSitemap($fileName = '')
     {
+        // Getting if there is extension
+        // Some general sitemap like tags or category need to specify the specific module
+        // E.g. tag.article.xml
         $extend = VSString::removeLast(VSString::removeFirst($this->request->vs(2)));
         if ($extend == 'xml') {
             $extend = '';
@@ -92,22 +102,27 @@ class VSSeoPublicController extends VSControllerPublic
         }
 
         $sitemapCachePath .= '.xml';
-
+        // Load sitemap from cach
         $this->__loadCache($sitemapCachePath);
 
+        // If there is no cache, generate sitemap
+        // Identify module name by file name
         $moduleName = ucfirst($fileName);
+        // If the module was not installed, display error
         if (!VSModule::checkInstall($moduleName)) {
             $this->__sitemapError();
         }
 
+        // Load module module to retrieve data for sitemap
         $model = VSModel::load($moduleName);
-
+        // The model of module must have getForSitemap function
         if (!VSSystem::hasMethod($model, 'getForSitemap')) {
             $this->__sitemapError();
         }
 
         $items = $model->getForSitemap();
 
+        // Making priority
         $priority    = 0.7; // Default for all other content
         $setPriority = false;
         if ($fileName == 'menu') {
@@ -116,6 +131,7 @@ class VSSeoPublicController extends VSControllerPublic
             $priority = 0.8;
         }
 
+        // Generate sitemap content
         $xml = $this->view->render('Seo/sitemap.xml', array(
             'fileName'    => $fileName,
             'items'       => $items,
@@ -124,6 +140,7 @@ class VSSeoPublicController extends VSControllerPublic
             'extend'      => $extend,
         ), false);
 
+        // Creating cache for later load
         $dir = VSString::removeLast($sitemapCachePath, '/');
         if (!VSDir::exists($dir)) {
             VSDir::create($dir);
@@ -131,6 +148,7 @@ class VSSeoPublicController extends VSControllerPublic
 
         VSFile::write($sitemapCachePath, gzcompress($xml, 5));
 
+        // Response to client
         VSResponse::xml($xml);
     }
 }

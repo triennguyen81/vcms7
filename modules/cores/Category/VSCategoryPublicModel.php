@@ -28,6 +28,26 @@ class VSCategoryPublicModel extends VSCategory
     protected $_moduleCategories = array();
 
     use VSCategoryModelTrait;
+
+    public function getForSitemap() {
+        // Check if there is specified module
+        $moduleName = VSString::removeLast(VSString::removeFirst(VSRequest::vs(2)));
+        if($moduleName != 'xml') {
+            $moduleCategories = $this->getByModule($moduleName);
+            VSArray::shift($moduleCategories);
+
+            return $moduleCategories;
+        }
+
+
+        $sql = 'SELECT * FROM '.$this->_tableName.'
+            WHERE '.$this->_fieldPrefix.'key IS NULL';
+
+        $data = $this->query($sql);
+
+        return $this->parseEntities($data);
+    }
+
     /**
      * Get categories by an attribute value.
      * @param  VSAttributeEntity $attribute - Attribute to get by its value.
@@ -77,7 +97,7 @@ class VSCategoryPublicModel extends VSCategory
         } else {
             $sql .= ' ORDER BY ' . $this->_buildSortQuery($filters['sort']);
         }
-        
+
         $data       = $this->query($sql);
         $categories = $this->parseEntities($data);
 

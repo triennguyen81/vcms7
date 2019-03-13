@@ -585,7 +585,7 @@ class VSAdminBackendController extends VSControllerBackend
         $modelFailedLogin->loadByAdmins($admins);
 
         VSFileHandler::requestFeatured('Admin', VSArray::keys($admins));
-        
+
         $this->view->render('admin/list', array(
             'admins' => $admins,
         ));
