@@ -41,7 +41,8 @@ class VSCategoryPublicModel extends VSCategory
 
 
         $sql = 'SELECT * FROM '.$this->_tableName.'
-            WHERE '.$this->_fieldPrefix.'key IS NULL';
+            WHERE '.$this->_fieldPrefix.'key IS NULL
+                AND '.$this->_fieldPrefix.'status = 1';
 
         $data = $this->query($sql);
 
