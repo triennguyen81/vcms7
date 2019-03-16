@@ -1,17 +1,4 @@
-.admin-panel {
-    position: fixed;
-    top: 0;
-    left: 0;
-    background: #20abe2;
-    z-index: 10000;
-    height: 35px;
-    color: #fff;
-    width: 100%;
-    padding: 5px 15px;
-    font-family: MyriadCondensed;
-    font-size: 14px;
-    transition: width 2s linear;
-}
+.admin-panel { position: fixed; top: 0; left: 0; background: #20abe2; z-index: 10000; height: 35px; color: #fff; width: 100%; padding: 5px 15px; font-family: MyriadCondensed; font-size: 18px; transition: width 2s linear; font-weight: 400; -webkit-font-smoothing: antialiased; }
 
 .admin-panel a { color: #fff; }
 .admin-panel a:hover { color: #ddd; }

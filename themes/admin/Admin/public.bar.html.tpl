@@ -1,5 +1,5 @@
 <link href="{{ ADMIN_THEME_URL }}assets/css/admin.css" rel="stylesheet"/>
-<link href="{{ GLOBAL_THEME_URL }}fonts/Myriad.css" rel="stylesheet"/>
+<link href="{{ GLOBAL_ASSETS_URL }}fonts/Myriad.css" rel="stylesheet"/>
 <div class="admin-panel hidden-xs">
     <ul>
         <li><a href="{{ ADMIN_URL }}"><i class="fa fa-sign-in"></i> {% lang admin_page = 'Trang quản trị' %}</a></li>
