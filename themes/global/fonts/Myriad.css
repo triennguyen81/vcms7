@@ -1,0 +1,63 @@
+@font-face {
+    font-family: MyriadLight;
+    src: url(myriadpro-light.eot);
+    src: url(myriadpro-light.eot?#iefix) format("embedded-opentype"), url(myriadpro-light.woff) format("woff"), url(myriadpro-light.ttf) format("truetype"), url(myriadpro-light.svg#MyriadLight) format("svg");
+    font-weight: 400;
+    font-style: normal
+}
+
+@font-face {
+    font-family: MyriadBold;
+    src: url(myriadpro-semibold.eot);
+    src: url(myriadpro-semibold.eot?#iefix) format("embedded-opentype"), url(myriadpro-semibold.woff) format("woff"), url(myriadpro-cond.ttf) format("truetype"), url(myriadpro-semibold.svg#MyriadBold) format("svg");
+    font-weight: 400;
+    font-style: normal
+}
+
+@font-face {
+    font-family: MyriadCondBold;
+    src: url(myriadpro-boldcond.eot);
+    src: url(myriadpro-boldcond.eot?#iefix) format("embedded-opentype"), url(myriadpro-boldcond.woff) format("woff"), url(myriadpro-boldcond.ttf) format("truetype"), url(myriadpro-boldcond.svg#MyriadCondBold) format("svg");
+    font-weight: 400;
+    font-style: normal
+}
+
+@font-face {
+    font-family: MyriadCondensed;
+    src: url(myriadpro-cond.eot);
+    src: url(myriadpro-cond.eot?#iefix) format("embedded-opentype"), url(myriadpro-cond.woff) format("woff"), url(myriadpro-cond.ttf) format("truetype"), url(myriadpro-cond.svg#MyriadCondensed) format("svg");
+    font-weight: 400;
+    font-style: normal
+}
+
+@font-face {
+    font-family: MyriadRegular;
+    src: url(myriadpro-regular.eot);
+    src: url(myriadpro-regular.eot?#iefix) format("embedded-opentype"), url(myriadpro-regular.woff) format("woff"), url(myriadpro-regular.ttf) format("truetype"), url(myriadpro-regular.svg#MyriadRegular) format("svg");
+    font-weight: 400;
+    font-style: normal
+}
+
+@font-face {
+    font-family: MyriadBold;
+    src: url(myriadpro-semibold.eot);
+    src: url(myriadpro-semibold.eot?#iefix) format("embedded-opentype"), url(myriadpro-semibold.woff) format("woff"), url(myriadpro-semibold.ttf) format("truetype"), url(myriadpro-semibold.svg#MyriadBold) format("svg");
+    font-weight: 400;
+    font-style: normal
+}
+
+@font-face {
+    font-family: NewJune;
+    src: url(newjune-thin.eot);
+    src: url(newjune-thin.eot?#iefix) format("embedded-opentype"), url(newjune-thin.woff) format("woff"), url(newjune-thin.ttf) format("truetype"), url(newjune-thin.svg#NewJune) format("svg");
+    font-weight: 400;
+    font-style: normal
+}
+
+@font-face {
+    font-family: futurabold;
+    src: url(futurab.eot);
+    src: url(futurab.eot?#iefix) format("embedded-opentype"), url(futurab.woff) format("woff"), url(futurab.ttf) format("truetype"), url(futurab.svg#Futura) format("svg");
+    font-weight: 400;
+    font-style: normal
+}
