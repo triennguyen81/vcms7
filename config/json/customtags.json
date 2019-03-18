@@ -8,5 +8,7 @@
     "comment":"Comment",
     "event":"Event",
     "fileinput":"FileInput",
-    "file":"File"
+    "file":"File",
+    "js":"JS",
+    "jsoutput": "JSOutput"
 }
