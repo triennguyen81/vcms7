@@ -10,5 +10,7 @@
     "fileinput":"FileInput",
     "file":"File",
     "js":"JS",
-    "jsoutput": "JSOutput"
+    "jsoutput": "JSOutput",
+    "css":"CSS",
+    "cssoutput": "CSSOutput"
 }
