@@ -45,19 +45,3 @@
     font-weight: 400;
     font-style: normal
 }
-
-@font-face {
-    font-family: NewJune;
-    src: url(newjune-thin.eot);
-    src: url(newjune-thin.eot?#iefix) format("embedded-opentype"), url(newjune-thin.woff) format("woff"), url(newjune-thin.ttf) format("truetype"), url(newjune-thin.svg#NewJune) format("svg");
-    font-weight: 400;
-    font-style: normal
-}
-
-@font-face {
-    font-family: futurabold;
-    src: url(futurab.eot);
-    src: url(futurab.eot?#iefix) format("embedded-opentype"), url(futurab.woff) format("woff"), url(futurab.ttf) format("truetype"), url(futurab.svg#Futura) format("svg");
-    font-weight: 400;
-    font-style: normal
-}

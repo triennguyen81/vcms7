@@ -36,12 +36,47 @@ class VSJSNode extends \Twig_Node
     {
         $params = func_get_args();
         // Get parameters
-        $key   = $params[0];
-        $value = $params[1];
+        $source   = $params[0];
+        $fileName = $params[1];
 
-        $publicTheme = VSTheme::get();
-        $jsPath = VS_THEME_PATH . $publicTheme . DS.'assets'.DS.'js'.DS;
+        if(VSSetting::s('seo_minify_js', 0)) {
+            // Identify path
+            switch($source) {
+                case 'global':
+                    $jsPath = VS_THEME_PATH . 'global'.DS.'js'.DS;
+                break;
 
-        VSMinifyJS::add($jsPath.$value);
+                case 'vendor':
+                    $jsPath = VS_THEME_PATH . 'vendor'.DS;
+                break;
+
+                default:
+                    $publicTheme = VSTheme::get();
+                    $jsPath = VS_THEME_PATH . $publicTheme . DS.'assets'.DS.'js'.DS;
+                break;
+            }
+
+            VSMinifyJS::add($jsPath.$fileName);
+            return;
+        }
+
+        $jsURL = BASE_URL.'themes/';
+        // Identify path
+        switch($source) {
+            case 'global':
+                $jsURL .= 'global/js/';
+            break;
+
+            case 'vendor':
+                $jsURL .= 'vendor/';
+            break;
+
+            default:
+                $publicTheme = VSTheme::get();
+                $jsURL .= $publicTheme.'/assets/js/';
+            break;
+        }
+
+        echo '<script type="text/javascript" src="'.$jsURL.$fileName.'"></script>';
     }
 }

@@ -36,12 +36,47 @@ class VSCSSNode extends \Twig_Node
     {
         $params = func_get_args();
         // Get parameters
-        $key   = $params[0];
-        $value = $params[1];
+        $source   = $params[0];
+        $fileName = $params[1];
 
-        $publicTheme = VSTheme::get();
-        $cssPath = VS_THEME_PATH . $publicTheme . DS.'assets'.DS.'css'.DS;
+        if(VSSetting::s('seo_minify_css', 0)) {
+            // Identify path
+            switch($source) {
+                case 'global':
+                    $cssPath = VS_THEME_PATH . 'global'.DS.'css'.DS;
+                break;
 
-        VSMinifyCSS::add($cssPath.$value);
+                case 'vendor':
+                    $cssPath = VS_THEME_PATH . 'vendor'.DS;
+                break;
+
+                default:
+                    $publicTheme = VSTheme::get();
+                    $cssPath = VS_THEME_PATH . $publicTheme . DS.'assets'.DS.'css'.DS;
+                break;
+            }
+
+            VSMinifyCSS::add($cssPath.$fileName);
+            return;
+        }
+
+        $cssURL = BASE_URL.'themes/';
+        // Identify path
+        switch($source) {
+            case 'global':
+                $cssURL .= 'global/css/';
+            break;
+
+            case 'vendor':
+                $cssURL .= 'vendor/';
+            break;
+
+            default:
+                $publicTheme = VSTheme::get();
+                $cssURL .= $publicTheme.'/assets/css/';
+            break;
+        }
+
+        echo '<link href="'.$cssURL.$fileName.'" rel="stylesheet" />';
     }
 }
