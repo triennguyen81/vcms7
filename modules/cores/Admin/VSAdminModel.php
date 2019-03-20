@@ -119,7 +119,7 @@ class VSAdminModel extends VSAdmin
         }
 
         $this->__updateLastLogin($admin->getId());
-        
+
         if (false === $remember) {
             VSSession::set('admin_id', $admin->getId());
             VSSession::set('admin_login_token', $token);
@@ -581,7 +581,6 @@ class VSAdminModel extends VSAdmin
             $data['password'] = VSPassword::hash($data['password']);
         }
 
-        // Starting transaction
         parent::edit($id, $data);
 
         if (!VSModule::checkInstall('Permission')) {

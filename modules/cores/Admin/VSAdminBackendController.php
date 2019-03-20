@@ -120,22 +120,26 @@ class VSAdminBackendController extends VSControllerBackend
 
         if (empty($errors)) {
             try {
+                $this->model->start();
                 $this->model->edit($admin->getId(), $data);
+                $this->model->end();
+
                 $msg = $this->lang->t('admin_profile_edit_success', 'Thông tin của bạn đã được cập nhật!');
                 VSSession::set('admin_language_id', $data['language_id']);
 
                 VSAlert::setSuccess($msg);
                 VSRedirect::to('admin');
             } catch (VSException $e) {
+                $this->model->back();
                 $errors = $e->message();
             }
         }
 
         if (!empty($errors)) {
             VSAlert::setError($errors);
-            $this->view->render('admin/index', array(
+            $this->view->render('admin/index', [
                 'admin' => $this->model->parseInput($this->request->post()),
-            ));
+            ]);
         }
     }
 
@@ -146,11 +150,11 @@ class VSAdminBackendController extends VSControllerBackend
 
         $languages = $this->__getLanguages();
 
-        $this->view->render('admin/form', array(
+        $this->view->render('admin/form', [
             'groups'    => $groups,
             'roles'     => $roles,
             'languages' => $languages,
-        ));
+        ]);
     }
 
     public function publicBar()
