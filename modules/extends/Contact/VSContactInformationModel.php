@@ -23,7 +23,7 @@ class VSContactInformationModel extends VSModelBackend {
          return $information;
      }
 
-     public function add($data = []) {
+     public function add($data = [], $options = []) {
          $informationId = parent::add($data);
          $information = $this->getItem($informationId);
 
@@ -32,7 +32,7 @@ class VSContactInformationModel extends VSModelBackend {
          return $information;
      }
 
-     public function edit($informationId = 0, $data = []) {
+     public function edit($informationId = 0, $data = [], $options = []) {
          $information = parent::edit($informationId, $data);
 
          $this->_modelField->addValues($information, $data['fields']);
@@ -71,6 +71,8 @@ class VSContactInformationModel extends VSModelBackend {
          $conditions = [];
          if(isset($filters['status']))
          $conditions[] = $this->_fieldPrefix.'status = '.intval($filters['status']);
+
+         $isSearch = false;
          /**
           * For sorting
           */
@@ -95,6 +97,8 @@ class VSContactInformationModel extends VSModelBackend {
          if(!empty($conditions)) $where = ' WHERE '.VSString::implode($conditions, ' AND ');
          $sql .= $where.$order;
 
+         $limit = 15;
+         $paging = true;
          $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
          $informations = $this->parseEntities($data);
 

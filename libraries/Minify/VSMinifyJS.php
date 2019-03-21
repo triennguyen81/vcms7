@@ -14,7 +14,7 @@ use MatthiasMullie\Minify;
 
 class VSMinifyJS {
     private static $__instance = null;
-    private static $__js = null;
+    private $__js = null;
 
     private function __construct() {
         $this->__js = new Minify\JS();
