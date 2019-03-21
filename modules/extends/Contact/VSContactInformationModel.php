@@ -80,9 +80,9 @@ class VSContactInformationModel extends VSModelBackend {
          if (false === $isSearch) {
              // Default sorting
              $orderSetting = 'order';
-             if (!empty(VSRequest::vs(0))) {
-                 $orderSetting = VSSetting::s(VSRequest::vs(0) . '_order_by', 'published_at');
-             }
+             // if (!empty(VSRequest::vs(0))) {
+             //     $orderSetting = VSSetting::s(VSRequest::vs(0) . '_order_by', 'published_at');
+             // }
 
              $order = 'ORDER BY a.' . $this->_fieldPrefix . $orderSetting . ' DESC';
              if (isset($filters['sort'])) {
