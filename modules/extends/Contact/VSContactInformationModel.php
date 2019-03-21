@@ -84,7 +84,7 @@ class VSContactInformationModel extends VSModelBackend {
              //     $orderSetting = VSSetting::s(VSRequest::vs(0) . '_order_by', 'published_at');
              // }
 
-             $order = 'ORDER BY a.' . $this->_fieldPrefix . $orderSetting . ' DESC';
+             $order = 'ORDER BY ' . $this->_fieldPrefix . $orderSetting . ' DESC';
              if (isset($filters['sort'])) {
                  $filters['sort'] = VSArray::removeNull($filters['sort']);
              }
