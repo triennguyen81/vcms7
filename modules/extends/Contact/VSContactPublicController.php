@@ -112,7 +112,7 @@ class VSContactPublicController extends VSControllerPublic
         $this->view->setMetaDescription($this->lang->t($moduleName . '_public_meta_description', 'Liên hệ'));
         $this->view->setMetaKeyword($this->lang->t($moduleName . '_public_meta_keyword', 'liên hệ, lien he'));
         // Set canonical URL
-        $this->view->setCanonical(VSURL::base() . VSPath::getInstance()->getAlias($moduleName));
+        $this->view->setCanonical(VSURL::base() . VSPath::getInstance()->getAlias($moduleName,1));
 
         $captchaImg = null;
         if (VSSetting::s(VSRequest::vs(0) . '_require_captcha', 1)) {
