@@ -424,7 +424,7 @@ class VSArticlePublicController extends VSControllerPublic
         $this->view->setMetaDescription($metaDescription);
         $this->view->setMetaKeyword($category->getKeyword());
         // Set canonical URL
-        $this->view->setCanonical(VSURL::base() . $category->getItemSlug());
+        $this->view->setCanonical(BASE_URL . $category->getItemSlug());
         $this->view->make($vars);
     }
 
@@ -593,7 +593,7 @@ class VSArticlePublicController extends VSControllerPublic
             $this->view->setMetaDescription($metaDescription);
             $this->view->setMetaKeyword($article->getKeyword());
             // Set canonical URL
-            $canonical = VSURL::base() . $article->getItemSlug();
+            $canonical = BASE_URL . $article->getItemSlug();
             $this->view->setCanonical($canonical, false);
 
             // Load module categories
