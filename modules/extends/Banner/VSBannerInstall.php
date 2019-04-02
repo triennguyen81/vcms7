@@ -32,11 +32,11 @@ class VSBannerInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Quản trị Banner");
-        $this->_setDescription("Module quản lý Banner");
+        $this->_setTitle('Quản trị Banner');
+        $this->_setDescription('Module quản lý Banner');
         $this->_setClass($this);
-        $this->_setVersion("1.4.1"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.5"); // Compatible version of CMS
+        $this->_setVersion('1.4.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion('7.5'); // Compatible version of CMS
         $this->_setDependencies('File');
         // ->_setParentClass('SampleClass');
         // ->_setDependencies(array('dep1','dep2'));
@@ -51,39 +51,39 @@ class VSBannerInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
         // Table schema
 
-        $this->_installerData->addVersion("1.0")
+        $this->_installerData->addVersion('1.0')
             ->addTable('banners')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('title')->setVarchar(255)->notNull()->addComment('Tên Banner')
                 ->addColumn('lang')->setVarchar(2)->addComment('Mã Ngôn ngữ')
                 ->addColumn('order')->setInt(10)->defaultValue(0)->notNull()->addComment('Thứ tự Banner')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addIndex('title')->fullText()
-        ->addVersion("1.1")->addTable('banners')
+        ->addVersion('1.1')->addTable('banners')
                 ->addColumn('key')->setVarchar(255)->notNull()->addComment('Mã Banner')
-        ->addVersion("1.2")->addTable('banners')
+        ->addVersion('1.2')->addTable('banners')
                 ->addColumn('url')->setText()->addComment('Banner link URL')
-        ->addVersion("1.3")
+        ->addVersion('1.3')
             ->addTable('banners')
-                ->addColumn('description')->setVarchar(255)->addComment("Mô tả về banner")
+                ->addColumn('description')->setVarchar(255)->addComment('Mô tả về banner')
                 ->dropColumn('url')
             ->addTable('banner_images')->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addColumn('banner_id')->setInt(11)->unsigned()->addComment("Id banner")
-                ->addColumn('file_id')->setInt(11)->unsigned()->addComment("Id file hình")
-                ->addColumn('title')->setVarchar(255)->addComment("Tiêu đề hình")
-                ->addColumn('description')->setVarchar(512)->addComment("Mô tả hình")
-                ->addColumn('alt')->setVarchar(128)->addComment("Thuộc tính alternative")
-                ->addColumn('from')->setDateTime()->addComment("Thời gian bắt đầu xuất hiện")
-                ->addColumn('to')->setDateTime()->addComment("Thời gian kết thúc hiển thị")
-                ->addColumn('order')->setSmallInt(6)->unsigned()->addComment("Thứ tự hình ảnh")
-                ->addColumn('url')->setVarchar(255)->addComment("Đường dẫn liên kết")
+                ->addColumn('banner_id')->setInt(11)->unsigned()->addComment('Id banner')
+                ->addColumn('file_id')->setInt(11)->unsigned()->addComment('Id file hình')
+                ->addColumn('title')->setVarchar(255)->addComment('Tiêu đề hình')
+                ->addColumn('description')->setVarchar(512)->addComment('Mô tả hình')
+                ->addColumn('alt')->setVarchar(128)->addComment('Thuộc tính alternative')
+                ->addColumn('from')->setDateTime()->addComment('Thời gian bắt đầu xuất hiện')
+                ->addColumn('to')->setDateTime()->addComment('Thời gian kết thúc hiển thị')
+                ->addColumn('order')->setSmallInt(6)->unsigned()->addComment('Thứ tự hình ảnh')
+                ->addColumn('url')->setVarchar(255)->addComment('Đường dẫn liên kết')
                 ->addIndex('banner_id')
                 ->addForeignKey('banner_id', 'id', 'banners')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('file_id', 'id', 'files')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-        ->addVersion("1.4")
+        ->addVersion('1.4')
             ->addTable('banners')
-                ->addColumn('width')->setSmallInt(5)->unsigned()->addComment("Chiều rộng hiển thị")
-                ->addColumn('height')->setSmallInt(5)->unsigned()->addComment("Chiều cao hiển thị")
-        ->addVersion("1.4.1")
+                ->addColumn('width')->setSmallInt(5)->unsigned()->addComment('Chiều rộng hiển thị')
+                ->addColumn('height')->setSmallInt(5)->unsigned()->addComment('Chiều cao hiển thị')
+        ->addVersion('1.4.1')
             ->addTable('banners')
                 ->addIndex(array('lang','key'))->unique()
         ;

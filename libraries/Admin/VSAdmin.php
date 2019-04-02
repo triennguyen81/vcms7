@@ -173,7 +173,7 @@ class VSAdmin extends VSModelBackend
     {
         $this->_authenticated = $this->getItem($adminId);
         VSFileHandler::requestFeatured('Admin', [ $adminId ]);
-        
+
         // If permission module is installed, load it for this logged in admin
         $this->__loadPermissions();
     }
