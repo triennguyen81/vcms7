@@ -237,6 +237,6 @@ class VSMenuModel extends VSMenu
             throw new VSException(__METHOD__ . 'Could not identify module name or it\'s empty');
         }
 
-        $this->_resetTree($menuId);
+        $this->resetTree($menuId);
     }
 }

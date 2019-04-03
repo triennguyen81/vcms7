@@ -10,7 +10,7 @@ $(window).scroll(function() {
 
         $vsAdmin.post('{{ MODULE_URL }}loadpage',{
             data: {
-                folder_id: {{ currentFolder.getId }},
+                folder_id: {{ currentFolder.getId?currentFolder.getId:0 }},
                 page: $page
             },
             success: function($response) {

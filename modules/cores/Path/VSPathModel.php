@@ -933,6 +933,7 @@ class VSPathModel extends VSPath
             return array();
         }
 
+        $languageId = $this->lang->getContentLanguage()->getId();
         $sqlSelect  = 'SELECT * FROM ' . $this->_tableName;
         $conditions = [];
         if (!empty($real)) {
@@ -947,7 +948,7 @@ class VSPathModel extends VSPath
 
         $sqlOrder = ' ORDER BY ' . $this->_fieldPrefix . 'real, ' . $this->_fieldPrefix . 'redirect';
         $sqlMain  = $sqlSelect . ' WHERE (' . VSString::implode(' OR ', $conditions) . ')
-            AND ' . $this->_fieldPrefix . 'language_id = ' . $this->lang->getContentLanguage()->getId() . $sqlOrder;
+            AND ' . $this->_fieldPrefix . 'language_id = ' . $languageId . $sqlOrder;
 
         $data = $this->query($sqlMain);
 
@@ -957,10 +958,11 @@ class VSPathModel extends VSPath
             $path                  = $this->parseEntity($row);
             $paths[$path->getId()] = $path;
 
-            $sqls[] = $sqlSelect . ' WHERE ' . $this->_fieldPrefix . 'real = ' . $this->doQuote($row[$this->_fieldPrefix . 'real']) . '
+            $sqls[] = $sqlSelect . ' WHERE '.$this->_fieldPrefix.'language_id = '.$languageId.'
+                AND (' . $this->_fieldPrefix . 'real = ' . $this->doQuote($row[$this->_fieldPrefix . 'real']) . '
                 OR ' . $this->_fieldPrefix . 'alias = ' . $this->doQuote($row[$this->_fieldPrefix . 'real']) . '
                 OR ' . $this->_fieldPrefix . 'real = ' . $this->doQuote($row[$this->_fieldPrefix . 'alias']) . '
-                OR ' . $this->_fieldPrefix . 'alias = ' . $this->doQuote($row[$this->_fieldPrefix . 'real']);
+                OR ' . $this->_fieldPrefix . 'alias = ' . $this->doQuote($row[$this->_fieldPrefix . 'real']).')';
         }
 
         if (empty($sqls)) {
