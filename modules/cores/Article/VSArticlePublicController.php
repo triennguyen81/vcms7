@@ -336,8 +336,9 @@ class VSArticlePublicController extends VSControllerPublic
         }
 
         // Load attribute for this category
-        if (isset($this->modelAttribute) && VSSetting::s($moduleName . '_category_allow_select_attribute', 0)) {
-            $this->modelAttribute->loadByObjects(array($category->getId() => $category));
+        if (VSSetting::s($moduleName . '_category_allow_select_attribute', 0)) {
+            $modelAttribute = VSModel::load('Attribute');
+            $modelAttribute->loadByObjects(array($category->getId() => $category));
 
             // if category has attribute pagesize then reset limit show list articles
             if ($category->attribute('pagesize') instanceof VSAttribute) {

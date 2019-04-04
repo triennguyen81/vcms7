@@ -13,7 +13,7 @@
                 <div class="form-group">
                     <label>Danh mục cần chuyển</label>
                     <select style="width: 100%;" class="form-control select2" name="migrate_category">
-                        {% for key, row in list %}
+                        {% for key, row in categories %}
                         {% if not row.isRoot %}<option value="{{ row.getId }}">{{ row.getCategoryTitle() }}</option>{% endif %}
                         {% endfor %}
                     </select>
