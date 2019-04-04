@@ -54,6 +54,11 @@ class VSFileFolderModel extends VSBinaryTree {
 		}
 
 		$data['owner_id'] = $this->_getCreatorId();
+
+		if(empty($data['real_folder'])) {
+			$data['real_folder'] = VSDateTime::create()->format(VSDateTime::DB_DATE);
+		}
+
 		return parent::appendChild($data['parent_id'], $data);
 	}
 
