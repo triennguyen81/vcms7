@@ -95,8 +95,8 @@ class VSContactInformationFieldModel extends VSModelBackend
             if(empty($location['address'])) continue;
 
             $locationFieldData[$this->_prefixLocation.'address'] = $location['address'];
-            $locationFieldData[$this->_prefixLocation.'latitude'] = $location['latitude'];
-            $locationFieldData[$this->_prefixLocation.'longitude'] = $location['longitude'];
+            $locationFieldData[$this->_prefixLocation.'latitude'] = floatval($location['latitude']);
+            $locationFieldData[$this->_prefixLocation.'longitude'] = floatval($location['longitude']);
 
             $this->insert($locationFieldData, $this->_tableLocation);
         }
