@@ -639,7 +639,8 @@ class VSArticleBackendController extends VSControllerBackend
                 VSRedirect::to('permission/denied');
             }
 
-            $categories = $this->modelCategory->getByModule($this->request->vs(0));
+            $categories = [];
+            if(VSSetting::s(VSRequest::vs(0).'_show_categories', 1)) $this->modelCategory->getByModule($this->request->vs(0));
 
             $data = array(
                 'categories' => $categories,
