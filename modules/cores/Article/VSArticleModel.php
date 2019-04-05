@@ -179,7 +179,7 @@ class VSArticleModel extends VSModelBackend
             if(empty($data['start_date'])) {
                 $data['start_date'] = VSDateTime::create()->format('d/m/Y');
             }
-            
+
             $inputDatetime = $data['start_date'] . ' ' . $data['hour'] . ':' . $data['minute'] . ':00';
             $datetime      = VSDateTime::createFromFormat(
                 VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $inputDatetime);
@@ -560,11 +560,6 @@ class VSArticleModel extends VSModelBackend
             $requestModule = $filters['module'];
         }
 
-        $categories = [];
-        if (!empty($requestModule)) {
-            $categories = $modelCategory->getByModule($requestModule);
-        }
-
         // Virtual filter
         // Custom filter
         if ($this->virtualFilter && !empty($requestModule) && $this->_entity->hasField('virtual')) {
@@ -641,7 +636,11 @@ class VSArticleModel extends VSModelBackend
             $articles = $this->parseEntities($data);
         }
 
-        $modelCategoryObject->mapItems($articles, $categories);
+        $categories = [];
+        if (!empty($requestModule) && VSSetting::s($requestModule.'_show_categories',0)) {
+            $categories = $modelCategory->getByModule($requestModule);
+            $modelCategoryObject->mapItems($articles, $categories);
+        }
 
         return $articles;
     }
