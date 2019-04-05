@@ -337,7 +337,7 @@ class VSArticlePublicModel extends VSModelPublic
             $moduleName = $article->getVirtual();
         }
 
-        if(VSSetting::s($moduleName.'_show_categories',0)) return;
+        if(!VSSetting::s($moduleName.'_show_categories',0)) return;
 
         $modelCategory       = VSModel::load('Category');
         $modelCategoryObject = VSModel::load($modelCategory, 'Object');
