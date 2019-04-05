@@ -332,13 +332,15 @@ class VSArticlePublicModel extends VSModelPublic
      */
     private function __addCategories(VSArticleEntity $article)
     {
-        $modelCategory       = VSModel::load('Category');
-        $modelCategoryObject = VSModel::load($modelCategory, 'Object');
-
-        $moduleName = 'Article';
+        $moduleName = 'article';
         if ($this->_entity->hasField('virtual')) {
             $moduleName = $article->getVirtual();
         }
+
+        if(VSSetting::s($moduleName.'_show_categories',0)) return;
+
+        $modelCategory       = VSModel::load('Category');
+        $modelCategoryObject = VSModel::load($modelCategory, 'Object');
 
         $categories = $modelCategory->getByModule($moduleName);
         $modelCategoryObject->mapItems(array($article->getId() => $article), $categories);
