@@ -232,7 +232,11 @@ class VSArticleBackendController extends VSControllerBackend
 
     public function create()
     {
-        $categories = $this->modelCategory->getByModule($this->request->vs(0));
+        $categories = [];
+
+        if (VSSetting::s(VSRequest::vs(0) . '_show_categories', 1)) {
+            $categories = $this->modelCategory->getByModule($this->request->vs(0));
+        }
 
         $this->view->render('Article/form', array(
             'categories' => $categories,
@@ -640,7 +644,9 @@ class VSArticleBackendController extends VSControllerBackend
             }
 
             $categories = [];
-            if(VSSetting::s(VSRequest::vs(0).'_show_categories', 1)) $this->modelCategory->getByModule($this->request->vs(0));
+            if (VSSetting::s(VSRequest::vs(0) . '_show_categories', 1)) {
+                $categories = $this->modelCategory->getByModule($this->request->vs(0));
+            }
 
             $data = array(
                 'categories' => $categories,
@@ -665,8 +671,7 @@ class VSArticleBackendController extends VSControllerBackend
                 try {
                     $modelAdmin            = VSModel::load('Admin');
                     $data['editingPerson'] = $modelAdmin->getItem($actions[$article->getId()]);
-                }
-                catch(VSException $e) {
+                } catch (VSException $e) {
                     // Remove action
                     VSAction::removeById('Article', $article->getId());
                 }
