@@ -9,11 +9,11 @@
 <link href="{{ AMP_URL }}" rel="amphtml">
 #}
 {# for prev & next #}
-{% if paging is not empty %}
-    {% set currentPage = REQUEST.get('page') is not empty?REQUEST.get('page'):1 %}
+{% if PAGING.hasBuilt is not empty %}
+    {% set currentPage = PAGING.getCurrentPage %}
     {% set pagingURL = CANONICAL|replace({'?page=':'',currentPage:''}) %}
-    {% if currentPage > 2 %}<link rel="prev" href="{{ pagingURL }}?page={{ currentPage-1 }}" />{% endif %}
+    {% if PAGING.getCurrentPage > 2 %}<link rel="prev" href="{{ pagingURL }}?page={{ PAGING.getCurrentPage - 1 }}" />{% endif %}
     {# First page doesn't have `page` parameter #}
-    {% if currentPage == 2 %}<link rel="prev" href="{{ pagingURL }}" />{% endif %}
-    {% if currentPage < paging|last %}<link rel="next" href="{{ pagingURL }}?page={{ currentPage+1 }}" />{% endif %}
+    {% if PAGING.getCurrentPage == 2 %}<link rel="prev" href="{{ pagingURL }}" />{% endif %}
+    {% if PAGING.isLastPage %}<link rel="next" href="{{ pagingURL }}?page={{ PAGING.getCurrentPage + 1 }}" />{% endif %}
 {% endif %}
