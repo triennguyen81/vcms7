@@ -11,7 +11,7 @@
                 <div class="col-md-12">
                  	<h3>{% lang contact_view_name = 'Tên: ' %}{{ data.getName }}</h3>
                     {% if SETTING.s(REQUEST.vs(0) ~ '_view_show_path', 1) %}
-                    <p>{% lang contact_view_from = 'Nơi liên hệ' %}: <a href="{{ BASE_URL }}{{ data.getPath }}">{{ data.getPageTitle }}</a></p>
+                    <p>{% lang contact_view_from = 'Nơi liên hệ' %}: <a href="{{ BASE_URL }}{{ data.getPath }}">{% lang contact_page_title = 'Trang' %} {{ data.getPageTitle is empty?data.getPath:data.getPageTitle }}</a></p>
                     {% endif %}
                  	<p>{% lang contact_view_phone = 'Số điện thoại: ' %}{{ data.getPhone }}</p>
                     {% if SETTING.s(REQUEST.vs(0) ~ '_view_show_address', 1) %}
