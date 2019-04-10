@@ -17,13 +17,13 @@ class VSPathModel extends VSPath
     public function search($keyword = '', $fields = array())
     {
         $sql = 'SELECT * FROM ' . $this->_tableName .
-        ' WHERE ' . $this->_fieldPrefix . 'language_id=' . $this->_language->getId();
+        ' WHERE ' . $this->_fieldPrefix . 'language_id=' . $this->lang->getContentLanguage()->getId();
         $condition = array();
         foreach ($fields as $field) {
             $condition[] = $this->_fieldPrefix . $field . ' LIKE ' . $this->doQuote('%' . $keyword . '%');
         }
 
-        $sql .= ' AND ' . VSString::implode(' OR ', $condition);
+        $sql .= ' AND (' . VSString::implode(' OR ', $condition).')';
         $limit = VSSetting::s('path_admin_pagezie', 15);
         if (empty($limit)) {
             $limit = 15;
