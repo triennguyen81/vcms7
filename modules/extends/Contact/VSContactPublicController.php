@@ -124,7 +124,8 @@ class VSContactPublicController extends VSControllerPublic
         $modelInformation = VSModel::load($this->model, 'Information');
         $informations = $modelInformation->getAll(
             ['status' => 1]
-        );ddd(VSPaging::getInstance()->hasBuilt());
+        );
+
         VSFileHandler::requestFeatured(VSRequest::vs(0).'_information', VSArray::keys($informations));
 
         $this->view->make(array(
