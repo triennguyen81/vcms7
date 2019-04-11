@@ -98,7 +98,11 @@ class VSContactInformationModel extends VSModelBackend {
          $sql .= $where.$order;
 
          $limit = 15;
-         $paging = true;
+         $paging = false;
+         if (isset($filters['paging'])) {
+             $paging = $filters['paging'];
+         }
+
          $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
          $informations = $this->parseEntities($data);
 
