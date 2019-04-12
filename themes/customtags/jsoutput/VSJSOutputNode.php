@@ -35,7 +35,7 @@ class VSJSOutputNode extends \Twig_Node
     public static function display()
     {
         if(!VSSetting::s('seo_minify_js', 0)) return;
-        
+
         $params = func_get_args();
         // Get parameters
         $key   = $params[0];

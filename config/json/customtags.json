@@ -12,5 +12,6 @@
     "js":"JS",
     "jsoutput": "JSOutput",
     "css":"CSS",
-    "cssoutput": "CSSOutput"
+    "cssoutput": "CSSOutput",
+    "critical": "Critical"
 }

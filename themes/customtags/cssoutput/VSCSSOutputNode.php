@@ -34,6 +34,8 @@ class VSCSSOutputNode extends \Twig_Node
 
     public static function display()
     {
+        if(!VSCSS::isMinified()) return;
+
         $params = func_get_args();
         // Get parameters
         $key   = $params[0];
@@ -47,8 +49,23 @@ class VSCSSOutputNode extends \Twig_Node
         $cacheFilePath = $cachePath.$value;
         $cacheURL = 'cache/css/'.$value;
 
-        VSMinifyCSS::createFile($cacheFilePath);
+        VSCSS::createFile($cacheFilePath);
 
-        echo '<link href="'.$cacheURL.'" rel="stylesheet" />';
+        if(!VSCSS::isDisplayCritical()) {
+            echo '<link href="'.$cacheURL.'" rel="stylesheet" />';
+            return;
+        }
+
+        echo "
+<script>var cb = function() {
+var l = document.createElement('link'); l.rel = 'stylesheet';
+l.href = '".$cacheURL."';
+var h = document.getElementsByTagName('head')[0]; h.parentNode.insertBefore(l, h);
+};
+var raf = requestAnimationFrame || mozRequestAnimationFrame ||
+webkitRequestAnimationFrame || msRequestAnimationFrame;
+if (raf) raf(cb);
+else window.addEventListener('load', cb);</script>
+        ";
     }
 }

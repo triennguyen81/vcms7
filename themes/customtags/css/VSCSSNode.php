@@ -39,7 +39,8 @@ class VSCSSNode extends \Twig_Node
         $source   = $params[0];
         $fileName = $params[1];
 
-        if(VSSetting::s('seo_minify_css', 0)) {
+        VSCSS::init();
+        if(VSCSS::isMinified()) {
             // Identify path
             switch($source) {
                 case 'global':
@@ -56,7 +57,7 @@ class VSCSSNode extends \Twig_Node
                 break;
             }
 
-            VSMinifyCSS::add($cssPath.$fileName);
+            VSCSS::add($cssPath.$fileName);
             return;
         }
 
