@@ -158,8 +158,10 @@ class VSView
              * That make breadcrumb path does not consistent.
              */
             $language = VSLanguagePublic::getInstance()->getLanguage();
-            $path = str_replace($language->getItemSlug().'/', '', $path);
-            
+            if(!$language->isDefault()) {
+                $path = str_replace($language->getItemSlug().'/', '', $path);
+            }
+
             $path = VSPath::getInstance()->getAlias($path, 1);
         }
 
