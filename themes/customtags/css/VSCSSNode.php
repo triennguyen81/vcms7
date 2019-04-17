@@ -51,6 +51,11 @@ class VSCSSNode extends \Twig_Node
                     $cssPath = VS_THEME_PATH . 'vendor'.DS;
                 break;
 
+                case 'assets':
+                    $publicTheme = VSTheme::get();
+                    $cssPath = VS_THEME_PATH . $publicTheme . DS.'assets'.DS;
+                break;
+
                 default:
                     $publicTheme = VSTheme::get();
                     $cssPath = VS_THEME_PATH . $publicTheme . DS.'assets'.DS.'css'.DS;
@@ -70,6 +75,11 @@ class VSCSSNode extends \Twig_Node
 
             case 'vendor':
                 $cssURL .= 'vendor/';
+            break;
+
+            case 'assets':
+                $publicTheme = VSTheme::get();
+                $cssURL .= $publicTheme.'/assets/';
             break;
 
             default:
