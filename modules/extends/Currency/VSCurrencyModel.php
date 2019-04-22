@@ -45,7 +45,7 @@ class VSCurrencyModel extends VSModelBackend
     }
 
     public function getAll() {
-        $data = $this->getPaging();
+        $data = $this->getPagingData();
 
         $currencies = $this->parseEntities($data);
 

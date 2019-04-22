@@ -174,7 +174,7 @@ class VSAdminBackendController extends VSControllerBackend
         if (count($pathParts) < 2) {
             if (empty($path)) {
                 $key = 'home';
-            } elseif(!VSModule::checkInstall($pathParts[0])
+            } elseif(VSModule::checkInstall($pathParts[0])
             || VSVirtual::publicCheck($pathParts[0])) {
                 $key = $pathParts[0] . '_public';
             }

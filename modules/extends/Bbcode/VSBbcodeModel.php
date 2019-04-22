@@ -53,7 +53,7 @@ class VSBbcodeModel extends VSModelBackend {
 
      public function getAll()
      {
-         $data     = $this->getPaging();
+         $data     = $this->getPagingData();
          $bbcodes = $this->parseEntities($data);
 
          return $bbcodes;

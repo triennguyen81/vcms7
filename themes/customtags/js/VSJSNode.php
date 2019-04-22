@@ -77,6 +77,6 @@ class VSJSNode extends \Twig_Node
             break;
         }
 
-        echo '<script type="text/javascript" src="'.$jsURL.$fileName.'"></script>';
+        echo '<script src="'.$jsURL.$fileName.'"></script>';
     }
 }

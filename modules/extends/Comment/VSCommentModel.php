@@ -98,7 +98,7 @@ class VSCommentModel extends VSModelBackend
 
     public function getAll()
     {
-        $data  = $this->getPaging();
+        $data  = $this->getPagingData();
         $items = array();
         foreach ($data as $k => $v) {
             $item                         = $this->parseEntity($v);

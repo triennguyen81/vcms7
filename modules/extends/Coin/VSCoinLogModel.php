@@ -115,7 +115,7 @@ class VSCoinLogModel extends VSModelBackend
 
     public function getAll($active = false)
     {
-        $list = $this->getPaging();
+        $list = $this->getPagingData();
 
         return $this->parseEntities($list);
     }
