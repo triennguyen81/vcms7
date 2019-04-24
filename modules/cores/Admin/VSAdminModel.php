@@ -325,7 +325,7 @@ class VSAdminModel extends VSAdmin
         if (false === $isSearch) {
             $order = ' ORDER BY ' . $this->_fieldPrefix . 'first_name, ' . $this->_fieldPrefix . 'last_name';
             if (!empty($filters['sort'])) {
-                $order = ' ORDER BY ' . $this->_buildSortQuery($filters['sort']);
+                $order = ' ' . $this->_buildSortQuery($filters['sort']);
             }
         }
 

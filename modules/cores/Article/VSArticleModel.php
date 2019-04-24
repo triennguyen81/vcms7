@@ -496,7 +496,7 @@ class VSArticleModel extends VSModelBackend
                 $filters['sort'] = VSArray::removeNull($filters['sort']);
 
                 if (!empty($filters['sort'])) {
-                    $order = ' ORDER BY ' . $this->_buildSortQuery($filters['sort']);
+                    $order = ' ' . $this->_buildSortQuery($filters['sort']);
                 }
             }
         }
@@ -599,7 +599,7 @@ class VSArticleModel extends VSModelBackend
             }
 
             if (!empty($filters['sort'])) {
-                $order = 'ORDER BY ' . $this->_buildSortQuery($filters['sort']);
+                $order = $this->_buildSortQuery($filters['sort']);
             }
         }
 

@@ -82,7 +82,7 @@ class VSHospitalDoctorModel extends VSModelBackend
             }
 
             if (!empty($filters['sort'])) {
-                $order = ' ORDER BY ' . $this->_buildSortQuery($filters['sort']);
+                $order = ' ' . $this->_buildSortQuery($filters['sort']);
             }
         }
 

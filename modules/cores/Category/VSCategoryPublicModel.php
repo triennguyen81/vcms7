@@ -96,7 +96,7 @@ class VSCategoryPublicModel extends VSCategory
         if (empty($filters['sort'])) {
             $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'left';
         } else {
-            $sql .= ' ORDER BY ' . $this->_buildSortQuery($filters['sort']);
+            $sql .= ' ' . $this->_buildSortQuery($filters['sort']);
         }
 
         $data       = $this->query($sql);
