@@ -434,6 +434,7 @@ class VSArticlePublicController extends VSControllerPublic
      */
     public function detail()
     {
+        // Make sure no paging parameter on this page
         $articleId  = intval($this->request->vs(2));
         $moduleName = $this->request->vs(0);
 
@@ -441,6 +442,10 @@ class VSArticlePublicController extends VSControllerPublic
             // Getting item to view detail
             $article = $this->model->getItem($articleId);
 
+            if(!empty($this->request->get('page'))) {
+                VSRedirect::r301($article->getItemSlug());
+            }
+            
             if (VSSetting::s($moduleName . '_public_view_detail_load_tags', 0)) {
                 $this->modelTag->loadByObjects(array($article->getId() => $article));
             }

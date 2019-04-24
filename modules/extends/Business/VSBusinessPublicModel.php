@@ -222,7 +222,7 @@ class VSBusinessPublicModel extends VSModelPublic
             if (empty($sort)) {
                 $order = ' ORDER BY b.' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
             } else {
-                $order = ' ORDER BY ' . $this->_buildSortQuery($sort);
+                $order = ' ' . $this->_buildSortQuery($sort);
             }
         }
 

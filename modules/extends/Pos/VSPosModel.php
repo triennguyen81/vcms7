@@ -386,7 +386,7 @@ class VSPosModel extends VSModelERP
             // Default sorting
             $order = 'ORDER BY p.' . $this->_fieldPrefix . 'title';
             if (!empty($sort)) {
-                $order = 'ORDER BY ' . $this->_buildSortQuery($sort);
+                $order = $this->_buildSortQuery($sort);
             }
         }
 

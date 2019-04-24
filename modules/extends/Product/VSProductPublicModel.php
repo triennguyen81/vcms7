@@ -581,7 +581,7 @@ class VSProductPublicModel extends VSModelPublic
             if (empty($sort)) {
                 $sql .= ' ORDER BY p.' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
             } else {
-                $sql .= ' ORDER BY ' . $this->_buildSortQuery($sort);
+                $sql .= ' ' . $this->_buildSortQuery($sort);
             }
         }
 

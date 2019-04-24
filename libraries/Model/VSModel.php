@@ -183,7 +183,7 @@ class VSModel
             return '';
         }
 
-        $sql = VSString::implode(', ', $arrayOrder);
+        $sql = 'ORDER BY '.VSString::implode(', ', $arrayOrder);
         return $sql;
     }
 

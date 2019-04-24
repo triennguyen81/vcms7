@@ -201,7 +201,7 @@ class VSArticlePublicModel extends VSModelPublic
         // Default sorting
         $order = 'ORDER BY a.' . $this->_fieldPrefix . 'published_at DESC,' . $this->_primaryKey . ' DESC';
         if (!empty($sort)) {
-            $order = 'ORDER BY ' . $this->_buildSortQuery($sort);
+            $order = $this->_buildSortQuery($sort);
         }
 
         $sql .= ' ' . $order;
