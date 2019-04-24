@@ -32,6 +32,58 @@ class VSSeoBackendController extends VSControllerBackend
         $this->model = VSModel::load($this);
     }
 
+    public function index()
+    {
+        $modelURLRemoval = VSModel::load($this->model, 'URLRemoval');
+
+        $urls = $modelURLRemoval->getAll();
+
+        $userIds = [];
+        foreach ($urls as $url) {
+            $userIds[] = intval($url->getUserId());
+        }
+        $userIds    = array_unique($userIds);
+        $modelAdmin = VSModel::load('Admin');
+        $users      = $modelAdmin->getAdmins($userIds);
+
+        $this->view->make([
+            'urls'  => $urls,
+            'users' => $users,
+        ]);
+    }
+
+    public function postUrlRemoval()
+    {
+        // Remove all protocal, domain just get the path
+        $path = str_replace([
+            'https', 'http', '://', 'www.', $_SERVER['HTTP_HOST'],
+        ], '', $this->request->post('path'));
+
+        $path = ltrim($path, '/');
+        if (empty($path)) {
+            VSAlert::setError('Đường dẫn rỗng');
+            VSRedirect::to('seo');
+        }
+
+        $modelURLRemoval = VSModel::load($this->model, 'URLRemoval');
+        try {
+            $modelURLRemoval->start();
+            $modelURLRemoval->add([
+                'path'    => $path,
+                'user_id' => $this->admin->getId(),
+            ]);
+            $modelURLRemoval->end();
+            VSAlert::setSuccess(VSString::format(
+                'Đường dẫn <b>%s</b> đã được đưa vào danh sách xóa khỏi Google index.', $path
+            ));
+        } catch (VSException $e) {
+            $modelURLRemoval->back();
+            VSAlert::setError($e->message());
+        }
+
+        VSRedirect::to('seo');
+    }
+
     public function postPublicSave()
     {
         $result = array(

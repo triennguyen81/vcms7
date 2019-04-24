@@ -194,7 +194,17 @@ class VSControllerPublic extends VSController
             // Check if module is installed
             // $reason = $this->__get404ReasonCode();
             // ddd($reason);
-            header('HTTP/1.0 404 Not Found', true, 404);
+            $is404 = true;
+            if(VSModule::checkInstall('Seo')) {
+                $modelSEO = VSModel::load('Seo');
+                $modelURLRemoval = VSModel::load($modelSEO, 'URLRemoval');
+                if($modelURLRemoval->hasPath(ltrim($_SERVER['REQUEST_URI'],'/'))) {
+                    $is404 = false;
+                }
+            }
+
+            if($is404)  header('HTTP/1.0 404 Not Found', true, 404);
+            else header('HTTP/1.0 410 Gone', true, 410);
 
             $publicLoader = VSThemeLoader::getInstance();
             if(VSSystem::hasMethod($publicLoader, 'errorLoader')) {
@@ -206,6 +216,7 @@ class VSControllerPublic extends VSController
             $this->view->render('Error/404', array(
                 'message' => $message,
             ));
+
             exit;
         }
     }

@@ -31,7 +31,7 @@ class VSSeoInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Search Engine Optimization');
         $this->_setDescription('Chức năng hỗ trợ tối ưu hoá cỗ máy tìm kiếm.');
         $this->_setClass($this);
-        $this->_setVersion('1.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.2'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
         $this->_setDependencies('Setting');
@@ -41,7 +41,7 @@ class VSSeoInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        // $this->addMenu('SEO', 'seo')->setIcon('search');
+        $this->addMenu('SEO', 'seo')->setIcon('search');
         // Adding settings
 
         // Table schema
@@ -61,6 +61,12 @@ class VSSeoInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('alternative_id')->setInt(11)->unsigned()->notNull()->addComment('Id đối tượng alternative')
                 ->addIndex(['object_type', 'object_id'])
                 ->addIndex(['object_type', 'alternative_id'])
+        ->addVersion('1.2')
+            ->addTable('seo_remove_urls')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('user_id')->setInt()->addComment('Id admin')
+                ->addColumn('path')->setVarchar(255)->notNull()->addComment('Đường dẫn trang web')
+                ->addCreatedAt()->addUpdatedAt()
+                ->addIndex('path')
         ;
 
         parent::_init();
