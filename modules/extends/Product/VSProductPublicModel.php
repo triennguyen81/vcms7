@@ -546,9 +546,10 @@ class VSProductPublicModel extends VSModelPublic
                 $attributeId = VSString::removeFirst($attr, '_');
                 if (!is_int($attributeId)) {
                     // Using key
-                    if ($attribute = $modelAttribute->getByKey($attr)) {
-                        $attributeId = $attribute->getId();
-                    }
+                    $attribute = $modelAttribute->getByKey($attr);
+                    if(false === $attribute) continue;
+
+                    $attributeId = $attribute->getId();
                 }
                 // Attribute does not exists, ignore filter
                 if (empty($attributeId)) {

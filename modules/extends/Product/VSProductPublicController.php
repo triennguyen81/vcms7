@@ -386,7 +386,7 @@ class VSProductPublicController extends VSControllerPublic
        // Get tags
 		$modelTag = VSModel::load('Tag');
 		$tags = $modelTag->getPopular(VSSetting::s(VSRequest::vs(0) . '_public_detail_tags_limit', 20), 'quantity');
-			
+
         $this->view->make(array(
             'products'        => $products,
             'productCategory' => $category,
