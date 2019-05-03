@@ -74,7 +74,7 @@ tr:hover .btn-check { display: block }
                             </td>
                             <td>{{ url.getCreatedAt|date('d/m/Y H:i:s') }}</td>
                             <td class="btn-group">
-                                {% if url.getGoogleStatus == 0 %}<a href="{{ MODULE_URL }}sendrequestremoval/{{ url.getId }}" class="btn btn-warning" title="{% lang noedit seo_url_removal_btn_send = 'URL chưa gửi request Google thành công, bấm vào đây để gửi lại' %}"><i class="fa fa-warning"></i></a>{% endif %}
+                                {% if url.getGoogleStatus == 0 %}<a href="{{ MODULE_URL }}sendremovalrequest/{{ url.getId }}" class="btn btn-warning" title="{% lang noedit seo_url_removal_btn_send = 'URL chưa gửi request Google thành công, bấm vào đây để gửi lại' %}"><i class="fa fa-warning"></i></a>{% endif %}
                                 <a class="btn btn-danger" title="{% lang noedit seo_url_removal_btn_delete = 'Xoá đường dẫn này' %}" data-url="{{ MODULE_URL }}delete/URLRemoval/{{ url.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="fa fa-close"></i></a>
                             </td>
                         </tr>

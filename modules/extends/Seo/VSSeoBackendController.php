@@ -52,7 +52,7 @@ class VSSeoBackendController extends VSControllerBackend
         ]);
     }
 
-    public function sendRequestRemoval() {
+    public function sendRemovalRequest() {
         $urlId = $this->request->vs(2);
         $modelURLRemoval = VSModel::load($this->model, 'URLRemoval');
 
