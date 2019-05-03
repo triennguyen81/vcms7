@@ -16,12 +16,12 @@ class VSGoogle {
      * Google client id.
      * @var string
      */
-    private $__clientId = "";
+    private $__clientId = '';
     /**
      * Google API secret.
      * @var string
      */
-    private $__secret = "";
+    private $__secret = '';
     /**
      * Google client object.
      * @var Google_Client
@@ -31,13 +31,13 @@ class VSGoogle {
      * Google API access token.
      * @var string
      */
-    private $__accessToken = "";
+    private $__accessToken = '';
 
     private function __getRedirectURI() {
         return VSSession::get('gl_redirect_uri');
     }
 
-    private function __setRedirectURI($redirectURI = "") {
+    private function __setRedirectURI($redirectURI = '') {
         if(empty($redirectURI)) return;
 
         VSSession::set('gl_redirect_uri',$redirectURI);
@@ -48,7 +48,7 @@ class VSGoogle {
         return VSSession::get('gl_called_path');
     }
 
-    private function __setCalledPath($path = "") {
+    private function __setCalledPath($path = '') {
         if(empty($path)) {
             $path = VSRequest::vs();
         }
@@ -92,7 +92,7 @@ class VSGoogle {
         $this->__secret  = VSSetting::s('google_api_secret', '');
 
         if(empty($this->__clientId) || empty($this->__secret)) {
-            throw new VSException(__METHOD__." - Google client id, secret are empty");
+            throw new VSException(__METHOD__.' - Google client id, secret are empty');
         }
 
         $client = new Google_Client();
@@ -110,7 +110,7 @@ class VSGoogle {
      * @param  string $callback - Callback module when login successfully.
      * @return string - Google login URL or empty string if there is error.
      */
-    public function loginURL($callback="user") {
+    public function loginURL($callback='user') {
         // Make sure to ignore this process if the requested page isn't fblogin
         if (VSString::getLast(VSRequest::vs()) == 'glogin') {
             return;
@@ -118,7 +118,7 @@ class VSGoogle {
 
         try {
             $instance = self::getInstance();
-            $redirectURI = VSURL::base() . $callback . "/glogin";
+            $redirectURI = VSURL::base() . $callback . '/glogin';
             $instance->__setRedirectUri($redirectURI);
             $instance->__google->setScopes(array('email','profile'));
 
@@ -136,7 +136,7 @@ class VSGoogle {
     }
 
     public function loginCallback() {
-        $redirectURI = VSURL::base() . 'user' . "/glogin";
+        $redirectURI = VSURL::base() . 'user' . '/glogin';
         $this->__google->setRedirectUri($this->__getRedirectURI());
         $this->__google->setScopes(array('email','profile'));
 
@@ -145,7 +145,7 @@ class VSGoogle {
         if(!empty($errorCode)) {
             if($errorCode == 'access_denied') {
                 throw new VSException(
-                    "Bạn không có quyền đăng nhập hoặc đã không xác thực cho phép đăng nhập bằng Google. Vui lòng thử lại!",
+                    'Bạn không có quyền đăng nhập hoặc đã không xác thực cho phép đăng nhập bằng Google. Vui lòng thử lại!',
                     'google_login_access_denied'
                 );
             }
@@ -153,7 +153,7 @@ class VSGoogle {
 
         if(empty(VSRequest::get('code'))) {
             throw new VSException(
-                "Không có mã Authentication code để xác thực",
+                'Không có mã Authentication code để xác thực',
                 'google_login_empty_authcode'
             );
         }

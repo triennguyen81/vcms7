@@ -45,9 +45,9 @@ class VSSeoURLRemovalModel extends VSModelBackend {
 
      public function getAll()
      {
-         $elements = [];
-
-         $data     = $this->getPagingData($elements);
+         $data     = $this->getPagingData([
+             'order' => $this->_primaryKey.' DESC'
+         ]);
 
          return $this->parseEntities($data);
      }

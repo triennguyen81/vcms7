@@ -1,4 +1,10 @@
 {% extends 'layout.tpl' %}
+{% block custom_css %}
+<style>
+.btn-check { display: none; }
+tr:hover .btn-check { display: block }
+</style>
+{% endblock %}
 {% block header %}{% lang seo_index_header = 'SEO' %} {% endblock %}
 {% block body %}
 <div class="col-md-12">
@@ -11,7 +17,7 @@
             </div>
         </div>
         <div class="box-body">
-            {% include 'SEO/remove.form.tpl' %}
+            {% include 'Seo/remove.form.tpl' %}
         </div>
     </div>
 </div>
@@ -37,29 +43,11 @@
                 <table id="treetable" class="table dataTable table-responsive table-hover table-striped">
                     <thead>
                         <tr>
-                            {% if SETTING.s(REQUEST.vs(0) ~ '_show_checklist', 1) %}
-                                <th>
-                                    <div id="sticker" class="input-group">
-                                        <input name="chkAll" id="chkAllArticles" class="minimal" type="checkbox">
-                                    </div>
-                                </th>
-                            {% endif %}
-                            {% if SETTING.s(REQUEST.vs(0) ~ '_show_id', 1) %}
-                                <th><a title="{% lang noedit article_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">ID</a></th>
-                            {% endif %}
+                            <th style="width: 50px"><input name="chkAll" id="chkAllArticles" class="minimal" type="checkbox"></th>
+                            <th style="width: 50px"><a title="{% lang noedit article_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">ID</a></th>
                             <th class="sorting"><a title="{% lang noedit article_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">Đường dẫn</a></th>
-                            {% if SETTING.s(REQUEST.vs(0) ~ '_show_author', 1) %}
-                                <th>
-                                    <a title="{% lang noedit article_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=author_id{{ REQUEST.get('order') == '' ? '&order=desc' }}">
-                                        {% lang article_author = 'Người gửi' %}
-                                    </a>
-                                </th>
-                            {% endif %}
-                            <th style="width: 120px">
-                                <a title="{% lang noedit article_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=published_at{{ REQUEST.get('order') == '' ? '&order=asc' }}">
-                                    Thời gian
-                                </a>
-                            </th>
+                            <th style="width: 150px"> <a title="{% lang noedit article_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=author_id{{ REQUEST.get('order') == '' ? '&order=desc' }}"> {% lang article_author = 'Người gửi' %} </a> </th>
+                            <th style="width: 120px"> <a title="{% lang noedit article_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=published_at{{ REQUEST.get('order') == '' ? '&order=asc' }}">Thời gian</a> </th>
                             <th style="width: 100px">{% lang global_action = 'Tác vụ' %}</th>
                         </tr>
                     </thead>
@@ -71,8 +59,13 @@
                             </td>
                             <td>{{ url.getId }}</td>
                             <td>
-                                <a href="{{ ROOT_URL }}{{ url.getPath }}" target="_blank" title="{% lang noedit article_view_public_title = 'Xem nội dung ngoài website' %}"><i class="fa fa-external-link"></i></a>
                                 {{ url.getPath }}
+                                <div class="btn-check">
+                                    <div class="btn-group btn-group-xs">
+                                        <a class="btn btn-info" href="https://www.google.com/search?q=site:{{ REQUEST.host|replace({'www.':''}) }}/{{ url.getPath }}" target="_blank" title="Kiểm tra kết quả tìm kiếm Google"><i class="fa fa-google"></i></a>
+                                        <a class="btn btn-info" href="{{ ROOT_URL }}{{ url.getPath }}" target="_blank" title="Xem nội dung ngoài website"><i class="fa fa-external-link"></i></a>
+                                    </div>
+                                </div>
                             </td>
                             <td>
                                 <a title="{% lang noedit article_view_author = 'Xem bài viết gửi bởi' %} {% if url.getUserId == 0 %}Root{% else %}{{ users[url.getUserId].getFirstName }}{% endif %}" href="{{MODULE_URL}}&author={{ url.getUserId }}">
@@ -81,11 +74,8 @@
                             </td>
                             <td>{{ url.getCreatedAt|date('d/m/Y H:i:s') }}</td>
                             <td class="btn-group">
-                                {% hasperm REQUEST.vs(0)~'/delete' %}
-                                    {% if ADMIN.hasPermission(REQUEST.vs(0)~'/deleteAll') or ADMIN.getId == url.getUserId %}
-                                        <a class="btn btn-danger" title="{% lang noedit article_btn_delete_hint = 'Xoá bài này' %}" data-url="{{ MODULE_URL }}delete/{{ url.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="fa fa-close"></i></a>
-                                    {% endif %}
-                                {% endperm %}
+                                {% if url.getGoogleStatus == 0 %}<a href="{{ MODULE_URL }}sendrequestremoval/{{ url.getId }}" class="btn btn-warning" title="{% lang noedit seo_url_removal_btn_send = 'URL chưa gửi request Google thành công, bấm vào đây để gửi lại' %}"><i class="fa fa-warning"></i></a>{% endif %}
+                                <a class="btn btn-danger" title="{% lang noedit seo_url_removal_btn_delete = 'Xoá đường dẫn này' %}" data-url="{{ MODULE_URL }}delete/URLRemoval/{{ url.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="fa fa-close"></i></a>
                             </td>
                         </tr>
                     {% endfor %}
@@ -107,4 +97,7 @@
         </div>
     </div><!-- .box -->
 </div>
+{% endblock %}
+{% block custom_js %}
+    {% include 'partials/confirm.tpl' %}
 {% endblock %}
