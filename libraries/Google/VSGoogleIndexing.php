@@ -8,59 +8,59 @@
  * @since VCMS 7.5.2
  */
 
-class VSGoogleIndexing {
+class VSGoogleIndexing
+{
     private static $__instance = null;
-    private $__httpClient = null;
-    /**
-     * Google client id.
-     * @var string
-     */
-    private $__clientId = '';
-    /**
-     * Google API secret.
-     * @var string
-     */
-    private $__secret = '';
-    /**
-     * Google client object.
-     * @var Google_Client
-     */
-    private $__google = null;
+    private $__httpClient      = null;
 
-    public static function deleteURL($url = '') {
+    public static function deleteURL($url = '')
+    {
         $instance = self::getInstance();
+        // API does not setup yet
+        if (null === $instance->__httpClient) {
+            return null;
+        }
 
         $endpoint = 'https://indexing.googleapis.com/v3/urlNotifications:publish';
 
         // Define contents here. The structure of the content is described in the next step.
         $content = '{
-          "url": "'.$url.'",
+          "url": "' . $url . '",
           "type": "URL_DELETED"
         }';
 
-        $response = $instance->__httpClient->post($endpoint, [ 'body' => $content ]);
+        $response   = $instance->__httpClient->post($endpoint, ['body' => $content]);
         $statusCode = $response->getStatusCode();
 
-        if($statusCode != 200) return false;
+        if ($statusCode != 200) {
+            return false;
+        }
 
         return true;
     }
 
-    public static function updateURL($url = '') {
+    public static function updateURL($url = '')
+    {
         $instance = self::getInstance();
+        // API does not setup yet
+        if (null === $instance->__httpClient) {
+            return null;
+        }
 
         $endpoint = 'https://indexing.googleapis.com/v3/urlNotifications:publish';
 
         // Define contents here. The structure of the content is described in the next step.
         $content = '{
-          "url": "'.$url.'",
+          "url": "' . $url . '",
           "type": "URL_UPDATED"
         }';
 
-        $response = $instance->__httpClient->post($endpoint, [ 'body' => $content ]);
+        $response   = $instance->__httpClient->post($endpoint, ['body' => $content]);
         $statusCode = $response->getStatusCode();
 
-        if($statusCode != 200) return false;
+        if ($statusCode != 200) {
+            return false;
+        }
 
         return true;
     }
@@ -85,21 +85,26 @@ class VSGoogleIndexing {
 
     private function __getCredentialsFile()
     {
-      // oauth2 creds
-      $oauth_creds = VS_ROOT_PATH . 'api'.DS.'Google'.DS.'indexing.json';
+        // oauth2 creds
+        $oauth_creds = VS_ROOT_PATH . 'api' . DS . 'Google' . DS . 'indexing.json';
 
-      if (file_exists($oauth_creds)) {
-        return $oauth_creds;
-      }
+        if (file_exists($oauth_creds)) {
+            return $oauth_creds;
+        }
 
-      return false;
+        return false;
     }
 
     private function __initAPI()
     {
+        $configFilePath = $this->__getCredentialsFile();
+        if (false === $configFilePath) {
+            return null;
+        }
+
         $client = new Google_Client();
         // service_account_file.json is the private key that you created for your service account.
-        $client->setAuthConfig($this->__getCredentialsFile());
+        $client->setAuthConfig($configFilePath);
         $client->addScope('https://www.googleapis.com/auth/indexing');
 
         // Get a Guzzle HTTP Client

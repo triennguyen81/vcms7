@@ -52,23 +52,23 @@ class VSSeoBackendController extends VSControllerBackend
         ]);
     }
 
-    public function sendRequestRemoval() {
-        $urlId = $this->request->vs(2);
+    public function sendRequestRemoval()
+    {
+        $urlId           = $this->request->vs(2);
         $modelURLRemoval = VSModel::load($this->model, 'URLRemoval');
 
         try {
             $URL = $modelURLRemoval->getItem($urlId);
-            if(!VSGoogleIndexing::deleteURL(BASE_URL.$URL->getPath())) {
+            if (!VSGoogleIndexing::deleteURL(BASE_URL . $URL->getPath())) {
                 throw new VSException('Gửi yêu cầu Remove URL đến Google thất bại');
             }
 
             $modelURLRemoval->edit($URL->getId(), [
-                'google_status' => 1
+                'google_status' => 1,
             ]);
 
             VSAlert::setSuccess('Gửi yêu cầu remove URL đến Google thành công');
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
 
@@ -79,7 +79,7 @@ class VSSeoBackendController extends VSControllerBackend
     {
         // Remove all protocal, domain just get the path
         $path = str_replace([
-            'https', 'http', '://', str_replace('www.','', VSRequest::host()), 'www.'
+            'https', 'http', '://', str_replace('www.', '', VSRequest::host()), 'www.',
         ], '', $this->request->post('path'));
 
         $path = ltrim($path, '/ ');
@@ -89,23 +89,30 @@ class VSSeoBackendController extends VSControllerBackend
         }
 
         $modelURLRemoval = VSModel::load($this->model, 'URLRemoval');
-        if($modelURLRemoval->hasPath($path)) {
+        if ($modelURLRemoval->hasPath($path)) {
             VSAlert::setWarning('Đường dẫn này đã được add trước đó');
             VSRedirect::to('seo');
         }
 
         try {
-            $modelURLRemoval->start();
-            $modelURLRemoval->add([
-                'path'    => $path,
-                'user_id' => $this->admin->getId(),
-            ]);
-
-            if(false === VSGoogleIndexing::deleteURL(BASE_URL.$path)) {
+            $status = 0;
+            $result = VSGoogleIndexing::deleteURL(BASE_URL . $path);
+            if ($result) {
+                $status = 1;
+            }
+            
+            if(false === $result) {
                 VSAlert::setWarning('Có lỗi xảy ra trong quá trình gửi yêu cầu đến Google');
             }
 
+            $modelURLRemoval->start();
+            $modelURLRemoval->add([
+                'path'          => $path,
+                'user_id'       => $this->admin->getId(),
+                'google_status' => $status,
+            ]);
             $modelURLRemoval->end();
+
             VSAlert::setSuccess(VSString::format(
                 'Đường dẫn <b>%s</b> đã được đưa vào danh sách xóa khỏi Google index.', $path
             ));
