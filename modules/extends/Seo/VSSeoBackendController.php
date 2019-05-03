@@ -52,9 +52,8 @@ class VSSeoBackendController extends VSControllerBackend
         ]);
     }
 
-    public function sendRequestRemoval()
-    {
-        $urlId           = $this->request->vs(2);
+    public function sendRemovalRequest() {
+        $urlId = $this->request->vs(2);
         $modelURLRemoval = VSModel::load($this->model, 'URLRemoval');
 
         try {
@@ -100,7 +99,7 @@ class VSSeoBackendController extends VSControllerBackend
             if ($result) {
                 $status = 1;
             }
-            
+
             if(false === $result) {
                 VSAlert::setWarning('Có lỗi xảy ra trong quá trình gửi yêu cầu đến Google');
             }
