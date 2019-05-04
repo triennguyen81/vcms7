@@ -60,6 +60,10 @@ class VSControllerPublic extends VSController
         $this->admin = VSAdmin::getAuthenticated();
         $this->view->addGlobal('ADMIN', $this->admin);
 
+        // Add menu variable to view
+        $this->menu = VSMenu::getInstance();
+        $this->view->addGlobal('MENU', $this->menu);
+        
         $aliasPath = VSPath::getInstance()->getByReal(VSRequest::vs(), VSPath::NON_REDIRECT);
         if ($aliasPath instanceof VSPathEntity) {
             $aliasPath = $aliasPath->getAlias();
@@ -134,9 +138,6 @@ class VSControllerPublic extends VSController
      */
     public function init()
     {
-        // Add menu variable to view
-        $this->menu = VSMenu::getInstance();
-        $this->view->addGlobal('MENU', $this->menu);
         // Just for debuging
         // $this->menu->render('main');
         // Get theme loader
