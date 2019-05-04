@@ -199,11 +199,8 @@ class VSProductPublicController extends VSControllerPublic
         $allProducts = $this->model->getItems();
         VSFileHandler::requestFeatured('Product', VSArray::keys($allProducts));
 
-        // For SEO and meta information
-        $titleTagSuffix = ($this->request->get('page') > 1) ? ' - ' . $this->lang->t('global_page', 'Trang') . ' ' . $this->request->get('page') : '';
-
         $this->view->setTitle($this->lang->t(VSRequest::vs(0) . '_page_title', 'Sản phẩm'));
-        $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . '_public_title_tag', 'Sản phẩm') . $titleTagSuffix);
+        $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . '_public_title_tag', 'Sản phẩm'));
         $this->view->setMetaDescription($this->lang->t(VSRequest::vs(0) . '_public_meta_description', 'Sản phẩm'));
         $this->view->setMetaKeyword($this->lang->t(VSRequest::vs(0) . '_public_meta_keyword', 'sản phẩm, san pham, shop online'));
         // Set canonical URL
@@ -570,7 +567,7 @@ class VSProductPublicController extends VSControllerPublic
 
                 $params['visibility'] = array(VSProductVisibility::SEARCH, VSProductVisibility::CATALOG_SEARCH);
                 $params['paging'] = true;
-                
+
                 $products = $this->model->getAll($params);
             }
 

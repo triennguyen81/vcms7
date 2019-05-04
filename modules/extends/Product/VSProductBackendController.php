@@ -1194,6 +1194,23 @@ class VSProductBackendController extends VSControllerBackend
                     $this->model->syncConfigurablePrice($product);
                 }
 
+                // Submiting Google
+                if(VSModule::checkInstall('Seo')) {
+                    $URL = BASE_URL.$this->lang->getContentLanguage()->getItemSlug().'/'.$product->getItemSlug();
+                    if(VSGoogleIndexing::updateURL($URL)) {
+                        VSLog::save(VSString::format(
+                            $this->lang->t('product_log_add_google_success', 'Sản phẩm <b><a href="%s">%s (#%d)</a></b> được gửi đến Google index thành công'),
+                            $URL, $data['title'], $product->getId()
+                        ), '', $product);
+                    }
+                    else {
+                        VSLog::save(VSString::format(
+                            $this->lang->t('product_log_add_google_fail', 'Sản phẩm <b><a href="%s">%s (#%d)</a></b> được gửi đến Google index thất bại'),
+                            $URL, $data['title'], $product->getId()
+                        ), '', $product);
+                    }
+                }
+
                 $this->model->end();
             } catch (VSException $e) {
                 $this->model->back();

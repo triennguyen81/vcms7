@@ -34,7 +34,7 @@ class VSFrontpagePublicController extends VSControllerPublic
     {
         // Make sure there is no parameters on URL of home page
         if(!empty(VSArray::remove('vs',VSRequest::get()))) {
-            VSRedirect::r301('');
+            $this->error404();
         }
 
         $this->view->setTitle($this->lang->t('home_public_title', 'Viet Solution'));
