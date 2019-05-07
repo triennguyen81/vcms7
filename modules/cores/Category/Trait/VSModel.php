@@ -106,7 +106,7 @@ trait VSCategoryModelTrait
      * Getting root category of a module.
      * @return VSCategoryEntity - root category of module.
      */
-    public function getModuleRoot($moduleName = '')
+    public function getModuleRoot($moduleName = '', $autoCreated = true)
     {
         $moduleName = ucfirst($moduleName);
 
@@ -125,6 +125,8 @@ trait VSCategoryModelTrait
             $this->_rootModules[$moduleName] = $node;
             return $node;
         }
+
+        if(true !== $autoCreated) return null;
 
         // Root category doesn't existed?
         $moduleModel = VSModel::load('Module');

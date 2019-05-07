@@ -72,7 +72,7 @@ class VSModuleModel extends VSModule
         $modelMenu = VSModel::load('VSAdminmenuModel');
         $menuItems = $installer->getMenuItems();
         foreach ($menuItems['path'] as $path) {
-            $menuItem = $modelMenu->getMenuByPath($path);
+            $menuItem = $modelMenu->getByPath($path);
             if (false === $menuItem) {
                 continue;
             }
@@ -534,7 +534,7 @@ class VSModuleModel extends VSModule
         $modelMenu = VSModel::load('VSAdminmenuModel');
 
         // First checking if there is parent menu
-        $parentMenu = $modelMenu->getMenuByPath('vcmsothers');
+        $parentMenu = $modelMenu->getByPath('vcmsothers');
         if (empty($parentMenu)) {
             // Creating it
             $parentMenuData = array(

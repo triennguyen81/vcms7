@@ -156,18 +156,15 @@ class VSAdminmenuModel extends VSModelBackend
         return true;
     }
 
-    public function getMenuByPath($path = '')
+    public function getByPath($path = '')
     {
-        $menuData = $this->get([], array($this->_fieldPrefix . 'path' => $path));
+        $data = $this->get([], [$this->_fieldPrefix . 'path' => $path]);
 
-        if (empty($menuData)) {
+        if (empty($data)) {
             return false;
         }
 
-        $menuItem                         = clone $this->_entity->init(current($menuData));
-        $this->_items[$menuItem->getId()] = $menuItem;
-
-        return $menuItem;
+        return $this->parseEntities($data);
     }
 
     /**

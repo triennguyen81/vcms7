@@ -199,34 +199,7 @@ class VSMenuModel extends VSMenu
             }
         }
 
-        $result = $this->massDelete(array(
-            $this->_fieldPrefix . 'left >='           => $node->getLeft(),
-            'AND ' . $this->_fieldPrefix . 'right <=' => $node->getRight(),
-        ));
-
-        if ($result === false) {
-            $this->back();
-            throw new VSException('Có lỗi xảy ra trong quá trình xoá menu', 'menu_delete_error');
-        }
-
-        $updateNumber = $nodeSize * 2;
-        // Update left & right of neccessary nodes
-        $updateLeftQuery = 'UPDATE ' . $this->_tableName . '
-            SET ' .$this->_fieldPrefix . 'left = ' . $this->_fieldPrefix . 'left - ' . $updateNumber . '
-            WHERE ' . $this->_fieldPrefix . 'left > ?';
-        $updateRightQuery = 'UPDATE ' . $this->_tableName . '
-            SET '.$this->_fieldPrefix . 'right = ' . $this->_fieldPrefix . 'right - ' . $updateNumber . '
-            WHERE ' . $this->_fieldPrefix . 'right > ?';
-
-        $result = $this->query($updateLeftQuery, array($node->getLeft()));
-        if ($result === false) {
-            throw new VSException('Có lỗi xảy ra trong quá trình cập nhật cấu trúc menu', 'menu_update_structure_error');
-        }
-
-        $result = $this->query($updateRightQuery, array($node->getRight()));
-        if ($result === false) {
-            throw new VSException('Có lỗi xảy ra trong quá trình cập nhật cấu trúc menu', 'menu_update_structure_error');
-        }
+        $this->deleteBranch($node);
 
         return true;
     }

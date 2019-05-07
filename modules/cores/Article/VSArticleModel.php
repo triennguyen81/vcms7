@@ -74,6 +74,23 @@ class VSArticleModel extends VSModelBackend
         return $this->parseEntities($data);
     }
 
+    public function migrateAll($fromClass = '', $toClass = '') {
+        if (empty($fromClass) || empty($toClass)) {
+            throw new VSException('Không thể di chuyển module rỗng', 'article_migrate_all_empty');
+        }
+
+        $result = $this->update(
+            [ $this->_fieldPrefix . 'virtual' => $toClass ],
+            [ $this->_fieldPrefix.'virtual' => $fromClass ]
+        );
+
+        if (false === $result) {
+            throw new VSException('Có lỗi xảy ra trong quá trình chuyển bài viết', 'article_migrate_error');
+        }
+
+        return $result;
+    }
+
     public function migrate($moduleClass = '', $articleIds = [])
     {
         if (empty($moduleClass) || empty($articleIds)) {

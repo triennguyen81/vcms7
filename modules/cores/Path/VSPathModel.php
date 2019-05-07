@@ -14,6 +14,14 @@ class VSPathModel extends VSPath
     private $__slugFormat = '';
     private $__moduleName = '';
 
+    public function removeByRealBeginWith($string = '')
+    {
+        $sql = 'DELETE FROM ' . $this->_tableName . '
+            WHERE ' . $this->_fieldPrefix . 'real LIKE ?';
+
+        $result = $this->query($sql, [$string . '%']);
+    }
+
     public function search($keyword = '', $fields = array())
     {
         $sql = 'SELECT * FROM ' . $this->_tableName .
@@ -23,7 +31,7 @@ class VSPathModel extends VSPath
             $condition[] = $this->_fieldPrefix . $field . ' LIKE ' . $this->doQuote('%' . $keyword . '%');
         }
 
-        $sql .= ' AND (' . VSString::implode(' OR ', $condition).')';
+        $sql .= ' AND (' . VSString::implode(' OR ', $condition) . ')';
         $limit = VSSetting::s('path_admin_pagezie', 15);
         if (empty($limit)) {
             $limit = 15;
@@ -164,7 +172,7 @@ class VSPathModel extends VSPath
         } else {
             VSArray::shift($path);
             $firstCategory = current($path);
-            $slug          = empty($firstCategory)?'':$firstCategory->getSlug();
+            $slug          = empty($firstCategory) ? '' : $firstCategory->getSlug();
         }
 
         return trim($slug, '/');
@@ -910,19 +918,21 @@ class VSPathModel extends VSPath
         return $path;
     }
 
-    public function replaceContent($data = []) {
-        if(empty($data['replace'])) return;
+    public function replaceContent($data = [])
+    {
+        if (empty($data['replace'])) {
+            return;
+        }
 
         try {
             // Replacing content
             $modelArticle = VSModel::load('Article');
-            $rowNumber = $modelArticle->replace($data['input_real'], $data['input_alias']);
+            $rowNumber    = $modelArticle->replace($data['input_real'], $data['input_alias']);
             VSAlert::setSuccess(VSString::format(
                 $this->lang->t('article_replace_success', 'Bạn đã thay thế toàn bộ <b>%s</b> sang <b>%s</b> cho <b>%d</b> bài viết thành công!'),
                 $data['input_real'], $data['input_alias'], $rowNumber
             ));
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
     }
@@ -958,11 +968,11 @@ class VSPathModel extends VSPath
             $path                  = $this->parseEntity($row);
             $paths[$path->getId()] = $path;
 
-            $sqls[] = $sqlSelect . ' WHERE '.$this->_fieldPrefix.'language_id = '.$languageId.'
+            $sqls[] = $sqlSelect . ' WHERE ' . $this->_fieldPrefix . 'language_id = ' . $languageId . '
                 AND (' . $this->_fieldPrefix . 'real = ' . $this->doQuote($row[$this->_fieldPrefix . 'real']) . '
                 OR ' . $this->_fieldPrefix . 'alias = ' . $this->doQuote($row[$this->_fieldPrefix . 'real']) . '
                 OR ' . $this->_fieldPrefix . 'real = ' . $this->doQuote($row[$this->_fieldPrefix . 'alias']) . '
-                OR ' . $this->_fieldPrefix . 'alias = ' . $this->doQuote($row[$this->_fieldPrefix . 'real']).')';
+                OR ' . $this->_fieldPrefix . 'alias = ' . $this->doQuote($row[$this->_fieldPrefix . 'real']) . ')';
         }
 
         if (empty($sqls)) {

@@ -30,6 +30,21 @@ class VSCategoryModel extends VSCategory
     use VSCategoryModelTrait;
 
     /**
+     * Get module by it's key
+     * @param  string $key
+     * @return array
+     */
+    public function getByKey($key = '') {
+        $data = $this->get([], [
+            $this->_fieldPrefix.'key' => $key
+        ]);
+
+        if(empty($data)) return null;
+
+        return $this->parseEntities($data);
+    }
+
+    /**
      * Check if category have no linked object.
      * @param  VSCategoryEntity $category
      * @return boolean
