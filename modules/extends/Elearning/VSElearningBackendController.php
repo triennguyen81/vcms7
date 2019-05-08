@@ -624,12 +624,12 @@ class VSElearningBackendController extends VSControllerBackend
             // Get teachers
             $modelUser = VSModel::load("User");
             $users     = $modelUser->getByGroupId(VSSetting::s('elearning_teacher_group_id', 1));
+            VSFileHandler::request('elearning', $lesson->getId());
 
             $arrData = array(
                 'categories' => $categories,
                 'lesson'     => $lesson,
                 'teachers'   => $users,
-                'listFiles'  => VSFile::getInstance()->getDataByListIds('elearning', $lesson->getId()),
                 'edit'       => true,
             );
 
