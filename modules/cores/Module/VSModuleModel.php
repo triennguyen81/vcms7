@@ -69,20 +69,21 @@ class VSModuleModel extends VSModule
         }
 
         // Start deleting menus
-        $modelMenu = VSModel::load('VSAdminmenuModel');
+        $modelMenu = VSModel::load('Adminmenu');
         $menuItems = $installer->getMenuItems();
         foreach ($menuItems['path'] as $path) {
-            $menuItem = $modelMenu->getByPath($path);
+            $menuItems = $modelMenu->getByPath($path);
             if (false === $menuItem) {
                 continue;
             }
 
-            $modelMenu->remove($menuItem->getId());
-            // If this is root menu, all of its children deleted, no need to do anything else
-            if ($menuItem->getParentId() == 0) {
-                break;
+            foreach($menuItems as $menuItem) {
+                $modelMenu->remove($menuItem->getId());
+                // If this is root menu, all of its children deleted, no need to do anything else
+                if ($menuItem->getParentId() == 0) {
+                    break;
+                }
             }
-
         }
 
         // Deleting module

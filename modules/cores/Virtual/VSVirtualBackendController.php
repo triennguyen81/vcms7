@@ -96,8 +96,8 @@ class VSVirtualBackendController extends VSControllerBackend
             $this->model->end();
 
             VSAlert::setSuccess(VSString::format(
-                $this->lang->t('virtual_module_delete_success', 'Module <b>%s #%d (%s)</b> được xóa thành công'),
-                $module->getName(), $module->getId(), $module->getClass()
+                $this->lang->t('virtual_module_delete_success', 'Module <b>#%d %s (%s)</b> được xóa thành công'),
+                $module->getId(), $module->getName(), $module->getClass()
             ));
         } catch (VSException $e) {
             $this->model->back();
