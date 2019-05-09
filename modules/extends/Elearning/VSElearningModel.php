@@ -8,44 +8,43 @@
  * @version 1.0
  */
 
-class VSElearningModel extends VSModelBackend {
-     private static $__instance = null;
-     protected $_tableName      = TABLE_PREFIX . 'lessons';
-     protected $_primaryKey     = 'lessons_id';
-     protected $_fieldPrefix    = 'lessons_';
-     protected $_useCategory = true;
+class VSElearningModel extends VSModelBackend
+{
+    private static $__instance = null;
+    protected $_tableName      = TABLE_PREFIX . 'lessons';
+    protected $_primaryKey     = 'lessons_id';
+    protected $_fieldPrefix    = 'lessons_';
+    protected $_useCategory    = true;
 
-     protected $_categoryObjectTable = TABLE_PREFIX.'categories_objects';
-     protected $_categoryObjectPrefix = 'categories_objects_';
+    protected $_categoryObjectTable  = TABLE_PREFIX . 'categories_objects';
+    protected $_categoryObjectPrefix = 'categories_objects_';
 
-     protected $_clTableName      = TABLE_PREFIX . 'classes_lessons';     
-     protected $_clPrefix    = 'classes_lessons_';
+    protected $_clTableName = TABLE_PREFIX . 'classes_lessons';
+    protected $_clPrefix    = 'classes_lessons_';
 
-     
+    /**
+     * Get instance of object for Singleton.
+     * @return $__instance - Instance of object.
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
 
-     /**
-      * Get instance of object for Singleton.
-      * @return $__instance - Instance of object.
-      */
-     public static function getInstance()
-     {
-         if (null === self::$__instance) {
-             self::$__instance = new self();
-         }
+        return self::$__instance;
+    }
 
-         return self::$__instance;
-     }
+    /**
+     * Class constructor. A model need to load an enity.
+     */
+    public function __construct()
+    {
+        parent::__construct();
+        $this->_entity = VSEntity::getInstance()->load($this);
+    }
 
-     /**
-      * Class constructor. A model need to load an enity.
-      */
-     public function __construct()
-     {
-         parent::__construct();
-         $this->_entity = VSEntity::getInstance()->load($this);
-     }
-
-     public function search($title = "", $columns = array(), $extra = array())
+    public function search($title = "", $columns = array(), $extra = array())
     {
         $result = array();
         // Adding language filter to extra conditions
@@ -133,97 +132,105 @@ class VSElearningModel extends VSModelBackend {
         return $items;
     }
 
-     /**
+    /**
      * Get related articles of an object.
      * @param  integer $classId
      * @return array - List of VSLessionEntity
      */
     public function getByClassId($classId = 0)
     {
-        require_once 'VSLesson.php';
-        
+        require_once 'VSClassLesson.php';
+
         if (empty($classId)) {
             throw new VSExeption(__METHOD__ . " - Object or object id is empty");
         }
 
         $moduleName = VSModule::parseName($classId);
-        $classId   = intval($classId);
+        $classId    = intval($classId);
 
         $sql = "SELECT a.*,o.* FROM " . $this->_tableName . " a " .
         "LEFT JOIN " . $this->_clTableName . " o " .
         "ON a." . $this->_primaryKey . "=o." . $this->_clPrefix . "lesson_id " .
-        "WHERE o." . $this->_clPrefix . "class_id=". $classId." ".
+        "WHERE o." . $this->_clPrefix . "class_id=" . $classId . " " .
         "ORDER BY a." . $this->_fieldPrefix . "order DESC," . $this->_primaryKey . " DESC";
-        $data = $this->query($sql, array($moduleName, $objectId));
-        $lessons=array();
+        $data    = $this->query($sql, array($moduleName, $objectId));
+        $lessons = array();
         foreach ($data as $row) {
-            $item=$this->parseEntity($row);
-            $lesson=new VSLesson($item,$row);
-            $lessons[$lesson->getId()]=$lesson;
+            $item                      = $this->parseEntity($row);
+            $lesson                    = new VSClassLesson($item, $row);
+            $lessons[$lesson->getId()] = $lesson;
         }
         return $lessons;
     }
-     public function getByCategory($id = 0)
-     {
-         $categoryModel       = VSModel::load('Category');
-         $modelCategoryObject = VSModel::load($categoryModel, "Object");
 
-         $categories = $categoryModel->getByModule('Elearning');
-         if(empty($categories)) return array();
+    public function getByCategory($id = 0)
+    {
+        $categoryModel       = VSModel::load('Category');
+        $modelCategoryObject = VSModel::load($categoryModel, "Object");
 
-         $sql = "SELECT l.* FROM " . $this->_tableName . " l " .
-         "LEFT JOIN " . $this->_categoryObjectTable . " co " .
-         "ON co." . $this->_categoryObjectPrefix . "item_id=l." . $this->_primaryKey.
-         " AND co." . $this->_categoryObjectPrefix . "object_type=" . $this->doQuote('Elearning').
-         " WHERE co." . $this->_categoryObjectPrefix . "categories_id=" . intval($id).
-         " ORDER BY l." . $this->_fieldPrefix . "order DESC,".$this->_primaryKey.' DESC';
+        $categories = $categoryModel->getByModule('Elearning');
+        if (empty($categories)) {
+            return array();
+        }
 
-         $data     = $this->getPagingByCustomSQL($sql);
-         $lessons = $this->parseEntities($data);
+        $sql = "SELECT l.* FROM " . $this->_tableName . " l " .
+        "LEFT JOIN " . $this->_categoryObjectTable . " co " .
+        "ON co." . $this->_categoryObjectPrefix . "item_id=l." . $this->_primaryKey .
+        " AND co." . $this->_categoryObjectPrefix . "object_type=" . $this->doQuote('Elearning') .
+        " WHERE co." . $this->_categoryObjectPrefix . "categories_id=" . intval($id) .
+        " ORDER BY l." . $this->_fieldPrefix . "order DESC," . $this->_primaryKey . ' DESC';
 
-         $modelCategoryObject->mapItems($lessons, $categories);
+        $data    = $this->getPagingByCustomSQL($sql);
+        $lessons = $this->parseEntities($data);
 
-         return $lessons;
-     }
+        $modelCategoryObject->mapItems($lessons, $categories);
 
-     public function getAll($filters = array())
-     {
-         if (isset($filters['category'])) {
-             if (is_numeric($filters['category'])) {
-                 return $this->getByCategory($filters['category']);
-             }
-         }
+        return $lessons;
+    }
 
-        $sql = "SELECT a.* FROM ".$this->_tableName." a ";
-        
+    public function getAll($filters = array())
+    {
+        if (isset($filters['category'])) {
+            if (is_numeric($filters['category'])) {
+                return $this->getByCategory($filters['category']);
+            }
+        }
+
+        $sql = "SELECT a.* FROM " . $this->_tableName . " a ";
+
         /**
          * Determine condition
          */
         $condition = array();
-        
-       
-        if(!empty($filters['ignore_ids'])) {
-            $condition[] = "a.".$this->_primaryKey." NOT IN (".VSString::implode(",",$filters['ignore_ids']).")";
+
+        if (!empty($filters['ignore_ids'])) {
+            $condition[] = "a." . $this->_primaryKey . " NOT IN (" . VSString::implode(",", $filters['ignore_ids']) . ")";
         }
 
         $order = "";
-         // Default sorting
-        $order = "ORDER BY a." . $this->_fieldPrefix.'order DESC,'.$this->_primaryKey . " DESC";
-        if(VSRequest::get('sort'))
-            $order = "ORDER BY a.".$this->_fieldPrefix.VSRequest::get('sort').' '.VSRequest::get('order');
-      
-         $limit = VSSetting::s('elearning_lession_admin_limit', 15);
-         if(!empty($filters['limit'])) $limit = $filters['limit'];
+        // Default sorting
+        $order = "ORDER BY a." . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . " DESC";
+        if (VSRequest::get('sort')) {
+            $order = "ORDER BY a." . $this->_fieldPrefix . VSRequest::get('sort') . ' ' . VSRequest::get('order');
+        }
+
+        $limit = VSSetting::s('elearning_lession_admin_limit', 15);
+        if (!empty($filters['limit'])) {
+            $limit = $filters['limit'];
+        }
 
         $paging = false;
-        if(!empty($filters['paging'])) $paging = $filters['paging'];
+        if (!empty($filters['paging'])) {
+            $paging = $filters['paging'];
+        }
 
-        if(!empty($condition))
-            $sql .= "WHERE ".VSString::implode(" AND ", $condition);
+        if (!empty($condition)) {
+            $sql .= "WHERE " . VSString::implode(" AND ", $condition);
+        }
 
-        $sql.=" ".$order;
+        $sql .= " " . $order;
 
-        $data = $this->getPagingByCustomSQL($sql,$limit,$paging);
+        $data    = $this->getPagingByCustomSQL($sql, $limit, $paging);
         $lessons = $this->parseEntities($data);
 
         $categoryModel       = VSModel::load('Category');
@@ -231,13 +238,13 @@ class VSElearningModel extends VSModelBackend {
         $modelCategoryObject->mapItems($lessons, $categories);
 
         return $lessons;
-     }
-     
+    }
+
     public function getItem($itemId = 0, $reload = false)
     {
-        $lesson = parent::getItem($itemId, $reload);
+        $lesson        = parent::getItem($itemId, $reload);
         $modelExercise = VSModel::load($this, "Exercise");
-        $exercise = $modelExercise->getExerciseObjects('lesson', array($lesson->getId()));
+        $exercise      = $modelExercise->getExerciseObjects('lesson', array($lesson->getId()));
         $lesson->addExercises($exercise);
         return $lesson;
     }

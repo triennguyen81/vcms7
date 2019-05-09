@@ -45,7 +45,7 @@ class VSElearningInstall extends VSInstaller implements VSInstallerInterface
             ->addMenu('Môn học', 'category/index/elearning')->setIcon('folder-o')
             ->addMenu('Bài giảng', 'elearning/index')->setIcon('file-text')
             ->addMenu('Bài tập', 'elearning/exercises')->setIcon('file-text')
-            ->addMenu('Lớp học', 'elearning/classes')->setIcon('institution');
+            ->addMenu('Khóa học/Lớp học', 'elearning/classes')->setIcon('institution');
 
         // Adding settings
 
