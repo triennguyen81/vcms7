@@ -343,7 +343,7 @@ class VSArticlePublicModel extends VSModelPublic
         $modelCategoryObject = VSModel::load($modelCategory, 'Object');
 
         $categories = $modelCategory->getByModule($moduleName);
-        $modelCategoryObject->mapItems(array($article->getId() => $article), $categories);
+        $modelCategoryObject->mapItems([$article->getId(] => $article), $categories);
     }
     /**
      * Overwrite method of parent.
@@ -376,7 +376,7 @@ class VSArticlePublicModel extends VSModelPublic
         }
 
         $vValues = [];
-        if (!is_array($values)) {
+        if (!is_[$values]) {
             $vValues[] = $values;
         } else {
             $vValues = $values;
@@ -397,7 +397,7 @@ class VSArticlePublicModel extends VSModelPublic
             'limit'         => $limit,
             'load_category' => $loadCategory,
             'ignore_ids'    => $ignoreIds,
-            'sort'          => array('published_at' => 'DESC'),
+            'sort'          => ['published_at' => 'DESC'],
             'paging'        => $paging,
         );
 
@@ -594,7 +594,7 @@ class VSArticlePublicModel extends VSModelPublic
         }
 
         $result = $this->get(
-            array($this->_primaryKey),
+            [$this->_primaryKey],
             $arrWhere,
             'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' .
             $this->_fieldPrefix . 'published_at DESC LIMIT 0,1'

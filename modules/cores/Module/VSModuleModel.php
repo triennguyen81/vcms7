@@ -11,7 +11,7 @@
 
 class VSModuleModel extends VSModule
 {
-    protected $_modules       = array();
+    protected $_modules       = [];
     private $__templateSource = VS_CORE_PATH . 'Module' . DS . 'Template';
     private $__rootPath       = VS_ROOT_PATH;
     private $__extendPath     = VS_EXTEND_PATH;
@@ -169,7 +169,7 @@ class VSModuleModel extends VSModule
             'modules_version' => $installer->getVersion(),
         );
 
-        $updateModuleResult = $this->update($moduleData, array($this->_fieldPrefix . 'class' => $installer->getClass()));
+        $updateModuleResult = $this->update($moduleData, [$this->_fieldPrefix . 'class' => $installer->getClass()]);
 
         if ($updateModuleResult === false) {
             $installer->back();
@@ -203,7 +203,7 @@ class VSModuleModel extends VSModule
 
         // Checking dependencies
         $dependencies    = $installer->getDependencies();
-        $uninstalledDeps = array();
+        $uninstalledDeps = [];
         foreach ($dependencies as $dependency) {
             $depInstalled = $this->checkInstall($dependency);
             if ($depInstalled == false) {
@@ -409,14 +409,14 @@ class VSModuleModel extends VSModule
         // Get all installed module
         $installedModules = $this->getAll();
         // Set array of installed class
-        $installedClass = array();
+        $installedClass = [];
         foreach ($installedModules as $module) {
             $installedClass[] = $module->getClass();
         }
 
         // Getting extends modules
         $moduleDirs    = VSDir::allDir($this->__extendPath);
-        $extendModules = array();
+        $extendModules = [];
         foreach ($moduleDirs as $directory) {
             if (in_array($directory->name(), $installedClass)) {
                 continue;
@@ -433,7 +433,7 @@ class VSModuleModel extends VSModule
         // Get all installed module
         $installedModules = $this->getAll();
         // Set array of installed class
-        $installedClass = array();
+        $installedClass = [];
         foreach ($installedModules as $module) {
             $installedClass[] = $module->getClass();
         }
@@ -442,14 +442,14 @@ class VSModuleModel extends VSModule
         $coreModules = $this->getCores();
         // Getting extends modules
         $moduleDirs    = VSDir::all($this->__extendPath);
-        $extendModules = array();
+        $extendModules = [];
         foreach ($moduleDirs as $directory) {
             $extendModules[] = $directory->name();
         }
 
         $modules = array_diff(array_merge($coreModules, $extendModules), $installedClass);
 
-        $uninstalledModules = array();
+        $uninstalledModules = [];
         foreach ($modules as $moduleName) {
             $path = $this->getPath($moduleName);
             if ($moduleName == '.' || $moduleName == '..' || !is_dir($path)) {
@@ -468,7 +468,7 @@ class VSModuleModel extends VSModule
         return $uninstalledModules;
     }
 
-    public function updateModule($moduleId = 0, $data = array())
+    public function updateModule($moduleId = 0, $data = [])
     {
         $moduleItem       = $this->getItem($moduleId);
         $moduleUpdateData = $this->_entity->init($data)->getMappingData();
@@ -477,7 +477,7 @@ class VSModuleModel extends VSModule
         unset($moduleUpdateData['modules_class']);
         unset($moduleUpdateData['modules_parent_class']);
 
-        $result = $this->update($moduleUpdateData, array($this->_primaryKey => $moduleItem->getId()));
+        $result = $this->update($moduleUpdateData, [$this->_primaryKey => $moduleItem->getId()]);
         if ($result === false) {
             throw new VSException(
                 'Có lỗi xảy ra trong quá trình cập nhật dữ liệu module',
@@ -491,7 +491,7 @@ class VSModuleModel extends VSModule
         return true;
     }
 
-    public function createModule($data = array())
+    public function createModule($data = [])
     {
         // Initalize module version
         $data['modules_version'] = '1.0.0';
@@ -646,7 +646,7 @@ class VSModuleModel extends VSModule
     public function updateStatus($field = '', $status = false, $moduleId = 0)
     {
         $moduleId = intval($moduleId);
-        $result   = $this->update(array($this->_fieldPrefix . $field => $status), array($this->_primaryKey => $moduleId));
+        $result   = $this->update([$this->_fieldPrefix . $field => $status], [$this->_primaryKey => $moduleId]);
         if ($result === false) {
             throw new VSException(
                 'Có lỗi xảy ra trong quá trình cập nhật trạng thái module',
@@ -663,12 +663,12 @@ class VSModuleModel extends VSModule
      */
     public function getPublic()
     {
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_fieldPrefix . 'is_public' => 1,
             $this->_fieldPrefix . 'status'    => 1,
         ), 'ORDER BY ' . $this->_fieldPrefix . 'class');
 
-        $modules = array();
+        $modules = [];
         foreach ($data as $k => $v) {
             $module                    = clone $this->_entity->init($v);
             $modules[$module->getId()] = $module;
@@ -686,9 +686,9 @@ class VSModuleModel extends VSModule
      */
     public function getAll($checkUpdate = true)
     {
-        $data = $this->get(array(), array(), 'ORDER BY modules_class');
+        $data = $this->get([], [], 'ORDER BY modules_class');
 
-        $modules = array();
+        $modules = [];
         foreach ($data as $row) {
             $module = $this->parseEntity($row);
             if ($checkUpdate) {

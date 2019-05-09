@@ -23,7 +23,7 @@ require_once __DIR__.DS."Trait".DS."VSAreaModel".PHP_EXT;
 
       use VSLocationAreaModelTrait;
 
-      public function mapLocations($locations = array()) {
+      public function mapLocations($locations = []) {
           if(empty($locations)) return;
 
           $sql = "SELECT la.".$this->_locationAreaPrefix."location_id AS id, a.* FROM ".$this->_tableName." a
@@ -32,7 +32,7 @@ require_once __DIR__.DS."Trait".DS."VSAreaModel".PHP_EXT;
             WHERE la.".$this->_locationAreaPrefix."location_id IN(".VSString::implode(",", VSArray::keys($locations)).")";
           $data = $this->query($sql);
 
-          $areas = array();
+          $areas = [];
           foreach($data as $row) {
               $area = $this->parseEntity($row);
               $locations[$row['id']]->addParent($area);
@@ -48,7 +48,7 @@ require_once __DIR__.DS."Trait".DS."VSAreaModel".PHP_EXT;
       //
     //       $childrenIds = $this->_getChildren($rootId);
       //
-    //       $areas = array($rootId => $rootArea);
+    //       $areas = [$rootId => $rootArea];
     //       foreach ($childrenIds as $id) {
     //           $areas[$id] = $this->_items[$id];
     //       }

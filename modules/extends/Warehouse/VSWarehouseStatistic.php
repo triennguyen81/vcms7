@@ -14,9 +14,9 @@ require_once __DIR__.DS.'Tracking'.DS.'VSWarehouseTracking'.PHP_EXT;
 class VSWarehouseStatistic {
     private static $__instance = null;
 
-    protected $_warehouses = array();
-    protected $_trackings = array();
-    protected $_trackingTimes = array();
+    protected $_warehouses = [];
+    protected $_trackings = [];
+    protected $_trackingTimes = [];
 
     public function warehouses() {
         return $this->_warehouses;
@@ -33,7 +33,7 @@ class VSWarehouseStatistic {
         return $this->_trackingTimes;
     }
 
-    public function addTrackingTimes($trackingTimes = array()) {
+    public function addTrackingTimes($trackingTimes = []) {
         $this->_trackingTimes = $trackingTimes;
         return $this;
     }
@@ -42,7 +42,7 @@ class VSWarehouseStatistic {
         return $this->_trackings;
     }
 
-    public function addTrackings($trackings = array()) {
+    public function addTrackings($trackings = []) {
         $this->_trackings = $trackings;
     }
 

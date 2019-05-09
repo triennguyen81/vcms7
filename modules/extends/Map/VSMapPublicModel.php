@@ -34,7 +34,7 @@ class VSMapPublicModel extends VSModelBackend
         $key      = VSString::filterDataKey($key);
         $langCode = VSLanguagePublic::getInstance()->getLanguage()->getCode();
 
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_fieldPrefix . 'lang' => $langCode,
             $this->_fieldPrefix . 'key'  => $key,
         ));

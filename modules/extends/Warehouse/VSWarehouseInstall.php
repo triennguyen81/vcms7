@@ -34,7 +34,7 @@ class VSWarehouseInstall extends VSInstaller implements VSInstallerInterface
         $this->_setClass($this);
         $this->_setVersion('1.1'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
-        $this->_setDependencies(array('Admin','Product'));
+        $this->_setDependencies(['Admin','Product']);
         parent::__construct();
     }
 
@@ -72,7 +72,7 @@ class VSWarehouseInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('unit_id')->setSmallInt(5)->unsigned()->addComment('Id đơn vị tính')
                 ->addColumn('inventory')->setInt(11)->unsigned()->addComment('Tồn kho hiện tại')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
-                ->addIndex(array('warehouse_id', 'product_id', 'unit_id'))->unique()
+                ->addIndex(['warehouse_id', 'product_id', 'unit_id'])->unique()
                 ->addIndex('warehouse_id')
                 ->addIndex('product_id')
                 ->addForeignKey('warehouse_id', 'id', 'warehouses')->fkDelete('CASCADE')->fkUpdate('CASCADE')

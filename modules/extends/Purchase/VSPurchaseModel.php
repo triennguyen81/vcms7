@@ -7,7 +7,7 @@ class VSPurchaseModel extends VSModelBackend
 {
     protected $_tableName  = TABLE_PREFIX . 'purchases';
     protected $_primaryKey = 'purchases_id';
-    protected $_purchases = array();
+    protected $_purchases = [];
 
     public function __construct()
     {
@@ -16,7 +16,7 @@ class VSPurchaseModel extends VSModelBackend
     }
 
     public function getAll() {
-        $purchasesData = $this->get(array(),array(),"ORDER BY purchases_created_at DESC LIMIT 0,20");
+        $purchasesData = $this->get([],[],"ORDER BY purchases_created_at DESC LIMIT 0,20");
         foreach($purchasesData as $k => $v) {
             $purchaseItem = clone $this->_entity->init($v);
             $this->_purchases[$purchaseItem->getId()] = $purchaseItem;
@@ -44,7 +44,7 @@ class VSPurchaseModel extends VSModelBackend
                 .' WHERE purchases_type =' . $type . ' AND ' . $sql_clause_user . ' ORDER BY purchases_created_at DESC';
         
         $query = $this->getPagingByCustomSQL($sql);
-        $OrderInfo = array();
+        $OrderInfo = [];
         foreach ($query as $orderData) {
             $item                         = $this->parseEntity($orderData);
             $this->_items[$item->getId()] = $item;
@@ -55,14 +55,14 @@ class VSPurchaseModel extends VSModelBackend
     }
     public function gePurchaseInfo($orderId){
         if(!is_numeric($orderId) || !isset($orderId) || empty($orderId)){
-            return array();
+            return [];
         }
 
         $sql =  'SELECT ' . $this->_tableName .'.* FROM ' . $this->_tableName 
                 .' WHERE ' . $this->_primaryKey .'=' . $orderId;
         $query = $this->query($sql);
 
-        $OrderInfo = array();
+        $OrderInfo = [];
         foreach ($query as $orderData) {
             $item                         = $this->parseEntity($orderData);
             $this->_items[$item->getId()] = $item;

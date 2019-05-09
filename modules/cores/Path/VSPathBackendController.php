@@ -388,9 +388,9 @@ class VSPathBackendController extends VSControllerBackend
     //
     //     try {
     //         $value = $model->editField($id, $name, $value);
-    //         VSJson::response(array('value' => $value));
+    //         VSJson::response(['value' => $value]);
     //     } catch (VSException $e) {
-    //         VSJson::response(array('status' => 'error', 'msg' => $e->message()));
+    //         VSJson::response(['status' => 'error', 'msg' => $e->message(]));
     //     }
     // }
 
@@ -406,7 +406,7 @@ class VSPathBackendController extends VSControllerBackend
     public function searching()
     {
         $keyword = VSSession::get('path_search_keyword');
-        $list    = $this->model->search($keyword, array('real', 'alias', 'item_slug'));
+        $list    = $this->model->search($keyword, ['real', 'alias', 'item_slug']);
 
         $this->view->addNav($this->lang->t('path_nav_search', 'Tìm đường dẫn'));
         $this->view->render('Path/index', array(

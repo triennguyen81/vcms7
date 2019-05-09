@@ -47,7 +47,7 @@ class VSWarehouseTrackingModel extends VSModelERP
         // Then need to delete all tracking times that have no tracking items
         $sql = 'DELETE FROM ' . $this->_tableTrackingTime . '
             WHERE ' . $this->_prefixTrackingTime . 'id IN (?)';
-        $result = $this->query($sql, array(VSString::implode(',', $trackingTimeIds)));
+        $result = $this->query($sql, [VSString::implode(',', $trackingTimeIds]));
 
         if (false === $result) {
             throw new VSException(
@@ -75,7 +75,7 @@ class VSWarehouseTrackingModel extends VSModelERP
      * @param  array           $data    [description]
      * @return boolean
      */
-    public function updateProduct(VSProductEntity $product, $data = array())
+    public function updateProduct(VSProductEntity $product, $data = [])
     {
         if (empty($data)) {
             return true;
@@ -86,7 +86,7 @@ class VSWarehouseTrackingModel extends VSModelERP
             ' . $this->_fieldPrefix . 'product_sku = ?
             WHERE ' . $this->_fieldPrefix . 'product_id = ?';
 
-        $result = $this->query($sql, array($data['title'], $data['sku'], $product->getId()));
+        $result = $this->query($sql, [$data['title'], $data['sku'], $product->getId()]);
 
         if (false === $result) {
             throw new VSException('Có lỗi xảy ra trong quá trình cập nhật sản phẩm', 'warehouse_tracking_product_update_error');
@@ -97,7 +97,7 @@ class VSWarehouseTrackingModel extends VSModelERP
 
     public function getStatisticByDateRange(VSDateTimeRange $dateRange, VSWarehouseEntity $warehouse = null)
     {
-        $subConditions = array();
+        $subConditions = [];
 
         $subConditions[] = '(tt.' . $this->_prefixTrackingTime . 'date
             BETWEEN ' . $this->doQuote($dateRange->getStartDate()->format(VSDateTime::DB_DATE)) . '
@@ -108,7 +108,7 @@ class VSWarehouseTrackingModel extends VSModelERP
         }
 
         $dataEvent = VSEvent::trigger('admin/warehouse/list');
-        $filters   = array();
+        $filters   = [];
         foreach ($dataEvent as $data) {
             $filters = VSArray::merge($data, $filters);
         }
@@ -136,9 +136,9 @@ class VSWarehouseTrackingModel extends VSModelERP
         $statistic = VSWarehouseStatistic::getInstance();
         $statistic->addWarehouse($warehouse);
 
-        $unitIds          = array();
-        $trackings        = array();
-        $trackingEntities = array();
+        $unitIds          = [];
+        $trackings        = [];
+        $trackingEntities = [];
         foreach ($data as $row) {
             $trackingEntity                             = $this->parseEntity($row);
             $trackingEntities[$trackingEntity->getId()] = $trackingEntity;
@@ -174,7 +174,7 @@ class VSWarehouseTrackingModel extends VSModelERP
      * @param  array             $data
      * @throws VSException
      */
-    public function updateQuantity(VSWarehouseEntity $warehouse, $data = array())
+    public function updateQuantity(VSWarehouseEntity $warehouse, $data = [])
     {
         // Parsing date
         $date = $this->parseInputDate($data['date']);
@@ -183,7 +183,7 @@ class VSWarehouseTrackingModel extends VSModelERP
         $userId       = $this->_getCreatorId();
 
         $count             = 0;
-        $dataTrackingItems = array();
+        $dataTrackingItems = [];
         // For old trackings
         foreach ($data['trackings'] as $trackingId => $dataTracking) {
             // Just ignore if quantity is empty
@@ -301,7 +301,7 @@ class VSWarehouseTrackingModel extends VSModelERP
      * @param  array             $data
      * @throws VSException
      */
-    public function withdraw(VSWarehouseEntity $warehouse, $data = array())
+    public function withdraw(VSWarehouseEntity $warehouse, $data = [])
     {
         // Parsing date
         $date = $this->parseInputDate($data['date']);
@@ -313,7 +313,7 @@ class VSWarehouseTrackingModel extends VSModelERP
         $modelTarget = VSModel::load('Warehouse','Target/TargetWeekdays');
 
         $count                  = 0;
-        $dataTrackingItems      = array();
+        $dataTrackingItems      = [];
         $isWarehouseNeededToOrder = $warehouse->isNeededToOrder();
         // Update the old tracking
         // For withdrawing, not allow add new tracking
@@ -414,7 +414,7 @@ class VSWarehouseTrackingModel extends VSModelERP
      * @param  array             $data
      * @throws VSException
      */
-    public function deposit(VSWarehouseEntity $warehouse, $data = array())
+    public function deposit(VSWarehouseEntity $warehouse, $data = [])
     {
         // Parsing date
         $date = $this->parseInputDate($data['date']);
@@ -426,7 +426,7 @@ class VSWarehouseTrackingModel extends VSModelERP
         $modelTarget = VSModel::load('Warehouse','Target/TargetWeekdays');
 
         $count             = 0;
-        $dataTrackingItems = array();
+        $dataTrackingItems = [];
         $isWarehouseNeededToOrder = $warehouse->isNeededToOrder();
         // For old tracking
         foreach ($data['deposit'] as $trackingId => $dataTracking) {
@@ -576,16 +576,16 @@ class VSWarehouseTrackingModel extends VSModelERP
      */
     public function loadByWarehouse($warehouse)
     {
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_fieldPrefix . 'warehouse_id' => $warehouse->getId(),
         ));
 
         if (empty($data)) {
-            return array();
+            return [];
         }
 
-        $trackings = array();
-        $unitIds   = array();
+        $trackings = [];
+        $unitIds   = [];
         foreach ($data as $row) {
             $tracking                      = $this->parseEntity($row);
             $trackings[$tracking->getId()] = $tracking;
@@ -620,7 +620,7 @@ class VSWarehouseTrackingModel extends VSModelERP
             return false;
         }
 
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_fieldPrefix . 'warehouse_id' => intval($warehouseId),
             $this->_fieldPrefix . 'product_id'   => intval($productId),
             $this->_fieldPrefix . 'unit_id'      => intval($unitId),
@@ -642,9 +642,9 @@ class VSWarehouseTrackingModel extends VSModelERP
         $this->modelTrackingTime = VSModel::load($this, 'TrackingTime');
     }
 
-    public function getAll($filters = array())
+    public function getAll($filters = [])
     {
-        $data = $this->get(array(), array());
+        $data = $this->get([], []);
         return $this->parseEntities($data);
     }
 }

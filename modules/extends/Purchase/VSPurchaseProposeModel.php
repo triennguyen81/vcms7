@@ -8,7 +8,7 @@ class VSPurchaseProposeModel extends VSModelBackend
     protected $_tableName  = TABLE_PREFIX . 'purchases_proposes';
     protected $_primaryKey = 'purchases_proposes_id';
     protected $_fieldPrefix = 'purchases_proposes_';
-    protected $_purchases_proposes = array();
+    protected $_purchases_proposes = [];
 
     public function __construct()
     {
@@ -16,7 +16,7 @@ class VSPurchaseProposeModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this, 'VSPurchaseProposeEntity');
     }
 
-    public function getTotalProposes($store = array()){
+    public function getTotalProposes($store = []){
 
         $sql_clause_store = 1;
         if(count($store)){
@@ -24,7 +24,7 @@ class VSPurchaseProposeModel extends VSModelBackend
         }
         $sqlQuery = "SELECT SUM(`purchases_proposes_quantity`) AS purchases_proposes_quantity, purchases_proposes_stores_id, purchases_proposes_date_at, purchases_proposes_id  FROM vcms_purchases_proposes WHERE $sql_clause_store GROUP BY YEAR(`purchases_proposes_date_at`), MONTH(`purchases_proposes_date_at`), DATE(`purchases_proposes_date_at`), purchases_proposes_stores_id  ORDER BY purchases_proposes_date_at DESC";
         $data = $this->getPagingByCustomSQL($sqlQuery);
-        $PurchaseProposes = array();
+        $PurchaseProposes = [];
         foreach ($data as $proposesData) {
             $item    = $this->parseEntity($proposesData);
             $this->_items[$item->getId()] = $item;
@@ -33,11 +33,11 @@ class VSPurchaseProposeModel extends VSModelBackend
         return $PurchaseProposes;
     }
 
-    public function getProposesByProduct($filters = array()){
+    public function getProposesByProduct($filters = []){
 
         $sqlQuery = "SELECT  p.purchases_proposes_id, p.purchases_proposes_product_id, SUM(purchases_proposes_quantity) AS purchases_proposes_quantity FROM " . $this->_tableName . " p ";
 
-        $condition   = array();
+        $condition   = [];
 
         if(!empty($filters['store'])){
             $condition[] = "p." . $this->_fieldPrefix . "stores_id IN (" . VSString::implode(",", $filters['store']) . ")";  
@@ -55,7 +55,7 @@ class VSPurchaseProposeModel extends VSModelBackend
         $sqlQuery .= " WHERE " . VSString::implode(" AND ", $condition) . " " . $GroupBy . " " . $order;
 
         $data = $this->Query($sqlQuery);
-        $purchaseProposesDetail = array();
+        $purchaseProposesDetail = [];
         foreach ($data as $proposesData) {
             $item    = $this->parseEntity($proposesData);
             $this->_items[$item->getId()] = $item;

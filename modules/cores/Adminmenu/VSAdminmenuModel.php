@@ -61,7 +61,7 @@ class VSAdminmenuModel extends VSModelBackend
                 $this->_fieldPrefix . 'order'     => $item->getOrder(),
                 $this->_fieldPrefix . 'parent_id' => $item->getParentId(),
             ),
-            array($this->_primaryKey => $item->getId())
+            [ $this->_primaryKey => $item->getId() ]
         );
 
         if ($result == false) {
@@ -121,13 +121,13 @@ class VSAdminmenuModel extends VSModelBackend
     {
         $parentId = intval($parentId);
         // First getting all children
-        $childrenData = $this->get([], array($this->_fieldPrefix . 'parent_id' => $parentId));
+        $childrenData = $this->get([], [$this->_fieldPrefix . 'parent_id' => $parentId]);
         foreach ($childrenData as $data) {
             $menu = $this->_entity->init($data);
             $menu->removeTitle();
         }
 
-        $this->massDelete(array($this->_fieldPrefix . 'parent_id' => $parentId));
+        $this->massDelete([$this->_fieldPrefix . 'parent_id' => $parentId]);
     }
 
     public function remove($menuId = 0)
@@ -194,7 +194,7 @@ class VSAdminmenuModel extends VSModelBackend
 
         $condition = [];
         if ($getActive) {
-            $condition = array($this->_fieldPrefix . 'status' => 1);
+            $condition = [$this->_fieldPrefix . 'status' => 1];
         }
 
         $requestPath = null;

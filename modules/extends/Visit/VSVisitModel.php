@@ -139,16 +139,16 @@ class VSVisitModel extends VSModelBackend {
 
      // public function getAll($active = false)
      // {
-     //     $elements = array();
-     //     $where    = array($this->_fieldPrefix . '' => );
+     //     $elements = [];
+     //     $where    = [$this->_fieldPrefix . '' => ];
      //     if ($active) {
-     //         $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
+     //         $where = array_merge($where, [$this->_fieldPrefix . 'status' => 1]);
      //     }
      //     $elements['where'] = $where;
      //     $elements['pagesize'] = ;
      //
      //     $data     = $this->getPagingData($elements);
-     //     $items = array();
+     //     $items = [];
      //     foreach ($data as $k => $v) {
      //         $item                     = clone $this->_entity->init($v);
      //         $items[$item->getId()] = $item;

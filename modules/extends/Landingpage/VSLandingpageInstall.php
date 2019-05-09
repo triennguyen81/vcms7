@@ -39,7 +39,7 @@ class VSLandingpageInstall extends VSInstaller implements VSInstallerInterface
         $this->_setCMSVersion('7.5.1'); // Compatible version of CMS
         // $this->_setDependencies('File');
         // ->_setParentClass('SampleClass');
-        // ->_setDependencies(array('dep1','dep2'));
+        // ->_setDependencies(['dep1','dep2']);
 
         parent::__construct();
     }

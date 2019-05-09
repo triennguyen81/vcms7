@@ -24,7 +24,7 @@ class VSTagModel extends VSTag
             );
         }
 
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_fieldPrefix . 'slug' => $slug,
         ));
 
@@ -42,7 +42,7 @@ class VSTagModel extends VSTag
      */
     public function suggest($keyword = '')
     {
-        $tags = $this->search($keyword, array(), array('pagesize' => VSSetting::s('tag_suggest_pagesize', 30)));
+        $tags = $this->search($keyword, [], ['pagesize' => VSSetting::s('tag_suggest_pagesize', 30]));
 
         return $tags;
     }
@@ -74,7 +74,7 @@ class VSTagModel extends VSTag
             return false;
         }
 
-        $data = $this->get(array(), array($this->_fieldPrefix . 'name' => $name));
+        $data = $this->get([], [$this->_fieldPrefix . 'name' => $name]);
         if (empty($data)) {
             return false;
         }
@@ -93,7 +93,7 @@ class VSTagModel extends VSTag
      * @param string $tagsString - Tag list separated by comma.
      * @return boolean return true if add tags success, throw 1 object VSException if failed
      */
-    public function save($object, $itemId = 0, $tags = array())
+    public function save($object, $itemId = 0, $tags = [])
     {
         if (empty($itemId)) {
             throw new VSException(__METHOD__ . ' - Item id cannot be empty to add categories');
@@ -106,7 +106,7 @@ class VSTagModel extends VSTag
         $deleteString = 'DELETE FROM ' . $this->_tableObject . ' WHERE ' .
         '`' . $this->_prefixObject . 'object_type`= ? AND `' . $this->_prefixObject . 'item_id`= ?';
 
-        $result = $this->query($deleteString, array($moduleName, $itemId));
+        $result = $this->query($deleteString, [$moduleName, $itemId]);
 
         if ($result === false) {
             throw new VSException('Có lỗi xảy ra trong quá trình xóa tag cũ', 'tag_add_object_error_delete_current_relationship');
@@ -123,8 +123,8 @@ class VSTagModel extends VSTag
                 $this->_prefixObject . 'item_id'     => $itemId,
             );
 
-            $vlString = array();
-            $values   = array();
+            $vlString = [];
+            $values   = [];
             foreach ($tags as $tag) {
                 // Ignore tag process if it is empty
                 if (empty($tag)) {
@@ -167,7 +167,7 @@ class VSTagModel extends VSTag
      * @return boolean         - True if success.
      * @author BabyWolf (Tony Nguyen)
      */
-    public function edit($tagId = 0, $data = array())
+    public function edit($tagId = 0, $data = [])
     {
         $tagId = intval($tagId);
         if (empty($tagId) || empty($data)) {
@@ -253,7 +253,7 @@ class VSTagModel extends VSTag
      * @param  array $data [description]
      * @author BabyWolf (Tony Nguyen)
      */
-    public function add($data = array())
+    public function add($data = [])
     {
         // First checking if tag is duplicated
         if ($this->__isExisted($data['name'])) {
@@ -288,7 +288,7 @@ class VSTagModel extends VSTag
      */
     public function editSlug($itemId = 0, $value = '')
     {
-        $data = array($this->_fieldPrefix . 'slug' => $value);
+        $data = [$this->_fieldPrefix . 'slug' => $value];
         $this->edit($itemId, $data);
 
         return $value;
@@ -321,7 +321,7 @@ class VSTagModel extends VSTag
      * @param  boolean $hasPaging get list tags with paging or not
      * @return array return list tags
      */
-    public function getAll($filters = array())
+    public function getAll($filters = [])
     {
         $sql = 'SELECT * FROM '.$this->_tableName;
 

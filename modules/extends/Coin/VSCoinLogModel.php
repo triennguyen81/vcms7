@@ -20,13 +20,13 @@ class VSCoinLogModel extends VSModelBackend
 
     //protected $_multipleCategory = true;
 
-    public function getByUser(VSUserEntity $user, $filters = array(), $limit = 25)
+    public function getByUser(VSUserEntity $user, $filters = [], $limit = 25)
     {
         $sql = "SELECT cl.*,o.* FROM " . $this->_tableName . " cl " .
         "LEFT JOIN " . $this->_tableOrder . " o " .
         "ON cl." . $this->_fieldPrefix . "order_id=o." . $this->_orderPrefix . "id ";
 
-        $condition   = array();
+        $condition   = [];
         $condition[] = "cl." . $this->_fieldPrefix . "user_id=" . $user->getId();
         if (!empty($filters['order_from'])) {
             $condition[] = "o." . $this->_orderPrefix . "created_at>=" . $this->doQuote($filters['order_from']);
@@ -46,7 +46,7 @@ class VSCoinLogModel extends VSModelBackend
         $data       = $this->getPagingByCustomSQL($sql, $limit, true);
         $modelOrder = VSModel::load("Order");
 
-        $logs = array();
+        $logs = [];
         foreach ($data as $row) {
             $log   = $this->parseEntity($row);
             $order = $modelOrder->parseEntity($row);

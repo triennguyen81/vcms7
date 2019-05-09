@@ -12,7 +12,7 @@
 class VSAccountingEntity extends VSEntity {
     private $__currency = null;
     private $__owner = null;
-    private $__transactions = array();
+    private $__transactions = [];
     private $__totalDeposit = null;
     private $__totalWithdraw = null;
 
@@ -38,7 +38,7 @@ class VSAccountingEntity extends VSEntity {
         return $this->__totalDeposit;
     }
 
-    public function addTransactions($transactions = array()) {
+    public function addTransactions($transactions = []) {
         $this->__transactions += $transactions;
     }
 

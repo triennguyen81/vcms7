@@ -159,7 +159,7 @@ class VSBaokim extends VSPaymentGateway implements VSGatewayInterface
     {
         $order = $this->__processResponse($controller);
 
-        $data = array();
+        $data = [];
         foreach($order->getMappingData() as $k => $v) {
             $data[VSString::replace($k,"orders_")] = $v;
         }
@@ -175,7 +175,7 @@ class VSBaokim extends VSPaymentGateway implements VSGatewayInterface
 	 * @param $url_params chứa tham số trả về trên url
 	 * @return true nếu thông tin là chính xác, false nếu thông tin không chính xác
 	 */
-	public function verifyResponseURL($params = array())
+	public function verifyResponseURL($params = [])
 	{
 		if(empty($params['checksum'])){
 			throw new VSException("Dữ liệu trả về từ cổng thanh toán rỗng",'order_baokim_empty_checksum');
@@ -206,7 +206,7 @@ class VSBaokim extends VSPaymentGateway implements VSGatewayInterface
         $orderId = $this->null2unknown($responseData["order_id"]);
         $order     = $this->checkOrder($controller, $orderId);
         // Set baokim payment type
-        $data = array();
+        $data = [];
         // Check order status
         switch($responseData['transaction_status']) {
             // Need to check the order process case
@@ -312,7 +312,7 @@ class VSBaokim extends VSPaymentGateway implements VSGatewayInterface
      * @param  string $hashData - String of hash data.
      * @return string         - Encoded hash string.
      */
-    private function __makeHash($params = array())
+    private function __makeHash($params = [])
     {
         return hash_hmac('SHA1',implode('',$params),$this->__secureSecret);
     }

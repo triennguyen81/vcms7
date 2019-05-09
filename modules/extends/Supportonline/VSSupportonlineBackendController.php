@@ -44,7 +44,7 @@ class VSSupportonlineBackendController extends VSControllerBackend
     {
         $id = intval(VSRequest::vs(2));
         try {
-            $supportOnline = $id ? $this->model->getItem($id) : array();
+            $supportOnline = $id ? $this->model->getItem($id) : [];
             $labels        = $this->modelLabel->getModuleLabels($this->__labelKey);
             $this->view->render('Supportonline/index', array(
                 'labels' => $labels,

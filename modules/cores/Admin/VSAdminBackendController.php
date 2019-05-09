@@ -87,7 +87,7 @@ class VSAdminBackendController extends VSControllerBackend
 
         if (empty($result)) {
             if ($this->model->countByKeyword($keyword) > 0) {
-                $result[] = array('hasSelected' => true);
+                $result[] = ['hasSelected' => true];
             }
         }
 
@@ -579,7 +579,7 @@ class VSAdminBackendController extends VSControllerBackend
 
     public function postSearch()
     {
-        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), ['vs', 'page']));
 
         VSRedirect::to(VSRequest::vs(0) . '/all&' . $paramsString);
     }
@@ -588,9 +588,9 @@ class VSAdminBackendController extends VSControllerBackend
      */
     public function all()
     {
-        $filters = VSArray::removeKeys(VSArray::removeNull($this->request->get()), array('vs', 'page'));
+        $filters = VSArray::removeKeys(VSArray::removeNull($this->request->get()), ['vs', 'page']);
         if (!empty($filters['sort'])) {
-            $filters['sort'] = array($this->request->get('sort') => $this->request->get('order'));
+            $filters['sort'] = [$this->request->get('sort'] => $this->request->get('order'));
         }
 
         $admins = $this->model->getAll($filters);

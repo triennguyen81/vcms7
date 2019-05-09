@@ -51,7 +51,7 @@ class VSMenuModel extends VSMenu
      * @param  integer $menuId
      * @param  array   $articleIds
      */
-    public function addArticles($menuId = 0, $articleIds = array())
+    public function addArticles($menuId = 0, $articleIds = [])
     {
         $menuId = intval($menuId);
         if (empty($menuId)) {
@@ -83,7 +83,7 @@ class VSMenuModel extends VSMenu
      * @param  integer $menuId
      * @param  array   $categoryIds
      */
-    public function addCategories($menuId = 0, $categoryIds = array())
+    public function addCategories($menuId = 0, $categoryIds = [])
     {
         $menuId = intval($menuId);
         if (empty($menuId)) {
@@ -108,7 +108,7 @@ class VSMenuModel extends VSMenu
         }
     }
 
-    public function addCustomLink($menuId = 0, $data = array())
+    public function addCustomLink($menuId = 0, $data = [])
     {
         // Insert custom link
         $customLinkModel = VSModel::load($this, 'VSMenuCustomLinkModel');
@@ -132,7 +132,7 @@ class VSMenuModel extends VSMenu
             $menuItems = $this->getLevels($menuId);
             VSArray::shift($menuItems);
             return $menuItems;
-        } catch (VSException $e) {return array();}
+        } catch (VSException $e) {return [];}
     }
 
     public function getFirstMenu()
@@ -155,13 +155,13 @@ class VSMenuModel extends VSMenu
             $menus = $this->getChildren($root->getId());
 
             return $menus;
-        } catch (VSException $e) {return array();}
+        } catch (VSException $e) {return [];}
     }
 
     /**
      * Overwrite add method of VSModel.
      */
-    public function add($data = array())
+    public function add($data = [])
     {
         if (empty($data['parent_id'])) {
             throw new VSException(__METHOD__ . ' - Parent id is empty');

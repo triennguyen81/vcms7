@@ -34,7 +34,7 @@ class VSPosSaleDetail {
         return $this->_quantity;
     }
 
-    public function __construct($data = array()) {
+    public function __construct($data = []) {
         if(!empty($data['date'])) $this->_date = VSDateTime::createFromFormat('Y-m-d', $data['date']);
         $this->_quantity = empty($data['quantity'])?0:$data['quantity'];
         $this->_total = empty($data['total'])?0:$data['total'];

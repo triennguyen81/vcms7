@@ -35,7 +35,7 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
         $this->_setClass($this);
         $this->_setVersion('2.0.7'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
-        $this->_setDependencies(array('Admin', 'Category'));
+        $this->_setDependencies(['Admin', 'Category']);
         parent::__construct();
     }
 
@@ -73,7 +73,7 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('types_id')->setInt(11)->unsigned()->notNull()
             ->addColumn('real_folder')->setDate()->notNull()->addComment('Thư mục thực chứa file')
             ->addCreatedAt()->addUpdatedAt()
-            ->addIndex(array('name', 'categories_id', 'types_id'))
+            ->addIndex(['name', 'categories_id', 'types_id'])
             ->addForeignKey('types_id', 'id', 'file_types')->fkDelete('RESTRICT')->fkUpdate('CASCADE')
             ->addForeignKey('categories_id', 'id', 'categories')->fkDelete('RESTRICT')->fkUpdate('CASCADE')
         /**
@@ -89,7 +89,7 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('description')->setVarchar(255)->addComment('Mô tả của đối tượng sử dụng file')
             ->addColumn('alt')->setVarchar(255)->addComment('Nội dung thay thế của đối tượng sử dụng file')
             ->addColumn('url')->setVarchar(255)->addComment('Url khi click vào file')
-            ->addIndex(array('files_id', 'object_type', 'item_id'))->unique()
+            ->addIndex(['files_id', 'object_type', 'item_id'])->unique()
             ->addForeignKey('files_id', 'id', 'files')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         /**
          * Version 2.0
@@ -120,14 +120,14 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('is_deleted')->setTinyInt(1)->unsigned()->notNull()->defaultValue(0)->addComment('Đánh dấu folder bị xoá')
             ->addColumn('share_type')->setTinyInt(1)->notNull()->defaultValue(2)->addComment('Kiểu chia sẻ: 0-Private|1-Specific group or User|2-Public')
             ->addCreatedAt()->addUpdatedAt()
-            ->addIndex(array('parent_id', 'left', 'right'))
-            ->addIndex(array('key'))
-            ->addIndex(array('title', 'description'))->fullText()
+            ->addIndex(['parent_id', 'left', 'right'])
+            ->addIndex(['key'])
+            ->addIndex(['title', 'description'])->fullText()
             ->addIndex('owner_id')
             ->addIndex('is_deleted')
             ->addIndex('share_type')
         // ->addForeignKey('owner_id', 'id', 'admin')->fkDelete('RESTRICT')->fkUpdate('CASCADE')
-            ->copyTable('categories', 'file_folders', array('owner_id', 'is_deleted', 'share_type'))
+            ->copyTable('categories', 'file_folders', ['owner_id', 'is_deleted', 'share_type'])
         /**
          * Files
          */
@@ -142,7 +142,7 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('owner_id')->setInt(11)->notNull()->defaultValue(0)->addComment('Id người sở hữu')
             ->addColumn('share_type')->setTinyInt(1)->notNull()->defaultValue(2)->addComment('Kiểu chia sẻ: 0-Private|1-Specific group or User|2-Public')
             ->addColumn('is_deleted')->setTinyInt(1)->unsigned()->notNull()->defaultValue(0)->addComment('Đánh dấu file bị xoá')
-            ->addIndex(array('name', 'title', 'description'))->fullText()
+            ->addIndex(['name', 'title', 'description'])->fullText()
             ->addIndex('owner_id')
             ->addIndex('share_type')
             ->addIndex('is_deleted')
@@ -155,9 +155,9 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
             ->renameColumn('item_id', 'object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng sử dụng file')
             ->renameColumn('representative', 'featured')->setTinyInt(1)->notNull()->defaultValue(0)->addComment('File đại diện')
             ->addColumn('group')->setVarchar(32)->notNull()->addComment('Nhóm đối tượng file')
-            ->update('file_data', array('featured' => 0), array('featured' => 1))
-            ->update('file_data', array('featured' => 1), array('featured' => 2))
-            ->update('file_data', array('group' => '\'image\''))
+            ->update('file_data', ['featured' => 0], ['featured' => 1])
+            ->update('file_data', ['featured' => 1], ['featured' => 2])
+            ->update('file_data', ['group' => '\'image\''])
         /**
          * File sharing
          */
@@ -172,7 +172,7 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('download')->setTinyInt(1)->unsigned()->notNull()->defaultValue(1)->addComment('Quyền tải về')
             ->addCreatedAt()->addUpdatedAt()
             ->addIndex('file_id')
-            ->addIndex(array('object_type', 'object_id'))
+            ->addIndex(['object_type', 'object_id'])
             ->addForeignKey('file_id', 'id', 'files')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         /**
          * Folder sharing
@@ -198,7 +198,7 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
             ->renameColumn('url', 'link')->setVarchar(255)->addComment('Url khi click vào file')
         ->addVersion('2.0.2')
             ->addTable('file_data')->setPrimaryKey('id')->setBigInt(0)->unsigned()
-            ->addIndex(array('file_id','object_type','object_id','group'))->unique()
+            ->addIndex(['file_id','object_type','object_id','group'])->unique()
         ->addVersion('2.0.3')
             ->addTable('files')
                 ->addColumn('downloaded')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment('Số lượt tải')
@@ -206,10 +206,10 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('downloaded')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment('Số lượt tải')
         ->addVersion('2.0.4')
             ->addTable('file_data')
-                ->addIndex(array('object_type','object_id','featured'))
+                ->addIndex(['object_type','object_id','featured'])
         ->addVersion('2.0.5')
             ->addTable('file_data')
-                ->dropIndex(array('files_id', 'object_type', 'item_id'))
+                ->dropIndex(['files_id', 'object_type', 'item_id'])
         ->addVersion('2.0.6')
             ->addTable('file_data')
                 ->addColumn('is_approved')->setTinyInt(1)->unsigned()->defaultValue(1)->addComment('Trạng thái chờ duyệt')

@@ -48,7 +48,7 @@ class VSProductConverter extends VSModelBackend
         $DB        = new VSConverterDB();
         $sourceSql = 'SELECT * FROM `product_tags` ORDER BY `product_id` LIMIT ' . $startRow . ',' . $pageSize;
         $data      = $DB->query($sourceSql);
-        $list      = array();
+        $list      = [];
 
         $DB = null; // Close connection
 
@@ -123,7 +123,7 @@ class VSProductConverter extends VSModelBackend
         $DB        = new VSConverterDB();
         $sourceSql = 'SELECT * FROM `product_related` ORDER BY `product_id` LIMIT ' . $startRow . ',' . $pageSize;
         $data      = $DB->query($sourceSql);
-        $list      = array();
+        $list      = [];
 
         $DB = null; // Close connection
 
@@ -243,7 +243,7 @@ class VSProductConverter extends VSModelBackend
         $dataMapProducts = VSSession::get('converter_map_products');
 
         if (empty($dataMapProducts)) {
-            $dataMapProducts = array();
+            $dataMapProducts = [];
         }
 
         foreach ($data as $row) {
@@ -351,7 +351,7 @@ class VSProductConverter extends VSModelBackend
             }
 
             if (isset($dataMapCategories['product'][$row['category_id']]) && !empty($dataMapCategories['product'][$row['category_id']])) {
-                $modelCategoryObject->addToItem(array($dataMapCategories['product'][$row['category_id']]), 'Product', $productId);
+                $modelCategoryObject->addToItem([$dataMapCategories['product'][$row['category_id']]], 'Product', $productId);
             }
 
             $modelProduct->end();

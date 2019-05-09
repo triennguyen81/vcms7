@@ -43,14 +43,14 @@ class VSProductBundleOptionModel extends VSModelBackend {
          $this->_entity = VSEntity::getInstance()->load($this);
      }
 
-     public function loadForProducts($products=array()) {
+     public function loadForProducts($products=[]) {
          if(empty($products)) return;
 
          $sql = "SELECT * FROM ".$this->_tableName." ".
             "WHERE ".$this->_fieldPrefix."product_id IN (".VSString::implode(",",VSArray::keys($products)).")";
          $data = $this->query($sql);
 
-         $options = array();
+         $options = [];
          foreach($data as $row) {
              $option = clone $this->_entity->init($row);
              $products[$option->getProductId()]->addBundleOption($option);
@@ -66,11 +66,11 @@ class VSProductBundleOptionModel extends VSModelBackend {
       * @return array            - List of VSProductBundleOptionEntity
       */
      public function getByProductId($productId = "") {
-         $data = $this->get(array(),array(
+         $data = $this->get([],array(
              $this->_fieldPrefix.'product_id' => intval($productId)
          ));
 
-         $options = array();
+         $options = [];
          foreach($data as $v) {
              $option = clone $this->_entity->init($v);
              $options[$option->getId()] = $option;
@@ -83,16 +83,16 @@ class VSProductBundleOptionModel extends VSModelBackend {
 
      public function getAll($active = false)
      {
-         $elements = array();
-        //  $where    = array($this->_fieldPrefix . '' => );
+         $elements = [];
+        //  $where    = [$this->_fieldPrefix . '' => ];
          if ($active) {
-             $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
+             $where = array_merge($where, [$this->_fieldPrefix . 'status' => 1]);
          }
          $elements['where'] = $where;
         //  $elements['pagesize'] = ;
 
          $data     = $this->getPagingData($elements);
-         $items = array();
+         $items = [];
          foreach ($data as $k => $v) {
              $item                     = clone $this->_entity->init($v);
              $items[$item->getId()] = $item;

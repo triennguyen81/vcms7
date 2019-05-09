@@ -32,7 +32,7 @@ class VSPosTargetModel extends VSModelBackend
      * @param  array           $data
      * @return boolean
      */
-    public function updateProduct(VSProductEntity $product, $data = array()) {
+    public function updateProduct(VSProductEntity $product, $data = []) {
         if(empty($data)) return true;
 
         $sql = 'UPDATE '.$this->_tableName.' SET
@@ -40,7 +40,7 @@ class VSPosTargetModel extends VSModelBackend
             '.$this->_fieldPrefix.'product_sku = ?
             WHERE '.$this->_fieldPrefix.'product_id = ?';
 
-        $result = $this->query($sql, array($data['title'], $data['sku'], $product->getId()));
+        $result = $this->query($sql, [$data['title'], $data['sku'], $product->getId()]);
 
         if(false === $result) {
             throw new VSException('Có lỗi xảy ra trong quá trình cập nhật sản phẩm', 'pos_target_product_update_error');
@@ -61,12 +61,12 @@ class VSPosTargetModel extends VSModelBackend
         ) > 0;
     }
 
-    public function addToPos(VSPosEntity $pos, $data = array())
+    public function addToPos(VSPosEntity $pos, $data = [])
     {
         $targetDayProductIds = VSArray::shift($data['target_days']);
         $creatorId           = $this->_getCreatorId();
 
-        $targetIds = array();
+        $targetIds = [];
         foreach ($targetDayProductIds as $key => $productId) {
             if (empty($productId)) {
                 continue;
@@ -146,7 +146,7 @@ class VSPosTargetModel extends VSModelBackend
         }
     }
 
-    public function getAllGroupByProducts($filters = array())
+    public function getAllGroupByProducts($filters = [])
     {
         $conditions = [];
         if(!$this->admin->hasPermission('pos/owner')) {
@@ -172,8 +172,8 @@ class VSPosTargetModel extends VSModelBackend
 
         $data = $this->query($sql);
 
-        $targets    = array();
-        $productIds = array();
+        $targets    = [];
+        $productIds = [];
         foreach ($data as $row) {
             $target         = $this->parseEntity($row);
             $weekdaysTarget = $this->modelTargetWeekdays->parseEntity($row);
@@ -194,7 +194,7 @@ class VSPosTargetModel extends VSModelBackend
         return $targets;
     }
 
-    public function getAll($filters = array())
+    public function getAll($filters = [])
     {
         $sql = 'SELECT * FROM '.$this->_tableName;
 
@@ -221,8 +221,8 @@ class VSPosTargetModel extends VSModelBackend
 
         $data = $this->getPagingByCustomSQL($sql, null, false);
 
-        $targets    = array();
-        $productIds = array();
+        $targets    = [];
+        $productIds = [];
         foreach ($data as $row) {
             $target                    = $this->parseEntity($row);
             $targets[$target->getId()] = $target;
@@ -252,10 +252,10 @@ class VSPosTargetModel extends VSModelBackend
         return $target;
     }
 
-    public function loadTargetDays($targets = array(), VSDateTimeRange $dateRange = null)
+    public function loadTargetDays($targets = [], VSDateTimeRange $dateRange = null)
     {
         if (empty($targets) || null === $dateRange) {
-            return array();
+            return [];
         }
 
         $dayTargets = $this->modelTargetDay->loadByTargets($targets, $dateRange);
@@ -270,12 +270,12 @@ class VSPosTargetModel extends VSModelBackend
      */
     public function loadByPos(VSPosEntity $pos, $loadProduct = false)
     {
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_fieldPrefix . 'pos_id' => $pos->getId(),
         ));
 
-        $targets    = array();
-        $productIds = array();
+        $targets    = [];
+        $productIds = [];
         foreach ($data as $row) {
             $target                    = $this->parseEntity($row);
             $targets[$target->getId()] = $target;

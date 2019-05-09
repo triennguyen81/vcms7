@@ -66,7 +66,7 @@ class VSPromotionBackendController extends VSControllerBackend
     {
         $couponCodeId = $this->request->post('couponCodeId');
         $limit        = $this->request->post('limit');
-        $result       = array('status' => true);
+        $result       = ['status' => true];
 
         try {
             $this->modelCouponCode->editLimit($couponCodeId, $limit);
@@ -84,11 +84,11 @@ class VSPromotionBackendController extends VSControllerBackend
     {
         $couponCodeId      = $this->request->post('ccid');
         $collaboratorId    = $this->request->post('coid');
-        $result            = array('status' => true);
+        $result            = ['status' => true];
         $modelCollaborator = VSModel::load('Collaborator');
 
         try {
-            $this->modelCouponCode->addObjects($couponCodeId, 'Collaborator', array($collaboratorId));
+            $this->modelCouponCode->addObjects($couponCodeId, 'Collaborator', [$collaboratorId]);
             $result['name']    = empty($collaboratorId) ? '' : $modelCollaborator->getItem($collaboratorId)->getName();
             $result['message'] = $this->lang->t('promotion_coupon_code_change_collaborator_success', 'Gán mã khuyến mãi cho CTV thành công');
         } catch (VSException $e) {
@@ -141,7 +141,7 @@ class VSPromotionBackendController extends VSControllerBackend
         );
 
         try {
-            $promotions = $this->model->search($title, array(), $extra);
+            $promotions = $this->model->search($title, [], $extra);
             $this->view->render('promotion/index', array(
                 'promotions' => $promotions,
             ));
@@ -188,16 +188,16 @@ class VSPromotionBackendController extends VSControllerBackend
     public function index()
     {
         try {
-            $filters           = VSArray::removeKeys($this->request->get(), array('vs', 'page'));
-            $filters['sort']   = array($this->request->get('sort') => $this->request->get('order'));
+            $filters           = VSArray::removeKeys($this->request->get(), ['vs', 'page']);
+            $filters['sort']   = [$this->request->get('sort'] => $this->request->get('order'));
             $filters['paging'] = true;
 
             $promotions = $this->model->getAll($filters);
         } catch (VSException $e) {
             VSAlert::setError($e->message());
             // Reset filters
-            $filters           = array();
-            $filters['sort']   = array($this->request->get('sort') => $this->request->get('order'));
+            $filters           = [];
+            $filters['sort']   = [$this->request->get('sort'] => $this->request->get('order'));
             $filters['paging'] = true;
             $promotions        = $this->model->getAll($filters);
         }
@@ -230,7 +230,7 @@ class VSPromotionBackendController extends VSControllerBackend
             // Get product images if type is coupon codes
             VSFileHandler::requestFeatured('Product', VSArray::keys($promotion->products()));
 
-            $collaborators = array();
+            $collaborators = [];
             if (VSModule::checkInstall('Collaborator')) {
                 $collaborators = VSModel::load('Collaborator')->getAll();
             }
@@ -271,7 +271,7 @@ class VSPromotionBackendController extends VSControllerBackend
             'end_date'   => 'required',
         ), false);
 
-        $errors = array();
+        $errors = [];
         if ($data === false) {
             $errors = $this->validate->getErrors($this);
         }
@@ -383,15 +383,15 @@ class VSPromotionBackendController extends VSControllerBackend
             }
 
             // Get products & its images
-            $products    = array();
-            $productImgs = array();
+            $products    = [];
+            $productImgs = [];
             if (!empty($productIds)) {
                 $modelProduct = VSModel::load('Product');
                 $products     = $modelProduct->getByIds($productIds);
                 VSFileHandler::requestFeatured('Product', $productIds);
             }
             // Get users
-            $users   = array();
+            $users   = [];
             $userIds = $this->request->post('user_ids');
             if (!empty($userIds)) {
                 $modelUser = VSModel::load('User');
@@ -415,8 +415,8 @@ class VSPromotionBackendController extends VSControllerBackend
 
         if ($couponCode->getId()) {
             $isValidCouponCode = VSValidate::getInstance()->isValid(
-                array('code' => $code),
-                array('code' => 'alpha_numeric')
+                ['code' => $code],
+                ['code' => 'alpha_numeric']
             );
 
             if ($isValidCouponCode !== true) {
@@ -469,7 +469,7 @@ class VSPromotionBackendController extends VSControllerBackend
         try {
             $limitModel->updateLimit($id, $value);
 
-            VSJson::response(array('status' => true, 'value' => $value));
+            VSJson::response(['status' => true, 'value' => $value]);
         } catch (VSException $e) {
             VSJson::response(array(
                 'message' => $e->message(),
@@ -486,7 +486,7 @@ class VSPromotionBackendController extends VSControllerBackend
         try {
             $this->modelCouponCode->updateField($id, 'code', $value);
 
-            VSJson::response(array('status' => true, 'value' => $value));
+            VSJson::response(['status' => true, 'value' => $value]);
         } catch (VSException $e) {
             VSJson::response(array(
                 'message' => $e->message(),
@@ -513,7 +513,7 @@ class VSPromotionBackendController extends VSControllerBackend
             $quantity = 1;
         }
 
-        $codes      = array();
+        $codes      = [];
         $codeLength = VSSetting::s('promotion_coupon_code_length', 6);
         for ($i = 0; $i < $quantity; $i++) {
             $codes[] = VSString::randomText($codeLength);

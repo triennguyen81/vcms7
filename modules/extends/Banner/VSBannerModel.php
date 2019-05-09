@@ -59,7 +59,7 @@ class VSBannerModel extends VSModelBackend
      */
     public function getAll($getDisabled = true)
     {
-        $elements['where'] = array($this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
+        $elements['where'] = [$this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance(]->getContentLanguage()->getCode());
 
         if (!$getDisabled) {
             $elements['where'][$this->_fieldPrefix . 'status'] = 1;

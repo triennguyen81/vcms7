@@ -133,7 +133,7 @@ class VSSeoBackendController extends VSControllerBackend
         $from     = $this->request->post('from');
         $langCode = $this->request->post('code');
 
-        $fromParts = array();
+        $fromParts = [];
         if (!empty($from)) {
             $fromParts = VSString::explode($from);
         }

@@ -66,7 +66,7 @@ class VSPosSaleModel extends VSModelERP
 
         foreach ($dataOrder as $row) {
             $this->modelOrder->remove($row['order_id']);
-            $this->massDelete(array($this->_fieldPrefix . 'order_id' => $row['order_id']));
+            $this->massDelete([$this->_fieldPrefix . 'order_id' => $row['order_id']]);
         }
     }
 
@@ -195,7 +195,7 @@ class VSPosSaleModel extends VSModelERP
             ORDER BY ps.' . $this->_fieldPrefix . 'date';
         $data = $this->query($sql);
 
-        $saleDetails = array();
+        $saleDetails = [];
         foreach ($data as $row) {
             $saleDetails[] = new VSPosSaleDetail($row);
         }
@@ -249,7 +249,7 @@ class VSPosSaleModel extends VSModelERP
             $dateRange = VSDateTimeRange::create($startDate);
         }
 
-        $conditions   = array();
+        $conditions   = [];
         $conditions[] = 'ps.' . $this->_fieldPrefix . 'date
             BETWEEN ' . $this->doQuote($dateRange->getStartDate()->format('Y-m-d')) . '
             AND ' . $this->doQuote($dateRange->getEndDate()->format('Y-m-d'));
@@ -278,7 +278,7 @@ class VSPosSaleModel extends VSModelERP
 
         $modelAdmin = VSModel::load('Admin');
 
-        $userIds = array();
+        $userIds = [];
         foreach ($data as $row) {
             $order = $this->modelOrder->parseEntity($row);
             $user  = $modelAdmin->parseEntity($row);
@@ -309,7 +309,7 @@ class VSPosSaleModel extends VSModelERP
             $dateRange = VSDateTimeRange::create($startDate);
         }
 
-        $conditions   = array();
+        $conditions   = [];
         $conditions[] = 'ps.' . $this->_fieldPrefix . 'date
             BETWEEN ' . $this->doQuote($dateRange->getStartDate()->format('Y-m-d')) . '
             AND ' . $this->doQuote($dateRange->getEndDate()->format('Y-m-d'));
@@ -363,8 +363,8 @@ class VSPosSaleModel extends VSModelERP
      */
     public function getStatisticByPosTargets(VSPosEntity $pos = null, VSDateTimeRange $dateRange = null)
     {
-        $subConditions = array();
-        $conditions    = array();
+        $subConditions = [];
+        $conditions    = [];
         if (null !== $pos) {
             $subConditions[] = 'ps.' . $this->_fieldPrefix . 'pos_id = ' . $pos->getId();
             $conditions[]    = 't.' . $this->_prefixTarget . 'pos_id = ' . $pos->getId();
@@ -432,14 +432,14 @@ class VSPosSaleModel extends VSModelERP
      * @param  array       $data
      * @return VSOrderEntity
      */
-    public function addToPos(VSPosEntity $pos, $data = array())
+    public function addToPos(VSPosEntity $pos, $data = [])
     {
         // Load product model
         $modelProduct = VSModel::load('Product');
         // First build order items
         $count        = 0;
         $orderTotal   = 0;
-        $dataProducts = array();
+        $dataProducts = [];
         foreach ($data['product_ids'] as $key => $productId) {
             $quantity = $data['quantities'][$key];
             if (empty($productId) || empty($quantity)) {
@@ -570,16 +570,16 @@ class VSPosSaleModel extends VSModelERP
 
     public function getAll($active = false)
     {
-        //  $elements = array();
-        //  $where    = array($this->_fieldPrefix . '' => );
+        //  $elements = [];
+        //  $where    = [$this->_fieldPrefix . '' => ];
         //  if ($active) {
-        //      $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
+        //      $where = array_merge($where, [$this->_fieldPrefix . 'status' => 1]);
         //  }
         //  $elements['where'] = $where;
         //  $elements['pagesize'] = ;
         //
         //  $data     = $this->getPagingData($elements);
-        //  $items = array();
+        //  $items = [];
         //  foreach ($data as $k => $v) {
         //      $item                     = clone $this->_entity->init($v);
         //      $items[$item->getId()] = $item;

@@ -40,7 +40,7 @@ class VSCoinBackendController extends VSControllerBackend {
         try {
             $filters = $this->request->get();
             $filters['load_users'] = true;
-            if(!empty($filters['sort'])) $filters['sort'] = array($filters['sort'] => empty($filters['order'])?'asc':$filters['order']);
+            if(!empty($filters['sort'])) $filters['sort'] = [$filters['sort'] => empty($filters['order']]?'asc':$filters['order']);
             
             $coinAccounts = $this->model->getAll($filters);
         }

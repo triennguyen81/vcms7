@@ -35,7 +35,7 @@ class VSPathInstall extends VSInstaller implements VSInstallerInterface
         $this->_setVersion('1.0.2'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
-        $this->_setDependencies(array('Setting', 'Language'));
+        $this->_setDependencies(['Setting', 'Language']);
         parent::__construct();
     }
 
@@ -56,8 +56,8 @@ class VSPathInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('item_slug')->setVarchar(1024)->addComment('Slug item')
                 ->addColumn('duplicated_count')->setSmallInt(6)->unsigned()->addComment('Bộ đếm trùng lặp slug')
                 ->addColumn('redirect')->setTinyInt(1)->unsigned()->notNull()->defaultValue(VSPath::NON_REDIRECT)->addComment('Đường dẫn redirect')
-                ->addIndex(array('languages_id', 'alias'))
-                ->addIndex(array('real', 'alias', 'item_slug'))->fullText()
+                ->addIndex(['languages_id', 'alias'])
+                ->addIndex(['real', 'alias', 'item_slug'])->fullText()
         ->addVersion('1.0.1')
             ->addTable('paths')
                 ->renameColumn('languages_id','language_id')->setTinyInt(3)->unsigned()->notNull()->addComment('Id ngôn ngữ')

@@ -69,7 +69,7 @@ class VSLabelBackendController extends VSControllerBackend
         $moduleName = $this->request->vs(0);
         $module     = VSVirtual::getByClass($moduleName);
 
-        $valid = array('title' => 'required');
+        $valid = ['title' => 'required'];
         if (VSSetting::s(VSRequest::vs(0) . '_show_parent', 1)) {
             $valid['parent_id'] = 'required';
         }
@@ -154,7 +154,7 @@ class VSLabelBackendController extends VSControllerBackend
         $id = $this->request->get('item_id');
         try {
             $item = $this->model->getItem($id);
-            $this->view->render('Label/label.html', array('item' => $item, 'ajax' => true));
+            $this->view->render('Label/label.html', ['item' => $item, 'ajax' => true]);
         } catch (VSException $e) {
 
         }
@@ -166,7 +166,7 @@ class VSLabelBackendController extends VSControllerBackend
             $labelId = $this->request->get('label_id');
             $label = $this->model->getItem($labelId);
 
-            $result['html'] = $this->view->render('Label/item.form', array('item' => $label), false);
+            $result['html'] = $this->view->render('Label/item.form', ['item' => $label], false);
 
             return $result;
         });
@@ -192,7 +192,7 @@ class VSLabelBackendController extends VSControllerBackend
             $label   = $this->model->getItem($id);
 
             $result['message'] = $this->lang->t('label_title_save', 'Tiêu đề đã được lưu');
-            $result['html'] = $this->view->render('Label/label.html', array('item' => $label), false);
+            $result['html'] = $this->view->render('Label/label.html', ['item' => $label], false);
 
             return $result;
         });

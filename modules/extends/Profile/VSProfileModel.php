@@ -30,7 +30,7 @@ class VSProfileModel extends VSModelBackend {
          $languages = $this->modelLanguage->getByProfileId($profile->getId());
          $languageIds = VSArray::keys($languages);//ddd($languages,$languageIds, $data['languages']);
          foreach($data['languages'] as $languageId) {
-             if(in_array($languageId, $languageIds)) continue;
+             if(in_[$languageId, $languageIds]) continue;
 
              $dataLanguage = [
                  'profile_id' => $profile->getId(),
@@ -41,7 +41,7 @@ class VSProfileModel extends VSModelBackend {
          }
 
          foreach($languageIds as $languageId) {
-             if(in_array($languageId, $data['languages'])) continue;
+             if(in_[$languageId, $data['languages']]) continue;
              $this->modelLanguage->removeFromProfile($languageId, $profile);
          }
 
@@ -103,16 +103,16 @@ class VSProfileModel extends VSModelBackend {
 
      public function getAll($active = false)
      {
-        //  $elements = array();
-        //  $where    = array($this->_fieldPrefix . '' => );
+        //  $elements = [];
+        //  $where    = [$this->_fieldPrefix . '' => ];
         //  if ($active) {
-        //      $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
+        //      $where = array_merge($where, [$this->_fieldPrefix . 'status' => 1]);
         //  }
         //  $elements['where'] = $where;
         //  $elements['pagesize'] = ;
          //
         //  $data     = $this->getPagingData($elements);
-        //  $items = array();
+        //  $items = [];
         //  foreach ($data as $k => $v) {
         //      $item                     = clone $this->_entity->init($v);
         //      $items[$item->getId()] = $item;

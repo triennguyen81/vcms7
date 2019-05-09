@@ -60,7 +60,7 @@ class VSCourseLectureModel extends VSModelBackend
 
     }
 
-    public function editlecture($itemId = 0, $data = array())
+    public function editlecture($itemId = 0, $data = [])
     {
         // ddd($data);
         // ddd($data);
@@ -76,7 +76,7 @@ class VSCourseLectureModel extends VSModelBackend
     //     // $section = VSModel::load('Section');
     //     ddd($section);
     // }
-    public function addlecture($data = array())
+    public function addlecture($data = [])
     {
 
         $itemId = parent::add($data);

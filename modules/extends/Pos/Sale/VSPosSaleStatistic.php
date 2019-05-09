@@ -15,12 +15,12 @@ require_once __DIR__.DS.'VSPosSaleDetail'.PHP_EXT;
 
 class VSPosSaleStatistic {
     private static $__instance = null;
-    protected $_targets = array();
-    protected $_saleTargetByDays = array();
+    protected $_targets = [];
+    protected $_saleTargetByDays = [];
 
     protected $_sales = null;
 
-    protected $_totalSaleTargetByDateRange = array();
+    protected $_totalSaleTargetByDateRange = [];
 
     /**
      * Get total of sale target by date range.
@@ -85,7 +85,7 @@ class VSPosSaleStatistic {
         return $this->_targets;
     }
 
-    public function addTargets($targets = array()) {
+    public function addTargets($targets = []) {
         $this->_targets += $targets;
     }
 }

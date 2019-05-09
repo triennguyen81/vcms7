@@ -110,8 +110,8 @@ class VSPromotionPublicController extends VSControllerPublic
             $this->view->setMetaDescription($promotion->getIntro());
 
             // Get product promotion
-            $productImgs = array();
-            $couponCodes = array();
+            $productImgs = [];
+            $couponCodes = [];
             if ($promotion->getType() == VSPromotionType::COUPON_CODE) {
                 $productIds = VSArray::keys($promotion->typeEntity()->products());
                 VSFileHandler::requestFeatured('Promotion', $productIds);

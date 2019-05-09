@@ -56,7 +56,7 @@ class VSLabelInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('title')->setVarchar(128)->notNull()->defaultValue('')->addComment('Tiêu đề Nhãn')
             ->addColumn('intro')->setVarchar(1024)->addComment('Intro Nhãn')
             ->addStatus()
-            ->addIndex(array('parent_id', 'left', 'right'))
+            ->addIndex(['parent_id', 'left', 'right'])
             ->addIndex('title')->fullText()
         /**
          * Label & Object relation ship. Just using for many to many relationship

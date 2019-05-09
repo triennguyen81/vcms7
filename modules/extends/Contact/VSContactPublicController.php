@@ -60,7 +60,7 @@ class VSContactPublicController extends VSControllerPublic
         $attributeCategoryGroupIds = VSArray::keys($attributeGroupModel->getByModule('Category'));
         $attributeGroups           = $attributeGroupModel->getByModule($this->request->vs(0));
         foreach ($attributeGroups as $groupId => $attributeGroup) {
-            if (in_array($groupId, $attributeCategoryGroupIds)) {
+            if (in_[$groupId, $attributeCategoryGroupIds]) {
                 unset($attributeGroups[$groupId]);
             }
 
@@ -78,13 +78,13 @@ class VSContactPublicController extends VSControllerPublic
                 // Just make sure the group existed in database
                 $groupSelected = $attributeGroupModel->getItem($groupSelectedId);
                 $attributes    = $attributeModel->getByGroupId($groupSelected->getId());
-                $keyAttributes = array();
+                $keyAttributes = [];
 
                 foreach ($attributes as $attr) {
                     $keyAttributes[$attr->getKey()] = $attr;
                 }
 
-                $attributeValues = array();
+                $attributeValues = [];
                 foreach ($attributes as $attribute) {
                     $attributeValues[$attribute->getId()] = isset($data['attribute_' . $attribute->getId()]) ? $data['attribute_' . $attribute->getId()] : '';
                 }
@@ -149,10 +149,10 @@ class VSContactPublicController extends VSControllerPublic
         // Check if current request is from ajax
         $isAjax = empty($this->request->post('ajax')) ? false : true;
         if ($isAjax) {
-            $result = array('status' => true, 'message' => '');
+            $result = ['status' => true, 'message' => ''];
         }
 
-        $errors = array();
+        $errors = [];
         $valid  = array(
             'name'  => 'required'
         );
@@ -303,7 +303,7 @@ class VSContactPublicController extends VSControllerPublic
         $contact = $this->model->getItem($contactId);
 
         if (VSModule::checkInstall('Attribute') && VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 0)) {
-            VSModel::load('Attribute')->loadByObjects(array($contact->getId() => $contact));
+            VSModel::load('Attribute')->loadByObjects([$contact->getId(] => $contact));
         }
 
         // Send notification to admin email
@@ -345,7 +345,7 @@ class VSContactPublicController extends VSControllerPublic
         $contact = $this->model->getItem($contactId);
 
         if (VSModule::checkInstall('Attribute') && VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 0)) {
-            VSModel::load('Attribute')->loadByObjects(array($contact->getId() => $contact));
+            VSModel::load('Attribute')->loadByObjects([$contact->getId(] => $contact));
         }
 
         // Send notification to admin email

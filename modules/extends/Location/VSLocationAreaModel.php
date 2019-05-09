@@ -47,7 +47,7 @@ class VSLocationAreaModel extends VSBinaryTree
         return $area;
     }
 
-    public function edit($areaId = 0, $data = array())
+    public function edit($areaId = 0, $data = [])
     {
         $parentId = intval($data['parent_id']);
         if (empty($parentId)) {
@@ -78,7 +78,7 @@ class VSLocationAreaModel extends VSBinaryTree
         $this->updateNode($areaId, $data);
     }
 
-    public function add($data = array())
+    public function add($data = [])
     {
         // If parent id is empty, specify it as root
         $parentId = intval($data['parent_id']);
@@ -95,7 +95,7 @@ class VSLocationAreaModel extends VSBinaryTree
         return $area;
     }
 
-      public function getAll($filters = array())
+      public function getAll($filters = [])
       {
           $sql = 'SELECT * FROM '.$this->_tableName.'
             ORDER BY '.$this->_fieldPrefix.'left';

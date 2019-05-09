@@ -43,7 +43,7 @@ class VSFileBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t('file_nav', 'File'), $link);
 
         if (!empty(VSRequest::get('return'))) {
-            $this->__returnURL = '&' . VSURL::serialize(VSArray::removeKeys(VSRequest::get(), array('vs', 'back')));
+            $this->__returnURL = '&' . VSURL::serialize(VSArray::removeKeys(VSRequest::get(), ['vs', 'back']));
             $this->view->addGlobal('returnURL', $this->__returnURL);
         }
     }
@@ -796,7 +796,7 @@ class VSFileBackendController extends VSControllerBackend
 
     public function postImport()
     {
-        $result              = array('status' => true, 'message' => '');
+        $result              = ['status' => true, 'message' => ''];
         $path                = $this->request->post('directory');
         $folderId            = VSSession::get('file_folder_id');
         $createSameStructure = empty($this->request->post('create_sub_directory')) ? false : true;
@@ -984,7 +984,7 @@ class VSFileBackendController extends VSControllerBackend
 
         $folders = $this->modelFolder->getChildren($currentFolder->getId());
 
-        $filters = VSArray::removeKeys($this->request->get(), array('vs', 'page'));
+        $filters = VSArray::removeKeys($this->request->get(), ['vs', 'page']);
         $files   = $this->model->getByFolder($currentFolder, $filters);
         /*foreach ($files as $v) {
         $v->getThumbURL(100, 90);
@@ -1003,7 +1003,7 @@ class VSFileBackendController extends VSControllerBackend
         VSJson::process(function () {
             $fileIds = $this->request->post('chk_file_ids');
             $files   = $this->model->getByIds($fileIds);
-            $types   = $this->modelType->getAll(array('paging' => false));
+            $types   = $this->modelType->getAll(['paging' => false]);
 
             $listFileData = [];
             foreach ($files as $file) {
@@ -1119,7 +1119,7 @@ class VSFileBackendController extends VSControllerBackend
         }
 
         $inputFiles = $this->request->files('files');
-        if (!is_array($inputFiles) || empty($inputFiles)) {
+        if (!is_[$inputFiles] || empty($inputFiles)) {
             throw new VSException('Không có file nào được chọn để tải lên', 'file_upload_empty');
         }
 

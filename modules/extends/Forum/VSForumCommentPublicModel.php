@@ -34,7 +34,7 @@ class VSForumCommentPublicModel extends VSModelBackend
         $sql = "SELECT ".$this->_fieldPrefix."topics_id FROM " . $this->_tableName . " WHERE " . $this->_fieldPrefix."user_id=".$userId.
             " ORDER BY " . $this->_fieldPrefix . 'created_at desc';
         $data     = $this->getPagingByCustomSQL($sql);
-        $ids=array();
+        $ids=[];
         foreach ($data as $key => $value) {
            $ids[]=$value['comment_topics_topics_id'];
         }

@@ -51,7 +51,7 @@ class VSProductOptionItemFileEntity extends VSProductOptionItemProperty {
         return self::$__instance;
     }
 
-    public function __construct($data = array())
+    public function __construct($data = [])
     {
         parent::__construct($data[$this->__fieldPrefix.'item_id']);
 

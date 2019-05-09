@@ -23,7 +23,7 @@ class VSLanguageItemModel extends VSLanguageItem
         // Starting transaction
         $this->start();
         // First deleting all items matched with specified language id in database
-        $result = $this->massDelete(array($this->_fieldPrefix . 'languages_id' => $language->getId()));
+        $result = $this->massDelete([$this->_fieldPrefix . 'languages_id' => $language->getId()]);
 
         if ($result === false) {
             $this->back();
@@ -72,7 +72,7 @@ class VSLanguageItemModel extends VSLanguageItem
         $langType = $langType == 'admin' ? 0 : 1;
         $languageId = intval($languageId);
 
-        $items = $this->search($keyword, array('value'), array('type' => $langType,'languages_id' => $languageId));
+        $items = $this->search($keyword, ['value'], ['type' => $langType,'languages_id' => $languageId]);
 
         return $items;
     }
@@ -91,7 +91,7 @@ class VSLanguageItemModel extends VSLanguageItem
             throw new VSException(__CLASS__ . '::' . __FUNCTION__ . ' - Language item id must be specified to get it');
         }
 
-        $langItemData = $this->get(array(), array(
+        $langItemData = $this->get([], array(
             $this->_primaryKey => $langItemId,
         ));
 
@@ -132,9 +132,9 @@ class VSLanguageItemModel extends VSLanguageItem
         if(empty($languageId)) {
             throw new VSException(__METHOD__.' - Language id cannot be empty');
         }
-        $data = $this->get(array(),array($this->_fieldPrefix.'languages_id' => $languageId));
+        $data = $this->get([],[$this->_fieldPrefix.'languages_id' => $languageId]);
 
-        $items = array();
+        $items = [];
         foreach($data as $key => $value) {
             $item = clone $this->_entity->init($value);
             $items[$item->getId()] = $item;
@@ -155,7 +155,7 @@ class VSLanguageItemModel extends VSLanguageItem
             throw new VSException(__METHOD__ . ' - Language id and language type must be specified to get language group');
         }
 
-        $groupData = $this->get(array('DISTINCT(' . $this->_fieldPrefix . 'group) as groupName'), array(
+        $groupData = $this->get(['DISTINCT(' . $this->_fieldPrefix . 'group] as groupName'), array(
             $this->_fieldPrefix . 'languages_id' => $languageId,
             $this->_fieldPrefix . 'type'         => $langType,
         ), 'ORDER BY ' . $this->_fieldPrefix . 'group');
@@ -167,7 +167,7 @@ class VSLanguageItemModel extends VSLanguageItem
             );
         }
 
-        $groups = array();
+        $groups = [];
         foreach ($groupData as $group) {
             $groups[] = ucfirst($group['groupName']);
         }

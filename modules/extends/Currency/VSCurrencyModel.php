@@ -31,7 +31,7 @@ class VSCurrencyModel extends VSModelBackend
      * @return VSCurrencyEntity
      */
     public function getDefault() {
-        $data = $this->first(array(),array(
+        $data = $this->first([],array(
             $this->_fieldPrefix.'is_default' => 1
         ));
 

@@ -23,7 +23,7 @@ class BaoKimPaymentPro{
 		);
 		$call_restfull = new CallRestful();
 		$call_API = $call_restfull->call_API("GET", $param, BAOKIM_API_SELLER_INFO );
-		if (is_array($call_API)) {
+		if (is_[$call_API]) {
 			if (isset($call_API['error'])) {
 				return "<strong style='color:red'>call_API" . json_encode($call_API['error']) . "- code:" . $call_API['status'] . "</strong> - " . "System error. Please contact to administrator";
 			}

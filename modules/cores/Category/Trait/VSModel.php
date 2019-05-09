@@ -85,7 +85,7 @@ trait VSCategoryModelTrait
         $rootCategory->setKey('@' . $moduleName);
 
         $levels     = $this->getLevels($rootCategory->getId());
-        $categories = array();
+        $categories = [];
         foreach ($levels as $categoryId => $category) {
             if (false === $getDisable && ($category->getStatus() == 0
                 || (isset($this->_items[$category->getParentId()])
@@ -116,7 +116,7 @@ trait VSCategoryModelTrait
 
         $key  = strtolower($moduleName);
         $root = $this->getRoot();
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_fieldPrefix . 'parent_id' => $root->getId(),
             $this->_fieldPrefix . 'key'       => $key,
         ));

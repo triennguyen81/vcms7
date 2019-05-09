@@ -26,7 +26,7 @@ class VSMapModel extends VSModelBackend {
          return $this->parseEntities($data);
      }
 
-     public function add($data = array()) {
+     public function add($data = []) {
          $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
          return parent::add($data);
      }
@@ -55,7 +55,7 @@ class VSMapModel extends VSModelBackend {
 
      public function getAll()
      {
-         $elements = array();
+         $elements = [];
          $elements['where'] = array(
              $this->_fieldPrefix.'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode()
          );

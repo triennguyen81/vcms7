@@ -40,14 +40,14 @@ class VSAttributeItemPublicModel extends VSModelPublic
 
         }
 
-        $data = $this->get(array(),
-            array($this->_fieldPrefix . 'attribute_id' => $attributeId),
+        $data = $this->get([],
+            [$this->_fieldPrefix . 'attribute_id' => $attributeId],
             "ORDER BY " . $this->_fieldPrefix . "title"
         );
 
         $count          = 1;
         $rangePart      = 1;
-        $ranges         = array();
+        $ranges         = [];
         $previousLetter = "";
         $letter         = "";
         foreach ($data as $row) {
@@ -83,7 +83,7 @@ class VSAttributeItemPublicModel extends VSModelPublic
     public function getByAttributeId($attributeId = 0, $order = "", $limit = 0)
     {
         if (empty($attributeId)) {
-            return array();
+            return [];
         }
 
         $attributeId = intval($attributeId);
@@ -98,11 +98,11 @@ class VSAttributeItemPublicModel extends VSModelPublic
             $sql .= " LIMIT 0," . $limit;
         }
 
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_fieldPrefix . 'attribute_id' => $attributeId,
         ), $sql);
 
-        $items = array();
+        $items = [];
         foreach ($data as $row) {
             $item                  = clone $this->_entity->init($row);
             $items[$item->getId()] = $item;
@@ -118,7 +118,7 @@ class VSAttributeItemPublicModel extends VSModelPublic
      * @param  array  $attributes - List of attributes.
      * @return array - List of VSAttributeEntity with loaded items.
      */
-    public function loadByAttributes($attributes = array())
+    public function loadByAttributes($attributes = [])
     {
         if (empty($attributes)) {
             return;
@@ -143,10 +143,10 @@ class VSAttributeItemPublicModel extends VSModelPublic
      * @param array $attributes - List of VSAttributeEntity.
      * @return array - List of VSAttributeItemEntity.
      */
-    public function loadByIds($ids = array(), $attributes = array())
+    public function loadByIds($ids = [], $attributes = [])
     {
         if (empty($ids)) {
-            return array();
+            return [];
         }
 
         $ids = VSArray::unique($ids);
@@ -155,7 +155,7 @@ class VSAttributeItemPublicModel extends VSModelPublic
 
         $data = $this->query($sql);
 
-        $items = array();
+        $items = [];
         foreach ($data as $row) {
             $item                  = clone $this->_entity->init($row);
             $items[$item->getId()] = $item;

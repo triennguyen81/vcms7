@@ -35,7 +35,7 @@ class VSModuleInstall extends VSInstaller implements VSInstallerInterface
         $this->_setVersion('1.0.1'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
-        // $this->_setDependencies(array('dep1','dep2'));
+        // $this->_setDependencies(['dep1','dep2']);
         parent::__construct();
     }
 

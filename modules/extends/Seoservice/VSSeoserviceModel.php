@@ -65,7 +65,7 @@ class VSSeoserviceModel extends VSModelBackend
         return $client;
     }
 
-    public function add($data = array())
+    public function add($data = [])
     {
         $creatorId          = $this->admin->getId();
         $data['creator_id'] = $creatorId;
@@ -111,7 +111,7 @@ class VSSeoserviceModel extends VSModelBackend
 
     public function getSimpleList()
     {
-        $elements             = array();
+        $elements             = [];
         $elements['pagesize'] = 15;
 
         if (!$this->admin->isRoot() && !$this->admin->hasPermission('seoservice/client/all')) {
@@ -126,7 +126,7 @@ class VSSeoserviceModel extends VSModelBackend
         return $clients;
     }
 
-    public function getAll($filters = array())
+    public function getAll($filters = [])
     {
         $sql = 'SELECT w.last_website_id, w.last_quotation_time, MAX(w.' . $this->_prefixWebsite . 'id) AS last_website_id, SUM(w.total_quotation) AS total_quotation, COUNT(w.' . $this->_prefixWebsite . 'id) AS total_website, cl.*
                     FROM ' . $this->_tableName . ' cl
@@ -144,7 +144,7 @@ class VSSeoserviceModel extends VSModelBackend
 			                ORDER BY kp1.last_website_id DESC) w
 	            ON w.' . $this->_prefixWebsite . 'client_id = cl.' . $this->_primaryKey;
 
-        $condition = array();
+        $condition = [];
         if (!$this->admin->isRoot() && !$this->admin->hasPermission('seoservice/client/all')) {
             $condition[] = 'cl.' . $this->_fieldPrefix . 'owner_id = ' . $this->admin->getId();
         } elseif (!empty($filters['owner_id'])) {
@@ -158,7 +158,7 @@ class VSSeoserviceModel extends VSModelBackend
         $sql .= ' GROUP BY cl.' . $this->_primaryKey . ' ORDER BY cl.' . $this->_primaryKey . ' DESC';
         $data = $this->getPagingByCustomSQL($sql, null, true);
 
-        $clients = array();
+        $clients = [];
         foreach ($data as $row) {
             $client                    = $this->parseEntity($row);
             $clients[$client->getId()] = $client;

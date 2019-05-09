@@ -16,7 +16,7 @@ trait VSLocationAreaModelTrait {
         $paths = VSArray::trim($paths);
         $paths = VSArray::removeNull($paths);
 
-        if(empty($paths)) return array();
+        if(empty($paths)) return [];
 
         $keyword = VSString::implode(', ', $paths);
 

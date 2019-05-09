@@ -19,20 +19,20 @@ class VSAttributePublicModel extends VSModelPublic
     protected $_tableName   = TABLE_PREFIX . 'attributes';
     protected $_primaryKey  = 'attributes_id';
     protected $_fieldPrefix = 'attributes_';
-    private $__objects      = array();
+    private $__objects      = [];
 
-    private $__keys = array();
+    private $__keys = [];
 
     /**
      * List of attributes value to filter.
      * @var array
      */
-    private $__filters = array();
+    private $__filters = [];
     /**
      * Soft caching loaded attributes.
      * @var array
      */
-    private $__attributes = array();
+    private $__attributes = [];
 
     public function __construct()
     {
@@ -49,7 +49,7 @@ class VSAttributePublicModel extends VSModelPublic
     public function getByObjectType($object = null)
     {
         if (empty($object)) {
-            return array();
+            return [];
         }
 
         $moduleName = VSModule::parseName($object);
@@ -61,7 +61,7 @@ class VSAttributePublicModel extends VSModelPublic
         "WHERE " . $this->_primaryKey . " IN (" .
         "SELECT DISTINCT(" . $this->_objectPrefix . "attribute_id) FROM " . $this->_tableObject .
         " WHERE " . $this->_objectPrefix . "object_type=?)";
-        $data = $this->query($sql, array($moduleName));
+        $data = $this->query($sql, [$moduleName]);
 
         $attributes = $this->parseEntities($data);
 
@@ -76,7 +76,7 @@ class VSAttributePublicModel extends VSModelPublic
      * @param  array  $objects - List of VSEntity objects.
      * @return array          - VSEntity objects with loaded attributes and their values.
      */
-    public function loadByObjects($objects = array())
+    public function loadByObjects($objects = [])
     {
         if (empty($objects)) {
             return;
@@ -92,9 +92,9 @@ class VSAttributePublicModel extends VSModelPublic
             WHERE ' . $this->_objectPrefix . 'object_type = ?
             AND ' . $this->_objectPrefix . 'object_id IN (' . implode(',', $objectIds) . ')';
 
-        $data = $this->query($sql, array($moduleName));
+        $data = $this->query($sql, [$moduleName]);
 
-        $attributeItemIds = array();
+        $attributeItemIds = [];
         foreach ($data as $row) {
             $attribute       = $attributes[$row[$this->_objectPrefix . 'attribute_id']];
             $objectAttribute = new VSAttribute();
@@ -142,7 +142,7 @@ class VSAttributePublicModel extends VSModelPublic
     //
     //     $data = $this->getPagingByCustomSQL($sql, $limit);
     //
-    //     $ids = array();
+    //     $ids = [];
     //     foreach($data as $row) {
     //         $ids[] = $row['id'];
     //     }
@@ -160,7 +160,7 @@ class VSAttributePublicModel extends VSModelPublic
     public function getObjectIdsById($attributeId = 0, $object = null, $value = "", $limit = 12)
     {
         if (empty($attributeId) || empty($object)) {
-            return array();
+            return [];
         }
 
         $limit      = intval($limit);
@@ -175,14 +175,14 @@ class VSAttributePublicModel extends VSModelPublic
         }
 
         $data = $this->getPaging(array(
-            'columns'  => array($this->_objectPrefix . 'object_id'),
+            'columns'  => [$this->_objectPrefix . 'object_id'],
             'where'    => $conditions,
             'order'    => $this->_objectPrefix . "object_id DESC",
             'table'    => $this->_tableObject,
             'pagesize' => $limit,
         ));
 
-        $ids = array();
+        $ids = [];
         foreach ($data as $row) {
             $ids[] = $row[$this->_objectPrefix . 'object_id'];
         }
@@ -219,7 +219,7 @@ class VSAttributePublicModel extends VSModelPublic
     //
     //     $data = $this->getPagingByCustomSQL($sql,$limit);
     //
-    //     $ids = array();
+    //     $ids = [];
     //     foreach ($data as $row) {
     //         $ids[] = $row['id'];
     //         // $attributeId = $row[$this->_objectPrefix.'attribute_id'];
@@ -261,7 +261,7 @@ class VSAttributePublicModel extends VSModelPublic
     //  * @param  array   $values - List of values.
     //  * @return array          - List of id.
     //  */
-    // public function getObjectIdsByValue($object = null, $id = 0, $values = array(), $limit = 12)
+    // public function getObjectIdsByValue($object = null, $id = 0, $values = [], $limit = 12)
     // {
     //     if (empty($object) || empty($id) || empty($values)) {
     //         throw new VSException(
@@ -279,7 +279,7 @@ class VSAttributePublicModel extends VSModelPublic
     //     if(empty($limit)) $limit = intval(VSSetting::s('attribute_object_limit',12));
     //     $data = $this->getPagingByCustomSQL($sql,$limit);
     //
-    //     $ids = array();
+    //     $ids = [];
     //     foreach ($data as $row) {
     //         $ids[] = $row['id'];
     //     }
@@ -314,8 +314,8 @@ class VSAttributePublicModel extends VSModelPublic
     //     'WHERE ' . $this->_objectPrefix . 'object_type = ? ' .
     //     'AND ' . $this->_objectPrefix . 'object_id = ? ';
     //
-    //     $list = $this->query($joinSql, array($moduleName, $objectId));
-    //     $data = array();
+    //     $list = $this->query($joinSql, [$moduleName, $objectId]);
+    //     $data = [];
     //
     //     foreach ($list as $k => $v) {
     //         $data[$v[$this->_objectPrefix . 'attribute_id']] = $v[$this->_objectPrefix . 'value'];
@@ -329,10 +329,10 @@ class VSAttributePublicModel extends VSModelPublic
      * @param  array  $keys - List of keys to get attribute.
      * @return array       - List of VSAttributeEntity.
      */
-    public function getByKeys($keys = array())
+    public function getByKeys($keys = [])
     {
-        if (empty($keys) || !is_array($keys)) {
-            return array();
+        if (empty($keys) || !is_[$keys]) {
+            return [];
         }
 
         $sql = "SELECT * FROM " . $this->_tableName .
@@ -340,7 +340,7 @@ class VSAttributePublicModel extends VSModelPublic
         " AND " . $this->_fieldPrefix . "status=1";
         $result = $this->query($sql);
 
-        $attributes = array();
+        $attributes = [];
         foreach ($result as $data) {
             $attribute                          = clone $this->_entity->init($data);
             $attributes[$attribute->getId()]    = $attribute;
@@ -361,7 +361,7 @@ class VSAttributePublicModel extends VSModelPublic
     {
         $sql = "SELECT a.* FROM " . $this->_tableName . " a ";
 
-        $condition = array();
+        $condition = [];
         if (!empty($groupId)) {
             $sql .= "LEFT JOIN " . $this->_tableAttributeGroup . " ag " .
             "ON ag." . $this->_attributeGroupPrefix . "attribute_id=a." . $this->_primaryKey . " ";
@@ -373,7 +373,7 @@ class VSAttributePublicModel extends VSModelPublic
         $sql .= "WHERE " . VSString::implode(" AND ", $condition);
         $data = $this->query($sql);
 
-        $attributes = array();
+        $attributes = [];
         foreach ($data as $row) {
             $attribute                          = clone $this->_entity->init($row);
             $attributes[$attribute->getId()]    = $attribute;
@@ -402,7 +402,7 @@ class VSAttributePublicModel extends VSModelPublic
             return $this->__keys[$key];
         }
 
-        $result = $this->first(array(),
+        $result = $this->first([],
             array(
                 $this->_fieldPrefix . 'key'    => $key,
                 $this->_fieldPrefix . 'status' => 1,

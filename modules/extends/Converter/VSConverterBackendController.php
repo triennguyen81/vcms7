@@ -262,7 +262,7 @@ class VSConverterBackendController extends VSControllerBackend
             if (!$visitor) {
                 try {
                     $logModel->start();
-                    $logModel->add(array('ip' => $v['visitors_ip']));
+                    $logModel->add(['ip' => $v['visitors_ip']]);
                     $logModel->end();
                 } catch (VSException $e) {
                     $logModel->back();
@@ -303,7 +303,7 @@ class VSConverterBackendController extends VSControllerBackend
             'WHERE file_data_object_type="' . $realModule . '" AND ' . $fieldObjectId . '!=' . $objectId . ' ORDER BY ' . $fieldObjectId;
         $listData = $db->query($sql);
 
-        $listFileByObject = array();
+        $listFileByObject = [];
 
         foreach ($listData as $v) {
             $listFileByObject[$v[$fieldObjectId]][] = $v[$fieldFileId];

@@ -101,7 +101,7 @@ class VSProductModel extends VSModelBackend
 
             $attribute = $attributes[$key];
             if (in_array($attribute->getType(), VSAttributeType::HAS_ITEM)) {
-                $attributeItem = $this->get(array('attribute_items_id'), array(
+                $attributeItem = $this->get(['attribute_items_id'], array(
                     'attribute_items_title' => $attrValue,
                 ), '', TABLE_PREFIX . 'attribute_items');
 
@@ -128,15 +128,15 @@ class VSProductModel extends VSModelBackend
     public function export()
     {
         // Core fields
-        $fields = array('id', 'title', 'sku', 'price', 'special_price', 'special_from', 'special_to', 'slug', 'title_tag', 'meta_keyword', 'meta_description');
+        $fields = ['id', 'title', 'sku', 'price', 'special_price', 'special_from', 'special_to', 'slug', 'title_tag', 'meta_keyword', 'meta_description'];
         // Attribute fields
-        $aFields = array('orgin', 'brand', 'in_stock');
+        $aFields = ['orgin', 'brand', 'in_stock'];
 
         $sqlProduct = 'SELECT ' . VSDatabase::getColumnString($this->_fieldPrefix, $fields) . ' FROM ' . $this->_tableName;
 
         $productData = $this->query($sqlProduct);
 
-        $sqlAttributeValue = 'SELECT ao.' . VSDatabase::getColumnString('attributes_objects_', array('object_id', 'value')) . ',
+        $sqlAttributeValue = 'SELECT ao.' . VSDatabase::getColumnString('attributes_objects_', ['object_id', 'value']) . ',
                 a.attributes_key, ai.attribute_items_title FROM ' . TABLE_PREFIX . 'attributes_objects ao
             LEFT JOIN ' . TABLE_PREFIX . 'attribute_items ai
             ON ai.attribute_items_id = ao.attributes_objects_value
@@ -187,7 +187,7 @@ class VSProductModel extends VSModelBackend
         ' WHERE ' . $this->_primaryKey . ' IN (' . VSString::implode(', ', VSArray::keys($products)) . ')' .
         ' AND ' . $this->_fieldPrefix . 'is_configuration = ?';
 
-        $result = $this->query($sql, array(1));
+        $result = $this->query($sql, [1]);
         if (false === $result) {
             $this->back();
             throw new VSException('Có lỗi xảy ra trong quá trình xoá dữ liệu cấu hình', 'product_delete_configuration_error');
@@ -349,7 +349,7 @@ class VSProductModel extends VSModelBackend
             $itemOrder  = 0;
             foreach ($data['option_item_' . $optionNewId] as $optionItemId) {
                 // Ignore duplicate product in option items
-                if (in_array($optionItemId, $productIds)) {
+                if (in_[$optionItemId, $productIds]) {
                     continue;
                 }
 
@@ -488,7 +488,7 @@ class VSProductModel extends VSModelBackend
 
         // Start building mass insert query for configurable product & attributes
         $attributePrefix = 'product_configurable_attributes_';
-        $attributeData   = array($attributePrefix . 'product_id' => $productId);
+        $attributeData   = [$attributePrefix . 'product_id' => $productId];
 
         $arrValues = $arrBind = [];
         foreach ($data['configurable_attributes'] as $attributeId) {
@@ -511,7 +511,7 @@ class VSProductModel extends VSModelBackend
 
         // Start building mass insert query for configurable product & its items
         $itemPrefix  = 'product_configurable_products_';
-        $productData = array($itemPrefix . 'product_id' => $productId);
+        $productData = [$itemPrefix . 'product_id' => $productId];
 
         $arrValues = $arrBind = [];
         foreach ($data['configurable_product_ids'] as $itemId) {
@@ -551,7 +551,7 @@ class VSProductModel extends VSModelBackend
             // $unit value is a string
             $unit = $modelUnit->getByTitle($unitValue);
             if (false === $unit) {
-                $unitId = $modelUnit->add(array('title' => $unitValue));
+                $unitId = $modelUnit->add(['title' => $unitValue]);
             } else {
                 $unitId = $unit->getId();
             }
@@ -757,7 +757,7 @@ class VSProductModel extends VSModelBackend
             $sql .= 'AND ' . $this->__objectPrefix . 'product_id IN (' . VSString::implode(',', $productIds) . ')';
         }
 
-        $result = $this->query($sql, array($moduleName, $objectId));
+        $result = $this->query($sql, [$moduleName, $objectId]);
         if ($result === false) {
             $this->back();
             throw new VSException(__METHOD__ . ' - Deleting related products error. Query: ' . $sql);
@@ -853,7 +853,7 @@ class VSProductModel extends VSModelBackend
         'AND ' . $this->__objectPrefix . 'object_id=? ' .
         'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
 
-        $data = $this->query($sql, array($moduleName, $objectId));
+        $data = $this->query($sql, [$moduleName, $objectId]);
 
         $products = $this->parseEntities($data);
 

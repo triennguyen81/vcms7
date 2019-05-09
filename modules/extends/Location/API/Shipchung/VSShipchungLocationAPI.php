@@ -99,7 +99,7 @@ class VSShipchungLocationAPI extends VSLocationAPI implements VSLocationAPIInter
 
         $areaData = $this->__loadAreaData($url, $parentId, $varPrefix);
 
-        $areas = array();
+        $areas = [];
         foreach($areaData as $row) {
             $area = new VSShipchungLocation($row[$varPrefix.'Id'], $row[$varPrefix.'Name']);
             $areas[$area->getId()] = $area;

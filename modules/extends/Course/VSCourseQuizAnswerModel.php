@@ -41,7 +41,7 @@ class VSCourseQuizAnswerModel extends VSModelBackend
         $quizs = $this->parseEntities($list);
 
         $QuizAnswerModel = VSModel::load($this, 'QuizQuestion');
-        $QuestionIds     = array();
+        $QuestionIds     = [];
 
         foreach ($quizs as $quiz) {
             $QuestionIds[] = $quiz->getQuestionId();

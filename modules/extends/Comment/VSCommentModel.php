@@ -23,16 +23,16 @@ class VSCommentModel extends VSModelBackend
     public function getComments($objectType = "", $itemId = 0)
     {
         if (empty($objectType) || empty($itemId)) {
-            return array();
+            return [];
         }
 
-        $result = $this->get(array(), array(
+        $result = $this->get([], array(
             $this->_fieldPrefix . 'object_type' => $objectType,
             $this->_fieldPrefix . 'item_id'     => $itemId,
         ), ' ORDER BY ' . $this->_fieldPrefix . 'created_at DESC');
 
-        $comments = array();
-        $userIds  = array();
+        $comments = [];
+        $userIds  = [];
         foreach ($result as $data) {
             $item                         = $this->parseEntity($data);
             $comments[$item->getId()]     = $item;
@@ -52,7 +52,7 @@ class VSCommentModel extends VSModelBackend
     {
         $item       = parent::getItem($itemId);
         $adminModel = VSModel::load("Admin");
-        $userIds    = array($item->getAuthorId());
+        $userIds    = [$item->getAuthorId(]);
         $users      = $adminModel->getAdmins($userIds);
         $item->setAuthor($users[$item->getAuthorId()]);
 
@@ -64,7 +64,7 @@ class VSCommentModel extends VSModelBackend
      * @param  array $data - Comment data
      * @return int - id of inserted comment.
      */
-    public function add($data = array())
+    public function add($data = [])
     {
         if (!isset($data[$this->_fieldPrefix . 'author_id'])) {
             $data[$this->_fieldPrefix . 'author_id'] = VSAdmin::getAuthenticated()->getId();
@@ -99,7 +99,7 @@ class VSCommentModel extends VSModelBackend
     public function getAll()
     {
         $data  = $this->getPagingData();
-        $items = array();
+        $items = [];
         foreach ($data as $k => $v) {
             $item                         = $this->parseEntity($v);
             $items[$item->getId()]        = $item;

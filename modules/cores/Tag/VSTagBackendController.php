@@ -56,7 +56,7 @@ class VSTagBackendController extends VSControllerBackend
      * Called from themes/Admin/input.js.tpl
      */
     public function suggest() {
-        $result = array();
+        $result = [];
         try {
             $keyword = $this->request->get('keyword');
 
@@ -90,9 +90,9 @@ class VSTagBackendController extends VSControllerBackend
         $value = $this->request->post('value');
         try {
             $newValue = $this->model->editSlug($id, $value);
-            VSJson::response(array('value' => $newValue));
+            VSJson::response(['value' => $newValue]);
         } catch (VSException $e) {
-            VSJson::response(array('status' => 'error', 'msg' => $e->message()));
+            VSJson::response(['status' => 'error', 'msg' => $e->message(]));
         }
     }
 

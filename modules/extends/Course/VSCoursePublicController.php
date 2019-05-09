@@ -72,7 +72,7 @@ class VSCoursePublicController extends VSControllerPublic
         }
 
         if (VSSetting::s($moduleName . '_public_view_index_by', 'category') == 'category') {
-            $courses = $this->model->loadByCategories($categories, array('limit' => $limit));
+            $courses = $this->model->loadByCategories($categories, ['limit' => $limit]);
 
         }
 
@@ -80,7 +80,7 @@ class VSCoursePublicController extends VSControllerPublic
             // Getting recent courses
             $loadCategory = VSSetting::s($moduleName . '_public_view_index_recent_load_category', 0);
 
-            $courses = $this->model->virtualFilters(array($moduleName))->getAll($limit, $loadCategory, array(), true);
+            $courses = $this->model->virtualFilters([$moduleName])->getAll($limit, $loadCategory, [], true);
         }
         // ddd($courses);
         VSFileHandler::requestFeatured('Course', VSArray::keys($courses));
@@ -126,7 +126,7 @@ class VSCoursePublicController extends VSControllerPublic
             $modelAttribute = VSModel::load('Attribute');
 
             if (VSSetting::s($moduleName . '_category_allow_select_attribute', 0)) {
-                $modelAttribute->loadByObjects(array($category->getId() => $category));
+                $modelAttribute->loadByObjects([$category->getId(] => $category));
 
                 // if category has attribute pagesize then reset limit show list articles
                 if ($category->attribute('pagesize') instanceof VSAttribute) {
@@ -212,7 +212,7 @@ class VSCoursePublicController extends VSControllerPublic
     public function detail()
     {
 
-        $courses    = array();
+        $courses    = [];
         $idcourse   = $this->request->vs(2);
         $moduleName = $this->request->vs(0);
 

@@ -130,7 +130,7 @@ trait VSAnnouncementBackendControllerTrait
 
     public function postSearchAnnouncement()
     {
-        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), ['vs', 'page']));
         VSRedirect::to(VSRequest::vs(0) . '/searchAnnouncement/' . $this->request->vs(2) . '&' . $paramsString);
     }
 
@@ -194,7 +194,7 @@ trait VSAnnouncementBackendControllerTrait
 
     public function postSearchComment()
     {
-        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), ['vs', 'page']));
         VSRedirect::to(VSRequest::vs(0) . '/searchComment/' . $this->request->vs(2) . '&' . $paramsString);
     }
 

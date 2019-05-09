@@ -48,10 +48,10 @@ class VSBusinessBackendController extends VSControllerBackend
             $objectType = $this->request->post('object_type');
             $relatedId  = $this->request->post('business_id');
 
-            $result = array('status' => true, 'message' => '');
+            $result = ['status' => true, 'message' => ''];
 
             $this->model->start();
-            $this->model->deleteRelated($objectType, $objectId, array($relatedId));
+            $this->model->deleteRelated($objectType, $objectId, [$relatedId]);
             $this->model->end();
             // $response['message'] = $this->lang->t('article_delete_related_success', 'Xoá bài viết liên quan thành công!');
         });
@@ -154,7 +154,7 @@ class VSBusinessBackendController extends VSControllerBackend
         ));
 
         // Required validate
-        $valid = array('name' => 'required');
+        $valid = ['name' => 'required'];
         // If email input
         if (!empty($data['email'])) {
             $valid['email'] = 'valid_email';
@@ -212,7 +212,7 @@ class VSBusinessBackendController extends VSControllerBackend
 
     public function postSearch()
     {
-        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), ['vs', 'page']));
         VSRedirect::to(VSRequest::vs(0) . '/search&' . $paramsString);
     }
 
@@ -229,7 +229,7 @@ class VSBusinessBackendController extends VSControllerBackend
 
             $this->view->render('Business/index', [
                 'items'        => $list,
-                'paramsReturn' => VSString::replace(VSURL::serialize(VSArray::removeKeys($this->request->get(), array('page'))), 'vs=', 'return='),
+                'paramsReturn' => VSString::replace(VSURL::serialize(VSArray::removeKeys($this->request->get(), ['page'])), 'vs=', 'return='),
             ]);
         } catch (VSException $e) {
             VSAlert::setError($e->message());

@@ -71,11 +71,11 @@ class VSSupportonlinePublicModel extends VSModelPublic
 
     public function getAll()
     {
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_fieldPrefix . 'status' => 1,
         ), "ORDER BY " . $this->_fieldPrefix . 'order');
 
-        $items = array();
+        $items = [];
         foreach ($data as $k => $v) {
             $item                  = $this->parseEntity($v);
             $items[$item->getId()] = $item;

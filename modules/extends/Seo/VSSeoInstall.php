@@ -52,7 +52,7 @@ class VSSeoInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('title')->setVarchar(70)->addComment('Title tag')
                 ->addColumn('keyword')->setVarchar(255)->addComment('Từ khóa')
                 ->addColumn('description')->setVarchar(255)->addComment('Mô tả')
-                ->addIndex(array('language_id', 'path'))->unique()
+                ->addIndex(['language_id', 'path'])->unique()
         ->addVersion('1.1')
             ->addTable('seo_hreflangs')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('language_code')->setVarchar(8)->notNull()->addComment('Mã ngôn ngữ')

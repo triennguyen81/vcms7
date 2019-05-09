@@ -58,7 +58,7 @@ class VSCourseLecturePublicModel extends VSModelPublic
 
     }
 
-    public function edit($itemId = 0, $data = array())
+    public function edit($itemId = 0, $data = [])
     {
         // ddd($data);P
         $update = $this->update([$this->_prefixArticle . 'content' => $data['content']], [$this->_fieldArticleId => $itemId], '', $this->_tableArticle);
@@ -67,7 +67,7 @@ class VSCourseLecturePublicModel extends VSModelPublic
 
         return $item;
     }
-    public function addarticle($data = array())
+    public function addarticle($data = [])
     {
 
         $itemId = parent::add($data);

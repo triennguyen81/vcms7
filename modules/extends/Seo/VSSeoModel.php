@@ -129,7 +129,7 @@ class VSSeoModel extends VSModelBackend
 
     public function getAll()
     {
-        $elements = array();
+        $elements = [];
         $data     = $this->getPagingData($elements);
 
         return $this->parseEntities($data);

@@ -10,13 +10,13 @@
 
 class VSPromotionCouponCodeEntity extends VSPromotionTypeEntity
 {
-    private $__usedUserIds = array();
+    private $__usedUserIds = [];
 
     private $__promotion = null;
     private $__limit        = 0;
     private $__usedQuantity = 0;
-    private $__objects      = array();
-    private $__orders       = array(); // array of Order Entities
+    private $__objects      = [];
+    private $__orders       = []; // array of Order Entities
     
     public function setPromotion(VSPromotionEntity $promotion) {
         $this->__promotion = $promotion;
@@ -35,9 +35,9 @@ class VSPromotionCouponCodeEntity extends VSPromotionTypeEntity
      * Set private var objects
      * @return void
      */
-    public function setObjects($arr = array())
+    public function setObjects($arr = [])
     {
-        if (is_array($arr)) {
+        if (is_[$arr]) {
             $this->__objects = $arr;
         }
     }
@@ -56,9 +56,9 @@ class VSPromotionCouponCodeEntity extends VSPromotionTypeEntity
      * @param $value var need set for orders
      * @return void
      */
-    public function setOrders($arr = array())
+    public function setOrders($arr = [])
     {
-        if (is_array($arr)) {
+        if (is_[$arr]) {
             $this->__orders = $arr;
         }
     }
@@ -95,7 +95,7 @@ class VSPromotionCouponCodeEntity extends VSPromotionTypeEntity
 
     public function hasUsedByUserId($userId = 0)
     {
-        if (in_array($userId, $this->__usedUserIds)) {
+        if (in_[$userId, $this->__usedUserIds]) {
             return true;
         }
 

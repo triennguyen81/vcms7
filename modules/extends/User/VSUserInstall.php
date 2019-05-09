@@ -64,7 +64,7 @@ class VSUserInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('address')->setVarchar(128)->addComment('Địa chỉ')
                 ->addColumn('phone')->setVarchar(30)->addComment('Số điện thoại')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
-                ->addIndex(array('first_name','last_name'))->fullText()
+                ->addIndex(['first_name','last_name'])->fullText()
                 ->addIndex('email')->unique()
         /**
          * Group table
@@ -80,7 +80,7 @@ class VSUserInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('users_groups')
                 ->addColumn('user_id')->setInt(11)->notNull()->addComment('Id bảng users')->unsigned()
                 ->addColumn('group_id')->setSmallInt(5)->notNull()->addComment('Id bảng user_groups')->unsigned()
-                ->addIndex(array('user_id', 'group_id'))->unique()
+                ->addIndex(['user_id', 'group_id'])->unique()
                 ->addForeignKey('user_id', 'id', 'users')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('group_id', 'id', 'user_groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ->addVersion('1.1')
@@ -92,7 +92,7 @@ class VSUserInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('email')->setVarchar(100)->notNull()->addComment('Email')
                 ->addColumn('token')->setVarchar(64)->notNull()->addComment('Token')
                 ->addCreatedAt()
-                ->addIndex(array('email','token'))
+                ->addIndex(['email','token'])
                 ->addForeignKey('user_id', 'id', 'users')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ->addVersion('1.2')
             ->addTable('users')

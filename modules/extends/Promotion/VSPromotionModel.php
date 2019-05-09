@@ -46,7 +46,7 @@ class VSPromotionModel extends VSModelBackend
         $data = $this->query($sql);
 
         if (empty($data)) {
-            return array();
+            return [];
         }
 
         $promotions = $this->parseEntities($data);
@@ -62,7 +62,7 @@ class VSPromotionModel extends VSModelBackend
         return $promotions;
     }
 
-    public function edit($promotionId = 0, $data = array())
+    public function edit($promotionId = 0, $data = [])
     {
         // $this->start();
         // parent::setNoCommit();
@@ -116,7 +116,7 @@ class VSPromotionModel extends VSModelBackend
      * @param  array $data - Data to add.
      * @return integer - Promotion id.
      */
-    public function add($data = array())
+    public function add($data = [])
     {
         $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
         $promotionId  = parent::add($data);
@@ -162,7 +162,7 @@ class VSPromotionModel extends VSModelBackend
         return $promotionId;
     }
 
-    private function __addObjects($promotionId = 0, $object = null, $objectIds = array())
+    private function __addObjects($promotionId = 0, $object = null, $objectIds = [])
     {
         if (empty($object) || empty($objectIds)) {
             return;
@@ -255,7 +255,7 @@ class VSPromotionModel extends VSModelBackend
      * @param  array   $quantityProduct quantity of products
      * @return void
      */
-    private function __addProductQuantity($promotionId = 0, $quantityProduct = array())
+    private function __addProductQuantity($promotionId = 0, $quantityProduct = [])
     {
         if (empty($promotionId) || empty($quantityProduct)) {
             return;
@@ -284,11 +284,11 @@ class VSPromotionModel extends VSModelBackend
         }
     }
 
-    public function getAll($filters = array())
+    public function getAll($filters = [])
     {
         $isSearch     = false;
         $sql          = 'SELECT * FROM ' . $this->_tableName . ' p ';
-        $conditions   = array();
+        $conditions   = [];
         $conditions[] = $this->_fieldPrefix . 'lang=' . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
 
         // Check keyword length
@@ -322,7 +322,7 @@ class VSPromotionModel extends VSModelBackend
             unset($filters['to']);
         }
 
-        $timeConditions = array();
+        $timeConditions = [];
         // Build condition if user input from
         if (null !== $from) {
             $timeConditions[] = "(p." . $this->_fieldPrefix . "start>=" . $this->doQuote($from) .

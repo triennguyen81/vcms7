@@ -35,7 +35,7 @@ class VSCourseCommentModel extends VSModelBackend
     {
         $modelUser = VSModel::load('User');
 
-        $authorIds = array();
+        $authorIds = [];
 
         foreach ($data as $item) {
             $authorIds[] = $item->getAuthorId();

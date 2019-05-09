@@ -32,9 +32,9 @@ class VSProjectInstall extends VSInstaller implements VSInstallerInterface {
         $this->_setClass($this);
         $this->_setVersion('1.0'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
-        $this->_setDependencies(array('Admin','Permission'));
+        $this->_setDependencies(['Admin','Permission']);
         // ->_setParentClass('SampleClass');
-        // ->_setDependencies(array('article'));
+        // ->_setDependencies(['article']);
         parent::__construct();
     }
 
@@ -64,14 +64,14 @@ class VSProjectInstall extends VSInstaller implements VSInstallerInterface {
                 ->addColumn('project_id')->setInt(11)->unsigned()->addComment('Id dự án')
                 ->addColumn('user_id')->setInt(11)->unsigned()->addComment('Id người dùng')
                 ->addColumn('group_id')->setTinyInt(3)->unsigned()->addComment('Id nhóm')
-                ->addIndex(array('project_id','user_id', 'group_id'))->unique()
+                ->addIndex(['project_id','user_id', 'group_id'])->unique()
                 ->addForeignKey('project_id','id','projects')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('user_id','id','admin')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('group_id','id','groups')->fkDelete('CASECADE')->fkUpdate('CASCADE')
             ->addTable('projects_clients')
                 ->addColumn('project_id')->setInt(11)->unsigned()->addComment('Id dự án')
                 ->addColumn('profile_id')->setInt(11)->unsigned()->addComment('Id profile khách hàng')
-                ->addIndex(array('project_id','profile_id'))->unique()
+                ->addIndex(['project_id','profile_id'])->unique()
                 ->addForeignKey('project_id','id','projects')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
         parent::_init();

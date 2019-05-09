@@ -63,12 +63,12 @@ class VSArticleBackendController extends VSControllerBackend
         $page    = $this->request->get('page');
 
         if (strlen($keyword) < 3) {
-            return VSJson::response(array());
+            return VSJson::response([]);
         }
 
         $articles = $this->model->suggest($keyword);
 
-        $result = array();
+        $result = [];
         foreach ($articles as $article) {
             $a['id']   = $article->getId();
             $a['text'] = $article->getTitle();
@@ -105,13 +105,13 @@ class VSArticleBackendController extends VSControllerBackend
 
     public function modules()
     {
-        $result = array('status' => true);
+        $result = ['status' => true];
 
         try {
             $virtualModel = VSModel::load('Virtual');
             $modules      = $virtualModel->getByParentClass('Article');
 
-            $data       = array();
+            $data       = [];
             $moduleName = VSString::toLower(VSRequest::vs(0));
             if ($moduleName != 'article') {
                 $data['article'] = $this->lang->t('article_module_name', 'Bài viết');
@@ -150,7 +150,7 @@ class VSArticleBackendController extends VSControllerBackend
             $relatedId  = $this->request->post('article_id');
 
             $this->model->start();
-            $this->model->deleteRelated($objectType, $objectId, array($relatedId));
+            $this->model->deleteRelated($objectType, $objectId, [$relatedId]);
             $this->model->end();
         });
     }
@@ -289,7 +289,7 @@ class VSArticleBackendController extends VSControllerBackend
             'users'        => $users,
             'actions'      => $actions,
             'actioners'    => $actioners,
-            'paramsReturn' => VSString::replace(VSURL::serialize(VSArray::removeKeys($this->request->get(), array('page'))), 'vs=', 'return='),
+            'paramsReturn' => VSString::replace(VSURL::serialize(VSArray::removeKeys($this->request->get(), ['page'])), 'vs=', 'return='),
         ]);
     }
 
@@ -517,7 +517,7 @@ class VSArticleBackendController extends VSControllerBackend
 
     public function postSearch()
     {
-        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), ['vs', 'page']));
         VSRedirect::to(VSRequest::vs(0) . '/search&' . $paramsString);
     }
 
@@ -564,7 +564,7 @@ class VSArticleBackendController extends VSControllerBackend
             $modelAdmin = VSModel::load('Admin');
             if (!empty($list)) {
                 // Get authors
-                $authorIds = array();
+                $authorIds = [];
                 foreach ($list as $article) {
                     $authorIds[] = intval($article->getAuthorId());
                 }
@@ -583,7 +583,7 @@ class VSArticleBackendController extends VSControllerBackend
                 'authors'             => $authors,
                 'users'               => $users,
                 'searchingCategories' => $searchingCategories,
-                'paramsReturn'        => VSString::replace(VSURL::serialize(VSArray::removeKeys($this->request->get(), array('page'))), 'vs=', 'return='),
+                'paramsReturn'        => VSString::replace(VSURL::serialize(VSArray::removeKeys($this->request->get(), ['page'])), 'vs=', 'return='),
             ));
         } catch (VSException $e) {
             VSAlert::setError($e->message());
@@ -671,7 +671,7 @@ class VSArticleBackendController extends VSControllerBackend
             );
 
             if (!empty(VSRequest::get('return'))) {
-                $data['paramsReturn'] = VSURL::serialize(VSArray::removeKeys($this->request->get(), array('vs', 'page')));
+                $data['paramsReturn'] = VSURL::serialize(VSArray::removeKeys($this->request->get(), ['vs', 'page']));
             }
 
             if (VSSetting::s('seo_enable_hreflang', 0)) {

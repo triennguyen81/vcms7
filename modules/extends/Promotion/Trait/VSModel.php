@@ -31,7 +31,7 @@ trait VSPromotionModelTrait
     protected $_tableProductQuantities  = TABLE_PREFIX . 'promotions_products_quantities';
     protected $_productQuantitiesPrefix = 'promotions_products_quantities_';
 
-    protected $_promotions = array();
+    protected $_promotions = [];
 
     public $modelCouponCode = null;
     public $modelQuantity   = null;
@@ -103,7 +103,7 @@ trait VSPromotionModelTrait
     {
         if (empty($orderId)) {
             VSDebug::logError(__CLASS__ . ':' . __METHOD__ . ': order id is empty');
-            return array();
+            return [];
         }
 
         $sql = 'SELECT promo.*  FROM ' . $this->_tableName . ' promo' .
@@ -114,7 +114,7 @@ trait VSPromotionModelTrait
         $data = $this->query($sql);
 
         if (empty($data)) {
-            return array();
+            return [];
         }
 
         $promotions = $this->parseEntities($data);
@@ -140,7 +140,7 @@ trait VSPromotionModelTrait
                 WHERE ' . $this->_prefixObject . 'promotion_id = ?
                 AND ' . $this->_prefixObject . 'object_type = ?';
 
-        $data = $this->query($sql, array($promotion->getId(), 'Product'));
+        $data = $this->query($sql, [$promotion->getId(], 'Product'));
 
         $modelProduct = VSModel::load('Product');
         foreach ($data as $row) {
@@ -155,7 +155,7 @@ trait VSPromotionModelTrait
      */
     public function loadProductsQuantities(VSPromotionEntity $promotion)
     {
-        $list = array();
+        $list = [];
         $data = $this->get(
             array(
                 $this->_productQuantitiesPrefix . 'product_id',
@@ -188,7 +188,7 @@ trait VSPromotionModelTrait
         'AND cco.' . $this->_prefixObject . 'object_type=? ' .
             'ORDER BY u.' . $userPrefix . 'first_name,u.' . $userPrefix . 'last_name';
 
-        $data = $this->query($sql, array($promotion->getId(), 'User'));
+        $data = $this->query($sql, [$promotion->getId(], 'User'));
 
         $modelUser = VSModel::load("User");
         foreach ($data as $row) {
@@ -208,8 +208,8 @@ trait VSPromotionModelTrait
 
         if ($promotion) {
             $data = $this->get(
-                array(),
-                array($this->_discountProductPrefix . 'promotion_id' => $promotion->getId()),
+                [],
+                [$this->_discountProductPrefix . 'promotion_id' => $promotion->getId()],
                 '', $this->_tableDiscountProduct
             );
 

@@ -29,10 +29,10 @@ class VSAttributeItemModel extends VSModelBackend
      * @param array $attributes - List of VSAttributeEntity.
      * @return array - List of VSAttributeItemEntity.
      */
-    public function loadByIds($ids = array(), $attributes = array())
+    public function loadByIds($ids = [], $attributes = [])
     {
         if (empty($ids)) {
-            return array();
+            return [];
         }
 
         $ids = VSArray::unique($ids);
@@ -41,7 +41,7 @@ class VSAttributeItemModel extends VSModelBackend
 
         $data = $this->query($sql);
 
-        $items = array();
+        $items = [];
         foreach ($data as $row) {
             $item                  = clone $this->_entity->init($row);
             $items[$item->getId()] = $item;
@@ -59,7 +59,7 @@ class VSAttributeItemModel extends VSModelBackend
     public function getAll()
     {
         $list = $this->get();
-        $data = array();
+        $data = [];
 
         foreach ($list as $v) {
             $item                         = clone $this->_entity->init($v);
@@ -75,7 +75,7 @@ class VSAttributeItemModel extends VSModelBackend
      * @param  array  $attributes - List of attributes.
      * @return boolean
      */
-    public function loadByAttributes($attributes = array())
+    public function loadByAttributes($attributes = [])
     {
         if (empty($attributes)) {
             return false;
@@ -102,10 +102,10 @@ class VSAttributeItemModel extends VSModelBackend
     public function getByAttributeId($attributeId = 0)
     {
         if (empty($attributeId)) {
-            return array();
+            return [];
         }
 
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_fieldPrefix . 'attribute_id' => intval($attributeId),
         ),
             'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC'
@@ -137,8 +137,8 @@ class VSAttributeItemModel extends VSModelBackend
         'WHERE ' . $this->_objectFieldPrefix . 'object_type = ? ' .
         'AND ' . $this->_objectFieldPrefix . 'object_id = ? ';
 
-        $list = $this->query($joinSql, array($moduleName, $objectId));
-        $data = array();
+        $list = $this->query($joinSql, [$moduleName, $objectId]);
+        $data = [];
 
         foreach ($list as $k => $v) {
             $data[] = $v[$this->_objectFieldPrefix . 'item_id'];
@@ -168,8 +168,8 @@ class VSAttributeItemModel extends VSModelBackend
         'WHERE ' . $this->_objectFieldPrefix . 'object_type = ? ' .
         'AND ' . $this->_objectFieldPrefix . 'object_id = ? ';
 
-        $list = $this->query($joinSql, array($moduleName, $objectId));
-        $data = array();
+        $list = $this->query($joinSql, [$moduleName, $objectId]);
+        $data = [];
 
         foreach ($list as $k => $v) {
             $data[$v[$this->_objectFieldPrefix . 'item_id']] = $v[$this->_objectFieldPrefix . 'value'];
@@ -178,10 +178,10 @@ class VSAttributeItemModel extends VSModelBackend
         return $data;
     }
 
-    public function getObjectIdByIds($object = '', $items = array())
+    public function getObjectIdByIds($object = '', $items = [])
     {
         if (empty($object) || empty($items)) {
-            return array();
+            return [];
         }
 
         // Identify class name
@@ -192,7 +192,7 @@ class VSAttributeItemModel extends VSModelBackend
         }
 
         $moduleName = VSModule::parse($className);
-        $arrBind    = array();
+        $arrBind    = [];
         foreach ($items as $v) {
             $arrBind[] = '?';
         }
@@ -204,7 +204,7 @@ class VSAttributeItemModel extends VSModelBackend
         'AND ' . $this->_objectFieldPrefix . 'item_id IN (' . implode(',', $arrBind) . ')';
 
         $list = $this->query($sql, $items);
-        $data = array();
+        $data = [];
 
         foreach ($list as $k => $v) {
             $data[] = $v[$this->_objectFieldPrefix . 'object_id'];
@@ -217,7 +217,7 @@ class VSAttributeItemModel extends VSModelBackend
      * Add one attribute item to an attribute
      * @param array $data [description]
      */
-    public function addOne($data = array())
+    public function addOne($data = [])
     {
         return parent::add($data);
     }
@@ -227,7 +227,7 @@ class VSAttributeItemModel extends VSModelBackend
      * @param  integer $attributeId - Attribute id.
      * @param  array   $data        - Attribute item data.
      */
-    public function add($attributeId = 0, $data = array())
+    public function add($attributeId = 0, $data = [])
     {
         if (empty($attributeId)) {
             throw new VSException(__METHOD__ . " - Attribute id is empty. It must be specified to add items");
@@ -242,7 +242,7 @@ class VSAttributeItemModel extends VSModelBackend
             return;
         }
 
-        $arrValues = $arrBind = array();
+        $arrValues = $arrBind = [];
         foreach ($data['item_title'] as $k => $title) {
             if (empty($title)) {
                 continue;
@@ -277,14 +277,14 @@ class VSAttributeItemModel extends VSModelBackend
      * @param  array  $orders list order of items need update
      * @return void
      */
-    public function updateData($ids = array(), $titles = array(), $values = array(), $orders = array())
+    public function updateData($ids = [], $titles = [], $values = [], $orders = [])
     {
         if (empty($ids) || empty($titles)) {
             return;
         }
 
         foreach ($ids as $k => $id) {
-            $data = array();
+            $data = [];
 
             if (isset($titles[$k])) {
                 $data[$this->_fieldPrefix . 'title'] = $titles[$k];
@@ -301,7 +301,7 @@ class VSAttributeItemModel extends VSModelBackend
             if (!empty($data)) {
                 $this->update(
                     $data,
-                    array($this->_primaryKey => $id)
+                    [$this->_primaryKey => $id]
                 );
             }
         }
@@ -315,7 +315,7 @@ class VSAttributeItemModel extends VSModelBackend
      * @param array   $listItemValues array of atrribute item values
      * @return boolean|string return true if add success, otherwise empty string
      */
-    public function addDataObject($object = '', $objectId = 0, $listItems = array(), $listItemValues = array())
+    public function addDataObject($object = '', $objectId = 0, $listItems = [], $listItemValues = [])
     {
         if (empty($object) || empty($objectId)) {
             VSDebug::logError('Add attribute items object error: object or objectId is empty.');
@@ -339,7 +339,7 @@ class VSAttributeItemModel extends VSModelBackend
         $deleteSql = 'DELETE FROM `' . $this->_objectTableName . '` WHERE ' .
         $this->_objectFieldPrefix . 'object_type = ? AND ' . $this->_objectFieldPrefix . 'object_id= ?';
 
-        $result = $this->query($deleteSql, array($moduleName, $objectId));
+        $result = $this->query($deleteSql, [$moduleName, $objectId]);
         if ($result === false) {
             $this->back();
             VSDebug::logError('Add attribute items object: delete current relationship error. SQL: ' . $deleteSql);
@@ -352,7 +352,7 @@ class VSAttributeItemModel extends VSModelBackend
                 $this->_objectFieldPrefix . 'object_type' => $moduleName,
                 $this->_objectFieldPrefix . 'object_id'   => $objectId,
             );
-            $arrValues = $arrBind = array();
+            $arrValues = $arrBind = [];
             foreach ($listItems as $itemId) {
                 $data[$this->_objectFieldPrefix . 'item_id'] = intval($itemId);
                 $data[$this->_objectFieldPrefix . 'value']   = isset($listItemValues[$itemId]) ? $listItemValues[$itemId] : '';

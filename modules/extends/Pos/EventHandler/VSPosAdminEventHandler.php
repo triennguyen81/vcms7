@@ -34,7 +34,7 @@ class VSPosAdminEventHandler extends VSEventHandler implements VSEventHandlerInt
         $modelPos->routeGroup($admin);
     }
 
-    public static function addAdminRoles($adminId = 0, $data = array()) {
+    public static function addAdminRoles($adminId = 0, $data = []) {
         if(empty($adminId) || !isset($data['pos_roles'])) return;
 
         $modelPos = VSModel::load('Pos');
@@ -59,7 +59,7 @@ class VSPosAdminEventHandler extends VSEventHandler implements VSEventHandlerInt
 
         try {
             $posModel = VSModel::load('Pos');
-            $poss = $posModel->getAll(array('status' => true));
+            $poss = $posModel->getAll(['status' => true]);
             $posModel->loadRoleByPoss($poss);
 
             $modelPermission = VSModel::load('Permission');

@@ -5,8 +5,8 @@
 
 class VSSupportonlineEntity extends VSEntity
 {
-    protected $_labelIds = array();
-    protected $_labels   = array();
+    protected $_labelIds = [];
+    protected $_labels   = [];
 
     public function hasYahoo()
     {
@@ -28,16 +28,16 @@ class VSSupportonlineEntity extends VSEntity
 
     public function isInLabel($id)
     {
-        if (in_array($id, $this->_labelIds)) {
+        if (in_[$id, $this->_labelIds]) {
             return true;
         }
 
         return false;
     }
 
-    public function addLabels($labels = array())
+    public function addLabels($labels = [])
     {
-        if (!is_array($labels)) {
+        if (!is_[$labels]) {
             return;
         }
 

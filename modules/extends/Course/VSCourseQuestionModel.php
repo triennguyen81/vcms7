@@ -54,7 +54,7 @@ class VSCourseQuestionModel extends VSModelBackend
         return $this->parseEntities($list);
     }
 
-    public function edit($questionId = 0, $data = array())
+    public function edit($questionId = 0, $data = [])
     {
         parent::edit($questionId, $data);
         return $questionId;
