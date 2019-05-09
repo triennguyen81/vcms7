@@ -169,7 +169,7 @@
 						<div class="input-group-addon">
 							{% lang attribute_date = 'Ngày' %}:
 						</div>
-						<input type="text" name="attribute_{{ attr.getId }}_date" class="datepicker form-control" value="{{ attributeValues[attr.getId] }}">
+						<input type="text" name="attribute_{{ attr.getId }}_date" class="date-picker form-control" value="{{ attributeValues[attr.getId] }}">
 						<div class="input-group-addon">
 							<i class="fa fa-calendar"></i>
 						</div>
@@ -287,7 +287,7 @@
 $(document).ready(function() {
 	initVSBox();
 	$vsAdmin.initCheck();
-	initVSSelect();
+	$vsAdmin.initSelect();
 
 	if(typeof rteHeight === 'undefined') { var rteHeight = 300; }
 	tinymce.init({

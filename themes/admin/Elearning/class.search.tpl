@@ -3,13 +3,13 @@
     {% if SETTING.s(REQUEST.vs(0) ~ '_search_box', 1) %}
     <div class="col-md-4">
         <input id="search_title" name="title" type="text" class="form-control" placeholder="{% lang noedit forum_search_title_placeholder = 'Nhập vào tiêu đề' %}" value="{{ REQUEST.get('title') }}" />
-    </div>    
+    </div>
     <div class="col-md-4">
         <div class="input-group">
             <div class="input-group-addon">
                 <i class="fa fa-calendar"></i>
             </div>
-            <input id="search_from" readonly name="from" type="text" class="form-control datepicker" value="{{ REQUEST.get('from') }}" placeholder="Mở lớp từ ngày" />
+            <input id="search_from" readonly name="from" type="text" class="form-control daterange-picker" value="{{ REQUEST.get('from') }}" placeholder="Mở lớp từ ngày" />
         </div>
     </div>
     <div class="col-md-3">
@@ -17,7 +17,7 @@
             <div class="input-group-addon">
                 <i class="fa fa-calendar"></i>
             </div>
-            <input id="search_to" readonly name="to" type="text" class="form-control datepicker" value="{{ REQUEST.get('to') }}" placeholder="Đến ngày" />
+            <input id="search_to" readonly name="to" type="text" class="form-control daterange-picker" value="{{ REQUEST.get('to') }}" placeholder="Đến ngày" />
         </div>
     </div>
     <div class="col-md-1">

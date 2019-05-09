@@ -32,7 +32,7 @@
                         <label>Ngày đóng: </label>
                         <div class="input-group">
                             <div class="input-group-addon remove-exercise"><i class="fa fa-calendar"></i></div>
-                            <input class="datepicker form-control" type="text" name="end_times_exercise[]" value="{{item.getEnd  | date('d/m/Y')}}" />                
+                            <input class="date-picker form-control" type="text" name="end_times_exercise[]" value="{{item.getEnd  | date('d/m/Y')}}" />                
                         </div>
                     </div>        
                 </div>

@@ -27,7 +27,7 @@
             <div class="input-group-addon">
                 <i class="fa fa-calendar"></i>
             </div>
-           <input type="text" placeholder="{% lang noedit article_search_from = 'Từ ngày' %}" class="datepicker form-control" name="from" value="{{ REQUEST.get('from') }}"/>
+           <input type="text" placeholder="{% lang noedit article_search_from = 'Từ ngày' %}" class="daterange-picker form-control" name="from" value="{{ REQUEST.get('from') }}"/>
         </div>
     </div>
     <div class="col-md-2">
@@ -35,7 +35,7 @@
             <div class="input-group-addon">
                 <i class="fa fa-calendar"></i>
             </div>
-            <input type="text" placeholder="{% lang noedit article_search_to = 'Đến ngày' %}" class="datepicker form-control" name="to" value="{{ REQUEST.get('to') }}"/>
+            <input type="text" placeholder="{% lang noedit article_search_to = 'Đến ngày' %}" class="daterange-picker form-control" name="to" value="{{ REQUEST.get('to') }}"/>
         </div>
     </div>
     <div class="col-md-1">

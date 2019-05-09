@@ -5,7 +5,7 @@
 <script>
 $vsAdmin.makeSelectOnEnter();
 
-$(".datepicker").datepicker({
+$(".date-picker").datepicker({
     format: "{% lang datetime_format_display_date = 'dd/mm/yyyy' %}",
     endDate: 'now'
 });

@@ -41,7 +41,7 @@
     </div>
 </form>
 <script>
-initVSSelect();
+$vsAdmin.initSelect();
 var $checkedAttributeItemCount = 0;
 $('#configurable-attributes').on("ifChecked ifUnchecked",'.attribute-item', function(e) {
     if(e.type=='ifChecked') $checkedAttributeItemCount++;

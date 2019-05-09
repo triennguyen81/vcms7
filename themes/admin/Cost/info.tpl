@@ -37,7 +37,7 @@
                             <div class="input-group-addon">
                                 <i class="fa fa-calendar"></i>
                             </div>
-                            <input id="from" type="text" value="{{ REQUEST.get('from')}}" name="from" class="form-control datepicker"/>
+                            <input id="from" type="text" value="{{ REQUEST.get('from')}}" name="from" class="form-control date-picker"/>
                         </div>
                     </div>
                     <div class="form-group">
@@ -46,7 +46,7 @@
                             <div class="input-group-addon">
                                 <i class="fa fa-calendar"></i>
                             </div>
-                            <input id="to" type="text" value="{{ REQUEST.get('to') }}" name="to" class="form-control datepicker" />
+                            <input id="to" type="text" value="{{ REQUEST.get('to') }}" name="to" class="form-control date-picker" />
                         </div>
                     </div>
                     <div class="input-group">

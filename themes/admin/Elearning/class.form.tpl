@@ -1,6 +1,11 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/timepicker/bootstrap-timepicker.min.css">
+<style>
+.date-picker.dropdown-menu {
+	z-index: 10002 !important;
+}
+</style>
 {% endblock %}
 {% block header %}
     {% lang class_header = 'Quản lý lớp học' %}
@@ -32,9 +37,6 @@
                         <a id="tab-class-info" href="#class-info" data-toggle="tab">{% lang elearning_class_tab_detail = 'Nội dung chính' %}</a>
                     </li>
                     <li>
-                        <a id="tab-class-teacher" href="#class-teacher" data-toggle="tab">{% lang elearning_class_tab_teacher = 'Giáo viên' %}</a>
-                    </li>
-                    <li>
                         <a id="tab-class-user" href="#class-user" data-toggle="tab">{% lang elearning_class_tab_user = 'Học viên' %}</a>
                     </li>
                     <li>
@@ -43,12 +45,15 @@
                     <li>
                         <a id="tab-class-exercises" href="#class-exercises" data-toggle="tab">{% lang elearning_class_tab_exercises = 'Bài tập' %}</a>
                     </li>
+                    <li>
+                        <a id="tab-class-teacher" href="#class-teacher" data-toggle="tab">{% lang elearning_class_tab_teacher = 'Giáo viên' %}</a>
+                    </li>
                 </ul>
                 <div class="tab-content">
                     {% include 'Elearning/class.tab.info.tpl' %}
                     {% include 'Elearning/class.tab.teacher.tpl' %}
                     {% include 'Elearning/class.tab.user.tpl' %}
-                    {% include 'Elearning/class.tab.lession.tpl' %}
+                    {% include 'Elearning/class.tab.lesson.tpl' %}
                     {% include 'Elearning/class.tab.exercies.tpl' %}
                 </div>
             </div>

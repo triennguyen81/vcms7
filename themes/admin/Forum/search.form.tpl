@@ -4,13 +4,13 @@
     <div class="col-md-5">
         <input id="search_title" name="title" type="text" class="form-control" placeholder="{% lang noedit forum_search_title_placeholder = 'Nhập vào tiêu đề' %}" value="{{ REQUEST.get('title') }}" />
     </div>
-    
+
     <div class="col-md-3">
         <div class="input-group">
             <div class="input-group-addon">
                 <i class="fa fa-calendar"></i>
             </div>
-            <input id="search_from" readonly name="from" type="text" class="form-control datepicker" value="{{ REQUEST.get('from') }}"/>
+            <input id="search_from" readonly name="from" type="text" class="form-control daterange-picker" value="{{ REQUEST.get('from') }}"/>
         </div>
     </div>
     <div class="col-md-3">
@@ -18,7 +18,7 @@
             <div class="input-group-addon">
                 <i class="fa fa-calendar"></i>
             </div>
-            <input id="search_to" readonly name="to" type="text" class="form-control datepicker" value="{{ REQUEST.get('to') }}"/>
+            <input id="search_to" readonly name="to" type="text" class="form-control daterange-picker" value="{{ REQUEST.get('to') }}"/>
         </div>
     </div>
     <div class="col-md-1">

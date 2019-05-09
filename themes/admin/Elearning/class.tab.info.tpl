@@ -22,7 +22,7 @@
                 <div class="col-md-7">
                     <div class="input-group">
                         <div class="input-group-addon"><i class="fa fa-calendar"></i></div>
-                        <input name="register_date" class="datepicker form-control" value="{{class.getRegisterTime | date('d/m/Y')}}"/>
+                        <input name="register_date" class="date-picker form-control" value="{{class.getRegisterTime | date('d/m/Y')}}"/>
                     </div>
                 </div>
                 <div class="col-md-5">
@@ -39,7 +39,7 @@
                 <div class="col-md-7">
                     <div class="input-group">
                         <div class="input-group-addon"><i class="fa fa-calendar"></i></div>
-                        <input name="start_date" class="datepicker form-control" value="{{class.getStartTime | date('d/m/Y')}}"/>
+                        <input name="start_date" class="date-picker form-control" value="{{class.getStartTime | date('d/m/Y')}}"/>
                     </div>
                 </div>
                 <div class="col-md-5">
@@ -56,7 +56,7 @@
                 <div class="col-md-7">
                     <div class="input-group">
                         <div class="input-group-addon"><i class="fa fa-calendar"></i></div>
-                        <input name="end_date" class="datepicker form-control" value="{{class.getEndTime | date('d/m/Y')}}"/>
+                        <input name="end_date" class="date-picker form-control" value="{{class.getEndTime | date('d/m/Y')}}"/>
                     </div>
                 </div>
                 <div class="col-md-5">

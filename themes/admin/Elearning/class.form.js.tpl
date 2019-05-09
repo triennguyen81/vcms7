@@ -1,6 +1,6 @@
-
+{% include 'partials/date.picker.tpl' %}
+{% include 'partials/daterange.picker.tpl' %}
 <script src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js" type="text/javascript"></script>
-
 <script>
 // Add articles process
 $('.add-users').click(function(){
@@ -75,57 +75,60 @@ $('.add-exercises').click(function(){
 	    else exercisesItem.remove();
 	});
 	// Remove an student in list
-	$('#user-list').on('click','.remove-user',function(){
-	    var removable = true;
-	    var userItem = $(this).parents('.user-item');
+	$('#user-list').on('click', '.remove-user', function(){
+	    var $userItem = $(this).parents('.user-record');
 
 	    if($(this).data('id') > 0) {
-	        var url = '{{ MODULE_URL }}deleteuser/{{ class.getId }}';
-	        $.get(url, { item_id: $(this).data('id')})
-	        .done(function(data){
-	            if(data.result != true) {
-	                // notie.alert(3, data.message, 3);
-	                userItem.remove();
-	            }
-	            else userItem.remove();
-	        })
-	        .fail(function( jqXHR, textStatus ) {console.log('fail');
-	            notie.alert(3, "Request failed: " + textStatus,3 );
-	        });
+            $vsAdmin.post('{{ MODULE_URL }}deleteClassUser', {
+                data: { class_id: {{ class.getId?class.getId:0 }}, user_id: $(this).data('id') },
+                success: function($response) {
+                    $userItem.remove();
+                    $elearning.resetUserNumber($('#user-list'));
+                },
+                fail: function($response) {
+                    notie.alert(3, $response.message, 3);
+                }
+            });
 	    }
-	    else userItem.remove();
+	    else {
+            $userItem.remove();
+            $elearning.resetUserNumber($('#user-list'));
+        }
 	});
 
 
 </script>
-
-{% include 'partials/date.picker.tpl' %}
+{% set langCode = LANG.getContentLanguage.getCode %}
 <script>
-{% set langCode = Lang.getContentLanguage.getCode %}
-jQuery(function ($) {
-    $(document).ready(function() {
-        $(".edit-limit").datepicker({
-			format: "{{ SETTING.s('global_datepicker_format_' ~ langCode, 'dd/mm/yyyy') }}",
-		}).on('changeDate', function(e) {
-	       	var id=$(this).data('id');
-	       	var classId={{class.getId}};
-	        var url = '{{ MODULE_URL }}updateLimit';
-	        $.ajax({
-	            url: url,
-	            type: 'POST',
-	            data: {id:id,classId:classId,date:e.format(0,"dd/mm/yyyy")},
-	            success:function(result){
-	            	if(result.result){
-	                	$('.limit-'+id).css('border-color','#fff');
-	                	$('.limit-'+id+' i').css('color','#000');
-	                	$('.limit-'+id+' i').removeClass('fa-hourglass-end');
-	                	$('.limit-'+id+' i').addClass('fa-hourglass-start');
-	            	}
-	            }
-	        });
-    	});
-    })
+$(document).ready(function() {
+    $(".edit-user-limit-time").datepicker({
+		format: "{{ SETTING.s('global_datepicker_format_' ~ langCode, 'dd/mm/yyyy') }}",
+	}).on('changeDate', function(e) {
+        $vsAdmin.post('{{ MODULE_URL }}updateLimit', {
+            data: {
+                user_id: $(this).data('user-id'),
+                class_Id: {{ class.getId?class.getId:0 }},
+                date: e.format(0,"dd/mm/yyyy")
+            },
+            success: function($response) {
+                $('.limit-'+id).css('border-color','#fff');
+                $('.limit-'+id+' i').css('color','#000');
+                $('.limit-'+id+' i').removeClass('fa-hourglass-end');
+                $('.limit-'+id+' i').addClass('fa-hourglass-start');
+            },
+            fail: function($response) {}
+        });
+	});
 });
-</script>
 
+var $elearning = {
+    resetUserNumber: function($container) {
+        var $count = 1;
+        $container.find('.user-no').each(function() {
+            $(this).text($count);
+            $count++;
+        });
+    }
+}
+</script>
 {% include 'partials/time.picker.tpl' %}

@@ -57,5 +57,5 @@
 </div>
 </form>
 <script>
-initVSSelect();
+$vsAdmin.initSelect();
 </script>
