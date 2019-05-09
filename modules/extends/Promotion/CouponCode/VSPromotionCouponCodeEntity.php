@@ -95,7 +95,7 @@ class VSPromotionCouponCodeEntity extends VSPromotionTypeEntity
 
     public function hasUsedByUserId($userId = 0)
     {
-        if (in_[$userId, $this->__usedUserIds]) {
+        if (in_array($userId, $this->__usedUserIds)) {
             return true;
         }
 

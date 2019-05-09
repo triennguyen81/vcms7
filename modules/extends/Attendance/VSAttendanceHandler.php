@@ -80,7 +80,7 @@ class VSAttendanceHandler {
         // if(empty($this->__ipAddresses) || !is_[$this->__ipAddresses]) return true;
         //
         // $ipAddress = VSSystem::ipAddress();
-        // return in_[$ipAddress, $this->__ipAddresses];
+        // return in_array($ipAddress, $this->__ipAddresses);
     }
 
     /**

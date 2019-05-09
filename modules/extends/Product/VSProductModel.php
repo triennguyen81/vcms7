@@ -349,7 +349,7 @@ class VSProductModel extends VSModelBackend
             $itemOrder  = 0;
             foreach ($data['option_item_' . $optionNewId] as $optionItemId) {
                 // Ignore duplicate product in option items
-                if (in_[$optionItemId, $productIds]) {
+                if (in_array($optionItemId, $productIds)) {
                     continue;
                 }
 

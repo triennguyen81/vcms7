@@ -12,7 +12,7 @@ class VSLabelUsageEntity extends VSEntity {
     private $__labelIds = [];
 
     public function isInLabel($id) {
-        if(in_[$id,$this->__labelIds]) return true;
+        if(in_array($id,$this->__labelIds)) return true;
 
         return false;
     }

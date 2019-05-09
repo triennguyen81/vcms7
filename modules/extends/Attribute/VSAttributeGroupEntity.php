@@ -39,7 +39,7 @@ class VSAttributeGroupEntity extends VSEntity {
     public function hasModuleClass($moduleClass = "") {
         if(empty($moduleClass)) return false;
 
-        if(in_[$moduleClass,$this->__moduleClasses]) return true;
+        if(in_array($moduleClass,$this->__moduleClasses)) return true;
 
         return false;
     }

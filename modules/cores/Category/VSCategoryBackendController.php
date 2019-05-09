@@ -226,7 +226,7 @@ class VSCategoryBackendController extends VSControllerBackend
         $attributeCategoryGroupIds = VSArray::keys($modelAttributeGroup->getByModule('Category'));
         $attributeGroups           = $modelAttributeGroup->getByModule($this->request->vs(2));
         foreach ($attributeGroups as $groupId => $attributeGroup) {
-            if (!in_[$groupId, $attributeCategoryGroupIds]) {
+            if (!in_array($groupId, $attributeCategoryGroupIds)) {
                 unset($attributeGroups[$groupId]);
             }
 

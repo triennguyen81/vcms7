@@ -30,7 +30,7 @@ class VSProfileModel extends VSModelBackend {
          $languages = $this->modelLanguage->getByProfileId($profile->getId());
          $languageIds = VSArray::keys($languages);//ddd($languages,$languageIds, $data['languages']);
          foreach($data['languages'] as $languageId) {
-             if(in_[$languageId, $languageIds]) continue;
+             if(in_array($languageId, $languageIds)) continue;
 
              $dataLanguage = [
                  'profile_id' => $profile->getId(),
@@ -41,7 +41,7 @@ class VSProfileModel extends VSModelBackend {
          }
 
          foreach($languageIds as $languageId) {
-             if(in_[$languageId, $data['languages']]) continue;
+             if(in_array($languageId, $data['languages')]) continue;
              $this->modelLanguage->removeFromProfile($languageId, $profile);
          }
 

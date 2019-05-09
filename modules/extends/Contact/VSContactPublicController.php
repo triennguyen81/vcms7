@@ -60,7 +60,7 @@ class VSContactPublicController extends VSControllerPublic
         $attributeCategoryGroupIds = VSArray::keys($attributeGroupModel->getByModule('Category'));
         $attributeGroups           = $attributeGroupModel->getByModule($this->request->vs(0));
         foreach ($attributeGroups as $groupId => $attributeGroup) {
-            if (in_[$groupId, $attributeCategoryGroupIds]) {
+            if (in_array($groupId, $attributeCategoryGroupIds)) {
                 unset($attributeGroups[$groupId]);
             }
 

@@ -28,7 +28,7 @@ class VSSupportonlineEntity extends VSEntity
 
     public function isInLabel($id)
     {
-        if (in_[$id, $this->_labelIds]) {
+        if (in_array($id, $this->_labelIds)) {
             return true;
         }
 
