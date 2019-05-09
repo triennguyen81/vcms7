@@ -28,10 +28,7 @@ class VSElearningBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model         = VSModel::load($this);
-        $this->modelCategory = VSModel::load('VSCategoryModel');
-        $this->modelClass    = VSModel::load($this->model, 'Class');
-        $this->modelExercise = VSModel::load($this->model, 'Exercise');
+        $this->model = VSModel::load($this);
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Đào tạo trực tuyến'), $link);
@@ -58,7 +55,7 @@ class VSElearningBackendController extends VSControllerBackend
 
     public function postSearchClass()
     {
-        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), ['vs', 'page']));
         VSRedirect::to(VSRequest::vs(0) . '/searchclass&' . $paramsString);
     }
 
@@ -72,7 +69,7 @@ class VSElearningBackendController extends VSControllerBackend
         );
         try {
 
-            $classes = $this->modelClass->search($title, array(), $extra);
+            $classes = $this->modelClass->search($title, [], $extra);
 
             $this->view->render('elearning/classes', array(
                 'classes' => $classes,
@@ -183,7 +180,7 @@ class VSElearningBackendController extends VSControllerBackend
         $exerciseId     = $this->request->get('item_id');
         $exerciseObject = $this->request->get('item_type');
 
-        $response = array('result' => true, 'message' => 'Xoá bài tập liên quan thành công!');
+        $response = ['result' => true, 'message' => 'Xoá bài tập liên quan thành công!'];
         if (!isset($classId) || is_null($classId)) {
             VSJson::response($response);
         }
@@ -280,13 +277,13 @@ class VSElearningBackendController extends VSControllerBackend
     {
         $exercises = $this->modelExercise->getAll();
 
-        $teacherIds = array();
+        $teacherIds = [];
         foreach ($exercises as $lesson) {
             $teacherIds[] = intval($lesson->getTeacherId());
         }
         $teacherIds = VSArray::unique($teacherIds);
-        $userModel  = VSModel::load('User');
-        $teachers   = $userModel->getByIds($teacherIds);
+        $modelUser  = VSModel::load('User');
+        $teachers   = $modelUser->getByIds($teacherIds);
 
         VSFileHandler::requestFeatured('exercise', VSArray::keys($exercises));
 
@@ -338,13 +335,13 @@ class VSElearningBackendController extends VSControllerBackend
             $lessons = $this->model->getAll($filters);
             // $categories = $this->modelCategory->getByModule('Article');
 
-            $teacherIds = array();
+            $teacherIds = [];
             foreach ($lessons as $lesson) {
                 $teacherIds[] = intval($lesson->getTeacherId());
             }
             $teacherIds = VSArray::unique($teacherIds);
-            $userModel  = VSModel::load('User');
-            $teachers   = $userModel->getByIds($teacherIds);
+            $modelUser  = VSModel::load('User');
+            $teachers   = $modelUser->getByIds($teacherIds);
 
             $categories          = $this->modelCategory->getByModule('Elearning');
             $modelCategoryObject = VSModel::load($this->modelCategory, 'Object');
@@ -450,10 +447,10 @@ class VSElearningBackendController extends VSControllerBackend
     {
         // Get teachers
         $modelUser = VSModel::load('User');
-        $users     = $modelUser->getByGroupId(VSSetting::s('elearning_teacher_group_id', 1));
+        $teachers  = $modelUser->getByGroupId(VSSetting::s('elearning_teacher_group_id', 1));
 
         $this->view->render('Elearning/class.form', array(
-            'teachers' => $users,
+            'teachers' => $teachers,
         ));
     }
 
@@ -486,34 +483,26 @@ class VSElearningBackendController extends VSControllerBackend
      */
     public function create()
     {
-        $categories = $this->modelCategory->getByModule($this->request->vs(0));
+        // Get subjects
+        $modelSubject = VSModel::load($this->model, 'Subject');
+        $subjects     = $modelSubject->getAll();
         // Get teachers
-        $modelUser = VSModel::load('User');
-        $users     = $modelUser->getByGroupId(VSSetting::s('elearning_teacher_group_id', 1));
+        $modelTeacher = VSModel::load($this->model, 'Teacher');
+        $teachers     = $modelTeacher->getAll();
 
         $this->view->render('Elearning/form', array(
-            'teachers'   => $users,
-            'categories' => $categories,
+            'teachers' => $teachers,
+            'subjects' => $subjects,
         ));
     }
 
     public function index()
     {
-        $filters = VSArray::removeKeys($this->request->get(), array('page', 'vs'));
+        $filters = VSArray::removeKeys($this->request->get(), ['page', 'vs']);
 
-        $lessons = $this->model->getAll($filters);
-
-        $teacherIds = array();
-        foreach ($lessons as $lesson) {
-            $teacherIds[] = intval($lesson->getTeacherId());
-        }
-        $teacherIds = VSArray::unique($teacherIds);
-        $userModel  = VSModel::load('User');
-        $teachers   = $userModel->getByIds($teacherIds);
-
-        $categories          = $this->modelCategory->getByModule('Elearning');
-        $modelCategoryObject = VSModel::load($this->modelCategory, 'Object');
-        $modelCategoryObject->mapItems($lessons, $categories);
+        $filters['load_subjects'] = true;
+        $filters['load_teachers'] = true;
+        $lessons                  = $this->model->getAll($filters);
 
         VSFileHandler::requestFeatured('elearning', VSArray::keys($lessons));
 
@@ -574,7 +563,7 @@ class VSElearningBackendController extends VSControllerBackend
 
     public function postSearch()
     {
-        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), ['vs', 'page']));
         VSRedirect::to(VSRequest::vs(0) . '/search&' . $paramsString);
     }
 
@@ -593,12 +582,12 @@ class VSElearningBackendController extends VSControllerBackend
                 $extra['virtual'] = $this->request->vs(0);
             }
 
-            $list = $this->model->search($title, array(), $extra);
+            $list = $this->model->search($title, [], $extra);
 
             $adminModel = VSModel::load('Admin');
             if (!empty($list)) {
                 // Get authors
-                $authorIds = array();
+                $authorIds = [];
                 foreach ($list as $elearning) {
                     $authorIds[] = intval($elearning->getAuthorId());
                 }
@@ -626,14 +615,16 @@ class VSElearningBackendController extends VSControllerBackend
         $lesson = $this->_checkRequestId();
 
         try {
-            $categories = $this->modelCategory->getByModule($this->request->vs(0));
+            $modelSubject = VSModel::load($this->model, 'Subject');
+            $subjects = $modelSubject->getAll();
+
             // Get teachers
             $modelUser = VSModel::load('User');
             $users     = $modelUser->getByGroupId(VSSetting::s('elearning_teacher_group_id', 1));
             VSFileHandler::request('elearning', $lesson->getId());
 
             $arrData = array(
-                'categories' => $categories,
+                'subjects' => $subjects,
                 'lesson'     => $lesson,
                 'teachers'   => $users,
                 'edit'       => true,
@@ -648,15 +639,15 @@ class VSElearningBackendController extends VSControllerBackend
 
     public function editClass()
     {
-        $id = intval($this->request->vs(2));
+        $class = $this->_checkRequestId($this->modelClass);
+
         try {
-            $class   = $this->modelClass->getItem($id);
-            $userIds = $this->modelClass->getUserById($id);
-            $enRolls = $this->modelClass->getEnrollUsers($class->getId(), $userIds);
-            $limits  = $this->modelClass->getLimitUsers($class->getId(), $userIds);
-            // Get teachers
-            $modelUser = VSModel::load('User');
-            $users     = $modelUser->getByGroupId(VSSetting::s('elearning_teacher_group_id', 1));
+            // ddd($class);
+            // $enRolls = $this->modelClass->getEnrollUsers($class->getId(), $userIds);
+            // $limits  = $this->modelClass->getLimitUsers($class->getId(), $userIds);
+            // // Get teachers
+            // $modelUser = VSModel::load('User');
+            // $users     = $modelUser->getByGroupId(VSSetting::s('elearning_teacher_group_id', 1));
 
             VSFileHandler::requestFeatured('Elearning', VSArray::keys($class->lessons()));
 
@@ -670,7 +661,7 @@ class VSElearningBackendController extends VSControllerBackend
             $this->view->render('Elearning/class.form', $arrData, $class->getId());
         } catch (VSException $e) {
             VSAlert::setError($e->message());
-            VSRedirect::to(VSRequest::vs(0));
+            VSRedirect::to(VSRequest::vs(0) . '/classes');
         }
     }
     public function deleteClass()
@@ -693,7 +684,7 @@ class VSElearningBackendController extends VSControllerBackend
         $classId  = $this->request->vs(2);
         $lessonId = $this->request->get('item_id');
 
-        $response = array('result' => true, 'message' => '');
+        $response = ['result' => true, 'message' => ''];
 
         try {
             $this->modelClass->deleteLesson($classId, $lessonId);
@@ -785,12 +776,12 @@ class VSElearningBackendController extends VSControllerBackend
     public function sendEmail()
     {
         $classId  = $this->request->vs(2);
-        $response = array('result' => true, 'message' => 'Send email cho học viên thành công');
+        $response = ['result' => true, 'message' => 'Send email cho học viên thành công'];
         $class    = $this->modelClass->getItem($classId);
 
         if ($class) {
             $arr_user_class = $this->modelClass->getUserById($classId);
-            if (is_array($arr_user_class) && count($arr_user_class)) {
+            if (is_[$arr_user_class] && count($arr_user_class)) {
                 $modelUser   = VSModel::load('User');
                 $users       = $modelUser->getByIds($arr_user_class);
                 $enroll_code = $this->modelClass->getEnrollUsers($classId, $arr_user_class);
@@ -808,14 +799,14 @@ class VSElearningBackendController extends VSControllerBackend
                         $mail->setMessage($this->view->render('Elearning/send.email', $data, false));
                         $mail->send();
                     } catch (VSException $e) {
-                        $response = array('result' => false, 'message' => 'Send email không thành công');
+                        $response = ['result' => false, 'message' => 'Send email không thành công'];
                     }
                 }
             } else {
-                $response = array('result' => false, 'message' => 'Chưa có học viên trong lớp học');
+                $response = ['result' => false, 'message' => 'Chưa có học viên trong lớp học'];
             }
         } else {
-            $response = array('result' => false, 'message' => 'Lớp học này không tồn tại');
+            $response = ['result' => false, 'message' => 'Lớp học này không tồn tại'];
         }
 
         VSJson::response($response);

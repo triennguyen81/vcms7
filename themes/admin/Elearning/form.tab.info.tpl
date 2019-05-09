@@ -51,6 +51,8 @@
                 <label>{% lang lesson_category = 'Môn học' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                 {% set height = 240 %}
                 {% set categoryPrefix = 'lessons_' %}
+                {% set categories = subjects %}
+                {% set data = lesson %}
                 {% include 'Category/checklist.tpl' %}
             </div>
         </div>

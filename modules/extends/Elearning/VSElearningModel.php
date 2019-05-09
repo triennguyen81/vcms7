@@ -19,8 +19,8 @@ class VSElearningModel extends VSModelBackend
     protected $_categoryObjectTable  = TABLE_PREFIX . 'categories_objects';
     protected $_categoryObjectPrefix = 'categories_objects_';
 
-    protected $_clTableName = TABLE_PREFIX . 'classes_lessons';
-    protected $_clPrefix    = 'classes_lessons_';
+    protected $_tableClassLesson  = TABLE_PREFIX . 'classes_lessons';
+    protected $_prefixClassLesson = 'classes_lessons_';
 
     /**
      * Get instance of object for Singleton.
@@ -44,9 +44,9 @@ class VSElearningModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function search($title = "", $columns = array(), $extra = array())
+    public function search($title = '', $columns = [], $extra = [])
     {
-        $result = array();
+        $result = [];
         // Adding language filter to extra conditions
         // $languageCode = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
         // Converting datetime input value
@@ -85,30 +85,30 @@ class VSElearningModel extends VSModelBackend
         } else {
             if (empty($extra['author']) && empty($extra['from']) && empty($extra['to'])) {
                 throw new VSException(
-                    "Bạn không có lựa chọn nào, hệ thống hiển thị tất cả bài viết",
+                    'Bạn không có lựa chọn nào, hệ thống hiển thị tất cả bài viết',
                     'article_filter_empty'
                 );
             }
 
-            $sql = "SELECT * FROM " . $this->_tableName . " WHERE 1=1 ";
-            // $this->_fieldPrefix . "lang=" . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode()) . " ";
+            $sql = 'SELECT * FROM ' . $this->_tableName . ' WHERE 1=1 ';
+            // $this->_fieldPrefix . 'lang=' . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode()) . ' ';
 
             // if ($this->_entity->hasField('virtual')) {
-            //     $sql .= "AND " . $this->_fieldPrefix . 'virtual=' . $this->doQuote(VSRequest::vs(0)) . " ";
+            //     $sql .= 'AND ' . $this->_fieldPrefix . 'virtual=' . $this->doQuote(VSRequest::vs(0)) . ' ';
             // }
 
             if (!empty($extra['from'])) {
-                $sql .= "AND " . $this->_fieldPrefix . 'created_at>=' . $this->doQuote($from) . " ";
+                $sql .= 'AND ' . $this->_fieldPrefix . 'created_at>=' . $this->doQuote($from) . ' ';
             }
 
             if (!empty($extra['to'])) {
-                $sql .= "AND " . $this->_fieldPrefix . 'created_at<=' . $this->doQuote($to) . " ";
+                $sql .= 'AND ' . $this->_fieldPrefix . 'created_at<=' . $this->doQuote($to) . ' ';
             }
 
             $result = $this->getPagingByCustomSQL($sql);
         }
 
-        $items = array();
+        $items = [];
         if (!empty($result)) {
             if (empty($title)) {
                 foreach ($result as $data) {
@@ -121,9 +121,9 @@ class VSElearningModel extends VSModelBackend
 
             // Get categories
             $categoryModel       = VSModel::load('Category');
-            $modelCategoryObject = VSModel::load($categoryModel, "Object");
+            $modelCategoryObject = VSModel::load($categoryModel, 'Object');
             $requestModule       = VSRequest::vs(0);
-            $categories          = array();
+            $categories          = [];
             if (!empty($requestModule)) {
                 $categories = $categoryModel->getByModule($requestModule);
             }
@@ -132,53 +132,22 @@ class VSElearningModel extends VSModelBackend
         return $items;
     }
 
-    /**
-     * Get related articles of an object.
-     * @param  integer $classId
-     * @return array - List of VSLessionEntity
-     */
-    public function getByClassId($classId = 0)
-    {
-        require_once 'VSClassLesson.php';
-
-        if (empty($classId)) {
-            throw new VSExeption(__METHOD__ . " - Object or object id is empty");
-        }
-
-        $moduleName = VSModule::parseName($classId);
-        $classId    = intval($classId);
-
-        $sql = "SELECT a.*,o.* FROM " . $this->_tableName . " a " .
-        "LEFT JOIN " . $this->_clTableName . " o " .
-        "ON a." . $this->_primaryKey . "=o." . $this->_clPrefix . "lesson_id " .
-        "WHERE o." . $this->_clPrefix . "class_id=" . $classId . " " .
-        "ORDER BY a." . $this->_fieldPrefix . "order DESC," . $this->_primaryKey . " DESC";
-        $data    = $this->query($sql, array($moduleName, $objectId));
-        $lessons = array();
-        foreach ($data as $row) {
-            $item                      = $this->parseEntity($row);
-            $lesson                    = new VSClassLesson($item, $row);
-            $lessons[$lesson->getId()] = $lesson;
-        }
-        return $lessons;
-    }
-
     public function getByCategory($id = 0)
     {
         $categoryModel       = VSModel::load('Category');
-        $modelCategoryObject = VSModel::load($categoryModel, "Object");
+        $modelCategoryObject = VSModel::load($categoryModel, 'Object');
 
         $categories = $categoryModel->getByModule('Elearning');
         if (empty($categories)) {
-            return array();
+            return [];
         }
 
-        $sql = "SELECT l.* FROM " . $this->_tableName . " l " .
-        "LEFT JOIN " . $this->_categoryObjectTable . " co " .
-        "ON co." . $this->_categoryObjectPrefix . "item_id=l." . $this->_primaryKey .
-        " AND co." . $this->_categoryObjectPrefix . "object_type=" . $this->doQuote('Elearning') .
-        " WHERE co." . $this->_categoryObjectPrefix . "categories_id=" . intval($id) .
-        " ORDER BY l." . $this->_fieldPrefix . "order DESC," . $this->_primaryKey . ' DESC';
+        $sql = 'SELECT l.* FROM ' . $this->_tableName . ' l ' .
+        'LEFT JOIN ' . $this->_categoryObjectTable . ' co ' .
+        'ON co.' . $this->_categoryObjectPrefix . 'item_id=l.' . $this->_primaryKey .
+        ' AND co.' . $this->_categoryObjectPrefix . 'object_type=' . $this->doQuote('Elearning') .
+        ' WHERE co.' . $this->_categoryObjectPrefix . 'categories_id=' . intval($id) .
+        ' ORDER BY l.' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
 
         $data    = $this->getPagingByCustomSQL($sql);
         $lessons = $this->parseEntities($data);
@@ -188,7 +157,7 @@ class VSElearningModel extends VSModelBackend
         return $lessons;
     }
 
-    public function getAll($filters = array())
+    public function getAll($filters = [])
     {
         if (isset($filters['category'])) {
             if (is_numeric($filters['category'])) {
@@ -196,22 +165,22 @@ class VSElearningModel extends VSModelBackend
             }
         }
 
-        $sql = "SELECT a.* FROM " . $this->_tableName . " a ";
+        $sql = 'SELECT a.* FROM ' . $this->_tableName . ' a ';
 
         /**
          * Determine condition
          */
-        $condition = array();
+        $condition = [];
 
         if (!empty($filters['ignore_ids'])) {
-            $condition[] = "a." . $this->_primaryKey . " NOT IN (" . VSString::implode(",", $filters['ignore_ids']) . ")";
+            $condition[] = 'a.' . $this->_primaryKey . ' NOT IN (' . VSString::implode(',', $filters['ignore_ids']) . ')';
         }
 
-        $order = "";
+        $order = '';
         // Default sorting
-        $order = "ORDER BY a." . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . " DESC";
+        $order = 'ORDER BY a.' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
         if (VSRequest::get('sort')) {
-            $order = "ORDER BY a." . $this->_fieldPrefix . VSRequest::get('sort') . ' ' . VSRequest::get('order');
+            $order = 'ORDER BY a.' . $this->_fieldPrefix . VSRequest::get('sort') . ' ' . VSRequest::get('order');
         }
 
         $limit = VSSetting::s('elearning_lession_admin_limit', 15);
@@ -225,17 +194,33 @@ class VSElearningModel extends VSModelBackend
         }
 
         if (!empty($condition)) {
-            $sql .= "WHERE " . VSString::implode(" AND ", $condition);
+            $sql .= 'WHERE ' . VSString::implode(' AND ', $condition);
         }
 
-        $sql .= " " . $order;
+        $sql .= ' ' . $order;
 
         $data    = $this->getPagingByCustomSQL($sql, $limit, $paging);
-        $lessons = $this->parseEntities($data);
 
-        $categoryModel       = VSModel::load('Category');
-        $modelCategoryObject = VSModel::load($categoryModel, "Object");
-        $modelCategoryObject->mapItems($lessons, $categories);
+        $lessons = [];
+        $teacherIds = [];
+        foreach($data as $row) {
+            $lesson = $this->parseEntity($row);
+            $teacherIds[] = $lesson->getTeacherId();
+            $lessons[$lesson->getId()] = $lesson;
+        }
+
+        if(!empty($filters['load_subjects'])) {
+            $modelSubject = VSModel::load($this, 'Subject');
+            $modelSubject->loadByLessons($lessons);
+        }
+
+        if(!empty($filters['load_teachers'])) {
+            $modelTeacher = VSModel::load('User');
+            $teachers = $modelTeacher->getByIds($teacherIds);
+            foreach($lessons as $lesson) {
+                $lesson->addTeacher($teachers[$lesson->getTeacherId()]);
+            }
+        }
 
         return $lessons;
     }
@@ -243,8 +228,8 @@ class VSElearningModel extends VSModelBackend
     public function getItem($itemId = 0, $reload = false)
     {
         $lesson        = parent::getItem($itemId, $reload);
-        $modelExercise = VSModel::load($this, "Exercise");
-        $exercise      = $modelExercise->getExerciseObjects('lesson', array($lesson->getId()));
+        $modelExercise = VSModel::load($this, 'Exercise');
+        $exercise      = $modelExercise->getExerciseObjects('lesson', [$lesson->getId()]);
         $lesson->addExercises($exercise);
         return $lesson;
     }

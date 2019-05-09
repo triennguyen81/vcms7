@@ -33,28 +33,18 @@
 
              <div class="nav-tabs-custom">
                 <ul class="nav nav-tabs">
-                    <li class="active">
-                        <a id="tab-class-info" href="#class-info" data-toggle="tab">{% lang elearning_class_tab_detail = 'Nội dung chính' %}</a>
-                    </li>
-                    <li>
-                        <a id="tab-class-user" href="#class-user" data-toggle="tab">{% lang elearning_class_tab_user = 'Học viên' %}</a>
-                    </li>
-                    <li>
-                        <a id="tab-class-lesion" href="#class-lession" data-toggle="tab">{% lang elearning_class_tab_lession = 'Bài giảng' %}</a>
-                    </li>
-                    <li>
-                        <a id="tab-class-exercises" href="#class-exercises" data-toggle="tab">{% lang elearning_class_tab_exercises = 'Bài tập' %}</a>
-                    </li>
-                    <li>
-                        <a id="tab-class-teacher" href="#class-teacher" data-toggle="tab">{% lang elearning_class_tab_teacher = 'Giáo viên' %}</a>
-                    </li>
+					<li class="active"><a id="tab-class-info" href="#class-info" data-toggle="tab">{% lang elearning_class_tab_detail = 'Nội dung chính' %}</a> </li>
+                    <li><a id="tab-class-teacher" href="#class-teacher" data-toggle="tab">{% lang elearning_class_tab_teacher = 'Giáo viên' %}</a> </li>
+					<li><a id="tab-class-lesion" href="#class-lession" data-toggle="tab">{% lang elearning_class_tab_lession = 'Bài giảng' %}</a> </li>
+					<li><a id="tab-class-exercises" href="#class-exercises" data-toggle="tab">{% lang elearning_class_tab_exercises = 'Bài tập' %}</a> </li>
+					<li><a id="tab-class-user" href="#class-user" data-toggle="tab">{% lang elearning_class_tab_user = 'Học viên' %}</a></li>
                 </ul>
                 <div class="tab-content">
                     {% include 'Elearning/class.tab.info.tpl' %}
                     {% include 'Elearning/class.tab.teacher.tpl' %}
                     {% include 'Elearning/class.tab.user.tpl' %}
                     {% include 'Elearning/class.tab.lesson.tpl' %}
-                    {% include 'Elearning/class.tab.exercies.tpl' %}
+                    {% include 'Elearning/class.tab.exercise.tpl' %}
                 </div>
             </div>
 

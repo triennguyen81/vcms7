@@ -22,7 +22,7 @@ class VSElearningPublicController extends VSControllerPublic
 
         $categories=$this->modelCategory->getByModule('elearning');
         array_shift($categories);
-        $ids=array();
+        $ids=[];
         foreach ($categories as $key => $value) {
             $ids[]=$value->getId();
         }
@@ -42,7 +42,7 @@ class VSElearningPublicController extends VSControllerPublic
     public function subjects(){
         $categories=$this->modelCategory->getByModule('elearning');
         array_shift($categories);
-        $ids=array();
+        $ids=[];
         foreach ($categories as $key => $value) {
             $ids[]=$value->getId();
         }
@@ -60,13 +60,13 @@ class VSElearningPublicController extends VSControllerPublic
     }
 
     public function postGetReply(){
-        $answers=$this->modelAnswer->getByObjects('answer',array(intval(VSRequest::post('id'))));
+        $answers=$this->modelAnswer->getByObjects('answer',[intval(VSRequest::post('id'])));
 
         if(empty($answers)){
             echo $this->lang->t('elearning_reply_not_found','Không có trả lời mới nào từ giảng viên');
             exit;
         }
-        $userIds=array();
+        $userIds=[];
             if($answers){
                 foreach ($answers as $key => $value) {
                     $userIds[]=$value->getUserId();
@@ -102,10 +102,10 @@ class VSElearningPublicController extends VSControllerPublic
                 $answer=$this->modelAnswer->getItem($answerId);
                 $exercise=$this->modelExercise->getItem($exerciseId);
                 $teacher=$this->modelUser->getItem($exercise->getTeacherId());
-                $answers=$this->modelAnswer->getByObjects('exercise',array($exercise->getId()));
+                $answers=$this->modelAnswer->getByObjects('exercise',[$exercise->getId()]);
                 $exercise->addAnswers($answers);
 
-                $userIds=array();
+                $userIds=[];
                 if($answers){
                     foreach ($answers as $key => $value) {
                         $userIds[]=$value->getUserId();
@@ -149,10 +149,10 @@ class VSElearningPublicController extends VSControllerPublic
             $this->view->setMetaDescription($exercise->getTitle());
             $this->view->setMetaKeyword($exercise->getTitle());
 
-            $answers=$this->modelAnswer->getByObjects('exercise',array($exercise->getId()));
+            $answers=$this->modelAnswer->getByObjects('exercise',[$exercise->getId()]);
             $exercise->addAnswers($answers);
 
-            $userIds=array();
+            $userIds=[];
             if($answers){
                 foreach ($answers as $key => $value) {
                     $userIds[]=$value->getUserId();
@@ -180,14 +180,14 @@ class VSElearningPublicController extends VSControllerPublic
             $class=$this->modelClass->getItem($id);
 
             if($class){
-                $exercises = $this->modelExercise->getExerciseObjects('class',array($id));
+                $exercises = $this->modelExercise->getExerciseObjects('class',[$id]);
 
                 $this->view->setTitle($class->getTitle());
                 $this->view->setTitleTag($class->getTitle(). $titleTagSuffix);
                 $this->view->setMetaDescription($class->getTitle());
                 $this->view->setMetaKeyword($class->getTitle());
 
-                $this->view->render('elearning/exercise.group',array('exercises'=>$exercises));
+                $this->view->render('elearning/exercise.group',['exercises'=>$exercises]);
             }else{
 
             }
@@ -207,7 +207,7 @@ class VSElearningPublicController extends VSControllerPublic
         $this->view->setMetaKeyword($this->lang->t($this->request->vs(0) . 'exercise_groups_meta_keyword', 'Nhóm bài tập, trực tuyến'));
 
 
-        $this->view->render('elearning/exercise',array('classUser'=>$classUser));
+        $this->view->render('elearning/exercise',['classUser'=>$classUser]);
     }
 
     public function index(){
@@ -221,7 +221,7 @@ class VSElearningPublicController extends VSControllerPublic
         $this->view->setMetaDescription($this->lang->t($this->request->vs(0) . '_meta_description', 'Lớp học trực tuyến'));
         $this->view->setMetaKeyword($this->lang->t($this->request->vs(0) . '_meta_keyword', 'Lớp học, đào tạo, trực tuyến'));
 
-        $this->view->make(array('class'=>$classUser));
+        $this->view->make(['class'=>$classUser]);
 	}
 
     public function detail(){
@@ -231,7 +231,7 @@ class VSElearningPublicController extends VSControllerPublic
 
         $classUser = $this->modelClass->getClassOfUser($user);
         if(!in_array($classId, array_keys($classUser))){
-            $this->view->render('elearning/detail',array('errors'=>$this->lang->t('eleaning_not_in_class','Bạn chưa đăng ký lớp học này')));
+            $this->view->render('elearning/detail',['errors'=>$this->lang->t('eleaning_not_in_class','Bạn chưa đăng ký lớp học này']));
         }
 
         try{
@@ -239,13 +239,13 @@ class VSElearningPublicController extends VSControllerPublic
 
             if($class instanceof VSElearningClassEntity){
                if(!$this->modelClass->isEnrolled($user, $class)){
-                 $this->view->render('elearning/input.Enroll', array('classid'=>$classId));
+                 $this->view->render('elearning/input.Enroll', ['classid'=>$classId]);
 
                }
                $lesson = $this->request->get('lesson');
                if(isset($lesson) && is_numeric($lesson)){
                     $lessionDetail = $this->model->getItem($lesson);
-                    $videoLesson = VSFile::getInstance()->getRepresentative('elearning', array($lesson));
+                    $videoLesson = VSFile::getInstance()->getRepresentative('elearning', [$lesson]);
                     $teacherId = $lessionDetail->getTeacherId();
                     $teacher = $this->modelUser->getItem($teacherId);
                }
@@ -282,7 +282,7 @@ class VSElearningPublicController extends VSControllerPublic
                 $errors[] = $this->lang->t('error_wrong_Enroll_Code', "Mã vào lớp bạn nhập không đúng");
 
                 VSAlert::setError($errors);
-                $this->view->render('elearning/input.Enroll', array('classid'=>$classId));
+                $this->view->render('elearning/input.Enroll', ['classid'=>$classId]);
             }
 
         } catch(Exception $e){
