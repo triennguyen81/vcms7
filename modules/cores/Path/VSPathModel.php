@@ -391,7 +391,7 @@ class VSPathModel extends VSPath
         }
 
         $data = [$field => $value];
-        $this->update($data, [$this->_primaryKey => intval($itemId]));
+        $this->update($data, [$this->_primaryKey => intval($itemId)]);
         $item = $this->getItem($itemId, true);
         if ($field == $this->_fieldPrefix . 'alias') {
             return $item->getAlias();
