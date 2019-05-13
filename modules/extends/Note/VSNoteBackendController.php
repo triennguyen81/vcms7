@@ -61,7 +61,7 @@ class VSNoteBackendController extends VSControllerBackend
             $listId = $this->modelList->add(['name' => $name]);
             $list = $this->modelList->getItem($listId);
             $result['html'] = $this->view->render('Note/list', array(
-                'lists' => [$list->getId(] => $list)
+                'lists' => [$list->getId() => $list]
             ), false);
         }
         catch(VSException $e) {

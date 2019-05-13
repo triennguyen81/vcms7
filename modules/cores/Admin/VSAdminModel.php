@@ -261,8 +261,8 @@ class VSAdminModel extends VSAdmin
         }
 
         $this->update(
-            [$this->_fieldPrefix . 'last_login' => date('Y-m-d H:i:s']),
-            [$this->_primaryKey => intval($adminId])
+            [$this->_fieldPrefix . 'last_login' => date('Y-m-d H:i:s')],
+            [$this->_primaryKey => intval($adminId)]
         );
     }
 

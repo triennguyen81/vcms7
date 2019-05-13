@@ -49,7 +49,7 @@ class VSBusinessPublicController extends VSControllerPublic
 
             if (VSModule::checkInstall('Attribute') && VSSetting::s($moduleName . '_allow_select_attribute', 0)) {
                 $modelAttribute = VSModel::load('Attribute');
-                $modelAttribute->loadByObjects([$business->getId(] => $business));
+                $modelAttribute->loadByObjects([$business->getId() => $business]);
             }
 
             $vars = array(

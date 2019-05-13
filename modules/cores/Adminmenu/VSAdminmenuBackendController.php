@@ -52,7 +52,7 @@ class VSAdminmenuBackendController extends VSControllerBackend
             $item->setTitle($value);
             VSJson::response(['value' => $value]);
         } catch (VSException $e) {
-            VSJson::response(['status' => 'error', 'msg' => $e->message(]));
+            VSJson::response(['status' => 'error', 'msg' => $e->message()]);
         }
     }
 

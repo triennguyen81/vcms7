@@ -312,7 +312,7 @@ class VSContactBackendController extends VSControllerBackend
             $data = $this->model->getItem($id);
 
             if (VSModule::checkInstall('Attribute') && VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 0)) {
-                VSModel::load('Attribute')->loadByObjects([$data->getId(] => $data));
+                VSModel::load('Attribute')->loadByObjects([$data->getId() => $data]);
             }
         } catch (VSException $e) {
             VSAlert::setError($e->message());

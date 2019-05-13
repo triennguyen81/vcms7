@@ -126,7 +126,7 @@ class VSCoursePublicController extends VSControllerPublic
             $modelAttribute = VSModel::load('Attribute');
 
             if (VSSetting::s($moduleName . '_category_allow_select_attribute', 0)) {
-                $modelAttribute->loadByObjects([$category->getId(] => $category));
+                $modelAttribute->loadByObjects([$category->getId() => $category]);
 
                 // if category has attribute pagesize then reset limit show list articles
                 if ($category->attribute('pagesize') instanceof VSAttribute) {

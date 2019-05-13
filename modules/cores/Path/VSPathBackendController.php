@@ -390,7 +390,7 @@ class VSPathBackendController extends VSControllerBackend
     //         $value = $model->editField($id, $name, $value);
     //         VSJson::response(['value' => $value]);
     //     } catch (VSException $e) {
-    //         VSJson::response(['status' => 'error', 'msg' => $e->message(]));
+    //         VSJson::response(['status' => 'error', 'msg' => $e->message()]);
     //     }
     // }
 

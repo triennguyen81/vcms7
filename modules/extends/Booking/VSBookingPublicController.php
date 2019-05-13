@@ -247,7 +247,7 @@ class VSBookingPublicController extends VSControllerPublic
                     $booking = $this->model->getItem($bookingId);
 
                     if (VSModule::checkInstall('Attribute') && VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 0)) {
-                        VSModel::load('Attribute')->loadByObjects([$booking->getId(] => $booking));
+                        VSModel::load('Attribute')->loadByObjects([$booking->getId() => $booking]);
                     }
                     // Send notification to admin email
                     $mail = VSMail::getInstance();

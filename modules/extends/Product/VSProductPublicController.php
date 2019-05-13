@@ -245,7 +245,7 @@ class VSProductPublicController extends VSControllerPublic
                 $modelAttribute = VSModel::load('Attribute');
                 $modelAttribute->loadByObjects($products);
                 $modelAttribute->loadByObjects($categories);
-                $modelAttribute->loadByObjects([$parentCategory->getId(] => $parentCategory));
+                $modelAttribute->loadByObjects([$parentCategory->getId() => $parentCategory]);
             }
 
             // Get category path to build breadcrumb
@@ -377,7 +377,7 @@ class VSProductPublicController extends VSControllerPublic
         if (VSModule::checkInstall('Attribute')) {
             $modelAttribute = VSModel::load('Attribute');
             $modelAttribute->loadByObjects($products);
-            $modelAttribute->loadByObjects([$category->getId(] => $category));
+            $modelAttribute->loadByObjects([$category->getId() => $category]);
         }
 
         // Get tags
@@ -436,7 +436,7 @@ class VSProductPublicController extends VSControllerPublic
         // Load attribute for products
         if (VSModule::checkInstall('Attribute')) {
             $modelAttribute = VSModel::load('Attribute');
-            $modelAttribute->loadByObjects([$product->getId(] => $product));
+            $modelAttribute->loadByObjects([$product->getId() => $product]);
 
             if (VSSetting::s(VSRequest::vs(0) . '_public_detail_load_attribute_for_related_products', 0)) {
                 $modelAttribute->loadByObjects($product->getRelatedProducts());

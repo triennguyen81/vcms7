@@ -66,7 +66,7 @@ class VSArticleTrackingModel extends VSModelBackend {
          $trackingData = VSArray::first($data);
          $trackingData[$this->_fieldPrefix.'views']++;
          $tracking = $this->parseEntity($trackingData);
-         $this->edit($tracking->getId(), ['views' => $tracking->getViews(]));
+         $this->edit($tracking->getId(), ['views' => $tracking->getViews()]);
 
          $article->setTracking($tracking);
 

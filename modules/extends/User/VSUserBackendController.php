@@ -270,7 +270,7 @@ class VSUserBackendController extends VSControllerBackend
     {
         try {
             $user = $this->model->getItem(intval(VSRequest::vs(2)));
-            $this->modelGroup->loadForUsers([$user->getId(] => $user));
+            $this->modelGroup->loadForUsers([$user->getId() => $user]);
 
             $viewData = array(
                 'data'   => $user,

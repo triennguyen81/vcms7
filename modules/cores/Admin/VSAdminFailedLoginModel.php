@@ -33,7 +33,7 @@ class VSAdminFailedLoginModel extends VSModelBackend
      */
     public function loadByAdmins($admins = []) {
         if(empty($admins)) return [];
-        
+
         $sql = 'SELECT * FROM '.$this->_tableName.'
             WHERE '.$this->_fieldPrefix.'admin_id IN ('.VSString::implode(',', VSArray::keys($admins)).')
             ORDER BY '.$this->_fieldPrefix.'lock_until DESC, '.$this->_primaryKey.' DESC';
@@ -59,7 +59,7 @@ class VSAdminFailedLoginModel extends VSModelBackend
      */
     public function getLast($adminId = 0)
     {
-        $data = $this->first([], [$this->_fieldPrefix . 'admin_id' => intval($adminId]));
+        $data = $this->first([], [$this->_fieldPrefix . 'admin_id' => intval($adminId)]);
 
         if (empty($data)) {
             return false;
@@ -137,7 +137,7 @@ class VSAdminFailedLoginModel extends VSModelBackend
             return;
         }
 
-        return $this->massDelete([$this->_fieldPrefix . 'admin_id' => intval($adminId]));
+        return $this->massDelete([$this->_fieldPrefix . 'admin_id' => intval($adminId)]);
     }
 
     /**

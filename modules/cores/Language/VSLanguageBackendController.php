@@ -145,7 +145,7 @@ class VSLanguageBackendController extends VSControllerBackend
             $value = $this->lang->t($key);
             VSJson::response(['value' => $value]);
         } catch (VSException $e) {
-            VSJson::response(['status' => 'error', 'msg' => $e->message(]));
+            VSJson::response(['status' => 'error', 'msg' => $e->message()]);
         }
     }
 
@@ -298,7 +298,7 @@ class VSLanguageBackendController extends VSControllerBackend
                 'langitems' => $langItems,
             ));
         } catch (VSException $e) {
-            $this->view->render('language/error', ['error' => $e->message(]));
+            $this->view->render('language/error', ['error' => $e->message()]);
         }
     }
 

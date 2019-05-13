@@ -114,7 +114,7 @@ class VSAttributeModel extends VSModelBackend
         ' WHERE ' . $this->_objectPrefix . 'attribute_id=?' .
         ' AND ' . $this->_objectPrefix . 'value=?';
 
-        $result = $this->query($sql, [intval($attributeId], intval($itemId)));
+        $result = $this->query($sql, [intval($attributeId), intval($itemId)]);
         if ($result === false) {
             throw new VSException(__METHOD__ . ' - An error occur while deleting attribute objects');
         }

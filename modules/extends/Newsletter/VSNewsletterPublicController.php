@@ -43,7 +43,7 @@ class VSNewsletterPublicController extends VSControllerPublic
             VSFileHandler::request('Newsletter', $newsletter->getId());
             $this->modelContent->loadByCategories($categories, $newsletter->getId(), ['status' => 1]);
 
-            $this->model->loadObjects('Article', [$newsletter->getId(] => $newsletter));
+            $this->model->loadObjects('Article', [$newsletter->getId() => $newsletter]);
             if (!empty($newsletter->getObjects('Article'))) {
                 VSFileHandler::requestFeatured('Article', VSArray::keys($newsletter->getObjects('Article')));
             }
@@ -68,7 +68,7 @@ class VSNewsletterPublicController extends VSControllerPublic
             VSFileHandler::request('Newsletter', $newsletter->getId());
             $this->modelContent->loadByCategories($categories, $newsletter->getId(), ['status' => 1]);
 
-            $this->model->loadObjects('Article', [$newsletter->getId(] => $newsletter));
+            $this->model->loadObjects('Article', [$newsletter->getId() => $newsletter]);
             if (!empty($newsletter->getObjects('Article'))) {
                 VSFileHandler::requestFeatured('Article', VSArray::keys($newsletter->getObjects('Article')));
             }
@@ -102,7 +102,7 @@ class VSNewsletterPublicController extends VSControllerPublic
             VSFileHandler::request('Newsletter', $newsletter->getId());
             $this->modelContent->loadByCategories($categories, $newsletter->getId(), ['status' => 1]);
 
-            $this->model->loadObjects('Article', [$newsletter->getId(] => $newsletter));
+            $this->model->loadObjects('Article', [$newsletter->getId() => $newsletter]);
             if (!empty($newsletter->getObjects('Article'))) {
                 VSFileHandler::requestFeatured('Article', VSArray::keys($newsletter->getObjects('Article')));
             }
