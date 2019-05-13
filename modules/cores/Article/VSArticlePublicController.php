@@ -240,7 +240,7 @@ class VSArticlePublicController extends VSControllerPublic
 
             // Load attribute for this category
             if (isset($this->modelAttribute) && VSSetting::s($moduleName . '_category_allow_select_attribute', 0)) {
-                $this->modelAttribute->loadByObjects([$category->getId(] => $category));
+                $this->modelAttribute->loadByObjects([ $category->getId() => $category ]);
 
                 // if category has attribute pagesize then reset limit show list articles
                 if ($category->attribute('pagesize') instanceof VSAttribute) {
@@ -338,7 +338,7 @@ class VSArticlePublicController extends VSControllerPublic
         // Load attribute for this category
         if (VSSetting::s($moduleName . '_category_allow_select_attribute', 0)) {
             $modelAttribute = VSModel::load('Attribute');
-            $modelAttribute->loadByObjects([$category->getId(] => $category));
+            $modelAttribute->loadByObjects([$category->getId() => $category]);
 
             // if category has attribute pagesize then reset limit show list articles
             if ($category->attribute('pagesize') instanceof VSAttribute) {
@@ -456,7 +456,7 @@ class VSArticlePublicController extends VSControllerPublic
             }
 
             if (VSSetting::s($moduleName . '_public_view_detail_load_tags', 0)) {
-                $this->modelTag->loadByObjects([$article->getId(] => $article));
+                $this->modelTag->loadByObjects([$article->getId() => $article]);
             }
 
             // This script moved to here from VSArticlePublicModel::getItem()
@@ -485,13 +485,13 @@ class VSArticlePublicController extends VSControllerPublic
             if (VSSetting::s($moduleName . '_has_related_product', 0)
                 && VSModule::checkInstall('Product')) {
                 $modelProduct = VSModel::load('Product');
-                $products     = $modelProduct->loadRelatedProducts([$article->getId(] => $article));
+                $products     = $modelProduct->loadRelatedProducts([$article->getId() => $article]);
                 VSFileHandler::requestFeatured('Product', VSArray::keys($products));
             }
 
             if (isset($this->modelAttribute) && VSSetting::s($moduleName . '_public_detail_load_attributes', 0)) {
                 $this->modelAttribute = VSModel::load('Attribute');
-                $this->modelAttribute->loadByObjects([$article->getId(] => $article));
+                $this->modelAttribute->loadByObjects([$article->getId() => $article]);
             }
 
             $limit    = VSSetting::s($moduleName . '_public_detail_other_limit', 5);
@@ -531,7 +531,7 @@ class VSArticlePublicController extends VSControllerPublic
                 $filters = array(
                     'limit'        => $limit,
                     'category_ids' => $article->parentIds(),
-                    'modules'      => [$this->request->vs(0]),
+                    'modules'      => [$this->request->vs(0)],
                     'sort'         => ['id' => 'ASC'],
                     'other'        => array(
                         'id' => '>' . $article->getId(),
@@ -551,7 +551,7 @@ class VSArticlePublicController extends VSControllerPublic
                 $filters = array(
                     'limit'        => $limit,
                     'category_ids' => $article->parentIds(),
-                    'modules'      => [$this->request->vs(0]),
+                    'modules'      => [$this->request->vs(0)],
                     'other'        => array(
                         'id' => '<' . $article->getId(),
                     ),
@@ -560,7 +560,7 @@ class VSArticlePublicController extends VSControllerPublic
                 $olderArticles     = $this->model->getAll($filters);
                 $noOfOlderArticles = count($olderArticles);
                 if ($noOfOlderArticles < $limit) {
-                    $olderArticles += $this->model->virtualFilters([$this->request->vs(0]))->getRecent(
+                    $olderArticles += $this->model->virtualFilters([$this->request->vs(0)])->getRecent(
                         $limit - $noOfOlderArticles,
                         false, [$article->getId()]
                     );

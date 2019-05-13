@@ -343,7 +343,7 @@ class VSArticlePublicModel extends VSModelPublic
         $modelCategoryObject = VSModel::load($modelCategory, 'Object');
 
         $categories = $modelCategory->getByModule($moduleName);
-        $modelCategoryObject->mapItems([$article->getId(] => $article), $categories);
+        $modelCategoryObject->mapItems([$article->getId() => $article], $categories);
     }
     /**
      * Overwrite method of parent.

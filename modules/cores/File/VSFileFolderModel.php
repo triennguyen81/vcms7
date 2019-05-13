@@ -126,7 +126,7 @@ class VSFileFolderModel extends VSBinaryTree {
 			throw new VSException('Không tìm thấy thư mục với ID được cung cấp', 'file_folder_not_found');
 		}
 
-		$this->countFiles([$folder->getId(] => $folder));
+		$this->countFiles([$folder->getId() => $folder]);
 
 		return $folder;
 	}

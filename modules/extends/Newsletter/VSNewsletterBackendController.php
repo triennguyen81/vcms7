@@ -108,7 +108,7 @@ class VSNewsletterBackendController extends VSControllerBackend
 
         try {
             $newsletter = $this->model->getItem($id);
-            $this->model->loadObjects('Article', [$newsletter->getId(] => $newsletter));
+            $this->model->loadObjects('Article', [$newsletter->getId() => $newsletter]);
             if (!empty($newsletter->getObjects('Article'))) {
                 VSFileHandler::requestFeatured('Article', VSArray::keys($newsletter->getObjects('Article')));
             }
@@ -137,7 +137,7 @@ class VSNewsletterBackendController extends VSControllerBackend
 
         try {
             $newsletter = $this->model->getItem($newsletterId);
-            $this->model->loadObjects('Article', [$newsletter->getId(] => $newsletter));
+            $this->model->loadObjects('Article', [$newsletter->getId() => $newsletter]);
             if (!empty($newsletter->getObjects('Article'))) {
                 VSFileHandler::requestFeatured('Article', VSArray::keys($newsletter->getObjects('Article')));
             }
