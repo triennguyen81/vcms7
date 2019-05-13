@@ -33,7 +33,7 @@ class VSCommentBackendController extends VSControllerBackend
     }
 
     public function postSend() {
-        $posts = array();
+        $posts = [];
         foreach($this->request->post('data') as $field) {
             $posts[$field['name']] = $field['value'];
         }
@@ -49,7 +49,7 @@ class VSCommentBackendController extends VSControllerBackend
 
             $id = $this->model->add($posts);
             $item = $this->model->getItem($id);
-            $this->view->render('Comment/response',array('list' => array($item)));
+            $this->view->render('Comment/response',['list' => [$item]);
         }
         catch(VSException $e) {
             VSResponse::headerCode(400);

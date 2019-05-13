@@ -37,11 +37,11 @@ class VSProfileBackendController extends VSControllerBackend
         $page = $this->request->get('page');
         $ignoreIds = $this->request->get('ignore_ids');
 
-        if(strlen($keyword) < 3) return VSJson::response(array());
+        if(strlen($keyword) < 3) return VSJson::response([]);
 
         $admins = $this->model->suggest($keyword, $ignoreIds);
 
-        $result = array();
+        $result = [];
         foreach($admins as $admin) {
             $a['id'] = $admin->getId();
             $a['text'] = $admin->getFirstName().' '.$admin->getLastName();
@@ -55,7 +55,7 @@ class VSProfileBackendController extends VSControllerBackend
      * For quick create admin account through ajax.
      */
     public function postQuickSave() {
-        $result = array('status' => true, 'message' => '');
+        $result = ['status' => true, 'message' => ''];
         $valid = array(
             'first_name' => 'required'
         );

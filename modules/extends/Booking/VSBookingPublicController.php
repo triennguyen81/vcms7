@@ -92,7 +92,7 @@ class VSBookingPublicController extends VSControllerPublic
 		$validator = VSValidate::getInstance();
 		$data      = $validator->run($postData, $valid);
 
-		$errors = array();
+		$errors = [];
 		if ($data === false) {
 			$errors = $validator->getErrors($this);
 
@@ -111,7 +111,7 @@ class VSBookingPublicController extends VSControllerPublic
 		$currentBookings      = $this->model->getByDateRange($dateRange, $business);
         $bookingHandler = VSBookingHandler::add($currentBookings);
 		// $dtNow       = VSDatetime::create();
-		// $currentBook = array();
+		// $currentBook = [];
 		// foreach ($booked as $key => $value) {
 		// 	$dt            = VSDatetime::createFromFormat('Y-m-d H:i:s', $value->getBook());
 		// 	$currentBook[] = intval($dt->format('d') - $dtNow->format('d')) * 24 + intval($dt->format('H'));
@@ -160,13 +160,13 @@ class VSBookingPublicController extends VSControllerPublic
                 // Just make sure the group existed in database
                 $groupSelected = $attributeGroupModel->getItem($groupSelectedId);
                 $attributes    = $attributeModel->getByGroupId($groupSelected->getId());
-                $keyAttributes = array();
+                $keyAttributes = [];
 
                 foreach ($attributes as $attr) {
                     $keyAttributes[$attr->getKey()] = $attr;
                 }
 
-                $attributeValues = array();
+                $attributeValues = [];
                 foreach ($attributes as $attribute) {
                     $attributeValues[$attribute->getId()] = isset($data['attribute_' . $attribute->getId()]) ? $data['attribute_' . $attribute->getId()] : '';
                 }
@@ -213,10 +213,10 @@ class VSBookingPublicController extends VSControllerPublic
         // Check if current request is from ajax
         $isAjax = empty($this->request->post('ajax')) ? false : true;
         if ($isAjax) {
-            $result = array('status' => true, 'message' => '');
+            $result = ['status' => true, 'message' => ''];
         }
 
-        $errors = array();
+        $errors = [];
         $valid  = array(
             'name'  => 'required',
             'email' => 'required|valid_email',
@@ -247,7 +247,7 @@ class VSBookingPublicController extends VSControllerPublic
                     $booking = $this->model->getItem($bookingId);
 
                     if (VSModule::checkInstall('Attribute') && VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 0)) {
-                        VSModel::load('Attribute')->loadByObjects(array($booking->getId() => $booking));
+                        VSModel::load('Attribute')->loadByObjects([$booking->getId(] => $booking));
                     }
                     // Send notification to admin email
                     $mail = VSMail::getInstance();

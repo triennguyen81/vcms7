@@ -36,7 +36,7 @@ class VSCourseAnnouncementModel extends VSModelBackend
     {
         $modelAdmin = VSModel::load('Admin');
 
-        $authorIds = array();
+        $authorIds = [];
 
         foreach ($data as $item) {
             $authorIds[] = $item->getAuthorId();

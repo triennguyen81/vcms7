@@ -32,9 +32,9 @@ class VSCredentialInstall  extends VSInstaller implements VSInstallerInterface {
         $this->_setClass($this);
         $this->_setVersion('1.1'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
-        $this->_setDependencies(array('Admin'));
+        $this->_setDependencies(['Admin']);
         // ->_setParentClass('SampleClass');
-        // ->_setDependencies(array('article'));
+        // ->_setDependencies(['article']);
         parent::__construct();
     }
 
@@ -58,17 +58,17 @@ class VSCredentialInstall  extends VSInstaller implements VSInstallerInterface {
                 ->addColumn('share_type')->setTinyInt(1)->notNull()->defaultValue(0)->addComment('Kiểu chia sẻ: 0-Private|1-Specific group or User|2-Public')
                 ->addColumn('note')->setVarchar(512)->addComment('Ghi chú')
                 ->addCreatedAt()->addUpdatedAt()
-                ->addIndex(array('name','description'),'credential_ft_search')->fullText()
-                ->addIndex(array('username','alternative','location'),'credential_search')
+                ->addIndex(['name','description'],'credential_ft_search')->fullText()
+                ->addIndex(['username','alternative','location'],'credential_search')
             ->addTable('credentials_shares')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('credential_id')->setInt(11)->unsigned()->addComment('Id đăng nhập')
                 ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng')
                 ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID được chia sẻ')
                 ->addColumn('permission')->setTinyInt(3)->unsigned()->notNull()->defaultValue(1)->addComment('Quyền chia sẻ')
                 ->addCreatedAt()
-                ->addIndex(array('credential_id','object_type','object_id'))->unique()
-                ->addIndex(array('credential_id','object_type','object_id','permission'))
-                ->addIndex(array('object_type','object_id'))
+                ->addIndex(['credential_id','object_type','object_id'])->unique()
+                ->addIndex(['credential_id','object_type','object_id','permission'])
+                ->addIndex(['object_type','object_id'])
                 ->addForeignKey('credential_id','id','credentials')->fkDelete('CASCADE')->fkUpdate('CASCADE')
 		->addVersion('1.0.1')
 			->addTable('credential_request_shares')->setPrimaryKey('id')->setInt(11)->unsigned()

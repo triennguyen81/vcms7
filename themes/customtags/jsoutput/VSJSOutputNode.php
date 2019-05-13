@@ -50,7 +50,7 @@ class VSJSOutputNode extends \Twig_Node
         $cacheURL = 'cache/javascripts/'.$value;
 
         VSMinifyJS::createFile($cacheFilePath);
-
-        echo '<script type="text/javascript" src="'.$cacheURL.'"></script>';
+        
+        echo '<script src="'.$cacheURL.'"></script>';
     }
 }

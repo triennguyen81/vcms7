@@ -24,7 +24,8 @@ class VSEntity
      * Module name that entity belong to, just for identify module
      * @var string
      */
-    private $__moduleName = '';
+    protected $_moduleName = '';
+
     /**
      * List of parent ids that entity belong to
      * @var array
@@ -232,7 +233,7 @@ class VSEntity
      */
     public function setModuleName($name = '')
     {
-        $this->__moduleName = $name;
+        $this->_moduleName = $name;
     }
 
     /**
@@ -241,7 +242,7 @@ class VSEntity
      */
     public function getModuleName()
     {
-        return $this->__moduleName;
+        return $this->_moduleName;
     }
 
     /**
@@ -306,7 +307,7 @@ class VSEntity
         $this->__itemSlug = VSPath::getInstance()->getItemSlug($this, $returnModuleSlug);
         if(VSString::has($this->__itemSlug, 'http://')
         || VSString::has($this->__itemSlug, 'https://')) return $this->__itemSlug;
-        
+
         if(defined('VS_VCMS') && null === $this->__languageSlug) {
             $this->__itemSlug = VSLanguagePublic::getInstance()->getLanguage()->getItemSlug().'/'.$this->__itemSlug;
         }
@@ -322,7 +323,7 @@ class VSEntity
      */
     private function __setModuleName($moduleName = '')
     {
-        $this->__moduleName = $moduleName;
+        $this->_moduleName = $moduleName;
     }
 
     /**

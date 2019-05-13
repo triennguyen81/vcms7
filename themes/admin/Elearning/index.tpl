@@ -65,7 +65,7 @@
                         <td><a title="{% lang lesson_edit_hint = 'Bấm vào đây để chỉnh sửa tiêu đề' %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a></td>
                         <td>
                             <a title="{% lang lesson_view_teacher = 'Xem bài giảng bởi' %} {% if row.getTeacherId == 0 %}{% lang elearning_no_teacher = 'Chưa có' %}{% else %}{{ teachers[row.getTeacherId].getName }}{% endif %}" href="{{MODULE_URL}}&teacher={{ row.getTeacherId }}">
-                                {{ row.getTeacherId ? teachers[row.getTeacherId].getName }}
+                                {{ row.teacher.getName }}
                             </a>
                         </td>
                         <td>

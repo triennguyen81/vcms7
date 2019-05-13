@@ -68,7 +68,7 @@
                         <div class="input-group-addon">
                             <i class="fa fa-calendar"></i>
                         </div>
-                        <input id="product-new_from" type="text" value="{{ product.newFrom }}" name="new_from" readonly class="form-control datepicker" />
+                        <input id="product-new_from" type="text" value="{{ product.newFrom }}" name="new_from" readonly class="form-control daterange-picker" />
                     </div>
                 </div>
                 <div class="col-md-6">
@@ -77,7 +77,7 @@
                         <div class="input-group-addon">
                             <i class="fa fa-calendar"></i>
                         </div>
-                        <input id="product-new_to" type="text" value="{{ product.newTo }}" name="new_to" readonly class="form-control datepicker" />
+                        <input id="product-new_to" type="text" value="{{ product.newTo }}" name="new_to" readonly class="form-control daterange-picker" />
                     </div>
                 </div>
                 <div class="col-md-12">

@@ -1,6 +1,6 @@
 {% if users %}
 {% include 'partials/paging.tpl' %}
-<form id="frm-add-user" action="{{ MODULE_URL }}listUser" method="post">
+<form id="frm-add-user" action="{{ MODULE_URL }}selectUser" method="post">
 <div class="row">
     <div class="col-md-12 form-group">
         <div class="pull-right">
@@ -37,7 +37,7 @@
                     <td>{{ row.getId }}</td>
                     <td>
                         {% if row.getAvatar %}
-                            <img src="{{ ROOT_URL }}uploads/avatar/{{row.getAvatar}}" style="height: 120px;" alt="">                    
+                            <img src="{{ ROOT_URL }}uploads/avatar/{{row.getAvatar}}" style="height: 120px;" alt="">
                         {%endif  %}
                     </td>
                     <td>{{ row.getFirstName }}</td>
@@ -106,21 +106,26 @@ $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
 
 // Add check all function while add related articles
 $vsAdmin.initCheckAll('#frm-add-user','#chkAllUser','.chkArticle');
-initVSSelect();
+$vsAdmin.initSelect();
 
 // Add selected related articles
-$('#frm-add-user').submit(function(e){
-    var url = $(this).attr('action');
-    $.post(url, $(this).serialize())
-    .done(function(data) {
-        $('#{{ containerId }}').append(data);
-        // Turn off model
-        $('#modal-ajax').modal('toggle');
-    })
-    .fail(function( jqXHR, textStatus ) {
-        notie.alert(3, "Request failed: " + textStatus,3 );
+$('#frm-add-user').submit(function($e){
+    $e.preventDefault();
+
+    $vsAdmin.post($(this).attr('action'), {
+        data: $(this).serialize(),
+        success: function($response) {
+            $('#{{ containerId }}').append($response.html);
+
+            var $count = 1;
+            $elearning.resetUserNumber($('#{{ containerId }}'));
+            // Turn off model
+            $('#modal-ajax').modal('toggle');
+        },
+        fail: function($response) {
+            notie.alert(3, $response.message, 3);
+        }
     });
-    e.preventDefault();
 });
 </script>
 {% else %}

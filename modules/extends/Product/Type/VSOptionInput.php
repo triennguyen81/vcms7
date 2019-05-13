@@ -74,7 +74,7 @@ class VSProductOptionInputType
         // Identify group
         $group = self::GROUP[$value];
 
-        $types = array();
+        $types = [];
         foreach (self::TYPE as $v => $name) {
             if (self::GROUP[$v] != $group) {
                 continue;
@@ -89,7 +89,7 @@ class VSProductOptionInputType
 
     public function all()
     {
-        $types = array();
+        $types = [];
         foreach (self::TYPE as $value => $name) {
             $group   = self::GROUP[$value];
             $item    = new VSProductOptionInputTypeEntity($name, $value, $group);

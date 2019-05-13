@@ -29,9 +29,9 @@ class VSFavoriteItemPublicModel extends VSModelBackend {
         }
 
         $data = $this->query($sql);
-        if(empty($data)) return array();
+        if(empty($data)) return [];
 
-        $objectIds = array();
+        $objectIds = [];
         foreach($data as $row) {
             $objectIds[$row['object_id']] = $row['id'];
         }
@@ -50,17 +50,17 @@ class VSFavoriteItemPublicModel extends VSModelBackend {
 
         $data = $this->getPagingByCustomSQL($sql, $limit);
 
-        if(empty($data)) return array();
+        if(empty($data)) return [];
 
-        $objectIds = array();
-        $favoriteItems = array();
+        $objectIds = [];
+        $favoriteItems = [];
         foreach($data as $row) {
             $favoriteItem = $this->parseEntity($row);
             $favoriteItems[$favoriteItem->getId()] = $favoriteItem;
             $objectIds[$favoriteItem->getObjectType()][] = $favoriteItem->getObjectId();
         }
 
-        $objects = array();
+        $objects = [];
         foreach($objectIds as $moduleName => $ids) {
             if(empty($moduleName)) continue;
 
@@ -80,7 +80,7 @@ class VSFavoriteItemPublicModel extends VSModelBackend {
         return $favoriteItems;
      }
 
-     public function addToFavorite(VSFavoriteEntity $favorite, $data = array()) {
+     public function addToFavorite(VSFavoriteEntity $favorite, $data = []) {
          if(empty($data['object_type']) || empty($data['object_id'])) {
              throw new VSException(__METHOD__." - Object type and object id is empty");
          }

@@ -77,7 +77,7 @@ class VSAttendanceHandler {
         if(false === $attendanceSid || 0 == $attendanceSid->getStatus()) return false;
 
         return true;
-        // if(empty($this->__ipAddresses) || !is_array($this->__ipAddresses)) return true;
+        // if(empty($this->__ipAddresses) || !is_[$this->__ipAddresses]) return true;
         //
         // $ipAddress = VSSystem::ipAddress();
         // return in_array($ipAddress, $this->__ipAddresses);

@@ -97,7 +97,7 @@ class VSHelperBackendController extends VSControllerBackend
 
         $helpers = $this->model->getAll();
 
-        $this->view->make(array('helpers' => $helpers));
+        $this->view->make(['helpers' => $helpers]);
     }
 
     public function postIndex()

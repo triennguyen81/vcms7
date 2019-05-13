@@ -15,7 +15,7 @@ class VSConverterModel extends VSModelBackend
     protected $_primaryKey  = '';
     protected $_fieldPrefix = '';
 
-    public function convert($data = array()) {
+    public function convert($data = []) {
         if(empty($data['srcTableName']) || empty($data['desTableName'])) {
             throw new VSException(__METHOD__." - Source or destination table name is empty");
         }
@@ -28,8 +28,8 @@ class VSConverterModel extends VSModelBackend
         $srcColumns = $this->getColumns();
         $srcColumnNames = VSArray::keys($srcColumns);
         // Build selected columns
-        $elements = array();
-        $elements['columns'] = array();
+        $elements = [];
+        $elements['columns'] = [];
         foreach($data['des_columns'] as $index => $columnName) {
             if(empty($columnName)) continue;
             $elements['columns'][] = $srcColumnNames[$index];
@@ -44,8 +44,8 @@ class VSConverterModel extends VSModelBackend
         if(!empty($data['sort'])) $elements['order'] = $data['sort'];
 
         $dataSet = $this->getPagingData($elements);
-        $values = array();
-        $bindingArray = array();
+        $values = [];
+        $bindingArray = [];
         foreach($dataSet as $row) {
             foreach($row as $value) {
                 $values[] = $value;

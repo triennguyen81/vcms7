@@ -56,8 +56,8 @@ class VSMenuInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('item_id')->setInt(11)->unsigned()->addComment('Item Id')
             ->addColumn('target')->setVarchar(7)->addComment('Cách mở (1: New | 2: Same)')
             ->addCreatedAt()->addUpdatedAt()
-            ->addIndex(array('parent_id', 'left', 'right', 'key'))
-            ->addIndex(array('title'))->fullText()
+            ->addIndex(['parent_id', 'left', 'right', 'key'])
+            ->addIndex(['title'])->fullText()
             // For custom link
             ->addTable('menus_custom_links')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('url')->setVarchar(1024)->addComment('Link menu')

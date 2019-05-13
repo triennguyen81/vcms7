@@ -27,7 +27,7 @@ trait VSQaBackendControllerTrait
     {
         $listAdmin  = $this->modelAdmin->getAll();
         $listCourse = $this->model->getAll();
-        $data       = array('listAdmin' => $listAdmin, 'listCourse' => $listCourse);
+        $data       = ['listAdmin' => $listAdmin, 'listCourse' => $listCourse];
 
         $this->view->render('Course/Question/form', $data);
 

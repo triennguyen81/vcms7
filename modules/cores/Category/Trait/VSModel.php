@@ -85,7 +85,7 @@ trait VSCategoryModelTrait
         $rootCategory->setKey('@' . $moduleName);
 
         $levels     = $this->getLevels($rootCategory->getId());
-        $categories = array();
+        $categories = [];
         foreach ($levels as $categoryId => $category) {
             if (false === $getDisable && ($category->getStatus() == 0
                 || (isset($this->_items[$category->getParentId()])
@@ -106,7 +106,7 @@ trait VSCategoryModelTrait
      * Getting root category of a module.
      * @return VSCategoryEntity - root category of module.
      */
-    public function getModuleRoot($moduleName = '')
+    public function getModuleRoot($moduleName = '', $autoCreated = true)
     {
         $moduleName = ucfirst($moduleName);
 
@@ -116,7 +116,7 @@ trait VSCategoryModelTrait
 
         $key  = strtolower($moduleName);
         $root = $this->getRoot();
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_fieldPrefix . 'parent_id' => $root->getId(),
             $this->_fieldPrefix . 'key'       => $key,
         ));
@@ -125,6 +125,8 @@ trait VSCategoryModelTrait
             $this->_rootModules[$moduleName] = $node;
             return $node;
         }
+
+        if(true !== $autoCreated) return null;
 
         // Root category doesn't existed?
         $moduleModel = VSModel::load('Module');

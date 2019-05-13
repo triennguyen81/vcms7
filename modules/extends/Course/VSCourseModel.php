@@ -36,7 +36,7 @@ class VSCourseModel extends VSModelBackend
         $courses = $this->parseEntities($list);
 
         $adminModel = VSModel::load('Admin');
-        $teacherIds = array();
+        $teacherIds = [];
 
         foreach ($courses as $course) {
             $teacherIds[] = $course->getTeacherId();

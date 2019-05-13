@@ -100,7 +100,7 @@ class BaoKimPayment
 	 * @param $url_params chứa tham số trả về trên url
 	 * @return true nếu thông tin là chính xác, false nếu thông tin không chính xác
 	 */
-	public function verifyResponseUrl($url_params = array())
+	public function verifyResponseUrl($url_params = [])
 	{
 		if(empty($url_params['checksum'])){
 			echo "invalid parameters: checksum is missing";

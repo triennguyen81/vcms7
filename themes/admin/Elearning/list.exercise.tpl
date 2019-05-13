@@ -23,9 +23,9 @@
             <label>Ngày đóng: </label>
             <div class="input-group">
                 <div class="input-group-addon remove-exercise"><i class="fa fa-calendar"></i></div>
-                <input class="datepicker form-control" type="text" name="end_times_exercise[]" value="" />                
+                <input class="daterange-picker form-control" type="text" name="end_times_exercise[]" value="" />
             </div>
-        </div>        
+        </div>
     </div>
 </div>
 {% endfor %}

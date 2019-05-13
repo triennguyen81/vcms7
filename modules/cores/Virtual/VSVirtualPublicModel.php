@@ -34,7 +34,7 @@ class VSVirtualPublicModel extends VSVirtual
     public static function getByClass($className = '') {
         $virtual = self::getInstance();
 
-        $data = $virtual->get(array(),array(
+        $data = $virtual->get([],array(
             $virtual->_fieldPrefix.'class' => $className,
             $virtual->_fieldPrefix.'status' => 1
         ));

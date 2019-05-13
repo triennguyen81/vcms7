@@ -45,7 +45,7 @@ class VSElearningInstall extends VSInstaller implements VSInstallerInterface
             ->addMenu('Môn học', 'category/index/elearning')->setIcon('folder-o')
             ->addMenu('Bài giảng', 'elearning/index')->setIcon('file-text')
             ->addMenu('Bài tập', 'elearning/exercises')->setIcon('file-text')
-            ->addMenu('Lớp học', 'elearning/classes')->setIcon('institution');
+            ->addMenu('Khóa học/Lớp học', 'elearning/classes')->setIcon('institution');
 
         // Adding settings
 
@@ -55,8 +55,8 @@ class VSElearningInstall extends VSInstaller implements VSInstallerInterface
         /**
          * Table store lessons data. Lessons can be belong to many course (using categories)
          */
-            ->addTable('lessons')->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addColumn('teacher_id')->setInt(11)->unsigned()->addComment('Id người giảng viên')
+            ->addTable('lessons')->setPrimaryKey('id')->setInt()->unsigned()
+                ->addColumn('teacher_id')->setInt()->unsigned()->addComment('Id người giảng viên')
                 ->addColumn('title')->setVarchar(128)->addComment('Tiêu đề bài giảng')
                 ->addColumn('intro')->setVarchar(512)->addComment('Intro bài giảng')
                 ->addColumn('content')->setText()->addComment('Nội dung bài giảng')
@@ -68,7 +68,7 @@ class VSElearningInstall extends VSInstaller implements VSInstallerInterface
          * Table store classes data. A class included lessions and time for lessons visible.
          * @see refererence table classes_lessons table below.
          */
-            ->addTable('classes')->setPrimaryKey('id')->setInt(11)->unsigned()
+            ->addTable('classes')->setPrimaryKey('id')->setInt()->unsigned()
                 ->addColumn('title')->setVarchar(128)->addComment('Tên lớp')
                 ->addColumn('sku')->setVarchar(128)->addComment('Mã lớp')
                 ->addColumn('intro')->setVarchar(512)->addComment('Mô tả ngắn')
@@ -86,9 +86,9 @@ class VSElearningInstall extends VSInstaller implements VSInstallerInterface
          * Table store classes & lessons relationship.
          * A lessons in relationship with class can be set visible start & end time.
          */
-            ->addTable('classes_lessons')
-                ->addColumn('class_id')->setInt(11)->unsigned()->addComment('Id lớp học')
-                ->addColumn('lesson_id')->setInt(11)->unsigned()->addComment('Id bài giảng')
+            ->addTable('classes_lessons')->setPrimaryKey('id')->setInt()->unsigned()
+                ->addColumn('class_id')->setInt()->unsigned()->addComment('Id lớp học')
+                ->addColumn('lesson_id')->setInt()->unsigned()->addComment('Id bài giảng')
                 ->addColumn('start_time')->setDateTime()->addComment('Thời gian bắt đầu xuất hiện')
                 ->addColumn('end_time')->setDateTime()->addComment('Thời gian kết thúc hiển thị')
                 ->addColumn('order')->setSmallInt(6)->defaultValue(0)->addComment('Thứ tự bài giảng')
@@ -97,9 +97,9 @@ class VSElearningInstall extends VSInstaller implements VSInstallerInterface
         /**
          * Table store student (use user's data) in classes.
          */
-            ->addTable('users_classes')
-                ->addColumn('user_id')->setInt(11)->unsigned()->addComment('Id học viên')
-                ->addColumn('class_id')->setInt(11)->unsigned()->addComment('Id lớp học')
+            ->addTable('users_classes')->setPrimaryKey('id')->setInt()->unsigned()
+                ->addColumn('user_id')->setInt()->unsigned()->addComment('Id học viên')
+                ->addColumn('class_id')->setInt()->unsigned()->addComment('Id lớp học')
                 ->addColumn('enroll_code')->setVarchar(16)->addComment('Mã vào lớp')
                 ->addColumn('is_enrolled')->setTinyInt(1)->unsigned()->addComment('Đã đăng nhập hay chưa')
                 ->addColumn('limit_time')->setDateTime()->addComment('Ngày hết hạn')
@@ -109,9 +109,9 @@ class VSElearningInstall extends VSInstaller implements VSInstallerInterface
         /**
          * Table store list of teacher in a class.
         */
-            ->addTable('teachers_classes')
-                ->addColumn('teacher_id')->setInt(11)->unsigned()->addComment('Id giảng viên của lớp')
-                ->addColumn('class_id')->setInt(11)->unsigned()->addComment('Id lớp học')
+            ->addTable('teachers_classes')->setPrimaryKey('id')->setInt()->unsigned()
+                ->addColumn('teacher_id')->setInt()->unsigned()->addComment('Id giảng viên của lớp')
+                ->addColumn('class_id')->setInt()->unsigned()->addComment('Id lớp học')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addForeignKey('teacher_id','id','users')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('class_id','id','classes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
@@ -119,13 +119,13 @@ class VSElearningInstall extends VSInstaller implements VSInstallerInterface
         /**
         * Table store exercise data. related to class and lesson
         */
-            ->addTable('exercises')->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addColumn('teacher_id')->setInt(11)->unsigned()->addComment('Id người giảng viên')
+            ->addTable('exercises')->setPrimaryKey('id')->setInt()->unsigned()
+                ->addColumn('teacher_id')->setInt()->unsigned()->addComment('Id người giảng viên')
                 ->addColumn('title')->setVarchar(128)->addComment('Tiêu đề Bài viết')
                 ->addColumn('intro')->setVarchar(512)->addComment('Intro Bài viết')
                 ->addColumn('content')->setText()->addComment('Nội dung Bài viết')
-                ->addColumn('comment')->setInt(11)->addComment('Số lượng comment')
-                ->addColumn('like')->setInt(11)->addComment('Số lượng like')
+                ->addColumn('comment')->setInt()->addComment('Số lượng comment')
+                ->addColumn('like')->setInt()->addComment('Số lượng like')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addIndex('title')->fullText()
                 ->addForeignKey('teacher_id','id','users')->fkDelete('SET NULL')->fkUpdate('CASCADE')
@@ -133,8 +133,8 @@ class VSElearningInstall extends VSInstaller implements VSInstallerInterface
         * Table store exercises relate objects.
         */
             ->addTable('exercises_objects')
-                ->addColumn('exercise_id')->setInt(11)->unsigned()->addComment('Id bài tập')
-                ->addColumn('object_id')->setInt(11)->unsigned()->addComment('Id đối tượng liên kết với bài tập')
+                ->addColumn('exercise_id')->setInt()->unsigned()->addComment('Id bài tập')
+                ->addColumn('object_id')->setInt()->unsigned()->addComment('Id đối tượng liên kết với bài tập')
                 ->addColumn('object_type')->setVarchar(128)->addComment('Tên đối tượng')
                 ->addColumn('intro')->setText()->addComment('Mô tả riêng về bài tập và đối tượng')
                 ->addColumn('end_time')->setDateTime()->addComment('Thời gian kết thúc')
@@ -143,11 +143,11 @@ class VSElearningInstall extends VSInstaller implements VSInstallerInterface
         /**
         * Table store answers of exercises.
         */
-            ->addTable('answers')->setPrimaryKey('id')->setInt(11)->unsigned()
+            ->addTable('answers')->setPrimaryKey('id')->setInt()->unsigned()
                 ->addColumn('content')->setText()->addComment('Nội dung')
-                ->addColumn('object_id')->setInt(11)->unsigned()->addComment('Id đối tượng')
+                ->addColumn('object_id')->setInt()->unsigned()->addComment('Id đối tượng')
                 ->addColumn('object_type')->setVarchar(128)->addComment('Tên đối tượng')
-                ->addColumn('user_id')->setInt(11)->unsigned()->addComment('Id user')
+                ->addColumn('user_id')->setInt()->unsigned()->addComment('Id user')
                 ->addCreatedAt()->addUpdatedAt()
                 ->addForeignKey('user_id','id','users')->fkDelete('CASCADE')->fkUpdate('CASCADE')
 

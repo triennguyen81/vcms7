@@ -23,7 +23,7 @@ class VSConverterDB {
     public function query($sql = '') {
         $result = $this->__connection->query($sql);
 
-        $data = array();
+        $data = [];
         if ($result->num_rows > 0) {
             // output data of each row
             while($row = $result->fetch_assoc()) {

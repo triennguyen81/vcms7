@@ -90,7 +90,7 @@ class VSAccountingModel extends VSModelERP
      * @param  array              $data          - Data to edit transaction.
      * @return VSAccountingTransactionEntity     - Edited transaction.
      */
-    public function editTransaction(VSAccountingEntity $accounting, $transactionId = 0, $data = array()) {
+    public function editTransaction(VSAccountingEntity $accounting, $transactionId = 0, $data = []) {
         // Identify category id
         $transactionCategory = $this->getCategoryByValue($accounting, $data['category']);
         $data['category_id'] = $transactionCategory->getId();
@@ -130,7 +130,7 @@ class VSAccountingModel extends VSModelERP
      * @param  VSAccountingEntity $accounting - Account to add transaction.
      * @param  array              $data       - Transaction data.
      */
-    public function addTransaction(VSAccountingEntity $accounting, $data = array())
+    public function addTransaction(VSAccountingEntity $accounting, $data = [])
     {
         $data['accounting_id'] = $accounting->getId();
         // Identify transaction type
@@ -204,7 +204,7 @@ class VSAccountingModel extends VSModelERP
         return $accounting;
     }
 
-    public function add($data = array())
+    public function add($data = [])
     {
         // If no currency id passed, get default
         if (empty($data['currency_id'])) {
@@ -259,7 +259,7 @@ class VSAccountingModel extends VSModelERP
             $conditions[$this->_fieldPrefix . 'is_default'] = 1;
         }
 
-        $data = $this->get(array(), $conditions);
+        $data = $this->get([], $conditions);
         if (empty($data)) {
             return false;
         }
@@ -294,9 +294,9 @@ class VSAccountingModel extends VSModelERP
         $this->modelCurrency    = VSModel::load('Currency');
     }
 
-    public function getAll($filters = array())
+    public function getAll($filters = [])
     {
-        $conditions = array();
+        $conditions = [];
         if (!empty($filters['object']) && !empty($filters['object']['ids'])) {
             $object       = $filters['object'];
             $conditions[] = $this->_fieldPrefix . 'object_type = ' . $this->doQuote($object['type']) . '
@@ -328,9 +328,9 @@ class VSAccountingModel extends VSModelERP
         $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'title';
         $data = $this->query($sql);
 
-        $adminIds    = array();
-        $currencyIds = array();
-        $accountings = array();
+        $adminIds    = [];
+        $currencyIds = [];
+        $accountings = [];
         foreach ($data as $row) {
             $accounting                                = $this->parseEntity($row);
             $accountings[$accounting->getId()]         = $accounting;

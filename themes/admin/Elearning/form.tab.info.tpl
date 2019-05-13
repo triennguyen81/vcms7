@@ -11,10 +11,13 @@
                 <textarea rows="3" class="form-control" id="intro" name="intro" placeholder="">{{ lesson.getIntro }}</textarea>
                 <p class="help-block">{% lang article_intro_help = 'Xuất hiện ở các trang danh sách bài viết' %}.</p>
             </div>
+        </div>
+        <div class="col-md-4">
             <div class="row">
                 <div class="form-group col-md-6">
                     <label>{% lang article_order = 'Thứ tự' %}</label>
                     <input type="number" value="{{ lesson.getOrder }}" name="order" class="form-control" />
+                    <p class="help-block">Dùng để sắp xếp thứ tự hiển thị</p>
                 </div>
                 <div class="form-group col-md-6">
                     <label>{% lang article_status = 'Trạng thái' %}</label>
@@ -42,21 +45,23 @@
                     {% endfor %}
                 </select>
             </div>
+        </div>
+        <div class="col-md-4">
             <div class="form-group">
                 <label>{% lang lesson_category = 'Môn học' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                 {% set height = 240 %}
                 {% set categoryPrefix = 'lessons_' %}
+                {% set categories = subjects %}
+                {% set data = lesson %}
                 {% include 'Category/checklist.tpl' %}
             </div>
         </div>
-        <div class="col-md-8">
+        <div class="col-md-12">
             <div class="form-group">
                 <label for="content">{% lang elearning_content = 'Nội dung' %}</label>
-                <textarea rows="3" class="form-control vcms-rte" id="content" name="content" placeholder="">{{ lesson.getContent }}</textarea>
+                <textarea rows="10" class="form-control vcms-rte" id="content" name="content" placeholder="">{{ lesson.getContent }}</textarea>
             </div>
         </div>
-    </div>
-    <div class="row">
         <div class="col-md-12">
             {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
                 {% include 'File/data.tpl' %}

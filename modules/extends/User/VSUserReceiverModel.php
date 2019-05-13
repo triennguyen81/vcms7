@@ -17,7 +17,7 @@ class VSUserReceiverModel extends VSModelBackend
     protected $_fieldPrefix = 'user_order_receivers_';
 
     public function getByUser(VSUserEntity $user) {
-        $data = $this->get(array(),array(
+        $data = $this->get([],array(
             $this->_fieldPrefix.'user_id' => $user->getId()
         ));
 

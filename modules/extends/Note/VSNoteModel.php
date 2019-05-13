@@ -18,7 +18,7 @@ class VSNoteModel extends VSModelBackend {
      public $admin = null;
      //protected $_multipleCategory = true;
 
-     public function add($data = array()) {
+     public function add($data = []) {
          if($this->admin->getId() < 1) {
              throw new VSException("Không thể xác định được người dùng",'note_admin_id_empty');
          }
@@ -72,7 +72,7 @@ class VSNoteModel extends VSModelBackend {
          );
 
          $data     = $this->getPagingData($elements);
-         $items = array();
+         $items = [];
          foreach ($data as $k => $v) {
              $item                     = clone $this->_entity->init($v);
              $items[$item->getId()] = $item;

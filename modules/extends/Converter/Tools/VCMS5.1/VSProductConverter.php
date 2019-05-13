@@ -43,7 +43,7 @@ class VSProductConverter extends VSModelBackend
         $dataCategory = $DB->query($categorySql);
         $DB           = null;
 
-        $sources = array();
+        $sources = [];
         foreach ($dataCategory as $row) {
             $sources[] = new VSConverterMapObject($row[$this->_prefixCateogry . 'Id'], $row[$this->_prefixCateogry . 'Title']);
         }
@@ -52,8 +52,8 @@ class VSProductConverter extends VSModelBackend
         $modelLanguage = VSLanguageBackend::getInstance();
         $languages     = $modelLanguage->getAll(true);
 
-        $categories  = array();
-        $languageMap = array();
+        $categories  = [];
+        $languageMap = [];
         foreach ($languages as $language) {
             $modelCategory->setCurrentLanguage($language->getCode());
             $rootCategory = $modelCategory->getRoot();
@@ -255,7 +255,7 @@ class VSProductConverter extends VSModelBackend
             }
 
             if (!empty($categoryId)) {
-                $modelCategoryObject->addToItem(array($categoryId), $product);
+                $modelCategoryObject->addToItem([$categoryId], $product);
             }
 
             $modelProduct->end();

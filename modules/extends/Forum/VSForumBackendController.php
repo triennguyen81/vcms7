@@ -34,7 +34,7 @@ class VSForumBackendController extends VSControllerBackend
         $groupId   = $this->request->vs(2);
         $userId  = $this->request->get('item_id');
 
-        $response = array('result' => true, 'message' => '');
+        $response = ['result' => true, 'message' => ''];
 
         try {
             $this->modelGroup->deleteUser($groupId, $userId);
@@ -127,7 +127,7 @@ class VSForumBackendController extends VSControllerBackend
     public function editGroup(){
         $group = $this->_checkRequestId($this->modelGroup);
         $ids=$this->modelGroup->getUserIdsByGroup($group->getId());
-        $idUsers=array();
+        $idUsers=[];
         foreach ($ids as $key => $value) {
            $idUsers[]=$value['forum_group_users_user_id'];
         }
@@ -181,11 +181,11 @@ class VSForumBackendController extends VSControllerBackend
 
     public function group(){
         $groups=$this->modelGroup->getAll();
-        $this->view->make(array('groups'=>$groups));
+        $this->view->make(['groups'=>$groups]);
     }
 
     public function index() {
-       $filters = VSArray::removeKeys($this->request->get(),array('page','vs'));
+       $filters = VSArray::removeKeys($this->request->get(),['page','vs']);
 
         $topics = $this->model->getAll($filters);
         $userModel = VSModel::load('User');
@@ -318,7 +318,7 @@ class VSForumBackendController extends VSControllerBackend
         return;
     }
     public function postSearch() {
-        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), ['vs', 'page']));
         VSRedirect::to(VSRequest::vs(0) . '/search&' . $paramsString);
     }
 
@@ -332,11 +332,11 @@ class VSForumBackendController extends VSControllerBackend
         );
         try {
             
-            $topics = $this->model->search($title, array(), $extra);
+            $topics = $this->model->search($title, [], $extra);
             // $adminModel = VSModel::load('Admin');
             // if (!empty($topics)) {
             //     // Get authors
-            //     $authorIds = array();
+            //     $authorIds = [];
             //     foreach ($topics as $article) {
             //         $authorIds[] = intval($article->getAuthorId());
             //     }

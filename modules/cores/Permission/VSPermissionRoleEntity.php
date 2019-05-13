@@ -4,7 +4,7 @@
  */
 
 class VSPermissionRoleEntity extends VSEntity {
-    private $__groups = array();
+    private $__groups = [];
 
     /**
 	 * GetInstance

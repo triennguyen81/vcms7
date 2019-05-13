@@ -4,7 +4,7 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface
 {
     private $__cachePath = VS_CACHE_PATH . "API" . DS . "Shipchung" . DS;
 
-    public function calculate($data = array())
+    public function calculate($data = [])
     {
         if (empty($data['cod'])) {
             $data['cod'] = VSSetting::s('shipping_shipchung_cod', 2);
@@ -97,7 +97,7 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface
 
         $areaData = $this->__loadAreaData($url, $areaId, $varPrefix);
 
-        $areas = array();
+        $areas = [];
         foreach ($areaData as $row) {
             $area                  = new VSShippingAreaEntity($row[$varPrefix . 'Id'], $row[$varPrefix . 'Name']);
             $areas[$area->getId()] = $area;
@@ -158,7 +158,7 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface
         return $this->getAreas();
     }
 
-    public function create(VSOrderEntity $order, $data = array())
+    public function create(VSOrderEntity $order, $data = [])
     {
         if (VSSetting::s('shipping_shipchung_enable', 1) == 0) {
             return 0;
@@ -193,7 +193,7 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface
         }
 
         $quantity   = 0;
-        $itemTitles = array();
+        $itemTitles = [];
         foreach ($order->items() as $key => $item) {
             $quantity += $item->getQuantity();
             $itemTitles[] = $item->getTitle();

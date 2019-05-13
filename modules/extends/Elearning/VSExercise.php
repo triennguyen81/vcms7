@@ -6,11 +6,11 @@ class VSExercise{
     protected $_fieldPrefix='exercises_objects_';
 
 
-    public function init($data=array()){
+    public function init($data=[]){
         $this->__end=$data[$this->_fieldPrefix.'end_time'];
     }
 
-    public function __construct(VSElearningExerciseEntity $entity=null,$data=array())
+    public function __construct(VSElearningExerciseEntity $entity=null,$data=[])
     {
         $this->__entity=$entity;
         $this->init($data);

@@ -8,35 +8,47 @@
  * @version 1.0
  */
 
-class VSElearningClassModel extends VSModelBackend {
+class VSElearningClassModel extends VSModelBackend
+{
     private static $__instance = null;
     protected $_tableName      = TABLE_PREFIX . 'classes';
     protected $_primaryKey     = 'classes_id';
     protected $_fieldPrefix    = 'classes_';
 
-    protected $_tcTableName      = TABLE_PREFIX . 'teachers_classes';     
-    protected $_tcPrefix    = 'teachers_classes_';
+    protected $_tableTeachClass    = TABLE_PREFIX . 'teachers_classes';
+    protected $_prefixTeacherClass = 'teachers_classes_';
 
-    protected $_clTableName      = TABLE_PREFIX . 'classes_lessons';     
-    protected $_clPrefix    = 'classes_lessons_';
+    protected $_tableClassLesson  = TABLE_PREFIX . 'classes_lessons';
+    protected $_prefixClassLesson = 'classes_lessons_';
 
-    protected $_ucTableName = TABLE_PREFIX . 'users_classes';
-    protected $_ucPrefix = 'users_classes_';
+    protected $_tableUserClass  = TABLE_PREFIX . 'users_classes';
+    protected $_prefixUserClass = 'users_classes_';
 
-    public function updateLimit($classId,$userId,$date){
-        if(!$classId || !$userId || !$date)
+    public $modelElearning = null;
+    public $modelLesson = null;
+    public $modelTeacher = null;
+    public $modelStudent = null;
+    public $modelExercise = null;
+
+    public function updateUserLimit($classId, $userId, $date)
+    {
+        if (!$classId || !$userId || !$date) {
             return false;
+        }
 
-        $dt=$date;
-        if(!$dt) $dt=date('Y-m-d',0)." 00:00:00";
-        else $dt=$this->__formatDate($dt);
+        $dt = $date;
+        if (!$dt) {
+            $dt = date('Y-m-d', 0) . ' 00:00:00';
+        } else {
+            $dt = $this->__formatDate($dt);
+        }
 
-        $sql = "UPDATE " . $this->_ucTableName.
-        " SET " . $this->_ucPrefix . "limit_time='".$dt."'".
-        " WHERE " . $this->_ucPrefix . "class_id=?".
-        ' AND '.$this->_ucPrefix.'user_id=?';
-        
-        $result = $this->query($sql, array($classId,$userId));
+        $sql = 'UPDATE ' . $this->_tableUserClass . '
+            SET ' . $this->_prefixUserClass . 'limit_time = ' . $this->doQuote($dt) . '
+            WHERE ' . $this->_prefixUserClass . 'class_id = ?
+            AND ' . $this->_prefixUserClass . 'user_id = ?';
+
+        $result = $this->query($sql, [$classId, $userId]);
         if ($result === false) {
             return false;
         }
@@ -44,9 +56,9 @@ class VSElearningClassModel extends VSModelBackend {
         return true;
     }
 
-    public function search($title = "", $columns = array(), $extra = array())
+    public function search($title = '', $columns = [], $extra = [])
     {
-        $result = array();
+        $result = [];
         // Converting datetime input value
         if (isset($extra['from'])) {
             $from = VSDateTime::getDateTimeString(
@@ -60,7 +72,7 @@ class VSElearningClassModel extends VSModelBackend {
 
         // If title is not empty, using fulltext search for title
         if (!empty($title)) {
-           
+
             if (isset($extra['from'])) {
                 $conditions['start_time >='] = $from;
             }
@@ -73,25 +85,25 @@ class VSElearningClassModel extends VSModelBackend {
         } else {
             if (empty($extra['author']) && empty($extra['from']) && empty($extra['to'])) {
                 throw new VSException(
-                    "Bạn không có lựa chọn nào, hệ thống hiển thị tất cả bài viết",
+                    'Bạn không có lựa chọn nào, hệ thống hiển thị tất cả bài viết',
                     'article_filter_empty'
                 );
             }
 
-            $sql = "SELECT * FROM " . $this->_tableName . " WHERE 1=1 ";
-            
+            $sql = 'SELECT * FROM ' . $this->_tableName . ' WHERE 1=1 ';
+
             if (!empty($extra['from'])) {
-                $sql .= "AND " . $this->_fieldPrefix . 'start_time>=' . $this->doQuote($from) . " ";
+                $sql .= 'AND ' . $this->_fieldPrefix . 'start_time>=' . $this->doQuote($from) . ' ';
             }
 
             if (!empty($extra['to'])) {
-                $sql .= "AND " . $this->_fieldPrefix . 'start_time<=' . $this->doQuote($to) . " ";
+                $sql .= 'AND ' . $this->_fieldPrefix . 'start_time<=' . $this->doQuote($to) . ' ';
             }
 
             $result = $this->getPagingByCustomSQL($sql);
         }
 
-        $items = array();
+        $items = [];
         if (!empty($result)) {
             if (empty($title)) {
                 foreach ($result as $data) {
@@ -106,107 +118,68 @@ class VSElearningClassModel extends VSModelBackend {
         return $items;
     }
 
-    public function edit($id = 0, $data = array())
+    public function edit($id = 0, $data = [])
     {
-        // Beginning transaction
-        $this->start();
-        parent::setNoCommit();
-
+        // First edit class data
         parent::edit($id, $data);
 
-        if($data['teacher_ids']){
-            $this->__deleteTeacher($id);
-            $this->__addTeachers($id,$data['teacher_ids']);
-        }        
+        $this->__addUsers($id, $data);
+        // $this->__addTeachers($id, $data['teacher_ids']);
+        $this->__addLessons($id, $data);
 
-        if($data['lesson_ids']) $this->__addLessons($id, $data);
-
-        if($data['user_ids']){
-            // $this->__deleteUser($id);
-            $this->__addUsers($id, $data);
-        }
-
-        if($data['exercise_ids'] && $data['end_times_exercise']){
+        if ($data['exercise_ids'] && $data['end_times_exercise']) {
             $data_exercise = array_combine($data['exercise_ids'], $data['end_times_exercise']);
             $modelExercise = VSModel::load($this, 'Exercise');
-            $modelExercise->removeFromItem('class',$id);
-            $modelExercise->addToItems('class',$id, $data_exercise);
+            $modelExercise->removeFromItem('class', $id);
+            $modelExercise->addToItems('class', $id, $data_exercise);
         }
-        $this->end();
 
         return true;
     }
 
-    public function add($data = array()) {
-         // Begining the transaction
-         $this->start();
-         parent::setNoCommit();
-         $classId = parent::add($data);
+    public function add($data = [])
+    {
+        // Begining the transaction
+        $classId = parent::add($data);
+        // Add teachers to class
+        $this->__addTeachers($classId, $data['teacher_ids']);
+        // Add user to class
+        // $this->__addUsers($classId, $data);
+        // // Add lessons to class
+        // $this->__addLessons($classId, $data);
 
-         // Add teachers to class
-         if($data['teacher_ids']) $this->__addTeachers($classId, $data['teacher_ids']);
-         // Add lessons to class
-         if($data['lesson_ids']) $this->__addLessons($classId, $data);
+        // Add excercise
+        // $this->modelExercise->addToClass($classId, $data['exercise_ids']);
+    }
 
-         // Add user to class
-         if($data['user_ids']) $this->__addUsers($classId, $data);
+    public function __addExersice($classId = 0, $data = []) {
+        if(empty($classId)) {
+            throw new VSException(__METHOD__.' - Class id is empty');
+        }
 
-         if($data['exercise_ids'] && $data['end_times_exercise']){
+        if(empty($data)) return;
+    }
 
-            $data_exercise = array_combine($data['exercise_ids'], $data['end_times_exercise']);
-            $modelExercise = VSModel::load($this, "Exercise");
-            $modelExercise->addToItems('class', $classId, $data_exercise);
-         }
-         
-         $this->end();
-     }
-
-     /**
-      * Get instance of object for Singleton.
-      * @return $__instance - Instance of object.
-      */
-    public static function getInstance()
-     {
-         if (null === self::$__instance) {
-             self::$__instance = new self();
-         }
-
-         return self::$__instance;
-     }
-
-     /**
-      * Class constructor. A model need to load an enity.
-      */
-     public function __construct()
-     {
-         parent::__construct();
-         $this->_entity = VSEntity::getInstance()->load($this);
-     }
-
-     public function getAll($active = false)
-     {
-         $elements = array();
-        //  $where    = array($this->_fieldPrefix . '' => );
+    public function getAll($active = false)
+    {
+        $elements = [];
+        //  $where    = [$this->_fieldPrefix . '' => ];
         //  if ($active) {
-        //      $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
+        //      $where = array_merge($where, [$this->_fieldPrefix . 'status' => 1]);
         //  }
-         $elements['order'] = $this->_primaryKey.' desc';
-         if(VSRequest::get('sort'))
-            $elements['order'] = $this->_fieldPrefix.VSRequest::get('sort').' '.VSRequest::get('order');
+        $elements['order'] = $this->_primaryKey . ' desc';
+        if (VSRequest::get('sort')) {
+            $elements['order'] = $this->_fieldPrefix . VSRequest::get('sort') . ' ' . VSRequest::get('order');
+        }
+
         //  $elements['pagesize'] = ;
-        $data     = $this->getPagingData($elements);
+        $data = $this->getPagingData($elements);
 
         $classes = $this->parseEntities($data);
-         //Load Teacher for class(need help upgrade this code to optimize)
-        $modelUser = VSModel::load("User");
-        foreach ($classes as $key => $value) {
-            $idTeachers=$this->getTeacherById($value->getId());
-            $teachers = $modelUser->getByIds($idTeachers);
-            $value->addTeachers($teachers);
-        }
+
         return $classes;
-     }
-     /**
+    }
+    /**
      * GetItem
      * @param  integer $itemId
      * @param boolean $reload reload item (query db) or get it from cache
@@ -215,357 +188,355 @@ class VSElearningClassModel extends VSModelBackend {
     public function getItem($itemId = 0, $reload = false)
     {
         $class = parent::getItem($itemId, $reload);
-        
-        if(VSSetting::s(VSRequest::vs(0).'_has_related_user',0)
-        && VSModule::checkInstall("User")) {
-            $modelUser = VSModel::load("User");
-            $idTeachers=$this->getTeacherById($class->getId());
-            $teachers = $modelUser->getByIds($idTeachers);
-            $class->addTeachers($teachers);
 
-            $userIds=$this->getUserById($class->getId());
-            $students = $modelUser->getByIds($userIds);
-            $class->addStudents($students);
-       }
+        $class->addTeachers($this->modelTeacher->getByClassId($class->getId()))
+            // ->addLessons($this->modelLesson->getByClassId($class->getId()))
+            // ->addStudents($this->modelStudent->getByClassId($class->getId()))
+            // ->addExercises($this->modelExercise->getByClassId($class->getId()))
+            ;
 
-        if(VSSetting::s(VSRequest::vs(0).'_has_related_lessons',0)) {
-            $modelLesson= VSModel::load('Elearning');
-            $lessons = $modelLesson->getByClassId($class->getId());
-            $class->addLessons($lessons);
-        }
-
-        $modelExercise = VSModel::load($this, "Exercise");
-        $exercise = $modelExercise->getExerciseObjects('class', array($class->getId()));
-        $class->addExercises($exercise);
-        
         return $class;
     }
-      /**
-     * get Teacher by class ID
-     * @param idClass
-     * @return array Id teacher
-     */
-     public function getTeacherById($classId){
-        if (empty($classId)) {
-            throw new VSExeption(__METHOD__ . " - Id class is empty");
-        }
 
-        $classId   = intval($classId);
-
-        $sql = "SELECT a.". $this->_tcPrefix . "teacher_id FROM " . $this->_tcTableName . " a " .
-        "WHERE " . $this->_tcPrefix . "class_id=? " .
-        "ORDER BY a." . $this->_tcPrefix . "created_at DESC";
-               
-        $data = $this->query($sql, array($classId));
-        
-        $teachIds=array();
-        foreach ($data as $key => $value) {
-            $teachIds[]=$value['teachers_classes_teacher_id'];            
-        }
-        return $teachIds;
-     }
-     
     public function deleteLesson($classId = 0, $lessonId = 0)
     {
         if (empty($classId)) {
-            throw new VSException(__METHOD__ . " - Object or object id is empty");
+            throw new VSException(__METHOD__ . ' - Object or object id is empty');
         }
 
-        $classId   = intval($classId);
-        $lessonId   = intval($lessonId);
+        $classId  = intval($classId);
+        $lessonId = intval($lessonId);
 
-        $sql = "DELETE FROM " . $this->_clTableName . " " .
-        "WHERE " . $this->_clPrefix . "class_id=? " .
-        "AND " . $this->_clPrefix . "lesson_id=? ";
-        
+        $sql = 'DELETE FROM ' . $this->_tableClassLesson . ' ' .
+        'WHERE ' . $this->_prefixClassLesson . 'class_id=? ' .
+        'AND ' . $this->_prefixClassLesson . 'lesson_id=? ';
 
-        $result = $this->query($sql, array($classId,$lessonId));
+        $result = $this->query($sql, [$classId, $lessonId]);
         if ($result === false) {
             $this->back();
-            throw new VSException(__METHOD__ . " - Deleting related products error. Query: " . $sql);
+            throw new VSException(__METHOD__ . ' - Deleting related products error. Query: ' . $sql);
         }
 
         return true;
     }
-    private function __deleteTeacher($classId = 0)
+    public function __deleteTeacher($classId = 0)
     {
         if (empty($classId)) {
-            throw new VSException(__METHOD__ . " - Object or object id is empty");
+            throw new VSException(__METHOD__ . ' - Object or object id is empty');
         }
 
-        $classId   = intval($classId);
+        $classId = intval($classId);
 
-        $sql = "DELETE FROM " . $this->_tcTableName .
-        " WHERE " . $this->_tcPrefix . "class_id=? " .
-        
+        $sql = 'DELETE FROM ' . $this->_tableTeachClass .
+        ' WHERE ' . $this->_prefixTeacherClass . 'class_id=? ' .
 
-        $result = $this->query($sql, array($classId));
+        $result = $this->query($sql, [$classId]);
         if ($result === false) {
             $this->back();
-            throw new VSException(__METHOD__ . " - Deleting related products error. Query: " . $sql);
+            throw new VSException(__METHOD__ . ' - Deleting related products error. Query: ' . $sql);
         }
 
         return true;
     }
-     private function __addTeachers($classId, $teacher_ids=array()){
+    public function __addTeachers($classId, $teacher_ids = [])
+    {
 
-        if(empty($classId)) {
+        if (empty($classId)) {
             $this->back();
-            throw new VSException(__METHOD__." - Class id is empty");
+            throw new VSException(__METHOD__ . ' - Class id is empty');
         }
 
         // Start building mass insert query
         $data = array(
-            $this->_tcPrefix . 'class_id' => $classId,
+            $this->_prefixTeacherClass . 'class_id' => $classId,
         );
 
-        $arrValues = $arrBind = array();
+        $arrValues = $arrBind = [];
         foreach ($teacher_ids as $id) {
-            $data[$this->_tcPrefix . 'teacher_id']        = $id;
+            $data[$this->_prefixTeacherClass . 'teacher_id'] = $id;
 
             $arrValues = array_merge(array_values($data), $arrValues);
             $arrBind[] = '(?,?)';
         }
-        
-        $insertSql = 'INSERT INTO `' . $this->_tcTableName . '` ' .
+
+        $insertSql = 'INSERT INTO `' . $this->_tableTeachClass . '` ' .
         '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
         ' VALUES ' . implode(',', $arrBind);
 
         $result = $this->query($insertSql, $arrValues);
         if ($result === false) {
             $this->back();
-            throw new VSException(__METHOD__." - Add teachers to class error");
+            throw new VSException(__METHOD__ . ' - Add teachers to class error');
         }
 
         return true;
     }
-    private function __addLessons($classId, $postData=array()){
 
+    public function __addLessons($classId = 0, $data = [])
+    {
+        if (empty($classId)) {
+            throw new VSException(__METHOD__ . ' - Class id is empty');
+        }
 
-        if(empty($classId)) {
-            $this->back();
-            throw new VSException(__METHOD__." - Class id is empty");
+        // If no lesson added, just return
+        if (empty($data['lesson_ids'])) {
+            return;
         }
 
         // Start building mass insert query
-        $data = array(
-            $this->_clPrefix . 'class_id' => $classId,
-        );
-        
-        $arrValues = $arrBind = array();
-        foreach ($postData['lesson_ids'] as $key => $id) {
-            $data[$this->_clPrefix . 'lesson_id']        = $id;
+        $dataLesson = [$this->_prefixClassLesson . 'class_id' => $classId];
 
-            $date=$postData['start_times'][$key];
-            if(!$date) $date=date('Y-m-d',0)." 00:00:00";
-            else $date=$this->__formatDate($date);
-            $data[$this->_clPrefix . 'start_time']        = $date;
+        $arrValues = $arrBind = [];
+        foreach ($data['lesson_ids'] as $key => $lessonId) {
+            $dataLesson[$this->_prefixClassLesson . 'lesson_id'] = $lessonId;
 
-            $date=$postData['end_times'][$key];
-            if(!$date) $date=date('Y-m-d',0)." 00:00:00";
-            else $date=$this->__formatDate($date);
-            $data[$this->_clPrefix . 'end_time']        = $date;
+            $inputStartTime = $data['start_times'][$lessonId];
+            if (empty($inputStartTime)) {
+                $startTime = VSDateTime::create()->format(VSDateTime::DB_DATETIME);
+            } else {
+                $startTime = VSDateTime::createFromFormat('d/m/Y', $inputStartTime)->format(VSDateTime::DB_DATETIME);
+            }
 
-            $arrValues = array_merge(array_values($data), $arrValues);
+            $dataLesson[$this->_prefixClassLesson . 'start_time'] = $startTime;
+
+            $inputEndTime = $data['end_times'][$lessonId];
+            if (empty($inputEndTime)) {
+                $endTime = VSDateTime::create()->format(VSDateTime::DB_DATETIME);
+            } else {
+                $endTime = VSDateTime::createFromFormat('d/m/Y', $inputEndTime)->format(VSDateTime::DB_DATETIME);
+            }
+
+            $dataLesson[$this->_prefixClassLesson . 'end_time'] = $endTime;
+
+            $arrValues = VSArray::merge(VSArray::values($dataLesson), $arrValues);
             $arrBind[] = '(?,?,?,?)';
         }
-        $insertSql = 'INSERT INTO `' . $this->_clTableName . '` ' .
-        '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
-        ' VALUES ' . implode(',', $arrBind);
 
+        $insertSql = 'INSERT INTO ' . $this->_tableClassLesson . '
+            (' . VSDatabase::getColumnString('', VSArray::keys($dataLesson)) . ')
+            VALUES ' . implode(',', $arrBind);
 
         $result = $this->query($insertSql, $arrValues);
-        if ($result === false) {
-            $this->back();
-            throw new VSException(__METHOD__." - Add lessions to class error");
+        if (false === $result) {
+            throw new VSException(__METHOD__ . ' - Add lessions to class error');
         }
 
         return true;
     }
 
-    private function __createEnrollCode($length,$skuClass=''){
-        $characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    public function __createEnrollCode($length, $skuClass = '')
+    {
+        $characters       = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
         $charactersLength = strlen($characters);
+
         $enrollCode = '';
-        if($number <= 0|| !is_numeric($number)) $number = 10;
+        if ($number <= 0 || !is_numeric($number)) {
+            $number = 10;
+        }
+
         for ($i = 0; $i < $length; $i++) {
             $enrollCode .= $characters[rand(0, $charactersLength - 1)];
         }
-        if($skuClass!='')
-            return $skuClass.'-'.$enrollCode;
-        return $enrollCode;
+
+        if (empty($skuClass)) {
+            return $enrollCode;
+        }
+
+        return $skuClass . '-' . $enrollCode;
     }
 
-    private function __addUsers($classId, $postData=array()){
-        if(empty($classId)) {
-            $this->back();
-            throw new VSException(__METHOD__." - Class id is empty");
+    public function __addUsers($classId = 0, $data = [])
+    {
+        if (empty($classId)) {
+            throw new VSException(__METHOD__ . ' - Class id is empty');
         }
+
+        if (empty($data['user_ids'])) {
+            return;
+        }
+
         // Start building mass insert query
-        $data = array(
-            $this->_ucPrefix . 'class_id' => $classId,
+        $dataUser = array(
+            $this->_prefixUserClass . 'class_id' => $classId,
         );
 
-        $arrValues = $arrBind = array();
-        foreach ($postData['user_ids'] as $key => $id) {
-            $data[$this->_ucPrefix . 'user_id']        = $id;
-            $data[$this->_ucPrefix . 'status']        = 1;
-            $data[$this->_ucPrefix . 'is_enrolled']        = 0;
-            $data[$this->_ucPrefix . 'enroll_code']        = $this->__createEnrollCode(6,$postData['sku']);
+        $arrValues = $arrBind = [];
+        foreach ($data['user_ids'] as $key => $userId) {
+            $dataUser[$this->_prefixUserClass . 'user_id']     = $userId;
+            $dataUser[$this->_prefixUserClass . 'status']      = 1;
+            $dataUser[$this->_prefixUserClass . 'is_enrolled'] = 0;
+            $dataUser[$this->_prefixUserClass . 'enroll_code'] = $this->__createEnrollCode(6, $data['sku']);
 
-            $date=$postData['limit_time'][$id];
-            if(!$date) $date=date('Y-m-d',0)." 00:00:00";
-            else $date=$this->__formatDate($date);
-            $data[$this->_ucPrefix . 'limit_time']        = $date;
+            $limitTime = $data['limit_time'][$userId];
+            if (empty($limitTime)) {
+                $limitTime = VSDateTime::create()->format(VSDateTime::DB_DATETIME);
+            } else {
+                $limitTime = VSDateTime::createFromFormat('d/m/Y', $limitTime)->format(VSDateTime::DB_DATETIME);
+            }
 
-            $arrValues = array_merge(array_values($data), $arrValues);
+            $dataUser[$this->_prefixUserClass . 'limit_time'] = $limitTime;
+
+            $arrValues = VSArray::merge(VSArray::values($dataUser), $arrValues);
             $arrBind[] = '(?,?,?,?,?,?)';
         }
 
-        $insertSql = 'INSERT INTO `' . $this->_ucTableName . '` ' .
-        '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
-        ' VALUES ' . implode(',', $arrBind);
-        $result = $this->query($insertSql, $arrValues);
-        if ($result === false) {
-            $this->back();
-            throw new VSException(__METHOD__." - Add user to class error");
-        }
-        return true;
+        $insertSql = 'INSERT INTO ' . $this->_tableUserClass . '
+            (' . VSDatabase::getColumnString('', array_keys($dataUser)) . ')
+            VALUES ' . implode(',', $arrBind);
 
+        $result = $this->query($insertSql, $arrValues);
+        if (false === $result) {
+            throw new VSException(__METHOD__ . ' - Add user to class error');
+        }
+
+        return true;
     }
 
-    private function __deleteUser($classId = 0)
+    public function __deleteUser($classId = 0)
     {
         if (empty($classId)) {
-            throw new VSException(__METHOD__ . " - Object or object id is empty");
+            throw new VSException(__METHOD__ . ' - Object or object id is empty');
         }
 
-        $classId   = intval($classId);
+        $classId = intval($classId);
 
-        $sql = "DELETE FROM " . $this->_ucTableName .
-        " WHERE " . $this->_ucPrefix . "class_id=? ";
+        $sql = 'DELETE FROM ' . $this->_tableUserClass .
+        ' WHERE ' . $this->_prefixUserClass . 'class_id=? ';
 
-        $result = $this->query($sql, array($classId));
+        $result = $this->query($sql, [$classId]);
         if ($result === false) {
             $this->back();
-            throw new VSException(__METHOD__ . " - Deleting related products error. Query: " . $sql);
+            throw new VSException(__METHOD__ . ' - Deleting related products error. Query: ' . $sql);
         }
         return true;
     }
 
-
-    public function deleteUser($classId = 0, $userId = 0){
-       if (empty($classId)) {
-            throw new VSException(__METHOD__ . " - Object or object id is empty");
+    public function deleteUser($classId = 0, $userId = 0)
+    {
+        if (empty($classId)) {
+            throw new VSException(__METHOD__ . ' - Object or object id is empty');
         }
 
-        $classId   = intval($classId);
-        $userId   = intval($userId);
+        $classId = intval($classId);
+        $userId  = intval($userId);
 
-        $sql = "DELETE FROM " . $this->_ucTableName . " " .
-        "WHERE " . $this->_ucPrefix . "class_id=? " .
-        "AND " . $this->_ucPrefix . "user_id=? ";
-        
+        $sql = 'DELETE FROM ' . $this->_tableUserClass . ' ' .
+        'WHERE ' . $this->_prefixUserClass . 'class_id=? ' .
+        'AND ' . $this->_prefixUserClass . 'user_id=? ';
 
-        $result = $this->query($sql, array($classId,$userId));
+        $result = $this->query($sql, [$classId, $userId]);
         if ($result === false) {
             $this->back();
-            throw new VSException(__METHOD__ . " - Deleting usre class error. Query: " . $sql);
+            throw new VSException(__METHOD__ . ' - Deleting usre class error. Query: ' . $sql);
         }
 
-        return true; 
+        return true;
     }
 
-    public function getUserById($classId){
-        if (empty($classId)) {
-            throw new VSExeption(__METHOD__ . " - Id class is empty");
+    public function getLimitUsers($classId, $userIds = [])
+    {
+        if (empty($classId) || empty($userIds)) {
+            throw new VSException(__METHOD__ . 'Class id or User id is empty');
         }
+        $sqlString = 'SELECT ' . $this->_prefixUserClass . 'user_id, ' . $this->_prefixUserClass . 'limit_time FROM ' . $this->_tableUserClass . ' AS a ' .
+        'WHERE ' . $this->_prefixUserClass . 'class_id=?  AND ' . $this->_prefixUserClass . 'user_id in(' . VSString::implode(', ', $userIds) . ')';
 
-        $classId   = intval($classId);
-
-        $sql = "SELECT a.". $this->_ucPrefix . "user_id FROM " . $this->_ucTableName . " a " .
-        "WHERE " . $this->_ucPrefix . "class_id=? " .
-        "ORDER BY a." . $this->_ucPrefix . "created_at DESC";
-               
-        $data = $this->query($sql, array($classId));
-        
-        $userIds=array();
+        $data   = $this->query($sqlString, [$classId]);
+        $limits = [];
         foreach ($data as $key => $value) {
-            $userIds[]=$value['users_classes_user_id'];        
-        }
-        return $userIds;
-    }
-
-    public function getLimitUsers($classId,$userIds=array()){
-        if(empty($classId) || empty($userIds)){
-            throw new VSException(__METHOD__ . "Class id or User id is empty");
-        }
-        $sqlString = 'SELECT a.'. $this->_ucPrefix .'user_id, a.'.$this->_ucPrefix.'limit_time FROM '. $this->_ucTableName . ' AS a ' . 
-        "WHERE " .$this->_ucPrefix. "class_id=?  AND " . $this->_ucPrefix .'user_id in('.VSString::implode(", ", $userIds) .')' ;
-        
-        $data = $this->query($sqlString, array($classId));
-        $limits=array();
-        foreach ($data as $key => $value) {
-            $limits[$value['users_classes_user_id']]=$value['users_classes_limit_time'];        
+            $limits[$value['users_classes_user_id']] = $value['users_classes_limit_time'];
         }
         return $limits;
     }
 
-    public function getEnrollUsers($classId, $userIds=array()){
-        if(empty($classId) || empty($userIds)){
-            throw new VSException(__METHOD__ . "Class id or User id is empty");
+    public function getEnrollUsers($classId = 0, $userIds = [])
+    {
+        if (empty($classId) || empty($userIds)) {
+            return [];
         }
-        $sqlString = 'SELECT a.'. $this->_ucPrefix .'user_id, a.'.$this->_ucPrefix.'enroll_code FROM '. $this->_ucTableName . ' AS a ' . 
-        "WHERE " .$this->_ucPrefix. "class_id=?  AND " . $this->_ucPrefix .'user_id in('.VSString::implode(", ", $userIds) .')' ;
-        
-        $data = $this->query($sqlString, array($classId));
-        $enroll_code=array();
+
+        $sqlString = 'SELECT ' . $this->_prefixUserClass . 'user_id, ' . $this->_prefixUserClass . 'enroll_code FROM ' . $this->_tableUserClass . ' AS a ' .
+        'WHERE ' . $this->_prefixUserClass . 'class_id=?  AND ' . $this->_prefixUserClass . 'user_id in(' . VSString::implode(', ', $userIds) . ')';
+
+        $data        = $this->query($sqlString, [$classId]);
+        $enroll_code = [];
         foreach ($data as $key => $value) {
-            $enroll_code[$value['users_classes_user_id']]=$value['users_classes_enroll_code'];        
+            $enroll_code[$value['users_classes_user_id']] = $value['users_classes_enroll_code'];
         }
         return $enroll_code;
     }
 
-    private function __formatDate($date){
-        $dt = VSDateTime::createFromFormat('d/m/Y',$date); 
-        return $dt->format('Y-m-d');
-    }
+    public function getClassOfUser(VSUserEntity $user)
+    {
+        $sqlString = 'SELECT cl.* FROM ' . $this->_tableName . ' AS cl LEFT JOIN ' . $this->_tableUserClass . ' AS uc ON cl.' . $this->_fieldPrefix . 'id = uc.' . $this->_prefixUserClass . 'class_id WHERE uc.' . $this->_prefixUserClass . 'user_id =' . $user->getId();
+        $data      = $this->query($sqlString);
 
-    public function getClassOfUser(VSUserEntity $user){
-        $sqlString = "SELECT cl.* FROM " . $this->_tableName ." AS cl LEFT JOIN " . $this->_ucTableName . " AS uc ON cl." . $this->_fieldPrefix . "id = uc." . $this->_ucPrefix . "class_id WHERE uc." . $this->_ucPrefix . "user_id =" . $user->getId();
-        $data = $this->query($sqlString);
-        
-        $class = array();
+        $class = [];
         foreach ($data as $row) {
-            $item=$this->parseEntity($row);
-            $class[$item->getId()]=$item;
+            $item                  = $this->parseEntity($row);
+            $class[$item->getId()] = $item;
         }
         return $class;
     }
 
-    //get status user Enrolled
-    public function isEnrolled(VSUserEntity $user, VSElearningClassEntity $class){
-        $sqlString = "SELECT " . $this->_ucPrefix ."is_enrolled FROM " . $this->_ucTableName . " WHERE " . $this->_ucPrefix . "user_id = " .$user->getId() . " AND " . $this->_ucPrefix ."class_id = " . $class->getId() ." LIMIT 1";
-        $data = $this->query($sqlString);
-        $enrolled = current($data)['users_classes_is_enrolled'];
-        if(!$enrolled) return false;
+//get status user Enrolled
+    public function isEnrolled(VSUserEntity $user, VSElearningClassEntity $class)
+    {
+        $sqlString = 'SELECT ' . $this->_prefixUserClass . 'is_enrolled FROM ' . $this->_tableUserClass . ' WHERE ' . $this->_prefixUserClass . 'user_id = ' . $user->getId() . ' AND ' . $this->_prefixUserClass . 'class_id = ' . $class->getId() . ' LIMIT 1';
+        $data      = $this->query($sqlString);
+        $enrolled  = current($data)['users_classes_is_enrolled'];
+        if (!$enrolled) {
+            return false;
+        }
 
-        return true; 
+        return true;
     }
 
-    //check Enrolled input
+//check Enrolled input
 
-    public function checkInputEnrolled(VSUserEntity $user, VSElearningClassEntity $class, $code){
-        $sqlString = "SELECT * FROM " . $this->_ucTableName . " WHERE " . $this->_ucPrefix . "user_id = " .$user->getId() . " AND " . $this->_ucPrefix ."class_id = " . $class->getId() ." AND " . $this->_ucPrefix . "enroll_code ='$code'  LIMIT 1";
+    public function checkInputEnrolled(VSUserEntity $user, VSElearningClassEntity $class, $code)
+    {
+        $sqlString = 'SELECT * FROM ' . $this->_tableUserClass . '
+            WHERE ' . $this->_prefixUserClass . 'user_id = ' . $user->getId() . '
+            AND ' . $this->_prefixUserClass . 'class_id = ' . $class->getId() . '
+            AND ' . $this->_prefixUserClass . 'enroll_code = ' . $this->doQuote($code) . '  LIMIT 1';
+
         $data = $this->query($sqlString);
-        if(count($data)){
+        if (count($data)) {
             //updata status Enroll
-            $sql = "UPDATE " . $this->_ucTableName . " SET " . $this->_ucPrefix ."is_enrolled =1 WHERE " . $this->_ucPrefix ."user_id=? AND " . $this->_ucPrefix . "class_id =? AND " . $this->_ucPrefix . "enroll_code =" . '?';
+            $sql = 'UPDATE ' . $this->_tableUserClass . ' SET ' . $this->_prefixUserClass . 'is_enrolled =1 WHERE ' . $this->_prefixUserClass . 'user_id=? AND ' . $this->_prefixUserClass . 'class_id =? AND ' . $this->_prefixUserClass . 'enroll_code =' . '?';
 
-            $data = $this->query($sql, array($user->getId(), $class->getId(), $code));  
+            $data = $this->query($sql, [$user->getId(], $class->getId(), $code));
             return true;
         }
-        return false;    
+        return false;
     }
 
+    /**
+     * Get instance of object for Singleton.
+     * @return $__instance - Instance of object.
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    /**
+     * Class constructor. A model need to load an enity.
+     */
+    public function __construct()
+    {
+        parent::__construct();
+        $this->_entity = VSEntity::getInstance()->load($this);
+
+        $this->modelElearning = VSModel::load('Elearning');
+        $this->modelLesson = VSModel::load($this->modelElearning, 'ClassLesson');
+        $this->modelTeacher = VSModel::load($this->modelElearning, 'Teacher');
+        $this->modelStudent = VSModel::load($this->modelElearning, 'Student');
+        $this->modelExercise = VSModel::load($this->modelElearning, 'ObjectExercise');
+    }
 }

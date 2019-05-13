@@ -27,7 +27,7 @@ class VSDeviceModel extends VSModelBackend
             return false;
         }
 
-        $data = $this->get(array(), array($this->_fieldPrefix . 'real_id' => $realId));
+        $data = $this->get([], [$this->_fieldPrefix . 'real_id' => $realId]);
 
         if (empty($data)) {
             return false;
@@ -42,7 +42,7 @@ class VSDeviceModel extends VSModelBackend
             return false;
         }
 
-        $data = $this->get(array(), array($this->_fieldPrefix . 'platform' => $platform));
+        $data = $this->get([], [$this->_fieldPrefix . 'platform' => $platform]);
 
         return $this->parseEntities($data);
     }
@@ -58,7 +58,7 @@ class VSDeviceModel extends VSModelBackend
         return $this->parseEntities($data);
     }
 
-    public function send($data = array())
+    public function send($data = [])
     {
         $this->__sendFcm($data);
 
@@ -67,10 +67,10 @@ class VSDeviceModel extends VSModelBackend
         }
     }
 
-    private function __sendFcm($data = array())
+    private function __sendFcm($data = [])
     {
         $dataSend = array(
-            'registration_ids' => array(),
+            'registration_ids' => [],
             'data'             => $data,
         );
 
@@ -89,7 +89,7 @@ class VSDeviceModel extends VSModelBackend
         }
     }
 
-    private function __sendiOS($data = array())
+    private function __sendiOS($data = [])
     {
         foreach ($this->getByPlatform('ios') as $v) {
             $this->__iOS($data, $v->getRegistrationToken());

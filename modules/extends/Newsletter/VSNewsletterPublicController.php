@@ -41,9 +41,9 @@ class VSNewsletterPublicController extends VSControllerPublic
 
         if (!empty($newsletter)) {
             VSFileHandler::request('Newsletter', $newsletter->getId());
-            $this->modelContent->loadByCategories($categories, $newsletter->getId(), array('status' => 1));
+            $this->modelContent->loadByCategories($categories, $newsletter->getId(), ['status' => 1]);
 
-            $this->model->loadObjects('Article', array($newsletter->getId() => $newsletter));
+            $this->model->loadObjects('Article', [$newsletter->getId(] => $newsletter));
             if (!empty($newsletter->getObjects('Article'))) {
                 VSFileHandler::requestFeatured('Article', VSArray::keys($newsletter->getObjects('Article')));
             }
@@ -66,9 +66,9 @@ class VSNewsletterPublicController extends VSControllerPublic
             VSArray::shift($categories);
 
             VSFileHandler::request('Newsletter', $newsletter->getId());
-            $this->modelContent->loadByCategories($categories, $newsletter->getId(), array('status' => 1));
+            $this->modelContent->loadByCategories($categories, $newsletter->getId(), ['status' => 1]);
 
-            $this->model->loadObjects('Article', array($newsletter->getId() => $newsletter));
+            $this->model->loadObjects('Article', [$newsletter->getId(] => $newsletter));
             if (!empty($newsletter->getObjects('Article'))) {
                 VSFileHandler::requestFeatured('Article', VSArray::keys($newsletter->getObjects('Article')));
             }
@@ -100,9 +100,9 @@ class VSNewsletterPublicController extends VSControllerPublic
 
         if (!empty($newsletter)) {
             VSFileHandler::request('Newsletter', $newsletter->getId());
-            $this->modelContent->loadByCategories($categories, $newsletter->getId(), array('status' => 1));
+            $this->modelContent->loadByCategories($categories, $newsletter->getId(), ['status' => 1]);
 
-            $this->model->loadObjects('Article', array($newsletter->getId() => $newsletter));
+            $this->model->loadObjects('Article', [$newsletter->getId(] => $newsletter));
             if (!empty($newsletter->getObjects('Article'))) {
                 VSFileHandler::requestFeatured('Article', VSArray::keys($newsletter->getObjects('Article')));
             }

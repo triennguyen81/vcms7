@@ -82,10 +82,10 @@ class VSCategoryConverter extends VSModelBackend
         VSDir::make($directory);
 
         $dataMapCategories = VSSession::get('converter_map_product_categories');
-        $listCateConverted = array();
+        $listCateConverted = [];
 
         if (empty($dataMapCategories)) {
-            $dataMapCategories = array('product' => array());
+            $dataMapCategories = ['product' => []];
         }
         // ddd($dataMapCategories, $data);
         foreach ($data as $k => $row) {

@@ -60,12 +60,12 @@ class VSTagPublicModel extends VSTag
      * @param  array  $filters
      * @return array - List of VSTagEntity
      */
-    public function getAll($filters = array())
+    public function getAll($filters = [])
     {
         $sql = 'SELECT * FROM ' . $this->_tableName;
 
         // Assign sort
-        $sort = array();
+        $sort = [];
         if (!empty($filters['sort'])) {
             $sort = $filters['sort'];
             unset($filters['sort']);
@@ -127,7 +127,7 @@ class VSTagPublicModel extends VSTag
             );
         }
 
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_fieldPrefix . 'slug' => $slug,
         ));
 

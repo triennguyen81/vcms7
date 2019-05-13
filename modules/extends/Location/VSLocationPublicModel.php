@@ -36,7 +36,7 @@ class VSLocationPublicModel extends VSModelPublic {
       * @param  array  $objects
       * @return array - List of mapped locations.
       */
-     public function mapObjects($objects = array()) {
+     public function mapObjects($objects = []) {
          if(empty($objects)) return;
 
          $objectType = VSModule::parseName(VSArray::first($objects));
@@ -45,7 +45,7 @@ class VSLocationPublicModel extends VSModelPublic {
             AND '.$this->_fieldPrefix.'object_id IN ('.VSString::implode(',', VSArray::keys($objects)).')';
 
          $data = $this->query($sql);
-         $locations = array();
+         $locations = [];
          foreach($data as $row) {
              $location = $this->parseEntity($row);
              $objects[$location->getObjectId()]->setLocation($location);
@@ -60,7 +60,7 @@ class VSLocationPublicModel extends VSModelPublic {
      public function getAll()
      {
          $data     = $this->getPagingData($elements);
-         $items = array();
+         $items = [];
          foreach ($data as $k => $v) {
              $item                     = clone $this->_entity->init($v);
              $items[$item->getId()] = $item;

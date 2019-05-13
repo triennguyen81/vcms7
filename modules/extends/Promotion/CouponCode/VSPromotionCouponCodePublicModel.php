@@ -107,7 +107,7 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
     //         "ORDER BY p.".$this->_promotionPrefix."end";
     //     $data = $this->query($sql);
     //
-    //     $couponCodes = array();
+    //     $couponCodes = [];
     //     $modelPromotion = VSModel::load("Promotion");
     //     foreach($data as $row) {
     //         $couponCode = $this->parseEntity($row);
@@ -180,7 +180,7 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
     //     $promotion = $modelPromotion->getItem($couponCode->getPromotionId());
     //     $couponCode->addParent($promotion);
     //
-    //     $data = $this->get(array(),array(
+    //     $data = $this->get([],array(
     //         $this->_prefixObject."code_id"  => $couponCode->getId()
     //     ),"", $this->_tableObject);
     //
@@ -204,7 +204,7 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
         }
 
         // Get limited quantity
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_limitPrefix . 'code_id' => $couponCode->getId(),
         ), '', $this->_tableLimit);
 
@@ -221,13 +221,13 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
 
     // public function getAll()
     // {
-    //     $elements = array();
+    //     $elements = [];
     //
     //     $elements['order'] = $this->_fieldPrefix . 'id DESC';
     //
     //     $data     = $this->getPagingData($elements);
     //
-    //     $codes = array();
+    //     $codes = [];
     //     foreach ($data as $v) {
     //         $item                         = clone $this->_entity->init($v);
     //         $this->_items[$item->getId()] = $codes[$item->getId()] = $item;
@@ -260,7 +260,7 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
             return;
         }
 
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_fieldPrefix . "promotion_id" => $promotion->getId(),
         ));
 
@@ -271,7 +271,7 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
             return $couponCode;
         }
         // Get limited quantity
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_limitPrefix . 'code_id' => $couponCode->getId(),
         ), '', $this->_tableLimit);
 
@@ -289,22 +289,22 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
     public function getObjectIds($codeId = 0, $object = '')
     {
         if (empty($object)) {
-            return array();
+            return [];
         }
 
         if (empty($codeId)) {
-            return array();
+            return [];
         }
 
         $moduleName = VSModule::parseModuleName($object);
 
-        if (is_array($codeId)) {
+        if (is_[$codeId]) {
             $sql = 'SELECT * FROM ' . $this->_tableObject . ' ' .
             'WHERE ' . $this->_prefixObject . 'code_id IN (' . implode(',', $codeId) . ') ' .
             'AND ' . $this->_prefixObject . 'object_type =' . $this->doQuote($moduleName);
             $data = $this->query($sql);
         } else {
-            $data = $this->get(array(),
+            $data = $this->get([],
                 array(
                     $this->_prefixObject . 'code_id'     => $codeId,
                     $this->_prefixObject . 'object_type' => $moduleName,
@@ -313,7 +313,7 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
             );
         }
 
-        $list = array();
+        $list = [];
 
         foreach ($data as $v) {
             $list[] = $v[$this->_prefixObject . 'object_id'];

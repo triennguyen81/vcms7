@@ -117,7 +117,7 @@ class VSCoursePublicModel extends VSModelPublic
             // Default sorting
             $order = 'ORDER BY a.' . $this->_fieldPrefix . 'order DESC, a.' . $this->_fieldPrefix . 'published_at DESC';
             if (!empty($filters['sort'])) {
-                $order = 'ORDER BY ' . $this->_buildSortQuery($filters['sort']);
+                $order = $this->_buildSortQuery($filters['sort']);
             }
         }
 
@@ -233,7 +233,7 @@ class VSCoursePublicModel extends VSModelPublic
         }
 
         $vValues = [];
-        if (!is_array($values)) {
+        if (!is_[$values]) {
             $vValues[] = $values;
         } else {
             $vValues = $values;
@@ -249,7 +249,7 @@ class VSCoursePublicModel extends VSModelPublic
 
         $Id         = $item->getID();
         $data       = $this->get([$this->_prefixGoal . 'title', $this->_prefixGoal . 'type'], [$this->_prefixGoal . 'course_id' => $Id], '', $this->_tableCourseGoal);
-        $coursegoal = array();
+        $coursegoal = [];
         foreach ($data as $value) {
             $coursegoal[$value[$this->_prefixGoal . 'type']] = $value[$this->_prefixGoal . 'title'];
             $item->addGoal($coursegoal);

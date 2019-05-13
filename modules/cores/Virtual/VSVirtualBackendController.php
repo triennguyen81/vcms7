@@ -32,7 +32,7 @@ class VSVirtualBackendController extends VSControllerBackend
         // Calling construct processing of parent
         parent::__construct();
         // Loading module's model
-        $this->model   = VSModel::load($this);
+        $this->model = VSModel::load($this);
         // Get request module, in VCMS request module is first path of vs path
         $requestModule = $this->request->vs(0);
 
@@ -43,31 +43,95 @@ class VSVirtualBackendController extends VSControllerBackend
         }
     }
 
+    public function delete()
+    {
+        // Checking if request module is existed
+        $module = $this->_checkRequestId();
+
+        try {
+            $this->model->start();
+            // Migrating content to main module
+            $modelModule = VSModel::load($module->getParentClass());
+            if(VSSystem::hasMethod($modelModule, 'migrateAll')) {
+                $resultMigrate = $modelModule->migrateAll($module->getClass(), $module->getParentClass());
+                if($resultMigrate > 0) {
+                    VSAlert::setInfo(VSString::format(
+                        '<b>%d</b> bộ nội dung của module <b>%s</b> đã được chuyển về module gốc <b>%s</b>',
+                        $resultMigrate, $module->getClass(), $module->getParentClass()
+                    ));
+                }
+            }
+            else {
+                VSAlert::setWarning(VSString::format(
+                    'Module <b>%s</b> chưa được thiết lập chức năng để chuyển nội dung về module gốc. Cần xem cơ sở dữ liệu nếu bạn muốn cập nhật lại cho các nội dung này.',
+                    $module->getParentClass()
+                ));
+            }
+
+            // Remove paths
+            $modelPath = VSModel::load('Path');
+            $resultPath = $modelPath->removeByRealBeginWith($module->getClass().'/');
+            if($resultPath > 0) {
+                VSAlert::setInfo(VSString::format(
+                    '<b>%d</b> đường dẫn liên quan đến module <b>%s</b> đã được xóa. Các nội dung di chuyển cần được thiết lập lại đường dẫn.',
+                    $resultPath, $module->getClass()
+                ));
+            }
+
+            // Delete category
+            $modelCategory = VSModel::load('Category');
+            $rootCategories  = $modelCategory->getByKey($module->getClass(), false);
+            foreach($rootCategories as $rootCategory) {
+                $modelCategory->deleteBranch($rootCategory);
+            }
+
+            // Deleting Admin menu
+            $modelAdminMenu = VSModel::load('Adminmenu');
+            $menus           = $modelAdminMenu->getByPath($module->getClass());
+            foreach($menus as $menu) {
+                $modelAdminMenu->remove($menu->getId());
+            }
+
+            $this->model->remove($module->getId());
+            $this->model->end();
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('virtual_module_delete_success', 'Module <b>#%d %s (%s)</b> được xóa thành công'),
+                $module->getId(), $module->getName(), $module->getClass()
+            ));
+        } catch (VSException $e) {
+            $this->model->back();
+            VSAlert::setError($e->message());
+        }
+
+        VSRedirect::to('virtual');
+    }
+
     /**
      * Process the virtual module importing.
      */
     public function postImport()
     {
         // Getting submit data
-        $file         = $this->request->files('import_file');
+        $file = $this->request->files('import_file');
 
         try {
-            $xml         = VSXML::read($file['tmp_name']);
-            $modules  = $xml->data->virtual;
+            $xml     = VSXML::read($file['tmp_name']);
+            $modules = $xml->data->virtual;
 
-            foreach($modules as $module) {
+            foreach ($modules as $module) {
                 $class = $module->class->__toString();
                 // Ignore importing if virtual module is already existed
-                if($this->model->hasModule($class)) {
+                if ($this->model->hasModule($class)) {
                     continue;
                 }
                 // Importing data
                 $data = array(
-                    'name' => $module->name->__toString(),
-                    'class' => $class,
-                    'intro' => $module->intro->__toString(),
+                    'name'         => $module->name->__toString(),
+                    'class'        => $class,
+                    'intro'        => $module->intro->__toString(),
                     'parent_class' => $module->parentClass->__toString(),
-                    'status' => $module->status->__toString()
+                    'status'       => $module->status->__toString(),
                 );
                 $this->model->add($data);
             }
@@ -84,7 +148,8 @@ class VSVirtualBackendController extends VSControllerBackend
     /**
      * Export all virtual module data to xml file.
      */
-    public function export() {
+    public function export()
+    {
         try {
             // Initialize xml document
             $xml = VSXML::create();
@@ -99,7 +164,7 @@ class VSVirtualBackendController extends VSControllerBackend
             }
             // Just for testing xml document structure & data
             // $xml->output();
-            $filename = 'virtuals'.date('.Y-m-d.His', time());
+            $filename = 'virtuals' . date('.Y-m-d.His', time());
             $xml->download($filename);
         } catch (VSException $e) {
             VSAlert::setError($e->message());
@@ -240,7 +305,7 @@ class VSVirtualBackendController extends VSControllerBackend
     {
         // Getting real module
         $requestModule = $this->request->vs(0);
-        $virtualModule    = $this->model->getByClass($requestModule);
+        $virtualModule = $this->model->getByClass($requestModule);
 
         // Including it
         // $modulePath      = VSModule::getPath($virtualModule->getParentClass());
@@ -249,7 +314,7 @@ class VSVirtualBackendController extends VSControllerBackend
 
         $actionName = VSRequest::getInstance()->getActionName();
         $actionName = $actionName ? $actionName : 'index';
-        VSController::getInstance()->load($controllerClass,$actionName);
+        VSController::getInstance()->load($controllerClass, $actionName);
         exit();
     }
 }

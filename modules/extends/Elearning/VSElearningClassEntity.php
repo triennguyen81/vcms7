@@ -6,10 +6,10 @@
 class VSElearningClassEntity extends VSEntity
 {
 
-	protected $__teachers=array();
-	protected $__lessons=array();
-    protected $__students = array();
-    protected $__exercises = array();
+    protected $__teachers  = [];
+    protected $__lessons   = [];
+    protected $__students  = [];
+    protected $__exercises = [];
     /**
      * GetInstance
      * @return $__instance
@@ -19,49 +19,70 @@ class VSElearningClassEntity extends VSEntity
     {
 
     }
-    public function hasTeacherId($teacherId){
-    	if (in_array($teacherId, array_keys($this->__teachers))) {
-    		return true;
-    	}
-    	return false;
-    }
-    public function addTeachers($teachers = array()) {
-        if(empty($teachers)) return;
-        
-        $this->__teachers += $teachers;
+    public function hasTeacherId($teacherId)
+    {
+        if (in_array($teacherId, array_keys($this->__teachers))) {
+            return true;
+        }
+        return false;
     }
 
-    public function teachers() {
+    public function addTeachers($teachers = [])
+    {
+        if (!empty($teachers)) {
+            $this->__teachers += $teachers;
+        }
+
+        return $this;
+    }
+
+    public function teachers()
+    {
         return $this->__teachers;
     }
 
-    public function addLessons($lessons = array()) {
-        if(empty($lessons)) return;
-        
-        $this->__lessons += $lessons;
+    public function addLessons($lessons = [])
+    {
+        if (!empty($lessons)) {
+            $this->__lessons += $lessons;
+        }
+
+        return $this;
     }
 
-    public function lessons() {
+    public function lessons()
+    {
         return $this->__lessons;
     }
 
-    public function addStudents($students = array()){
-        if(empty($students)) return;
+    public function addStudents($students = [])
+    {
+        if (empty($students)) {
+            return;
+        }
+
         $this->__students = $students;
+
+        return $this;
     }
-    
-    public function students(){
+
+    public function students()
+    {
         return $this->__students;
     }
-    
-    public function addExercises($exercises = array()){
-        if(empty($exercises)) return;
+
+    public function addExercises($exercises = [])
+    {
+        if (empty($exercises)) {
+            return;
+        }
+
         $this->__exercises = $exercises;
     }
 
-    public function exercises(){
+    public function exercises()
+    {
         return $this->__exercises;
     }
 
-    
 }

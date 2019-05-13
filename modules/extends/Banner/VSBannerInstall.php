@@ -35,11 +35,11 @@ class VSBannerInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Quản trị Banner');
         $this->_setDescription('Module quản lý Banner');
         $this->_setClass($this);
-        $this->_setVersion('1.4.1'); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion('7.5'); // Compatible version of CMS
+        $this->_setVersion('1.4.2'); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion('7.5.2'); // Compatible version of CMS
         $this->_setDependencies('File');
         // ->_setParentClass('SampleClass');
-        // ->_setDependencies(array('dep1','dep2'));
+        // ->_setDependencies(['dep1','dep2']);
 
         parent::__construct();
     }
@@ -85,7 +85,12 @@ class VSBannerInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('height')->setSmallInt(5)->unsigned()->addComment('Chiều cao hiển thị')
         ->addVersion('1.4.1')
             ->addTable('banners')
-                ->addIndex(array('lang','key'))->unique()
+                ->addIndex(['lang', 'key'])->unique()
+        ->addVersion('1.4.2')
+            ->addTable('banners')
+                ->addColumn('title_tag')->setVarchar(128)->addComment('Thẻ HTML Title')
+                ->addColumn('meta_keyword')->setVarchar(255)->addComment('Từ khóa Bài viết')
+                ->addColumn('meta_description')->setVarchar(320)->addComment('Thẻ meta mô tả')
         ;
 
         parent::_init();

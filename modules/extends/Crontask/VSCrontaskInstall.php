@@ -52,7 +52,7 @@ class VSCrontaskInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('path')->setVarchar(255)->notNull()->addComment('Đường dẫn tác vụ')
                 ->addColumn('key')->setVarchar(255)->notNull()->addComment('Khoá bảo mật')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
-                ->addIndex(array('path'))->unique()
+                ->addIndex(['path'])->unique()
         ;
         parent::_init();
     }

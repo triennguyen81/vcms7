@@ -29,7 +29,7 @@ class VSUserGroupModel extends VSModelBackend
      * @return [type]        [description]
      * @author BabyWolf (Tony Nguyen)
      */
-    public function loadForUsers($users = array()) {
+    public function loadForUsers($users = []) {
         if(empty(VSSetting::s('user_use_group',0)) || empty($users)) return;
 
         $sql = "SELECT g.*, ug.".$this->_userPrefix."user_id FROM ".$this->_tableName." g ".
@@ -37,7 +37,7 @@ class VSUserGroupModel extends VSModelBackend
             "WHERE ug.".$this->_userPrefix."user_id IN(".VSString::implode(",",VSArray::keys($users)).")";
         $data = $this->query($sql);
 
-        $groups = array();
+        $groups = [];
         foreach($data as $row) {
             if(isset($groups[$row[$this->_primaryKey]])) $group = $groups[$row[$this->_userPrefix.'group_id']];
             else {
@@ -55,7 +55,7 @@ class VSUserGroupModel extends VSModelBackend
         $elms['order'] = $this->_primaryKey." DESC";
         $data = $this->getPagingData($elms);
 
-        $groups = array();
+        $groups = [];
         foreach($data as $k => $v) {
             $group = clone $this->_entity->init($v);
             $groups[$group->getId()] = $group;

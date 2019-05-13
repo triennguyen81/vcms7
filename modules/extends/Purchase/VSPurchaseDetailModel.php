@@ -8,7 +8,7 @@ class VSPurchaseDetailModel extends VSModelBackend
     protected $_tableName  = TABLE_PREFIX . 'purchases_details';
     protected $_primaryKey = 'purchases_details_id';
     // protected $_fieldPrefix = 'purchases_details_';
-    protected $_purchases_details = array();
+    protected $_purchases_details = [];
 
     public function __construct()
     {
@@ -17,7 +17,7 @@ class VSPurchaseDetailModel extends VSModelBackend
     }
 
     public function getAll() {
-        $purchasesDetailsData = $this->get(array(),array(),"LIMIT 0,10");
+        $purchasesDetailsData = $this->get([],[],"LIMIT 0,10");
         foreach($purchasesDetailsData as $k => $v) {
             $purchaseDetailsItem = clone $this->_entity->init($v);
             $this->_purchases_details[$purchaseDetailsItem->getId()] = $purchaseDetailsItem;
@@ -31,13 +31,13 @@ class VSPurchaseDetailModel extends VSModelBackend
      */
     public function getOrderDetail($orderId){
         if(!is_numeric($orderId) || empty($orderId) || !isset($orderId)){
-            return array();
+            return [];
         }
 
         $sql = 'SELECT ' . $this->_tableName . '.* FROM ' . $this->_tableName .' WHERE purchases_details_purchase_id = ' . $orderId;
 
         $data = $this->query($sql);
-        $order_detail = array();
+        $order_detail = [];
         foreach ($data as $orderData) {
             $item                         = $this->parseEntity($orderData);
             $this->_items[$item->getId()] = $item;
@@ -51,12 +51,12 @@ class VSPurchaseDetailModel extends VSModelBackend
      * @param  array $filters - date, store_id, type purchase.
      * @return array purchase detail
      */
-    public function getPurchaseDetail($filters = array()){
+    public function getPurchaseDetail($filters = []){
         $sql ="SELECT purchases_details_id, purchases_details_purchase_id,  purchases_details_product_id, SUM(purchases_details_quantity) AS purchases_details_quantity 
             FROM " . $this->_tableName .  
             " AS pu_de INNER JOIN vcms_purchases AS pu ON pu.purchases_id = pu_de.purchases_details_purchase_id ";
 
-        $condition = array();
+        $condition = [];
         if(!empty($filters['from']))  {
             $condition[] = "pu_de.purchases_details_created_at >=".$this->doQuote($filters['from']);
         }
@@ -75,7 +75,7 @@ class VSPurchaseDetailModel extends VSModelBackend
         $sql .= " WHERE ".VSString::implode(" ",$condition) . " GROUP BY(pu_de.purchases_details_product_id)" ;
         
         $result = $this->query($sql);
-        $purchaseDetail = array();
+        $purchaseDetail = [];
         
         foreach( $result as $data){           
             $item                         = $this->parseEntity($data);
@@ -105,12 +105,12 @@ class VSPurchaseDetailModel extends VSModelBackend
      * @param  array $filters - date, store_id, type purchase.
      * @return array purchase detail
      */
-    public function getPurchaseManager($filters = array()){
+    public function getPurchaseManager($filters = []){
         $sql ="SELECT purchases_details_id, purchases_details_purchase_id,  purchases_details_product_id, SUM(purchases_details_quantity) AS purchases_details_quantity 
             FROM " . $this->_tableName .  
             " AS pu_de INNER JOIN vcms_purchases AS pu ON pu.purchases_id = pu_de.purchases_details_purchase_id ";
 
-        $condition = array();
+        $condition = [];
         if(!isset($filters['from_limit']) || !$filters['from_limit']){
             if(!empty($filters['from']))  {
             $condition[] = "pu_de.purchases_details_created_at >=".$this->doQuote($filters['from']);
@@ -133,7 +133,7 @@ class VSPurchaseDetailModel extends VSModelBackend
         $sql .= " WHERE ".VSString::implode(" AND ",$condition) . " GROUP BY(pu_de.purchases_details_product_id)" ;
         
         $result = $this->query($sql);
-        $purchaseManager = array();
+        $purchaseManager = [];
         
         foreach( $result as $data){           
             $item                         = $this->parseEntity($data);

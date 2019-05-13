@@ -15,7 +15,7 @@
                     <div class="input-group-addon">
                         <i class="fa fa-calendar"></i>
                     </div>
-                    <input name="export_from" class="form-control datepicker" placeholder="{% lang global_date_format = 'dd/mm/yyyy' %}" />
+                    <input name="export_from" class="form-control daterange-picker" placeholder="{% lang global_date_format = 'dd/mm/yyyy' %}" />
                 </div>
             </div>
             <div class="col-md-6 form-group">
@@ -24,7 +24,7 @@
                     <div class="input-group-addon">
                         <i class="fa fa-calendar"></i>
                     </div>
-                    <input name="export_to" class="form-control datepicker" placeholder="{% lang global_date_format = 'dd/mm/yyyy' %}" />
+                    <input name="export_to" class="form-control daterange-picker" placeholder="{% lang global_date_format = 'dd/mm/yyyy' %}" />
                 </div>
             </div>
         </div>

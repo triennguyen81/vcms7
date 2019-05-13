@@ -51,17 +51,17 @@ class VSNoteBackendController extends VSControllerBackend
 
     public function postSaveGroup() {
         $name = $this->request->post('name');
-        $result = array('status' => true);
+        $result = ['status' => true];
 
         try {
             if(empty($name)) {
                 throw new VSException("Tên danh mục không được rỗng",'note_add_list_empty');
             }
 
-            $listId = $this->modelList->add(array('name' => $name));
+            $listId = $this->modelList->add(['name' => $name]);
             $list = $this->modelList->getItem($listId);
             $result['html'] = $this->view->render('Note/list', array(
-                'lists' => array($list->getId() => $list)
+                'lists' => [$list->getId(] => $list)
             ), false);
         }
         catch(VSException $e) {

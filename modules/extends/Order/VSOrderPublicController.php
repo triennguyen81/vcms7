@@ -73,7 +73,7 @@ class VSOrderPublicController extends VSControllerPublic
 
         if (VSSetting::s('order_info_require_email', 0) == 1
             && empty($email) && null === $user) {
-            VSAlert::setError(array($this->lang->t('order_require_email_message', 'Bạn phải nhập vào địa chỉ email')));
+            VSAlert::setError([$this->lang->t('order_require_email_message', 'Bạn phải nhập vào địa chỉ email']));
             VSSession::set('login_return', 'order/info');
             VSRedirect::to('user/login');
         }
@@ -114,7 +114,7 @@ class VSOrderPublicController extends VSControllerPublic
         }
 
         $id   = $this->request->vs(2);
-        $vars = array();
+        $vars = [];
 
         try {
             // Get & checking if order is valid
@@ -154,7 +154,7 @@ class VSOrderPublicController extends VSControllerPublic
             VSRedirect::to('user/login');
         }
 
-        $filters   = array('paging' => true);
+        $filters   = ['paging' => true];
         $orderFrom = $this->request->get('order_from');
         if (!empty($orderFrom)) {
             $from                  = VSDateTime::createFromFormat('d/m/Y H:i:s', $orderFrom . ' 00:00:00');
@@ -275,7 +275,7 @@ class VSOrderPublicController extends VSControllerPublic
             VSPromotionHandler::getInstance()->mapProducts($cart->getProducts());
         }
 
-        $orderItems = array();
+        $orderItems = [];
         foreach ($cart->items() as $productId => $item) {
             // Prevent null errors
             if (!$item instanceof VSCartItemEntity) {
@@ -304,11 +304,11 @@ class VSOrderPublicController extends VSControllerPublic
 
             $sellPrice = $this->__calculateCartItemSellPrice($item);
 
-            $subItems = array();
+            $subItems = [];
             foreach ($item->subItems() as $subProductId => $subItem) {
                 $subSellPrice = $subItem->product()->sellPrice() - $discount;
 
-                $desc   = array();
+                $desc   = [];
                 $desc[] = $subItem->product()->getSku();
                 foreach ($subItem->product()->attributes() as $attribute) {
                     $desc[] = $attribute->entity()->publicTitle() . ': ' . $attribute->name();
@@ -372,7 +372,7 @@ class VSOrderPublicController extends VSControllerPublic
      * @param  array  $data - Must have ward, district, province element.
      * @return array - Data after built address.
      */
-    private function __buildAddress($data = array())
+    private function __buildAddress($data = [])
     {
         if (empty($data['province'])) {
             return $data;
@@ -416,7 +416,7 @@ class VSOrderPublicController extends VSControllerPublic
      * @param  array  $data - Order data to build code.
      * @return string       - Built code.
      */
-    private function __buildCode($data = array())
+    private function __buildCode($data = [])
     {
         // Get code prefix
         $code = VSSetting::s('order_code_prefix', 'VSO');
@@ -614,7 +614,7 @@ class VSOrderPublicController extends VSControllerPublic
         $data     = $this->validate->run($data, $valid);
         $errors   = VSArray::merge($errors, $this->validate->getErrors($this));
 
-        $userData = array();
+        $userData = [];
         if (!empty($data['update_address']) && $user instanceof VSUserEntity) {
             $userData = array(
                 'phone'   => $userInfo['phone'],
@@ -724,7 +724,7 @@ class VSOrderPublicController extends VSControllerPublic
 
     private function __compileInfo($data, $prefix = '')
     {
-        $result = array();
+        $result = [];
         foreach ($data as $k => $v) {
             $result[$prefix . $k] = $v;
         }

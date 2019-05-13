@@ -11,11 +11,11 @@
     <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}save{{ lesson.getId?'/'~lesson.getId:'' }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" method="post" enctype="multipart/form-data">
     <div class="box">
         <div class="box-header with-border">
-            {% if not edit %}<i class="fa fa-plus-circle text-light-blue"></i>
+            {% if not lession.getId %}<i class="fa fa-plus-circle text-light-blue"></i>
             {% else %}<i class="fa fa-edit text-light-blue"></i>{% endif %}
             <h3 class="box-title">
-                {% if not edit %}{% lang elearning_create_lesson_title = 'Tạo Bài giảng mới' %}
-                {% else %}{% lang elearning_edit_lesson_title = 'Chỉnh sửa Bài giảng: ' %} <b>{{ lesson.getTitle }}</b>{% endif %}
+                {% if not edit %}{% lang elearning_create_lesson_title = 'Tạo Bài giảng' %}
+                {% else %}{% lang elearning_edit_lesson_title = 'Sửa Bài giảng ' %}: <b>{{ lesson.getTitle }}</b>{% endif %}
             </h3>
             <div id="sticker" class="pull-right">
                 <div class="pull-right btn-group">

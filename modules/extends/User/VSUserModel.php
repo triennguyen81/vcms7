@@ -91,7 +91,7 @@ class VSUserModel extends VSModelBackend
         ' WHERE ' . $this->_groupPrefix . 'user_id = ?' .
         ' AND ' . $this->_groupPrefix . 'group_id IN(' . VSString::implode(',', $groupIds) . ')';
 
-        $result = $this->query($sql, array($userId));
+        $result = $this->query($sql, [$userId]);
         if ($result === false) {
             $this->back();
             throw new VSException(__METHOD__ . ' - There was an error while removing user from groups');
@@ -382,7 +382,7 @@ class VSUserModel extends VSModelBackend
             return;
         }
 
-        $dateArray   = array('d' => 'day', 'm' => 'month', 'Y' => 'year');
+        $dateArray   = ['d' => 'day', 'm' => 'month', 'Y' => 'year'];
         $format      = [];
         $mysqlFormat = [];
         $value       = [];

@@ -10,13 +10,13 @@
  */
 
 class VSPosStatistic {
-    protected $_transactions = array();
-    protected $_transactionByDays = array();
-    protected $_totalByDays = array();
+    protected $_transactions = [];
+    protected $_transactionByDays = [];
+    protected $_totalByDays = [];
 
     protected $_totalCost = null;
 
-    protected $_accountings = array();
+    protected $_accountings = [];
     protected $_balance = null;
 
     public function totalCostOnDay(VSDateTime $date) {
@@ -48,7 +48,7 @@ class VSPosStatistic {
         return $balance;
     }
 
-    public function addAccountings($accountings = array()) {
+    public function addAccountings($accountings = []) {
         $this->_accountings += $accountings;
     }
 
@@ -69,7 +69,7 @@ class VSPosStatistic {
         return $totalCost;
     }
 
-    public function addTransactions($transactions = array()) {
+    public function addTransactions($transactions = []) {
         $this->_transactions = $transactions;
 
         foreach($transactions as $transaction) {

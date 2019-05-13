@@ -50,9 +50,9 @@ class VSAdminmenuBackendController extends VSControllerBackend
         try {
             $item = $this->model->getItem($id);
             $item->setTitle($value);
-            VSJson::response(array('value' => $value));
+            VSJson::response(['value' => $value]);
         } catch (VSException $e) {
-            VSJson::response(array('status' => 'error', 'msg' => $e->message()));
+            VSJson::response(['status' => 'error', 'msg' => $e->message(]));
         }
     }
 
@@ -112,7 +112,7 @@ class VSAdminmenuBackendController extends VSControllerBackend
             'title' => 'required',
         ));
 
-        $errors = array();
+        $errors = [];
         if ($data === false) {
             $errors = $this->validate->getErrors($this);
         } else {

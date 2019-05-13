@@ -72,7 +72,7 @@ class VSFrontpageBackendController extends VSControllerBackend
             $pathDisk     = getcwd();
             $gettotalDisk = disk_total_space($pathDisk);
             $getfreeDisk  = disk_free_space($pathDisk);
-            $size_prefix  = array('B', 'KB', 'MB', 'GB', 'TB', 'EB', 'ZB', 'YB');
+            $size_prefix  = ['B', 'KB', 'MB', 'GB', 'TB', 'EB', 'ZB', 'YB'];
             $base         = 1024;
             $calTotalDisk = min((int) log($gettotalDisk, $base), count($size_prefix) - 1);
             $calFreeDisk  = min((int) log($getfreeDisk, $base), count($size_prefix) - 1);

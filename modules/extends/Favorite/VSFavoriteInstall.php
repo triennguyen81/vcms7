@@ -61,7 +61,7 @@ class VSFavoriteInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('quantity')->setMediumInt(8)->unsigned()->addComment('Số lượng sản phẩm')
                 ->addCreatedAt()
                 ->addForeignKey('favorite_id','id','favorites')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-                ->addIndex(array('favorite_id', 'object_type'))
+                ->addIndex(['favorite_id', 'object_type'])
         ;
         parent::_init();
     }

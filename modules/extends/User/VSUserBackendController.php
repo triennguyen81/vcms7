@@ -66,7 +66,7 @@ class VSUserBackendController extends VSControllerBackend
 
         // if (empty($result)) {
         //     if ($this->model->countByKeyword($keyword) > 0) {
-        //         $result[] = array('hasSelected' => true);
+        //         $result[] = ['hasSelected' => true];
         //     }
         // }
 
@@ -129,12 +129,12 @@ class VSUserBackendController extends VSControllerBackend
 
     public function removeUserFromGroup()
     {
-        $result  = array('status' => true, 'message' => '');
+        $result  = ['status' => true, 'message' => ''];
         $id      = $this->request->get('id');
         $groupId = $this->request->get('groupId');
 
         try {
-            $this->model->removeGroups($id, array($groupId));
+            $this->model->removeGroups($id, [$groupId]);
         } catch (VSException $e) {
             $result['status']  = false;
             $result['message'] = $e->message();
@@ -145,12 +145,12 @@ class VSUserBackendController extends VSControllerBackend
 
     public function addUserToGroup()
     {
-        $result  = array('status' => true, 'message' => '');
+        $result  = ['status' => true, 'message' => ''];
         $id      = $this->request->get('id');
         $groupId = $this->request->get('groupId');
 
         try {
-            $this->model->addGroups($id, array($groupId));
+            $this->model->addGroups($id, [$groupId]);
         } catch (VSException $e) {
             $result['status']  = false;
             $result['message'] = $e->message();
@@ -270,7 +270,7 @@ class VSUserBackendController extends VSControllerBackend
     {
         try {
             $user = $this->model->getItem(intval(VSRequest::vs(2)));
-            $this->modelGroup->loadForUsers(array($user->getId() => $user));
+            $this->modelGroup->loadForUsers([$user->getId(] => $user));
 
             $viewData = array(
                 'data'   => $user,
@@ -448,7 +448,7 @@ class VSUserBackendController extends VSControllerBackend
 
         // Fill data
         $rowIndex = 2;
-        $gender = array(1 => 'Nam', 2 => 'Nữ', 3 => 'Khác');
+        $gender = [1 => 'Nam', 2 => 'Nữ', 3 => 'Khác'];
         foreach ($data as $row) {
             $columnIndex = 0;
             foreach ($row as $key => $cellValue) {
@@ -519,7 +519,7 @@ class VSUserBackendController extends VSControllerBackend
         $this->view->make(array(
             'items'          => $users,
             'hasCoinFilters' => $hasCoinFilters,
-            'exportVars'     => VSURL::serialize(VSArray::removeKeys($filters, array('vs', 'page'))),
+            'exportVars'     => VSURL::serialize(VSArray::removeKeys($filters, ['vs', 'page'])),
         ));
     }
 }

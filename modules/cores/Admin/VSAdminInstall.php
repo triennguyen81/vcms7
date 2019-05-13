@@ -112,7 +112,7 @@ class VSAdminInstall extends VSInstaller implements VSInstallerInterface
                 ->addCreatedAt()->addUpdatedAt()
         ->addVersion('1.2.2')
             ->addTable('admin')
-                ->addIndex(array('first_name','last_name','email','phone'),'full_search')
+                ->addIndex(['first_name','last_name','email','phone'],'full_search')
                 ->addIndex('first_name','ft_first_name')->fullText()
                 ->addIndex('last_name','ft_last_name')->fullText()
                 ->addIndex('phone')

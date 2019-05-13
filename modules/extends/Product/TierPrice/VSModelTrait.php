@@ -12,7 +12,7 @@ trait VSTierPriceModelTrait {
     public function loadByProduct($product = null) {
         if(!$product instanceof VSProductEntity) return [];
         
-        $data = $this->get(array(),array(
+        $data = $this->get([],array(
             $this->_fieldPrefix.'product_id' => $product->getId()
         ),"ORDER BY ".$this->_fieldPrefix.'quantity');
 

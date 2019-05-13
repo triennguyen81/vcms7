@@ -54,7 +54,7 @@ class VSEmailModel extends VSModelBackend
             return [];
         }
 
-        $data = $this->get(array(), array($this->_fieldPrefix . 'email' => $email));
+        $data = $this->get([], [$this->_fieldPrefix . 'email' => $email]);
 
         if (empty($data)) {
             return [];

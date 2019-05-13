@@ -13,7 +13,7 @@ require_once VS_LIBS_PATH . "BinaryTree/VSBinaryTreeEntity.php";
 class VSLabelEntity extends VSBinaryTreeEntity
 {
     private static $__instance = null;
-    private $__items = array();
+    private $__items = [];
 
     public function items() {
         return $this->__items;

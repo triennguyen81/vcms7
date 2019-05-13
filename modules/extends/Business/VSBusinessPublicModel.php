@@ -67,7 +67,7 @@ class VSBusinessPublicModel extends VSModelPublic
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function getAll($filters = array())
+    public function getAll($filters = [])
     {
         $sql          = 'SELECT b.* FROM ' . $this->_tableName . ' b ';
         $conditions   = [];
@@ -138,7 +138,7 @@ class VSBusinessPublicModel extends VSModelPublic
         }
 
         // Assign sort
-        $sort = array();
+        $sort = [];
         if (!empty($filters['sort'])) {
             $sort = $filters['sort'];
             unset($filters['sort']);
@@ -159,7 +159,7 @@ class VSBusinessPublicModel extends VSModelPublic
         }
 
         // Attribute filters
-        $subSql       = array();
+        $subSql       = [];
         $subSqlString = '';
         if (!empty($filters)) {
             $modelAttribute = VSModel::load('Attribute');
@@ -222,7 +222,7 @@ class VSBusinessPublicModel extends VSModelPublic
             if (empty($sort)) {
                 $order = ' ORDER BY b.' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
             } else {
-                $order = ' ORDER BY ' . $this->_buildSortQuery($sort);
+                $order = ' ' . $this->_buildSortQuery($sort);
             }
         }
 

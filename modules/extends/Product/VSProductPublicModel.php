@@ -130,7 +130,7 @@ class VSProductPublicModel extends VSModelPublic
         if (empty($filters['sort'])) {
             $sql .= 'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
         } else {
-            $sql .= 'ORDER BY ' . $this->_buildSortQuery($filters['sort']);
+            $sql .= $this->_buildSortQuery($filters['sort']);
         }
 
         $limit = !empty($filters['limit']) ? $filters['limit'] : 12;
@@ -194,7 +194,7 @@ class VSProductPublicModel extends VSModelPublic
         if (empty($filters['sort'])) {
             $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
         } else {
-            $sql .= ' ORDER BY ' . $this->_buildSortQuery($filters['sort']);
+            $sql .= ' ' . $this->_buildSortQuery($filters['sort']);
         }
 
         $limit = !empty($filters['limit']) ? $filters['limit'] : 12;
@@ -298,13 +298,13 @@ class VSProductPublicModel extends VSModelPublic
 
         // Get related products
         if (VSSetting::s('product_has_related_product', 0)) {
-            $this->loadRelatedProducts(array($item->getId() => $item));
+            $this->loadRelatedProducts([$item->getId(] => $item));
         }
 
         // Get related articles
         if (!empty(VSRequest::vs(0)) && VSSetting::s(VSRequest::vs(0) . '_has_related_article', 0)) {
             $modelArticle = VSModel::load('Article');
-            $modelArticle->loadRelatedArticles(array($item->getId() => $item));
+            $modelArticle->loadRelatedArticles([$item->getId(] => $item));
         }
 
         if (VSModule::checkInstall('Business') && VSSetting::s(VSRequest::vs(0) . '_use_business', 0)) {
@@ -360,7 +360,7 @@ class VSProductPublicModel extends VSModelPublic
         $products = $this->parseEntities($data);
         if (VSSetting::s('product_has_related_product', 0)) {
             foreach ($products as $key => $value) {
-                $this->loadRelatedProducts(array($value->getId() => $value));
+                $this->loadRelatedProducts([$value->getId(] => $value));
             }
         }
 
@@ -546,9 +546,10 @@ class VSProductPublicModel extends VSModelPublic
                 $attributeId = VSString::removeFirst($attr, '_');
                 if (!is_int($attributeId)) {
                     // Using key
-                    if ($attribute = $modelAttribute->getByKey($attr)) {
-                        $attributeId = $attribute->getId();
-                    }
+                    $attribute = $modelAttribute->getByKey($attr);
+                    if(false === $attribute) continue;
+
+                    $attributeId = $attribute->getId();
                 }
                 // Attribute does not exists, ignore filter
                 if (empty($attributeId)) {
@@ -581,7 +582,7 @@ class VSProductPublicModel extends VSModelPublic
             if (empty($sort)) {
                 $sql .= ' ORDER BY p.' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
             } else {
-                $sql .= ' ORDER BY ' . $this->_buildSortQuery($sort);
+                $sql .= ' ' . $this->_buildSortQuery($sort);
             }
         }
 
@@ -607,8 +608,8 @@ class VSProductPublicModel extends VSModelPublic
     public function getRecent($limit = 0, $ignoreIds = [], $loadCategory = false)
     {
         $filters = array(
-            'sort'       => array('order' => 'DESC', 'updated_at' => 'DESC', 'created_at' => 'DESC'),
-            'visibility' => array(VSProductVisibility::CATALOG_SEARCH, VSProductVisibility::CATALOG),
+            'sort'       => ['order' => 'DESC', 'updated_at' => 'DESC', 'created_at' => 'DESC'],
+            'visibility' => [VSProductVisibility::CATALOG_SEARCH, VSProductVisibility::CATALOG],
         );
 
         if (!empty($limit)) {
@@ -687,7 +688,7 @@ class VSProductPublicModel extends VSModelPublic
             }
 
             if ($category->getLevel() == 1) {
-                $levels[$category->getId()] = array($category->getId());
+                $levels[$category->getId()] = [$category->getId()];
                 $previousParentId           = $category->getId();
             } else {
                 $levels[$previousParentId][] = $category->getId();
@@ -770,7 +771,7 @@ class VSProductPublicModel extends VSModelPublic
         if (empty($filters['sort'])) {
             $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_fieldPrefix . 'updated_at DESC,' . $this->_primaryKey . ' DESC';
         } else {
-            $sql .= ' ORDER BY ' . $this->_buildSortQuery($filters['sort']);
+            $sql .= ' ' . $this->_buildSortQuery($filters['sort']);
         }
 
         // Paging flag
@@ -795,13 +796,13 @@ class VSProductPublicModel extends VSModelPublic
     public function searchTitle($keyword = '', $paging = false)
     {
         $filters = array(
-            'visibility' => array(VSProductVisibility::SEARCH, VSProductVisibility::CATALOG_SEARCH),
+            'visibility' => [VSProductVisibility::SEARCH, VSProductVisibility::CATALOG_SEARCH],
             'status'     => 1,
             'lang'       => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
             'paging'     => $paging,
         );
 
-        return $this->search($keyword, array('title', 'sku'), $filters);
+        return $this->search($keyword, ['title', 'sku'], $filters);
     }
 
     /**
@@ -816,7 +817,7 @@ class VSProductPublicModel extends VSModelPublic
         }
 
         $products = $this->getByIds(VSCookie::get(self::VIEWED), array(
-            'visibility' => array(VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH),
+            'visibility' => [VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH],
             'pagesize'   => $limit,
         ));
 
@@ -835,7 +836,7 @@ class VSProductPublicModel extends VSModelPublic
     {
         $viewedProducts = VSCookie::get(self::VIEWED);
 
-        if (!is_array($viewedProducts)) {
+        if (!is_[$viewedProducts]) {
             $viewedProducts = [];
         }
 
@@ -865,7 +866,7 @@ class VSProductPublicModel extends VSModelPublic
     public function getRelatedArticles($productId = 0, $virtuals = null)
     {
         if (empty($virtuals)) {
-            $virtuals = array('Article');
+            $virtuals = ['Article'];
         }
 
         $productId = intval($productId);
@@ -874,7 +875,7 @@ class VSProductPublicModel extends VSModelPublic
         ' WHERE ' . $this->__objectPrefix . 'product_id=?' .
         ' AND ' . $this->__objectPrefix . 'object_type=?';
 
-        $data = $this->query($sql, array($productId, 'Article'));
+        $data = $this->query($sql, [$productId, 'Article']);
         $ids  = [];
 
         foreach ($data as $v) {

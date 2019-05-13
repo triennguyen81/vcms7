@@ -37,13 +37,13 @@ class VSCategoryBackendController extends VSControllerBackend
         $page    = $this->request->get('page');
 
         if (strlen($keyword) < 3) {
-            return VSJson::response(array());
+            return VSJson::response([]);
         }
 
         $rootCategory = $this->model->getRoot();
         $categories   = $this->model->suggest($keyword);
 
-        $result = array();
+        $result = [];
         foreach ($categories as $category) {
             if ($category->getParentId() == $rootCategory->getId()) {
                 continue;
@@ -89,7 +89,7 @@ class VSCategoryBackendController extends VSControllerBackend
     {
         VSJson::process(function () {
             $categories = $this->model->getModuleRootCategories();
-            $modules    = array();
+            $modules    = [];
             foreach ($categories as $id => $category) {
                 $modules[$id] = $category->getTitle();
             }
@@ -120,7 +120,7 @@ class VSCategoryBackendController extends VSControllerBackend
             $objectId   = $this->request->post('id');
 
             $modelCategoryObject = VSModel::load($this->model, 'Object');
-            $modelCategoryObject->addToItem(array($categoryId), $object, $objectId);
+            $modelCategoryObject->addToItem([$categoryId], $object, $objectId);
         });
     }
 
@@ -133,7 +133,7 @@ class VSCategoryBackendController extends VSControllerBackend
         $itemId      = $this->request->get('itemId');
         $catPrefix   = $this->request->get('catprefix');
 
-        $result = array('status' => true);
+        $result = ['status' => true];
 
         try {
             $categories     = $this->model->getChildren($parentId);
@@ -245,7 +245,7 @@ class VSCategoryBackendController extends VSControllerBackend
                 $groupSelected = $modelAttributeGroup->getItem($groupSelectedId);
                 $attributes    = $attributeModel->getByGroupId($groupSelected->getId());
 
-                $attributeValues = array();
+                $attributeValues = [];
                 foreach ($attributes as $attribute) {
                     if (!isset($data['attribute_' . $attribute->getId()])) {
                         continue;
@@ -522,7 +522,7 @@ class VSCategoryBackendController extends VSControllerBackend
         $id     = $this->request->get('item_id');
         $module = $this->request->get('module');
 
-        $result = array('status' => true, 'message' => '');
+        $result = ['status' => true, 'message' => ''];
         try {
             $item = $this->model->getItem($id);
 
@@ -541,7 +541,7 @@ class VSCategoryBackendController extends VSControllerBackend
     public function editItem()
     {
         $categoryId = $this->request->get('category_id');
-        $result     = array('status' => true, 'message' => '');
+        $result     = ['status' => true, 'message' => ''];
 
         try {
             $category       = $this->model->getItem($categoryId);
@@ -559,7 +559,7 @@ class VSCategoryBackendController extends VSControllerBackend
 
     public function postEditItem()
     {
-        $result = array('status' => true, 'message' => '');
+        $result = ['status' => true, 'message' => ''];
         try {
             $id     = $this->request->post('item_id');
             $value  = $this->request->post('item_title');

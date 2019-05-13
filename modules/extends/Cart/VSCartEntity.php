@@ -11,7 +11,7 @@ require_once __DIR__ . DS . 'VSCartItemEntity' . PHP_EXT;
 
 class VSCartEntity
 {
-    private $__items = array();
+    private $__items = [];
     private $__total = null;
 
     /**
@@ -24,7 +24,7 @@ class VSCartEntity
      * Store shipping data loaded from cookie or session.
      * @var array
      */
-    private $__shippingData = array();
+    private $__shippingData = [];
 
     private $__coinUsing = null;
 
@@ -33,10 +33,10 @@ class VSCartEntity
      */
     public function reset()
     {
-        $this->__items        = array();
+        $this->__items        = [];
         $this->__total        = 0;
         $this->__shipping     = null;
-        $this->__shippingData = array();
+        $this->__shippingData = [];
         $this->__coinUsing    = null;
     }
 
@@ -219,7 +219,7 @@ class VSCartEntity
 
     public function getProducts()
     {
-        $products = array();
+        $products = [];
         foreach ($this->__items as $id => $item) {
             $product = $item->product();
             if ($product === null) {
@@ -236,7 +236,7 @@ class VSCartEntity
      * Set products to items.
      * @param  array $products - List of VSProductEntity.
      */
-    public function addProducts($products = array())
+    public function addProducts($products = [])
     {
         if (empty($products)) {
             return false;
@@ -307,7 +307,7 @@ class VSCartEntity
      * @param array $productItems - Selected children of bought product.
      * @return VSCartItemEntity
      */
-    public function add(VSProductEntity $product, $quantity = 0, $productItems = array())
+    public function add(VSProductEntity $product, $quantity = 0, $productItems = [])
     {
         if (empty($quantity)) {
             return false;
@@ -326,7 +326,7 @@ class VSCartEntity
             $item->setProduct($product);
         }
 
-        $items = array();
+        $items = [];
         foreach ($productItems as $productItem) {
             if ($subItem = $item->getItem($productItem->getId())) {
                 $subItem->addQuantity($quantity);
@@ -343,7 +343,7 @@ class VSCartEntity
         return $item;
     }
 
-    public function init($data = array())
+    public function init($data = [])
     {
         if (!empty($data['items'])) {
             foreach ($data['items'] as $itemId => $quantity) {
@@ -371,7 +371,7 @@ class VSCartEntity
      */
     public function getMappingData()
     {
-        $data = array();
+        $data = [];
         // Cart items (products) array
         foreach ($this->__items as $item) {
             $data['items'][$item->id()] = $item->quantity();

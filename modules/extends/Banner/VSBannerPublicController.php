@@ -29,10 +29,14 @@ class VSBannerPublicController extends VSControllerPublic
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::load("Banner");
+        $this->model = VSModel::load('Banner');
+        // Module breadcrumb
+        if (!empty(VSRequest::vs(0)) && VSSetting::s(VSRequest::vs(0) . '_show_module_breadcrumb', 1)) {
+            $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav', ucfirst(VSRequest::vs(0))), VSRequest::vs(0));
+        }
     }
 
-    public function view() {
+    public function detail() {
         $bannerKey = trim($this->request->vs(2));
 
         try {
@@ -45,6 +49,15 @@ class VSBannerPublicController extends VSControllerPublic
 
             VSFileHandler::request('Banner', $banner->getId());
 
+            $titleTag = $banner->getTitleTag() ? $banner->getTitleTag() : $banner->getTitle();
+            $this->view->setTitleTag($titleTag);
+            // Set meta tag
+            $this->view->setMetaDescription($banner->getMetaDescription());
+            $this->view->setMetaKeyword($banner->getMetaDescription());
+            // Set canonical URL
+            $canonical = BASE_URL . $banner->getItemSlug();
+            $this->view->setCanonical($canonical, false);
+            $this->view->addNav($banner->getTitle(), 'banner/view/'.$bannerKey);
             $this->view->render('Banner/view', [
                 'banner' => $banner
             ]);

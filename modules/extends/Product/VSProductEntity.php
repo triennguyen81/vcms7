@@ -23,7 +23,7 @@ class VSProductEntity extends VSEntity
     private $__userGroupPrices = [];
     /**
      * Store custom attributes and theirs values
-     * @var array( key => value )
+     * @var [ key => value ]
      */
     private $__attributes = [];
     /**
@@ -278,7 +278,7 @@ class VSProductEntity extends VSEntity
     public function addRelatedProducts($products = [])
     {
         // Don't add if options is not array
-        if (!is_array($products) || empty($products)) {
+        if (!is_[$products] || empty($products)) {
             return;
         }
 
@@ -354,7 +354,7 @@ class VSProductEntity extends VSEntity
         }
 
         // Don't add if options is not array
-        if (!is_array($options) || empty($options)) {
+        if (!is_[$options] || empty($options)) {
             return;
         }
 
@@ -404,7 +404,7 @@ class VSProductEntity extends VSEntity
         }
 
         // Don't add if options is not array
-        if (!is_array($options) || empty($options)) {
+        if (!is_[$options] || empty($options)) {
             return;
         }
 

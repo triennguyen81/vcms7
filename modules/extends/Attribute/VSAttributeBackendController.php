@@ -73,7 +73,7 @@ class VSAttributeBackendController extends VSControllerBackend
         );
 
         try {
-            $this->model->addGroups($id, array($groupId));
+            $this->model->addGroups($id, [$groupId]);
         } catch (VSException $e) {
             $data['result']  = false;
             $data['message'] = $e->message();
@@ -93,7 +93,7 @@ class VSAttributeBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t('attribute_add_group_title', 'Thêm nhóm thuộc tính'));
 
         $this->view->render('Attribute/form.group', array(
-            'attributes' => $this->model->getAll(array('unlimit' => true)),
+            'attributes' => $this->model->getAll(['unlimit' => true]),
             'modules'    => $modelModule->getPublic(),
             'virtuals'   => $modelVirtual->getAll(true, true),
         ));
@@ -199,7 +199,7 @@ class VSAttributeBackendController extends VSControllerBackend
             $objectId   = $this->request->post('objectId');
             $id         = $this->request->post('id');
             $value      = $this->request->post('value');
-            $result     = array('status' => true, 'message' => '', 'model' => $this->model);
+            $result     = ['status' => true, 'message' => '', 'model' => $this->model];
 
             $this->model->start();
             $this->model->editValue($id, $objectType, $objectId, $value);
@@ -323,7 +323,7 @@ class VSAttributeBackendController extends VSControllerBackend
         $this->view->render('Attribute/form.group', array(
             'group'      => $group,
             'groups'     => $group->children(),
-            'attributes' => $this->model->getAll(array('unlimit' => true)),
+            'attributes' => $this->model->getAll(['unlimit' => true]),
             'modules'    => $modelModule->getAll(false),
             'virtuals'   => $modelVirtual->all(),
         ));
@@ -357,8 +357,8 @@ class VSAttributeBackendController extends VSControllerBackend
         $moduleClass = $this->request->post('moduleClass');
 
         try {
-            $this->modelGroup->removeModules($groupId, array($moduleClass));
-            VSJson::response(array('status' => true));
+            $this->modelGroup->removeModules($groupId, [$moduleClass]);
+            VSJson::response(['status' => true]);
         } catch (VSException $e) {
             VSJson::response(array(
                 'status'  => false,
@@ -376,8 +376,8 @@ class VSAttributeBackendController extends VSControllerBackend
         $moduleClass = $this->request->post('moduleClass');
 
         try {
-            $this->modelGroup->addModules($groupId, array($moduleClass));
-            VSJson::response(array('status' => true));
+            $this->modelGroup->addModules($groupId, [$moduleClass]);
+            VSJson::response(['status' => true]);
         } catch (VSException $e) {
             VSJson::response(array(
                 'status'  => false,
@@ -392,7 +392,7 @@ class VSAttributeBackendController extends VSControllerBackend
         $objectType = $this->request->post('objectType');
         $objectId   = $this->request->post('objectId');
 
-        $result = array('status' => true, 'message' => '');
+        $result = ['status' => true, 'message' => ''];
 
         try {
             $this->modelGroup->unplug($groupId, $objectType, $objectId);
@@ -451,7 +451,7 @@ class VSAttributeBackendController extends VSControllerBackend
 
             $childGroupTitles = $this->request->post('child_title');
             $childGroupKeys   = $this->request->post('child_key');
-            $groups           = array();
+            $groups           = [];
             foreach ($childGroupTitles as $key => $title) {
                 $gData['title'] = $title;
                 $gData['key']   = $childGroupKeys[$key];
@@ -494,7 +494,7 @@ class VSAttributeBackendController extends VSControllerBackend
         VSJson::process(function () {
             $attributeId = intval($this->request->post('attrId'));
             $itemId      = intval($this->request->post('itemId'));
-            $result      = array('status' => true, 'message' => '', 'model' => $this->model);
+            $result      = ['status' => true, 'message' => '', 'model' => $this->model];
             $attribute   = $this->model->getItem($attributeId);
             $item        = $this->modelItem->getItem($itemId);
 
@@ -511,7 +511,7 @@ class VSAttributeBackendController extends VSControllerBackend
         $name  = $this->request->post('name');
         $value = $this->request->post('value');
 
-        $result = array('status' => true, 'message' => "");
+        $result = ['status' => true, 'message' => ""];
         try {
             $newValue        = $this->modelItem->updateField($id, $name, $value);
             $result['value'] = $newValue;

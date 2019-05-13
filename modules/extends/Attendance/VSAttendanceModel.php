@@ -184,7 +184,7 @@ class VSAttendanceModel extends VSModelERP
     /**
      * Attending process. If user has checked in do check out, otherwise check in.
      */
-    public function attend($data = array())
+    public function attend($data = [])
     {
         if (empty($data['client_lan_ip'])) {
             throw new VSException(__METHOD__ . ' - Client LAN IP is empty');
@@ -255,7 +255,7 @@ class VSAttendanceModel extends VSModelERP
         return $this->getAll($filters);
     }
 
-    public function getAll($filters = array())
+    public function getAll($filters = [])
     {
         $sql = 'SELECT * FROM ' . $this->_tableName . ' a
             LEFT JOIN ' . $this->_tableUser . ' u

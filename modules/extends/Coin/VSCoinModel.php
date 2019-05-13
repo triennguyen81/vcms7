@@ -60,7 +60,7 @@ class VSCoinModel extends VSModelBackend
      */
     public function getByUser(VSUserEntity $user)
     {
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_fieldPrefix . 'user_id' => $user->getId(),
         ));
 
@@ -142,17 +142,17 @@ class VSCoinModel extends VSModelBackend
         $this->__coinToValue = VSSetting::s('coin_to_value', '5');
     }
 
-    public function getAll($filters = array())
+    public function getAll($filters = [])
     {
-        $elements = array();
+        $elements = [];
         if (isset($filters['sort'])) {
             $elements['order'] = $this->_buildSortQuery($filters['sort']);
         }
 
         $data = $this->getPagingData($elements);
 
-        $coinAccounts = array();
-        $userIds      = array();
+        $coinAccounts = [];
+        $userIds      = [];
         foreach ($data as $row) {
             $coinAccount                         = $this->parseEntity($row);
             $coinAccounts[$coinAccount->getId()] = $coinAccount;

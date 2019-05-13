@@ -34,7 +34,7 @@ class VSPurchaseBackendController extends VSControllerBackend
 
     public function order(){
 
-        $dataFilter['type'] = array(VSProductType::SIMPLE);
+        $dataFilter['type'] = [VSProductType::SIMPLE];
         $list_product = $this->modelProduct->getAll($dataFilter);
         $list_store = $this->modelStore->getStoreUser();
         $purchaseType = 1;
@@ -114,7 +114,7 @@ class VSPurchaseBackendController extends VSControllerBackend
         $list_product = $this->modelProduct->getAll();
         
         $purchaseType = 1;
-        $filters = array();
+        $filters = [];
         $date=VSDateTime::create();
         $from  = VSDateTime::createFromFormat('d/m/Y H:i:s', $date->format('d/m/Y') . " 00:00:00");
         $filters['from'] = $from->toDateTimeString();
@@ -124,7 +124,7 @@ class VSPurchaseBackendController extends VSControllerBackend
         $filters['store_id'] = $storeId;
 
         $purchaseInventoryStore = $this->modelDetail->getPurchaseDetail($filters);
-        $productOrder = array();
+        $productOrder = [];
         foreach(unserialize(STRUCTURE_PRODUCT)as $kt=>$vt){
             $flag = 0;
             foreach($purchaseInventoryStore as $k=>$v){
@@ -172,7 +172,7 @@ class VSPurchaseBackendController extends VSControllerBackend
             return false;
         }
 
-        $dataFilter['type'] = array(VSProductType::SIMPLE);
+        $dataFilter['type'] = [VSProductType::SIMPLE];
         $list_product = $this->modelProduct->getAll();
         $this->modelAttribute->loadByObjects($list_product);
         
@@ -185,7 +185,7 @@ class VSPurchaseBackendController extends VSControllerBackend
         $store = $this->modelStore->getItem($storeId);
 
         $managerId = $OrderInfo->getAdminId();
-        $managerInfo = array();
+        $managerInfo = [];
         if($managerId > 0){
             $adminModel = VSModel::load('VSAdminModel');
             $managerInfo = $adminModel->getAdmin($managerId);    
@@ -204,7 +204,7 @@ class VSPurchaseBackendController extends VSControllerBackend
 
     public function inventory(){
         
-        $dataFilter['type'] = array(VSProductType::SIMPLE);
+        $dataFilter['type'] = [VSProductType::SIMPLE];
         $list_product = $this->modelProduct->getAll($dataFilter);
         
         $list_store = $this->modelStore->getStoreUser();
@@ -221,7 +221,7 @@ class VSPurchaseBackendController extends VSControllerBackend
 
     public function input(){
 
-        $dataFilter['type'] = array(VSProductType::SIMPLE);
+        $dataFilter['type'] = [VSProductType::SIMPLE];
         $list_product = $this->modelProduct->getAll($dataFilter);
         $list_store = $this->modelStore->getStoreUser();
 
@@ -301,7 +301,7 @@ class VSPurchaseBackendController extends VSControllerBackend
     }
 
     public function proposeDetail(){
-        $dataFilter['type'] = array(VSProductType::BUNDLE);
+        $dataFilter['type'] = [VSProductType::BUNDLE];
         $purchaseProducts = $this->modelProduct->getAll($dataFilter);
         $this->modelAttribute->loadByObjects($purchaseProducts);
 
@@ -309,7 +309,7 @@ class VSPurchaseBackendController extends VSControllerBackend
         $store = $this->modelStore->getItem($storeId);
         $date = $this->request->get("date");
 
-        $filters['store'] = array($storeId);
+        $filters['store'] = [$storeId];
         $filters['from'] = VSDateTime::getDateTimeString(
                     VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $date . ' 00:00:00');
         $filters['to']  = VSDateTime::getDateTimeString(
@@ -337,12 +337,12 @@ class VSPurchaseBackendController extends VSControllerBackend
         $date= strtotime($date) . "\n";
         $weekday = 'get' . ucfirst(date('l',$date));
 
-        $dataFilter['type'] = array(VSProductType::BUNDLE);
+        $dataFilter['type'] = [VSProductType::BUNDLE];
         $purchaseProducts = $this->modelProduct->getAll($dataFilter);
         $this->modelAttribute->loadByObjects($purchaseProducts);
 
         $storeProducts = $this->modelStoreProduct->getStoreProduct($storeId);
-        $purchaseProposeInfor = array();
+        $purchaseProposeInfor = [];
         $index =0;
         foreach($purchaseProducts as $key=>$val){
             $purchaseProposeInfor[$index]['id'] = $key;
@@ -385,7 +385,7 @@ class VSPurchaseBackendController extends VSControllerBackend
         $purchaseId = $this->request->get('purchaseId');
 
         $purchaseOrderInput = $this->model->getPurchaseInputOrderAuto($purchaseId, $storeId);
-        $purchaseDetailInfor = array();
+        $purchaseDetailInfor = [];
         foreach($purchaseOrderInput as $key=>$val){
             $purchaseDetailInfor[$key]['id']   = $val['purchases_details_id'];
             $purchaseDetailInfor[$key]['purchase_id']   = $val['purchases_details_purchase_id'];
@@ -394,7 +394,7 @@ class VSPurchaseBackendController extends VSControllerBackend
             $purchaseDetailInfor[$key]['price']   = $val['purchases_details_price'];
             $item_product = $this->modelProduct->getItem($val['purchases_details_product_id']);
             $purchaseDetailInfor[$key]['title'] = $item_product->getTitle();
-            $this->modelAttribute->loadByObjects(array($val['purchases_details_product_id']=>$item_product));
+            $this->modelAttribute->loadByObjects([$val['purchases_details_product_id']=>$item_product]);
             if(!empty($item_product->attribute('donvi'))){
                 $purchaseDetailInfor[$key]['dvt'] = $item_product->attribute('donvi')->name();
             }else{
@@ -415,14 +415,14 @@ class VSPurchaseBackendController extends VSControllerBackend
 
         $id = $this->request->get('id');
         $item_product = $this->modelProduct->getItem($id);
-        $this->modelAttribute->loadByObjects(array($item_product->getId()=>$item_product));
+        $this->modelAttribute->loadByObjects([$item_product->getId(]=>$item_product));
 
         if(!empty($item_product->attribute('donvi'))){
             $dvt = $item_product->attribute('donvi')->name();
         }else{
             $dvt =""; 
         }
-        $arr_item_product = array('id'=>$item_product->getId(),'title' =>$item_product->getTitle(), 'price'=>$item_product->getPrice(), 'dvt'=>$dvt);
+        $arr_item_product = ['id'=>$item_product->getId(],'title' =>$item_product->getTitle(), 'price'=>$item_product->getPrice(), 'dvt'=>$dvt);
         
         echo json_encode($arr_item_product);
     }
@@ -451,7 +451,7 @@ class VSPurchaseBackendController extends VSControllerBackend
     //code Manager Water
     public function inputWater(){
 
-        $dataFilter['type'] = array(VSProductType::VIRTUAL);
+        $dataFilter['type'] = [VSProductType::VIRTUAL];
         $list_product = $this->modelProduct->getAll($dataFilter);
         $list_store = $this->modelStore->getStoreUser();
 
@@ -467,7 +467,7 @@ class VSPurchaseBackendController extends VSControllerBackend
 
     public function inventoryWater(){
         
-        $dataFilter['type'] = array(VSProductType::VIRTUAL);
+        $dataFilter['type'] = [VSProductType::VIRTUAL];
         $list_product = $this->modelProduct->getAll($dataFilter);
         
         $list_store = $this->modelStore->getStoreUser();

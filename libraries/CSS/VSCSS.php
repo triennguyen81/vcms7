@@ -75,6 +75,7 @@ class VSCSS {
         }
 
         echo '<style>'.str_replace('../', '', VSMinifyCSS::getContent()).'</style>';
+        VSMinifyCSS::flush();
     }
 
     public static function addCritical($filePath) {

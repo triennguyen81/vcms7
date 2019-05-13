@@ -47,7 +47,7 @@ class VSRateInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('object_type')->setVarchar(32)->addComment('Loại đối tượng')
                 ->addColumn('object_id')->setInt(11)->unsigned()->addComment('Id đối tượng')
                 ->addCreatedAt()
-                ->addIndex(array('user_id','type','object_type','object_id'))->unique()
+                ->addIndex(['user_id','type','object_type','object_id'])->unique()
                 ->addForeignKey('user_id','id','users')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             ->addTable('rate_points')
                 ->addColumn('rate_id')->setInt(11)->unsigned()->addComment("Id của đánh giá")

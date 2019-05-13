@@ -29,7 +29,7 @@ class VSNewsletterInstall extends VSInstaller implements VSInstallerInterface
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.5"); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
-        $this->_setDependencies(array('Category','Email'));
+        $this->_setDependencies(['Category','Email']);
         parent::__construct();
     }
 
@@ -58,7 +58,7 @@ class VSNewsletterInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('newsletter_id')->setInt(11)->unsigned()
                 ->addColumn('title')->setVarchar(255)->addComment('Tiêu đề')
                 ->addColumn('lang')->setVarchar(2)->addComment('Mã Ngôn ngữ')
-                ->addIndex(array('newsletter_id','lang'))->unique()
+                ->addIndex(['newsletter_id','lang'])->unique()
                 ->addForeignKey('newsletter_id', 'id', 'newsletters')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('lang', 'code', 'languages')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             ->addTable('newsletter_contents')
@@ -77,7 +77,7 @@ class VSNewsletterInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('link')->setText()->addComment('Liên kết URL')
                 ->addColumn('time')->setVarchar(128)->addComment('Thời gian của nội dung')
                 ->addColumn('lang')->setVarchar(2)->addComment('Mã Ngôn ngữ')
-                ->addIndex(array('newsletter_content_id','lang'))->unique()
+                ->addIndex(['newsletter_content_id','lang'])->unique()
                 ->addForeignKey('newsletter_content_id', 'id', 'newsletter_contents')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('lang', 'code', 'languages')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             ->addTable('newsletters_objects')
@@ -85,7 +85,7 @@ class VSNewsletterInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng chứa bài viết liên kết với bản tin')
                 ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID đối tượng chứa bài viết liên kết với bản tin')
                 ->addColumn('order')->setInt(10)->defaultValue(0)->addComment('Thứ tự')
-                ->addIndex(array('newsletter_id', 'object_type', 'object_id'))->unique()
+                ->addIndex(['newsletter_id', 'object_type', 'object_id'])->unique()
                 ->addForeignKey('newsletter_id', 'id', 'newsletters')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             ;
         parent::_init();

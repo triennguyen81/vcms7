@@ -1,8 +1,8 @@
 <?php
 include('function.php');
 $url = '/payment/rest/payment_pro_api/get_seller_info';
-$arrayGet = array('business' => 'dev.baokim@bk.vn');
-$signature = makeSignature('GET',$url, $arrayGet, array(), PRIVATE_KEY_BAOKIM);
+$arrayGet = ['business' => 'dev.baokim@bk.vn'];
+$signature = makeSignature('GET',$url, $arrayGet, [], PRIVATE_KEY_BAOKIM);
 
 $url_signature = $uri.$url.'?signature='.$signature.'&business='.$arrayGet['business'];
 

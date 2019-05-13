@@ -49,7 +49,7 @@ class VSBusinessPublicController extends VSControllerPublic
 
             if (VSModule::checkInstall('Attribute') && VSSetting::s($moduleName . '_allow_select_attribute', 0)) {
                 $modelAttribute = VSModel::load('Attribute');
-                $modelAttribute->loadByObjects(array($business->getId() => $business));
+                $modelAttribute->loadByObjects([$business->getId(] => $business));
             }
 
             $vars = array(
@@ -83,7 +83,7 @@ class VSBusinessPublicController extends VSControllerPublic
 
     public function search()
     {
-        $params = VSArray::removeKeys($this->request->get(), array('vs', 'page'));
+        $params = VSArray::removeKeys($this->request->get(), ['vs', 'page']);
 
         try {
             // Filter parameter with empty value
@@ -95,10 +95,10 @@ class VSBusinessPublicController extends VSControllerPublic
 
             if (!empty($params['category'])) {
                 if (!isset($params['categories'])) {
-                    $params['categories'] = array();
+                    $params['categories'] = [];
                 }
 
-                $params['categories'] += array($params['category']);
+                $params['categories'] += [$params['category']];
             }
 
             $businesses = $this->model->getAll($params);

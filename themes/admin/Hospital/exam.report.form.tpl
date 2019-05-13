@@ -33,7 +33,7 @@
                     <div class="input-group-addon">
                         <i class="fa fa-calendar"></i>
                     </div>
-                    <input autocomplete="off" value="{{ report.getDate|date('d/m/Y') }}" type="text" name="date" class="datepicker form-control" placeholder="{{ SETTING.s('datetime_date_format',"dd/mm/yyyy") }}" />
+                    <input autocomplete="off" value="{{ report.getDate|date('d/m/Y') }}" type="text" name="date" class="date-picker form-control" placeholder="{{ SETTING.s('datetime_date_format',"dd/mm/yyyy") }}" />
                 </div>
             </div>
             <div class="form-group col-md-4">

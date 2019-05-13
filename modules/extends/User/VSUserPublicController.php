@@ -101,7 +101,7 @@ class VSUserPublicController extends VSControllerPublic
 
         if (!empty($errors)) {
             VSAlert::setError($errors);
-            $this->view->render('user/password.change', array('user' => $user));
+            $this->view->render('user/password.change', ['user' => $user]);
         }
     }
 
@@ -336,7 +336,7 @@ class VSUserPublicController extends VSControllerPublic
         if (VSSetting::s('user_use_modal_login', 1)) {
             if (!empty($loginReturnURL)) {
                 VSSessionFlash::set('login_return', $loginReturnURL);
-                VSSessionFlash::set('login_error_messages', array($this->lang->t('user_must_login', 'Bạn phải đăng nhập để thực hiện chức năng yêu cầu')));
+                VSSessionFlash::set('login_error_messages', [$this->lang->t('user_must_login', 'Bạn phải đăng nhập để thực hiện chức năng yêu cầu']));
             }
             VSSessionFlash::set('force_login', true);
             VSRedirect::to('');
@@ -740,7 +740,7 @@ class VSUserPublicController extends VSControllerPublic
         /*$this->modelTypes = VSFileType::getInstance();
         $inputFiles       = $this->request->files('file');
         $notError         = 0;
-        if (is_array($inputFiles) && !empty($inputFiles)) {
+        if (is_[$inputFiles] && !empty($inputFiles)) {
         if ($inputFiles['error'] == UPLOAD_ERR_OK) {
         $fileNameSafe = VSFile::filterName($inputFiles['name']);
         $fileExt      = VSFile::getExtension($fileNameSafe);

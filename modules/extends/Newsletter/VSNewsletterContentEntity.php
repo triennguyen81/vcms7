@@ -5,9 +5,9 @@
 
 class VSNewsletterContentEntity extends VSEntity
 {
-    private $__title = array();
-    private $__link  = array();
-    private $__time  = array();
+    private $__title = [];
+    private $__link  = [];
+    private $__time  = [];
 
     public function getTitle()
     {

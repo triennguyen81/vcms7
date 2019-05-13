@@ -39,7 +39,7 @@ class VSProductBackendController extends VSControllerBackend
     public function postProduct()
     {
         $productId = $this->request->post('product_id');
-        $result    = array('status' => true, 'message' => '');
+        $result    = ['status' => true, 'message' => ''];
 
         try {
             $product = $this->model->getItem($productId);
@@ -69,7 +69,7 @@ class VSProductBackendController extends VSControllerBackend
     public function postProductUnit()
     {
         $productId = $this->request->post('product_id');
-        $result    = array('status' => true, 'message' => '');
+        $result    = ['status' => true, 'message' => ''];
 
         try {
             $product        = $this->model->getItem($productId);
@@ -96,7 +96,7 @@ class VSProductBackendController extends VSControllerBackend
     {
         $products = $this->model->suggest($keyword, $ignoreIds);
 
-        $result = array();
+        $result = [];
         foreach ($products as $product) {
             $a['id']   = $product->getId();
             $a['text'] = $product->getTitle();
@@ -105,7 +105,7 @@ class VSProductBackendController extends VSControllerBackend
 
         if (empty($result)) {
             if ($this->model->countByKeyword($keyword) > 0) {
-                $result[] = array('hasSelected' => true);
+                $result[] = ['hasSelected' => true];
             }
         }
 
@@ -117,7 +117,7 @@ class VSProductBackendController extends VSControllerBackend
         $modelUnit = VSModel::load($this->model, 'Unit');
         $units     = $modelUnit->suggest($keyword);
 
-        $result = array();
+        $result = [];
         foreach ($units as $unit) {
             $a['id']   = $unit->getId();
             $a['text'] = $unit->getTitle();
@@ -138,7 +138,7 @@ class VSProductBackendController extends VSControllerBackend
         $type      = $this->request->vs(2);
 
         if (strlen($keyword) < 3) {
-            return VSJson::response(array());
+            return VSJson::response([]);
         }
 
         switch ($type) {
@@ -156,7 +156,7 @@ class VSProductBackendController extends VSControllerBackend
     public function postDeleteTierPrice()
     {
         $id     = $this->request->post('id');
-        $result = array('status' => true);
+        $result = ['status' => true];
         try {
             $modelTierPrice = VSModel::load($this->model, 'TierPrice/');
             $modelTierPrice->deleteItem($id);
@@ -184,19 +184,19 @@ class VSProductBackendController extends VSControllerBackend
 
         try {
             if (!empty($filters['sort'])) {
-                $filters['sort'] = array($filters['sort'] => empty($filters['order']) ? 'asc' : $filters['order']);
+                $filters['sort'] = [$filters['sort'] => empty($filters['order']] ? 'asc' : $filters['order']);
             } else {
-                $filters['sort'] = array('quantity' => 'ASC');
+                $filters['sort'] = ['quantity' => 'ASC'];
             }
 
-            $filters['type'] = array(VSProductType::VIRTUAL, VSProductType::SIMPLE);
+            $filters['type'] = [VSProductType::VIRTUAL, VSProductType::SIMPLE];
 
             $list = $this->model->getAll($filters);
 
             VSFileHandler::requestFeatured('Product', VSArray::keys($list));
         } catch (VSException $e) {
             VSAlert::setError($e->message());
-            $list = array();
+            $list = [];
         }
 
         $this->view->render('Product/quantity', array(
@@ -215,18 +215,18 @@ class VSProductBackendController extends VSControllerBackend
             $excel          = VSFile::loadExcel($file['tmp_name']);
             $modelAttribute = VSModel::load('Attribute');
 
-            $fields     = array();
+            $fields     = [];
             $fieldCount = 0;
-            $aFields    = array();
-            $products   = array();
-            $attributes = array();
+            $aFields    = [];
+            $products   = [];
+            $attributes = [];
             // Worksheet loop
             foreach ($excel->getWorksheetIterator() as $worksheet) {
                 foreach ($worksheet->getRowIterator() as $row) {
                     // Product data
-                    $product = array();
+                    $product = [];
                     // Attribute data of product
-                    $attr = array();
+                    $attr = [];
                     // For tracking column => value of each row
                     $cellIndex = 0;
 
@@ -293,7 +293,7 @@ class VSProductBackendController extends VSControllerBackend
         $id     = $this->request->post('id');
         $type   = $this->request->post('type');
         $value  = $this->request->post('value');
-        $result = array('status' => true, 'message' => '');
+        $result = ['status' => true, 'message' => ''];
 
         try {
             $modelTierPrice = VSModel::load($this->model, 'TierPrice/');
@@ -515,10 +515,10 @@ class VSProductBackendController extends VSControllerBackend
         $objectType = $this->request->get('type');
         $relatedId  = $this->request->get('product_id');
 
-        $response = array('result' => true, 'message' => '');
+        $response = ['result' => true, 'message' => ''];
 
         try {
-            $this->model->deleteRelated($objectType, $objectId, array($relatedId));
+            $this->model->deleteRelated($objectType, $objectId, [$relatedId]);
             $response['message'] = $this->lang->t('product_delete_related_success', 'Xoá sản phẩm liên quan thành công!');
         } catch (VSException $e) {
             $response['result']  = false;
@@ -581,7 +581,7 @@ class VSProductBackendController extends VSControllerBackend
         // Adding type
         $addType = $this->request->vs(2);
         // Product types filter
-        $dataFilter['type'] = array(VSProductType::SIMPLE, VSProductType::VIRTUAL);
+        $dataFilter['type'] = [VSProductType::SIMPLE, VSProductType::VIRTUAL];
         // Option id
         $optionId = $this->request->vs(3);
         if ($addType == 'new') {
@@ -613,17 +613,17 @@ class VSProductBackendController extends VSControllerBackend
 
         try {
             if (!empty($filters['sort'])) {
-                $filters['sort'] = array($filters['sort'] => empty($filters['order']) ? 'asc' : $filters['order']);
+                $filters['sort'] = [$filters['sort'] => empty($filters['order']] ? 'asc' : $filters['order']);
             }
 
             if (VSSetting::s('product_admin_hide_configuration_product', 0) == 1) {
-                $filters['simple'] = array('is_configuration' => 0);
+                $filters['simple'] = ['is_configuration' => 0];
             }
 
             $products = $this->model->getAll($filters);
         } catch (VSException $e) {
             VSAlert::setError($e->message());
-            $products = array();
+            $products = [];
         }
 
         VSFileHandler::requestFeatured('product', VSArray::keys($products));
@@ -671,7 +671,7 @@ class VSProductBackendController extends VSControllerBackend
                 $groupSelected = $attributeGroupModel->getItem($groupSelectedId);
                 $attributes    = $modelAttribute->getByGroupId($groupSelected->getId());
 
-                $attributeValues = array();
+                $attributeValues = [];
                 foreach ($attributes as $attribute) {
                     $attributeValues[$attribute->getId()] = $data['attribute_' . $attribute->getId()];
                 }
@@ -828,7 +828,7 @@ class VSProductBackendController extends VSControllerBackend
                 $groupSelected = $attributeGroupModel->getItem($groupSelectedId);
                 $attributes    = $modelAttribute->getByGroupId($groupSelected->getId());
 
-                $attributeValues = array();
+                $attributeValues = [];
                 foreach ($attributes as $attribute) {
                     $attributeValues[$attribute->getId()] = $data['attribute_' . $attribute->getId()];
                 }
@@ -898,7 +898,7 @@ class VSProductBackendController extends VSControllerBackend
 
         try {
             $optionItemModel->updateOrder($id, $order);
-            VSJson::response(array('status' => 'success'));
+            VSJson::response(['status' => 'success']);
         } catch (VSException $e) {
             VSJson::response(array(
                 'msg'    => $e->message(),
@@ -918,7 +918,7 @@ class VSProductBackendController extends VSControllerBackend
 
         try {
             $newValue = $optionItemModel->updateValue($id, $type, $name, $value);
-            VSJson::response(array('value' => $newValue));
+            VSJson::response(['value' => $newValue]);
         } catch (VSException $e) {
             VSJson::response(array(
                 'msg'    => $e->message(),
@@ -942,7 +942,7 @@ class VSProductBackendController extends VSControllerBackend
 
         try {
             $newValue = $optionItemModel->updateField($id, $name, $value);
-            VSJson::response(array('value' => $newValue));
+            VSJson::response(['value' => $newValue]);
         } catch (VSException $e) {
             VSJson::response(array(
                 'msg'    => $e->message(),
@@ -961,7 +961,7 @@ class VSProductBackendController extends VSControllerBackend
 
         try {
             $newValue = $optionItemModel->updateField($id, $name, $value);
-            VSJson::response(array('value' => $newValue));
+            VSJson::response(['value' => $newValue]);
         } catch (VSException $e) {
             VSJson::response(array(
                 'msg'    => $e->message(),
@@ -980,7 +980,7 @@ class VSProductBackendController extends VSControllerBackend
 
         try {
             $newValue = $optionModel->updateField($id, $name, $value);
-            VSJson::response(array('value' => $newValue));
+            VSJson::response(['value' => $newValue]);
         } catch (VSException $e) {
             VSJson::response(array(
                 'msg'    => $e->message(),
@@ -999,7 +999,7 @@ class VSProductBackendController extends VSControllerBackend
 
         try {
             $newValue = $optionModel->updateField($id, $name, $value);
-            VSJson::response(array('value' => $newValue));
+            VSJson::response(['value' => $newValue]);
         } catch (VSException $e) {
             VSJson::response(array(
                 'msg'    => $e->message(),
@@ -1030,7 +1030,7 @@ class VSProductBackendController extends VSControllerBackend
 
     public function postQuickSave()
     {
-        $result = array('status' => true, 'message' => '');
+        $result = ['status' => true, 'message' => ''];
 
         $rootCategory = $this->modelCategory->getModuleRoot($this->request->vs(0));
         if ($rootCategory->size() > 100) {
@@ -1194,6 +1194,23 @@ class VSProductBackendController extends VSControllerBackend
                     $this->model->syncConfigurablePrice($product);
                 }
 
+                // Submiting Google
+                if(VSModule::checkInstall('Seo')) {
+                    $URL = BASE_URL.$this->lang->getContentLanguage()->getItemSlug().'/'.$product->getItemSlug();
+                    if(VSGoogleIndexing::updateURL($URL)) {
+                        VSLog::save(VSString::format(
+                            $this->lang->t('product_log_add_google_success', 'Sản phẩm <b><a href="%s">%s (#%d)</a></b> được gửi đến Google index thành công'),
+                            $URL, $data['title'], $product->getId()
+                        ), '', $product);
+                    }
+                    else {
+                        VSLog::save(VSString::format(
+                            $this->lang->t('product_log_add_google_fail', 'Sản phẩm <b><a href="%s">%s (#%d)</a></b> được gửi đến Google index thất bại'),
+                            $URL, $data['title'], $product->getId()
+                        ), '', $product);
+                    }
+                }
+
                 $this->model->end();
             } catch (VSException $e) {
                 $this->model->back();
@@ -1237,7 +1254,7 @@ class VSProductBackendController extends VSControllerBackend
 
     public function postSearch()
     {
-        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), ['vs', 'page']));
 
         VSRedirect::to(VSRequest::vs(0) . '&' . $paramsString);
     }
@@ -1249,7 +1266,7 @@ class VSProductBackendController extends VSControllerBackend
     public function searchByTitle()
     {
         $kw   = $this->request->get('kw');
-        $data = array();
+        $data = [];
 
         try {
             $listProducts = $this->model->searchAdvanced($kw, '', '', true);

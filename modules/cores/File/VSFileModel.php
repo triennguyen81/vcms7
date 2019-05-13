@@ -87,7 +87,7 @@ class VSFileModel extends VSFile
             WHERE ' . $this->_prefixData . 'object_type = ?
             AND ' . $this->_prefixData . 'object_id = ?';
 
-        $result = $this->query($sql, array($item->getModuleName(), $item->getId()));
+        $result = $this->query($sql, [$item->getModuleName(), $item->getId()]);
         if (false === $result) {
             throw new VSException(
                 'Có lỗi xảy ra trong quá trình xoá file data',
@@ -203,7 +203,7 @@ class VSFileModel extends VSFile
     public function loadByHandler(VSFileHandler $fileHandler)
     {
         // Get file types
-        $types = $this->modelType->getAll(array('paging' => false));
+        $types = $this->modelType->getAll(['paging' => false]);
 
         // First loading the featured request
         foreach ($fileHandler->getRequestedFeature() as $object => $objectIds) {
@@ -247,7 +247,7 @@ class VSFileModel extends VSFile
             AND ' . $this->_prefixData . 'object_type = ?
             AND ' . $this->_prefixData . 'object_id = ?';
 
-        $result = $this->query($sql, array(0, $group, $objectType, $objectId));
+        $result = $this->query($sql, [0, $group, $objectType, $objectId]);
         if (false === $result) {
             throw new VSException('Có lỗi xảy ra trong quá trình cập nhật dữ liệu file', 'file_update_data_error');
         }
@@ -265,7 +265,7 @@ class VSFileModel extends VSFile
             AND ' . $this->_prefixData . 'object_id = ?
             AND ' . $this->_prefixData . 'file_id = ?';
 
-        $result = $this->query($sql, array(1, $group, $objectType, $objectId, $fileId));
+        $result = $this->query($sql, [1, $group, $objectType, $objectId, $fileId]);
 
         if (false === $result) {
             throw new VSException('Có lỗi xảy ra trong quá trình cập nhật dữ liệu file', 'file_update_data_error');
@@ -310,7 +310,7 @@ class VSFileModel extends VSFile
      */
     public function loadData($objectType, $objectId, $group = '', $filters = [])
     {
-        $types = $this->modelType->getAll(array('paging' => false));
+        $types = $this->modelType->getAll(['paging' => false]);
 
         $conditions   = [];
         $conditions[] = 'fd.' . $this->_prefixData . 'object_type = ' . $this->doQuote($objectType) . '
@@ -434,7 +434,7 @@ class VSFileModel extends VSFile
         $sqlUpdate = 'UPDATE ' . $this->_tableName . ' SET ' . $this->_fieldPrefix . 'folder_id = ?
             WHERE ' . $this->_primaryKey . ' IN (' . VSString::implode(',', $fileIds) . ')';
 
-        $result = $this->query($sqlUpdate, array($folder->getId()));
+        $result = $this->query($sqlUpdate, [$folder->getId()]);
         if (false === $result) {
             throw new VSException(
                 'Lỗi xảy ra trong quá trình di chuyển file', 'file_multi_move_error'
@@ -520,7 +520,7 @@ class VSFileModel extends VSFile
         $conditions[] = 'f.' . $this->_fieldPrefix . 'folder_id = ' . $folder->getId();
 
         if (!empty($filters['ignore_ids'])) {
-            if (is_array($filters['ignore_ids'])) {
+            if (is_[$filters['ignore_ids']]) {
                 $stringIgnoreIds = VSString::implode(',', $filters['ignore_ids']);
             } else {
                 $stringIgnoreIds = trim($filters['ignore_ids'], ',');

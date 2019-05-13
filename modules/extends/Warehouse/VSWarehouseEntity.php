@@ -10,7 +10,7 @@
  */
 
 class VSWarehouseEntity extends VSEntity {
-    private $__trackings = array();
+    private $__trackings = [];
 
     public function isNeededToOrder() {
         return $this->getNeededOrder() == 1;
@@ -20,7 +20,7 @@ class VSWarehouseEntity extends VSEntity {
         return $this->__trackings;
     }
 
-    public function addTrackings($trackings = array()) {
+    public function addTrackings($trackings = []) {
         $this->__trackings += $trackings;
     }
 }

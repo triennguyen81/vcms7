@@ -10,7 +10,7 @@
 
 class VSAttributeEntity extends VSEntity
 {
-    private $__items = array();
+    private $__items = [];
 
     public function publicTitle() {
         if(empty($this->getPublicTitle())) return $this->getTitle();
@@ -33,7 +33,7 @@ class VSAttributeEntity extends VSEntity
         return !empty($this->__items);
     }
 
-    public function addItems($items = array()) {
+    public function addItems($items = []) {
         $this->__items = $items;
     }
 

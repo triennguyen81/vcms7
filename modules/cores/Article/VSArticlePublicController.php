@@ -103,12 +103,12 @@ class VSArticlePublicController extends VSControllerPublic
         if (VSSetting::s($moduleName . '_public_view_index_by', 'recent') == 'recent') {
             // Getting recent articles
             $loadCategory = VSSetting::s($moduleName . '_public_view_index_recent_load_category', 0);
-            $articles     = $this->model->virtualFilters(array($moduleName))
+            $articles     = $this->model->virtualFilters([$moduleName])
                 ->getRecent($limit, $loadCategory, [], true);
         }
 
         if (VSSetting::s($moduleName . '_public_view_index_by', 'recent') == 'category') {
-            $articles = $this->model->loadByCategories($categories, array('limit' => $limit));
+            $articles = $this->model->loadByCategories($categories, ['limit' => $limit]);
         }
 
         if (VSSetting::s($moduleName . '_public_view_index_by', 'recent') == 'order') {
@@ -118,7 +118,7 @@ class VSArticlePublicController extends VSControllerPublic
                 'modules'       => [$moduleName],
                 'limit'         => $limit,
                 'load_category' => $loadCategory,
-                'sort'          => array('order' => 'DESC'),
+                'sort'          => ['order' => 'DESC'],
                 'paging'        => true,
             ]);
         }
@@ -172,12 +172,12 @@ class VSArticlePublicController extends VSControllerPublic
             if (VSSetting::s($moduleName . '_public_view_index_by', 'recent') == 'recent') {
                 // Getting recent articles
                 $loadCategory = VSSetting::s($moduleName . '_public_view_index_recent_load_category', 0);
-                $articles     = $this->model->virtualFilters(array($moduleName))
+                $articles     = $this->model->virtualFilters([$moduleName])
                     ->getRecent($limit, $loadCategory, [], true);
             }
 
             if (VSSetting::s($moduleName . '_public_view_index_by', 'recent') == 'category') {
-                $articles = $this->model->loadByCategories($categories, array('limit' => $limit));
+                $articles = $this->model->loadByCategories($categories, ['limit' => $limit]);
             }
 
             if (VSSetting::s($moduleName . '_public_view_index_by', 'recent') == 'order') {
@@ -187,7 +187,7 @@ class VSArticlePublicController extends VSControllerPublic
                     'modules'       => [$moduleName],
                     'limit'         => $limit,
                     'load_category' => $loadCategory,
-                    'sort'          => array('order' => 'DESC'),
+                    'sort'          => ['order' => 'DESC'],
                     'paging'        => true,
                 ]);
             }
@@ -240,7 +240,7 @@ class VSArticlePublicController extends VSControllerPublic
 
             // Load attribute for this category
             if (isset($this->modelAttribute) && VSSetting::s($moduleName . '_category_allow_select_attribute', 0)) {
-                $this->modelAttribute->loadByObjects(array($category->getId() => $category));
+                $this->modelAttribute->loadByObjects([$category->getId(] => $category));
 
                 // if category has attribute pagesize then reset limit show list articles
                 if ($category->attribute('pagesize') instanceof VSAttribute) {
@@ -338,7 +338,7 @@ class VSArticlePublicController extends VSControllerPublic
         // Load attribute for this category
         if (VSSetting::s($moduleName . '_category_allow_select_attribute', 0)) {
             $modelAttribute = VSModel::load('Attribute');
-            $modelAttribute->loadByObjects(array($category->getId() => $category));
+            $modelAttribute->loadByObjects([$category->getId(] => $category));
 
             // if category has attribute pagesize then reset limit show list articles
             if ($category->attribute('pagesize') instanceof VSAttribute) {
@@ -443,6 +443,7 @@ class VSArticlePublicController extends VSControllerPublic
      */
     public function detail()
     {
+        // Make sure no paging parameter on this page
         $articleId  = intval($this->request->vs(2));
         $moduleName = $this->request->vs(0);
 
@@ -450,8 +451,12 @@ class VSArticlePublicController extends VSControllerPublic
             // Getting item to view detail
             $article = $this->model->getItem($articleId);
 
+            if(!empty($this->request->get('page'))) {
+                VSRedirect::r301($article->getItemSlug());
+            }
+
             if (VSSetting::s($moduleName . '_public_view_detail_load_tags', 0)) {
-                $this->modelTag->loadByObjects(array($article->getId() => $article));
+                $this->modelTag->loadByObjects([$article->getId(] => $article));
             }
 
             // This script moved to here from VSArticlePublicModel::getItem()
@@ -480,13 +485,13 @@ class VSArticlePublicController extends VSControllerPublic
             if (VSSetting::s($moduleName . '_has_related_product', 0)
                 && VSModule::checkInstall('Product')) {
                 $modelProduct = VSModel::load('Product');
-                $products     = $modelProduct->loadRelatedProducts(array($article->getId() => $article));
+                $products     = $modelProduct->loadRelatedProducts([$article->getId(] => $article));
                 VSFileHandler::requestFeatured('Product', VSArray::keys($products));
             }
 
             if (isset($this->modelAttribute) && VSSetting::s($moduleName . '_public_detail_load_attributes', 0)) {
                 $this->modelAttribute = VSModel::load('Attribute');
-                $this->modelAttribute->loadByObjects(array($article->getId() => $article));
+                $this->modelAttribute->loadByObjects([$article->getId(] => $article));
             }
 
             $limit    = VSSetting::s($moduleName . '_public_detail_other_limit', 5);
@@ -526,7 +531,7 @@ class VSArticlePublicController extends VSControllerPublic
                 $filters = array(
                     'limit'        => $limit,
                     'category_ids' => $article->parentIds(),
-                    'modules'      => array($this->request->vs(0)),
+                    'modules'      => [$this->request->vs(0]),
                     'sort'         => ['id' => 'ASC'],
                     'other'        => array(
                         'id' => '>' . $article->getId(),
@@ -546,7 +551,7 @@ class VSArticlePublicController extends VSControllerPublic
                 $filters = array(
                     'limit'        => $limit,
                     'category_ids' => $article->parentIds(),
-                    'modules'      => array($this->request->vs(0)),
+                    'modules'      => [$this->request->vs(0]),
                     'other'        => array(
                         'id' => '<' . $article->getId(),
                     ),
@@ -555,9 +560,9 @@ class VSArticlePublicController extends VSControllerPublic
                 $olderArticles     = $this->model->getAll($filters);
                 $noOfOlderArticles = count($olderArticles);
                 if ($noOfOlderArticles < $limit) {
-                    $olderArticles += $this->model->virtualFilters(array($this->request->vs(0)))->getRecent(
+                    $olderArticles += $this->model->virtualFilters([$this->request->vs(0]))->getRecent(
                         $limit - $noOfOlderArticles,
-                        false, array($article->getId())
+                        false, [$article->getId()]
                     );
                 }
 

@@ -93,7 +93,7 @@
                         <div class="input-group-addon">
                             <i class="fa fa-calendar"></i>
                         </div>
-                        <input id="datepicker" value="" type="text" name="start_date" class="datepicker form-control" placeholder="{{ SETTING.s('datetime_date_format',"dd/mm/yyyy") }}" />
+                        <input id="datepicker" value="" type="text" name="start_date" class="date-picker form-control" placeholder="{{ SETTING.s('datetime_date_format',"dd/mm/yyyy") }}" />
                     </div>
                     <div class="input-group bootstrap-timepicker">
                         <div class="input-group-addon">

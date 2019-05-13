@@ -32,7 +32,7 @@ class VSWarehouseTracking {
         return $this->_deposit;
     }
 
-    public function __construct(VSWarehouseTrackingEntity $tracking, $data = array()) {
+    public function __construct(VSWarehouseTrackingEntity $tracking, $data = []) {
         $this->_tracking = $tracking;
         $this->_deposit = empty($data['deposit'])?0:$data['deposit'];
         $this->_withdraw = empty($data['withdraw'])?0:$data['withdraw'];

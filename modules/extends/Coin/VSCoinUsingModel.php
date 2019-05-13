@@ -27,7 +27,7 @@ class VSCoinUsingModel extends VSModelBackend {
      }
 
      public function getByOrderId($orderId = 0) {
-         $data = $this->get(array(),array(
+         $data = $this->get([],array(
              $this->_fieldPrefix.'order_id' => $orderId,
          ));
 
@@ -68,7 +68,7 @@ class VSCoinUsingModel extends VSModelBackend {
       * Override method of parent.
       * @param  array $data
       */
-     public function add($data = array()) {
+     public function add($data = []) {
          $userId = $data['user_id'];
          if(empty($userId)) {
              throw new VSException(
@@ -115,9 +115,9 @@ class VSCoinUsingModel extends VSModelBackend {
 
      public function getAll($active = false)
      {
-         $elements = array();
+         $elements = [];
          $data     = $this->getPagingData($elements);
-         $items = array();
+         $items = [];
          foreach ($data as $k => $v) {
              $item                     = clone $this->_entity->init($v);
              $items[$item->getId()] = $item;

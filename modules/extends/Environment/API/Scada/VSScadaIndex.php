@@ -22,7 +22,7 @@ class VSScadaIndex
         return $this->__channelNumber;
     }
 
-    public function __construct($data = array())
+    public function __construct($data = [])
     {
         $this->__channelNumber = $data['CnlNum'];
         $this->__value         = $data['Val'];

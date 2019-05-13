@@ -106,7 +106,7 @@ $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
 
 // Add check all function while add related articles
 $vsAdmin.initCheckAll('#frm-add-user','#chkAllUser','.chkArticle');
-initVSSelect();
+$vsAdmin.initSelect();
 
 // Add selected related articles
 $('#frm-add-user').submit(function(e){

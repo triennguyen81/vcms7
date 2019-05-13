@@ -4,23 +4,26 @@
  */
 
 class VSElearningEntity extends VSEntity
-{	
-    /**
-     * GetInstance
-     * @return $__instance
-     */
-    protected $__exercises = array();
-    public function __construct()
-    {
+{
+    private $__teacher = null;
+    private $__exercises = [];
 
+    public function teacher() {
+        return $this->__teacher;
     }
     
-    public function addExercises($exercises = array()){
+    public function addTeacher(VSUserEntity $teacher) {
+        $this->__teacher = $teacher;
+
+        return $this;
+    }
+
+    public function addExercises($exercises = []){
         if(empty($exercises)) return;
         $this->__exercises = $exercises;
     }
 
     public function exercises(){
         return $this->__exercises;
-    }    
+    }
 }

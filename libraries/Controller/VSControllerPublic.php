@@ -60,6 +60,10 @@ class VSControllerPublic extends VSController
         $this->admin = VSAdmin::getAuthenticated();
         $this->view->addGlobal('ADMIN', $this->admin);
 
+        // Add menu variable to view
+        $this->menu = VSMenu::getInstance();
+        $this->view->addGlobal('MENU', $this->menu);
+        
         $aliasPath = VSPath::getInstance()->getByReal(VSRequest::vs(), VSPath::NON_REDIRECT);
         if ($aliasPath instanceof VSPathEntity) {
             $aliasPath = $aliasPath->getAlias();
@@ -134,9 +138,6 @@ class VSControllerPublic extends VSController
      */
     public function init()
     {
-        // Add menu variable to view
-        $this->menu = VSMenu::getInstance();
-        $this->view->addGlobal('MENU', $this->menu);
         // Just for debuging
         // $this->menu->render('main');
         // Get theme loader
@@ -194,7 +195,17 @@ class VSControllerPublic extends VSController
             // Check if module is installed
             // $reason = $this->__get404ReasonCode();
             // ddd($reason);
-            header('HTTP/1.0 404 Not Found', true, 404);
+            $is404 = true;
+            if(VSModule::checkInstall('Seo')) {
+                $modelSEO = VSModel::load('Seo');
+                $modelURLRemoval = VSModel::load($modelSEO, 'URLRemoval');
+                if($modelURLRemoval->hasPath(ltrim($_SERVER['REQUEST_URI'],'/'))) {
+                    $is404 = false;
+                }
+            }
+
+            if($is404)  header('HTTP/1.0 404 Not Found', true, 404);
+            else header('HTTP/1.0 410 Gone', true, 410);
 
             $publicLoader = VSThemeLoader::getInstance();
             if(VSSystem::hasMethod($publicLoader, 'errorLoader')) {
@@ -206,6 +217,7 @@ class VSControllerPublic extends VSController
             $this->view->render('Error/404', array(
                 'message' => $message,
             ));
+
             exit;
         }
     }

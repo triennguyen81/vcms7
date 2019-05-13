@@ -14,7 +14,7 @@ class VSElearningExerciseModel extends VSModelBackend {
      protected $_primaryKey     = 'exercises_id';
      protected $_fieldPrefix    = 'exercises_';
 
-     protected $_oTableName      = TABLE_PREFIX . 'exercises_objects';     
+     protected $_oTableName      = TABLE_PREFIX . 'exercises_objects';
      protected $_oPrefix    = 'exercises_objects_';
 
       /**
@@ -48,21 +48,21 @@ class VSElearningExerciseModel extends VSModelBackend {
      */
     public function getItem($itemId = 0, $reload = false)
     {
-        $exercise = parent::getItem($itemId, $reload);        
-        
+        $exercise = parent::getItem($itemId, $reload);
+
         return $exercise;
     }
 
-     public function getAll($filters = array())
-     {        
+     public function getAll($filters = [])
+     {
         $sql = "SELECT a.* FROM ".$this->_tableName." a ";
-        
+
         /**
          * Determine condition
          */
-        $condition = array();
-        
-       
+        $condition = [];
+
+
         if(!empty($filters['ignore_ids'])) {
             $condition[] = "a.".$this->_primaryKey." NOT IN (".VSString::implode(",",$filters['ignore_ids']).")";
         }
@@ -72,7 +72,7 @@ class VSElearningExerciseModel extends VSModelBackend {
         $order = "ORDER BY a." . $this->_primaryKey . " DESC";
         if(VSRequest::get('sort'))
             $order = "ORDER BY a.".$this->_fieldPrefix.VSRequest::get('sort').' '.VSRequest::get('order');
-      
+
          $limit = VSSetting::s('elearning_lession_admin_limit', 15);
          if(!empty($filters['limit'])) $limit = $filters['limit'];
 
@@ -84,13 +84,13 @@ class VSElearningExerciseModel extends VSModelBackend {
 
         $sql.=" ".$order;
 
-        $data = $this->getPagingByCustomSQL($sql,$limit,$paging);       
+        $data = $this->getPagingByCustomSQL($sql,$limit,$paging);
         $exercises = $this->parseEntities($data);
 
          return $exercises;
     }
 
-    public function addToItems($object, $classId = 0, $exercisesArray = array())
+    public function addToItems($object, $classId = 0, $exercisesArray = [])
     {
         if (empty($classId)) {
             throw new VSException(__METHOD__ . " - Item id cannot be empty to add categories");
@@ -99,7 +99,7 @@ class VSElearningExerciseModel extends VSModelBackend {
         $classId = intval($classId);
 
         // If exercises' ids is empty, nothing to do next
-        if (empty($exercisesArray) || !is_array($exercisesArray)) {
+        if (empty($exercisesArray) || !is_[$exercisesArray]) {
             return;
         }
 
@@ -112,7 +112,7 @@ class VSElearningExerciseModel extends VSModelBackend {
             $this->_oPrefix . 'object_id'     => $classId,
         );
 
-        $arrValues = $arrBind = array();
+        $arrValues = $arrBind = [];
         foreach ($exercisesArray as $key=>$val ) {
             if($val =='' || empty($val)){
                 $data[$this->_oPrefix . 'end_time'] = date('Y-m-d',time()+30*86400);
@@ -120,7 +120,7 @@ class VSElearningExerciseModel extends VSModelBackend {
                 $date = VSDateTime::createFromFormat('d/m/Y',$val);
                 $data[$this->_oPrefix . 'end_time'] = $date->format('Y-m-d');
             }
-            
+
             $data[$this->_oPrefix . 'exercise_id'] = intval($key);
             $arrValues = array_merge(array_values($data), $arrValues);
             $arrBind[] = '(?,?,?,?)';
@@ -129,7 +129,7 @@ class VSElearningExerciseModel extends VSModelBackend {
         $insertSql = 'INSERT INTO ' . $this->_oTableName . ' ' .
         '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
         ' VALUES ' . implode(',', $arrBind);
-        
+
         $result = $this->query($insertSql, $arrValues);
         if ($result === false) {
             $this->back();
@@ -144,12 +144,12 @@ class VSElearningExerciseModel extends VSModelBackend {
         }
         if(empty($exerciseId) || !isset($exerciseId)){
             $sqlString = "DELETE FROM " . $this->_oTableName . " WHERE " . $this->_oPrefix . "object_type=? AND " . $this->_oPrefix ."object_id=?";
-            $arr_value = array($object, $itemId);
+            $arr_value = [$object, $itemId];
         }else{
             $sqlString = "DELETE FROM " . $this->_oTableName . " WHERE " . $this->_oPrefix . "object_type=? AND " . $this->_oPrefix ."object_id=? AND " . $this->_oPrefix . "exercise_id=?";
-            $arr_value = array($object, $itemId,$exerciseId);
+            $arr_value = [$object, $itemId,$exerciseId];
         }
-        
+
         $result = $this->query($sqlString, $arr_value);
         if($result===false) {
             throw new VSException(__METHOD__." - Remove exercise error");
@@ -158,16 +158,16 @@ class VSElearningExerciseModel extends VSModelBackend {
         return true;
     }
 
-    public function getExerciseObjects($object, $itemId=array()){
+    public function getExerciseObjects($object, $itemId=[]){
 
         require_once 'VSExercise.php';
 
-        $sqtString = "SELECT e.*, o.* FROM " . $this->_tableName . ' AS e ' . 
-        ' LEFT JOIN ' . $this->_oTableName . ' AS o ON e.' .$this->_fieldPrefix .'id= o.' . $this->_oPrefix .'exercise_id' . 
+        $sqtString = "SELECT e.*, o.* FROM " . $this->_tableName . ' AS e ' .
+        ' LEFT JOIN ' . $this->_oTableName . ' AS o ON e.' .$this->_fieldPrefix .'id= o.' . $this->_oPrefix .'exercise_id' .
         ' WHERE o.' . $this->_oPrefix . "object_id in (" . VSString::implode(",", $itemId) . ") AND " . $this->_oPrefix ."object_type=?";
-        
-        $data = $this->query($sqtString, array($object));
-        $exercises=array();
+
+        $data = $this->query($sqtString, [$object]);
+        $exercises=[];
         foreach ($data as $row) {
             $item=$this->parseEntity($row);
             $exercise=new VSExercise($item,$row);
@@ -175,5 +175,5 @@ class VSElearningExerciseModel extends VSModelBackend {
         }
 
         return $exercises;
-    }   
+    }
 }
