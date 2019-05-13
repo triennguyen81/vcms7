@@ -160,13 +160,16 @@ class VSUserModel extends VSModelBackend
             return [];
         }
 
-        $sql = 'SELECT u.* FROM ' . $this->_tableName . ' u ' .
-        'LEFT JOIN ' . $this->_tableGroup . ' ug ' .
-        'ON ug.' . $this->_groupPrefix . 'user_id=u.' . $this->_primaryKey .
-        ' WHERE ug.' . $this->_groupPrefix . 'group_id=' . $groupId .
-        ' AND u.' . $this->_fieldPrefix . 'status >0';
+        $sql = 'SELECT u.* FROM ' . $this->_tableName . ' u
+            RIGHT JOIN ' . $this->_tableGroup . ' ug
+                ON ug.' . $this->_groupPrefix . 'user_id = u.' . $this->_primaryKey . '
+            WHERE ug.' . $this->_groupPrefix . 'group_id = ' . $groupId;
 
-        $data  = $this->query($sql);
+        $data = $this->query($sql);
+        if (empty($data)) {
+            return [];
+        }
+
         $users = $this->parseEntities($data);
 
         return $users;

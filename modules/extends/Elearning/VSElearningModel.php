@@ -44,6 +44,16 @@ class VSElearningModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
+    public function add($data = []) {
+        $lessonId = parent::add($data);
+        $lesson = parent::getItem($lessonId);
+
+        $modelExercise->addToObject($lesson, $data);
+
+
+        return $lessonId;
+    }
+
     public function search($title = '', $columns = [], $extra = [])
     {
         $result = [];

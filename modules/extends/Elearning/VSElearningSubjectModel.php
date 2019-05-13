@@ -39,6 +39,16 @@ class VSElearningSubjectModel extends VSCategoryModel {
          $this->_entity = VSEntity::getInstance()->load($this);
      }
 
+     public function loadByExercises($exercises = []) {
+         $subjects = $this->getAll();
+
+         $modelCategory = VSModel::load('Category');
+         $modelCategoryObject = VSModel::load($modelCategory, 'CategoryObject');
+         $modelCategoryObject->mapItems($exercises, $subjects);
+
+         return $subjects;
+     }
+
      public function loadByLessons($lessons = []) {
          $subjects = $this->getAll();
 

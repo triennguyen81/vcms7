@@ -37,14 +37,14 @@
                     {% endif %}
                     {% if SETTING.s(REQUEST.vs(0) ~ '_has_related_exercises',0) %}
                     <li>
-                        <a id="tab-article-related" href="#article-related" data-toggle="tab">{% lang elearning_exercises_tab_realted = 'Bài tập liên quan' %}</a>
+                        <a id="tab-exercises" href="#exercises" data-toggle="tab">{% lang elearning_exercises_tab = 'Bài tập' %}</a>
                     </li>
                     {% endif %}
                 </ul>
                 <div class="tab-content">
-                    {% include 'Elearning/form.tab.info.tpl' %}
+                    {% include 'Elearning/lesson.form.tab.info.tpl' %}
                     {% include 'Article/form.tab.attribute.tpl' %}
-                    {% include 'Elearning/form.tab.related.tpl' %}
+                    {% include 'Elearning/lesson.form.tab.exercise.tpl' %}
                 </div>
             </div>
         </div><!-- /.box-body -->

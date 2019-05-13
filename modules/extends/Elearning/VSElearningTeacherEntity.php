@@ -8,16 +8,7 @@
  * @since VCMS 7.5.2
  */
 
-class VSElearningTeacherEntity extends VSEntity {
-    private $__user = null;
+require_once VS_EXTEND_PATH . 'User' . DS . 'VSUserEntity' . PHP_EXT;
 
-    public function user() {
-        return $this->__user;
-    }
-    
-    public function addUser(VSUserEntity $user) {
-        $this->__user = $user;
-
-        return $this;
-    }
+class VSElearningTeacherEntity extends VSUserEntity {
 }

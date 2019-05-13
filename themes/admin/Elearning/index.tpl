@@ -44,8 +44,7 @@
                         <th>{% lang lesson_category = 'Môn học' %}</th>
                         <th style="width: 100px">{% lang article_order = 'Trạng thái' %}</th>
                         <th style="width: 80px">{% lang article_status = 'Trạng thái' %}</th>
-                        <th style="width: 40px">{% lang article_edit = 'Sửa' %}</th>
-                        <th style="width: 40px">{% lang article_delete = 'Xoá' %}</th>
+                        <th style="width: 100px">{% lang global_action = 'Tác vụ' %}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -81,15 +80,13 @@
                             <input name="chkOrder[]" type="text" class="form-control" value="{{ row.getOrder }}" />
                             <input name="hdId[]" type="hidden" class="form-control" value="{{ row.getId }}" />
                         </td>
-                        <td id="td-{{ row.getId }}">
-                            {% if row.getStatus %}
-                            <a href="javascript:setStatus({{ row.getId }},'disable')" title="{% lang noedit global_btn_enable = 'Trạng thái đang bật, bấm vào đây để TẮT' %}"><i class="fa fa-2x fa-toggle-on"></i></a>
-                            {% else %}
-                            <a href="javascript:setStatus({{ row.getId }},'enable')" title="{% lang noedit global_btn_disable = 'Trạng thái đang tắt, bấm vào đây để BẬT' %}"><i class="fa fa-2x fa-toggle-off"></i></a>
-                            {% endif %}
+                        <td>
+                            <a class="vs-status" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a>
                         </td>
-                        <td><a title="{% lang lesson_btn_edit_hint = 'Sửa bài giảng này' %}" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                        <td><a title="{% lang lesson_btn_delete_hint = 'Xoá bài giảng này' %}" data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
+                        <td class="btn-group">
+                            <a class="btn btn-primary" title="{% lang lesson_btn_edit_hint = 'Sửa bài giảng này' %}" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-edit"></i></a>
+                            <a class="btn btn-danger" title="{% lang lesson_btn_delete_hint = 'Xoá bài giảng này' %}" data-url="{{ MODULE_URL }}delete/{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="fa fa-close"></i></a>
+                        </td>
                     </tr>
                 {% endfor %}
                 </tbody>

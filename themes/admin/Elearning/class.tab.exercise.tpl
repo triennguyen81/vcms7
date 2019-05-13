@@ -4,12 +4,12 @@
             <i class="fa fa-edit text-light-blue"></i>
             <h3 class="box-title">{% lang class_exercises = 'Bài tập cho lớp học' %}</h3>
             <div class="pull-right">
-                <button data-url="{{ MODULE_URL }}selectListexercise&containerExerciseId=exercises-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="add-exercises btn btn-info">{% lang class_add_exercises = 'Thêm bài tập cho lớp học' %}</button>
+                <button data-url="{{ MODULE_URL }}selectExercise&containerId=exercise-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="add-exercises btn btn-info">{% lang class_add_exercises = 'Thêm bài tập cho lớp học' %}</button>
             </div>
         </div><!-- .box-header -->
         <div class="box-body">
             <div class="row">
-                <div class="col-md-12" id="exercises-list">
+                <div class="col-md-12" id="exercise-list">
                    {% for key,item in class.exercises %}
                       <div class="col-md-3 exercises-item">
                             <input type="hidden" name="exercise_ids[]" value="{{ item.getId }}" />
@@ -34,11 +34,11 @@
                                     <label>Ngày đóng: </label>
                                     <div class="input-group">
                                         <div class="input-group-addon remove-exercise"><i class="fa fa-calendar"></i></div>
-                                        <input class="date-picker form-control" type="text" name="end_times_exercise[]" value="{{item.getEnd  | date('d/m/Y')}}" />                
+                                        <input class="date-picker form-control" type="text" name="end_times_exercise[]" value="{{item.getEnd  | date('d/m/Y')}}" />
                                     </div>
-                                </div>        
+                                </div>
                             </div>
-                        </div>      
+                        </div>
                    {% endfor %}
                 </div>
             </div>
