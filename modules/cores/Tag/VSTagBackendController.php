@@ -92,7 +92,7 @@ class VSTagBackendController extends VSControllerBackend
             $newValue = $this->model->editSlug($id, $value);
             VSJson::response(['value' => $newValue]);
         } catch (VSException $e) {
-            VSJson::response(['status' => 'error', 'msg' => $e->message(]));
+            VSJson::response(['status' => 'error', 'msg' => $e->message()]);
         }
     }
 

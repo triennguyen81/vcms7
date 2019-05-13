@@ -118,7 +118,7 @@ class VSVirtualModel extends VSVirtual
             // Updating old content with parent class for virtual field
             $sql = 'UPDATE ' . $parentModel->getTableName() . ' SET ' .
             $parentModel->getFieldPrefix() . 'virtual = ?';
-            $this->query($sql, [$virtual->getParentClass(]));
+            $this->query($sql, [$virtual->getParentClass()]);
         }
         // Creating menu
         try {

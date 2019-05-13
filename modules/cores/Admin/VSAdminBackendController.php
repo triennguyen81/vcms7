@@ -590,7 +590,7 @@ class VSAdminBackendController extends VSControllerBackend
     {
         $filters = VSArray::removeKeys(VSArray::removeNull($this->request->get()), ['vs', 'page']);
         if (!empty($filters['sort'])) {
-            $filters['sort'] = [$this->request->get('sort'] => $this->request->get('order'));
+            $filters['sort'] = [$this->request->get('sort') => $this->request->get('order')];
         }
 
         $admins = $this->model->getAll($filters);
