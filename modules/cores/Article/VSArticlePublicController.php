@@ -384,6 +384,15 @@ class VSArticlePublicController extends VSControllerPublic
 
         $filters['paging'] = true;
         $filters['limit']  = $limit;
+        $filters['sort'] = [
+            'published_at' => 'DESC',
+            'order' => 'DESC'
+        ];
+
+        if(VSSetting::s($moduleName.'_public_category_order_by', 'published_at') == 'order') {
+            unset($filters['sort']);
+        }
+
         $articles          = $this->model->getByCategories($cateIds, $filters);
         $vars['articles']  = $articles;
 
