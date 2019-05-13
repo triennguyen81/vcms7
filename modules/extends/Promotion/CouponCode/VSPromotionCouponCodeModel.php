@@ -282,7 +282,7 @@ class VSPromotionCouponCodeModel extends VSModelBackend
             throw new VSException(__METHOD__ . " - Coupon code id is empty");
         }
 
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
 
         // delete linked object
         $this->massDelete(array(
