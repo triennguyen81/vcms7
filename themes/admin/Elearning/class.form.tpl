@@ -18,7 +18,7 @@
 {% block body %}
 <div class="col-md-12">
     <!-- Default box -->
-    <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}saveclass{{ class.getId?'/'~class.getId:'' }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" method="post" enctype="multipart/form-data">
+    <form id="frm-class" name="frm" role="form" action="{{ MODULE_URL }}saveclass{{ class.getId?'/'~class.getId:'' }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" method="post" enctype="multipart/form-data">
     <div class="box box-info">
         <div class="box-header with-border">
             {% if not edit %}<i class="fa fa-plus-circle text-light-blue"></i>

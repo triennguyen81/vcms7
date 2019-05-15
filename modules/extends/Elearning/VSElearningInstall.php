@@ -31,7 +31,7 @@ class VSElearningInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Đào tạo trực tuyến');
         $this->_setDescription('Chức năng quản lý khoá học, bài giảng trực tuyến.');
         $this->_setClass($this);
-        $this->_setVersion('1.0.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.0'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.0'); // Compatible version of CMS
         $this->_setDependencies('User');
         // ->_setParentClass('SampleClass');
@@ -80,6 +80,7 @@ class VSElearningInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('duration_type2')->setTinyInt(2)->unsigned()->addComment('Kiểu thời lượng 2: Ngày, Tuần, Tháng...')
                 ->addColumn('total_duration')->setTinyInt(4)->unsigned()->addComment('Tổng thời lượng')
                 ->addColumn('total_duration_type')->setTinyInt(1)->addComment('Kiểu thời lượng: Tuần, tháng,...')
+                ->addColumn('product_id')->setInt()->unsigned()->addComment('Sản phẩm liên kết')
                 ->addStatus()
                 ->addIndex('title')->fullText()
         /**
@@ -149,8 +150,8 @@ class VSElearningInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('user_id')->setInt()->unsigned()->addComment('Id user')
                 ->addCreatedAt()->addUpdatedAt()
                 ->addForeignKey('user_id','id','users')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-
         ;
+
         parent::_init();
     }
 

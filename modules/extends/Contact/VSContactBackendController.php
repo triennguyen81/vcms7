@@ -105,7 +105,7 @@ class VSContactBackendController extends VSControllerBackend
     {
         $filters = array(
             // 'author'   => $this->request->get('author'),
-            'sort'   => [$this->request->get('sort'] => $this->request->get('order')),
+            'sort'   => [$this->request->get('sort') => $this->request->get('order')],
             'paging' => true,
         );
 

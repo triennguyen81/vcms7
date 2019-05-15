@@ -113,8 +113,30 @@ class VSElearningClassModel extends VSModelBackend
 
     public function edit($classId = 0, $data = [])
     {
+        $class = parent::getItem($classId);
+        // Edit linked product
+        $modelProduct = VSModel::load('Product');
+        if(empty($class->getProductId())) {
+            $data['product_id'] = $modelProduct->add([
+                'title' => $data['title'],
+                'sku' => $data['sku'],
+                'intro' => 'Sản phẩm cho khóa học',
+                'type' => VSProductType::VIRTUAL,
+                'price' => $data['price'],
+                'status' => 1,
+                'visibility' => VSProductVisibility::NOT_INDIVIDUALLY
+            ]);
+        } else {
+            $modelProduct->edit($class->getProductId(), [
+                'title' => $data['title'],
+                'sku' => $data['sku'],
+                'price' => $data['price'],
+                'status' => $class->getStatus()
+            ]);
+        }
+
         // First edit class data
-        parent::edit($classId, $data);
+        $class = parent::edit($classId, $data);
 
         // Add teachers to class
         $this->addTeachers($classId, $data['teacher_ids']);
@@ -126,11 +148,23 @@ class VSElearningClassModel extends VSModelBackend
         // Add excercise
         $this->addExercises($classId, $data['exercises']);
 
-        return true;
+        return $class;
     }
 
     public function add($data = [])
     {
+        // Creating linked product
+        $modelProduct = VSModel::load('Product');
+        $data['product_id'] = $modelProduct->add([
+            'title' => $data['title'],
+            'sku' => $data['sku'],
+            'intro' => 'Sản phẩm cho khóa học',
+            'type' => VSProductType::VIRTUAL,
+            'price' => $data['price'],
+            'status' => 1,
+            'visibility' => VSProductVisibility::NOT_INDIVIDUALLY
+        ]);
+        
         // Begining the transaction
         $classId = parent::add($data);
         // Add teachers to class

@@ -13,6 +13,13 @@
                 <label>{% lang elarning_class_intro = 'Mô tả' %}</label>
                 <textarea name="intro" class="form-control">{{class.getIntro}}</textarea>
             </div>
+            <div class="form-group">
+                <label>Học phí</label>
+                <div class="input-group">
+                    <input type="text" class="form-control vsprice vsnumber" id="product-price" name="price" placeholder="" value="{{ class.product.getPrice }}" style="text-align: right;" />
+                    <span class="input-group-addon">{% lang product_currency_default = 'đ' %}</span>
+                </div>
+            </div>
         </div>
         <div class="col-md-4">
             <div class="row form-group">

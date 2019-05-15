@@ -184,7 +184,7 @@ class VSProductBackendController extends VSControllerBackend
 
         try {
             if (!empty($filters['sort'])) {
-                $filters['sort'] = [$filters['sort'] => empty($filters['order']] ? 'asc' : $filters['order']);
+                $filters['sort'] = [ $filters['sort'] => empty($filters['order'])? 'asc' : $filters['order'] ];
             } else {
                 $filters['sort'] = ['quantity' => 'ASC'];
             }
@@ -613,7 +613,7 @@ class VSProductBackendController extends VSControllerBackend
 
         try {
             if (!empty($filters['sort'])) {
-                $filters['sort'] = [$filters['sort'] => empty($filters['order']] ? 'asc' : $filters['order']);
+                $filters['sort'] = [$filters['sort'] => empty($filters['order']) ? 'asc' : $filters['order']];
             }
 
             if (VSSetting::s('product_admin_hide_configuration_product', 0) == 1) {

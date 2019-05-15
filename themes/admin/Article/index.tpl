@@ -46,7 +46,7 @@
                 </div>
                 {% hasperm REQUEST.vs(0)~'/create' %}
                     <hasperm>
-                        <a href="{{ MODULE_URL }}create{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-info">
+                        <a href="{{ MODULE_URL }}create{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}&{{ PAGING.getParameterString|join('&') }}" class="btn btn-info">
                             <i class="fa fa-plus"></i> {% lang article_btn_create = 'Thêm mới' %}
                         </a>
                     </hasperm>

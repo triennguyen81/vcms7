@@ -1,7 +1,19 @@
+<script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric.min.js"></script>
+<script src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js" type="text/javascript"></script>
 {% include 'partials/date.picker.tpl' %}
 {% include 'partials/daterange.picker.tpl' %}
-<script src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js" type="text/javascript"></script>
+
 <script>
+new AutoNumeric.multiple('.vsprice', {
+    decimalPlaces: {{ SETTING.s(REQUEST.vs(0) ~ '_price_number_decimal', 0) }}
+});
+// For numeric
+$('#frm-class').submit(function(){
+    $('.vsnumber').each(function(){
+        $(this).val(AutoNumeric.unformat($(this).val()));
+    });
+});
+
 // Remove an student in list
 $('#user-list').on('click', '.remove-user', function(){
     var $userItem = $(this).parents('.user-record');
