@@ -3,7 +3,7 @@
         <div class="col-md-4">
             <div class="form-group">
                 <label>{% lang elarning_class_title = 'Tiêu đề' %}  <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
-                <input name="title" class="form-control" value='{{class.getTitle}}'/>
+                <input name="title" class="form-control" value='{{ class.getTitle }}'/>
             </div>
             <div class="form-group">
                 <label>{% lang elarning_class_sku = 'Mã lớp' %}  <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>

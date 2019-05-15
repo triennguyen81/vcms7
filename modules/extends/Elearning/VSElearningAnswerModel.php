@@ -55,7 +55,7 @@ class VSElearningAnswerModel extends VSModelBackend {
         $elements = [];
         //  $where    = [$this->_fieldPrefix . '' => ];
         //  if ($active) {
-        //      $where = array_merge($where, [$this->_fieldPrefix . 'status' => 1]);
+        //      $where = VSArray::merge($where, [$this->_fieldPrefix . 'status' => 1]);
         //  }
         //  $elements['where'] = $where;
         //  $elements['pagesize'] = ;

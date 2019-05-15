@@ -564,13 +564,13 @@ class VSControllerBackend extends VSController
             $item = $model->getItem($id);
         } catch (VSException $e) {
             VSAlert::setError($e->message());
-            VSRedirect::to($this->request->vs(0));
+            VSRedirect::to(VSRequest::referrer());
         }
 
         if ($item->hasField('lang')) {
             // if access object wrong lang
             if ($item->getLang() != $this->lang->getContentLanguage()->getCode()) {
-                VSRedirect::to($this->request->vs(0));
+                VSRedirect::to(VSRequest::referrer());
             }
         }
 

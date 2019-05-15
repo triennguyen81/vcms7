@@ -369,9 +369,11 @@ class VSModel
      * Getting columns information of a table.
      * @return string
      */
-    public function getColumns()
+    public function getColumns($tableName = '')
     {
-        return $this->__db->getColumns($this->_tableName);
+        if(empty($tableName)) $tableName = $this->_tableName;
+
+        return $this->__db->getColumns($tableName);
     }
 
     /**

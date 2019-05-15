@@ -19,12 +19,9 @@ class VSElearningClassEntity extends VSEntity
     {
 
     }
-    public function hasTeacherId($teacherId)
+    public function hasTeacher(VSElearningTeacherEntity $teacher)
     {
-        if (in_array($teacherId, array_keys($this->__teachers))) {
-            return true;
-        }
-        return false;
+        return isset($this->__teachers[$teacher->getId()]);
     }
 
     public function addTeachers($teachers = [])
@@ -73,11 +70,11 @@ class VSElearningClassEntity extends VSEntity
 
     public function addExercises($exercises = [])
     {
-        if (empty($exercises)) {
-            return;
+        if (!empty($exercises)) {
+            $this->__exercises = $exercises;
         }
 
-        $this->__exercises = $exercises;
+        return $this;
     }
 
     public function exercises()

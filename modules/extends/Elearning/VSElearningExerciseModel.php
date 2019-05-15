@@ -15,32 +15,12 @@ class VSElearningExerciseModel extends VSModelBackend
     protected $_primaryKey     = 'exercises_id';
     protected $_fieldPrefix    = 'exercises_';
 
-    protected $_oTableName = TABLE_PREFIX . 'exercises_objects';
-    protected $_oPrefix    = 'exercises_objects_';
+    protected $_tableObject  = TABLE_PREFIX . 'exercises_objects';
+    protected $_prefixObject = 'exercises_objects_';
 
     protected $_useCategory = true;
 
-    /**
-     * Get instance of object for Singleton.
-     * @return $__instance - Instance of object.
-     */
-    public static function getInstance()
-    {
-        if (null === self::$__instance) {
-            self::$__instance = new self();
-        }
-
-        return self::$__instance;
-    }
-
-    /**
-     * Class constructor. A model need to load an enity.
-     */
-    public function __construct()
-    {
-        parent::__construct();
-        $this->_entity = VSEntity::getInstance()->load($this);
-    }
+    public $modelObjectExercise = null;
 
     /**
      * GetItem
@@ -102,94 +82,86 @@ class VSElearningExerciseModel extends VSModelBackend
         return $exercises;
     }
 
-    public function addToObject($object, $data = [], $objectId = 0)
-    {
-        if ($data['exercise_ids'] && $data['end_times_exercise']) {
-            $data_exercise = array_combine($data['exercise_ids'], $data['end_times_exercise']);
-            $modelExercise->removeFromItem('lesson', $elearningId);
-            $modelExercise->addToItems('lesson', $elearningId, $data_exercise);
-        }
-
-        $classId = intval($classId);
-
-        // If exercises' ids is empty, nothing to do next
-        if (empty($exercisesArray) || !is_[$exercisesArray]) {
-            return;
-        }
-
-        if (empty($object) || !isset($object)) {
-            return;
-        }
-        // Start building mass insert query
-        $data = array(
-            $this->_oPrefix . 'object_type' => $object,
-            $this->_oPrefix . 'object_id'   => $classId,
-        );
-
-        $arrValues = $arrBind = [];
-        foreach ($exercisesArray as $key => $val) {
-            if ($val == '' || empty($val)) {
-                $data[$this->_oPrefix . 'end_time'] = date('Y-m-d', time() + 30 * 86400);
-            } else {
-                $date                               = VSDateTime::createFromFormat('d/m/Y', $val);
-                $data[$this->_oPrefix . 'end_time'] = $date->format('Y-m-d');
-            }
-
-            $data[$this->_oPrefix . 'exercise_id'] = intval($key);
-            $arrValues                             = array_merge(array_values($data), $arrValues);
-            $arrBind[]                             = '(?,?,?,?)';
-        }
-
-        $insertSql = 'INSERT INTO ' . $this->_oTableName . ' ' .
-        '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
-        ' VALUES ' . implode(',', $arrBind);
-
-        $result = $this->query($insertSql, $arrValues);
-        if ($result === false) {
-            $this->back();
-            throw new VSException(__METHOD__ . ' - Add exercises to class error');
-        }
-        return true;
+    public function addToObject($object, $data = [], $objectId = 0) {
+        return $this->modelObjectExercise->addToObject($object, $data, $objectId);
     }
 
-    public function removeFromItem($object, $itemId = 0, $exerciseId = 0)
+    public function removeFromObject($object, $objectId = 0, $exerciseId = 0)
     {
-        if (empty($object) || empty($itemId)) {
-            throw new VSException(__METHOD__ . ' - Object, item id is empty');
-        }
-        if (empty($exerciseId) || !isset($exerciseId)) {
-            $sqlString = 'DELETE FROM ' . $this->_oTableName . ' WHERE ' . $this->_oPrefix . 'object_type=? AND ' . $this->_oPrefix . 'object_id=?';
-            $arr_value = [$object, $itemId];
-        } else {
-            $sqlString = 'DELETE FROM ' . $this->_oTableName . ' WHERE ' . $this->_oPrefix . 'object_type=? AND ' . $this->_oPrefix . 'object_id=? AND ' . $this->_oPrefix . 'exercise_id=?';
-            $arr_value = [$object, $itemId, $exerciseId];
+        if (empty($object) || empty($objectId)) {
+            throw new VSException(__METHOD__ . ' - Object, object id is empty');
         }
 
-        $result = $this->query($sqlString, $arr_value);
-        if ($result === false) {
+        $values = [$object, $objectId];
+        $sql    = 'DELETE FROM ' . $this->_tableObject . '
+            WHERE ' . $this->_prefixObject . 'object_type = ?
+                AND ' . $this->_prefixObject . 'object_id = ?';
+
+        if (!empty(intval($exerciseId))) {
+            $sql .= ' AND ' . $this->_prefixObject . 'exercise_id = ?';
+            $values[] = $exerciseId;
+        }
+
+        $result = $this->query($sql, $values);
+        if (false === $result) {
             throw new VSException(__METHOD__ . ' - Remove exercise error');
         }
 
         return true;
     }
 
-    public function getExerciseObjects($object, $itemId = [])
+    public function getByObject(VSEntity $object = null)
     {
+        if (empty($object)) {
+            return [];
+        }
 
-        require_once 'VSExercise.php';
+        $objectName = VSModule::parseName($object);
 
-        $sqtString = 'SELECT e.*, o.* FROM ' . $this->_tableName . ' AS e ' .
-        ' LEFT JOIN ' . $this->_oTableName . ' AS o ON e.' . $this->_fieldPrefix . 'id= o.' . $this->_oPrefix . 'exercise_id' .
-        ' WHERE o.' . $this->_oPrefix . 'object_id in (' . VSString::implode(',', $itemId) . ') AND ' . $this->_oPrefix . 'object_type=?';
+        $sql = 'SELECT e.*, eo.* FROM ' . $this->_tableName . ' AS e
+            RIGHT JOIN ' . $this->_tableObject . ' AS eo
+                ON e.' . $this->_fieldPrefix . 'id = eo.' . $this->_prefixObject . 'exercise_id
+            WHERE eo.' . $this->_prefixObject . 'object_id = ' . $object->getId() . '
+                AND eo.' . $this->_prefixObject . 'object_type = ' . $this->doQuote($objectName);
 
-        $data      = $this->query($sqtString, [$object]);
+        $data = $this->query($sql);
+        if (empty($data)) {
+            return [];
+        }
+
         $exercises = [];
         foreach ($data as $row) {
-            $item                      = $this->parseEntity($row);
-            $exercise                  = new VSExercise($item, $row);
+            $item     = $this->parseEntity($row);
+            $exercise = $this->modelObjectExercise->parseEntity($row)->setExercise($item);
+
             $exercises[$item->getId()] = $exercise;
         }
 
         return $exercises;
+    }
+
+    /**
+     * Get instance of object for Singleton.
+     * @return $__instance - Instance of object.
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    /**
+     * Class constructor. A model need to load an enity.
+     */
+    public function __construct()
+    {
+        parent::__construct();
+        $this->_entity = VSEntity::getInstance()->load($this);
+
+        $modelElearning            = VSModel::load('Elearning');
+        $this->modelObjectExercise = VSModel::load($modelElearning, 'ObjectExercise');
     }
 }

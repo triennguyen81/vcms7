@@ -33,9 +33,7 @@
                             </div>
                         </th>
                         <th style="width: 50px">ID</th>
-                        {% if SETTING.s('exercise_show_image', 1) %}
                         <th style="width: 120px">{% lang article_picture = 'Hình' %}</th>
-                        {% endif %}
                         <th class="sorting"><a title="{% lang global_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}exercises&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang elearning_lesson_title = 'Tiêu đề' %}</a></th>
                         <th style="width: 160px">
                             <a title="{% lang global_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=teacher_id{{ REQUEST.get('order') == '' ? '&order=desc' }}">
@@ -55,15 +53,11 @@
                             <input name="chkId[]" class="minimal chkArticle" type="checkbox" value="{{ row.getId }}">
                         </td>
                         <td>{{ row.getId }}</td>
-                        {% if SETTING.s('exercise_show_image', 1) %}
                         <td>
-                            {% if listFiles[key].getImageUrl %}
-                                <a href="{{ listFiles[key].getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ listFiles[key].getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
-                                    <img src="{{ listFiles[key].getImageThumbUrl(100, 90) }}" alt="{{ listFiles[key].getName }}" />
-                                </a>
-                            {% endif %}
+                            <a href="{{ FILE.getFeatured('elearning_exercise', 'image', row.getId).getURL }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ listFiles[key].getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
+                                <img src="{{ FILE.getFeatured('elearning_exercise', 'image', row.getId).getThumbURL(100, 90) }}" />
+                            </a>
                         </td>
-                        {% endif %}
                         <td><a title="{% lang elearning_lesson_edit_hint = 'Bấm vào đây để chỉnh sửa tiêu đề' %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a></td>
                         <td>
                             <a title="{% lang elearning_lesson_view_teacher = 'Xem bài giảng bởi' %} {% if row.getTeacherId == 0 %}{% lang elearning_no_teacher = 'Chưa có' %}{% else %}{{ teachers[row.getTeacherId].getName }}{% endif %}" href="{{MODULE_URL}}&teacher={{ row.getTeacherId }}">

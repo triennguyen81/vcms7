@@ -36,11 +36,9 @@
                     <td><input name="chkId[]" class="minimal chkExercise" type="checkbox" value="{{ row.getId }}"></td>
                     <td>{{ row.getId }}</td>
                     <td>
-                        {% if exerciseImgs[key].getImageUrl %}
-                            <a href="{{ exerciseImgs[key].getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ exerciseImgs[key].getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
-                                <img src="{{ exerciseImgs[key].getImageThumbUrl(100, 90) }}" alt="{{ exerciseImgs[key].getName }}" />
-                            </a>
-                        {% endif %}
+                        <a href="{{ FILE.getFeatured('elearning_exercise', 'image', row.getId).getURL }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ exerciseImgs[key].getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
+                            <img src="{{ FILE.getFeatured('elearning_exercise', 'image', row.getId).getThumbURL(100, 90) }}" alt="{{ exerciseImgs[key].getName }}" />
+                        </a>
                     </td>
                     <td><a href="#" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
                     <td>{{ row.getTeacherId ? teachers[row.getTeacherId].getName }}</td>
@@ -125,6 +123,8 @@ $('#frm-add-exercise').submit(function($e){
         data: $(this).serialize(),
         success: function($response) {
             $('#{{ containerId }}').append($response.html);
+            $elearning.resetExerciseNumber($('#{{ containerId }}'));
+
             // Turn off model
             $('#modal-ajax').modal('toggle');
         },

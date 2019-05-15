@@ -44,12 +44,23 @@ class VSElearningModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function add($data = []) {
-        $lessonId = parent::add($data);
-        $lesson = parent::getItem($lessonId);
+    public function edit($lessonId = 0, $data = [], $options = [])
+    {
+        $lesson = parent::edit($lessonId, $data, $options);
 
+        $modelExercise = VSModel::load($this, 'Exercise');
         $modelExercise->addToObject($lesson, $data);
 
+        return $lesson;
+    }
+
+    public function add($data = [], $options = [])
+    {
+        $lessonId = parent::add($data, $options);
+        $lesson   = parent::getItem($lessonId);
+
+        $modelExercise = VSModel::load($this, 'Exercise');
+        $modelExercise->addToObject($lesson, $data);
 
         return $lessonId;
     }
@@ -209,25 +220,25 @@ class VSElearningModel extends VSModelBackend
 
         $sql .= ' ' . $order;
 
-        $data    = $this->getPagingByCustomSQL($sql, $limit, $paging);
+        $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
 
-        $lessons = [];
+        $lessons    = [];
         $teacherIds = [];
-        foreach($data as $row) {
-            $lesson = $this->parseEntity($row);
-            $teacherIds[] = $lesson->getTeacherId();
+        foreach ($data as $row) {
+            $lesson                    = $this->parseEntity($row);
+            $teacherIds[]              = $lesson->getTeacherId();
             $lessons[$lesson->getId()] = $lesson;
         }
 
-        if(!empty($filters['load_subjects'])) {
+        if (!empty($filters['load_subjects'])) {
             $modelSubject = VSModel::load($this, 'Subject');
             $modelSubject->loadByLessons($lessons);
         }
 
-        if(!empty($filters['load_teachers'])) {
+        if (!empty($filters['load_teachers'])) {
             $modelTeacher = VSModel::load('User');
-            $teachers = $modelTeacher->getByIds($teacherIds);
-            foreach($lessons as $lesson) {
+            $teachers     = $modelTeacher->getByIds($teacherIds);
+            foreach ($lessons as $lesson) {
                 $lesson->addTeacher($teachers[$lesson->getTeacherId()]);
             }
         }
@@ -239,8 +250,8 @@ class VSElearningModel extends VSModelBackend
     {
         $lesson        = parent::getItem($itemId, $reload);
         $modelExercise = VSModel::load($this, 'Exercise');
-        $exercise      = $modelExercise->getExerciseObjects('lesson', [$lesson->getId()]);
-        $lesson->addExercises($exercise);
+        $lesson->addExercises($modelExercise->getByObject($lesson));
+
         return $lesson;
     }
 }

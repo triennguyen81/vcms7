@@ -5,6 +5,11 @@
 .date-picker.dropdown-menu {
 	z-index: 10002 !important;
 }
+
+.student-class-limit.expired .input-group { border: 1px solid red; }
+.student-class-limit.expired .input-group-addon { color: red; }
+.student-class-limit .input-group-addon .fa::before { content: '\f251'; }
+.student-class-limit.expired .input-group-addon .fa::before { content: '\f253'; }
 </style>
 {% endblock %}
 {% block header %}
@@ -25,7 +30,7 @@
             <div id="sticker" class="pull-right">
                 <div class="pull-right btn-group">
                     <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_save = 'Lưu' %}</button>
-                    <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL ~ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) }}'"><i class="fa fa-reply"></i> {% lang global_cancel = 'Bỏ qua' %}</button>
+                    <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}classes{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}'"><i class="fa fa-reply"></i> {% lang global_cancel = 'Bỏ qua' %}</button>
                 </div>
             </div>
         </div><!-- .box-header -->

@@ -18,6 +18,41 @@ class VSElearningTeacherModel extends VSUserModel
 
     public $modelUser = null;
 
+    public function unassignClass(VSElearningClassEntity $class, $teacherId = 0) {
+        return $this->massDelete([
+            $this->_prefixTeacherClass.'class_id' => $class->getId(),
+            $this->_prefixTeacherClass.'teacher_id' => $teacherId
+        ], $this->_tableTeacherClass);
+    }
+
+    public function assignClass(VSElearningClassEntity $class, $teacherIds = []) {
+        if(empty($teacherIds)) return;
+
+        // Start building mass insert query
+        $data = [
+            $this->_prefixTeacherClass . 'class_id' => $class->getId()
+        ];
+
+        $arrValues = $arrBind = [];
+        foreach ($teacherIds as $id) {
+            $data[$this->_prefixTeacherClass . 'teacher_id'] = $id;
+
+            $arrValues = VSArray::merge(VSArray::values($data), $arrValues);
+            $arrBind[] = '(?,?)';
+        }
+
+        $insertSql = 'INSERT INTO ' . $this->_tableTeacherClass . '
+            (' . VSDatabase::getColumnString('', VSArray::keys($data)) . ')
+            VALUES ' . implode(',', $arrBind);
+
+        $result = $this->query($insertSql, $arrValues);
+        if (false === $result) {
+            throw new VSException(__METHOD__ . ' - Add teachers to class error');
+        }
+
+        return true;
+    }
+
     public function getByClassId($classId = 0)
     {
         if (empty($classId)) {
@@ -30,11 +65,11 @@ class VSElearningTeacherModel extends VSUserModel
 
         $classId = intval($classId);
 
-        $sql = 'SELECT uc.*, u.* FROM ' . $this->_tableName . ' uc
-            LEFT JOIN ' . $this->_tableUser . ' u
-                ON u.' . $this->_prefixUser . 'id = uc.' . $this->_fieldPrefix . 'teacher_id
-            WHERE uc.' . $this->_fieldPrefix . 'class_id = ' . $classId . '
-            ORDER BY uc.' . $this->_fieldPrefix . 'created_at DESC';
+        $sql = 'SELECT tc.*, u.* FROM ' . $this->_tableTeacherClass . ' tc
+            LEFT JOIN ' . $this->_tableName . ' u
+                ON u.' . $this->_primaryKey . ' = tc.' . $this->_prefixTeacherClass . 'teacher_id
+            WHERE tc.' . $this->_prefixTeacherClass . 'class_id = ' . $classId . '
+            ORDER BY tc.' . $this->_prefixTeacherClass . 'created_at DESC';
 
         $data = $this->query($sql);
         if (empty($data)) {

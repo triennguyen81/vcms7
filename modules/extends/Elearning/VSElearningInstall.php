@@ -136,8 +136,7 @@ class VSElearningInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('exercise_id')->setInt()->unsigned()->addComment('Id bài tập')
                 ->addColumn('object_id')->setInt()->unsigned()->addComment('Id đối tượng liên kết với bài tập')
                 ->addColumn('object_type')->setVarchar(128)->addComment('Tên đối tượng')
-                ->addColumn('intro')->setText()->addComment('Mô tả riêng về bài tập và đối tượng')
-                ->addColumn('end_time')->setDateTime()->addComment('Thời gian kết thúc')
+                ->addColumn('deadline')->setDateTime()->addComment('Thời gian kết thúc')
                 ->addCreatedAt()->addUpdatedAt()
                 ->addForeignKey('exercise_id','id','exercises')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         /**

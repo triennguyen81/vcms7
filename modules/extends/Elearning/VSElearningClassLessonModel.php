@@ -20,6 +20,53 @@ class VSElearningClassLessonModel extends VSModelBackend
 
     public $modelLesson = null;
 
+    public function addToClass(VSElearningClassEntity $class, $data = []) {
+        // If no lesson added, just return
+        if (empty($data)) {
+            return;
+        }
+
+        // Start building mass insert query
+        $dataLesson = [$this->_fieldPrefix . 'class_id' => $class->getId()];
+
+        $arrValues = $arrBind = [];
+        foreach ($data as $key => $inputData) {
+            $dataLesson[$this->_fieldPrefix . 'lesson_id'] = $inputData['id'];
+
+            $inputStartTime = $inputData['start_time'];
+            if (empty($inputStartTime)) {
+                $startTime = VSDateTime::create()->format(VSDateTime::DB_DATETIME);
+            } else {
+                $startTime = VSDateTime::createFromFormat('d/m/Y', $inputStartTime)->format(VSDateTime::DB_DATETIME);
+            }
+
+            $dataLesson[$this->_fieldPrefix . 'start_time'] = $startTime;
+
+            $inputEndTime = $inputData['end_time'];;
+            if (empty($inputEndTime)) {
+                $endTime = VSDateTime::create()->format(VSDateTime::DB_DATETIME);
+            } else {
+                $endTime = VSDateTime::createFromFormat('d/m/Y', $inputEndTime)->format(VSDateTime::DB_DATETIME);
+            }
+
+            $dataLesson[$this->_fieldPrefix . 'end_time'] = $endTime;
+
+            $arrValues = VSArray::merge(VSArray::values($dataLesson), $arrValues);
+            $arrBind[] = '(?,?,?,?)';
+        }
+
+        $insertSql = 'INSERT INTO ' . $this->_tableName . '
+            (' . VSDatabase::getColumnString('', VSArray::keys($dataLesson)) . ')
+            VALUES ' . implode(',', $arrBind);
+
+        $result = $this->query($insertSql, $arrValues);
+        if (false === $result) {
+            throw new VSException(__METHOD__ . ' - Add lessions to class error');
+        }
+
+        return true;
+    }
+
     public function getByClassId($classId = 0)
     {
         if (empty($classId)) {
@@ -32,7 +79,7 @@ class VSElearningClassLessonModel extends VSModelBackend
              LEFT JOIN ' . $this->_tableLesson . ' l
                  ON l.' . $this->_prefixLesson . 'id = cl.' . $this->_fieldPrefix . 'lesson_id
              WHERE cl.' . $this->_fieldPrefix . 'class_id = ' . $classId . '
-             ORDER BY l.' . $this->_prefixLesson . 'order DESC,' . $this->_prefixLesson . 'id DESC';
+             ORDER BY cl.' . $this->_fieldPrefix . 'start_time, cl.' . $this->_fieldPrefix . 'end_time';
 
         $data = $this->query($sql);
         if (empty($data)) {
@@ -41,10 +88,11 @@ class VSElearningClassLessonModel extends VSModelBackend
 
         $lessons = [];
         foreach ($data as $row) {
+            $lesson = $this->modelLesson->parseEntity($row);
             $classLesson = $this->parseEntity($row);
-            $classLesson->addLesson($this->modelLesson->parseEntity($row));
+            $classLesson->addLesson($lesson);
 
-            $lessons[$classLesson->getId()] = $classLesson;
+            $lessons[$lesson->getId()] = $classLesson;
         }
 
         return $lessons;
@@ -78,7 +126,7 @@ class VSElearningClassLessonModel extends VSModelBackend
         // $elements = [];
         // $where    = [$this->_fieldPrefix . '' => ];
         // if ($active) {
-        //     $where = array_merge($where, [$this->_fieldPrefix . 'status' => 1]);
+        //     $where = VSArray::merge($where, [$this->_fieldPrefix . 'status' => 1]);
         // }
         // $elements['where'] = $where;
         // $elements['pagesize'] = ;
@@ -90,7 +138,7 @@ class VSElearningClassLessonModel extends VSModelBackend
         //     $items[$item->getId()] = $item;
         // }
         //
-        // $this->_items = array_merge($items, $this->_items);
+        // $this->_items = VSArray::merge($items, $this->_items);
         //
         // return $items;
     }

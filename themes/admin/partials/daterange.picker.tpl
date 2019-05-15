@@ -17,7 +17,8 @@ function initDateRangePicker($container) {
 			format: '{{ SETTING.s('datetime_forminput_format',"dd/mm/yyyy") }}',
 			language: '{{ LANG.getContentLanguage.getCode }}',
 			todayBtn: 'linked',
-			clearBtn: true
+			clearBtn: true,
+			autoApply: true
 		});
 	});
 }

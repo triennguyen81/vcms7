@@ -59,7 +59,7 @@
         <div class="col-md-12">
             <div class="form-group">
                 <label for="content">{% lang elearning_content = 'Nội dung' %}</label>
-                <textarea rows="10" class="form-control vcms-rte" id="content" name="content" placeholder="">{{ lesson.getContent }}</textarea>
+                <textarea rows="20" class="form-control vcms-rte" id="content" name="content" placeholder="">{{ lesson.getContent }}</textarea>
             </div>
         </div>
         <div class="col-md-12">

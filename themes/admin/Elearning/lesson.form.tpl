@@ -35,7 +35,12 @@
                         <a id="tab-article-attributes" href="#article-attributes" data-toggle="tab">{% lang elearning_tab_attribute = 'Thuộc tính' %}</a>
                     </li>
                     {% endif %}
-                    {% if SETTING.s(REQUEST.vs(0) ~ '_has_related_exercises',0) %}
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_has_images', 0) %}
+                    <li>
+                        <a id="tab-images" href="#elearning-images" data-toggle="tab">{% lang elearning_images_tab = 'Hình ảnh' %}</a>
+                    </li>
+                    {% endif %}
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_has_exercises', 0) %}
                     <li>
                         <a id="tab-exercises" href="#exercises" data-toggle="tab">{% lang elearning_exercises_tab = 'Bài tập' %}</a>
                     </li>
@@ -44,6 +49,7 @@
                 <div class="tab-content">
                     {% include 'Elearning/lesson.form.tab.info.tpl' %}
                     {% include 'Article/form.tab.attribute.tpl' %}
+                    {% include 'Elearning/lesson.form.tab.images.tpl' %}
                     {% include 'Elearning/lesson.form.tab.exercise.tpl' %}
                 </div>
             </div>
@@ -53,6 +59,5 @@
 </div>
 {% endblock %}
 {% block custom_js %}
-{% include 'Elearning/form.js.tpl' %}
-{% include 'Elearning/class.form.js.tpl' %}
+{% include 'Elearning/lesson.form.js.tpl' %}
 {% endblock %}

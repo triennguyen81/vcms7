@@ -65,6 +65,10 @@
                             </div>
                         </div>
                     </div>
+                    <div class="form-group">
+                        <label for="content">{% lang elearning_content = 'Nội dung' %}</label>
+                        <textarea rows="20" class="form-control vcms-rte" id="content" name="content" placeholder="">{{ exercise.getContent }}</textarea>
+                    </div>
                 </div>
                 <div class="col-md-4">
                     <div class="form-group">
@@ -75,19 +79,7 @@
                         {% set data = exercise %}
                         {% include 'Category/checklist.tpl' %}
                     </div>
-                </div>
-                <div class="col-md-12">
-                    <div class="form-group">
-                        <label for="content">{% lang elearning_content = 'Nội dung' %}</label>
-                        <textarea rows="3" class="form-control vcms-rte" id="content" name="content" placeholder="">{{ exercise.getContent }}</textarea>
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-md-12">
-                    {% if SETTING.s('exercise_show_image', 1) %}
-                        {% include 'File/data.tpl' %}
-                    {% endif %}
+                    {% fileinput 'elearning_exercise' = exercise.getId group = 'image' %}
                 </div>
             </div>
         </div><!-- /.box-body -->

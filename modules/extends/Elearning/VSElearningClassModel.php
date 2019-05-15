@@ -30,26 +30,19 @@ class VSElearningClassModel extends VSModelBackend
     public $modelStudent = null;
     public $modelExercise = null;
 
-    public function updateUserLimit($classId, $userId, $date)
+    public function updateStudentLimit($id = 0, VSDateTime $time = null)
     {
-        if (!$classId || !$userId || !$date) {
+        $id = intval($id);
+        if (empty($id)) {
             return false;
         }
 
-        $dt = $date;
-        if (!$dt) {
-            $dt = date('Y-m-d', 0) . ' 00:00:00';
-        } else {
-            $dt = $this->__formatDate($dt);
-        }
+        $result = $this->update(
+            [ $this->_prefixUserClass.'limit_time' => $time->format(VSDateTime::DB_DATETIME) ],
+            [ $this->_prefixUserClass.'id' => $id ], '', $this->_tableUserClass
+        );
 
-        $sql = 'UPDATE ' . $this->_tableUserClass . '
-            SET ' . $this->_prefixUserClass . 'limit_time = ' . $this->doQuote($dt) . '
-            WHERE ' . $this->_prefixUserClass . 'class_id = ?
-            AND ' . $this->_prefixUserClass . 'user_id = ?';
-
-        $result = $this->query($sql, [$classId, $userId]);
-        if ($result === false) {
+        if (false === $result) {
             return false;
         }
 
@@ -118,21 +111,20 @@ class VSElearningClassModel extends VSModelBackend
         return $items;
     }
 
-    public function edit($id = 0, $data = [])
+    public function edit($classId = 0, $data = [])
     {
         // First edit class data
-        parent::edit($id, $data);
+        parent::edit($classId, $data);
 
-        $this->__addUsers($id, $data);
-        // $this->__addTeachers($id, $data['teacher_ids']);
-        $this->__addLessons($id, $data);
+        // Add teachers to class
+        $this->addTeachers($classId, $data['teacher_ids']);
+        // Add user to class
+        // $this->addUsers($classId, $data);
+        // // Add lessons to class
+        $this->addLessons($classId, $data['lessons']);
 
-        if ($data['exercise_ids'] && $data['end_times_exercise']) {
-            $data_exercise = array_combine($data['exercise_ids'], $data['end_times_exercise']);
-            $modelExercise = VSModel::load($this, 'Exercise');
-            $modelExercise->removeFromItem('class', $id);
-            $modelExercise->addToItems('class', $id, $data_exercise);
-        }
+        // Add excercise
+        $this->addExercises($classId, $data['exercises']);
 
         return true;
     }
@@ -142,22 +134,26 @@ class VSElearningClassModel extends VSModelBackend
         // Begining the transaction
         $classId = parent::add($data);
         // Add teachers to class
-        $this->__addTeachers($classId, $data['teacher_ids']);
-        // Add user to class
-        // $this->__addUsers($classId, $data);
+        $this->addTeachers($classId, $data['teacher_ids']);
         // // Add lessons to class
-        // $this->__addLessons($classId, $data);
-
+        $this->addLessons($classId, $data['lessons']);
         // Add excercise
-        // $this->modelExercise->addToClass($classId, $data['exercise_ids']);
+        $this->addExercises($classId, $data['exercises']);
+        // Add user to class
+        $this->addStudents($classId, $data['users']);
+
+        return $classId;
     }
 
-    public function __addExersice($classId = 0, $data = []) {
+    public function addExercises($classId = 0, $data = []) {
         if(empty($classId)) {
             throw new VSException(__METHOD__.' - Class id is empty');
         }
 
         if(empty($data)) return;
+
+        $class = parent::getItem($classId);
+        $this->modelExercise->addToObject($class, $data);
     }
 
     public function getAll($active = false)
@@ -165,7 +161,7 @@ class VSElearningClassModel extends VSModelBackend
         $elements = [];
         //  $where    = [$this->_fieldPrefix . '' => ];
         //  if ($active) {
-        //      $where = array_merge($where, [$this->_fieldPrefix . 'status' => 1]);
+        //      $where = VSArray::merge($where, [$this->_fieldPrefix . 'status' => 1]);
         //  }
         $elements['order'] = $this->_primaryKey . ' desc';
         if (VSRequest::get('sort')) {
@@ -190,9 +186,9 @@ class VSElearningClassModel extends VSModelBackend
         $class = parent::getItem($itemId, $reload);
 
         $class->addTeachers($this->modelTeacher->getByClassId($class->getId()))
-            // ->addLessons($this->modelLesson->getByClassId($class->getId()))
-            // ->addStudents($this->modelStudent->getByClassId($class->getId()))
-            // ->addExercises($this->modelExercise->getByClassId($class->getId()))
+            ->addLessons($this->modelLesson->getByClassId($class->getId()))
+            ->addExercises($this->modelExercise->getByObject($class))
+            ->addStudents($this->modelStudent->getByClassId($class->getId()))
             ;
 
         return $class;
@@ -238,158 +234,36 @@ class VSElearningClassModel extends VSModelBackend
 
         return true;
     }
-    public function __addTeachers($classId, $teacher_ids = [])
-    {
 
-        if (empty($classId)) {
-            $this->back();
-            throw new VSException(__METHOD__ . ' - Class id is empty');
-        }
-
-        // Start building mass insert query
-        $data = array(
-            $this->_prefixTeacherClass . 'class_id' => $classId,
-        );
-
-        $arrValues = $arrBind = [];
-        foreach ($teacher_ids as $id) {
-            $data[$this->_prefixTeacherClass . 'teacher_id'] = $id;
-
-            $arrValues = array_merge(array_values($data), $arrValues);
-            $arrBind[] = '(?,?)';
-        }
-
-        $insertSql = 'INSERT INTO `' . $this->_tableTeachClass . '` ' .
-        '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
-        ' VALUES ' . implode(',', $arrBind);
-
-        $result = $this->query($insertSql, $arrValues);
-        if ($result === false) {
-            $this->back();
-            throw new VSException(__METHOD__ . ' - Add teachers to class error');
-        }
-
-        return true;
-    }
-
-    public function __addLessons($classId = 0, $data = [])
+    public function addTeachers($classId, $teacherIds = [])
     {
         if (empty($classId)) {
             throw new VSException(__METHOD__ . ' - Class id is empty');
         }
 
-        // If no lesson added, just return
-        if (empty($data['lesson_ids'])) {
-            return;
-        }
+        $class = parent::getItem($classId);
 
-        // Start building mass insert query
-        $dataLesson = [$this->_prefixClassLesson . 'class_id' => $classId];
-
-        $arrValues = $arrBind = [];
-        foreach ($data['lesson_ids'] as $key => $lessonId) {
-            $dataLesson[$this->_prefixClassLesson . 'lesson_id'] = $lessonId;
-
-            $inputStartTime = $data['start_times'][$lessonId];
-            if (empty($inputStartTime)) {
-                $startTime = VSDateTime::create()->format(VSDateTime::DB_DATETIME);
-            } else {
-                $startTime = VSDateTime::createFromFormat('d/m/Y', $inputStartTime)->format(VSDateTime::DB_DATETIME);
-            }
-
-            $dataLesson[$this->_prefixClassLesson . 'start_time'] = $startTime;
-
-            $inputEndTime = $data['end_times'][$lessonId];
-            if (empty($inputEndTime)) {
-                $endTime = VSDateTime::create()->format(VSDateTime::DB_DATETIME);
-            } else {
-                $endTime = VSDateTime::createFromFormat('d/m/Y', $inputEndTime)->format(VSDateTime::DB_DATETIME);
-            }
-
-            $dataLesson[$this->_prefixClassLesson . 'end_time'] = $endTime;
-
-            $arrValues = VSArray::merge(VSArray::values($dataLesson), $arrValues);
-            $arrBind[] = '(?,?,?,?)';
-        }
-
-        $insertSql = 'INSERT INTO ' . $this->_tableClassLesson . '
-            (' . VSDatabase::getColumnString('', VSArray::keys($dataLesson)) . ')
-            VALUES ' . implode(',', $arrBind);
-
-        $result = $this->query($insertSql, $arrValues);
-        if (false === $result) {
-            throw new VSException(__METHOD__ . ' - Add lessions to class error');
-        }
-
-        return true;
+        return $this->modelTeacher->assignClass($class, $teacherIds);
     }
 
-    public function __createEnrollCode($length, $skuClass = '')
-    {
-        $characters       = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-        $charactersLength = strlen($characters);
-
-        $enrollCode = '';
-        if ($number <= 0 || !is_numeric($number)) {
-            $number = 10;
-        }
-
-        for ($i = 0; $i < $length; $i++) {
-            $enrollCode .= $characters[rand(0, $charactersLength - 1)];
-        }
-
-        if (empty($skuClass)) {
-            return $enrollCode;
-        }
-
-        return $skuClass . '-' . $enrollCode;
-    }
-
-    public function __addUsers($classId = 0, $data = [])
+    public function addLessons($classId = 0, $data = [])
     {
         if (empty($classId)) {
             throw new VSException(__METHOD__ . ' - Class id is empty');
         }
 
-        if (empty($data['user_ids'])) {
-            return;
+        $class = parent::getItem($classId);
+        return $this->modelLesson->addToClass($class, $data);
+    }
+
+    public function addStudents($classId = 0, $data = [])
+    {
+        if(empty($classId)) {
+            throw new VSException(__METHOD__.' - Class id is empty');
         }
 
-        // Start building mass insert query
-        $dataUser = array(
-            $this->_prefixUserClass . 'class_id' => $classId,
-        );
-
-        $arrValues = $arrBind = [];
-        foreach ($data['user_ids'] as $key => $userId) {
-            $dataUser[$this->_prefixUserClass . 'user_id']     = $userId;
-            $dataUser[$this->_prefixUserClass . 'status']      = 1;
-            $dataUser[$this->_prefixUserClass . 'is_enrolled'] = 0;
-            $dataUser[$this->_prefixUserClass . 'enroll_code'] = $this->__createEnrollCode(6, $data['sku']);
-
-            $limitTime = $data['limit_time'][$userId];
-            if (empty($limitTime)) {
-                $limitTime = VSDateTime::create()->format(VSDateTime::DB_DATETIME);
-            } else {
-                $limitTime = VSDateTime::createFromFormat('d/m/Y', $limitTime)->format(VSDateTime::DB_DATETIME);
-            }
-
-            $dataUser[$this->_prefixUserClass . 'limit_time'] = $limitTime;
-
-            $arrValues = VSArray::merge(VSArray::values($dataUser), $arrValues);
-            $arrBind[] = '(?,?,?,?,?,?)';
-        }
-
-        $insertSql = 'INSERT INTO ' . $this->_tableUserClass . '
-            (' . VSDatabase::getColumnString('', array_keys($dataUser)) . ')
-            VALUES ' . implode(',', $arrBind);
-
-        $result = $this->query($insertSql, $arrValues);
-        if (false === $result) {
-            throw new VSException(__METHOD__ . ' - Add user to class error');
-        }
-
-        return true;
+        $class = parent::getItem($classId);
+        return $this->modelStudent->addToClass($class, $data);
     }
 
     public function __deleteUser($classId = 0)
@@ -411,26 +285,18 @@ class VSElearningClassModel extends VSModelBackend
         return true;
     }
 
-    public function deleteUser($classId = 0, $userId = 0)
+    public function removeStudent($classStudentId = 0)
     {
-        if (empty($classId)) {
-            throw new VSException(__METHOD__ . ' - Object or object id is empty');
-        }
+        if (empty($classStudentId)) return;
 
-        $classId = intval($classId);
-        $userId  = intval($userId);
+        $sql = 'DELETE FROM ' . $this->_tableUserClass . '
+            WHERE ' . $this->_prefixUserClass . 'id = ?';
 
-        $sql = 'DELETE FROM ' . $this->_tableUserClass . ' ' .
-        'WHERE ' . $this->_prefixUserClass . 'class_id=? ' .
-        'AND ' . $this->_prefixUserClass . 'user_id=? ';
+        $result = $this->massDelete([
+            $this->_prefixUserClass.'id' => intval($classStudentId)
+        ], $this->_tableUserClass);
 
-        $result = $this->query($sql, [$classId, $userId]);
-        if ($result === false) {
-            $this->back();
-            throw new VSException(__METHOD__ . ' - Deleting usre class error. Query: ' . $sql);
-        }
-
-        return true;
+        return $result;
     }
 
     public function getLimitUsers($classId, $userIds = [])
@@ -506,7 +372,7 @@ class VSElearningClassModel extends VSModelBackend
             //updata status Enroll
             $sql = 'UPDATE ' . $this->_tableUserClass . ' SET ' . $this->_prefixUserClass . 'is_enrolled =1 WHERE ' . $this->_prefixUserClass . 'user_id=? AND ' . $this->_prefixUserClass . 'class_id =? AND ' . $this->_prefixUserClass . 'enroll_code =' . '?';
 
-            $data = $this->query($sql, [$user->getId(], $class->getId(), $code));
+            $data = $this->query($sql, [$user->getId(), $class->getId(), $code]);
             return true;
         }
         return false;
@@ -537,6 +403,6 @@ class VSElearningClassModel extends VSModelBackend
         $this->modelLesson = VSModel::load($this->modelElearning, 'ClassLesson');
         $this->modelTeacher = VSModel::load($this->modelElearning, 'Teacher');
         $this->modelStudent = VSModel::load($this->modelElearning, 'Student');
-        $this->modelExercise = VSModel::load($this->modelElearning, 'ObjectExercise');
+        $this->modelExercise = VSModel::load($this->modelElearning, 'Exercise');
     }
 }

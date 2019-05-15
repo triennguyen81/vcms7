@@ -1,12 +1,12 @@
-{% for key,item in listExercises %}
+{% for exerciseId, item in listExercises %}
 <tr class="exercise-record">
     <td>
         <span class="exercise-no">{{ loop.index }}</span>
-        <input type="hidden" name="exercise_ids[]" value="{{ item.getId }}" />
-        <input type="hidden" name="ignore_exercise_ids[]" value="{{ item.getId }}" />
+        {% if not exerciseObject.getId %}<input type="hidden" name="exercises[{{ exerciseId }}][id]" value="{{ exerciseId }}" />{% endif %}
+        <input type="hidden" name="ignore_exercise_ids[]" value="{{ exerciseId }}" />
     </td>
     <td>
-        <img src="{{ articleImgs[item.getId].getImageThumbUrl(200,150,2) }}" class="img-thumbnail img-responsive" />
+        <img src="{{ FILE.getFeatured('elearning_exercise', 'image', exerciseId).getThumbURL(80,60,2) }}" class="img-thumbnail img-responsive" />
     </td>
     <td>
         {{ item.getTitle }}
@@ -14,11 +14,11 @@
     <td>
         <div class="input-group">
             <div class="input-group-addon remove-exercise"><i class="fa fa-calendar"></i></div>
-            <input class="daterange-picker form-control" type="text" name="end_times_exercise[]" value="" />
+            <input {% if exerciseObject.getId %}data-id="{{ item.getId }}"{% endif %} class="{% if exerciseObject.getId %}exercise-autosave {% endif %}date-picker form-control" type="text" name="exercises[{{ exerciseId }}][deadline]" value="{{ item.deadline.format('d/m/Y') }}" />
         </div>
     </td>
     <td>
-        <button data-id="{{ item.getId }}" data-type='class' type="button" class=" btn btn-xs btn-danger remove-exercises"><i class="fa fa-trash"></i></button>
+        <button {% if exerciseObject.getId %}data-id="{{ item.getId }}"{% endif %} type="button" class="btn btn-xs btn-danger remove-exercise"><i class="fa fa-trash"></i></button>
     </td>
 </tr>
 {% endfor %}
