@@ -260,8 +260,12 @@ class VSUserBackendController extends VSControllerBackend
             // $wards = $locController->getAreas($user->getDistrict(), 'ward');
         }
 
+        $groups = $this->modelGroup->getAll([
+            'status' => 1
+        ]);
+
         $this->view->render('User/form', array(
-            'groups'    => $this->modelGroup->getAll(),
+            'groups'    => $groups,
             'provinces' => $provinces,
         ));
     }
@@ -272,9 +276,13 @@ class VSUserBackendController extends VSControllerBackend
             $user = $this->model->getItem(intval(VSRequest::vs(2)));
             $this->modelGroup->loadForUsers([$user->getId() => $user]);
 
+            $groups = $this->modelGroup->getAll([
+                'status' => 1
+            ]);
+
             $viewData = array(
                 'data'   => $user,
-                'groups' => $this->modelGroup->getAll(),
+                'groups' => $groups,
             );
 
             if (VSModule::checkInstall('Location')) {

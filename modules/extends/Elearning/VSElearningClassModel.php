@@ -30,6 +30,21 @@ class VSElearningClassModel extends VSModelBackend
     public $modelStudent = null;
     public $modelExercise = null;
 
+    public function getByProducts($products = [], $filters = []) {
+        $sql = 'SELECT * FROM '.$this->_tableName.'
+            WHERE '.$this->_fieldPrefix.'product_id IN('.VSString::implode(',', VSArray::keys($products)).')';
+
+        // Currently just prepare for dynamic sorting later with filters
+        $order = ' ORDER BY '.$this->_fieldPrefix.'register_time, '.$this->_fieldPrefix.'start_time, '.$this->_fieldPrefix.'end_time';
+        $sql .= $order;
+
+        $data = $this->query($sql);
+
+        if(empty($data)) return [];
+
+        return $this->parseEntities($data);
+    }
+
     public function updateStudentLimit($id = 0, VSDateTime $time = null)
     {
         $id = intval($id);
@@ -164,7 +179,7 @@ class VSElearningClassModel extends VSModelBackend
             'status' => 1,
             'visibility' => VSProductVisibility::NOT_INDIVIDUALLY
         ]);
-        
+
         // Begining the transaction
         $classId = parent::add($data);
         // Add teachers to class
@@ -224,6 +239,12 @@ class VSElearningClassModel extends VSModelBackend
             ->addExercises($this->modelExercise->getByObject($class))
             ->addStudents($this->modelStudent->getByClassId($class->getId()))
             ;
+
+        if(!empty($class->getProductId())) {
+            $class->setProduct(
+                VSModel::load('Product')->getItem($class->getProductId())
+            );
+        }
 
         return $class;
     }

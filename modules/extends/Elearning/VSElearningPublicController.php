@@ -1,53 +1,55 @@
 <?php
 class VSElearningPublicController extends VSControllerPublic
 {
-	public function __construct()
+    public function __construct()
     {
         parent::__construct();
 
         $this->model         = VSModel::load($this);
-        $this->modelClass = VSModel::load($this->model,'ElearningClass');
-        $this->modelExercise = VSModel::load($this->model,'ElearningExercise');
-        $this->modelAnswer = VSModel::load($this->model,'ElearningAnswer');
+        $this->modelClass    = VSModel::load($this->model, 'ElearningClass');
+        $this->modelExercise = VSModel::load($this->model, 'ElearningExercise');
+        $this->modelAnswer   = VSModel::load($this->model, 'ElearningAnswer');
         $this->modelUser     = VSModel::load('User');
-        $this->modelCategory     = VSModel::load('VSCategoryModel');
+        $this->modelCategory = VSModel::load('VSCategoryModel');
         $this->modelFile     = VSFile::getInstance();
     }
 
-    public function category(){
-        $id        = intval($this->request->vs(2));
-        $category  = $this->modelCategory->getItem($id);
+    public function category()
+    {
+        $id       = intval($this->request->vs(2));
+        $category = $this->modelCategory->getItem($id);
 
-        $lessons  = $this->model->getByCategory($id);
+        $lessons = $this->model->getByCategory($id);
 
-        $categories=$this->modelCategory->getByModule('elearning');
+        $categories = $this->modelCategory->getByModule('elearning');
         array_shift($categories);
-        $ids=[];
+        $ids = [];
         foreach ($categories as $key => $value) {
-            $ids[]=$value->getId();
+            $ids[] = $value->getId();
         }
 
-		VSFileHandler::requestFeatured('Category', $ids);
+        VSFileHandler::requestFeatured('Category', $ids);
 
         $this->view->setTitle($category->getTitle());
         $this->view->setTitleTag($category->getTitleTag());
 
         $this->view->make(array(
-            'category' => $category,
-            'lessons'  => $lessons,
+            'category'   => $category,
+            'lessons'    => $lessons,
             'categories' => $categories,
         ));
     }
 
-    public function subjects(){
-        $categories=$this->modelCategory->getByModule('elearning');
+    public function subjects()
+    {
+        $categories = $this->modelCategory->getByModule('elearning');
         array_shift($categories);
-        $ids=[];
+        $ids = [];
         foreach ($categories as $key => $value) {
-            $ids[]=$value->getId();
+            $ids[] = $value->getId();
         }
 
-		VSFileHandler::requestFeatured('Category', $ids);
+        VSFileHandler::requestFeatured('Category', $ids);
 
         $this->view->setTitle($this->lang->t($this->request->vs(0) . "subject_page_title", 'Môn học'));
         $this->view->setTitleTag($this->lang->t($this->request->vs(0) . "subject_page_title_tag", 'Môn học') . $titleTagSuffix);
@@ -55,75 +57,77 @@ class VSElearningPublicController extends VSControllerPublic
         $this->view->setMetaKeyword($this->lang->t($this->request->vs(0) . 'subject_meta_keyword', 'Môn học, đào tạo, trực tuyến'));
 
         $this->view->make(array(
-            'categories'=> $categories,
+            'categories' => $categories,
         ));
     }
 
-    public function postGetReply(){
-        $answers=$this->modelAnswer->getByObjects('answer',[intval(VSRequest::post('id'])));
+    public function postGetReply()
+    {
+        $answers = $this->modelAnswer->getByObjects('answer', [intval(VSRequest::post('id'))]);
 
-        if(empty($answers)){
-            echo $this->lang->t('elearning_reply_not_found','Không có trả lời mới nào từ giảng viên');
+        if (empty($answers)) {
+            echo $this->lang->t('elearning_reply_not_found', 'Không có trả lời mới nào từ giảng viên');
             exit;
         }
-        $userIds=[];
-            if($answers){
-                foreach ($answers as $key => $value) {
-                    $userIds[]=$value->getUserId();
-                }
+        $userIds = [];
+        if ($answers) {
+            foreach ($answers as $key => $value) {
+                $userIds[] = $value->getUserId();
             }
-        $users=$this->modelUser->getByIds($userIds);
+        }
+        $users = $this->modelUser->getByIds($userIds);
 
-        $this->view->render('elearning/answer.item',array(
-            'answers'=>$answers,
-            'users'  => $users
+        $this->view->render('elearning/answer.item', array(
+            'answers' => $answers,
+            'users'   => $users,
         ));
         exit;
     }
 
-    public function postAnswer(){
-        $user=$this->__checkUser();
-        $data=VSRequest::post();
+    public function postAnswer()
+    {
+        $user     = $this->__checkUser();
+        $data     = VSRequest::post();
         $postData = $this->validate->run($data, array(
             'content' => 'required',
         ), false);
         $errors = $this->validate->getErrors($this);
 
         if (empty($errors)) {
-            try{
-                $postData['user_id']=$user->getId();
-                $postData['object_id']=intval($postData['object_id']);
+            try {
+                $postData['user_id']   = $user->getId();
+                $postData['object_id'] = intval($postData['object_id']);
 
                 $answerId = $this->modelAnswer->add($postData);
-                $msg=$this->lang->t('elearning_answer-add_success','Thêm trả lời thành công');
+                $msg      = $this->lang->t('elearning_answer-add_success', 'Thêm trả lời thành công');
                 VSAlert::setSuccess($msg);
 
-                $exerciseId=$postData['exercise'] ? intval($postData['exercise']) : intval($postData['object_id']);
-                $answer=$this->modelAnswer->getItem($answerId);
-                $exercise=$this->modelExercise->getItem($exerciseId);
-                $teacher=$this->modelUser->getItem($exercise->getTeacherId());
-                $answers=$this->modelAnswer->getByObjects('exercise',[$exercise->getId()]);
+                $exerciseId = $postData['exercise'] ? intval($postData['exercise']) : intval($postData['object_id']);
+                $answer     = $this->modelAnswer->getItem($answerId);
+                $exercise   = $this->modelExercise->getItem($exerciseId);
+                $teacher    = $this->modelUser->getItem($exercise->getTeacherId());
+                $answers    = $this->modelAnswer->getByObjects('exercise', [$exercise->getId()]);
                 $exercise->addAnswers($answers);
 
-                $userIds=[];
-                if($answers){
+                $userIds = [];
+                if ($answers) {
                     foreach ($answers as $key => $value) {
-                        $userIds[]=$value->getUserId();
+                        $userIds[] = $value->getUserId();
                     }
                 }
-                $users=$this->modelUser->getByIds($userIds);
+                $users = $this->modelUser->getByIds($userIds);
 
                 $this->view->setTitle($exercise->getTitle());
-                $this->view->setTitleTag($exercise->getTitle(). $titleTagSuffix);
+                $this->view->setTitleTag($exercise->getTitle() . $titleTagSuffix);
                 $this->view->setMetaDescription($exercise->getTitle());
                 $this->view->setMetaKeyword($exercise->getTitle());
 
                 $this->view->render('Elearning/exercise.detail', array(
-                    'exercise' =>$exercise,
-                    'teacher'  =>$teacher,
-                    'users'    => $users
+                    'exercise' => $exercise,
+                    'teacher'  => $teacher,
+                    'users'    => $users,
                 ));
-            }catch (VSException $e) {
+            } catch (VSException $e) {
                 $errors[] = $e->message();
             }
         }
@@ -136,69 +140,72 @@ class VSElearningPublicController extends VSControllerPublic
         }
     }
 
-    public function exerciseDetail(){
-        $user=$this->__checkUser();
+    public function exerciseDetail()
+    {
+        $user = $this->__checkUser();
 
-        try{
-            $id=intval(VSRequest::vs(2));
-            $exercise=$this->modelExercise->getItem($id);
-            $teacher=$this->modelUser->getItem($exercise->getTeacherId());
+        try {
+            $id       = intval(VSRequest::vs(2));
+            $exercise = $this->modelExercise->getItem($id);
+            $teacher  = $this->modelUser->getItem($exercise->getTeacherId());
 
             $this->view->setTitle($exercise->getTitle());
-            $this->view->setTitleTag($exercise->getTitle(). $titleTagSuffix);
+            $this->view->setTitleTag($exercise->getTitle() . $titleTagSuffix);
             $this->view->setMetaDescription($exercise->getTitle());
             $this->view->setMetaKeyword($exercise->getTitle());
 
-            $answers=$this->modelAnswer->getByObjects('exercise',[$exercise->getId()]);
+            $answers = $this->modelAnswer->getByObjects('exercise', [$exercise->getId()]);
             $exercise->addAnswers($answers);
 
-            $userIds=[];
-            if($answers){
+            $userIds = [];
+            if ($answers) {
                 foreach ($answers as $key => $value) {
-                    $userIds[]=$value->getUserId();
+                    $userIds[] = $value->getUserId();
                 }
             }
-            $users=$this->modelUser->getByIds($userIds);
+            $users = $this->modelUser->getByIds($userIds);
 
-            $this->view->render('Elearning/exercise.detail',array(
-                'exercise'=>$exercise,
-                'teacher' =>$teacher,
-                'users'=>$users
+            $this->view->render('Elearning/exercise.detail', array(
+                'exercise' => $exercise,
+                'teacher'  => $teacher,
+                'users'    => $users,
             ));
-        }catch(Exception  $e){
+        } catch (Exception $e) {
             VSRedirect::to('elearning');
         }
 
     }
 
-    public function exerciseGroup(){
+    public function exerciseGroup()
+    {
 
-        $user=$this->__checkUser();
+        $user = $this->__checkUser();
 
-        try{
-            $id=intval(VSRequest::vs(2));
-            $class=$this->modelClass->getItem($id);
+        try {
+            $id    = intval(VSRequest::vs(2));
+            $class = $this->modelClass->getItem($id);
 
-            if($class){
-                $exercises = $this->modelExercise->getExerciseObjects('class',[$id]);
+            if ($class) {
+                $exercises = $this->modelExercise->getExerciseObjects('class', [$id]);
 
                 $this->view->setTitle($class->getTitle());
-                $this->view->setTitleTag($class->getTitle(). $titleTagSuffix);
+                $this->view->setTitleTag($class->getTitle() . $titleTagSuffix);
                 $this->view->setMetaDescription($class->getTitle());
                 $this->view->setMetaKeyword($class->getTitle());
 
-                $this->view->render('elearning/exercise.group',['exercises'=>$exercises]);
-            }else{
+                $this->view->render('elearning/exercise.group', ['exercises' => $exercises]);
+            } else {
 
             }
-        }catch(Exception  $e){
+        } catch (Exception $e) {
             VSRedirect::to('elearning');
         }
     }
 
-    public function exercises(){
+    public function exercises()
+    {
 
-        $user=$this->__checkUser();
+        $user = $this->__checkUser();
 
         $classUser = $this->modelClass->getClassOfUser($user);
         $this->view->setTitle($this->lang->t($this->request->vs(0) . "exercise_groups_page_title", 'Nhóm bài tập'));
@@ -206,96 +213,107 @@ class VSElearningPublicController extends VSControllerPublic
         $this->view->setMetaDescription($this->lang->t($this->request->vs(0) . 'exercise_groups_meta_description', 'Nhóm bài tập'));
         $this->view->setMetaKeyword($this->lang->t($this->request->vs(0) . 'exercise_groups_meta_keyword', 'Nhóm bài tập, trực tuyến'));
 
-
-        $this->view->render('elearning/exercise',['classUser'=>$classUser]);
+        $this->view->render('elearning/exercise', ['classUser' => $classUser]);
     }
 
-    public function index(){
+    public function index()
+    {
+		$modelClass = VSModel::load($this->model, 'Class');
+		$classes = $modelClass->getAll();
 
-    	$user=$this->__checkUser();
+		$this->view->make([
+			'classes' => $classes
+		]);
+		
+        // $user=$this->__checkUser();
+        //
+        // $classUser = $this->modelClass->getClassOfUser($user);
+        //
+        // $this->view->setTitle($this->lang->t($this->request->vs(0) . "_page_title", 'Lớp học trực tuyến'));
+        // $this->view->setTitleTag($this->lang->t($this->request->vs(0) . "_page_title_tag", 'Lớp học trực tuyến') . $titleTagSuffix);
+        // $this->view->setMetaDescription($this->lang->t($this->request->vs(0) . '_meta_description', 'Lớp học trực tuyến'));
+        // $this->view->setMetaKeyword($this->lang->t($this->request->vs(0) . '_meta_keyword', 'Lớp học, đào tạo, trực tuyến'));
+        //
+        // $this->view->make(['class'=>$classUser]);
+    }
 
-    	$classUser = $this->modelClass->getClassOfUser($user);
-
-        $this->view->setTitle($this->lang->t($this->request->vs(0) . "_page_title", 'Lớp học trực tuyến'));
-        $this->view->setTitleTag($this->lang->t($this->request->vs(0) . "_page_title_tag", 'Lớp học trực tuyến') . $titleTagSuffix);
-        $this->view->setMetaDescription($this->lang->t($this->request->vs(0) . '_meta_description', 'Lớp học trực tuyến'));
-        $this->view->setMetaKeyword($this->lang->t($this->request->vs(0) . '_meta_keyword', 'Lớp học, đào tạo, trực tuyến'));
-
-        $this->view->make(['class'=>$classUser]);
-	}
-
-    public function detail(){
+    public function detail()
+    {
         $classId = $this->request->vs(2);
 
-        $user=$this->__checkUser();
+        $user = $this->__checkUser();
 
         $classUser = $this->modelClass->getClassOfUser($user);
-        if(!in_array($classId, array_keys($classUser))){
-            $this->view->render('elearning/detail',['errors'=>$this->lang->t('eleaning_not_in_class','Bạn chưa đăng ký lớp học này']));
+        if (!in_array($classId, array_keys($classUser))) {
+            $this->view->render('elearning/detail', [
+                'errors' => $this->lang->t('eleaning_not_in_class', 'Bạn chưa đăng ký lớp học này'),
+            ]);
         }
 
-        try{
+        try {
             $class = $this->modelClass->getItem($classId);
 
-            if($class instanceof VSElearningClassEntity){
-               if(!$this->modelClass->isEnrolled($user, $class)){
-                 $this->view->render('elearning/input.Enroll', ['classid'=>$classId]);
+            if ($class instanceof VSElearningClassEntity) {
+                if (!$this->modelClass->isEnrolled($user, $class)) {
+                    $this->view->render('elearning/input.Enroll', ['classid' => $classId]);
 
-               }
-               $lesson = $this->request->get('lesson');
-               if(isset($lesson) && is_numeric($lesson)){
+                }
+                $lesson = $this->request->get('lesson');
+                if (isset($lesson) && is_numeric($lesson)) {
                     $lessionDetail = $this->model->getItem($lesson);
-                    $videoLesson = VSFile::getInstance()->getRepresentative('elearning', [$lesson]);
-                    $teacherId = $lessionDetail->getTeacherId();
-                    $teacher = $this->modelUser->getItem($teacherId);
-               }
+                    $videoLesson   = VSFile::getInstance()->getRepresentative('elearning', [$lesson]);
+                    $teacherId     = $lessionDetail->getTeacherId();
+                    $teacher       = $this->modelUser->getItem($teacherId);
+                }
 
                 $this->view->setTitle($class->getTitle());
                 $this->view->setTitleTag($class->getTitleTag() ? $class->getTitleTag() : $class->getTitle());
                 $this->view->setMetaDescription($class->getMetaDescription());
                 $this->view->setMetaKeyword($class->getMetaKeyword());
 
-               $this->view->render('elearning/detail',
-                array('class' =>$class,
-                    'teacher' => $teacher,
-                    'lessionDetail'=>$lessionDetail,
-                    'videoLesson' => $videoLesson
+                $this->view->render('elearning/detail',
+                    array('class'   => $class,
+                        'teacher'       => $teacher,
+                        'lessionDetail' => $lessionDetail,
+                        'videoLesson'   => $videoLesson,
                     )
                 );
             }
 
-        }catch(Exception  $e){
+        } catch (Exception $e) {
             VSRedirect::to('elearning');
         }
     }
 
-    public function postEnrollcode(){
+    public function postEnrollcode()
+    {
         $enrollCode = $this->request->post('enroll_code');
-        $classId = $this->request->post('classid');
+        $classId    = $this->request->post('classid');
 
-        $user=$this->__checkUser();
-        try{
+        $user = $this->__checkUser();
+        try {
             $class = $this->modelClass->getItem($classId);
-            if($this->modelClass->checkInputEnrolled($user, $class, $enrollCode)){
+            if ($this->modelClass->checkInputEnrolled($user, $class, $enrollCode)) {
                 VSRedirect::to('elearning/detail/' . $classId);
             } else {
                 $errors[] = $this->lang->t('error_wrong_Enroll_Code', "Mã vào lớp bạn nhập không đúng");
 
                 VSAlert::setError($errors);
-                $this->view->render('elearning/input.Enroll', ['classid'=>$classId]);
+                $this->view->render('elearning/input.Enroll', ['classid' => $classId]);
             }
 
-        } catch(Exception $e){
+        } catch (Exception $e) {
             VSAlert::setError($e->message());
             VSRedirect::to('elearning');
         }
 
     }
 
-    private function __checkUser(){
+    private function __checkUser()
+    {
         $user = $this->modelUser->getLoggedIn();
 
-        if($user === false){
+        if ($user === false) {
             VSAlert::setError($this->lang->t('order_require_login', "Bạn cần phải đăng nhập để hoàn tất quá trình mua hàng"));
             VSSession::set('login_return', 'elearning/detail/' . $classId);
             VSRedirect::to('user/login');

@@ -5,20 +5,40 @@
 
 class VSElearningClassEntity extends VSEntity
 {
+    private $__registerTime = null;
+    private $__startTime = null;
+    private $__endTime = null;
+    private $__product = null;
 
     protected $__teachers  = [];
     protected $__lessons   = [];
     protected $__students  = [];
     protected $__exercises = [];
-    /**
-     * GetInstance
-     * @return $__instance
-     */
 
-    public function __construct()
-    {
-
+    public function product() {
+        return $this->__product;
     }
+    
+    public function setProduct(VSProductEntity $product) {
+        $this->__product = $product;
+
+        return $this;
+    }
+
+    public function isRegisterExpired() {
+        return $this->__registerTime->isEarlier(VSDateTime::create());
+    }
+
+    public function init($data = [], $fieldPrefix = '') {
+        parent::init($data, $fieldPrefix);
+
+        $this->__registerTime = VSDateTime::createFromFormat(VSDateTime::DB_DATETIME, $this->getRegisterTime());
+        $this->__startTime = VSDateTime::createFromFormat(VSDateTime::DB_DATETIME, $this->getRegisterTime());
+        $this->__endTime = VSDateTime::createFromFormat(VSDateTime::DB_DATETIME, $this->getRegisterTime());
+
+        return $this;
+    }
+
     public function hasTeacher(VSElearningTeacherEntity $teacher)
     {
         return isset($this->__teachers[$teacher->getId()]);

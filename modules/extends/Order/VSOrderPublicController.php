@@ -73,7 +73,7 @@ class VSOrderPublicController extends VSControllerPublic
 
         if (VSSetting::s('order_info_require_email', 0) == 1
             && empty($email) && null === $user) {
-            VSAlert::setError([$this->lang->t('order_require_email_message', 'Bạn phải nhập vào địa chỉ email']));
+            VSAlert::setError($this->lang->t('order_require_email_message', 'Bạn phải nhập vào địa chỉ email'));
             VSSession::set('login_return', 'order/info');
             VSRedirect::to('user/login');
         }

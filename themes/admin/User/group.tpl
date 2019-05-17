@@ -58,7 +58,9 @@
                     <td>{{ group.getId }}</td>
                     <td>{{ group.getTitle }}</td>
                     <td>{{ group.getDescription }}</td>
-                    <td><a class="vs-status" data-extend="group" data-status={{ group.getStatus?'true':'false' }} href="#" title="{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}"><i class="fa fa-2x fa-toggle-{{ group.getStatus?'on':'off' }}"></i></a></td>
+                    <td>
+                        <a class="vs-status" data-extend="group" data-id="{{ group.getId }}" data-status={{ group.getStatus?'true':'false' }} href="#" title="{% if group.getStatus %}{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ group.getStatus?'on':'off' }}"></i></a>
+                    </td>
                     <td><a href="{{ MODULE_URL }}editgroup/{{ group.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                     <td><a href="{{ MODULE_URL }}deletegroup/{{ group.getId }}"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                     </tr>

@@ -91,7 +91,7 @@ class VSMenuBackendController extends VSControllerBackend
     public function __call($fname, $args)
     {
         $this->__deleteCache();
-        call_user_func_array($this, $fname, $args);
+        call_user_func_array([$this, $fname], $args);
     }
 
     private function postVisible()

@@ -336,7 +336,7 @@ class VSUserPublicController extends VSControllerPublic
         if (VSSetting::s('user_use_modal_login', 1)) {
             if (!empty($loginReturnURL)) {
                 VSSessionFlash::set('login_return', $loginReturnURL);
-                VSSessionFlash::set('login_error_messages', [$this->lang->t('user_must_login', 'Bạn phải đăng nhập để thực hiện chức năng yêu cầu']));
+                VSSessionFlash::set('login_error_messages', [$this->lang->t('user_must_login', 'Bạn phải đăng nhập để thực hiện chức năng yêu cầu')]);
             }
             VSSessionFlash::set('force_login', true);
             VSRedirect::to('');

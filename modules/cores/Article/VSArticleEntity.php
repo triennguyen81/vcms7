@@ -158,6 +158,10 @@ class VSArticleEntity extends VSEntity
         $this->__articles = $articles;
     }
 
+    public function hasProducts() {
+        return !empty($this->__products);
+    }
+    
     public function products()
     {
         return $this->__products;
