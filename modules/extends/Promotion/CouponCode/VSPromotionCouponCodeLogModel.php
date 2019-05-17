@@ -64,7 +64,7 @@ class VSPromotionCouponCodeLogModel extends VSModelBackend
             return [];
         }
 
-        if (is_[$orderId]) {
+        if (is_array($orderId)) {
             $sql = 'SELECT ' . $this->_fieldPrefix . 'code_id,' . $this->_fieldPrefix . 'order_id ' .
             'FROM ' . $this->_tableName . ' ' .
             'WHERE ' . $this->_fieldPrefix . 'order_id IN (' . implode(',', $orderId) . ')';
@@ -91,7 +91,7 @@ class VSPromotionCouponCodeLogModel extends VSModelBackend
                 // Assign all to array Coupon code entity
                 foreach ($codes as $value) {
                     // assign objects to array Coupon code entity
-                    if (isset($listObject[$value->getId()]) && is_[$listObject[$value->getId(]])) {
+                    if (isset($listObject[$value->getId()]) && is_array($listObject[$value->getId()])) {
                         $value->setObjects($listObject[$value->getId()]);
                     }
                 }
@@ -119,7 +119,7 @@ class VSPromotionCouponCodeLogModel extends VSModelBackend
                 $listObject[$v[$this->_couponCodeObjectPrefix . 'code_id']][$v[$this->_couponCodeObjectPrefix . 'object_type']][] = $v[$this->_couponCodeObjectPrefix . 'object_id'];
             }
             // assign objects to array Coupon code entity
-            if (isset($listObject[$code->getId()]) && is_[$listObject[$code->getId(]])) {
+            if (isset($listObject[$code->getId()]) && is_array($listObject[$code->getId()])) {
                 $code->setObjects($listObject[$code->getId()]);
             }
 

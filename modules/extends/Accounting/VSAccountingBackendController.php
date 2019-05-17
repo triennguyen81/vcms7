@@ -146,7 +146,7 @@ class VSAccountingBackendController extends VSControllerERP
             $categories = $this->modelCategory->getByAccounting($accounting, $transactionType);
             $cs         = [];
             foreach ($categories as $category) {
-                $cs[] = ['id' => $category->getId(], 'title' => $category->getTitle());
+                $cs[] = ['id' => $category->getId(), 'title' => $category->getTitle()];
             }
 
             $result['categories'] = $cs;

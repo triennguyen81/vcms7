@@ -37,7 +37,7 @@ class VSPromotionCouponCodeEntity extends VSPromotionTypeEntity
      */
     public function setObjects($arr = [])
     {
-        if (is_[$arr]) {
+        if (is_array($arr)) {
             $this->__objects = $arr;
         }
     }
@@ -58,7 +58,7 @@ class VSPromotionCouponCodeEntity extends VSPromotionTypeEntity
      */
     public function setOrders($arr = [])
     {
-        if (is_[$arr]) {
+        if (is_array($arr)) {
             $this->__orders = $arr;
         }
     }

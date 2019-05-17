@@ -37,7 +37,7 @@ class VSSupportonlineEntity extends VSEntity
 
     public function addLabels($labels = [])
     {
-        if (!is_[$labels]) {
+        if (!is_array($labels)) {
             return;
         }
 

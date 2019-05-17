@@ -123,7 +123,7 @@ class VSOrderEntity extends VSEntity
     }
 
     public function addItems($items = []) {
-        if(is_[$items]) {
+        if(is_array($items)) {
             $this->__items += $items;
         }
 

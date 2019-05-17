@@ -189,7 +189,7 @@ class VSPromotionBackendController extends VSControllerBackend
     {
         try {
             $filters           = VSArray::removeKeys($this->request->get(), ['vs', 'page']);
-            $filters['sort']   = [$this->request->get('sort'] => $this->request->get('order'));
+            $filters['sort']   = [$this->request->get('sort') => $this->request->get('order')];
             $filters['paging'] = true;
 
             $promotions = $this->model->getAll($filters);
@@ -197,7 +197,7 @@ class VSPromotionBackendController extends VSControllerBackend
             VSAlert::setError($e->message());
             // Reset filters
             $filters           = [];
-            $filters['sort']   = [$this->request->get('sort'] => $this->request->get('order'));
+            $filters['sort']   = [$this->request->get('sort') => $this->request->get('order')];
             $filters['paging'] = true;
             $promotions        = $this->model->getAll($filters);
         }

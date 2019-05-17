@@ -228,7 +228,7 @@ class VSOrderModel extends VSModelBackend
 
         // Status condition
         if(isset($filters['status']) && !empty($statuses = $filters['status'])) {
-            if(is_[$statuses]) {
+            if(is_array($statuses)) {
                 $conditions[] = $this->_fieldPrefix.'status IN('.VSString::implode(',', $statuses).')';
             } else {
                 $conditions[] = $this->_fieldPrefix.'status='.$statuses;

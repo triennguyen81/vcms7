@@ -661,19 +661,23 @@ class VSOrderPublicController extends VSControllerPublic
                 $data['code']   = $this->__buildCode($data);
                 $data['status'] = VSOrderStatus::CHECKING_OUT;
 
-                $totalCartDiscount = 0;
-                if (VSModule::checkInstall('Promotion')) {
-                    $promotionHandler  = VSPromotionHandler::getInstance();
-                    $totalCartDiscount = $promotionHandler->totalDiscount() + $usedCoinValue;
+                // Comment by Tony Nguyen 20190517
+                // The cart total already calculated total discount
+                // $totalCartDiscount = 0;
+                // if (VSModule::checkInstall('Promotion')) {
+                //     $promotionHandler  = VSPromotionHandler::getInstance();
+                //     $totalCartDiscount = $promotionHandler->totalDiscount() + $usedCoinValue;
+                //
+                //     // if ($promotionHandler->getInputCouponCodes()) {
+                //     //     if ($promotionHandler->getInputCouponCode()->typeEntity()->getType() == VSPromotionCouponCodeType::MULTI_CODE) {
+                //     //         $totalCartDiscount = (($cart->total() - $totalCartDiscount) * $promotionHandler->getInputCouponCode()->getValue() / 100);
+                //     //     }
+                //     // }
+                // }
 
-                    // if ($promotionHandler->getInputCouponCodes()) {
-                    //     if ($promotionHandler->getInputCouponCode()->typeEntity()->getType() == VSPromotionCouponCodeType::MULTI_CODE) {
-                    //         $totalCartDiscount = (($cart->total() - $totalCartDiscount) * $promotionHandler->getInputCouponCode()->getValue() / 100);
-                    //     }
-                    // }
-                }
+                // $data['total'] = $cart->total() - $totalCartDiscount;
 
-                $data['total'] = $cart->total() - $totalCartDiscount;
+                $data['total'] = $cart->total();
 
                 if (empty($data['receiver'])) {
                     $data['receiver'] = $this->request->post('receiver');

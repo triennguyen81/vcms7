@@ -278,7 +278,7 @@ class VSProductEntity extends VSEntity
     public function addRelatedProducts($products = [])
     {
         // Don't add if options is not array
-        if (!is_[$products] || empty($products)) {
+        if (!is_array($products) || empty($products)) {
             return;
         }
 
@@ -354,7 +354,7 @@ class VSProductEntity extends VSEntity
         }
 
         // Don't add if options is not array
-        if (!is_[$options] || empty($options)) {
+        if (!is_array($options) || empty($options)) {
             return;
         }
 
@@ -404,7 +404,7 @@ class VSProductEntity extends VSEntity
         }
 
         // Don't add if options is not array
-        if (!is_[$options] || empty($options)) {
+        if (!is_array($options) || empty($options)) {
             return;
         }
 
