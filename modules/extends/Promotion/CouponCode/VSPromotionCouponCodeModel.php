@@ -389,12 +389,12 @@ class VSPromotionCouponCodeModel extends VSModelBackend
             // Assign all to array Coupon code entity
             foreach ($codes as $id => $value) {
                 // assign objects to array Coupon code entity
-                if (isset($listObject[$id]) && is_array($listObject[$id)]) {
+                if (isset($listObject[$id]) && is_array($listObject[$id])) {
                     $value->setObjects($listObject[$id]);
                 }
 
                 // assign orders to array Coupon code entity
-                if (isset($listLogs[$id]) && is_array($listLogs[$id)]) {
+                if (isset($listLogs[$id]) && is_array($listLogs[$id])) {
                     $value->setOrders($orderModel->getByIds($listLogs[$id]));
                 }
             }
