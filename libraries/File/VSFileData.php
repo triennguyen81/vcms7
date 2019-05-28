@@ -34,8 +34,11 @@ class VSFileData
      */
     public function getURL()
     {
-        if (!$this->isApproved() && VSSetting::s(VSRequest::vs(0) . '_file_' . $this->group() . '_show_approve', 0)) {
-            return VSSetting::s('file_default_thumbnail_url', VS_NO_IMG_AVAILABLE);
+        if (!$this->isApproved()) {
+            if(VSModule::checkInstall(VSVirtual::translateModule(VSRequest::vs(0)))
+            && VSSetting::s(VSRequest::vs(0) . '_file_' . $this->group() . '_show_approve', 0)) {
+                return VSSetting::s('file_default_thumbnail_url', VS_NO_IMG_AVAILABLE);
+            }
         }
 
         return $this->__file->getURL();

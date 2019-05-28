@@ -63,7 +63,7 @@ class VSControllerPublic extends VSController
         // Add menu variable to view
         $this->menu = VSMenu::getInstance();
         $this->view->addGlobal('MENU', $this->menu);
-        
+
         $aliasPath = VSPath::getInstance()->getByReal(VSRequest::vs(), VSPath::NON_REDIRECT);
         if ($aliasPath instanceof VSPathEntity) {
             $aliasPath = $aliasPath->getAlias();
@@ -211,7 +211,7 @@ class VSControllerPublic extends VSController
             if(VSSystem::hasMethod($publicLoader, 'errorLoader')) {
                 $publicLoader->errorLoader($this);
             }
-
+            
             // clear breadcrumb when view page 404
             $this->view->clearNav();
             $this->view->render('Error/404', array(
