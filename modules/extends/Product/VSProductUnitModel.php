@@ -21,7 +21,7 @@ class VSProductUnitModel extends VSModelBackend {
       * @return VSUnitEntity
       */
      public function getByTitle($title = '') {
-         $data = $this->get(array(),array(
+         $data = $this->get([],array(
              $this->_fieldPrefix.'title' => $title
          ));
 
@@ -62,7 +62,7 @@ class VSProductUnitModel extends VSModelBackend {
 
      public function getAll()
      {
-         $elements = array();
+         $elements = [];
          $data     = $this->getPagingData($elements);
 
          $units = $this->parseEntities($data);

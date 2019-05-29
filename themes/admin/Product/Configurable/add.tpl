@@ -33,7 +33,7 @@
     </div>
 </form>
 <script>
-initVSSelect();
+$vsAdmin.initSelect();
 $('#attribute-group').change(function() {
     // Trigger first time selected
     if($(this).data('select')==0) {

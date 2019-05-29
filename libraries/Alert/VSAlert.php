@@ -16,26 +16,26 @@ class VSAlert
     const SUCCESS = 3;
     const INFO    = 4;
 
-    const LABEL = array(
+    const LABEL = [
         self::ERROR   => 'danger',
         self::WARNING => 'warning',
         self::SUCCESS => 'success',
         self::INFO    => 'info',
-    );
+    ];
 
-    const ICON = array(
+    const ICON = [
         self::ERROR   => 'ban',
         self::WARNING => 'warning',
         self::SUCCESS => 'check',
         self::INFO    => 'info-circle',
-    );
+    ];
 
-    const TITLE = array(
+    const TITLE = [
         self::ERROR   => 'Có lỗi xảy ra',
         self::WARNING => 'Lưu ý',
         self::SUCCESS => '',
         self::INFO    => '',
-    );
+    ];
 
     const SESSION_NAME = 'alert';
 
@@ -45,14 +45,17 @@ class VSAlert
      */
     public static function load()
     {
+        // Retrieve data form session
+        // This using session flash to remove data from session after loading
         $data  = VSSessionFlash::get(self::SESSION_NAME);
-        $alert = VSAlertHandler::getInstance();
+        // Loading handler
+        $handler = VSAlertHandler::getInstance();
         if (empty($data)) {
-            return $alert;
+            return $handler;
         }
-
+        // Add data loaded from session to handler
         foreach ($data as $groupId => $dataGroup) {
-            $alert->add($groupId, $dataGroup['messages'], $dataGroup['title']);
+            $handler->add($groupId, $dataGroup['messages'], $dataGroup['title']);
         }
 
         return $alert;

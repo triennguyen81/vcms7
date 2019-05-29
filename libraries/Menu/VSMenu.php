@@ -69,6 +69,7 @@ class VSMenu extends VSBinaryTree
     public function createJsonCache($cachePath = '', $menu = null, $menuItems = [])
     {
         $jsonCacheObjects = [];
+        // Creating cache for root menu first
         $jsonCacheEntity = new VSMenuJsonCacheEntity();
         $jsonCacheEntity->setId($menu->getId());
         $jsonCacheEntity->setParentId($menu->getParentId());

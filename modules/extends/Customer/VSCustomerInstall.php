@@ -40,7 +40,7 @@ class VSCustomerInstall extends VSInstaller implements VSInstallerInterface
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         $this->_setDependencies('Admin');
         // ->_setParentClass('SampleClass');
-        // ->_setDependencies(array('dep1','dep2'));
+        // ->_setDependencies(['dep1','dep2']);
 
         parent::__construct();
     }
@@ -86,7 +86,7 @@ class VSCustomerInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('height')->setSmallInt(5)->unsigned()->addComment('Chiều cao hiển thị')
         ->addVersion('1.4.1')
             ->addTable('banners')
-                ->addIndex(array('lang','key'))->unique()
+                ->addIndex(['lang','key'])->unique()
         ;
 
         parent::_init();

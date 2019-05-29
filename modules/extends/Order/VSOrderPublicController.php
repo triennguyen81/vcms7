@@ -73,7 +73,7 @@ class VSOrderPublicController extends VSControllerPublic
 
         if (VSSetting::s('order_info_require_email', 0) == 1
             && empty($email) && null === $user) {
-            VSAlert::setError(array($this->lang->t('order_require_email_message', 'Bạn phải nhập vào địa chỉ email')));
+            VSAlert::setError($this->lang->t('order_require_email_message', 'Bạn phải nhập vào địa chỉ email'));
             VSSession::set('login_return', 'order/info');
             VSRedirect::to('user/login');
         }
@@ -82,7 +82,7 @@ class VSOrderPublicController extends VSControllerPublic
 
         // Make captcha
         $captchaImg = '';
-        if (empty($user)) {
+        if (empty($user) && VSSetting::s('order_use_captcha', 1)) {
             $captchaImg = VSCaptcha::create()->imageURL();
         }
 
@@ -114,7 +114,7 @@ class VSOrderPublicController extends VSControllerPublic
         }
 
         $id   = $this->request->vs(2);
-        $vars = array();
+        $vars = [];
 
         try {
             // Get & checking if order is valid
@@ -154,7 +154,7 @@ class VSOrderPublicController extends VSControllerPublic
             VSRedirect::to('user/login');
         }
 
-        $filters   = array('paging' => true);
+        $filters   = ['paging' => true];
         $orderFrom = $this->request->get('order_from');
         if (!empty($orderFrom)) {
             $from                  = VSDateTime::createFromFormat('d/m/Y H:i:s', $orderFrom . ' 00:00:00');
@@ -275,7 +275,7 @@ class VSOrderPublicController extends VSControllerPublic
             VSPromotionHandler::getInstance()->mapProducts($cart->getProducts());
         }
 
-        $orderItems = array();
+        $orderItems = [];
         foreach ($cart->items() as $productId => $item) {
             // Prevent null errors
             if (!$item instanceof VSCartItemEntity) {
@@ -304,11 +304,11 @@ class VSOrderPublicController extends VSControllerPublic
 
             $sellPrice = $this->__calculateCartItemSellPrice($item);
 
-            $subItems = array();
+            $subItems = [];
             foreach ($item->subItems() as $subProductId => $subItem) {
                 $subSellPrice = $subItem->product()->sellPrice() - $discount;
 
-                $desc   = array();
+                $desc   = [];
                 $desc[] = $subItem->product()->getSku();
                 foreach ($subItem->product()->attributes() as $attribute) {
                     $desc[] = $attribute->entity()->publicTitle() . ': ' . $attribute->name();
@@ -372,7 +372,7 @@ class VSOrderPublicController extends VSControllerPublic
      * @param  array  $data - Must have ward, district, province element.
      * @return array - Data after built address.
      */
-    private function __buildAddress($data = array())
+    private function __buildAddress($data = [])
     {
         if (empty($data['province'])) {
             return $data;
@@ -416,7 +416,7 @@ class VSOrderPublicController extends VSControllerPublic
      * @param  array  $data - Order data to build code.
      * @return string       - Built code.
      */
-    private function __buildCode($data = array())
+    private function __buildCode($data = [])
     {
         // Get code prefix
         $code = VSSetting::s('order_code_prefix', 'VSO');
@@ -538,7 +538,7 @@ class VSOrderPublicController extends VSControllerPublic
                 $usedCoinValue = $coinUsingAmount * $coinToValue;
             }
         } // If user not logged in, verify captcha
-        elseif (!VSCaptcha::verify($this->request->post('captcha'))) {
+        elseif (VSSetting::s('order_use_captcha', 1) && !VSCaptcha::verify($this->request->post('captcha'))) {
             $errors[] = $this->lang->t('error_wrong_captcha', 'Mã bảo mật bạn nhập không đúng');
         }
 
@@ -614,7 +614,7 @@ class VSOrderPublicController extends VSControllerPublic
         $data     = $this->validate->run($data, $valid);
         $errors   = VSArray::merge($errors, $this->validate->getErrors($this));
 
-        $userData = array();
+        $userData = [];
         if (!empty($data['update_address']) && $user instanceof VSUserEntity) {
             $userData = array(
                 'phone'   => $userInfo['phone'],
@@ -661,19 +661,23 @@ class VSOrderPublicController extends VSControllerPublic
                 $data['code']   = $this->__buildCode($data);
                 $data['status'] = VSOrderStatus::CHECKING_OUT;
 
-                $totalCartDiscount = 0;
-                if (VSModule::checkInstall('Promotion')) {
-                    $promotionHandler  = VSPromotionHandler::getInstance();
-                    $totalCartDiscount = $promotionHandler->totalDiscount() + $usedCoinValue;
+                // Comment by Tony Nguyen 20190517
+                // The cart total already calculated total discount
+                // $totalCartDiscount = 0;
+                // if (VSModule::checkInstall('Promotion')) {
+                //     $promotionHandler  = VSPromotionHandler::getInstance();
+                //     $totalCartDiscount = $promotionHandler->totalDiscount() + $usedCoinValue;
+                //
+                //     // if ($promotionHandler->getInputCouponCodes()) {
+                //     //     if ($promotionHandler->getInputCouponCode()->typeEntity()->getType() == VSPromotionCouponCodeType::MULTI_CODE) {
+                //     //         $totalCartDiscount = (($cart->total() - $totalCartDiscount) * $promotionHandler->getInputCouponCode()->getValue() / 100);
+                //     //     }
+                //     // }
+                // }
 
-                    // if ($promotionHandler->getInputCouponCodes()) {
-                    //     if ($promotionHandler->getInputCouponCode()->typeEntity()->getType() == VSPromotionCouponCodeType::MULTI_CODE) {
-                    //         $totalCartDiscount = (($cart->total() - $totalCartDiscount) * $promotionHandler->getInputCouponCode()->getValue() / 100);
-                    //     }
-                    // }
-                }
+                // $data['total'] = $cart->total() - $totalCartDiscount;
 
-                $data['total'] = $cart->total() - $totalCartDiscount;
+                $data['total'] = $cart->total();
 
                 if (empty($data['receiver'])) {
                     $data['receiver'] = $this->request->post('receiver');
@@ -681,12 +685,14 @@ class VSOrderPublicController extends VSControllerPublic
 
                 $data['token'] = VSCookie::system();
                 // Calculate shipping fee
-                $modelShipping        = VSModel::load('Shipping');
-                $data['shipping_fee'] = $modelShipping->calculate([
-                    'province' => $data['receiver_province'],
-                    'district' => $data['receiver_district'],
-                    'ward'     => $data['receiver_ward'],
-                ]);
+                if(VSModule::checkInstall('Shipping')) {
+                    $modelShipping        = VSModel::load('Shipping');
+                    $data['shipping_fee'] = $modelShipping->calculate([
+                        'province' => $data['receiver_province'],
+                        'district' => $data['receiver_district'],
+                        'ward'     => $data['receiver_ward'],
+                    ]);
+                }
 
                 $this->model->start();
                 $orderId = $this->model->add($data);
@@ -722,7 +728,7 @@ class VSOrderPublicController extends VSControllerPublic
 
     private function __compileInfo($data, $prefix = '')
     {
-        $result = array();
+        $result = [];
         foreach ($data as $k => $v) {
             $result[$prefix . $k] = $v;
         }
@@ -745,14 +751,16 @@ class VSOrderPublicController extends VSControllerPublic
             $modelSubItem->loadSubItems($items);
 
             // Calculate shipping fee
-            $modelShipping = VSModel::load('Shipping');
-            $shippingData  = array(
-                'wardId'     => $order->getReceiverWard(),
-                'districtId' => $order->getReceiverDistrict(),
-                'provinceId' => $order->getReceiverProvince(),
-                'amount'     => $order->getTotal(),
-            );
-            $shippingFee = $modelShipping->calculate($shippingData);
+            if(VSModule::checkInstall('Shipping')) {
+                $modelShipping = VSModel::load('Shipping');
+                $shippingData  = array(
+                    'wardId'     => $order->getReceiverWard(),
+                    'districtId' => $order->getReceiverDistrict(),
+                    'provinceId' => $order->getReceiverProvince(),
+                    'amount'     => $order->getTotal(),
+                );
+                $shippingFee = $modelShipping->calculate($shippingData);
+            }
 
             $coinUsingAmount = 0;
             if (VSModule::checkInstall('Coin') && null !== $user) {

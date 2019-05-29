@@ -14,16 +14,24 @@ class VSPathModel extends VSPath
     private $__slugFormat = '';
     private $__moduleName = '';
 
-    public function search($keyword = '', $fields = array())
+    public function removeByRealBeginWith($string = '')
+    {
+        $sql = 'DELETE FROM ' . $this->_tableName . '
+            WHERE ' . $this->_fieldPrefix . 'real LIKE ?';
+
+        $result = $this->query($sql, [$string . '%']);
+    }
+
+    public function search($keyword = '', $fields = [])
     {
         $sql = 'SELECT * FROM ' . $this->_tableName .
-        ' WHERE ' . $this->_fieldPrefix . 'language_id=' . $this->_language->getId();
-        $condition = array();
+        ' WHERE ' . $this->_fieldPrefix . 'language_id=' . $this->lang->getContentLanguage()->getId();
+        $condition = [];
         foreach ($fields as $field) {
             $condition[] = $this->_fieldPrefix . $field . ' LIKE ' . $this->doQuote('%' . $keyword . '%');
         }
 
-        $sql .= ' AND ' . VSString::implode(' OR ', $condition);
+        $sql .= ' AND (' . VSString::implode(' OR ', $condition) . ')';
         $limit = VSSetting::s('path_admin_pagezie', 15);
         if (empty($limit)) {
             $limit = 15;
@@ -91,8 +99,8 @@ class VSPathModel extends VSPath
 
         // Update all the same real to old redirect
         $result = $this->update(
-            array($this->_fieldPrefix . 'redirect' => self::REDIRECT),
-            array($this->_fieldPrefix . 'real' => $itemRealPath)
+            [$this->_fieldPrefix . 'redirect' => self::REDIRECT],
+            [$this->_fieldPrefix . 'real' => $itemRealPath]
         );
 
         if ($result === false) {
@@ -110,7 +118,7 @@ class VSPathModel extends VSPath
         if ($real == $itemRealPath) {
             // Just switch its redirection type
             $result = $this->update(
-                array($this->_fieldPrefix . 'redirect' => self::NON_REDIRECT),
+                [$this->_fieldPrefix . 'redirect' => self::NON_REDIRECT],
                 array(
                     $this->_fieldPrefix . 'real'  => $real,
                     $this->_fieldPrefix . 'alias' => $alias,
@@ -164,7 +172,7 @@ class VSPathModel extends VSPath
         } else {
             VSArray::shift($path);
             $firstCategory = current($path);
-            $slug          = $firstCategory->getSlug();
+            $slug          = empty($firstCategory) ? '' : $firstCategory->getSlug();
         }
 
         return trim($slug, '/');
@@ -204,7 +212,7 @@ class VSPathModel extends VSPath
         $moduleVar   = '%modulename%';
 
         // Checking this to save category query
-        $replaceFormat = array();
+        $replaceFormat = [];
         if ($this->__hasVar($slugFormat, $categoryVar)) {
             // Category name
             $categorySlug                = $this->__getCategorySlug($entity);
@@ -382,8 +390,8 @@ class VSPathModel extends VSPath
             );
         }
 
-        $data = array($field => $value);
-        $this->update($data, array($this->_primaryKey => intval($itemId)));
+        $data = [$field => $value];
+        $this->update($data, [$this->_primaryKey => intval($itemId)]);
         $item = $this->getItem($itemId, true);
         if ($field == $this->_fieldPrefix . 'alias') {
             return $item->getAlias();
@@ -421,7 +429,7 @@ class VSPathModel extends VSPath
      * @param  integer $itemId - Id to edit.
      * @param  array   $data   - Data to update.
      */
-    public function edit($itemId = 0, $data = array())
+    public function edit($itemId = 0, $data = [])
     {
         // Just prevent calling parent edit method.
         // So this function doing nothing.
@@ -481,7 +489,7 @@ class VSPathModel extends VSPath
      */
     public function getAllByReal($real = '')
     {
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_fieldPrefix . 'real'        => $real,
             $this->_fieldPrefix . 'language_id' => $this->_language->getId(),
         ));
@@ -521,7 +529,7 @@ class VSPathModel extends VSPath
         VSSession::set('path_input_alias', $alias);
 
         // Check if row and alias duplicated together with others
-        $result = $this->first(array(), array(
+        $result = $this->first([], array(
             $this->_fieldPrefix . 'real'        => $real,
             $this->_fieldPrefix . 'redirect'    => self::NON_REDIRECT,
             $this->_fieldPrefix . 'language_id' => $this->_language->getId(),
@@ -544,7 +552,7 @@ class VSPathModel extends VSPath
         }
 
         // Checking real in alias column
-        $result = $this->first(array(), array(
+        $result = $this->first([], array(
             $this->_fieldPrefix . 'alias'       => $real,
             // $this->_fieldPrefix.'redirect' => self::NON_REDIRECT,
             $this->_fieldPrefix . 'language_id' => $this->_language->getId(),
@@ -553,7 +561,7 @@ class VSPathModel extends VSPath
         if (!empty($result)) {
             $path = $this->parseEntity($result);
             // Check if alias also in alias column and in different row.
-            $result = $this->first(array(), array(
+            $result = $this->first([], array(
                 $this->_fieldPrefix . 'alias ='                => $alias,
                 'AND ' . $this->_fieldPrefix . 'language_id =' => $this->_language->getId(),
                 'AND ' . $this->_primaryKey . ' <>'            => $path->getId(),
@@ -573,7 +581,7 @@ class VSPathModel extends VSPath
         }
 
         // Checking alias in real column
-        $result = $this->first(array(), array(
+        $result = $this->first([], array(
             $this->_fieldPrefix . 'real'        => $alias,
             $this->_fieldPrefix . 'redirect'    => self::NON_REDIRECT,
             $this->_fieldPrefix . 'language_id' => $this->_language->getId(),
@@ -585,7 +593,7 @@ class VSPathModel extends VSPath
             VSRedirect::to('path/confirm/alias');
         }
         // Checking alias in alias column
-        $result = $this->first(array(), array(
+        $result = $this->first([], array(
             $this->_fieldPrefix . 'alias'       => $alias,
             // $this->_fieldPrefix.'redirect' => self::NON_REDIRECT,
             $this->_fieldPrefix . 'language_id' => $this->_language->getId(),
@@ -694,7 +702,7 @@ class VSPathModel extends VSPath
         ' `' . $this->_fieldPrefix . 'real`=?' .
         ', `' . $this->_fieldPrefix . 'redirect`=?' .
         ' WHERE `' . $this->_fieldPrefix . 'real`=?';
-        $result = $this->query($sql, array($updateTo, self::REDIRECT, $updateReal));
+        $result = $this->query($sql, [$updateTo, self::REDIRECT, $updateReal]);
 
         if ($result === false) {
             $this->back();
@@ -706,8 +714,8 @@ class VSPathModel extends VSPath
 
         if ($path !== false) {
             $result = $this->update(
-                array($this->_fieldPrefix . 'redirect' => self::NON_REDIRECT),
-                array($this->_primaryKey => $path->getId())
+                [$this->_fieldPrefix . 'redirect' => self::NON_REDIRECT],
+                [$this->_primaryKey => $path->getId()]
             );
             // Swith real & alias if input real is same as real of destination
             if ($path->getReal() == $real) {
@@ -753,8 +761,8 @@ class VSPathModel extends VSPath
 
         // Begining transaction
         $result = $this->update(
-            array($this->_fieldPrefix . 'redirect' => self::REDIRECT),
-            array($this->_fieldPrefix . 'real' => $real)
+            [$this->_fieldPrefix . 'redirect' => self::REDIRECT],
+            [$this->_fieldPrefix . 'real' => $real]
         );
         if ($result === false) {
             $this->back();
@@ -766,7 +774,7 @@ class VSPathModel extends VSPath
 
         if ($this->__aliasExist($alias)) {
             $result = $this->update(
-                array($this->_fieldPrefix . 'redirect' => self::NON_REDIRECT),
+                [$this->_fieldPrefix . 'redirect' => self::NON_REDIRECT],
                 array(
                     $this->_fieldPrefix . 'alias'       => $alias,
                     $this->_fieldPrefix . 'language_id' => $this->_language->getId(),
@@ -798,7 +806,7 @@ class VSPathModel extends VSPath
         parent::add($data);
     }
 
-    public function processConflict($data = array())
+    public function processConflict($data = [])
     {
         if (empty($data)) {
             throw new VSException(__METHOD__ . ' - Data is empty to process conflict paths');
@@ -910,19 +918,21 @@ class VSPathModel extends VSPath
         return $path;
     }
 
-    public function replaceContent($data = []) {
-        if(empty($data['replace'])) return;
+    public function replaceContent($data = [])
+    {
+        if (empty($data['replace'])) {
+            return;
+        }
 
         try {
             // Replacing content
             $modelArticle = VSModel::load('Article');
-            $rowNumber = $modelArticle->replace($data['input_real'], $data['input_alias']);
+            $rowNumber    = $modelArticle->replace($data['input_real'], $data['input_alias']);
             VSAlert::setSuccess(VSString::format(
                 $this->lang->t('article_replace_success', 'Bạn đã thay thế toàn bộ <b>%s</b> sang <b>%s</b> cho <b>%d</b> bài viết thành công!'),
                 $data['input_real'], $data['input_alias'], $rowNumber
             ));
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
     }
@@ -930,9 +940,10 @@ class VSPathModel extends VSPath
     public function getConflictPaths($real = '', $alias = '')
     {
         if (empty($real) && empty($alias)) {
-            return array();
+            return [];
         }
 
+        $languageId = $this->lang->getContentLanguage()->getId();
         $sqlSelect  = 'SELECT * FROM ' . $this->_tableName;
         $conditions = [];
         if (!empty($real)) {
@@ -947,7 +958,7 @@ class VSPathModel extends VSPath
 
         $sqlOrder = ' ORDER BY ' . $this->_fieldPrefix . 'real, ' . $this->_fieldPrefix . 'redirect';
         $sqlMain  = $sqlSelect . ' WHERE (' . VSString::implode(' OR ', $conditions) . ')
-            AND ' . $this->_fieldPrefix . 'language_id = ' . $this->lang->getContentLanguage()->getId() . $sqlOrder;
+            AND ' . $this->_fieldPrefix . 'language_id = ' . $languageId . $sqlOrder;
 
         $data = $this->query($sqlMain);
 
@@ -957,10 +968,11 @@ class VSPathModel extends VSPath
             $path                  = $this->parseEntity($row);
             $paths[$path->getId()] = $path;
 
-            $sqls[] = $sqlSelect . ' WHERE ' . $this->_fieldPrefix . 'real = ' . $this->doQuote($row[$this->_fieldPrefix . 'real']) . '
+            $sqls[] = $sqlSelect . ' WHERE ' . $this->_fieldPrefix . 'language_id = ' . $languageId . '
+                AND (' . $this->_fieldPrefix . 'real = ' . $this->doQuote($row[$this->_fieldPrefix . 'real']) . '
                 OR ' . $this->_fieldPrefix . 'alias = ' . $this->doQuote($row[$this->_fieldPrefix . 'real']) . '
                 OR ' . $this->_fieldPrefix . 'real = ' . $this->doQuote($row[$this->_fieldPrefix . 'alias']) . '
-                OR ' . $this->_fieldPrefix . 'alias = ' . $this->doQuote($row[$this->_fieldPrefix . 'real']);
+                OR ' . $this->_fieldPrefix . 'alias = ' . $this->doQuote($row[$this->_fieldPrefix . 'real']) . ')';
         }
 
         if (empty($sqls)) {
@@ -982,7 +994,7 @@ class VSPathModel extends VSPath
      * Overite add method of parent.
      * @param  array $data - Data to add path.
      */
-    public function add($data = array())
+    public function add($data = [])
     {
         if (empty($data['real']) || empty($data['alias'])) {
             throw new VSException(
@@ -1034,13 +1046,13 @@ class VSPathModel extends VSPath
      */
     public function getAll()
     {
-        $elms                                               = array();
+        $elms                                               = [];
         $elms['where'][$this->_fieldPrefix . 'language_id'] = $this->_language->getId();
         $elms['order']                                      = $this->_fieldPrefix . 'alias';
 
         $data  = $this->getPagingData($elms);
-        $items = array();
-        $reals = array();
+        $items = [];
+        $reals = [];
         foreach ($data as $k => $v) {
             $item                  = clone $this->_entity->init($v);
             $items[$item->getId()] = $item;

@@ -27,7 +27,7 @@ class VSSupportonlineModel extends VSModelBackend
         return $item;
     }
 
-    public function edit($id = 0, $data = array())
+    public function edit($id = 0, $data = [])
     {
         // Beginning transaction
         $this->start();
@@ -55,7 +55,7 @@ class VSSupportonlineModel extends VSModelBackend
         }
     }
 
-    public function add($data = array())
+    public function add($data = [])
     {
         // Beginning transaction
         $this->start();
@@ -77,7 +77,7 @@ class VSSupportonlineModel extends VSModelBackend
         /**
          * Determine condition
          */
-        $where = array($this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
+        $where = [$this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance(]->getContentLanguage()->getCode());
 
        
 
@@ -96,7 +96,7 @@ class VSSupportonlineModel extends VSModelBackend
         
 
         $list     = $this->getPagingData($elements);
-        $data = array();
+        $data = [];
         foreach ($list as $k => $v) {
             $item                         = clone $this->_entity->init($v);
             $data[$item->getId()]         = $item;

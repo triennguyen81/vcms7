@@ -42,7 +42,7 @@ define('HTTP_PWD','TQeBIQgfiimgwkuWwDbFGamA2pc6H');*/
     define('PAYMENT_METHOD_TYPE_ATM_TRANSFER', 4);
 //Dịch vụ chuyển khoản truyền thống giữa các ngân hàng
     define('PAYMENT_METHOD_TYPE_BANK_TRANSFER', 5);
-function makeSignature($method, $url, $getArgs=array(), $postArgs=array(), $priKeyFile)
+function makeSignature($method, $url, $getArgs=[], $postArgs=[], $priKeyFile)
 	{
 		if(strpos($url,'?') !== false)
 		{

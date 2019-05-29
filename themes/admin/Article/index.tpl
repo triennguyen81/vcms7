@@ -46,7 +46,7 @@
                 </div>
                 {% hasperm REQUEST.vs(0)~'/create' %}
                     <hasperm>
-                        <a href="{{ MODULE_URL }}create{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-info">
+                        <a href="{{ MODULE_URL }}create{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}&{{ PAGING.getParameterString|join('&') }}" class="btn btn-info">
                             <i class="fa fa-plus"></i> {% lang article_btn_create = 'Thêm mới' %}
                         </a>
                     </hasperm>
@@ -221,7 +221,7 @@
                         </td>
                         {% endif %}
                         {% hasperm REQUEST.vs(0)~'/edit' %}
-                            <td id="td-{{ article.getId }}">
+                            <td>
                             {% if ADMIN.hasPermission(REQUEST.vs(0)~'/editAll') or ADMIN.getId == article.getAuthorId %}
                                 <a class="vs-status" data-id="{{ article.getId }}" data-status={{ article.getStatus?'true':'false' }} href="#" title="{% if article.getStatus %}{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ article.getStatus?'on':'off' }}"></i></a>
                             {% endif %}

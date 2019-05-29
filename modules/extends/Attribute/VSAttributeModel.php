@@ -36,7 +36,7 @@ class VSAttributeModel extends VSModelBackend
     public function getByObjectType($object = null)
     {
         if (empty($object)) {
-            return array();
+            return [];
         }
 
         $moduleName = VSModule::parseName($object);
@@ -48,7 +48,7 @@ class VSAttributeModel extends VSModelBackend
         'WHERE ' . $this->_primaryKey . ' IN (' .
         'SELECT DISTINCT(' . $this->_objectPrefix . 'attribute_id) FROM ' . $this->_tableObject .
         ' WHERE ' . $this->_objectPrefix . 'object_type=?)';
-        $data = $this->query($sql, array($moduleName));
+        $data = $this->query($sql, [$moduleName]);
 
         $attributes = $this->parseEntities($data);
 
@@ -63,7 +63,7 @@ class VSAttributeModel extends VSModelBackend
      * @param  array  $objects - List of VSEntity objects.
      * @return array          - VSEntity objects with loaded attributes and their values.
      */
-    public function loadByObjects($objects = array())
+    public function loadByObjects($objects = [])
     {
         if (empty($objects)) {
             return;
@@ -79,9 +79,9 @@ class VSAttributeModel extends VSModelBackend
         'WHERE ' . $this->_objectPrefix . 'object_type=? ' .
         'AND ' . $this->_objectPrefix . 'object_id IN (' . implode(',', $objectIds) . ')';
 
-        $data = $this->query($sql, array($moduleName));
+        $data = $this->query($sql, [$moduleName]);
 
-        $attributeItemIds = array();
+        $attributeItemIds = [];
         foreach ($data as $row) {
             $attribute       = $attributes[$row[$this->_objectPrefix . 'attribute_id']];
             $objectAttribute = new VSAttribute();
@@ -114,7 +114,7 @@ class VSAttributeModel extends VSModelBackend
         ' WHERE ' . $this->_objectPrefix . 'attribute_id=?' .
         ' AND ' . $this->_objectPrefix . 'value=?';
 
-        $result = $this->query($sql, array(intval($attributeId), intval($itemId)));
+        $result = $this->query($sql, [intval($attributeId), intval($itemId)]);
         if ($result === false) {
             throw new VSException(__METHOD__ . ' - An error occur while deleting attribute objects');
         }
@@ -135,7 +135,7 @@ class VSAttributeModel extends VSModelBackend
         ' WHERE ' . $this->_objectPrefix . 'object_type=?' .
         ' AND ' . $this->_objectPrefix . 'object_id=?';
 
-        $result = $this->query($sql, array($moduleName, $objectId));
+        $result = $this->query($sql, [$moduleName, $objectId]);
         if ($result === false) {
             $this->back();
             throw new VSException(__METHOD__ . ' - An error occur while deleting attribute values');
@@ -154,7 +154,7 @@ class VSAttributeModel extends VSModelBackend
         'WHERE ' . $this->_attributeGroupPrefix . 'attribute_id = ? ' .
         'AND ' . $this->_attributeGroupPrefix . 'group_id = ?';
 
-        $result = $this->query($sql, array($id, $groupId));
+        $result = $this->query($sql, [$id, $groupId]);
 
         if ($result === false) {
             throw new VSException(
@@ -171,7 +171,7 @@ class VSAttributeModel extends VSModelBackend
      * @param  integer $id   - Attribute id.
      * @param  array   $data - Attribute data.
      */
-    public function edit($id = 0, $data = array())
+    public function edit($id = 0, $data = [])
     {
         parent::edit($id, $data);
 
@@ -182,7 +182,7 @@ class VSAttributeModel extends VSModelBackend
      * Add an attribute.
      * @param  array $data - Attribute data.
      */
-    public function add($data = array())
+    public function add($data = [])
     {
         $attributeId = parent::add($data);
 
@@ -198,7 +198,7 @@ class VSAttributeModel extends VSModelBackend
      * @param  integer $attributeId - Attribute id.
      * @param  array   $groupIds    - List of group id.
      */
-    public function addGroups($attributeId = 0, $groupIds = array())
+    public function addGroups($attributeId = 0, $groupIds = [])
     {
         if (empty($attributeId) || empty($groupIds)) {
             return;
@@ -208,7 +208,7 @@ class VSAttributeModel extends VSModelBackend
             'attribute_id' => intval($attributeId),
         );
 
-        $arrValues = $arrBind = array();
+        $arrValues = $arrBind = [];
         foreach ($groupIds as $id) {
             $data['group_id'] = $id;
 
@@ -229,12 +229,12 @@ class VSAttributeModel extends VSModelBackend
         return true;
     }
 
-    public function getAll($filters = array())
+    public function getAll($filters = [])
     {
         if (isset($filters['unlimit']) && $filters['unlimit'] === true) {
-            $data = $this->get(array(), array(), 'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC');
+            $data = $this->get([], [], 'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC');
         } else {
-            $elements             = array();
+            $elements             = [];
             $elements['order']    = $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
             $elements['pagesize'] = VSSetting::s('attribute_admin_default_pagesize', 30);
             $data                 = $this->getPagingData($elements);
@@ -247,7 +247,7 @@ class VSAttributeModel extends VSModelBackend
 
     public function searchTitle($keyword)
     {
-        return $this->search($keyword, array(), array(
+        return $this->search($keyword, [], array(
             'order' => $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC',
         ));
     }
@@ -263,7 +263,7 @@ class VSAttributeModel extends VSModelBackend
             return false;
         }
 
-        $result = $this->first(array(),
+        $result = $this->first([],
             array(
                 $this->_fieldPrefix . 'key' => $key,
             )
@@ -281,17 +281,17 @@ class VSAttributeModel extends VSModelBackend
      * @param  integer $groupId group attribute id
      * @return array             return array object attribute entity, empty array if group attribute id empty
      */
-    public function getByGroupId($groupId = 0, $filters = array())
+    public function getByGroupId($groupId = 0, $filters = [])
     {
         if (empty($groupId)) {
             VSDebug::logError('Get attributes by group id error: group id is empty');
-            return array();
+            return [];
         }
 
         $sql = 'SELECT a.* FROM `' . $this->_tableName . '` a ' .
         'LEFT JOIN ' . $this->_tableAttributeGroup . ' ag ON a.' . $this->_primaryKey . '=ag.' . $this->_attributeGroupPrefix . 'attribute_id ';
 
-        $condition   = array();
+        $condition   = [];
         $condition[] = 'ag.' . $this->_attributeGroupPrefix . 'group_id = ' . intval($groupId);
         if (!empty($filters['types'])) {
             $condition[] = 'a.' . $this->_fieldPrefix . 'type IN (' . VSString::implode(',', $filters['types']) . ')';
@@ -317,10 +317,10 @@ class VSAttributeModel extends VSModelBackend
      * @param  array         $values array of values
      * @return array                 array of list object id
      */
-    public function getObjectIdByValues($object = '', $values = array())
+    public function getObjectIdByValues($object = '', $values = [])
     {
         if (empty($object) || empty($values)) {
-            return array();
+            return [];
         }
 
         // Identify class name
@@ -331,7 +331,7 @@ class VSAttributeModel extends VSModelBackend
         }
 
         $moduleName = VSModule::parse($className);
-        $arrBind    = array();
+        $arrBind    = [];
         foreach ($values as $v) {
             $arrBind[] = '?';
         }
@@ -343,7 +343,7 @@ class VSAttributeModel extends VSModelBackend
         'AND ' . $this->_valueObjectFieldPrefix . 'value IN (' . implode(',', $arrBind) . ')';
 
         $list = $this->query($sql, $values);
-        $data = array();
+        $data = [];
 
         foreach ($list as $k => $v) {
             $data[] = $v[$this->_valueObjectFieldPrefix . 'object_id'];
@@ -386,7 +386,7 @@ class VSAttributeModel extends VSModelBackend
             'AND ' . $this->_objectPrefix . 'object_id=? ' .
             'AND ' . $this->_objectPrefix . 'attribute_id=?';
 
-            $result = $this->query($sql, array($moduleName, $objectId, $attribute->getId()));
+            $result = $this->query($sql, [$moduleName, $objectId, $attribute->getId()]);
             if ($result === false) {
                 throw new VSException(__METHOD__ . ' - An error occur while deleting attribute object value');
             }
@@ -469,8 +469,8 @@ class VSAttributeModel extends VSModelBackend
         'WHERE ' . $this->_objectPrefix . 'object_type = ? ' .
         'AND ' . $this->_objectPrefix . 'object_id = ? ';
 
-        $data   = $this->query($joinSql, array($moduleName, $objectId));
-        $values = array();
+        $data   = $this->query($joinSql, [$moduleName, $objectId]);
+        $values = [];
 
         foreach ($data as $row) {
             if (isset($values[$row[$this->_objectPrefix . 'attribute_id']])) {
@@ -494,7 +494,7 @@ class VSAttributeModel extends VSModelBackend
      * @param  integer $objectId - Object id, if $object is an VSEntity, no need to pass this argument.
      * @param  array   $values   - Attribute values.
      */
-    public function addObjectValues($object = '', $objectId = 0, $values = array())
+    public function addObjectValues($object = '', $objectId = 0, $values = [])
     {
         if (empty($values)) {
             return;
@@ -522,7 +522,7 @@ class VSAttributeModel extends VSModelBackend
             $this->_objectPrefix . 'object_type' => $moduleName,
             $this->_objectPrefix . 'object_id'   => $objectId,
         );
-        $arrValues = $arrBind = array();
+        $arrValues = $arrBind = [];
 
         foreach ($values as $attributeId => $value) {
             if ($value === null) {

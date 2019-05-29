@@ -24,10 +24,25 @@ class VSCategoryModel extends VSCategory
     protected $_prefixCategoryObject = 'categories_objects_';
 
     protected $_menuTree;
-    protected $_rootModules      = array();
-    protected $_moduleCategories = array();
+    protected $_rootModules      = [];
+    protected $_moduleCategories = [];
 
     use VSCategoryModelTrait;
+
+    /**
+     * Get module by it's key
+     * @param  string $key
+     * @return array
+     */
+    public function getByKey($key = '') {
+        $data = $this->get([], [
+            $this->_fieldPrefix.'key' => $key
+        ]);
+
+        if(empty($data)) return null;
+
+        return $this->parseEntities($data);
+    }
 
     /**
      * Check if category have no linked object.
@@ -82,9 +97,9 @@ class VSCategoryModel extends VSCategory
         try {
             $rootId = $this->getRoot();
             $levels = $this->getLevels($rootId);
-        } catch (VSException $e) {return array();}
+        } catch (VSException $e) {return [];}
 
-        $categories = array();
+        $categories = [];
         foreach ($levels as $categoryId => $level) {
             $node = $this->_items[$categoryId];
             $node->setLevel($level - 1);
@@ -94,7 +109,7 @@ class VSCategoryModel extends VSCategory
         return $categories;
     }
 
-    private function __saveAttribute($itemId = 0, $data = array())
+    private function __saveAttribute($itemId = 0, $data = [])
     {
         if (empty($data['attribute_group_select'])
             || !VSModule::checkInstall('Attribute')
@@ -113,7 +128,7 @@ class VSCategoryModel extends VSCategory
         $attributeGroupModel->addObject($attributeGroupId, $item);
         // Get attributes of selected group
         $attributes      = $attributeModel->getByGroupId($attributeGroupId);
-        $attributeValues = array();
+        $attributeValues = [];
 
         foreach ($attributes as $attribute) {
             if (!isset($data['attribute_' . $attribute->getId()])) {
@@ -126,7 +141,7 @@ class VSCategoryModel extends VSCategory
         $attributeModel->addObjectValues($item, null, $attributeValues);
     }
 
-    public function add($data = array(), $addPath = true)
+    public function add($data = [], $addPath = true)
     {
         // If parent id is empty
         if (empty($data['parent_id'])) {
@@ -152,7 +167,7 @@ class VSCategoryModel extends VSCategory
      * @param  array   $data [description]
      * @return VSCategoryEntity
      */
-    public function edit($categoryId = 0, $data = array())
+    public function edit($categoryId = 0, $data = [])
     {
         $parentId = intval($data['parent_id']);
         if (empty($parentId)) {

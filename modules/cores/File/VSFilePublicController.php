@@ -57,7 +57,7 @@ class VSFilePublicController extends VSControllerPublic
         $inputFiles = $this->request->files('files');
         $isError    = true;
 
-        if (!is_array($inputFiles) && empty($inputFiles)) {
+        if (!is_[$inputFiles] && empty($inputFiles)) {
             throw new VSException('Bạn chưa chọn file để upload', 'file_upload_empty');
         }
 
@@ -147,7 +147,7 @@ class VSFilePublicController extends VSControllerPublic
         // Check if current request is from ajax
         $isAjax = empty($this->request->post('ajax')) ? false : true;
         if ($isAjax) {
-            $result = array('status' => true, 'message' => '');
+            $result = ['status' => true, 'message' => ''];
         }
 
         try {

@@ -21,7 +21,7 @@ class VSLabelPublicModel extends VSBinaryTree
     protected $_loPrefix         = 'labels_objects_';
     protected $_multipleCategory = true;
 
-    protected $_rootModules = array();
+    protected $_rootModules = [];
 
     use VSLabelModelTrait;
 
@@ -60,7 +60,7 @@ class VSLabelPublicModel extends VSBinaryTree
     public function getItemLabels($object, $itemId = 0)
     {
         if (empty($itemId)) {
-            return array();
+            return [];
         }
 
         if (is_object($object)) {
@@ -76,9 +76,9 @@ class VSLabelPublicModel extends VSBinaryTree
         'WHERE co.' . $this->_loPrefix . 'object_type=? AND co.' . $this->_loPrefix . 'item_id=? ' .
         'ORDER BY co.' . $this->_loPrefix . 'labels_id';
 
-        $results = $this->query($sqlString, array($moduleName, $itemId));
+        $results = $this->query($sqlString, [$moduleName, $itemId]);
 
-        $labels = array();
+        $labels = [];
         foreach ($results as $data) {
             $label                   = $this->_entity->init($data);
             $labels[$label->getId()] = $label;
@@ -95,10 +95,10 @@ class VSLabelPublicModel extends VSBinaryTree
      * @param  array         $listItemId list object id
      * @return array                     array of object lable entity
      */
-    public function getByListObject($object = '', $listItemId = array())
+    public function getByListObject($object = '', $listItemId = [])
     {
         if (empty($listItemId) || empty($object)) {
-            return array();
+            return [];
         }
 
         if (is_object($object)) {
@@ -116,8 +116,8 @@ class VSLabelPublicModel extends VSBinaryTree
         'AND lo.' . $this->_loPrefix . 'item_id IN (' . implode(',', $listItemId) . ') ' .
         'ORDER BY lo.' . $this->_loPrefix . 'labels_id';
 
-        $list = $this->query($sqlString, array($moduleName));
-        $data = array();
+        $list = $this->query($sqlString, [$moduleName]);
+        $data = [];
 
         foreach ($list as $v) {
             $item                                                   = $this->_entity->init($v);
@@ -128,10 +128,10 @@ class VSLabelPublicModel extends VSBinaryTree
         return $data;
     }
 
-    public function getObjectIds($object, $listLabelIds = array())
+    public function getObjectIds($object, $listLabelIds = [])
     {
         if (empty($listLabelIds)) {
-            return array();
+            return [];
         }
 
         if (is_object($object)) {
@@ -148,8 +148,8 @@ class VSLabelPublicModel extends VSBinaryTree
         'WHERE ' . $this->_loPrefix . 'object_type = ? ' .
         'AND ' . $this->_loPrefix . 'labels_id IN (' . implode(',', $listLabelIds) . ')';
 
-        $results = $this->query($sqlString, array($moduleName));
-        $data    = array();
+        $results = $this->query($sqlString, [$moduleName]);
+        $data    = [];
 
         foreach ($results as $v) {
             $data[] = $v[$this->_loPrefix . 'item_id'];
@@ -162,7 +162,7 @@ class VSLabelPublicModel extends VSBinaryTree
     {
         $childrenIds = $this->_getChildren($parentId);
 
-        $labels = array();
+        $labels = [];
         foreach ($childrenIds as $id) {
             $labels[$id] = $this->_items[$id];
         }
@@ -178,15 +178,15 @@ class VSLabelPublicModel extends VSBinaryTree
     public function getDescendantsByKey($key = '')
     {
         if (empty($key)) {
-            return array();
+            return [];
         }
 
         $result = $this->first(
-            array($this->_primaryKey),
-            array($this->_fieldPrefix . 'key' => $key)
+            [$this->_primaryKey],
+            [$this->_fieldPrefix . 'key' => $key]
         );
 
-        if (empty($result[$this->_primaryKey])) return array();
+        if (empty($result[$this->_primaryKey])) return [];
 
         $labels = $this->getLevels($result[$this->_primaryKey]);
         foreach ($labels as $id => $label) {
@@ -215,7 +215,7 @@ class VSLabelPublicModel extends VSBinaryTree
             'WHERE ' . $this->_fieldPrefix . 'key IN (' . implode(',', array_map(function () {return '?';}, $key)) . ')';
 
             $list = $this->query($sql, $key);
-            $data = array();
+            $data = [];
 
             foreach ($list as $v) {
                 $item                  = clone $this->_entity->init($v);
@@ -226,8 +226,8 @@ class VSLabelPublicModel extends VSBinaryTree
         }
 
         $result = $this->first(
-            array($this->_primaryKey),
-            array($this->_fieldPrefix . 'key' => $key)
+            [$this->_primaryKey],
+            [$this->_fieldPrefix . 'key' => $key]
         );
 
         if (isset($result[$this->_primaryKey])) {

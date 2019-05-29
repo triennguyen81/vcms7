@@ -109,10 +109,10 @@
                 </div>
                 <div class="col-lg-4 col-md-5 col-sm-12 col-xs-12">
                     <div class="form-group">
-                        <label for="languages_id">{% lang admin_language = 'Ngôn ngữ' %}</label>
-                        <select style="width: 100%" class="form-control select2" name="languages_id">
+                        <label for="language_id">{% lang admin_language = 'Ngôn ngữ' %}</label>
+                        <select style="width: 100%" class="form-control select2" name="language_id">
                             {% for language in languages %}
-                            <option value="{{ language.getId }}"{% if language.getId == admin.getLanguagesId %} selected{% endif %}>{{ language.getNative }}</option>
+                            <option value="{{ language.getId }}"{% if language.getId == admin.getLanguageId %} selected{% endif %}>{{ language.getNative }}</option>
                             {% endfor %}
                         </select>
                         <p class="help-block">{% lang admin_language_help = 'Ngôn ngữ sử dụng khi quản trị hệ thống.' %}</p>

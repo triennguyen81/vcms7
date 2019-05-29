@@ -1,5 +1,5 @@
 <!-- jQuery 3.1.1 -->
-<script src="{{ VENDOR_THEME_URL }}jquery/jquery-3.1.1.min.js"></script>
+<script src="{{ VENDOR_THEME_URL }}jquery/jquery-3.3.1.min.js"></script>
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/jQueryUI/jquery-ui.min.js"></script>
 <!-- Bootstrap 3.3.6 -->
 <script src="{{ VENDOR_THEME_URL }}bootstrap/js/bootstrap.min.js"></script>

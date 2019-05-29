@@ -49,7 +49,9 @@
 					</button>
 				</div>
 				<div class="file-toolbar-container">
+				{% if browserSetting.visible_control(0) %}
 					{% if fileData.visible %}<i data-id="{{ fid }}" class="file-visible fa fa-eye"></i>{% else %}<i data-id="{{ fid }}" class="file-visible fa fa-eye-slash"></i>{% endif %}
+				{% endif %}
 				</div>
 			</div>
 			{% if browserSetting.data(0) %}

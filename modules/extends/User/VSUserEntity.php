@@ -1,6 +1,11 @@
 <?php
 /**
  * Class VSUserEntity
+ * @category Module
+ * @package User
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2018 VCMS Group
+ * @since VCMS 7.0
  */
 
 class VSUserEntity extends VSEntity

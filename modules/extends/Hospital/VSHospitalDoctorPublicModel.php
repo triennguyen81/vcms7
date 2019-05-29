@@ -27,7 +27,7 @@ class VSHospitalDoctorPublicModel extends VSModelPublic
         if (empty($filters['sort'])) {
             $sql .= ' ORDER BY ' . $this->_primaryKey . ' DESC';
         } else {
-            $sql .= ' ORDER BY ' . $this->_buildSortQuery($filters['sort']);
+            $sql .= ' ' . $this->_buildSortQuery($filters['sort']);
         }
 
         if (empty($filters['limit'])) {
@@ -112,13 +112,13 @@ class VSHospitalDoctorPublicModel extends VSModelPublic
             //     $orderSetting = VSSetting::s(VSRequest::vs(0) . '_order_by', 'published_at');
             // }
 
-            $order = ' ORDER BY d.' . $this->_fieldPrefix . $orderSetting . ' DESC';
+            $order = ' ORDER BY d.' . $this->_fieldPrefix. 'order DESC, d.'.$this->_primaryKey.' DESC';
             if (isset($filters['sort'])) {
                 $filters['sort'] = VSArray::removeNull($filters['sort']);
             }
 
             if (!empty($filters['sort'])) {
-                $order = ' ORDER BY ' . $this->_buildSortQuery($filters['sort']);
+                $order = ' ' . $this->_buildSortQuery($filters['sort']);
             }
         }
 

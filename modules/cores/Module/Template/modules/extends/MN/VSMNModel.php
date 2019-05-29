@@ -7,7 +7,7 @@ class VSMNModel extends VSModelBackend
 {
     protected $_tableName  = TABLE_PREFIX . 'mnks';
     protected $_primaryKey = 'mnks_id';
-    protected $_mnks = array();
+    protected $_mnks = [];
 
     public function __construct()
     {
@@ -16,7 +16,7 @@ class VSMNModel extends VSModelBackend
     }
 
     public function getAll() {
-        $mnksData = $this->get(array(),array(),'LIMIT 0,10');
+        $mnksData = $this->get([],[],'LIMIT 0,10');
         foreach($mnksData as $k => $v) {
             $mnkItem = clone $this->_entity->init($v);
             $this->_mnks[$mnkItem->getId()] = $mnkItem;

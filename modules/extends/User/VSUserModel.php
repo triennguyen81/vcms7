@@ -91,7 +91,7 @@ class VSUserModel extends VSModelBackend
         ' WHERE ' . $this->_groupPrefix . 'user_id = ?' .
         ' AND ' . $this->_groupPrefix . 'group_id IN(' . VSString::implode(',', $groupIds) . ')';
 
-        $result = $this->query($sql, array($userId));
+        $result = $this->query($sql, [$userId]);
         if ($result === false) {
             $this->back();
             throw new VSException(__METHOD__ . ' - There was an error while removing user from groups');
@@ -160,13 +160,16 @@ class VSUserModel extends VSModelBackend
             return [];
         }
 
-        $sql = 'SELECT u.* FROM ' . $this->_tableName . ' u ' .
-        'LEFT JOIN ' . $this->_tableGroup . ' ug ' .
-        'ON ug.' . $this->_groupPrefix . 'user_id=u.' . $this->_primaryKey .
-        ' WHERE ug.' . $this->_groupPrefix . 'group_id=' . $groupId .
-        ' AND u.' . $this->_fieldPrefix . 'status >0';
+        $sql = 'SELECT u.* FROM ' . $this->_tableName . ' u
+            RIGHT JOIN ' . $this->_tableGroup . ' ug
+                ON ug.' . $this->_groupPrefix . 'user_id = u.' . $this->_primaryKey . '
+            WHERE ug.' . $this->_groupPrefix . 'group_id = ' . $groupId;
 
-        $data  = $this->query($sql);
+        $data = $this->query($sql);
+        if (empty($data)) {
+            return [];
+        }
+
         $users = $this->parseEntities($data);
 
         return $users;
@@ -181,7 +184,7 @@ class VSUserModel extends VSModelBackend
         $condition = [];
         // First name and last name
         if (!empty($filters['search'])) {
-            $condition[] = 'MATCH(u.' . $this->_fieldPrefix . 'first_name,u.' . $this->_fieldPrefix . 'last_name) ' .
+            $condition[] = 'MATCH(u.' . $this->_fieldPrefix . 'first_name, u.' . $this->_fieldPrefix . 'last_name) ' .
             'AGAINST(' . $this->doQuote($filters['search']) . ' IN NATURAL LANGUAGE MODE)';
         }
         // Address fulltext search
@@ -382,7 +385,7 @@ class VSUserModel extends VSModelBackend
             return;
         }
 
-        $dateArray   = array('d' => 'day', 'm' => 'month', 'Y' => 'year');
+        $dateArray   = ['d' => 'day', 'm' => 'month', 'Y' => 'year'];
         $format      = [];
         $mysqlFormat = [];
         $value       = [];

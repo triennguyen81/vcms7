@@ -128,7 +128,7 @@ class VSModuleBackendController extends VSControllerBackend
     {
         $this->view->addNav($this->lang->t('module_nav_install', 'Cài đặt'));
         $uninstalledModules = $this->model->getUninstalledModules();
-        $this->view->make(array('umodules' => $uninstalledModules));
+        $this->view->make(['umodules' => $uninstalledModules]);
     }
 
     public function postEdit()
@@ -245,7 +245,7 @@ class VSModuleBackendController extends VSControllerBackend
     {
         $this->view->addNav($this->lang->t('language_nav_index', 'Danh sách module'));
         $modules = $this->model->getAll();
-        $this->view->make(array('modules' => $modules));
+        $this->view->make(['modules' => $modules]);
     }
 
     private function __changeStatus($key = 'status', $status = false)

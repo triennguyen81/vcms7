@@ -58,13 +58,13 @@ class VSCurrencyInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('currency_id')->setTinyInt(3)->notNull()->unsigned()
                 ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến tiền tệ')
                 ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến tiền tệ')
-                ->addIndex(array('currency_id', 'object_type', 'object_id'))->unique()
+                ->addIndex(['currency_id', 'object_type', 'object_id'])->unique()
                 ->addForeignKey('currency_id', 'id', 'currencies')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             ->addTable('currency_xrates')
                 ->addColumn('from_currency_id')->setTinyInt(3)->unsigned()->notNull()->addComment('1 đơn vị của loại tiền tệ trước')
                 ->addColumn('to_currency_id')->setTinyInt(3)->unsigned()->notNull()->addComment('đổi ra số đơn vị của loại tiền tệ sau')
                 ->addColumn('value')->setFloat()->notNull()->addComment('giá trị hối đoái của loại tiền tệ sau')
-                ->addIndex(array('from_currency_id', 'to_currency_id'))->unique()
+                ->addIndex(['from_currency_id', 'to_currency_id'])->unique()
                 ->addForeignKey('from_currency_id', 'id', 'currencies')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('to_currency_id', 'id', 'currencies')->fkDelete('CASCADE')->fkUpdate('CASCADE');
         parent::_init();

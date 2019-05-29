@@ -43,7 +43,7 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
         // Adding menu
         $this->addMenu('Thuộc tính', 'attribute')->setIcon('pagelines')
             ->addMenu('Nhóm thuộc tính', 'attribute/group')->setIcon('th-list')
-            ->addMenu('Danh sách', 'attribute/index')->setIcon('pagelines');
+            ->addMenu('Danh sách', 'attribute/all')->setIcon('pagelines');
         // Adding settings
 
         // Table schema
@@ -89,7 +89,7 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('group_id')->setInt(11)->unsigned()->notNull()->addComment('Id nhóm thuộc tính')
             ->addColumn('attribute_id')->setInt(11)->unsigned()->notNull()->addComment('Id thuộc tính')
             ->addColumn('order')->setInt(11)->defaultValue(0)->addComment('Thứ tự thuộc tính trong 1 nhóm, sắp xếp theo thứ tự giảm dần')
-            ->addIndex(array('attribute_id', 'group_id'))->unique()
+            ->addIndex(['attribute_id', 'group_id'])->unique()
             ->addForeignKey('attribute_id', 'id', 'attributes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             ->addForeignKey('group_id', 'id', 'attribute_groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         /**
@@ -100,7 +100,7 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến nhóm thuộc tính')
             ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến nhóm thuộc tính')
             ->addColumn('group_id')->setInt(11)->unsigned()->notNull()->addComment('Id nhóm thuộc tính')
-            ->addIndex(array('object_type', 'object_id', 'group_id'))->unique()
+            ->addIndex(['object_type', 'object_id', 'group_id'])->unique()
             ->addForeignKey('group_id', 'id', 'attribute_groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         /**
          * Table store simple values of an object.
@@ -110,14 +110,14 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến giá trị thuộc tính')
             ->addColumn('attribute_id')->setInt(11)->unsigned()->notNull()->addComment('Id thuộc tính')
             ->addColumn('value')->setText()->addComment('Giá trị thuộc tính liên kết với đối tượng')
-            ->addIndex(array('object_type', 'object_id', 'attribute_id'))->unique()
+            ->addIndex(['object_type', 'object_id', 'attribute_id'])->unique()
             ->addForeignKey('attribute_id', 'id', 'attributes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         //     ->addTable('attributes_objects_text')
         //     ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến item của thuộc tính')
         //     ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến item thuộc tính')
         //     ->addColumn('item_id')->setInt(11)->unsigned()->notNull()->addComment('Id của item thuộc tính')
         //     ->addColumn('value')->setText()->addComment('Giá trị của đối tượng liên kết đến item thuộc tính')
-        //     ->addIndex(array('object_type', 'object_id', 'item_id'))->unique()
+        //     ->addIndex(['object_type', 'object_id', 'item_id'])->unique()
         //     ->addForeignKey('item_id', 'id', 'attribute_items')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             //
             // ->addTable('attributes_objects')
@@ -125,7 +125,7 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
             // ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến thuộc tính')
             // ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến thuộc tính')
             // ->addColumn('required')->setTinyInt(1)->defaultValue(1)->addComment('1: bắt buộc phải có dữ liệu liên kết | 0: không bắt buộc')
-            // ->addIndex(array('attribute_id', 'object_type', 'item_id'))->unique()
+            // ->addIndex(['attribute_id', 'object_type', 'item_id'])->unique()
             // ->addForeignKey('attribute_id', 'id', 'attributes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ->addVersion('1.0.1')
             ->addTable('attributes')

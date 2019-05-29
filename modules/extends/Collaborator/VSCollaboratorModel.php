@@ -33,12 +33,12 @@ class VSCollaboratorModel extends VSModelBackend
         return self::$__instance;
     }
 
-    public function getAll($filters = array())
+    public function getAll($filters = [])
     {
         /**
          * Build condition
          */
-        $condition = array();
+        $condition = [];
         // First name and last name
         if (!empty($filters['name'])) {
             $condition[] = 'MATCH(' . $this->_fieldPrefix . 'name' .

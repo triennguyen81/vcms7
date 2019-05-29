@@ -160,14 +160,14 @@
                                 <div class="input-group-addon">
                                     <i class="fa fa-calendar"></i>
                                 </div>
-                                <input style="width: 120px;" readonly name="date_from" type="text" class="form-control datepicker" value="{{ REQUEST.get('from') }}"/>
+                                <input style="width: 120px;" readonly name="date_from" type="text" class="form-control daterange-picker" value="{{ REQUEST.get('from') }}"/>
                             </div>
                             {% lang user_filter_to = 'Đến' %}:
                             <div class="input-group">
                                 <div class="input-group-addon">
                                     <i class="fa fa-calendar"></i>
                                 </div>
-                                <input style="width: 120px;" readonly name="date_to" type="text" class="form-control datepicker" value="{{ REQUEST.get('from') }}"/>
+                                <input style="width: 120px;" readonly name="date_to" type="text" class="form-control daterange-picker" value="{{ REQUEST.get('from') }}"/>
                             </div>
                         </div>
                     </div>

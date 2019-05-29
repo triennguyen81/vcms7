@@ -17,7 +17,7 @@ class VSPosTargetDayModel extends VSModelBackend {
      //protected $_multipleCategory = true;
 
      public function has($targetId = 0, $date = '') {
-         $data = $this->first(array(), array(
+         $data = $this->first([], array(
              $this->_fieldPrefix.'target_id' => $targetId,
              $this->_fieldPrefix.'date' => $date
          ));
@@ -27,7 +27,7 @@ class VSPosTargetDayModel extends VSModelBackend {
          return $this->parseEntity($data);
      }
 
-     public function add($data = array()) {
+     public function add($data = []) {
          if(empty($data['target_id'])) {
              throw new VSException(
                  'Không xác định được sản phẩm chỉ tiêu để cập nhật',
@@ -53,7 +53,7 @@ class VSPosTargetDayModel extends VSModelBackend {
             AND '.$this->doQuote($dateRange->getEndDate()->format('Y-m-d')).')';
          $data = $this->query($sql);
 
-         $dayTargets = array();
+         $dayTargets = [];
          foreach($data as $row) {
              $dayTarget = $this->parseEntity($row);
              $target->addDayTarget($dayTarget);
@@ -63,8 +63,8 @@ class VSPosTargetDayModel extends VSModelBackend {
          return $dayTargets;
      }
 
-     public function loadByTargets($targets = array(), VSDateTimeRange $dateRange = null) {
-         if(empty($targets) || null === $dateRange) return array();
+     public function loadByTargets($targets = [], VSDateTimeRange $dateRange = null) {
+         if(empty($targets) || null === $dateRange) return [];
 
          $sql = 'SELECT * FROM '.$this->_tableName.'
             WHERE '.$this->_fieldPrefix.'target_id IN ('.VSString::implode(',', VSArray::keys($targets)).')
@@ -72,7 +72,7 @@ class VSPosTargetDayModel extends VSModelBackend {
             AND '.$this->doQuote($dateRange->getEndDate()->format('Y-m-d')).')';
          $data = $this->query($sql);
 
-         $dayTargets = array();
+         $dayTargets = [];
          foreach($data as $row) {
              $dayTarget = $this->parseEntity($row);
              $targets[$row[$this->_fieldPrefix.'target_id']]->addDayTarget($dayTarget);
@@ -106,16 +106,16 @@ class VSPosTargetDayModel extends VSModelBackend {
 
      public function getAll($active = false)
      {
-        //  $elements = array();
-        //  $where    = array($this->_fieldPrefix . '' => );
+        //  $elements = [];
+        //  $where    = [$this->_fieldPrefix . '' => ];
         //  if ($active) {
-        //      $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
+        //      $where = array_merge($where, [$this->_fieldPrefix . 'status' => 1]);
         //  }
         //  $elements['where'] = $where;
         //  $elements['pagesize'] = ;
          //
         //  $data     = $this->getPagingData($elements);
-        //  $items = array();
+        //  $items = [];
         //  foreach ($data as $k => $v) {
         //      $item                     = clone $this->_entity->init($v);
         //      $items[$item->getId()] = $item;

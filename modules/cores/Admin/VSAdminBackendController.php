@@ -73,12 +73,12 @@ class VSAdminBackendController extends VSControllerBackend
         $ignoreIds = $this->request->get('ignore_ids');
 
         if (strlen($keyword) < 3) {
-            return VSJson::response(array());
+            return VSJson::response([]);
         }
 
         $admins = $this->model->suggest($keyword, $ignoreIds);
 
-        $result = array();
+        $result = [];
         foreach ($admins as $admin) {
             $a['id']   = $admin->getId();
             $a['text'] = $admin->getFirstName() . ' ' . $admin->getLastName();
@@ -87,7 +87,7 @@ class VSAdminBackendController extends VSControllerBackend
 
         if (empty($result)) {
             if ($this->model->countByKeyword($keyword) > 0) {
-                $result[] = array('hasSelected' => true);
+                $result[] = ['hasSelected' => true];
             }
         }
 
@@ -120,22 +120,26 @@ class VSAdminBackendController extends VSControllerBackend
 
         if (empty($errors)) {
             try {
+                $this->model->start();
                 $this->model->edit($admin->getId(), $data);
+                $this->model->end();
+
                 $msg = $this->lang->t('admin_profile_edit_success', 'Thông tin của bạn đã được cập nhật!');
                 VSSession::set('admin_language_id', $data['language_id']);
 
                 VSAlert::setSuccess($msg);
                 VSRedirect::to('admin');
             } catch (VSException $e) {
+                $this->model->back();
                 $errors = $e->message();
             }
         }
 
         if (!empty($errors)) {
             VSAlert::setError($errors);
-            $this->view->render('admin/index', array(
+            $this->view->render('admin/index', [
                 'admin' => $this->model->parseInput($this->request->post()),
-            ));
+            ]);
         }
     }
 
@@ -146,115 +150,125 @@ class VSAdminBackendController extends VSControllerBackend
 
         $languages = $this->__getLanguages();
 
-        $this->view->render('admin/form', array(
+        $this->view->render('admin/form', [
             'groups'    => $groups,
             'roles'     => $roles,
             'languages' => $languages,
-        ));
+        ]);
     }
 
     public function publicBar()
     {
-        $result   = array('status' => true);
-        $path     = trim($this->request->get('path'), '/');
-        $langCode = $this->request->get('code');
-
-        $realPath  = '';
-        $pathParts = array();
-        $seo       = array();
-        if (!empty($path)) {
-            $realPath  = VSPath::getInstance()->getReal($path);
-            $pathParts = VSString::explode($realPath);
-        }
-
-        if (count($pathParts) < 2) {
-            if (empty($path)) {
-                $key = 'home';
-            } elseif(!VSModule::checkInstall($pathParts[0])
-            || VSVirtual::publicCheck($pathParts[0])) {
-                $key = $pathParts[0] . '_public';
+        VSJson::process(function() {
+            // The requesting path
+            $path     = trim($this->request->get('path'), '/');
+            // Requesting language
+            $langCode = $this->request->get('code');
+            // Just initialize to avoid warning
+            $realPath  = '';
+            $pathParts = [];
+            if (!empty($path)) {
+                $realPath  = VSPath::getInstance()->getReal($path);
+                $pathParts = VSString::explode($realPath);
             }
 
-            if(!empty($key)) {
-                $lang = VSLanguagePublic::getInstance($langCode);
-                $seo  = array(
-                    'title'       => $lang->t($key . '_title_tag'),
-                    'keywords'    => $lang->t($key . '_meta_keyword'),
-                    'description' => $lang->t($key . '_meta_description'),
-                );
+            /**
+             * Getting data for SEO panel
+             */
+            $seo       = [];
+            // Module index, only module in slug
+            if (count($pathParts) < 2) {
+                // Identify key to generate language key from requested path
+                if (empty($path)) {
+                    $key = 'home';
+                } elseif(VSModule::checkInstall($pathParts[0])
+                || VSVirtual::publicCheck($pathParts[0])) {
+                    $key = $pathParts[0] . '_public';
+                }
+
+                if(!empty($key)) {
+                    // Load public language because we are currently in Admin environment
+                    $lang = VSLanguagePublic::getInstance($langCode);
+                    $seo  = [
+                        'title'       => $lang->t($key . '_title_tag'),
+                        'keywords'    => $lang->t($key . '_meta_keyword'),
+                        'description' => $lang->t($key . '_meta_description'),
+                    ];
+                }
+            } else { // Has action
+                if ($pathParts[1] == 'detail') {
+                    if ($pathParts[0] == 'tag') {
+                        $modelTag     = VSModel::load('Tag');
+                        $item         = $modelTag->getBySlug($pathParts[3]);
+                        $pathParts[2] = $item->getId();
+                    } else {
+                        // Item id
+                        $itemId = intval($pathParts[2]);
+                        // Make sure revert path to real module path
+                        $moduleName = ucfirst(VSVirtual::getInstance()->revertPath($pathParts[0]));
+                        // Get model
+                        $model = VSModel::load($moduleName);
+                        // Get item
+                        $item = $model->getItem($itemId);
+                    }
+
+                    $seo = ['title' => $item->getTitleTag()];
+                    // Set meta information
+                    if ($item->hasField('keyword')) {
+                        $seo['keywords'] = $item->getKeyword();
+                    }
+
+                    if ($item->hasField('meta_keyword')) {
+                        $seo['keywords'] = $item->getMetaKeyword();
+                    }
+
+                    if ($item->hasField('description')) {
+                        $seo['description'] = $item->getDescription();
+                    }
+
+                    if ($item->hasField('meta_description')) {
+                        $seo['description'] = $item->getMetaDescription();
+                    }
+                }
+
+                if ($pathParts[1] == 'category') {
+                    $modelCategory = VSModel::load('Category');
+                    $category      = $modelCategory->getItem($pathParts[2]);
+
+                    $seo                = [];
+                    $seo['title']       = empty($category->getTitleTag()) ? $category->getTitle() : $category->getTitleTag();
+                    $seo['keywords']    = $category->getKeyword();
+                    $seo['description'] = empty($category->getDescription()) ? $category->getIntro() : $category->getDescription();
+                }
             }
-        } else {
-            if ($pathParts[1] == 'detail') {
-                if ($pathParts[0] == 'tag') {
-                    $modelTag     = VSModel::load('Tag');
-                    $item         = $modelTag->getBySlug($pathParts[3]);
-                    $pathParts[2] = $item->getId();
-                } else {
-                    // Item id
-                    $itemId = $pathParts[2];
-                    // Make sure revert path to real module path
-                    $moduleName = ucfirst(VSVirtual::getInstance()->revertPath($pathParts[0]));
-                    // Get model
-                    $model = VSModel::load($moduleName);
-                    // Get item
-                    $item = $model->getItem($itemId);
-                }
-                $seo = array('title' => $item->getTitleTag());
-                // Set meta information
-                if ($item->hasField('keyword')) {
-                    $seo['keywords'] = $item->getKeyword();
-                }
 
-                if ($item->hasField('meta_keyword')) {
-                    $seo['keywords'] = $item->getMetaKeyword();
-                }
+            // Get virtual modules
+            $modelVirtual   = VSModel::load('Virtual');
+            $virtualModules = $modelVirtual->getAll();
 
-                if ($item->hasField('description')) {
-                    $seo['description'] = $item->getDescription();
-                }
-
-                if ($item->hasField('meta_description')) {
-                    $seo['description'] = $item->getMetaDescription();
-                }
+            $hasSEO = false;
+            if (VSModule::checkInstall('Seo')) {
+                $hasSEO = true;
             }
 
-            if ($pathParts[1] == 'category') {
-                $modelCategory = VSModel::load('Category');
-                $category      = $modelCategory->getItem($pathParts[2]);
+            $result['html'] = $this->view->render('Admin/public.bar.html', array(
+                'seo'            => $seo,
+                'hasSEO'         => $hasSEO,
+                'langCode'       => $langCode,
+                'path'           => $path,
+                'realPath'       => $realPath,
+                'paths'          => $pathParts,
+                'virtualModules' => $virtualModules,
+                'ADMIN_URL'      => BASE_URL . BASE_ADMIN . '?vs=',
+            ), false);
 
-                $seo                = [];
-                $seo['title']       = empty($category->getTitleTag()) ? $category->getTitle() : $category->getTitleTag();
-                $seo['keywords']    = $category->getKeyword();
-                $seo['description'] = empty($category->getDescription()) ? $category->getIntro() : $category->getDescription();
-            }
-        }
-
-        // Get virtual modules
-        $modelVirtual   = VSModel::load('Virtual');
-        $virtualModules = $modelVirtual->getAll();
-
-        $hasSEO = false;
-        if (VSModule::checkInstall('Seo')) {
-            $hasSEO = true;
-        }
-
-        $result['html'] = $this->view->render('Admin/public.bar.html', array(
-            'seo'            => $seo,
-            'hasSEO'         => $hasSEO,
-            'langCode'       => $langCode,
-            'path'           => $path,
-            'realPath'       => $realPath,
-            'paths'          => $pathParts,
-            'virtualModules' => $virtualModules,
-            'ADMIN_URL'      => BASE_URL . BASE_ADMIN . '?vs=',
-        ), false);
-
-        VSJson::response($result);
+            return $result;
+        });
     }
 
     public function postForceChangePassword()
     {
-        $errors = array();
+        $errors = [];
         $data   = $this->validate->run($this->request->post(), array(
             'password'         => 'required|min_len,6',
             'confirm_password' => 'equalsfield,password',
@@ -358,7 +372,7 @@ class VSAdminBackendController extends VSControllerBackend
 
         $data = $this->validate->run($this->request->post(), $valid);
 
-        $errors = array();
+        $errors = [];
         if ($data === false) {
             $errors = $this->validate->getErrors($this);
         }
@@ -442,7 +456,7 @@ class VSAdminBackendController extends VSControllerBackend
             'email' => 'required|valid_email',
         ));
 
-        $errors = array();
+        $errors = [];
         if ($data === false) {
             $errors = $this->validate->getErrors($this);
         }
@@ -521,7 +535,7 @@ class VSAdminBackendController extends VSControllerBackend
      */
     public function postChangePassword()
     {
-        $errors = array();
+        $errors = [];
         $data   = $this->validate->run($this->request->post(), array(
             'password'         => 'required|min_len,6',
             'confirm_password' => 'equalsfield,password',
@@ -565,7 +579,7 @@ class VSAdminBackendController extends VSControllerBackend
 
     public function postSearch()
     {
-        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), ['vs', 'page']));
 
         VSRedirect::to(VSRequest::vs(0) . '/all&' . $paramsString);
     }
@@ -574,9 +588,9 @@ class VSAdminBackendController extends VSControllerBackend
      */
     public function all()
     {
-        $filters = VSArray::removeKeys(VSArray::removeNull($this->request->get()), array('vs', 'page'));
+        $filters = VSArray::removeKeys(VSArray::removeNull($this->request->get()), ['vs', 'page']);
         if (!empty($filters['sort'])) {
-            $filters['sort'] = array($this->request->get('sort') => $this->request->get('order'));
+            $filters['sort'] = [$this->request->get('sort') => $this->request->get('order')];
         }
 
         $admins = $this->model->getAll($filters);
@@ -585,7 +599,7 @@ class VSAdminBackendController extends VSControllerBackend
         $modelFailedLogin->loadByAdmins($admins);
 
         VSFileHandler::requestFeatured('Admin', VSArray::keys($admins));
-        
+
         $this->view->render('admin/list', array(
             'admins' => $admins,
         ));
@@ -593,7 +607,7 @@ class VSAdminBackendController extends VSControllerBackend
 
     private function __getLanguages()
     {
-        $languages     = array();
+        $languages     = [];
         $languageModel = VSModel::load('VSLanguageModel');
         $languages     = $languageModel->getAll(true);
 
@@ -602,7 +616,7 @@ class VSAdminBackendController extends VSControllerBackend
 
     private function __getRoles()
     {
-        $roles = array();
+        $roles = [];
 
         $moduleModel = VSModel::load('VSModuleModel');
 
@@ -617,7 +631,7 @@ class VSAdminBackendController extends VSControllerBackend
 
     private function __getGroups()
     {
-        $groups = array();
+        $groups = [];
 
         $moduleModel = VSModel::load('VSModuleModel');
 

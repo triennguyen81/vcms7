@@ -48,7 +48,8 @@ class VSProductPublicController extends VSControllerPublic
         }
     }
 
-    public function printPreview() {
+    public function printPreview()
+    {
         $productId = $this->request->vs(2);
 
         try {
@@ -58,8 +59,7 @@ class VSProductPublicController extends VSControllerPublic
             $this->view->render('Product/print', [
                 'product' => $product,
             ]);
-        }
-        catch(VSExcepion $e) {
+        } catch (VSExcepion $e) {
             VSAlert::setError($e->message());
             VSRedirect::to(VSRequest::referrer());
         }
@@ -78,8 +78,8 @@ class VSProductPublicController extends VSControllerPublic
         }
 
         try {
-            $filters['visibility'] = array(VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH);
-            $filters['sort']       = array('updated_at' => 'DESC');
+            $filters['visibility'] = [VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH];
+            $filters['sort']       = ['updated_at' => 'DESC'];
             $filters['limit']      = VSSetting::s(VSRequest::vs(0) . '_pricerange_limit', 12);
 
             $products    = $this->model->getByPriceRange($range, $filters);
@@ -125,7 +125,7 @@ class VSProductPublicController extends VSControllerPublic
 
         if (VSSetting::s(VSRequest::vs(0) . '_public_quotation_load_recent_products', 1)) {
             $filters = array(
-                'visibility' => array(VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH),
+                'visibility' => [VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH],
                 'limit'      => VSSetting::s(VSRequest::vs(0) . '_public_index_recent_limit', 12),
                 'paging'     => true,
             );
@@ -175,7 +175,7 @@ class VSProductPublicController extends VSControllerPublic
 
         if (VSSetting::s(VSRequest::vs(0) . '_public_index_load_recent_products', 1)) {
             $filters = array(
-                'visibility' => array(VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH),
+                'visibility' => [VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH],
                 'limit'      => VSSetting::s(VSRequest::vs(0) . '_public_index_recent_limit', 12),
                 'paging'     => true,
             );
@@ -199,11 +199,8 @@ class VSProductPublicController extends VSControllerPublic
         $allProducts = $this->model->getItems();
         VSFileHandler::requestFeatured('Product', VSArray::keys($allProducts));
 
-        // For SEO and meta information
-        $titleTagSuffix = ($this->request->get('page') > 1) ? ' - ' . $this->lang->t('global_page', 'Trang') . ' ' . $this->request->get('page') : '';
-
         $this->view->setTitle($this->lang->t(VSRequest::vs(0) . '_page_title', 'Sản phẩm'));
-        $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . '_public_title_tag', 'Sản phẩm') . $titleTagSuffix);
+        $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . '_public_title_tag', 'Sản phẩm'));
         $this->view->setMetaDescription($this->lang->t(VSRequest::vs(0) . '_public_meta_description', 'Sản phẩm'));
         $this->view->setMetaKeyword($this->lang->t(VSRequest::vs(0) . '_public_meta_keyword', 'sản phẩm, san pham, shop online'));
         // Set canonical URL
@@ -248,7 +245,7 @@ class VSProductPublicController extends VSControllerPublic
                 $modelAttribute = VSModel::load('Attribute');
                 $modelAttribute->loadByObjects($products);
                 $modelAttribute->loadByObjects($categories);
-                $modelAttribute->loadByObjects(array($parentCategory->getId() => $parentCategory));
+                $modelAttribute->loadByObjects([$parentCategory->getId() => $parentCategory]);
             }
 
             // Get category path to build breadcrumb
@@ -380,18 +377,18 @@ class VSProductPublicController extends VSControllerPublic
         if (VSModule::checkInstall('Attribute')) {
             $modelAttribute = VSModel::load('Attribute');
             $modelAttribute->loadByObjects($products);
-            $modelAttribute->loadByObjects(array($category->getId() => $category));
+            $modelAttribute->loadByObjects([$category->getId() => $category]);
         }
 
-       // Get tags
-		$modelTag = VSModel::load('Tag');
-		$tags = $modelTag->getPopular(VSSetting::s(VSRequest::vs(0) . '_public_detail_tags_limit', 20), 'quantity');
-			
+        // Get tags
+        $modelTag = VSModel::load('Tag');
+        $tags     = $modelTag->getPopular(VSSetting::s(VSRequest::vs(0) . '_public_detail_tags_limit', 20), 'quantity');
+
         $this->view->make(array(
             'products'        => $products,
             'productCategory' => $category,
             'categories'      => $categories,
-			'tags'				=> $tags
+            'tags'            => $tags,
         ));
     }
 
@@ -419,7 +416,7 @@ class VSProductPublicController extends VSControllerPublic
                 $sameCategoryProducts = $this->model->getByCategoryIds(VSArray::keys($sameCategories), array(
                     'limit'         => VSSetting::s(VSRequest::vs(0) . '_public_detail_same_categories_limit', 12),
                     'load_category' => empty(VSSetting::s(VSRequest::vs(0) . '_public_detail_same_categories_load_category', 0)) ? false : true,
-                    'ignore_ids'    => array($product->getId()),
+                    'ignore_ids'    => [$product->getId()],
                 ));
 
                 $vars['sameCategoryProducts'] = $sameCategoryProducts;
@@ -439,7 +436,7 @@ class VSProductPublicController extends VSControllerPublic
         // Load attribute for products
         if (VSModule::checkInstall('Attribute')) {
             $modelAttribute = VSModel::load('Attribute');
-            $modelAttribute->loadByObjects(array($product->getId() => $product));
+            $modelAttribute->loadByObjects([$product->getId() => $product]);
 
             if (VSSetting::s(VSRequest::vs(0) . '_public_detail_load_attribute_for_related_products', 0)) {
                 $modelAttribute->loadByObjects($product->getRelatedProducts());
@@ -467,7 +464,7 @@ class VSProductPublicController extends VSControllerPublic
                 $this->view->addNav($product->getTitle(), $product->getItemSlug());
             }
 
-            if(VSSetting::s(VSRequest::vs(0).'_has_reviews', 0)) {
+            if (VSSetting::s(VSRequest::vs(0) . '_has_reviews', 0)) {
                 $modelReview = VSModel::load('Review');
                 $modelReview->loadByObject($product);
             }
@@ -478,7 +475,7 @@ class VSProductPublicController extends VSControllerPublic
             $metaDescription = $product->getDescription();
             // If user not input meta description, get article introduction
             if (empty($metaDescription)) {
-                $metaDescription = $product->getTitle().": ".VSString::stripTags(VSString::htmlDecode($product->getIntro()));
+                $metaDescription = $product->getTitle() . ": " . VSString::stripTags(VSString::htmlDecode($product->getIntro()));
             }
 
             // If user also not input introduction, cut it from the beginning of content
@@ -524,7 +521,7 @@ class VSProductPublicController extends VSControllerPublic
 
     public function search()
     {
-        $params = VSArray::removeKeys($this->request->get(), array('vs', 'page'));
+        $params = VSArray::removeKeys($this->request->get(), ['vs', 'page']);
         $title  = '';
 
         try {
@@ -565,10 +562,11 @@ class VSProductPublicController extends VSControllerPublic
                         $params['categories'] = [];
                     }
 
-                    $params['categories'] += array($params['category']);
+                    $params['categories'] += [$params['category']];
                 }
 
-                $params['visibility'] = array(VSProductVisibility::SEARCH, VSProductVisibility::CATALOG_SEARCH);
+                $params['visibility'] = [VSProductVisibility::SEARCH, VSProductVisibility::CATALOG_SEARCH];
+                $params['paging'] = true;
 
                 $products = $this->model->getAll($params);
             }
@@ -595,14 +593,14 @@ class VSProductPublicController extends VSControllerPublic
         }
 
         // Get tags
-		$modelTag = VSModel::load('Tag');
-		$tags = $modelTag->getPopular(VSSetting::s(VSRequest::vs(0) . '_public_detail_tags_limit', 20), 'quantity');
+        $modelTag = VSModel::load('Tag');
+        $tags     = $modelTag->getPopular(VSSetting::s(VSRequest::vs(0) . '_public_detail_tags_limit', 20), 'quantity');
 
         $this->view->render('Product/search', array(
             'products'  => $products,
             'keyword'   => $title,
             'totalRows' => $totalRows,
-			'tags'				=> $tags,
+            'tags'      => $tags,
         ));
     }
 
@@ -610,7 +608,7 @@ class VSProductPublicController extends VSControllerPublic
     {
         $parts = [];
         foreach ($params as $param => $value) {
-            if (in_array($param, array('vs', 'page'))) {
+            if (in_array($param, ['vs', 'page'])) {
                 continue;
             }
 
@@ -643,15 +641,15 @@ class VSProductPublicController extends VSControllerPublic
         $filters = VSArray::removeNull($filters, true);
 
         if (isset($filters['special_price']) && isset($filters['no_special_price'])) {
-            $filters = VSArray::removeKeys($filters, array('special_price', 'no_special_price'));
+            $filters = VSArray::removeKeys($filters, ['special_price', 'no_special_price']);
         }
         /*if (isset($filters['price_range'])
         && $filters['price_range'] == VSSetting::s('product_filter_price_min', 1000) . ',' . VSSetting::s('product_filter_price_max', 5000000)) {
-        $filters = VSArray::removeKeys($filters, array('price_range'));
+        $filters = VSArray::removeKeys($filters, ['price_range']);
         }*/
 
         $filterPath = $this->_buildFilterPath($filters, [
-            'visibility', 'limit','paging'
+            'visibility', 'limit', 'paging',
         ]);
 
         // if(!empty($this->request->post())) $filterPath .= '?'.$this->__buildParameters($this->request->post());
@@ -662,11 +660,11 @@ class VSProductPublicController extends VSControllerPublic
     private function __parseSorting($sort)
     {
         $sorts = array(
-            'popular'       => array('order' => 'DESC'),
-            'price_lowest'  => array('price' => 'ASC'),
-            'price_highest' => array('price' => 'DESC'),
-            'name_az'       => array('title' => 'ASC'),
-            'name_za'       => array('title' => 'DESC'),
+            'popular'       => ['order' => 'DESC'],
+            'price_lowest'  => ['price' => 'ASC'],
+            'price_highest' => ['price' => 'DESC'],
+            'name_az'       => ['title' => 'ASC'],
+            'name_za'       => ['title' => 'DESC'],
         );
 
         return $sorts[$sort];
@@ -691,10 +689,10 @@ class VSProductPublicController extends VSControllerPublic
             $template = 'filter';
         }
 
-        $filters['visibility'] = array(VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH);
+        $filters['visibility'] = [VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH];
 
         // if($sort = $this->request->get('sort')) $filters['sort'] = $this->__parseSorting($sort);
-        // else $filters['sort']       = array('updated_at' => 'DESC');
+        // else $filters['sort']       = ['updated_at' => 'DESC'];
 
         if ($limit = $this->request->get('pagesize')) {
             $filters['limit'] = $limit;
@@ -738,18 +736,18 @@ class VSProductPublicController extends VSControllerPublic
 
         // Build filter path
         $filterPath = $this->_buildFilterPath($filters, [
-            'visibility', 'limit','paging'
+            'visibility', 'limit', 'paging',
         ]);
 
-        $canonicalPath = VSPath::getAlias('product/filter'.$filterPath, 1);
-        $this->view->setCanonical(VSURL::base().$canonicalPath);
+        $canonicalPath = VSPath::getAlias('product/filter' . $filterPath, 1);
+        $this->view->setCanonical(VSURL::base() . $canonicalPath);
         // Build language key
-        $languageKey = str_replace(['/',':',','], '_', $filterPath);
-        $this->view->setTitleTag($this->lang->t('product_filter_title_tag'.$languageKey, 'Lọc sản phẩm'));
-        $this->view->setMetaDescription($this->lang->t('product_filter_desc_tag'.$languageKey, 'Lọc sản phẩm'));
+        $languageKey = str_replace(['/', ':', ','], '_', $filterPath);
+        $this->view->setTitleTag($this->lang->t('product_filter_title_tag' . $languageKey, 'Lọc sản phẩm'));
+        $this->view->setMetaDescription($this->lang->t('product_filter_desc_tag' . $languageKey, 'Lọc sản phẩm'));
 
         $modelTag = VSModel::load('Tag');
-		$tags = $modelTag->getPopular(VSSetting::s(VSRequest::vs(0) . '_public_detail_tags_limit', 20), 'quantity');
+        $tags     = $modelTag->getPopular(VSSetting::s(VSRequest::vs(0) . '_public_detail_tags_limit', 20), 'quantity');
 
         $this->view->addNav($this->lang->t('product_filter_title_tag'));
         $this->view->render('Product/' . $template, array(
@@ -758,7 +756,7 @@ class VSProductPublicController extends VSControllerPublic
             'filterItems' => $filters,
             'filterPath'  => $filterPath,
             'totalRows'   => $this->model->getTotalRows(),
-			'tags'				=> $tags,
+            'tags'        => $tags,
         ));
     }
 
@@ -869,12 +867,12 @@ class VSProductPublicController extends VSControllerPublic
             }
 
             $dataFilters = array(
-                'visibility' => array(VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH),
-                'sort'       => array('updated_at' => 'DESC'),
+                'visibility' => [VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH],
+                'sort'       => ['updated_at' => 'DESC'],
                 'limit'      => VSSetting::s(VSRequest::vs(0) . '_attributeitem_limit', 12),
             );
             if (!empty($groupId)) {
-                $dataFilters['attribute_groups'] = array($groupId);
+                $dataFilters['attribute_groups'] = [$groupId];
             }
 
             $products = $this->model->getByAttributeValue($attribute, $id, $dataFilters);

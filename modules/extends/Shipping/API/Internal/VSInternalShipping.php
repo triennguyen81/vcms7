@@ -39,14 +39,14 @@ class VSInternalShipping extends VSShipping implements VSShippingInterface {
         if(empty($areas)) return false;
 
         $modelCategory = VSModel::load("Category");
-        $categories = $modelCategory->getByTitle($areas,array('left DESC'));
+        $categories = $modelCategory->getByTitle($areas,['left DESC']);
 
         if(empty($categories)) return false;
 
         $modelProduct = VSModel::load("Product");
         $filters = array(
             'limit' => 1,
-            'sort' => array('price' => "ASC")
+            'sort' => ['price' => "ASC"]
         );
 
         $product = current($modelProduct->getByCategoryIds(VSArray::keys($categories), $filters));
@@ -61,7 +61,7 @@ class VSInternalShipping extends VSShipping implements VSShippingInterface {
         return $shipping;
     }
 
-    public function calculate($data = array()){
+    public function calculate($data = []){
     }
 
     public function getAreas($areaId = 0, $customVar = null){

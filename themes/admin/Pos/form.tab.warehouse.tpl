@@ -9,7 +9,7 @@
                     <div class="input-group-addon">
                         <i class="fa fa-calendar"></i>
                     </div>
-                   <input type="text" placeholder="{% lang noedit warehouse_deposit_today = 'Hôm nay' %}" class="datepicker form-control" name="warehouse[date]" />
+                   <input type="text" placeholder="{% lang noedit warehouse_deposit_today = 'Hôm nay' %}" class="date-picker form-control" name="warehouse[date]" />
                 </div>
             </div>
             <div class="col-md-8 col-sm-12 col-xs-8">

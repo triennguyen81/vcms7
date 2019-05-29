@@ -143,9 +143,9 @@ class VSLanguageBackendController extends VSControllerBackend
         try {
             $this->lang->set($key, $value);
             $value = $this->lang->t($key);
-            VSJson::response(array('value' => $value));
+            VSJson::response(['value' => $value]);
         } catch (VSException $e) {
-            VSJson::response(array('status' => 'error', 'msg' => $e->message()));
+            VSJson::response(['status' => 'error', 'msg' => $e->message()]);
         }
     }
 
@@ -165,7 +165,7 @@ class VSLanguageBackendController extends VSControllerBackend
 
     private function __doSearching($keyword, $langType, $languageId)
     {
-        $langItems = array();
+        $langItems = [];
 
         try {
             $langItems = $this->model->searchValue($keyword, $langType, $languageId);
@@ -227,7 +227,7 @@ class VSLanguageBackendController extends VSControllerBackend
         $key        = $this->request->post('key');
         $value      = $this->request->post('value');
         $languageId = $this->request->post('language_id');
-        $result     = array('status' => true, 'message' => '');
+        $result     = ['status' => true, 'message' => ''];
 
         try {
             $language     = $this->model->getItem($languageId);
@@ -279,7 +279,7 @@ class VSLanguageBackendController extends VSControllerBackend
 
             if (empty($defaultLanguage)) {
                 $msg = sprintf($this->lang->t('language_no_default', 'Ngôn ngữ mặc định với mã %s chưa tồn tại, vui lòng thay đổi mã mặc định trong cấu hình hoặc tạo ngôn ngữ với mã này'), $defaultLangCode);
-                $this->view->render('language/error', array('error' => $msg));
+                $this->view->render('language/error', ['error' => $msg]);
                 return;
             }
 
@@ -298,7 +298,7 @@ class VSLanguageBackendController extends VSControllerBackend
                 'langitems' => $langItems,
             ));
         } catch (VSException $e) {
-            $this->view->render('language/error', array('error' => $e->message()));
+            $this->view->render('language/error', ['error' => $e->message()]);
         }
     }
 
@@ -434,7 +434,7 @@ class VSLanguageBackendController extends VSControllerBackend
     {
         $languages = $this->model->getAll();
 
-        $this->view->render('Language/index', array('languages' => $languages));
+        $this->view->render('Language/index', ['languages' => $languages]);
     }
 
     public function postIndex()

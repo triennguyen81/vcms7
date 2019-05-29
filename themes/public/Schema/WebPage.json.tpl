@@ -8,4 +8,8 @@
     {% if article is not empty %},
     "mainEntity": {% include 'Schema/Article.json.tpl' %}
     {% endif %}
+    {% if REQUEST.vs(0) in ['article','product'] and REQUEST.vs(1) != 'detail' %},
+        {% if REQUEST.vs(0) == 'product' %}{% set listItems = products %}{% else %}{% set listItems = articles %}{% endif %}
+        "mainEntity": {% include 'Schema/ItemList.tpl' %}
+    {% endif %}
 }

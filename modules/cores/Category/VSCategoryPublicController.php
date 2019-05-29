@@ -76,11 +76,11 @@ class VSCategoryPublicController extends VSControllerPublic
     public function postChildren()
     {
         $id     = $this->request->vs(2);
-        $result = array('status' => true, 'message' => '');
+        $result = ['status' => true, 'message' => ''];
         try {
             $categories = $this->model->getChildren($id);
 
-            $data  = array();
+            $data  = [];
             $count = 0;
             foreach ($categories as $category) {
                 $data[$count++] = array(

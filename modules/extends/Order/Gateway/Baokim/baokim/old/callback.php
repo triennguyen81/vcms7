@@ -1,6 +1,6 @@
 <?php
 
-// public function verifyResponseUrl($url_params = array())
+// public function verifyResponseUrl($url_params = [])
 // {
 // if(empty($url_params['checksum'])){
 // echo "invalid parameters: checksum is missing";

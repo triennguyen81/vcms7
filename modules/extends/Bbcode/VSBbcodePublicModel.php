@@ -14,8 +14,8 @@ class VSBBcodePublicModel extends VSModelPublic {
      protected $_primaryKey     = 'bbcodes_id';
      protected $_fieldPrefix    = 'bbcodes_';
 
-     public function getForParsing($filters = array()) {
-         $data = $this->get(array(),array(
+     public function getForParsing($filters = []) {
+         $data = $this->get([],array(
              $this->_fieldPrefix.'type' => 0
          ));
 

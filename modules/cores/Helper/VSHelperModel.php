@@ -37,7 +37,7 @@ class VSHelperModel extends VSModelBackend
         }
 
         $helperPath = $this->__getHelperPath();
-        $helperData = $this->get(array(), array(
+        $helperData = $this->get([], array(
             $this->_fieldPrefix . 'path'   => $helperPath,
             $this->_fieldPrefix . 'status' => 1,
         ));
@@ -86,14 +86,14 @@ class VSHelperModel extends VSModelBackend
 
     public function getAll($getActive = false)
     {
-        $elms = array();
+        $elms = [];
         if ($getActive) {
-            $elms['where'] = array($this->_fieldPrefix . 'status' => 1);
+            $elms['where'] = [$this->_fieldPrefix . 'status' => 1];
         }
         $elms['order'] = $this->_fieldPrefix . 'path';
 
         $helperData = $this->getPagingData($elms);
-        $helpers    = array();
+        $helpers    = [];
         foreach ($helperData as $k => $v) {
             $helper                    = clone $this->_entity->init($v);
             $helpers[$helper->getId()] = $helper;

@@ -16,7 +16,7 @@ class VSBookingEntity extends VSEntity {
         return $this->__date;
     }
 
-    public function init($data = array(), $fieldPrefix = '') {
+    public function init($data = [], $fieldPrefix = '') {
         parent::init($data, $fieldPrefix);
 
         try {

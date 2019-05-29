@@ -17,15 +17,15 @@ class VSArticleEntity extends VSEntity
      * @var VSAdminEntity
      */
     private $__author   = null;
-    private $__tagNames = array();
+    private $__tagNames = [];
     /**
      * Store tags entity
-     * @var array( key => value )
+     * @var [ key => value ]
      */
-    private $__tags = array();
+    private $__tags = [];
 
-    protected $__products = array();
-    private $__articles   = array();
+    protected $__products = [];
+    private $__articles   = [];
     /**
      * View object.
      * @var VSArticleViewEntity
@@ -33,9 +33,9 @@ class VSArticleEntity extends VSEntity
     private $__tracking = null;
     /**
      * Store custom attributes and theirs values
-     * @var array( key => value )
+     * @var [ key => value ]
      */
-    private $__attributes = array();
+    private $__attributes = [];
     private $__publishedAt = null;
     private $__review = null;
     private $__logs = [];
@@ -153,17 +153,21 @@ class VSArticleEntity extends VSEntity
         $this->__articles[$article->getId()] = $article;
     }
 
-    public function addArticles($articles = array())
+    public function addArticles($articles = [])
     {
         $this->__articles = $articles;
     }
 
+    public function hasProducts() {
+        return !empty($this->__products);
+    }
+    
     public function products()
     {
         return $this->__products;
     }
 
-    public function addProducts($products = array())
+    public function addProducts($products = [])
     {
         if (empty($products)) {
             return;
@@ -207,9 +211,9 @@ class VSArticleEntity extends VSEntity
         return implode(', ', $this->__tagNames);
     }
 
-    public function addTagNames($tagNames = array())
+    public function addTagNames($tagNames = [])
     {
-        if (!is_array($tagNames)) {
+        if (!is_[$tagNames]) {
             return;
         }
 
@@ -221,7 +225,7 @@ class VSArticleEntity extends VSEntity
         return $this->__tags;
     }
 
-    public function addTags($tags = array())
+    public function addTags($tags = [])
     {
         if (!VSArray::valid($tags)) {
             return;

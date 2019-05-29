@@ -238,7 +238,7 @@
 $(document).ready(function() {
 	initVSBox();
 	$vsAdmin.initCheck();
-	initVSSelect();
+	$vsAdmin.initSelect();
 });
 </script>
 

@@ -30,7 +30,7 @@ trait VSLabelModelTrait {
         $key    = strtolower($moduleName);
         $root = $this->getRoot();
 
-        $data   = $this->get(array(), array(
+        $data   = $this->get([], array(
             $this->_fieldPrefix .'parent_id' => $root->getId(),
             $this->_fieldPrefix.'key'        => $key
         ));

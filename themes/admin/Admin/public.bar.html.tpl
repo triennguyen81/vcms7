@@ -1,4 +1,5 @@
 <link href="{{ ADMIN_THEME_URL }}assets/css/admin.css" rel="stylesheet"/>
+<link href="{{ GLOBAL_ASSETS_URL }}fonts/Myriad.css" rel="stylesheet"/>
 <div class="admin-panel hidden-xs">
     <ul>
         <li><a href="{{ ADMIN_URL }}"><i class="fa fa-sign-in"></i> {% lang admin_page = 'Trang quản trị' %}</a></li>
@@ -54,7 +55,7 @@
     {% endif %}
     <div id="path-panel" class="admin-bar-panel">
         <form id="frm-path" action="{{ ADMIN_URL }}path/index" method="post">
-            <input type="hidden" name="language_code" value="{{ LANG.getContentLanguage.getCode }}" />
+            <input type="hidden" name="language_code" value="{{ langCode }}" />
             <div class="col-md-4">
                 <p class="help-block">{% lang admin_bar_path_help = 'Chức năng này được sử dụng để chuyển hướng đường dẫn đến đường dẫn mới. Nhập vào đường dẫn mà bạn muốn chuyển hướng đến đường dẫn đích mới.' %}</p>
                 <div class="form-group">

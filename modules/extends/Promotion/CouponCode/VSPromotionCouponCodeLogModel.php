@@ -61,7 +61,7 @@ class VSPromotionCouponCodeLogModel extends VSModelBackend
     public function getCodeByOrder($orderId = 0)
     {
         if (empty($orderId)) {
-            return array();
+            return [];
         }
 
         if (is_array($orderId)) {
@@ -69,7 +69,7 @@ class VSPromotionCouponCodeLogModel extends VSModelBackend
             'FROM ' . $this->_tableName . ' ' .
             'WHERE ' . $this->_fieldPrefix . 'order_id IN (' . implode(',', $orderId) . ')';
             $data  = $this->query($sql);
-            $codes = $codeIds = array();
+            $codes = $codeIds = [];
 
             foreach ($data as $v) {
                 $codeIds[]                                   = $v[$this->_fieldPrefix . 'code_id'];
@@ -82,7 +82,7 @@ class VSPromotionCouponCodeLogModel extends VSModelBackend
                 'WHERE ' . $this->_couponCodeObjectPrefix . 'code_id IN (' . implode(',', $codeIds) . ')';
 
                 $dataObject = $this->query($sql);
-                $listObject = array();
+                $listObject = [];
 
                 foreach ($dataObject as $v) {
                     $listObject[$v[$this->_couponCodeObjectPrefix . 'code_id']][$v[$this->_couponCodeObjectPrefix . 'object_type']][] = $v[$this->_couponCodeObjectPrefix . 'object_id'];
@@ -101,8 +101,8 @@ class VSPromotionCouponCodeLogModel extends VSModelBackend
         }
 
         $data = $this->get(
-            array($this->_fieldPrefix . 'code_id'),
-            array($this->_fieldPrefix . 'order_id' => $orderId),
+            [$this->_fieldPrefix . 'code_id'],
+            [$this->_fieldPrefix . 'order_id' => $orderId],
             'LIMIT 0,1'
         );
 
@@ -110,10 +110,10 @@ class VSPromotionCouponCodeLogModel extends VSModelBackend
             $modelCouponCode = VSModel::load($this, 'CouponCode');
             $code            = $modelCouponCode->getItem($data[0][$this->_fieldPrefix . 'code_id']);
 
-            $dataObject = $this->get(array(), array(
+            $dataObject = $this->get([], array(
                 $this->_couponCodeObjectPrefix . 'code_id' => $code->getId(),
             ), 'LIMIT 0,1', $this->_tableCouponCodeObject);
-            $listObject = array();
+            $listObject = [];
 
             foreach ($dataObject as $v) {
                 $listObject[$v[$this->_couponCodeObjectPrefix . 'code_id']][$v[$this->_couponCodeObjectPrefix . 'object_type']][] = $v[$this->_couponCodeObjectPrefix . 'object_id'];
@@ -126,7 +126,7 @@ class VSPromotionCouponCodeLogModel extends VSModelBackend
             return $code;
         }
 
-        return array();
+        return [];
     }
 
     public function countCodeUsedByUser($codeId = 0, $userId = 0)

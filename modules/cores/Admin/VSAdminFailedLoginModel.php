@@ -24,16 +24,16 @@ class VSAdminFailedLoginModel extends VSModelBackend
      * Throttle settings for failed login.
      * @var array (failed login time => seconds)
      */
-    private $__throttleSettings = array(3 => 300, 5 => 1800, 10 => 3600);
+    private $__throttleSettings = [3 => 300, 5 => 1800, 10 => 3600];
 
     /**
      * Load failed login to list of admins.
      * @param  array  $admins - List of VSAdminEntity.
      * @return array - List of VSFailedLoginEntity.
      */
-    public function loadByAdmins($admins = array()) {
-        if(empty($admins)) return array();
-        
+    public function loadByAdmins($admins = []) {
+        if(empty($admins)) return [];
+
         $sql = 'SELECT * FROM '.$this->_tableName.'
             WHERE '.$this->_fieldPrefix.'admin_id IN ('.VSString::implode(',', VSArray::keys($admins)).')
             ORDER BY '.$this->_fieldPrefix.'lock_until DESC, '.$this->_primaryKey.' DESC';
@@ -59,7 +59,7 @@ class VSAdminFailedLoginModel extends VSModelBackend
      */
     public function getLast($adminId = 0)
     {
-        $data = $this->first(array(), array($this->_fieldPrefix . 'admin_id' => intval($adminId)));
+        $data = $this->first([], [$this->_fieldPrefix . 'admin_id' => intval($adminId)]);
 
         if (empty($data)) {
             return false;
@@ -137,7 +137,7 @@ class VSAdminFailedLoginModel extends VSModelBackend
             return;
         }
 
-        return $this->massDelete(array($this->_fieldPrefix . 'admin_id' => intval($adminId)));
+        return $this->massDelete([$this->_fieldPrefix . 'admin_id' => intval($adminId)]);
     }
 
     /**

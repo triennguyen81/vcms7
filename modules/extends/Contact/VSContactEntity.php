@@ -7,9 +7,9 @@ class VSContactEntity extends VSEntity
 {
 	/**
      * Store custom attributes and theirs values
-     * @var array( key => value )
+     * @var [ key => value ]
      */
-    private $__attributes    = array();
+    private $__attributes    = [];
 
     public function attributes() {
         return $this->__attributes;

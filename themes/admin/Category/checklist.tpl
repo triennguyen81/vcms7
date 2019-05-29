@@ -20,7 +20,7 @@ ul.check-list {
     {% set listyle = '' %}
         {% if row.getLevel > 0 %}{% set listyle = ' style="padding-left: ' ~ (row.getLevel*19) ~ 'px;"' %}{% endif %}
         <li{{ listyle | raw }} id="category-{{ row.getId }}">
-            <input{{ data.childOf(row.getId) ? ' checked="checked"' }} {% if data.getId %}data-id="{{ row.getId }}" data-object="{{ data.getModuleName }}" data-object-id="{{ data.getId }}"{% else %}name="{{ categoryPrefix }}categories[]"{% endif %} value="{{ row.getId }}" type="checkbox" class="{{ data.getId?'category-autosave ':''}}minimal" /> &nbsp; {{ row.getCategoryTitle(0,'') }}
+            <input{{ data.childOf(row.getId) or row.getId in REQUEST.get('categories')? ' checked="checked"' }} {% if data.getId %}data-id="{{ row.getId }}" data-object="{{ data.getModuleName }}" data-object-id="{{ data.getId }}"{% else %}name="{{ categoryPrefix }}categories[]"{% endif %} value="{{ row.getId }}" type="checkbox" class="{{ data.getId?'category-autosave ':''}}minimal" /> &nbsp; {{ row.getCategoryTitle(0,'') }}
             {% if categorySize > 100 %}
             <i data-level="{{ row.getLevel }}" data-id="{{ row.getId }}" class="text-green category-expand fa fa-plus-circle"></i>
             <i style="display:none;" data-id="{{ row.getId }}" class="text-green category-check fa fa-check-circle"></i>

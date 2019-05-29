@@ -80,7 +80,7 @@ curl_close($ch);
 
 // Extract the available receipt fields from the VPC Response
 // If not present then let the value be equal to 'No Value Returned'
-$map = array();
+$map = [];
 
 // process response if no errors
 if (strlen($message) == 0) {

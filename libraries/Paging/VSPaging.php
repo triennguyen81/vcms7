@@ -17,13 +17,25 @@ class VSPaging
     private static $__elements  = [];
     private static $__maxDisplayPage  = 5;
     private static $__checkPage       = true;
-    private static $__hasPaging = false;
+    private static $__hasBuilt = false;
     private static $__parameterString = '';
 
     private static $__currentPage = 1;
     private static $__totalPage = 1;
     private static $__totalRows = 0;
     private static $__pageSize = 0;
+
+    /**
+     * Get number of rows in current page
+     * @return integer
+     */
+    public function getRows() {
+        if(!$this->isLastPage()) {
+            return self::$__pageSize;
+        }
+
+        return self::$__totalRows - ((self::$__totalPage-1)*self::$__pageSize);
+    }
 
     public function getParameterString() {
         return self::$__parameterString;
@@ -35,8 +47,8 @@ class VSPaging
         return $this;
     }
 
-    public function hasPaging() {
-        return self::$__hasPaging;
+    public function hasBuilt() {
+        return self::$__hasBuilt;
     }
 
     public function getTotalPage() {
@@ -159,7 +171,7 @@ class VSPaging
     {
         self::$__elements = [];
         self::$__totalRows = $totalRow;
-        self::$__hasPaging = true;
+        self::$__hasBuilt = true;
         // Make sure value is int value or implicit action
         $totalRow = intval($totalRow);
         $pageSize = intval($pageSize);

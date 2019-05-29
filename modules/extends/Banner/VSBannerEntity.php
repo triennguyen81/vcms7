@@ -12,7 +12,7 @@
 class VSBannerEntity extends VSEntity
 {
     private static $__instance = null;
-    private $__images = array();
+    private $__images = [];
 
     public function hasImage($fileId = 0) {
         if(isset($this->__images[$fileId])) return true;
@@ -27,7 +27,7 @@ class VSBannerEntity extends VSEntity
         return $this->__images[$fileId];
     }
 
-    public function addImages($images = array()) {
+    public function addImages($images = []) {
         $this->__images = $images;
     }
     /**

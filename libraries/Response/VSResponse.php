@@ -144,7 +144,7 @@ class VSResponse
 
     public static function xml($xml = "")
     {
-        header("Content-Type: application/xml; charset=UTF-8");
+        header('Content-Type: application/xml; charset=UTF-8');
 
         if(!empty($xml)) echo $xml;
     }

@@ -19,7 +19,7 @@ class VSProductTrackingModel extends VSModelBackend {
      public function increaseBought(VSProductEntity $product, $quantity = 0) {
          $tracking = $this->getTodayByProduct($product);
          $tracking->setBought($tracking->getBought()+VSNumber::parseInt($quantity));
-         $this->edit($tracking->getId(), array('bought' => $tracking->getBought()));
+         $this->edit($tracking->getId(), ['bought' => $tracking->getBought(]));
 
          $product->setTracking($tracking);
 
@@ -29,7 +29,7 @@ class VSProductTrackingModel extends VSModelBackend {
      public function getTodayByProduct(VSProductEntity $product) {
          // Get today tracking
          $today = VSDateTime::create()->format('Y-m-d');
-         $data = $this->get(array(),array(
+         $data = $this->get([],array(
              $this->_fieldPrefix.'product_id' => $product->getId(),
              $this->_fieldPrefix.'date' => $today
          ));
@@ -59,7 +59,7 @@ class VSProductTrackingModel extends VSModelBackend {
 
          $tracking = $this->getTodayByProduct($product);
          $tracking->setViews($tracking->getViews()+1);
-         $this->edit($tracking->getId(), array('views' => $tracking->getViews()));
+         $this->edit($tracking->getId(), ['views' => $tracking->getViews(]));
 
          $product->setTracking($tracking);
 
@@ -90,16 +90,16 @@ class VSProductTrackingModel extends VSModelBackend {
 
      public function getAll($active = false)
      {
-        //  $elements = array();
-        //  $where    = array($this->_fieldPrefix . '' => );
+        //  $elements = [];
+        //  $where    = [$this->_fieldPrefix . '' => ];
         //  if ($active) {
-        //      $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
+        //      $where = array_merge($where, [$this->_fieldPrefix . 'status' => 1]);
         //  }
         //  $elements['where'] = $where;
         //  $elements['pagesize'] = ;
          //
         //  $data     = $this->getPagingData($elements);
-        //  $items = array();
+        //  $items = [];
         //  foreach ($data as $k => $v) {
         //      $item                     = clone $this->_entity->init($v);
         //      $items[$item->getId()] = $item;

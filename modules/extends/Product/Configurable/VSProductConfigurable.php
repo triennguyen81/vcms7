@@ -65,9 +65,9 @@ class VSProductConfigurable {
         $attributeIds = $this->request->get('configurable_attributes');
         $attributeGroupId = $this->request->get('configurable_attribute_group');
 
-        $attributeGroups = array();
+        $attributeGroups = [];
         $attributeGroup = null;
-        $attributes = array();
+        $attributes = [];
         if (VSModule::checkInstall("Attribute")) {
             $isAttributeInstalled = true;
 
@@ -141,7 +141,7 @@ class VSProductConfigurable {
 
         } catch (VSException $e) {
             $attribute      = null;
-            $attributeItems = array();
+            $attributeItems = [];
         }
 
         $this->view->render('Product/Configurable/attribute.items', array(
@@ -158,14 +158,14 @@ class VSProductConfigurable {
      * @param array $attributeItems - List of VSAttributeItemEntity.
      * @return array - Built data
      */
-    private function __buildProducts(&$postData = array(), $attributeItems = array())
+    private function __buildProducts(&$postData = [], $attributeItems = [])
     {
         $attributeId = VSArray::shift($postData['attributes']);
 
         $title      = "";
         $sku        = "";
-        $data       = array();
-        $returnData = array();
+        $data       = [];
+        $returnData = [];
         // Deepest processing
         if (empty($postData['attributes'])) {
             $title = $postData['product_title'];
@@ -194,7 +194,7 @@ class VSProductConfigurable {
                     unset($row['sku']);
                 }
 
-                $loopData                              = array();
+                $loopData                              = [];
                 $loopData['title']                     = $title . "-" . $attributeItems[$attributeItemId]->getTitle();
                 $loopData['sku']                       = $sku . $attributeItems[$attributeItemId]->getId();
                 $loopData['attribute_' . $attributeId] = $attributeItemId;
@@ -223,7 +223,7 @@ class VSProductConfigurable {
         // List of selected attributes
         $attributes     = $modelAttribute->getByIds($postData['attributes']);
 
-        $attributeItemIds = array();
+        $attributeItemIds = [];
         foreach ($postData['attributes'] as $key => $attributeId) {
             if (!isset($postData['attribute_' . $attributeId])) {
                 unset($postData['attributes'][$key]);
@@ -253,10 +253,10 @@ class VSProductConfigurable {
     {
         $data = $this->request->post();
         $attributeGroupId = $data['attribute_group_id'];
-        $result = array('status' => true);
+        $result = ['status' => true];
 
         try {
-            $productIds = array();
+            $productIds = [];
             foreach($data['products'] as $productData) {
                 $productData['slug'] = VSPath::getInstance()->doSlug($productData['title']);
                 $productData['attribute_group_select'] = $attributeGroupId;
@@ -292,7 +292,7 @@ class VSProductConfigurable {
     }
 
     private function __remove() {
-        $result = array('status' => true, 'message' => '');
+        $result = ['status' => true, 'message' => ''];
         $productId = $this->request->post('id');
 
         try {

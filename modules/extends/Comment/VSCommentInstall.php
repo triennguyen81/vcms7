@@ -33,7 +33,7 @@ class VSCommentInstall extends VSInstaller implements VSInstallerInterface
         $this->_setClass($this);
         $this->_setVersion("1.2"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.5"); // Compatible version of CMS
-        // $this->_setDependencies(array('Category','Admin'));
+        // $this->_setDependencies(['Category','Admin']);
         // ->_setParentClass('SampleClass');
         parent::__construct();
     }
@@ -56,7 +56,7 @@ class VSCommentInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('item_id')->setInt(11)->unsigned()->addComment('Id đối tượng')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addIndex('title')->fullText()
-                ->addIndex(array('object_type', 'item_id'))
+                ->addIndex(['object_type', 'item_id'])
         ->addVersion('1.1')
             ->addTable('comments')
                 ->addColumn('rate')->setTinyInt(2)->notNull()->addComment('Chỉ số đánh giá bình luận')

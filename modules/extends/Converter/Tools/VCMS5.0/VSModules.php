@@ -12,11 +12,11 @@
 class VSConverterModule
 {
     const LIST_MODS = array(
-        'advisory' => array('Contact'),
-        'contact'  => array('Contact'),
-        'news'     => array('Article'),
-        'product'  => array('Article', 'Product'),
-        'page'     => array('Article'),
-        'file'     => array('File'),
+        'advisory' => ['Contact'],
+        'contact'  => ['Contact'],
+        'news'     => ['Article'],
+        'product'  => ['Article', 'Product'],
+        'page'     => ['Article'],
+        'file'     => ['File'],
     );
 }

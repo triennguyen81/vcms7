@@ -74,6 +74,23 @@ class VSArticleModel extends VSModelBackend
         return $this->parseEntities($data);
     }
 
+    public function migrateAll($fromClass = '', $toClass = '') {
+        if (empty($fromClass) || empty($toClass)) {
+            throw new VSException('Không thể di chuyển module rỗng', 'article_migrate_all_empty');
+        }
+
+        $result = $this->update(
+            [ $this->_fieldPrefix . 'virtual' => $toClass ],
+            [ $this->_fieldPrefix.'virtual' => $fromClass ]
+        );
+
+        if (false === $result) {
+            throw new VSException('Có lỗi xảy ra trong quá trình chuyển bài viết', 'article_migrate_error');
+        }
+
+        return $result;
+    }
+
     public function migrate($moduleClass = '', $articleIds = [])
     {
         if (empty($moduleClass) || empty($articleIds)) {
@@ -83,8 +100,8 @@ class VSArticleModel extends VSModelBackend
         $count = 0;
         foreach ($articleIds as $id) {
             $result = $this->update(
-                array($this->_fieldPrefix . 'virtual' => $moduleClass),
-                array($this->_primaryKey => $id)
+                [$this->_fieldPrefix . 'virtual' => $moduleClass],
+                [$this->_primaryKey => $id]
             );
 
             if ($result === false) {
@@ -119,7 +136,7 @@ class VSArticleModel extends VSModelBackend
         'AND o.' . $this->_objectPrefix . 'object_id=? ' .
         'ORDER BY a.' . $this->_fieldPrefix . 'published_at DESC,' . $this->_primaryKey . ' DESC';
 
-        $data = $this->query($sql, array($moduleName, $objectId));
+        $data = $this->query($sql, [$moduleName, $objectId]);
 
         $articles = $this->parseEntities($data);
 
@@ -150,7 +167,7 @@ class VSArticleModel extends VSModelBackend
             $sql .= ' AND ' . $this->_objectPrefix . 'article_id IN (' . VSString::implode(',', $articleIds) . ')';
         }
 
-        $result = $this->query($sql, array($moduleName, $objectId));
+        $result = $this->query($sql, [$moduleName, $objectId]);
         if ($result === false) {
             throw new VSException(__METHOD__ . ' - Deleting related products error. Query: ' . $sql);
         }
@@ -175,6 +192,11 @@ class VSArticleModel extends VSModelBackend
         }
 
         if (!empty($data['publish'])) {
+            // If user choose publish time but won't choose date, get current date
+            if(empty($data['start_date'])) {
+                $data['start_date'] = VSDateTime::create()->format('d/m/Y');
+            }
+
             $inputDatetime = $data['start_date'] . ' ' . $data['hour'] . ':' . $data['minute'] . ':00';
             $datetime      = VSDateTime::createFromFormat(
                 VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $inputDatetime);
@@ -258,6 +280,11 @@ class VSArticleModel extends VSModelBackend
         if (empty($data['publish'])) {
             $datetime = VSDateTime::create();
         } else {
+            // If user choose publish time but won't choose date, get current date
+            if(empty($data['start_date'])) {
+                $data['start_date'] = VSDateTime::create()->format('d/m/Y');
+            }
+
             $inputDatetime = $data['start_date'] . ' ' . $data['hour'] . ':' . $data['minute'] . ':00';
             $datetime      = VSDateTime::createFromFormat(
                 VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $inputDatetime);
@@ -442,7 +469,7 @@ class VSArticleModel extends VSModelBackend
                     continue;
                 }
 
-                if (is_array($value)) {
+                if (is_[$value]) {
                     $whereArr[] = '`' . $this->_fieldPrefix . $field . '` IN (' . VSString::implode(',', $value, '\'%s\'') . ')';
                     continue;
                 }
@@ -486,7 +513,7 @@ class VSArticleModel extends VSModelBackend
                 $filters['sort'] = VSArray::removeNull($filters['sort']);
 
                 if (!empty($filters['sort'])) {
-                    $order = ' ORDER BY ' . $this->_buildSortQuery($filters['sort']);
+                    $order = ' ' . $this->_buildSortQuery($filters['sort']);
                 }
             }
         }
@@ -550,11 +577,6 @@ class VSArticleModel extends VSModelBackend
             $requestModule = $filters['module'];
         }
 
-        $categories = [];
-        if (!empty($requestModule)) {
-            $categories = $modelCategory->getByModule($requestModule);
-        }
-
         // Virtual filter
         // Custom filter
         if ($this->virtualFilter && !empty($requestModule) && $this->_entity->hasField('virtual')) {
@@ -594,7 +616,7 @@ class VSArticleModel extends VSModelBackend
             }
 
             if (!empty($filters['sort'])) {
-                $order = 'ORDER BY ' . $this->_buildSortQuery($filters['sort']);
+                $order = $this->_buildSortQuery($filters['sort']);
             }
         }
 
@@ -631,7 +653,11 @@ class VSArticleModel extends VSModelBackend
             $articles = $this->parseEntities($data);
         }
 
-        $modelCategoryObject->mapItems($articles, $categories);
+        $categories = [];
+        if (!empty($requestModule) && VSSetting::s($requestModule.'_show_categories',0)) {
+            $categories = $modelCategory->getByModule($requestModule);
+            $modelCategoryObject->mapItems($articles, $categories);
+        }
 
         return $articles;
     }

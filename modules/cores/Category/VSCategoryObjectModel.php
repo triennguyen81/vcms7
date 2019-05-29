@@ -70,7 +70,7 @@ class VSCategoryObjectModel extends VSModelBackend
      * @param $categoryIds (array) - array of categories' id.
      * @return boolean.
      */
-    public function addToItem($categoryIds = array(), $object = null, $objectId = 0)
+    public function addToItem($categoryIds = [], $object = null, $objectId = 0)
     {
         // If categories' ids is empty, nothing to do next
         if (empty($categoryIds)) {
@@ -99,8 +99,8 @@ class VSCategoryObjectModel extends VSModelBackend
             $this->_fieldPrefix . 'object_id'   => $objectId,
         );
 
-        $stringValues = array();
-        $values       = array();
+        $stringValues = [];
+        $values       = [];
         foreach ($categoryIds as $id) {
             $data[$this->_fieldPrefix . 'category_id'] = intval($id);
             $values                                    = VSArray::merge(array_values($data), $values);

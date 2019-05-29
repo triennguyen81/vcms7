@@ -22,7 +22,7 @@ class VSUserOrderEventHandler extends VSEventHandler implements VSEventHandlerIn
         $shippingController = $this->__getShippingController();
         $vars['provinces']  = $shippingController->getProvinces();
         // Get list of districts with from selected user's, receiver's, billing's province
-        $districts = array();
+        $districts = [];
         if (!empty($data['province'])) {
             $districts        = $shippingController->getAreas($data['province'], 'district');
             $var['districts'] = $districts;
@@ -36,7 +36,7 @@ class VSUserOrderEventHandler extends VSEventHandler implements VSEventHandlerIn
             $vars['billing_districts'] = $billing_districts;
         }
         // Get list of wards with from selected user's, receiver's, billing's province
-        $wards = array();
+        $wards = [];
         if (!empty($data['district'])) {
             $wards         = $shippingController->getAreas($data['district'], 'ward');
             $vars['wards'] = $wards;
@@ -76,10 +76,10 @@ class VSUserOrderEventHandler extends VSEventHandler implements VSEventHandlerIn
         $shippingController = $this->__getShippingController();
         $provinces          = $shippingController->getProvinces();
         // Process for logged in user
-        $districts   = array();
-        $wards       = array();
-        $receiver_districts = array();
-        $receiver_wards = array();
+        $districts   = [];
+        $wards       = [];
+        $receiver_districts = [];
+        $receiver_wards = [];
         $shippingFee = null;
         if (false !== $receiver) {
             // Get districts from user's province

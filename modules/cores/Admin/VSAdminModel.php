@@ -64,7 +64,7 @@ class VSAdminModel extends VSAdmin
         'WHERE p.' . $this->_permissionPrefix . 'path=' . $this->doQuote($path) . ')';
 
         $data   = $this->query($sql);
-        $admins = array();
+        $admins = [];
         foreach ($data as $adminData) {
             $item                         = $this->parseEntity($adminData);
             $this->_items[$item->getId()] = $item;
@@ -119,7 +119,7 @@ class VSAdminModel extends VSAdmin
         }
 
         $this->__updateLastLogin($admin->getId());
-        
+
         if (false === $remember) {
             VSSession::set('admin_id', $admin->getId());
             VSSession::set('admin_login_token', $token);
@@ -142,7 +142,7 @@ class VSAdminModel extends VSAdmin
      */
     private function __getByRestId($restId = 0)
     {
-        $data = $this->first(array(), array(
+        $data = $this->first([], array(
             $this->_fieldPrefix . 'rest_id' => $restId,
         ));
 
@@ -158,7 +158,7 @@ class VSAdminModel extends VSAdmin
      * @param  array  $data
      * @return VSAdminEntity
      */
-    private function __createRestAccount($data = array())
+    private function __createRestAccount($data = [])
     {
         if (empty($data['email']) || empty($data['id'])) {
             return false;
@@ -261,12 +261,12 @@ class VSAdminModel extends VSAdmin
         }
 
         $this->update(
-            array($this->_fieldPrefix . 'last_login' => date('Y-m-d H:i:s')),
-            array($this->_primaryKey => intval($adminId))
+            [$this->_fieldPrefix . 'last_login' => date('Y-m-d H:i:s')],
+            [$this->_primaryKey => intval($adminId)]
         );
     }
 
-    public function getAll($filters = array())
+    public function getAll($filters = [])
     {
         $sql = 'SELECT * FROM ' . $this->_tableName;
 
@@ -325,7 +325,7 @@ class VSAdminModel extends VSAdmin
         if (false === $isSearch) {
             $order = ' ORDER BY ' . $this->_fieldPrefix . 'first_name, ' . $this->_fieldPrefix . 'last_name';
             if (!empty($filters['sort'])) {
-                $order = ' ORDER BY ' . $this->_buildSortQuery($filters['sort']);
+                $order = ' ' . $this->_buildSortQuery($filters['sort']);
             }
         }
 
@@ -416,7 +416,7 @@ class VSAdminModel extends VSAdmin
      * Override method of parent.
      * @param  array $data
      */
-    public function add($data = array())
+    public function add($data = [])
     {
         $item = $this->getByEmail($data['email']);
         if ($item instanceof VSAdminEntity) {
@@ -462,7 +462,7 @@ class VSAdminModel extends VSAdmin
         return true;
     }
 
-    private function __addRoles($adminId = 0, $roleIds = array())
+    private function __addRoles($adminId = 0, $roleIds = [])
     {
         if (count($roleIds) < 1) {
             return;
@@ -470,7 +470,7 @@ class VSAdminModel extends VSAdmin
         // Do nothing if no group ids
 
         $sql    = 'INSERT INTO ' . $this->_tableAdminRole . ' (' . $this->_prefixAdminRole . 'admin_id,' . $this->_prefixAdminRole . 'role_id) VALUES ';
-        $values = array();
+        $values = [];
         foreach ($roleIds as $roleId) {
             if (empty($roleId)) {
                 continue;
@@ -492,7 +492,7 @@ class VSAdminModel extends VSAdmin
         }
     }
 
-    private function __addGroups($adminId = 0, $groupIds = array())
+    private function __addGroups($adminId = 0, $groupIds = [])
     {
         // Do nothing if no group ids
         if (empty($adminId) || count($groupIds) < 1) {
@@ -502,7 +502,7 @@ class VSAdminModel extends VSAdmin
         $sql = 'INSERT INTO ' . $this->_tableAdminGroup . '
             (' . $this->_prefixAdminGroup . 'admin_id,' . $this->_prefixAdminGroup . 'group_id) VALUES ';
 
-        $values = array();
+        $values = [];
         foreach ($groupIds as $groupId) {
             $sql .= '(?,?),';
             $values[] = intval($adminId);
@@ -522,7 +522,7 @@ class VSAdminModel extends VSAdmin
         // First deleting all admin & group relationship
         $sqlDelete = 'DELETE FROM ' . $this->_tableAdminGroup . ' WHERE ' . $this->_prefixAdminGroup . 'admin_id=?';
 
-        $this->query($sqlDelete, array($adminId));
+        $this->query($sqlDelete, [$adminId]);
     }
 
     private function __cleanRoles($adminId = 0)
@@ -530,7 +530,7 @@ class VSAdminModel extends VSAdmin
         $adminId = intval($adminId);
         // First deleting all admin & group relationship
         $sqlDelete = 'DELETE FROM ' . TABLE_PREFIX . 'admin_roles WHERE admin_roles_admin_id=?';
-        $this->query($sqlDelete, array($adminId));
+        $this->query($sqlDelete, [$adminId]);
     }
 
     /**
@@ -539,10 +539,10 @@ class VSAdminModel extends VSAdmin
      * @return array      - array of VSAdminEntity
      * @author BabyWolf (Tony Nguyen)
      */
-    public function getAdmins($ids = array())
+    public function getAdmins($ids = [])
     {
         if (empty($ids)) {
-            return array();
+            return [];
         }
 
         $sql = 'SELECT * FROM ' . $this->_tableName .
@@ -570,7 +570,7 @@ class VSAdminModel extends VSAdmin
      * @param  array   $data
      * @return VSAdminEntity
      */
-    public function edit($id = 0, $data = array())
+    public function edit($id = 0, $data = [])
     {
         $id = intval($id);
         if ($this->existEmail($data['email'], $id)) {
@@ -581,7 +581,6 @@ class VSAdminModel extends VSAdmin
             $data['password'] = VSPassword::hash($data['password']);
         }
 
-        // Starting transaction
         parent::edit($id, $data);
 
         if (!VSModule::checkInstall('Permission')) {
@@ -601,7 +600,7 @@ class VSAdminModel extends VSAdmin
         return true;
     }
 
-    public function changePassword($data = array())
+    public function changePassword($data = [])
     {
         if (empty($data['email'])) {
             throw new VSException('Không xác định được email để phụ hồi mật khẩu', 'admin_change_password_email_empty');

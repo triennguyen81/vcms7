@@ -11,9 +11,9 @@
 
 class VSFileTypeModel extends VSFileType
 {
-    private $__all = array();
+    private $__all = [];
 
-    public function getAll($filters = array())
+    public function getAll($filters = [])
     {
         if(!empty($this->__all)) return $this->__all;
 

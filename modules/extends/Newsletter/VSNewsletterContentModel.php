@@ -34,7 +34,7 @@ class VSNewsletterContentModel extends VSModelBackend
     public function getAll($newsletterId = 0, $getDisabled = true)
     {
         if (empty($newsletterId)) {
-            return array();
+            return [];
         }
 
         $arrWhere = array(
@@ -45,7 +45,7 @@ class VSNewsletterContentModel extends VSModelBackend
             $arrWhere[$this->_fieldPrefix . 'status'] = 1;
         }
 
-        $data = $this->get(array(), $arrWhere);
+        $data = $this->get([], $arrWhere);
         $list = $this->parseEntities($data);
 
         $categories = [];
@@ -78,7 +78,7 @@ class VSNewsletterContentModel extends VSModelBackend
                 $this->_langPrefix . 'lang'            => $langCode,
             );
 
-            $content = $this->get(array(), $where, '', $this->_langTable);
+            $content = $this->get([], $where, '', $this->_langTable);
 
             if (!empty($content)) {
                 $item->setTitleLang($content[0][$this->_langPrefix . 'title'], $langCode);
@@ -139,7 +139,7 @@ class VSNewsletterContentModel extends VSModelBackend
      * Overwrite add method of parent.
      * @param array $data - Data to add.
      */
-    public function add($data = array())
+    public function add($data = [])
     {
         $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
 
@@ -177,7 +177,7 @@ class VSNewsletterContentModel extends VSModelBackend
      * @param  array   $data   - Data to update.
      * @return boolean
      */
-    public function edit($itemId = 0, $data = array())
+    public function edit($itemId = 0, $data = [])
     {
         $itemId = intval($itemId);
 
@@ -204,7 +204,7 @@ class VSNewsletterContentModel extends VSModelBackend
                 $this->_langPrefix . 'lang'            => $langCode,
             );
 
-            $content = $this->get(array(), $where, '', $this->_langTable);
+            $content = $this->get([], $where, '', $this->_langTable);
 
             if (!empty($contentData)) {
                 if (empty($content)) {

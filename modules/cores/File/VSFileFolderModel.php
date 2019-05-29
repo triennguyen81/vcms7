@@ -30,7 +30,7 @@ class VSFileFolderModel extends VSBinaryTree {
 	}
 
 	public function getByName($name = '') {
-		$data = $this->first(array(),array(
+		$data = $this->first([],array(
             $this->_fieldPrefix.'title' => $name
         ));
 
@@ -44,7 +44,7 @@ class VSFileFolderModel extends VSBinaryTree {
 	 * @param  array   $data
 	 * @return VSFileFolderEntity
 	 */
-	public function add($data = array()) {
+	public function add($data = []) {
 		if (empty($data)) {
 			throw new VSException(__METHOD__ . ' - Data is empty to add new folder');
 		}
@@ -54,6 +54,11 @@ class VSFileFolderModel extends VSBinaryTree {
 		}
 
 		$data['owner_id'] = $this->_getCreatorId();
+
+		if(empty($data['real_folder'])) {
+			$data['real_folder'] = VSDateTime::create()->format(VSDateTime::DB_DATE);
+		}
+
 		return parent::appendChild($data['parent_id'], $data);
 	}
 
@@ -63,7 +68,7 @@ class VSFileFolderModel extends VSBinaryTree {
 	 * @return array - List of folders.
 	 * @see VSModel::getByIds()
 	 */
-	public function getByIds($ids = array(), $limit = null) {
+	public function getByIds($ids = [], $limit = null) {
 		$folders = parent::getByIds($ids);
 
 		$this->countFiles($folders);
@@ -80,7 +85,7 @@ class VSFileFolderModel extends VSBinaryTree {
 	public function moveFile(VSFileFolderEntity $source, VSFileFolderEntity $destination) {
 		$sql = 'UPDATE ' . $this->_tableFile . ' SET ' . $this->_prefixFile . 'folder_id = ?
             WHERE ' . $this->_prefixFile . 'folder_id = ?';
-		$result = $this->query($sql, array($destination->getId(), $source->getId()));
+		$result = $this->query($sql, [$destination->getId(), $source->getId()]);
 
 		if (false === $result) {
 			throw new VSException(
@@ -121,7 +126,7 @@ class VSFileFolderModel extends VSBinaryTree {
 			throw new VSException('Không tìm thấy thư mục với ID được cung cấp', 'file_folder_not_found');
 		}
 
-		$this->countFiles(array($folder->getId() => $folder));
+		$this->countFiles([$folder->getId() => $folder]);
 
 		return $folder;
 	}
@@ -143,9 +148,9 @@ class VSFileFolderModel extends VSBinaryTree {
 	 * @param  array  $folders
 	 * @return array - List of folder after counted.
 	 */
-	public function countFiles($folders = array()) {
+	public function countFiles($folders = []) {
 		if (empty($folders)) {
-			return array();
+			return [];
 		}
 
 		$sql = 'SELECT COUNT(*) AS file_quantity, ' . $this->_prefixFile . 'folder_id AS folder_id
@@ -187,7 +192,7 @@ class VSFileFolderModel extends VSBinaryTree {
      * @param  array  $filters
      * @return array - List of VSFileEntity
      */
-    public function getAll($filters = array())
+    public function getAll($filters = [])
     {
         $sql = 'SELECT fd.* FROM '.$this->_tableName.' fd ';
 
@@ -211,7 +216,7 @@ class VSFileFolderModel extends VSBinaryTree {
             $isSearch = true;
         }
 
-        if(true === $isSearch && empty($conditions)) return array();
+        if(true === $isSearch && empty($conditions)) return [];
 
         $sql .= 'WHERE '.VSString::implode(' AND ', $conditions);
 

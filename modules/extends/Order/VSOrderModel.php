@@ -34,7 +34,7 @@ class VSOrderModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function processFinishedStatus(VSOrderEntity $order, $items = array())
+    public function processFinishedStatus(VSOrderEntity $order, $items = [])
     {
         if (VSSetting::s('order_call_finished_api', 0) != 1) {
             return;
@@ -69,7 +69,7 @@ class VSOrderModel extends VSModelBackend
 
     public function getByTrackingCode($trackingCode = '')
     {
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_fieldPrefix . 'tracking_code' => $trackingCode,
         ));
 
@@ -88,7 +88,7 @@ class VSOrderModel extends VSModelBackend
         ' WHERE o.' . $this->_fieldPrefix . 'user_id=' . $user->getId();
         $data = $this->query($sql);
 
-        $ids = array();
+        $ids = [];
         foreach ($data as $row) {
             $ids[] = $row['id'];
         }
@@ -126,7 +126,7 @@ class VSOrderModel extends VSModelBackend
 
     public function export(Datetime $dtFrom, Datetime $dtTo)
     {
-        $fields = array('code', 'name', 'phone', 'email', 'address', 'total', 'shipping_fee', 'created_at', 'status', 'payment_type');
+        $fields = ['code', 'name', 'phone', 'email', 'address', 'total', 'shipping_fee', 'created_at', 'status', 'payment_type'];
         $sql    = 'SELECT ' . VSDatabase::getColumnString($this->_fieldPrefix, $fields) . ',u.users_email,c.coins_amount, cl.coin_used, cc.promotion_coupon_codes_code FROM ' . $this->_tableName . ' o ' .
         'LEFT JOIN ' . TABLE_PREFIX . 'users u ON u.users_id=o.' . $this->_fieldPrefix . 'user_id ' .
         'LEFT JOIN ' . TABLE_PREFIX . 'coins c ON c.coins_user_id=o.' . $this->_fieldPrefix . 'user_id ' .
@@ -187,7 +187,7 @@ class VSOrderModel extends VSModelBackend
             $condition[$this->_primaryKey] = $orderId;
         }
 
-        $data = $this->get(array(), $condition,
+        $data = $this->get([], $condition,
             'ORDER BY ' . $this->_primaryKey . ' DESC LIMIT 0,1'
         );
 
@@ -203,7 +203,7 @@ class VSOrderModel extends VSModelBackend
         return $order;
     }
 
-    public function getAll($filters = array())
+    public function getAll($filters = [])
     {
         $sql = 'SELECT * FROM '.$this->_tableName;
 
@@ -284,11 +284,11 @@ class VSOrderModel extends VSModelBackend
         return $orders;
     }
 
-    public function getByUser(VSUserEntity $user, $filters = array(), $limit = 12)
+    public function getByUser(VSUserEntity $user, $filters = [], $limit = 12)
     {
         $sql = 'SELECT * FROM ' . $this->_tableName;
 
-        $condition   = array();
+        $condition   = [];
         $condition[] = $this->_fieldPrefix . 'user_id=' . $user->getId();
 
         if (!empty($filters['order_from'])) {
@@ -313,11 +313,11 @@ class VSOrderModel extends VSModelBackend
         return $orders;
     }
 
-    public function getObjectId($object, $listOrderIds = array())
+    public function getObjectId($object, $listOrderIds = [])
     {
         if (empty($object) || empty($listOrderIds)) {
             VSDebug::logError('Get object id by list order id error: object or list order id is empty.');
-            return array();
+            return [];
         }
 
         // Identify class name
@@ -337,7 +337,7 @@ class VSOrderModel extends VSModelBackend
             AND ' . $this->_productFieldPrefix . $this->_primaryKey . ' IN (' . implode(',', $listOrderIds) . ')';
 
         $listObjects = $this->query($joinSql);
-        $data        = array();
+        $data        = [];
 
         foreach ($listObjects as $obj) {
             $data[$obj[$this->_productFieldPrefix . $this->_primaryKey]] = $obj[$this->_productFieldPrefix . 'item_id'];
@@ -350,7 +350,7 @@ class VSOrderModel extends VSModelBackend
     {
         if (empty($object) || empty($orderId)) {
             VSDebug::logError('Get object by order id error: object or order id is empty.');
-            return array();
+            return [];
         }
 
         // Identify class name
@@ -367,11 +367,11 @@ class VSOrderModel extends VSModelBackend
         'WHERE ' . $this->_productFieldPrefix . 'object_type = ? ' .
         'AND ' . $this->_productFieldPrefix . $this->_primaryKey . ' = ?';
 
-        $listObjects = $this->query($joinSql, array($moduleName, $orderId));
-        $data        = array();
+        $listObjects = $this->query($joinSql, [$moduleName, $orderId]);
+        $data        = [];
 
         foreach ($listObjects as $obj) {
-            $item = array();
+            $item = [];
 
             foreach ($obj as $k => $v) {
                 $item[str_replace($this->_productFieldPrefix, '', $k)] = $v;
@@ -388,7 +388,7 @@ class VSOrderModel extends VSModelBackend
     {
         if (empty($object) || empty($itemId)) {
             VSDebug::logError('Get order by object error: object or itemId is empty.');
-            return array();
+            return [];
         }
 
         // Identify class name
@@ -400,7 +400,7 @@ class VSOrderModel extends VSModelBackend
 
         $moduleName = VSModule::parse($className);
         $itemId     = intval($itemId);
-        $arrBind    = array($moduleName, $itemId);
+        $arrBind    = [$moduleName, $itemId];
 
         $joinSql = 'SELECT `' . $this->_tableName . '`.* FROM `' . $this->_tableName . '` ' .
         'LEFT JOIN ' . $this->_tableProduct . ' ON ' . $this->__getJoinOnObjects() . ' ' .
@@ -414,7 +414,7 @@ class VSOrderModel extends VSModelBackend
         }
 
         $list = $this->query($joinSql, $arrBind);
-        $data = array();
+        $data = [];
 
         foreach ($list as $v) {
             $item                                 = clone $this->_entity->init($v);
@@ -430,7 +430,7 @@ class VSOrderModel extends VSModelBackend
      * @param  integer $orderId    - Order id to add items.
      * @param  array   $orderItems - List of order items.
      */
-    private function __addObjects($orderId = 0, $orderItems = array())
+    private function __addObjects($orderId = 0, $orderItems = [])
     {
         if (empty($orderItems) || empty($orderId)) {
             $this->back();
@@ -479,7 +479,7 @@ class VSOrderModel extends VSModelBackend
      */
     public function getByCode($code = '')
     {
-        $data = $this->get(array(), array($this->_fieldPrefix . 'code' => $code));
+        $data = $this->get([], [$this->_fieldPrefix . 'code' => $code]);
         if (empty($data)) {
             return false;
         }
@@ -489,7 +489,7 @@ class VSOrderModel extends VSModelBackend
         return $order;
     }
 
-    public function add($data = array())
+    public function add($data = [])
     {
         // Beginning transaction
         $data['total']        = number_format($data['total'], 6, '.', '');
@@ -500,7 +500,7 @@ class VSOrderModel extends VSModelBackend
         $order = $this->getItem($orderId);
         // Combine code prefix with order id
         $code = $order->getCode() . $orderId;
-        parent::edit($orderId, array('code' => $code));
+        parent::edit($orderId, ['code' => $code]);
 
         $this->__addObjects($orderId, $data['items']);
 

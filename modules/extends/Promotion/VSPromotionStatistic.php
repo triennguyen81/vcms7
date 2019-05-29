@@ -9,7 +9,7 @@
  */
 
 class VSPromotionStatistic {
-    private $__orders = array();
+    private $__orders = [];
     private $__promotion = null;
     private $__totalOrder = 0;
     private $__orderTotal = 0;

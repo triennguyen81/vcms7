@@ -9,7 +9,7 @@
  */
 
 class VSLabelUsageEntity extends VSEntity {
-    private $__labelIds = array();
+    private $__labelIds = [];
 
     public function isInLabel($id) {
         if(in_array($id,$this->__labelIds)) return true;
@@ -21,7 +21,7 @@ class VSLabelUsageEntity extends VSEntity {
         $this->__labelIds[] = $id;
     }
 
-    public function addLabelIds($ids = array()) {
+    public function addLabelIds($ids = []) {
         $this->__labelIds = array_merge($ids,$this->__labelIds);
     }
     

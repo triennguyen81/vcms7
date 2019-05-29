@@ -6,11 +6,11 @@ $vsAdmin.blockPage();
 var $page = 1;
 $(window).scroll(function() {
     if($(window).scrollTop() + $(window).height() == $(document).height()) {
-        blockPage('<h1>{% lang file_loading_more = 'Đang tải thêm file...' %}</h1>');
+        $vsAdmin.blockPage('<h1>{% lang file_loading_more = 'Đang tải thêm file...' %}</h1>');
 
         $vsAdmin.post('{{ MODULE_URL }}loadpage',{
             data: {
-                folder_id: {{ currentFolder.getId }},
+                folder_id: {{ currentFolder.getId?currentFolder.getId:0 }},
                 page: $page
             },
             success: function($response) {

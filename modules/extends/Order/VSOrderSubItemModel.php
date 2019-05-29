@@ -13,9 +13,9 @@ class VSOrderSubItemModel extends VSModelBackend
     protected $_tableName   = TABLE_PREFIX . 'order_product_items';
     protected $_fieldPrefix = 'order_product_items_';
 
-    public function loadSubItems($items = array())
+    public function loadSubItems($items = [])
     {
-        $itemIds = array();
+        $itemIds = [];
         foreach ($items as $item) {
             $itemIds[] = $item->getId();
         }
@@ -24,7 +24,7 @@ class VSOrderSubItemModel extends VSModelBackend
         " WHERE " . $this->_fieldPrefix . "parent_id IN (" . VSString::implode(",", $itemIds) . ")";
         $data = $this->query($sql);
 
-        $subItems = array();
+        $subItems = [];
         foreach ($data as $row) {
             $subItem = $this->parseEntity($row);
             $items[$subItem->getParentId()]->addItem($subItem);

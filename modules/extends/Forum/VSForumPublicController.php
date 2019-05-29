@@ -29,26 +29,26 @@ class VSForumPublicController extends VSControllerPublic
 
     public function newest(){
         $categoryIds = intval(VSRequest::get('id'));
-        $filters=array();
-        $filters['sort']=array('id'=>'DESC');
-        $topics=$this->model->getByCategoryIds(array($categoryIds),$filters);
-        $this->view->render('Forum/item',array('topics'=>$topics));
+        $filters=[];
+        $filters['sort']=['id'=>'DESC'];
+        $topics=$this->model->getByCategoryIds([$categoryIds],$filters);
+        $this->view->render('Forum/item',['topics'=>$topics]);
     }
 
     public function commentest(){
         $categoryIds = intval(VSRequest::get('id'));
-        $filters=array();
-        $filters['sort']=array('comment'=>'DESC');
-        $topics=$this->model->getByCategoryIds(array($categoryIds),$filters);
-        $this->view->render('Forum/item',array('topics'=>$topics));
+        $filters=[];
+        $filters['sort']=['comment'=>'DESC'];
+        $topics=$this->model->getByCategoryIds([$categoryIds],$filters);
+        $this->view->render('Forum/item',['topics'=>$topics]);
     }
 
     public function likest(){
         $categoryIds = intval(VSRequest::get('id'));
-        $filters=array();
-        $filters['sort']=array('like'=>'DESC');
-        $topics=$this->model->getByCategoryIds(array($categoryIds),$filters);
-        $this->view->render('Forum/item',array('topics'=>$topics));
+        $filters=[];
+        $filters['sort']=['like'=>'DESC'];
+        $topics=$this->model->getByCategoryIds([$categoryIds],$filters);
+        $this->view->render('Forum/item',['topics'=>$topics]);
     }
 
     public function postEditTopic(){
@@ -144,7 +144,7 @@ class VSForumPublicController extends VSControllerPublic
         $topicId = $this->request->post('id');
         $return = $this->request->post('return');
         $item=$this->model->getItem(intval($topicId));
-        $this->view->render('Forum/edit',array('item'=>$item,'return'=>$return));
+        $this->view->render('Forum/edit',['item'=>$item,'return'=>$return]);
     }
 
     public function postDeleteTopic(){
@@ -193,7 +193,7 @@ class VSForumPublicController extends VSControllerPublic
         //get category       
         $cates   = $this->modelCategory->getByModule('Forum');
         array_shift($cates);
-        $categories=array();
+        $categories=[];
         foreach ($cates as $key => $value) {
             $value->count=$this->model->countCategory($value->getId());
             $categories[$value->getId()]=$value;
@@ -201,7 +201,7 @@ class VSForumPublicController extends VSControllerPublic
 
         //get last post
         $topics=$this->model->loadForCategories($categories,2);
-        $idUser=array();
+        $idUser=[];
         foreach ($topics as $key => $value) {
             $idUser[]=$value->getUserCreate();
         }
@@ -247,7 +247,7 @@ class VSForumPublicController extends VSControllerPublic
         if(empty($description)) {
             $defaultText = $this->lang->t('product_default_category_meta_description',"Sản phẩm %s cao cấp chất lượng");
             $categoryText = $titleTag;
-            $parentTitles = array();
+            $parentTitles = [];
             foreach($categoryPath as $pathItem) {
                 $parentTitles[] = $pathItem->getTitle();
             }
@@ -265,12 +265,12 @@ class VSForumPublicController extends VSControllerPublic
         // Get products
         $filters['limit'] = VSSetting::s($this->request->vs(0) . '_category_limit', 24);
         
-        $userIds=array();
-        $topics    = $this->model->getByCategoryIds(array($id), $filters);
+        $userIds=[];
+        $topics    = $this->model->getByCategoryIds([$id], $filters);
         foreach ($topics as $key => $value) {
             $userIds[]=$value->getUserCreate();
         }
-        $topicStatus=$this->model->getByDisable(array($id));
+        $topicStatus=$this->model->getByDisable([$id]);
         foreach ($topicStatus as $key => $value) {
             $userIds[]=$value->getUserCreate();
         }
@@ -293,7 +293,7 @@ class VSForumPublicController extends VSControllerPublic
        
         $itemTopic = $this->model->getItem($topicId);
         $commentTopic = $this->modelComment->getCommentTopic($topicId);
-        $idUsers=array();
+        $idUsers=[];
         foreach ($commentTopic as $key => $value) {
             $idUsers[]=$value->getUserId();
         }

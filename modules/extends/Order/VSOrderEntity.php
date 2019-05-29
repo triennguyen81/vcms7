@@ -15,7 +15,7 @@ if(VSModule::checkInstall("Promotion")) {
 
 class VSOrderEntity extends VSEntity
 {
-    private $__items = array();
+    private $__items = [];
     private $__sellPriceTotal = null;
     private $__originalTotal = null;
 
@@ -122,7 +122,7 @@ class VSOrderEntity extends VSEntity
         return $this->__items;
     }
 
-    public function addItems($items = array()) {
+    public function addItems($items = []) {
         if(is_array($items)) {
             $this->__items += $items;
         }

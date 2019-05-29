@@ -56,7 +56,7 @@ class VSCoinInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('user_id')->setInt(11)->unsigned()->addComment("Tài khoản người dùng")
                 ->addColumn('order_id')->setInt(11)->unsigned()->addComment("Đơn hàng giao dịch")
                 ->addColumn('amount')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment("Số coin đang sử dụng trong giao dịch")
-                ->addIndex(array('user_id','order_id'))->unique()
+                ->addIndex(['user_id','order_id'])->unique()
             /**
              * User's coin account history
              */
@@ -68,7 +68,7 @@ class VSCoinInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('outcome')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment("Số điểm sử dụng")
                 ->addColumn('balance')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment("Còn lại sau giao dịch")
                 ->addCreatedAt()
-                ->addIndex(array('user_id','order_id'))->unique()
+                ->addIndex(['user_id','order_id'])->unique()
                 ->addForeignKey('user_id','id','users')->fkDelete('SET NULL')->fkUpdate('CASCADE')
             ;
         parent::_init();

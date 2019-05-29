@@ -85,7 +85,6 @@ class VSContactBackendController extends VSControllerBackend
     {
         $this->view->make(array(
             'items'          => $this->model->getAll(),
-            'paging'         => $this->model->getPaging(),
             'category'       => $this->request->get('category'),
             'companyName'    => $this->publicLang->t('global_company_name'),
             'contactContent' => VSString::htmlDecode($this->publicLang->t('contact_content', 'Nội dung trang liên hệ')),
@@ -106,7 +105,7 @@ class VSContactBackendController extends VSControllerBackend
     {
         $filters = array(
             // 'author'   => $this->request->get('author'),
-            'sort'   => array($this->request->get('sort') => $this->request->get('order')),
+            'sort'   => [$this->request->get('sort') => $this->request->get('order')],
             'paging' => true,
         );
 
@@ -313,7 +312,7 @@ class VSContactBackendController extends VSControllerBackend
             $data = $this->model->getItem($id);
 
             if (VSModule::checkInstall('Attribute') && VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 0)) {
-                VSModel::load('Attribute')->loadByObjects(array($data->getId() => $data));
+                VSModel::load('Attribute')->loadByObjects([$data->getId() => $data]);
             }
         } catch (VSException $e) {
             VSAlert::setError($e->message());
@@ -342,7 +341,7 @@ class VSContactBackendController extends VSControllerBackend
             'contact_info' => 'htmlencode',
         ));
 
-        $data = $this->validate->run($this->request->post(), array(), false);
+        $data = $this->validate->run($this->request->post(), [], false);
 
         $this->publicLang->set('contact_content', VSString::htmlEncode($info['contact_info']));
         $this->publicLang->set('contact_gmap_address', $info['add_map']);

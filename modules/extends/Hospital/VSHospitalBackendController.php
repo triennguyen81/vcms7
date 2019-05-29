@@ -85,7 +85,7 @@ class VSHospitalBackendController extends VSControllerBackend
 
         // if (empty($result)) {
         //     if ($this->model->countByKeyword($keyword) > 0) {
-        //         $result[] = array('hasSelected' => true);
+        //         $result[] = ['hasSelected' => true];
         //     }
         // }
 
@@ -442,7 +442,7 @@ class VSHospitalBackendController extends VSControllerBackend
             'list'         => $list,
             // 'authors'      => $authors,
             // 'users'        => $users,
-            'paramsReturn' => VSString::replace(VSURL::serialize(VSArray::removeKeys($this->request->get(), array('page'))), 'vs=', 'return='),
+            'paramsReturn' => VSString::replace(VSURL::serialize(VSArray::removeKeys($this->request->get(), ['page'])), 'vs=', 'return='),
         ]);
     }
 
@@ -465,7 +465,7 @@ class VSHospitalBackendController extends VSControllerBackend
             );
 
             if (!empty(VSRequest::get('return'))) {
-                $arrData['paramsReturn'] = VSURL::serialize(VSArray::removeKeys($this->request->get(), array('vs', 'page')));
+                $arrData['paramsReturn'] = VSURL::serialize(VSArray::removeKeys($this->request->get(), ['vs', 'page']));
             }
 
             if (VSSetting::s('seo_enable_hreflang', 0)) {
@@ -552,7 +552,7 @@ class VSHospitalBackendController extends VSControllerBackend
                 $this->modelService->end();
 
                 if (!empty(VSRequest::get('return'))) {
-                    VSRedirect::to(VSURL::base() . VSString::replace(VSURL::serialize(VSArray::removeKeys(VSRequest::get(), array('vs'))), 'return=', ''));
+                    VSRedirect::to(VSURL::base() . VSString::replace(VSURL::serialize(VSArray::removeKeys(VSRequest::get(), ['vs'])), 'return=', ''));
                 }
 
                 VSRedirect::to(VSRequest::vs(0) . '/service' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
@@ -625,7 +625,7 @@ class VSHospitalBackendController extends VSControllerBackend
             'list'         => $list,
             'authors'      => $authors,
             'users'        => $users,
-            'paramsReturn' => VSString::replace(VSURL::serialize(VSArray::removeKeys($this->request->get(), array('page'))), 'vs=', 'return='),
+            'paramsReturn' => VSString::replace(VSURL::serialize(VSArray::removeKeys($this->request->get(), ['page'])), 'vs=', 'return='),
         ]);
     }
 }

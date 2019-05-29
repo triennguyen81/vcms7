@@ -31,8 +31,8 @@ class VSWarehouseModel extends VSModelBackend {
      * @param  integer $limit
      * @return array - List of VSWarehouseEntity
      */
-    public function suggest($keyword = '', $filters = array()) {
-        if(empty($keyword)) return array();
+    public function suggest($keyword = '', $filters = []) {
+        if(empty($keyword)) return [];
 
         $conditions = [];
         $conditions[] = $this->_fieldPrefix.'title LIKE ('.$this->doQuote('%'.$keyword.'%').')
@@ -59,7 +59,7 @@ class VSWarehouseModel extends VSModelBackend {
      * @return mixed - FALSE if not exist, otherwise warehouse entity.
      */
     public function hasId($warehouseId = 0) {
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_primaryKey => intval($warehouseId)
         ));
 
@@ -75,9 +75,9 @@ class VSWarehouseModel extends VSModelBackend {
     }
 
 
-    public function getAll($filters = array())
+    public function getAll($filters = [])
     {
-        $conditions = array();
+        $conditions = [];
         if (isset($filters['status']) && $filters['status'] === true) {
             $conditions[] = $this->_fieldPrefix . 'status = 1';
         }
@@ -112,8 +112,8 @@ class VSWarehouseModel extends VSModelBackend {
 
         $data     = $this->query($sql);
 
-        $warehouses = array();
-        $creatorIds = array();
+        $warehouses = [];
+        $creatorIds = [];
         foreach($data as $row) {
             $warehouse = $this->parseEntity($row);
             $warehouses[$warehouse->getId()] = $warehouse;

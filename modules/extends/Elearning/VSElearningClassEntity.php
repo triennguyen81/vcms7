@@ -5,63 +5,112 @@
 
 class VSElearningClassEntity extends VSEntity
 {
+    private $__registerTime = null;
+    private $__startTime = null;
+    private $__endTime = null;
+    private $__product = null;
 
-	protected $__teachers=array();
-	protected $__lessons=array();
-    protected $__students = array();
-    protected $__exercises = array();
-    /**
-     * GetInstance
-     * @return $__instance
-     */
+    protected $__teachers  = [];
+    protected $__lessons   = [];
+    protected $__students  = [];
+    protected $__exercises = [];
 
-    public function __construct()
+    public function product() {
+        return $this->__product;
+    }
+
+    public function setProduct(VSProductEntity $product) {
+        $this->__product = $product;
+
+        return $this;
+    }
+
+    public function canRegister() {
+        if(empty($this->getProductId())
+        || $this->isRegisterExpired()) return false;
+
+        return true;
+    }
+
+    public function isRegisterExpired() {
+        return $this->__registerTime->isEarlier(VSDateTime::create());
+    }
+
+    public function init($data = [], $fieldPrefix = '') {
+        parent::init($data, $fieldPrefix);
+
+        $this->__registerTime = VSDateTime::createFromFormat(VSDateTime::DB_DATETIME, $this->getRegisterTime());
+        $this->__startTime = VSDateTime::createFromFormat(VSDateTime::DB_DATETIME, $this->getRegisterTime());
+        $this->__endTime = VSDateTime::createFromFormat(VSDateTime::DB_DATETIME, $this->getRegisterTime());
+
+        return $this;
+    }
+
+    public function hasTeacher(VSElearningTeacherEntity $teacher)
     {
-
-    }
-    public function hasTeacherId($teacherId){
-    	if (in_array($teacherId, array_keys($this->__teachers))) {
-    		return true;
-    	}
-    	return false;
-    }
-    public function addTeachers($teachers = array()) {
-        if(empty($teachers)) return;
-        
-        $this->__teachers += $teachers;
+        return isset($this->__teachers[$teacher->getId()]);
     }
 
-    public function teachers() {
+    public function addTeachers($teachers = [])
+    {
+        if (!empty($teachers)) {
+            $this->__teachers += $teachers;
+        }
+
+        return $this;
+    }
+
+    public function teachers()
+    {
         return $this->__teachers;
     }
 
-    public function addLessons($lessons = array()) {
-        if(empty($lessons)) return;
-        
-        $this->__lessons += $lessons;
+    public function addLessons($lessons = [])
+    {
+        if (!empty($lessons)) {
+            $this->__lessons += $lessons;
+        }
+
+        return $this;
     }
 
-    public function lessons() {
+    public function lessons()
+    {
         return $this->__lessons;
     }
 
-    public function addStudents($students = array()){
-        if(empty($students)) return;
-        $this->__students = $students;
-    }
-    
-    public function students(){
-        return $this->__students;
-    }
-    
-    public function addExercises($exercises = array()){
-        if(empty($exercises)) return;
-        $this->__exercises = $exercises;
+    public function hasStudent(VSUserEntity $student) {
+        return isset($this->__students[$student->getId()]);
     }
 
-    public function exercises(){
+    public function addStudents($students = [])
+    {
+        if (empty($students)) {
+            return;
+        }
+
+        $this->__students = $students;
+
+        return $this;
+    }
+
+    public function students()
+    {
+        return $this->__students;
+    }
+
+    public function addExercises($exercises = [])
+    {
+        if (!empty($exercises)) {
+            $this->__exercises = $exercises;
+        }
+
+        return $this;
+    }
+
+    public function exercises()
+    {
         return $this->__exercises;
     }
 
-    
 }

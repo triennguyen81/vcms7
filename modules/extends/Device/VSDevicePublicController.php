@@ -57,7 +57,7 @@ class VSDevicePublicController extends VSControllerPublic
 
                     if (isset($data['registration_token']) && !empty($data['registration_token'])) {
                         if ($device) {
-                            $this->model->edit($device->getId(), array('registration_token' => $data['registration_token']));
+                            $this->model->edit($device->getId(), ['registration_token' => $data['registration_token']]);
                         } else {
                             $this->model->add(array(
                                 'real_id'            => $data['device_id'],
@@ -98,7 +98,7 @@ class VSDevicePublicController extends VSControllerPublic
 
                     if (isset($data['device_token']) && !empty($data['device_token'])) {
                         if ($device) {
-                            $this->model->edit($device->getId(), array('registration_token' => $data['device_token']));
+                            $this->model->edit($device->getId(), ['registration_token' => $data['device_token']]);
                         } else {
                             $this->model->add(array(
                                 'real_id'            => $data['device_id'],

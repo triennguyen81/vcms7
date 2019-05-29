@@ -210,7 +210,7 @@ class VSPromotionHandler
         }
 
         $savedPromotionIds = $this->getSavedPromotionIds();
-        $savedPromotionIds = VSArray::add(array($promotionId => true), $savedPromotionIds);
+        $savedPromotionIds = VSArray::add([$promotionId => true], $savedPromotionIds);
         VSSession::set(self::PROMOTION_LOG_KEY, $savedPromotionIds);
     }
     /**

@@ -14,6 +14,12 @@ class VSArray
 {
     private static $__instance = null;
 
+    public static function shuffle(&$array = []) {
+        shuffle($array);
+
+        return $array;
+    }
+
     /**
      * Creates an array by using one array for keys and another for its values.
      * @param  array  $keys     - Array of keys to be used. Illegal values for key will be converted to string.
@@ -455,8 +461,8 @@ class VSArray
      */
     public static function flatten(array $array, $preserveKeys = true)
     {
-        $mainArray = [];
-        //foreach($array as $
+        $tempArray = new RecursiveIteratorIterator(new RecursiveArrayIterator($array));
+        return iterator_to_array($tempArray, false);
     }
 
     /**

@@ -26,6 +26,7 @@ class VSLanguageModel extends VSLanguage
      * @param  VSLanguageEntity $language
      */
     public function changeLanguage(VSLanguageEntity $language) {
+        $this->lang->setContentLanguage($language);
         VSSession::set('content_language_code', $language->getCode());
         // Set success alert
         VSAlert::setSuccess(VSString::format(

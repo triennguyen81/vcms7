@@ -54,8 +54,8 @@ class VSTagInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('description')->setVarchar(512)->addComment('Mô tả thẻ')
                 ->addColumn('meta_title')->setVarchar(64)->addComment('HTML title tag')
                 ->addColumn('meta_description')->setVarchar(200)->addComment('Meta description')
-                ->addIndex(array('name'))->fullText()
-                ->addIndex(array('name','meta_title'))->fullText()
+                ->addIndex(['name'])->fullText()
+                ->addIndex(['name','meta_title'])->fullText()
                 ->addIndex('slug')->unique()
         /**
          * Tag & Object relation ship. Just using for many to many relationship
@@ -64,14 +64,14 @@ class VSTagInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('object_type')->setVarchar(32)->addComment('Loại đối tượng')
                 ->addColumn('tags_id')->setInt(11)->unsigned()->addComment('Id thẻ')
                 ->addColumn('item_id')->setInt(11)->unsigned()->addComment('Id đối tượng')
-                ->addIndex(array('object_type','item_id'))
+                ->addIndex(['object_type','item_id'])
                 ->addForeignKey('tags_id', 'id', 'tags')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ->addVersion('1.0.1')
             ->addTable('tags')
                 ->renameColumn('meta_title','title_tag')->setVarchar(64)->addComment('HTML title tag')
         ->addVersion('1.0.2')
             ->addTable('tags')
-                ->addIndex(array('name','description','title_tag','meta_description'),'tag_search')->fullText()
+                ->addIndex(['name','description','title_tag','meta_description'],'tag_search')->fullText()
         ;
         parent::_init();
     }

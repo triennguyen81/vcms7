@@ -34,7 +34,7 @@ class VSPosInstall extends VSInstaller implements VSInstallerInterface
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.5"); // Compatible version of CMS
-        $this->_setDependencies(array('Product','Admin','Permission','Order'));
+        $this->_setDependencies(['Product','Admin','Permission','Order']);
         parent::__construct();
     }
 
@@ -51,7 +51,7 @@ class VSPosInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('poss')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('creator_id')->setInt(11)->unsigned()->addComment('Id người tạo')
                 ->addLocation()->addStatus()->addCreatedAt()->addUpdatedAt()->addIsDeleted()
-                ->addIndex(array('title','description','address'))->fulltext()
+                ->addIndex(['title','description','address'])->fulltext()
                 ->addIndex('address')->fulltext()
                 ->addIndex('phone')->fulltext()
                 ->addIndex('email')->fulltext()
@@ -60,7 +60,7 @@ class VSPosInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('pos_id')->setInt(11)->unsigned()->addComment('Id cửa hàng')
                 ->addColumn('user_id')->setInt(11)->unsigned()->addComment('Id người dùng')
                 ->addColumn('group_id')->setTinyInt(3)->unsigned()->addComment('Id nhóm')
-                ->addIndex(array('pos_id','user_id', 'group_id'))->unique()
+                ->addIndex(['pos_id','user_id', 'group_id'])->unique()
                 ->addForeignKey('pos_id','id','poss')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('user_id','id','admin')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('group_id','id','groups')->fkDelete('SET NULL')->fkUpdate('CASCADE')
@@ -84,7 +84,7 @@ class VSPosInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('product_id')->setInt(11)->unsigned()->addComment('Id sản phẩm')
                 ->addColumn('price')->setDecimal()->unsigned()->addComment('Giá tại thời điểm thay đổi')
                 ->addCreatedAt()
-                ->addIndex(array('target_id','created_at'))
+                ->addIndex(['target_id','created_at'])
                 ->addForeignKey('target_id','id','pos_targets')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('product_id','id','products')->fkDelete('SET NULL')->fkUpdate('CASCADE')
             ->addTable('pos_target_weekdays')->setPrimaryKey('id')->setInt(11)->unsigned()
@@ -119,14 +119,14 @@ class VSPosInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('pos_transaction_category')
                 ->addColumn('pos_id')->setInt(11)->unsigned()->addComment('Id cửa hàng')
                 ->addColumn('category_id')->setSmallInt(5)->unsigned()->addComment('Hạng mục giao dịch')
-                ->addIndex(array('pos_id','category_id'))->unique()
+                ->addIndex(['pos_id','category_id'])->unique()
             ->addTable('pos_sales')
                 ->addColumn('pos_id')->setInt(11)->unsigned()->addComment('Id cửa hàng')
                 ->addColumn('user_id')->setInt(11)->unsigned()->addComment('Id người bán hàng')
                 ->addColumn('order_id')->setInt(11)->unsigned()->addComment('Id đơn hàng')
                 ->addColumn('date')->setDate()->addComment('Ngày ghi nhận')
                 ->addColumn('locked')->setTinyInt(1)->unsigned()->notNull()->defaultValue(0)->addComment('Khoá record')
-                ->addIndex(array('pos_id','user_id','order_id'))
+                ->addIndex(['pos_id','user_id','order_id'])
                 ->addIndex('user_id')
                 ->addIndex('order_id')
                 ->addForeignKey('pos_id','id','poss')->fkDelete('CASCADE')->fkUpdate('CASCADE')

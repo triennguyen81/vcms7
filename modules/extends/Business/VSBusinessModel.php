@@ -28,7 +28,7 @@ class VSBusinessModel extends VSModelBackend
      * @param  array   $productIds - List of related product's id to delete.
      * @return boolean             - Result of deleting.
      */
-    public function deleteRelated($object = null, $objectId = 0, $businessIds = array())
+    public function deleteRelated($object = null, $objectId = 0, $businessIds = [])
     {
         if (empty($object) || empty($objectId)) {
             throw new VSException(__METHOD__ . ' - Object or object id is empty');
@@ -45,7 +45,7 @@ class VSBusinessModel extends VSModelBackend
             $sql .= 'AND ' . $this->_prefixObject . $this->_businessId . ' IN (' . VSString::implode(',', $businessIds) . ')';
         }
 
-        $result = $this->query($sql, array($moduleName, $objectId));
+        $result = $this->query($sql, [$moduleName, $objectId]);
         if ($result === false) {
             throw new VSException(__METHOD__ . ' - Deleting related products error. Query: ' . $sql);
         }
@@ -95,7 +95,7 @@ class VSBusinessModel extends VSModelBackend
      * @param  integer $objectId     - Object id.
      * @param  array   $businessIds - List id of products.
      */
-    public function addToObject($object = null, $objectId = 0, $businessIds = array())
+    public function addToObject($object = null, $objectId = 0, $businessIds = [])
     {
         // No need to do anything if there is no id.
         if (empty($businessIds)) {
@@ -115,7 +115,7 @@ class VSBusinessModel extends VSModelBackend
             $this->_prefixObject . 'object_type' => $moduleName,
         );
 
-        $arrValues = $arrBind = array();
+        $arrValues = $arrBind = [];
         foreach ($businessIds as $businessId) {
             $data[$this->_prefixObject . $this->_businessId] = intval($businessId);
 
@@ -160,7 +160,7 @@ class VSBusinessModel extends VSModelBackend
      * @param  array   $data
      * @return VSBusinessEntity
      */
-    public function edit($businessId = 0, $data = array())
+    public function edit($businessId = 0, $data = [])
     {
         $business = parent::edit($businessId, $data);
 
@@ -179,7 +179,7 @@ class VSBusinessModel extends VSModelBackend
      * Overwrite method of VSModelBackend::add().
      * @param  array $data
      */
-    public function add($data = array())
+    public function add($data = [])
     {
         $language     = VSLanguageBackend::getInstance()->getContentLanguage();
         $data['lang'] = $language->getCode();
@@ -204,7 +204,7 @@ class VSBusinessModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function getAll($filters = array())
+    public function getAll($filters = [])
     {
         $sql = 'SELECT * FROM ' . $this->_tableName;
 

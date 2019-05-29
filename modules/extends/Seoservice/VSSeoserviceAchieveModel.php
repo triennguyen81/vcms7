@@ -34,10 +34,10 @@ class VSSeoserviceAchieveModel extends VSModelBackend
      * @param  array  $categories
      * @return array
      */
-    public function loadByCategories($categories = array(), $limit = 10)
+    public function loadByCategories($categories = [], $limit = 10)
     {
         if (empty($categories)) {
-            return array();
+            return [];
         }
 
         $sql = [];
@@ -54,7 +54,7 @@ class VSSeoserviceAchieveModel extends VSModelBackend
         $achieveSQL = 'SELECT ac.* FROM (' . VSString::implode(' UNION ALL ', $sql, '(%s)') . ') AS ac';
         $data       = $this->query($achieveSQL);
 
-        $achieves = array();
+        $achieves = [];
         foreach ($data as $row) {
             $achieve = $this->parseEntity($row);
             $keyword = $this->modelKeyword->parseEntity($row);
@@ -80,7 +80,7 @@ class VSSeoserviceAchieveModel extends VSModelBackend
             ORDER BY k.' . $this->_prefixKeyword . 'keyword';
         $data = $this->query($sql);
 
-        $achieves = array();
+        $achieves = [];
         foreach ($data as $row) {
             $achieve = $this->parseEntity($row);
             $keyword = $this->modelKeyword->parseEntity($row);
@@ -95,7 +95,7 @@ class VSSeoserviceAchieveModel extends VSModelBackend
     /**
      * Add list of keywords to category.
      */
-    public function addToCategory(VSSeoserviceCategoryEntity $category, $data = array())
+    public function addToCategory(VSSeoserviceCategoryEntity $category, $data = [])
     {
         if (empty($data['name'])) {
             return;
@@ -115,7 +115,7 @@ class VSSeoserviceAchieveModel extends VSModelBackend
 
             $achieveId = $this->add($dataKeyword);
 
-            $this->modelCategory->addToItem(array($category->getId()), 'achieve', $achieveId);
+            $this->modelCategory->addToItem([$category->getId()], 'achieve', $achieveId);
         }
     }
 
@@ -145,16 +145,16 @@ class VSSeoserviceAchieveModel extends VSModelBackend
 
     public function getAll($active = false)
     {
-        //  $elements = array();
-        //  $where    = array($this->_fieldPrefix . '' => );
+        //  $elements = [];
+        //  $where    = [$this->_fieldPrefix . '' => ];
         //  if ($active) {
-        //      $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
+        //      $where = array_merge($where, [$this->_fieldPrefix . 'status' => 1]);
         //  }
         //  $elements['where'] = $where;
         //  $elements['pagesize'] = ;
         //
         //  $data     = $this->getPagingData($elements);
-        //  $items = array();
+        //  $items = [];
         //  foreach ($data as $k => $v) {
         //      $item                     = clone $this->_entity->init($v);
         //      $items[$item->getId()] = $item;

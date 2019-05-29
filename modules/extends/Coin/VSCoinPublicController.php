@@ -120,7 +120,7 @@ class VSCoinPublicController extends VSControllerPublic {
     public function history() {
         $user = $this->__checkLogin('coin/history');
 
-        $filters   = array();
+        $filters   = [];
         $orderFrom = $this->request->get('order_from');
         if (!empty($orderFrom)) {
             $from                  = VSDateTime::createFromFormat('d/m/Y H:i:s', $orderFrom . ' 00:00:00');

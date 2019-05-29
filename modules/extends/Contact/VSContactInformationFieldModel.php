@@ -95,8 +95,8 @@ class VSContactInformationFieldModel extends VSModelBackend
             if(empty($location['address'])) continue;
 
             $locationFieldData[$this->_prefixLocation.'address'] = $location['address'];
-            $locationFieldData[$this->_prefixLocation.'latitude'] = $location['latitude'];
-            $locationFieldData[$this->_prefixLocation.'longitude'] = $location['longitude'];
+            $locationFieldData[$this->_prefixLocation.'latitude'] = intval($location['latitude']);
+            $locationFieldData[$this->_prefixLocation.'longitude'] = intval($location['longitude']);
 
             $this->insert($locationFieldData, $this->_tableLocation);
         }
@@ -134,16 +134,16 @@ class VSContactInformationFieldModel extends VSModelBackend
 
     // public function getAll($active = false)
     // {
-    //     $elements = array();
-    //     $where    = array($this->_fieldPrefix . '' => );
+    //     $elements = [];
+    //     $where    = [$this->_fieldPrefix . '' => ];
     //     if ($active) {
-    //         $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
+    //         $where = array_merge($where, [$this->_fieldPrefix . 'status' => 1]);
     //     }
     //     $elements['where']    = $where;
     //     $elements['pagesize'] = ;
     //
     //     $data  = $this->getPagingData($elements);
-    //     $items = array();
+    //     $items = [];
     //     foreach ($data as $k => $v) {
     //         $item                  = clone $this->_entity->init($v);
     //         $items[$item->getId()] = $item;

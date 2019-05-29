@@ -23,7 +23,7 @@ class VSContactInformationModel extends VSModelBackend {
          return $information;
      }
 
-     public function add($data = []) {
+     public function add($data = [], $options = []) {
          $informationId = parent::add($data);
          $information = $this->getItem($informationId);
 
@@ -32,7 +32,7 @@ class VSContactInformationModel extends VSModelBackend {
          return $information;
      }
 
-     public function edit($informationId = 0, $data = []) {
+     public function edit($informationId = 0, $data = [], $options = []) {
          $information = parent::edit($informationId, $data);
 
          $this->_modelField->addValues($information, $data['fields']);
@@ -71,6 +71,8 @@ class VSContactInformationModel extends VSModelBackend {
          $conditions = [];
          if(isset($filters['status']))
          $conditions[] = $this->_fieldPrefix.'status = '.intval($filters['status']);
+
+         $isSearch = false;
          /**
           * For sorting
           */
@@ -78,22 +80,28 @@ class VSContactInformationModel extends VSModelBackend {
          if (false === $isSearch) {
              // Default sorting
              $orderSetting = 'order';
-             if (!empty(VSRequest::vs(0))) {
-                 $orderSetting = VSSetting::s(VSRequest::vs(0) . '_order_by', 'published_at');
-             }
+             // if (!empty(VSRequest::vs(0))) {
+             //     $orderSetting = VSSetting::s(VSRequest::vs(0) . '_order_by', 'published_at');
+             // }
 
-             $order = 'ORDER BY a.' . $this->_fieldPrefix . $orderSetting . ' DESC';
+             $order = ' ORDER BY ' . $this->_fieldPrefix . $orderSetting . ' DESC';
              if (isset($filters['sort'])) {
                  $filters['sort'] = VSArray::removeNull($filters['sort']);
              }
 
              if (!empty($filters['sort'])) {
-                 $order = 'ORDER BY ' . $this->_buildSortQuery($filters['sort']);
+                 $order = ' ' . $this->_buildSortQuery($filters['sort']);
              }
          }
 
          if(!empty($conditions)) $where = ' WHERE '.VSString::implode($conditions, ' AND ');
          $sql .= $where.$order;
+
+         $limit = 15;
+         $paging = false;
+         if (isset($filters['paging'])) {
+             $paging = $filters['paging'];
+         }
 
          $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
          $informations = $this->parseEntities($data);

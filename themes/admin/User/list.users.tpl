@@ -1,5 +1,5 @@
 {# Render items when select users on pop up #}
-{% for key,item in items %}
+{% for key,item in listUsers %}
 <div class="col-md-3 user-item">
     {% if not objectId %}<input type="hidden" name="user_ids[]" value="{{ item.getId }}" />{% endif %}
     <input type="hidden" name="ignore_user_ids[]" value="{{ item.getId }}" />
