@@ -27,7 +27,7 @@ class VSProductBundleOptionEntity extends VSEntity
 
     public function addItems($items = []) {
         // Don't add if items isn't array
-        if(!is_[$items]) return;
+        if(!is_array($items)) return;
 
         $this->__optionItems += $items;
     }

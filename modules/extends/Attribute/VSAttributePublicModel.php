@@ -331,7 +331,7 @@ class VSAttributePublicModel extends VSModelPublic
      */
     public function getByKeys($keys = [])
     {
-        if (empty($keys) || !is_[$keys]) {
+        if (empty($keys) || !is_array($keys)) {
             return [];
         }
 

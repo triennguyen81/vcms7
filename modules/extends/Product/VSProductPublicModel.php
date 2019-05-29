@@ -836,7 +836,7 @@ class VSProductPublicModel extends VSModelPublic
     {
         $viewedProducts = VSCookie::get(self::VIEWED);
 
-        if (!is_[$viewedProducts]) {
+        if (!is_array($viewedProducts)) {
             $viewedProducts = [];
         }
 

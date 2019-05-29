@@ -140,7 +140,7 @@ trait VSPromotionModelTrait
                 WHERE ' . $this->_prefixObject . 'promotion_id = ?
                 AND ' . $this->_prefixObject . 'object_type = ?';
 
-        $data = $this->query($sql, [$promotion->getId(], 'Product'));
+        $data = $this->query($sql, [$promotion->getId(), 'Product']);
 
         $modelProduct = VSModel::load('Product');
         foreach ($data as $row) {
@@ -188,7 +188,7 @@ trait VSPromotionModelTrait
         'AND cco.' . $this->_prefixObject . 'object_type=? ' .
             'ORDER BY u.' . $userPrefix . 'first_name,u.' . $userPrefix . 'last_name';
 
-        $data = $this->query($sql, [$promotion->getId(], 'User'));
+        $data = $this->query($sql, [$promotion->getId(), 'User']);
 
         $modelUser = VSModel::load("User");
         foreach ($data as $row) {

@@ -825,7 +825,7 @@ class VSElearningBackendController extends VSControllerBackend
 
         if ($class) {
             $arr_user_class = $this->modelClass->getUserById($classId);
-            if (is_[$arr_user_class] && count($arr_user_class)) {
+            if (is_array($arr_user_class) && count($arr_user_class)) {
                 $modelUser   = VSModel::load('User');
                 $users       = $modelUser->getByIds($arr_user_class);
                 $enroll_code = $this->modelClass->getEnrollUsers($classId, $arr_user_class);

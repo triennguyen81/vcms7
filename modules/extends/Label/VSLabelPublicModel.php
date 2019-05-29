@@ -210,7 +210,7 @@ class VSLabelPublicModel extends VSBinaryTree
             return false;
         }
 
-        if (is_[$key]) {
+        if (is_array($key)) {
             $sql = 'SELECT * FROM `' . $this->_tableName . '` ' .
             'WHERE ' . $this->_fieldPrefix . 'key IN (' . implode(',', array_map(function () {return '?';}, $key)) . ')';
 

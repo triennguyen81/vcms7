@@ -55,7 +55,7 @@ class VSAccountingTransactionCategoryModel extends VSBinaryTree {
             SET '.$this->_prefixTransaction.'category_id = ?
             WHERE '.$this->_prefixTransaction.'category_id = ?';
 
-         $resultMoving = $this->query($sql, [$destination->getId(], $category->getId()));
+         $resultMoving = $this->query($sql, [$destination->getId(), $category->getId()]);
          if(false === $resultMoving) {
              throw new VSException(
                  'Có lỗi xảy ra trong quá trình chuyển giao dịch qua hạng mục mới',

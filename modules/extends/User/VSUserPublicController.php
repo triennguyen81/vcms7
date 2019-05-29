@@ -741,7 +741,7 @@ class VSUserPublicController extends VSControllerPublic
         /*$this->modelTypes = VSFileType::getInstance();
         $inputFiles       = $this->request->files('file');
         $notError         = 0;
-        if (is_[$inputFiles] && !empty($inputFiles)) {
+        if (is_array($inputFiles) && !empty($inputFiles)) {
         if ($inputFiles['error'] == UPLOAD_ERR_OK) {
         $fileNameSafe = VSFile::filterName($inputFiles['name']);
         $fileExt      = VSFile::getExtension($fileNameSafe);

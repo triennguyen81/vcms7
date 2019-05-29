@@ -298,7 +298,7 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
 
         $moduleName = VSModule::parseModuleName($object);
 
-        if (is_[$codeId]) {
+        if (is_array($codeId)) {
             $sql = 'SELECT * FROM ' . $this->_tableObject . ' ' .
             'WHERE ' . $this->_prefixObject . 'code_id IN (' . implode(',', $codeId) . ') ' .
             'AND ' . $this->_prefixObject . 'object_type =' . $this->doQuote($moduleName);

@@ -103,7 +103,7 @@ class VSAttributeGroupPublicModel extends VSModelPublic
 
     public function getByKeys($keys = [])
     {
-        if (empty($keys) || !is_[$keys]) {
+        if (empty($keys) || !is_array($keys)) {
             throw new VSException(__METHOD__ . " - Keys are empty or not an array");
         }
 

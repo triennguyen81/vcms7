@@ -315,7 +315,7 @@ class VSPromotionCouponCodeModel extends VSModelBackend
 
         $moduleName = VSModule::parseModuleName($object);
 
-        if (is_[$codeId]) {
+        if (is_array($codeId)) {
             $sql = 'SELECT * FROM ' . $this->_tableObject . ' ' .
             'WHERE ' . $this->_objectPrefix . 'code_id IN (' . implode(',', $codeId) . ') ' .
             'AND ' . $this->_objectPrefix . 'object_type =' . $this->doQuote($moduleName);
@@ -389,12 +389,12 @@ class VSPromotionCouponCodeModel extends VSModelBackend
             // Assign all to array Coupon code entity
             foreach ($codes as $id => $value) {
                 // assign objects to array Coupon code entity
-                if (isset($listObject[$id]) && is_[$listObject[$id]]) {
+                if (isset($listObject[$id]) && is_array($listObject[$id])) {
                     $value->setObjects($listObject[$id]);
                 }
 
                 // assign orders to array Coupon code entity
-                if (isset($listLogs[$id]) && is_[$listLogs[$id]]) {
+                if (isset($listLogs[$id]) && is_array($listLogs[$id])) {
                     $value->setOrders($orderModel->getByIds($listLogs[$id]));
                 }
             }
