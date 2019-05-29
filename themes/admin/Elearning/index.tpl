@@ -9,16 +9,13 @@
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{% lang lesson_list = 'Danh sách Bài giảng' %}</h3>
             <div class="pull-right">
-                {% if filters is not empty %}
-                <a href="{{ MODULE_URL }}" class="btn btn-default">{% lang global_btn_view_full = 'Xem đầy đủ' %}</a>
-                {% endif %}
-                <a href="{{ MODULE_URL }}create{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-info">{% lang global_btn_create = 'Thêm mới' %}</a>
+                <a href="{{ MODULE_URL }}create{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-info"><i class="fa fa-plus"></i> {% lang global_btn_create = 'Thêm mới' %}</a>
             </div>
         </div>
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
-            {% include 'Article/search.form.tpl' %}
-            <form id="form_multi_update_articles" action="{{ MODULE_URL }}MultiUpdate" method="post">
+            {% include 'Elearning/lesson.search.form.tpl' %}
+            <form id="form_multi_update_lessons" action="{{ MODULE_URL }}MultiUpdate" method="post">
             <div class="col-md-2">
                 <div id="sticker">
                     <button name="action_multi_change_order" class="btn btn-info btn-multi" type="submit" value="1" title="{% lang noedit global_btn_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-save"></i></button>
@@ -30,7 +27,7 @@
                     <tr>
                         <th>
                             <div id="sticker" class="input-group">
-                                <input name="chkAll" id="chkAllArticles" class="minimal" type="checkbox">
+                                <input name="chkAll" id="chkAllLessons" class="minimal" type="checkbox">
                             </div>
                         </th>
                         <th>ID</th>
@@ -42,8 +39,8 @@
                             </a>
                         </th>
                         <th>{% lang lesson_category = 'Môn học' %}</th>
-                        <th style="width: 100px">{% lang article_order = 'Trạng thái' %}</th>
-                        <th style="width: 80px">{% lang article_status = 'Trạng thái' %}</th>
+                        <th style="width: 100px">Sắp xếp</th>
+                        <th style="width: 80px">{% lang lesson_status = 'Trạng thái' %}</th>
                         <th style="width: 100px">{% lang global_action = 'Tác vụ' %}</th>
                     </tr>
                 </thead>
@@ -51,7 +48,7 @@
                 {% for key, row in lessons %}
                     <tr>
                         <td>
-                            <input name="chkId[]" class="minimal chkArticle" type="checkbox" value="{{ row.getId }}">
+                            <input name="chkId[]" class="minimal chkLesson" type="checkbox" value="{{ row.getId }}">
                         </td>
                         <td>{{ row.getId }}</td>
                         <td>
@@ -67,7 +64,7 @@
                         </td>
                         <td>
                             {% for category in row.getParents %}
-                                <a title="{% lang article_view_category = 'Xem bài viết thuộc danh mục' %} {{ category.getTitle }}" href="{{ MODULE_URL }}&category={{ category.getId }}">
+                                <a title="{% lang lesson_view_category = 'Xem bài viết thuộc danh mục' %} {{ category.getTitle }}" href="{{ MODULE_URL }}&category={{ category.getId }}">
                                     <span class="label label-default">
                                         {{ category.getTitle }}
                                     </span>
@@ -106,18 +103,16 @@
 <script>
 jQuery(function ($) {
     $(document).ready(function() {
-        $vsAdmin.initCheckAll('#form_multi_update_articles', '#chkAllArticles', '.chkArticle');
-
+        $vsAdmin.initCheckAll('#form_multi_update_lessons', '#chkAllLessons', '.chkLesson');
         $("#sticker").sticky({topSpacing: 60, zIndex: 999});
 
-        /*$('.btn-multi').click(function(e) {
-            e.preventDefault();
-
-            var frm = $('#form_multi_update_articles');
-            var url = '{{ MODULE_URL }}MultiUpdate';
-            frm.attr('action',url);
-            frm.submit();
-        });*/
+        // Apply select2 remote search
+        $vsAdmin.selectSearch({
+            container: $('.select-subjects'),
+            url: '{{ MODULE_URL }}suggestSubjects',
+            tags: false,
+            multiple: true
+        });
 
         $('.btn-search').click(function(){
             var sTitle = $('#search_title').val();

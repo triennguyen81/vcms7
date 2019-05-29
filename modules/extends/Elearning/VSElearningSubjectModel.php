@@ -16,6 +16,24 @@ class VSElearningSubjectModel extends VSCategoryModel {
      protected $_primaryKey     = 'categories_id';
      protected $_fieldPrefix    = 'categories_';
 
+     final public function suggest($keyword = '', $ignoreIds = '', $limit = 30, $root = 0) {
+         // Forcing using root of Elearning
+         $root = $this->getRoot();
+         return parent::suggest($keyword, $ignoreIds, $limit, $root);
+     }
+
+     final public function getRoot() {
+         return $this->getModuleRoot();
+     }
+
+     final public function getModuleRoot($moduleName = '', $autoCreated = true) {
+         // Forcing module using elearning
+         return parent::getModuleRoot('Elearning', $autoCreated);
+     }
+
+     final public function getByModule($arg = null, $getDisable = false) {
+         throw new VSException(__METHOD__.' - This method is blocked by this class.');
+     }
 
      /**
       * Get instance of object for Singleton.
@@ -61,6 +79,6 @@ class VSElearningSubjectModel extends VSCategoryModel {
 
      public function getAll()
      {
-         return $this->getByModule('Elearning');
+         return parent::getByModule('Elearning');
      }
 }

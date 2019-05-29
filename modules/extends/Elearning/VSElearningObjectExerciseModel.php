@@ -39,7 +39,7 @@ class VSElearningObjectExerciseModel extends VSModelBackend {
 
          $arrValues = $arrBind = [];
          foreach ($data as $exerciseId => $inputData) {
-             $inputDeadline = $inputData['deadlines'];
+             $inputDeadline = $inputData['deadline'];
              if (empty($inputDeadline)) {
                  $deadline = VSDateTime::create()->addDay(30);
              } else {

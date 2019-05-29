@@ -115,7 +115,7 @@ trait VSCategoryModelTrait
         }
 
         $key  = strtolower($moduleName);
-        $root = $this->getRoot();
+        $root = parent::getRoot();
         $data = $this->get([], array(
             $this->_fieldPrefix . 'parent_id' => $root->getId(),
             $this->_fieldPrefix . 'key'       => $key,

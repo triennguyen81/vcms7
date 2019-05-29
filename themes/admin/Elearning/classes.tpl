@@ -18,7 +18,7 @@
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
             {% include 'Elearning/class.search.tpl' %}
-            <form id="form_multi_update_articles" action="{{ MODULE_URL }}MultiUpdateClass" method="post">
+            <form id="form_multi_update_articles" action="{{ MODULE_URL }}multiupdate/class&return=elearning/classes" method="post">
             <div class="col-md-2">
                 <div id="sticker">
                     <button name="action_multi_change_order" class="btn btn-info btn-multi" type="submit" value="1" title="{% lang noedit global_btn_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-save"></i></button>

@@ -524,6 +524,32 @@ class VSElearningBackendController extends VSControllerBackend
         ]);
     }
 
+    public function suggestSubjects()
+    {
+        $keyword = $this->request->get('keyword');
+
+        if (strlen($keyword) < 3) {
+            return [];
+        }
+
+        $modelSubject = VSModel::load($this->model, 'Subject');
+        $subjects = $modelSubject->suggest($keyword, '', VSSetting::s('elearning_suggest_categories_limit', 10));
+
+        foreach ($subjects as $subject) {
+            $result[] = [
+                'id'   => $subject->getId(),
+                'text' => $subject->getTitle(),
+            ];
+        }
+
+        VSJson::response($result);
+    }
+
+    public function postIndex() {
+        $filters = VSArray::removeKeys($this->request->post());
+        VSRedirect::to('elearning&'.VSURL::serialize($filters));
+    }
+
     public function index()
     {
         $filters = VSArray::removeKeys($this->request->get(), ['page', 'vs']);
@@ -532,13 +558,33 @@ class VSElearningBackendController extends VSControllerBackend
         $filters['load_teachers'] = true;
         $lessons                  = $this->model->getAll($filters);
 
+        unset($filters['load_subjects'], $filters['load_teachers']);
         VSFileHandler::requestFeatured('elearning', VSArray::keys($lessons));
 
-        $this->view->make(array(
+        // Loading subjects
+        $modelSubject = VSModel::load($this->model,'Subject');
+        $subjects = $modelSubject->getAll();
+
+        $modelAdmin = VSModel::load('Admin');
+        if (!empty($list)) {
+            // Get authors
+            $authorIds = [];
+            foreach ($list as $elearning) {
+                $authorIds[] = intval($elearning->getAuthorId());
+            }
+            $authorIds = array_unique($authorIds);
+            $authors   = $modelAdmin->getAdmins($authorIds);
+        }
+
+        $users = $modelAdmin->getAll(true);
+
+        $this->view->make([
             'lessons'  => $lessons,
             'filters'  => $filters,
             'teachers' => $teachers,
-        ));
+            'subjects' => $subjects,
+            'users' => $users
+        ]);
     }
 
     public function postSave()
@@ -623,7 +669,7 @@ class VSElearningBackendController extends VSControllerBackend
 
             $list = $this->model->search($title, [], $extra);
 
-            $adminModel = VSModel::load('Admin');
+            $modelAdmin = VSModel::load('Admin');
             if (!empty($list)) {
                 // Get authors
                 $authorIds = [];
@@ -631,10 +677,10 @@ class VSElearningBackendController extends VSControllerBackend
                     $authorIds[] = intval($elearning->getAuthorId());
                 }
                 $authorIds = array_unique($authorIds);
-                $authors   = $adminModel->getAdmins($authorIds);
+                $authors   = $modelAdmin->getAdmins($authorIds);
             }
 
-            $users = $adminModel->getAll(true);
+            $users = $modelAdmin->getAll(true);
 
             VSFileHandler::requestFeatured('elearning', VSArray::keys($list));
 

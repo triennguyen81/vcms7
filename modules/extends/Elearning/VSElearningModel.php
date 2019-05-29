@@ -49,7 +49,7 @@ class VSElearningModel extends VSModelBackend
         $lesson = parent::edit($lessonId, $data, $options);
 
         $modelExercise = VSModel::load($this, 'Exercise');
-        $modelExercise->addToObject($lesson, $data);
+        $modelExercise->addToObject($lesson, $data['exercises']);
 
         return $lesson;
     }
@@ -58,9 +58,10 @@ class VSElearningModel extends VSModelBackend
     {
         $lessonId = parent::add($data, $options);
         $lesson   = parent::getItem($lessonId);
-
+        
+        // Add exercise to lessons
         $modelExercise = VSModel::load($this, 'Exercise');
-        $modelExercise->addToObject($lesson, $data);
+        $modelExercise->addToObject($lesson, $data['exercises']);
 
         return $lessonId;
     }
@@ -165,9 +166,9 @@ class VSElearningModel extends VSModelBackend
 
         $sql = 'SELECT l.* FROM ' . $this->_tableName . ' l ' .
         'LEFT JOIN ' . $this->_categoryObjectTable . ' co ' .
-        'ON co.' . $this->_categoryObjectPrefix . 'item_id=l.' . $this->_primaryKey .
-        ' AND co.' . $this->_categoryObjectPrefix . 'object_type=' . $this->doQuote('Elearning') .
-        ' WHERE co.' . $this->_categoryObjectPrefix . 'categories_id=' . intval($id) .
+        'ON co.' . $this->_categoryObjectPrefix . 'object_id = l.' . $this->_primaryKey .
+        ' AND co.' . $this->_categoryObjectPrefix . 'object_type = ' . $this->doQuote('Elearning') .
+        ' WHERE co.' . $this->_categoryObjectPrefix . 'category_id = ' . intval($id) .
         ' ORDER BY l.' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
 
         $data    = $this->getPagingByCustomSQL($sql);
@@ -186,22 +187,26 @@ class VSElearningModel extends VSModelBackend
             }
         }
 
-        $sql = 'SELECT a.* FROM ' . $this->_tableName . ' a ';
+        $sql = 'SELECT l.* FROM ' . $this->_tableName . ' l ';
 
         /**
          * Determine condition
          */
-        $condition = [];
+        $conditions = [];
 
         if (!empty($filters['ignore_ids'])) {
-            $condition[] = 'a.' . $this->_primaryKey . ' NOT IN (' . VSString::implode(',', $filters['ignore_ids']) . ')';
+            $conditions[] = 'l.' . $this->_primaryKey . ' NOT IN (' . VSString::implode(',', $filters['ignore_ids']) . ')';
+        }
+
+        if(isset($filters['status'])) {
+            $conditions[] = 'l.'.$this->_fieldPrefix.'status = '.intval($filters['status']);
         }
 
         $order = '';
         // Default sorting
-        $order = 'ORDER BY a.' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
+        $order = 'ORDER BY l.' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
         if (VSRequest::get('sort')) {
-            $order = 'ORDER BY a.' . $this->_fieldPrefix . VSRequest::get('sort') . ' ' . VSRequest::get('order');
+            $order = 'ORDER BY l.' . $this->_fieldPrefix . VSRequest::get('sort') . ' ' . VSRequest::get('order');
         }
 
         $limit = VSSetting::s('elearning_lession_admin_limit', 15);
@@ -214,8 +219,8 @@ class VSElearningModel extends VSModelBackend
             $paging = $filters['paging'];
         }
 
-        if (!empty($condition)) {
-            $sql .= 'WHERE ' . VSString::implode(' AND ', $condition);
+        if (!empty($conditions)) {
+            $sql .= 'WHERE ' . VSString::implode(' AND ', $conditions);
         }
 
         $sql .= ' ' . $order;

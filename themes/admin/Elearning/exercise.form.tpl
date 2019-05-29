@@ -88,5 +88,5 @@
 </div>
 {% endblock %}
 {% block custom_js %}
-{% include 'Elearning/form.js.tpl' %}
+
 {% endblock %}
