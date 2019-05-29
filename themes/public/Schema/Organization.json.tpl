@@ -4,37 +4,18 @@
     "legalName": "Viet Solution E-commerce Co., Ltd",
     "url": "{{ ROOT_URL }}",
     "logo": "{{ PUBLIC_ASSETS_URL }}img/logo.png",
-    "foundingDate": "2007-04-10",
-    "email": "info@vietsol.net",
-    "founder": {
-      "@type": "Person",
-      "name": "Tony Nguyen",
-      "jobTitle": "CEO & Founder",
-      "email": "tuananh@vietsol.net",
-      "telephone": "+84935888737",
-      "gender": "male",
-      "nationality": "Vietnamese",
-      "url": "http://www.babywolfvn.com",
-      "sameAs": [
-          "https://www.facebook.com/babywolfvn",
-          "https://twitter.com/nguyenvutuananh"
-      ]
-    },
+    "foundingDate": "2014",
+    "email": "tapdoantrananhlongan@gmail.com",
+    "founder": {% include 'Schema/Person.json.tpl' %},
     "contactPoint": [{
         "@type": "ContactPoint",
-        "telephone": "+84-983-522-344",
-        "email": "sales@vietsol.net",
+        "telephone": "+84-888-289-678",
+        "email": "tapdoantrananhlongan@gmail.com",
         "contactType": "Sales"
-    },{
-        "@type": "ContactPoint",
-        "telephone": "+84-28-6297-2066",
-        "email": "support@vietsol.net",
-        "contactType": "Customer service"
     }],
     "sameAs": [
-        "https://www.facebook.com/vietsol.net",
-        "https://twitter.com/vietsolution",
-        "https://plus.google.com/+VietsolNet",
-        "https://www.linkedin.com/company/vietsol/"
+        "https://www.facebook.com/tapdoantrananhgroupvn/",
+        "https://twitter.com/Trananhgroup",
+        "https://www.linkedin.com/company/tapdoantrananh"
     ]
 }
