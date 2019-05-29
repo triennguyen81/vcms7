@@ -18,11 +18,18 @@ class VSElearningClassEntity extends VSEntity
     public function product() {
         return $this->__product;
     }
-    
+
     public function setProduct(VSProductEntity $product) {
         $this->__product = $product;
 
         return $this;
+    }
+
+    public function canRegister() {
+        if(empty($this->getProductId())
+        || $this->isRegisterExpired()) return false;
+
+        return true;
     }
 
     public function isRegisterExpired() {
@@ -70,6 +77,10 @@ class VSElearningClassEntity extends VSEntity
     public function lessons()
     {
         return $this->__lessons;
+    }
+
+    public function hasStudent(VSUserEntity $student) {
+        return isset($this->__students[$student->getId()]);
     }
 
     public function addStudents($students = [])

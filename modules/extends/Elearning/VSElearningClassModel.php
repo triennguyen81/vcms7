@@ -155,13 +155,12 @@ class VSElearningClassModel extends VSModelBackend
 
         // Add teachers to class
         $this->addTeachers($classId, $data['teacher_ids']);
-        // Add user to class
-        // $this->addUsers($classId, $data);
         // // Add lessons to class
         $this->addLessons($classId, $data['lessons']);
-
         // Add excercise
         $this->addExercises($classId, $data['exercises']);
+        // Add user to class
+        $this->addStudents($classId, $data['users']);
 
         return $class;
     }

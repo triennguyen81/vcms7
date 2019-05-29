@@ -14,6 +14,21 @@ class VSElearningPublicController extends VSControllerPublic
         $this->modelFile     = VSFile::getInstance();
     }
 
+    /**
+     * Function to handler callback process for eleaning.
+     * @param  string $callback - Callback function for the process.
+     * @param  object $model    - A model to handle transaction.
+     */
+    private function process($callback)
+    {
+        try {
+            $data = $callback($result);
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+            $this->error();
+        }
+    }
+
     public function category()
     {
         $id       = intval($this->request->vs(2));
@@ -51,8 +66,8 @@ class VSElearningPublicController extends VSControllerPublic
 
         VSFileHandler::requestFeatured('Category', $ids);
 
-        $this->view->setTitle($this->lang->t($this->request->vs(0) . "subject_page_title", 'Môn học'));
-        $this->view->setTitleTag($this->lang->t($this->request->vs(0) . "subject_page_title_tag", 'Môn học') . $titleTagSuffix);
+        $this->view->setTitle($this->lang->t($this->request->vs(0) . 'subject_page_title', 'Môn học'));
+        $this->view->setTitleTag($this->lang->t($this->request->vs(0) . 'subject_page_title_tag', 'Môn học') . $titleTagSuffix);
         $this->view->setMetaDescription($this->lang->t($this->request->vs(0) . 'subject_meta_description', 'Môn học trực tuyến'));
         $this->view->setMetaKeyword($this->lang->t($this->request->vs(0) . 'subject_meta_keyword', 'Môn học, đào tạo, trực tuyến'));
 
@@ -86,7 +101,7 @@ class VSElearningPublicController extends VSControllerPublic
 
     public function postAnswer()
     {
-        $user     = $this->__checkUser();
+        $user     = VSUserLoginHandler::check();
         $data     = VSRequest::post();
         $postData = $this->validate->run($data, array(
             'content' => 'required',
@@ -142,7 +157,7 @@ class VSElearningPublicController extends VSControllerPublic
 
     public function exerciseDetail()
     {
-        $user = $this->__checkUser();
+        $user = VSUserLoginHandler::check();
 
         try {
             $id       = intval(VSRequest::vs(2));
@@ -179,7 +194,7 @@ class VSElearningPublicController extends VSControllerPublic
     public function exerciseGroup()
     {
 
-        $user = $this->__checkUser();
+        $user = VSUserLoginHandler::check();
 
         try {
             $id    = intval(VSRequest::vs(2));
@@ -205,32 +220,91 @@ class VSElearningPublicController extends VSControllerPublic
     public function exercises()
     {
 
-        $user = $this->__checkUser();
+        $user = VSUserLoginHandler::check();
 
         $classUser = $this->modelClass->getClassOfUser($user);
-        $this->view->setTitle($this->lang->t($this->request->vs(0) . "exercise_groups_page_title", 'Nhóm bài tập'));
-        $this->view->setTitleTag($this->lang->t($this->request->vs(0) . "exercise_groups_page_title_tag", 'Nhóm bài tập') . $titleTagSuffix);
+        $this->view->setTitle($this->lang->t($this->request->vs(0) . 'exercise_groups_page_title', 'Nhóm bài tập'));
+        $this->view->setTitleTag($this->lang->t($this->request->vs(0) . 'exercise_groups_page_title_tag', 'Nhóm bài tập') . $titleTagSuffix);
         $this->view->setMetaDescription($this->lang->t($this->request->vs(0) . 'exercise_groups_meta_description', 'Nhóm bài tập'));
         $this->view->setMetaKeyword($this->lang->t($this->request->vs(0) . 'exercise_groups_meta_keyword', 'Nhóm bài tập, trực tuyến'));
 
         $this->view->render('elearning/exercise', ['classUser' => $classUser]);
     }
 
+    public function error()
+    {
+        $this->view->make();
+        exit();
+    }
+
+    public function lesson()
+    {
+        $this->process(function () {
+            $classLessonId = $this->request->vs(2);
+
+            $modelClass       = VSModel::load($this->model, 'Class');
+            $modelClassLesson = VSModel::load($this->model, 'ClassLesson');
+
+            $classLesson      = $modelClassLesson->getItem($classLessonId);
+            $class = $modelClass->getItem($classLesson->getClassId());
+
+            $this->view->render('Elearning/lesson', [
+                'class' => $class,
+                'classLesson' => $classLesson
+            ]);
+        });
+    }
+
+    public function viewClass()
+    {
+        $this->process(function () {
+            $user = VSUserLoginHandler::check($this->lang->t('elearning_viewclass_require_login', 'Bạn cần phải đăng nhập để vào lớp này'));
+
+            $classId = $this->request->vs(2);
+
+            $modelClass = VSModel::load($this->model, 'Class');
+            $class      = $modelClass->getItem($classId);
+            if (!$class->hasStudent($user)) {
+                throw new VSException('Bạn không phải là học viên của lớp học này', 'elearning_viewclass_not_student');
+            }
+
+            $this->view->render('Elearning/class.view', [
+                'hasError' => $hasError,
+                'class'    => $class,
+            ]);
+        });
+    }
+
+    public function myClasses()
+    {
+        $user = VSUserLoginHandler::check($this->lang->t('elearning_myclass_require_login', 'Bạn cần phải đăng nhập để xem danh sách lớp học của bạn'));
+
+        $modelClass = VSModel::load($this->model, 'Class');
+        $classes    = $modelClass->getByUser($user);
+
+        $this->view->render('Elearning/class.mine', [
+            'classes' => $classes,
+        ]);
+    }
+
     public function index()
     {
-		$modelClass = VSModel::load($this->model, 'Class');
-		$classes = $modelClass->getAll();
+        $modelClass = VSModel::load($this->model, 'Class');
+        $classes    = $modelClass->getAll([
+            'limit' => VSSetting::s('elearning_public_index_class_limit', 12),
+            'paging' => true
+        ]);
 
-		$this->view->make([
-			'classes' => $classes
-		]);
-		
-        // $user=$this->__checkUser();
+        $this->view->make([
+            'classes' => $classes,
+        ]);
+
+        // $user=VSUserLoginHandler::check();
         //
         // $classUser = $this->modelClass->getClassOfUser($user);
         //
-        // $this->view->setTitle($this->lang->t($this->request->vs(0) . "_page_title", 'Lớp học trực tuyến'));
-        // $this->view->setTitleTag($this->lang->t($this->request->vs(0) . "_page_title_tag", 'Lớp học trực tuyến') . $titleTagSuffix);
+        // $this->view->setTitle($this->lang->t($this->request->vs(0) . '_page_title', 'Lớp học trực tuyến'));
+        // $this->view->setTitleTag($this->lang->t($this->request->vs(0) . '_page_title_tag', 'Lớp học trực tuyến') . $titleTagSuffix);
         // $this->view->setMetaDescription($this->lang->t($this->request->vs(0) . '_meta_description', 'Lớp học trực tuyến'));
         // $this->view->setMetaKeyword($this->lang->t($this->request->vs(0) . '_meta_keyword', 'Lớp học, đào tạo, trực tuyến'));
         //
@@ -241,7 +315,7 @@ class VSElearningPublicController extends VSControllerPublic
     {
         $classId = $this->request->vs(2);
 
-        $user = $this->__checkUser();
+        $user = VSUserLoginHandler::check();
 
         $classUser = $this->modelClass->getClassOfUser($user);
         if (!in_array($classId, array_keys($classUser))) {
@@ -290,13 +364,13 @@ class VSElearningPublicController extends VSControllerPublic
         $enrollCode = $this->request->post('enroll_code');
         $classId    = $this->request->post('classid');
 
-        $user = $this->__checkUser();
+        $user = VSUserLoginHandler::check();
         try {
             $class = $this->modelClass->getItem($classId);
             if ($this->modelClass->checkInputEnrolled($user, $class, $enrollCode)) {
                 VSRedirect::to('elearning/detail/' . $classId);
             } else {
-                $errors[] = $this->lang->t('error_wrong_Enroll_Code', "Mã vào lớp bạn nhập không đúng");
+                $errors[] = $this->lang->t('error_wrong_Enroll_Code', 'Mã vào lớp bạn nhập không đúng');
 
                 VSAlert::setError($errors);
                 $this->view->render('elearning/input.Enroll', ['classid' => $classId]);
@@ -307,17 +381,5 @@ class VSElearningPublicController extends VSControllerPublic
             VSRedirect::to('elearning');
         }
 
-    }
-
-    private function __checkUser()
-    {
-        $user = $this->modelUser->getLoggedIn();
-
-        if ($user === false) {
-            VSAlert::setError($this->lang->t('order_require_login', "Bạn cần phải đăng nhập để hoàn tất quá trình mua hàng"));
-            VSSession::set('login_return', 'elearning/detail/' . $classId);
-            VSRedirect::to('user/login');
-        }
-        return $user;
     }
 }

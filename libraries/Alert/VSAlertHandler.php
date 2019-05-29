@@ -11,12 +11,12 @@
 
 class VSAlertHandler {
     private static $__instance = null;
-    protected $_groups = array();
+    protected $_groups = [];
 
     public function reset() {
-        $this->_groups = array();
+        $this->_groups = [];
     }
-    
+
     public function groups($sort = false) {
         $groups = $this->_groups;
         if($sort) ksort($groups);
@@ -41,7 +41,7 @@ class VSAlertHandler {
     }
 
     public function save() {
-        $data = array();
+        $data = [];
         foreach($this->_groups as $group) {
             $data[$group->id()] = $group->toArray();
         }

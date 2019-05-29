@@ -807,46 +807,6 @@ class VSElearningBackendController extends VSControllerBackend
         VSJson::response($result);
     }
 
-    /**
-     * Listing user for admin add to class (an HTML container).
-     */
-    public function selectUser()
-    {
-        $containerId = $this->request->get('containerUserId');
-
-        // $filters               = $this->request->get();
-        $filters['ignore_ids'] = $this->request->get('ignore_user_ids');
-        try {
-            // Get student
-            $modelUser = VSModel::load('User');
-            $users     = $modelUser->getAll($filters);
-
-        } catch (VSException $e) {
-            VSAlert::setError($e->message());
-        }
-
-        $this->view->render('Elearning/user.select', [
-            'users'       => $users,
-            'containerId' => $containerId,
-        ]);
-    }
-
-    public function postSelectUser()
-    {
-        VSJson::process(function () {
-            $itemIds   = $this->request->post('chkId');
-            $modelUser = VSModel::load('User');
-            $items     = $modelUser->getByIds($itemIds);
-
-            $result['html'] = $this->view->render('Elearning/user.list', [
-                'listUsers' => $items,
-                'ajax'      => true,
-            ], false);
-
-            return $result;
-        });
-    }
-
     public function postDeleteClassStudent()
     {
         VSJson::process(function () {

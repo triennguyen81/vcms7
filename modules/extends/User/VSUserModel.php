@@ -184,7 +184,7 @@ class VSUserModel extends VSModelBackend
         $condition = [];
         // First name and last name
         if (!empty($filters['search'])) {
-            $condition[] = 'MATCH(u.' . $this->_fieldPrefix . 'first_name,u.' . $this->_fieldPrefix . 'last_name) ' .
+            $condition[] = 'MATCH(u.' . $this->_fieldPrefix . 'first_name, u.' . $this->_fieldPrefix . 'last_name) ' .
             'AGAINST(' . $this->doQuote($filters['search']) . ' IN NATURAL LANGUAGE MODE)';
         }
         // Address fulltext search

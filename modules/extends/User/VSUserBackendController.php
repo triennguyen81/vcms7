@@ -35,10 +35,11 @@ class VSUserBackendController extends VSControllerBackend
         $this->view->addGlobal('maxBirthYear', intval(date('Y')) - 1);
     }
 
-    public function postGetData() {
-        VSJson::process(function() {
+    public function postGetData()
+    {
+        VSJson::process(function () {
             $userId = $this->request->post('user_id');
-            $user = $this->model->getItem($userId);
+            $user   = $this->model->getItem($userId);
 
             $result['user'] = $user->toArray();
 
@@ -46,7 +47,8 @@ class VSUserBackendController extends VSControllerBackend
         });
     }
 
-    public function suggest() {
+    public function suggest()
+    {
         $keyword   = trim($this->request->get('keyword'));
         $page      = $this->request->get('page');
         $ignoreIds = $this->request->get('ignore_ids');
@@ -90,7 +92,7 @@ class VSUserBackendController extends VSControllerBackend
      */
     public function postSelectList()
     {
-        VSJson::process(function(){
+        VSJson::process(function () {
             $itemIds = $this->request->post('chkId');
             $items   = $this->model->getByIds($itemIds);
 
@@ -101,7 +103,7 @@ class VSUserBackendController extends VSControllerBackend
                 $template = $customTemplate;
             }
 
-            $result['html'] = $this->view->render($template, ['items' => $items], false);
+            $result['html'] = $this->view->render($template, ['listUsers' => $items], false);
 
             return $result;
         });
@@ -109,7 +111,7 @@ class VSUserBackendController extends VSControllerBackend
 
     public function selectList()
     {
-        $containerId           = $this->request->get('containerId');
+        $userContainerId       = $this->request->get('userContainerId');
         $filters               = $this->request->get();
         $filters['ignore_ids'] = $this->request->get('ignore_user_ids');
         $filters['paging']     = true;
@@ -120,11 +122,11 @@ class VSUserBackendController extends VSControllerBackend
             VSAlert::setError($e->message());
         }
 
-        $this->view->render('User/list.select', array(
-            'users'       => $users,
-            'containerId' => $containerId,
-            'filters'     => $filters,
-        ));
+        $this->view->render('User/list.select', [
+            'users'           => $users,
+            'userContainerId' => $userContainerId,
+            'filters'         => $filters,
+        ]);
     }
 
     public function removeUserFromGroup()
@@ -261,7 +263,7 @@ class VSUserBackendController extends VSControllerBackend
         }
 
         $groups = $this->modelGroup->getAll([
-            'status' => 1
+            'status' => 1,
         ]);
 
         $this->view->render('User/form', array(
@@ -277,7 +279,7 @@ class VSUserBackendController extends VSControllerBackend
             $this->modelGroup->loadForUsers([$user->getId() => $user]);
 
             $groups = $this->modelGroup->getAll([
-                'status' => 1
+                'status' => 1,
             ]);
 
             $viewData = array(
@@ -323,14 +325,14 @@ class VSUserBackendController extends VSControllerBackend
 
         if (!empty($postData['day']) && !empty($postData['month']) && !empty($postData['year'])) {
             if ($postData['day'] < 10) {
-                $postData['day'] = '0'.$postData['day'];
+                $postData['day'] = '0' . $postData['day'];
             }
 
             if ($postData['month'] < 10) {
-                $postData['month'] = '0'.$postData['month'];
+                $postData['month'] = '0' . $postData['month'];
             }
 
-            $postData['birthday'] = $postData['year'].'-'.$postData['month'].'-'.$postData['day'];
+            $postData['birthday'] = $postData['year'] . '-' . $postData['month'] . '-' . $postData['day'];
         }
 
         $this->validate->filterRules(array(
@@ -426,11 +428,12 @@ class VSUserBackendController extends VSControllerBackend
         VSRedirect::to(VSRequest::vs(0));
     }
 
-    private function __exportToExcel($data = []) {
+    private function __exportToExcel($data = [])
+    {
         // Creating excel file
         $excel = VSFileTypeExcel::create([
             'author' => $this->admin->getName(),
-            'title'  => 'User Data (VCMS v'.VERSION.')',
+            'title'  => 'User Data (VCMS v' . VERSION . ')',
         ]);
 
         // Retrieve column name by fetching keys of first record
@@ -456,7 +459,7 @@ class VSUserBackendController extends VSControllerBackend
 
         // Fill data
         $rowIndex = 2;
-        $gender = [1 => 'Nam', 2 => 'Nữ', 3 => 'Khác'];
+        $gender   = [1 => 'Nam', 2 => 'Nữ', 3 => 'Khác'];
         foreach ($data as $row) {
             $columnIndex = 0;
             foreach ($row as $key => $cellValue) {
@@ -479,7 +482,7 @@ class VSUserBackendController extends VSControllerBackend
         // Start exporting
         $excel->getActiveSheet()->setTitle($this->lang->t('user_list_excel_title', 'Danh sách thành viên'))
             ->getStyle('C2:J' . ($rowIndex - 1))->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_RIGHT);
-        $fileName = $_SERVER['HTTP_HOST'] . ' - ' . $this->lang->t('user_list_excel_filename', 'Danh sách thành viên').' '.date('Y-m-d');
+        $fileName = $_SERVER['HTTP_HOST'] . ' - ' . $this->lang->t('user_list_excel_filename', 'Danh sách thành viên') . ' ' . date('Y-m-d');
         VSFileTypeExcel::download($fileName, $excel);
     }
 

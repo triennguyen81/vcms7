@@ -81,7 +81,7 @@ class VSElearningInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('total_duration')->setTinyInt(4)->unsigned()->addComment('Tổng thời lượng')
                 ->addColumn('total_duration_type')->setTinyInt(1)->addComment('Kiểu thời lượng: Tuần, tháng,...')
                 ->addColumn('product_id')->setInt()->unsigned()->addComment('Sản phẩm liên kết')
-                ->addStatus()
+                ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addIndex('title')->fullText()
         /**
          * Table store classes & lessons relationship.

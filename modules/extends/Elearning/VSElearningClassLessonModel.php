@@ -20,6 +20,15 @@ class VSElearningClassLessonModel extends VSModelBackend
 
     public $modelLesson = null;
 
+    public function getItem($classLessonId = 0, $reload = false) {
+        $classLesson = parent::getItem($classLessonId, $reload);
+        $classLesson->addLesson(
+            $this->modelLesson->getItem($classLesson->getLessonId())
+        );
+
+        return $classLesson;
+    }
+
     public function addToClass(VSElearningClassEntity $class, $data = []) {
         // If no lesson added, just return
         if (empty($data)) {
@@ -31,6 +40,8 @@ class VSElearningClassLessonModel extends VSModelBackend
 
         $arrValues = $arrBind = [];
         foreach ($data as $key => $inputData) {
+            if(empty($inputData['id'])) continue;
+
             $dataLesson[$this->_fieldPrefix . 'lesson_id'] = $inputData['id'];
 
             $inputStartTime = $inputData['start_time'];
@@ -54,6 +65,8 @@ class VSElearningClassLessonModel extends VSModelBackend
             $arrValues = VSArray::merge(VSArray::values($dataLesson), $arrValues);
             $arrBind[] = '(?,?,?,?)';
         }
+
+        if(empty($arrValues)) return;
 
         $insertSql = 'INSERT INTO ' . $this->_tableName . '
             (' . VSDatabase::getColumnString('', VSArray::keys($dataLesson)) . ')
