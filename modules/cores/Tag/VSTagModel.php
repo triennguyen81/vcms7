@@ -42,7 +42,7 @@ class VSTagModel extends VSTag
      */
     public function suggest($keyword = '')
     {
-        $tags = $this->search($keyword, [], ['pagesize' => VSSetting::s('tag_suggest_pagesize', 30]));
+        $tags = $this->search($keyword, [], ['pagesize' => VSSetting::s('tag_suggest_pagesize', 30)]);
 
         return $tags;
     }
