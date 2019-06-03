@@ -501,7 +501,10 @@ class VCMSInstallController
 
         }
 
-        $this->view->render('themes/module', array('modules' => $modules, 'nextstep' => $nextStep));
+        $this->view->render('themes/module', [
+            'modules' => $modules,
+            'nextstep' => $nextStep
+        ]);
     }
 
     private function __testConnection($host, $name, $user, $pass)

@@ -362,15 +362,14 @@ class VSView
             if ($controller instanceof VSController) {
                 $controller->finalize();
             }
+
+            VSFileHandler::load();
         }
 
         if (defined('VS_VCMS') && !empty($moduleName) && !empty($functionName)) {
             // Translate module name if this request is in virutal app
             $moduleName = VSVirtual::getInstance()->translateView($moduleName, $functionName);
         }
-
-        // Load all requested files
-        $fileHandler = VSFileHandler::load();
 
         // Load template
         $template = self::$__templateEngine->loadTemplate(ucfirst($moduleName) . DS . $functionName . VIEW_EXT);

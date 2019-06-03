@@ -39,3 +39,9 @@ $color-reddit: #FF4301;
 .bgcolor-reddit:hover { background: #fff; color: $color-reddit; border: 1px solid $color-reddit; }
 
 .social-circle { border-radius: 50%; text-align: center; }
+
+.ol-nested {
+    counter-reset: item;
+    li{ display: block }
+    li:before { content: counters(item, ".") ". "; counter-increment: item }
+}

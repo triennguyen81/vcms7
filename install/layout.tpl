@@ -69,7 +69,7 @@
     </div>
     <!-- /.login-box -->
     <!-- jQuery 2.1.4 -->
-    <script src="{{ VENDOR_THEME_URL }}jquery/jquery-3.1.1.min.js"></script>
+    <script src="{{ VENDOR_THEME_URL }}jquery/jquery-3.3.1.min.js"></script>
     <!-- Bootstrap 3.3.5 -->
     <script src="{{ VENDOR_THEME_URL }}bootstrap/js/bootstrap.min.js"></script>
     <!-- iCheck -->

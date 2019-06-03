@@ -17,38 +17,38 @@ class VSInstaller
      * Module title.
      * @var string
      */
-    private $__title       = "";
+    private $__title       = '';
 
     /**
      * Module description.
      * @var string
      */
-    private $__description = "";
+    private $__description = '';
 
     /**
      * Module class.
      * @var string
      */
-    private $__class       = "";
+    private $__class       = '';
 
     /**
      * Parent class of module.
      * Can be understood that this module is child module of another module.
      * @var string
      */
-    private $__parentClass = "";
+    private $__parentClass = '';
 
     /**
      * Module version.
      * @var string
      */
-    private $__version     = "";
+    private $__version     = '';
 
     /**
      * VCMS version, the version that this module is compatible with.
      * @var string
      */
-    private $__cmsVersion  = "";
+    private $__cmsVersion  = '';
 
     /**
      * Dependent modules that this module depend on.
@@ -81,7 +81,7 @@ class VSInstaller
      * @param  string $moduleName - Module name to get installer class.
      * @return string             - Installer class name.
      */
-    public static function getInstallerClass($moduleName = "")
+    public static function getInstallerClass($moduleName = '')
     {
         return VS . ucfirst($moduleName) . INSTALL;
     }
@@ -163,7 +163,7 @@ class VSInstaller
      * @param  string $name - Menu name.
      * @param  string $path - Path of menu.
      */
-    public function addMenu($name, $path = "")
+    public function addMenu($name, $path = '')
     {
         $this->__addMenuItem($name, $path);
 
@@ -438,7 +438,7 @@ class VSInstaller
     {
         $versionNum = floatval($version);
         if ($versionNum < 1) {
-            throw new VSException("Version is in invalid format, please set it with format: x.x");
+            throw new VSException('Version is in invalid format, please set it with format: x.x');
         }
 
         $this->__version = $version;
@@ -449,7 +449,7 @@ class VSInstaller
      * @param $className - Specified class name to get installer filename.
      * @return string - File name of installer.
      */
-    public static function getFileName($className = "")
+    public static function getFileName($className = '')
     {
         return self::parse($className) . PHP_EXT;
     }
@@ -459,7 +459,7 @@ class VSInstaller
      * @param $className (string) - Specified class to identify its installer.
      * @return string - Installer class with format VS[Name]Installer.
      */
-    public static function parse($className = "")
+    public static function parse($className = '')
     {
         $moduleName = VSModule::parse($className);
 
@@ -471,7 +471,7 @@ class VSInstaller
      * @param $className (string) - Specified class name to get installer path.
      * @return string - path to installer, false if installer not exists.
      */
-    public static function getPath($className = "")
+    public static function getPath($className = '')
     {
         $modulePath = VSModule::getPath($className);
         if ($modulePath === false) {
@@ -492,16 +492,16 @@ class VSInstaller
      * @param $className (string) - Installer class name.
      * @return installer return instant of this object
      */
-    public function load($className = "")
+    public function load($className = '')
     {
         if (empty($className)) {
-            throw new VSException(__METHOD__ . " - Could not identify the entity to load");
+            throw new VSException(__METHOD__ . ' - Could not identify the entity to load');
         }
 
         $installerPath  = $this->getPath($className);
         $installerClass = $this->parse($className);
-        if ($installerPath === false) {
-            throw new VSException(__METHOD__ . " - Could not locate installer: " . $installerPath);
+        if ($installerPath === false) {ddd($className);
+            throw new VSException(__METHOD__ . ' - Could not locate installer: ' . $installerPath);
         }
 
         if (isset($this->__loadedClass[$installerClass])) {
