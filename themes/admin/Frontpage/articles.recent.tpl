@@ -17,7 +17,11 @@
                   <div class="product-info">
                       <div class="pull-right text-right">
                           <span class="label label-warning">{{item.getCreatedAt}}</span><br />
-                          <a href="{{ BASE_URL }}{{ item.getVirtual }}" class="label label-info">{{ LANG.t(item.getVirtual~'_module_name', VIRTUAL.getByClass(item.getVirtual).getName) }}</a>
+                          {% if item.getVirtual is not empty %}
+                            <a href="{{ BASE_URL }}{{ item.getVirtual }}" class="label label-info">{{ LANG.t(item.getVirtual~'_module_name', VIRTUAL.getByClass(item.getVirtual).getName) }}</a>
+                          {% else %}
+                            <a href="{{ BASE_URL }}article" class="label label-info">{{ LANG.t('article_module_name', 'Bài viết' }}</a>
+                          {% endif %}
                       </div>
                       <a title="{% lang noedit article_edit_hint = 'Bấm vào đây để chỉnh sửa tiêu đề' %}" data-name="title" class="editable-text product-title" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getTitle }}" data-url="{{ BASE_URL }}/article/updateField" href="javascript:void(0);">
                           {{ STRING.safeTruncate(item.getTitle, 80) }}

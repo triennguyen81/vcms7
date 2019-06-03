@@ -677,7 +677,7 @@ class VSEntity
 
         $columns += $entity->__columns;
         $properties += $entity->__properties;
-        
+
         $entity->__setColumns($columns);
         $entity->__setProperties($properties);
 
