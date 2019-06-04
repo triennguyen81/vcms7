@@ -465,11 +465,11 @@ class VSArticleModel extends VSModelBackend
         $whereArr = [];
         if (!empty($extra)) {
             foreach ($extra as $field => $value) {
-                if (empty($value)) {
+                if (empty($value) || !$this->_entity->hasField($field)) {
                     continue;
                 }
 
-                if (is_[$value]) {
+                if (is_array($value)) {
                     $whereArr[] = '`' . $this->_fieldPrefix . $field . '` IN (' . VSString::implode(',', $value, '\'%s\'') . ')';
                     continue;
                 }
