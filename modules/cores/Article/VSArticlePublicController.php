@@ -714,9 +714,9 @@ class VSArticlePublicController extends VSControllerPublic
 
             $articleQuantity = count($articles);
             if ($articleQuantity > 0) {
-                VSAlert::setSuccess(sprintf($this->lang->t('article_search_success', 'Tìm được <strong>%d</strong> bài viết với từ khoá <strong>%s</strong>.'), $articleQuantity, $keyword));
+                VSAlert::setSuccess(sprintf($this->lang->t('article_search_success', 'Tìm được <strong>%d</strong> bài viết với từ khoá <strong>%s</strong>.'), $articleQuantity, $filters['keyword']));
             } else {
-                VSAlert::setSuccess(sprintf($this->lang->t('article_find_not_found', 'Không có bài viết nào phù hợp với từ khoá <strong>%s</strong>.'), $keyword));
+                VSAlert::setSuccess(sprintf($this->lang->t('article_find_not_found', 'Không có bài viết nào phù hợp với từ khoá <strong>%s</strong>.'), $filters['keyword']));
             }
         } catch (VSException $e) {
             VSAlert::setError($e->message());
