@@ -9,6 +9,19 @@ class VSProfilePublicModel extends VSModelPublic {
 
      public $modelLanguage = null;
 
+     public function loadByAdmin(VSAdminEntity $admin) {
+         $data = $this->first([], [
+             $this->_fieldPrefix.'admin_id' => $admin->getId()
+         ]);
+
+         if(empty($data)) return null;
+
+         $profile = $this->parseEntity($data);
+         $admin->setProfile($profile);
+
+         return $profile;
+     }
+     
      public function getItem($itemId = 0, $reload = false) {
          $profile = parent::getItem($itemId, $reload);
          $profile->addLanguages($this->modelLanguage->getByProfileId($profile->getId()));

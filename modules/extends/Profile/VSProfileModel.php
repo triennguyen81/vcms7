@@ -17,6 +17,36 @@ class VSProfileModel extends VSModelBackend {
 
      public $modelLanguage = null;
 
+     public function loadByAdmins($admins = []) {
+         $sql = 'SELECT * FROM '.$this->_tableName.'
+            WHERE '.$this->_fieldPrefix.'admin_id IN ('.VSString::implode(',', VSArray::keys($admins)).')';
+         $data = $this->query($sql);
+
+         if(empty($data)) return [];
+
+         $profiles = [];
+         foreach($data as $row) {
+             $profile = $this->parseEntity($row);
+             $admins[$profile->getAdminId()]->setProfile($profile);
+             $profiles[$profile->getId()] = $profile;
+         }
+
+         return $profiles;
+     }
+
+     public function loadByAdmin(VSAdminEntity $admin) {
+         $data = $this->first([], [
+             $this->_fieldPrefix.'admin_id' => $admin->getId()
+         ]);
+
+         if(empty($data)) return null;
+
+         $profile = $this->parseEntity($data);
+         $admin->setProfile($profile);
+
+         return $profile;
+     }
+
      public function getItem($itemId = 0, $reload = false) {
          $profile = parent::getItem($itemId, $reload);
          $profile->addLanguages($this->modelLanguage->getByProfileId($profile->getId()));
@@ -41,7 +71,7 @@ class VSProfileModel extends VSModelBackend {
          }
 
          foreach($languageIds as $languageId) {
-             if(in_array($languageId, $data['languages')]) continue;
+             if(in_array($languageId, $data['languages'])) continue;
              $this->modelLanguage->removeFromProfile($languageId, $profile);
          }
 

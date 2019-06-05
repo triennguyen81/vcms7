@@ -351,6 +351,13 @@ class VSAdminModel extends VSAdmin
     public function getItem($itemId = 0, $reload = false)
     {
         $admin = parent::getItem($itemId);
+        // Loading profile
+        if(VSSetting::s('admin_enable_profile', 0)
+        && VSModule::checkInstall('Profile'))
+        {
+            $modelProfile = VSModel::load('Profile');
+            $modelProfile->loadByAdmin($admin);
+        }
 
         if (!VSModule::checkInstall('Permission')) {
             return $admin;
@@ -426,6 +433,13 @@ class VSAdminModel extends VSAdmin
         // Encrypt password
         $data['password'] = VSPassword::hash($data['password']);
         $adminId          = parent::add($data);
+
+        if(VSSetting::s('admin_enable_profile', 0)
+        && VSModule::checkInstall('Profile')) {
+            $modelProfile = VSModel::load('Profile');
+            $data['profile']['admin_id'] = $adminId;
+            $modelProfile->add($data['profile']);
+        }
 
         if (!VSModule::checkInstall('Permission')) {
             return $adminId;
@@ -581,7 +595,18 @@ class VSAdminModel extends VSAdmin
             $data['password'] = VSPassword::hash($data['password']);
         }
 
-        parent::edit($id, $data);
+        $admin = parent::edit($id, $data);
+
+        if(VSSetting::s('admin_enable_profile', 0)
+        && VSModule::checkInstall('Profile')) {
+            $modelProfile = VSModel::load('Profile');
+
+            $dataProfile = VSArray::merge($data, $data['profile']);
+            $dataProfile['admin_id'] = $admin->getId();
+            $dataProfile['creator_id'] = $admin->getId();
+            if(null === $admin->profile()) $modelProfile->add($dataProfile);
+            else $modelProfile->edit($admin->profile()->getId(), $dataProfile);
+        }
 
         if (!VSModule::checkInstall('Permission')) {
             return true;

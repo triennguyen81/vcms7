@@ -598,7 +598,11 @@ class VSAdminBackendController extends VSControllerBackend
         $modelFailedLogin = VSModel::load($this->model, 'FailedLogin');
         $modelFailedLogin->loadByAdmins($admins);
 
-        VSFileHandler::requestFeatured('Admin', VSArray::keys($admins));
+        if(VSSetting::s('admin_enable_profile', 0) && VSModule::checkInstall('Profile')) {
+            $modelProfile = VSModel::load('Profile');
+            $profiles = $modelProfile->loadByAdmins($admins);
+            VSFileHandler::requestFeatured('Profile', VSArray::keys($profiles));
+        }
 
         $this->view->render('admin/list', array(
             'admins' => $admins,
@@ -713,7 +717,7 @@ class VSAdminBackendController extends VSControllerBackend
                 $this->model->start();
 
                 if ($admin instanceof VSAdminEntity) {
-                    $this->model->edit($admin->getId(), $data);
+                    $this->model->edit($admin->getId(), $data, [ 'add_file' => false ]);
                     $msg = sprintf($this->lang->t('admin_edit_success', 'Admin %s (#%d) được cập nhật thành công'),
                         $admin->getEmail(), $admin->getId());
                     // Set admin language
@@ -722,7 +726,7 @@ class VSAdminBackendController extends VSControllerBackend
                         VSSession::set('admin_language_id', $data['language_id']);
                     }
                 } else {
-                    $adminId = $this->model->add($data);
+                    $adminId = $this->model->add($data, [ 'add_file' => false ]);
 
                     VSEvent::trigger('admin/create', $adminId, $this->request->post());
 

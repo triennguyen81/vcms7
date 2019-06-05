@@ -479,6 +479,7 @@ class VSArticlePublicController extends VSControllerPublic
                     $modelAdmin = VSModel::load('Admin');
                     $author     = $modelAdmin->getItem($article->getAuthorId());
                     $article->setAuthor($author);
+                    VSFileHandler::requestFeatured('Profile', [$author->profile()->getId()]);
                 } catch (VSException $e) {}
             }
 

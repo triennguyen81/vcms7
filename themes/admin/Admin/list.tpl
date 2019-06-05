@@ -60,7 +60,7 @@
                     {% for row in admins %}
                         <tr>
                             <td>{{ row.id }}</td>
-                            <td><img class="avatar" src="{{ FILE.getFeatured(row).getThumbURL(60,60) }}"></td>
+                            <td><img class="avatar" src="{{ FILE.getFeatured(row.profile).getThumbURL(60,60) }}"></td>
                             <td>{{ row.getLastName }}</td>
                             <td>{{ row.getFirstName }}</td>
                             <td>{{ row.getEmail }}</td>

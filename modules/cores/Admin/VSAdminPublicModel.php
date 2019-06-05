@@ -27,6 +27,14 @@ class VSAdminPublicModel extends VSAdmin {
          $admin = parent::getItem($adminId, $reload);
          $admin->setPassword('');
 
+         // Loading profile
+         if(VSSetting::s('admin_enable_profile', 0)
+         && VSModule::checkInstall('Profile'))
+         {
+             $modelProfile = VSModel::load('Profile');
+             $modelProfile->loadByAdmin($admin);
+         }
+         
          return $admin;
      }
 

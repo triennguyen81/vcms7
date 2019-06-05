@@ -41,6 +41,18 @@ class VSAdminEntity extends VSEntity
         'admin/logout', 'admin/forcechangepassword',
     );
 
+    private $__profile = null;
+
+    public function profile() {
+        return $this->__profile;
+    }
+    
+    public function setProfile(VSProfileEntity $profile) {
+        $this->__profile = $profile;
+
+        return $this;
+    }
+
     /**
      * Get user fullname (combined of First and Last name).
      * If it's empty, return the email address.

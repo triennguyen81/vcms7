@@ -47,12 +47,18 @@
                     <li class="active">
                         <a href="#admin-info" data-toggle="tab">{% lang admin_tab_general_info = 'Thông tin người dùng' %}</a>
                     </li>
+                    {% if SETTING.s('admin_public_profile_use_tab', 0) %}
+                    <li><a href="#admin-profile" data-toggle="tab">{% lang admin_tab_profile = 'Hồ sơ cá nhân' %}</a></li>
+                    {% endif %}
                     {% event 'admin/form/tab' %}
                 </ul><!-- .nav nav-tabs -->
                 <div class="tab-content">
                     <div id="admin-info" class="tab-pane active">
                         {% include 'Admin/form.tab.info.tpl' %}
                     </div>
+                    {% if SETTING.s('admin_public_profile_use_tab', 0) %}
+                        {% include 'Admin/form.tab.profile.tpl' %}
+                    {% endif %}
                     {% event 'admin/form/tabcontent' admin %}
                 </div>
             </div>
