@@ -339,9 +339,20 @@ class VSPromotionBackendController extends VSControllerBackend
 
                 if (false === $promotion) {
                     $promotionId = $this->model->add($data);
+                    $promotion = $this->model->getItem($promotionId);
+                    // Add article path
+                    if (VSSetting::s('path_auto_add', 1)) {
+                        $modelPath = VSModel::load('Path');
+                        $modelPath->addPath($promotion);
+                    }
                 } else {
                     $promotionId = $promotion->getId();
-                    $this->model->edit($promotionId, $data);
+                    $updatetedPromotion = $this->model->edit($promotionId, $data);
+
+                    if (VSSetting::s('path_auto_add', 1)) {
+                        $modelPath = VSModel::load('Path');
+                        $modelPath->editPath($promotion, $updatetedPromotion);
+                    }
                 }
 
                 if ($fileIds = $this->request->post('hd_file_promotion_ids')) {

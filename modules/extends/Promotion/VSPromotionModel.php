@@ -401,6 +401,7 @@ class VSPromotionModel extends VSModelBackend
         unset($filters['paging']);
 
         foreach ($filters as $key => $value) {
+            if(!$this->_entity->hasField($key)) continue;
             $conditions[] = $this->_fieldPrefix . $key . "=" . $value;
         }
 

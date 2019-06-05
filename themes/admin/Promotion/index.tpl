@@ -15,6 +15,9 @@
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{% lang promotion_list = 'Danh sách chương trình' %}</h3>
             <div class="pull-right">
+                {% hasperm 'full' %}
+                <button data-toggle="modal" data-target="#modal-reset-path" class="btn btn-default" type="button" title="{% lang noedit path_reset_btn_title = 'Thiết lập lại đường dẫn' %}"><i class="fa fa-code-fork"></i></button>
+                {% endperm %}
                 <a href="{{ MODULE_URL }}create{{ REQUEST.get('page')?'&page=' ~ REQUEST.get('page') }}" class="btn btn-info">
                     {% lang promotion_btn_create = 'Thêm mới' %}
                 </a>
@@ -138,6 +141,10 @@
 {% include 'File/Input/container.js.tpl' %}
 {% include 'partials/editable.tpl' %}
 {% include 'partials/confirm.tpl' %}
+{% hasperm 'full' %}
+{% include 'Article/modal.migrate.tpl' %}
+{% include 'Path/reset.modal.tpl' %}
+{% endperm %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 <script>
 $vsAdmin.initCheckAll('#form_multi_update_articles', '#chkAllArticles', '.chkArticle');

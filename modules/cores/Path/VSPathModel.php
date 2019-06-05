@@ -806,6 +806,13 @@ class VSPathModel extends VSPath
         parent::add($data);
     }
 
+    public function checkExistAlias($alias = '') {
+        return $this->count(
+            $this->_fieldPrefix.'language_id = '.VSLanguageBackend::getInstance()->getContentLanguage()->getId().'
+            AND '.$this->_fieldPrefix.'alias = '.$this->doQuote($alias)
+        ) > 0;
+    }
+
     public function processConflict($data = [])
     {
         if (empty($data)) {
@@ -820,14 +827,14 @@ class VSPathModel extends VSPath
         $processPaths = $this->getByIds($data['process']);
         // Get view path
         if (empty($data['view'])) {
-            $dataPath = array(
+            $dataPath = [
                 'language_id'      => $this->_language->getId(),
                 'real'             => $data['input_real'],
                 'alias'            => $data['input_alias'],
                 'item_slug'        => VSString::getLast($data['input_alias']),
                 'duplicated_count' => 1,
                 'redirect'         => self::NON_REDIRECT,
-            );
+            ];
 
             $data['view'] = parent::add($dataPath);
         }
@@ -888,8 +895,10 @@ class VSPathModel extends VSPath
                 'duplicated_count' => $duplicatedCount,
                 'redirect'         => self::REDIRECT,
             );
-            parent::add($dataPath);
 
+            if($this->checkExistAlias($dataPath['alias'])) continue;
+
+            parent::add($dataPath);
             $duplicatedCount++;
         }
 
