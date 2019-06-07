@@ -16,7 +16,7 @@ class VSElearningClassLessonEntity extends VSEntity {
     public function endTime() {
         return $this->__endTime;
     }
-    
+
     public function startTime() {
         return $this->__startTime;
     }

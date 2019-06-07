@@ -58,7 +58,7 @@ class VSElearningModel extends VSModelBackend
     {
         $lessonId = parent::add($data, $options);
         $lesson   = parent::getItem($lessonId);
-        
+
         // Add exercise to lessons
         $modelExercise = VSModel::load($this, 'Exercise');
         $modelExercise->addToObject($lesson, $data['exercises']);

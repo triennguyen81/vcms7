@@ -45,14 +45,16 @@ class VSElearningBackendController extends VSControllerBackend
     public function postUpdateStudentLimitTime()
     {
         VSJson::process(function () {
-            $id  = $this->request->post('id');
-            $time    = VSDateTime::createFromFormat('d/m/Y', $this->request->post('time'));
+            $id   = $this->request->post('id');
+            $time = VSDateTime::createFromFormat('d/m/Y', $this->request->post('time'));
 
             $modelClass = VSModel::load($this->model, 'Class');
             $modelClass->updateStudentLimit($id, $time);
 
             $result['isExpired'] = false;
-            if($time->isEarlier(VSDateTime::create())) $result['isExpired'] = true;
+            if ($time->isEarlier(VSDateTime::create())) {
+                $result['isExpired'] = true;
+            }
 
             return $result;
         });
@@ -384,7 +386,7 @@ class VSElearningBackendController extends VSControllerBackend
         $this->view->render('Elearning/lesson.select', [
             'lessons'     => $lessons,
             'containerId' => $containerId,
-            'filters'     => $filters
+            'filters'     => $filters,
         ]);
     }
 
@@ -533,7 +535,7 @@ class VSElearningBackendController extends VSControllerBackend
         }
 
         $modelSubject = VSModel::load($this->model, 'Subject');
-        $subjects = $modelSubject->suggest($keyword, '', VSSetting::s('elearning_suggest_categories_limit', 10));
+        $subjects     = $modelSubject->suggest($keyword, '', VSSetting::s('elearning_suggest_categories_limit', 10));
 
         foreach ($subjects as $subject) {
             $result[] = [
@@ -545,9 +547,10 @@ class VSElearningBackendController extends VSControllerBackend
         VSJson::response($result);
     }
 
-    public function postIndex() {
+    public function postIndex()
+    {
         $filters = VSArray::removeKeys($this->request->post());
-        VSRedirect::to('elearning&'.VSURL::serialize($filters));
+        VSRedirect::to('elearning&' . VSURL::serialize($filters));
     }
 
     public function index()
@@ -556,14 +559,15 @@ class VSElearningBackendController extends VSControllerBackend
 
         $filters['load_subjects'] = true;
         $filters['load_teachers'] = true;
+        $filters['paging']        = true;
         $lessons                  = $this->model->getAll($filters);
 
         unset($filters['load_subjects'], $filters['load_teachers']);
         VSFileHandler::requestFeatured('elearning', VSArray::keys($lessons));
 
         // Loading subjects
-        $modelSubject = VSModel::load($this->model,'Subject');
-        $subjects = $modelSubject->getAll();
+        $modelSubject = VSModel::load($this->model, 'Subject');
+        $subjects     = $modelSubject->getAll();
 
         $modelAdmin = VSModel::load('Admin');
         if (!empty($list)) {
@@ -576,14 +580,14 @@ class VSElearningBackendController extends VSControllerBackend
             $authors   = $modelAdmin->getAdmins($authorIds);
         }
 
-        $users = $modelAdmin->getAll(true);
+        $users = $modelAdmin->getAll(['paging' => false]);
 
         $this->view->make([
             'lessons'  => $lessons,
             'filters'  => $filters,
             'teachers' => $teachers,
             'subjects' => $subjects,
-            'users' => $users
+            'users'    => $users,
         ]);
     }
 
@@ -741,36 +745,43 @@ class VSElearningBackendController extends VSControllerBackend
         });
     }
 
-    public function postUpdateClassLessonTime() {
-        VSJson::process(function() {
-            $time = VSDateTime::createFromFormat('d/m/Y', $this->request->post('time'));
-            $type = $this->request->post('type');
+    public function postUpdateClassLessonTime()
+    {
+        VSJson::process(function () {
+            $time          = VSDateTime::createFromFormat('d/m/Y', $this->request->post('time'));
+            $type          = $this->request->post('type');
             $classLessonId = $this->request->post('id');
 
-
             $modelClassLesson = VSModel::load($this->model, 'ClassLesson');
-            $classLesson = $modelClassLesson->getItem($classLessonId);
+            $classLesson      = $modelClassLesson->getItem($classLessonId);
 
             $data = [];
-            if($type == 'start') {
+            if ($type == 'start') {
                 $data['start_time'] = $time->format(VSDateTime::DB_DATETIME);
-                if($time->isLater($classLesson->endtime())) {
+                if ($time->isLater($classLesson->endtime())) {
                     $data['end_time'] = $time->format(VSDateTime::DB_DATETIME);
                 }
-            }
-            else {
+            } else {
                 $data['end_time'] = $time->format(VSDateTime::DB_DATETIME);
-                if($time->isEarlier($classLesson->startTime())) {
+                if ($time->isEarlier($classLesson->startTime())) {
                     $data['start_time'] = $time->format(VSDateTime::DB_DATETIME);
                 }
             }
 
-            $modelClassLesson->edit($classLessonId, $data);
+            if (!empty($data['start_time'])) {
+                $modelClassLesson->updateField($classLessonId, 'start_time', $data['start_time']);
+            }
+
+            if (!empty($data['end_time'])) {
+                $modelClassLesson->updateField($classLessonId, 'end_time', $data['end_time']);
+            }
+
         });
     }
 
-    public function postDeleteClassLesson() {
-        VSJson::process(function() {
+    public function postDeleteClassLesson()
+    {
+        VSJson::process(function () {
             $modelClassLesson = VSModel::load($this->model, 'ClassLesson');
             $modelClassLesson->remove(intval($this->request->post('id')));
         });
