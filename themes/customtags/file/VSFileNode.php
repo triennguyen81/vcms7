@@ -67,7 +67,7 @@ class VSFileNode extends \Twig_Node
         $object   = VSArray::shift($params);
         $objectId = VSArray::shift($values);
 
-        $filters        = array();
+        $filters        = [];
         $browserSetting = null;
         foreach ($params as $key => $param) {
             if ($param == 'browserSetting') {
@@ -89,8 +89,9 @@ class VSFileNode extends \Twig_Node
         // Convert object to main class
         $object = VSVirtual::translateModule($object);
 
-        $listFileData = array();
+        $listFileData = [];
         $listFileData = $modelFile->loadData($object, $objectId, $browserSetting->group(), $filters);
+
         // Load file data by submit form with error
         if (VSRequest::isPost()) {
             $postFileData       = VSRequest::post('files');

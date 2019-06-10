@@ -584,7 +584,7 @@ class VSAdminModel extends VSAdmin
      * @param  array   $data
      * @return VSAdminEntity
      */
-    public function edit($id = 0, $data = [])
+    public function edit($id = 0, $data = [], $options = [])
     {
         $id = intval($id);
         if ($this->existEmail($data['email'], $id)) {
@@ -595,7 +595,7 @@ class VSAdminModel extends VSAdmin
             $data['password'] = VSPassword::hash($data['password']);
         }
 
-        $admin = parent::edit($id, $data);
+        $admin = parent::edit($id, $data, $options);
 
         if(VSSetting::s('admin_enable_profile', 0)
         && VSModule::checkInstall('Profile')) {
