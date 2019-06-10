@@ -56,16 +56,31 @@ class VSMenuBackendController extends VSControllerBackend
 
     public function reset()
     {
+        $result = true;
         try {
-            $menuId = $this->__getChosenMenu();
-            $this->model->reset($menuId);
-            $msg = $this->lang->t('menu_reset_success', 'Menu được thiết lập lại thành công!');
-            VSAlert::setSuccess($msg);
+            $this->model->start();
+            $processedCount = $this->model->reset();
+            $this->model->end();
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('menu_reset_success', '%d danh mục được thiết lập lại thành công!'),
+                $processedCount
+            ));
+
+            if (false === $processedCount) {
+                VSRedirect::to('menu');
+            }
+
         } catch (VSException $e) {
+            $this->model->back();
             VSAlert::setError($e->message());
+            $result = false;
         }
 
-        VSRedirect::to('menu');
+        $this->view->make([
+            'processedCount' => $processedCount,
+            'result'         => $result,
+        ]);
     }
 
     private function __deleteCache()

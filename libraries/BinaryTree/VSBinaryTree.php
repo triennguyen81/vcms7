@@ -1105,7 +1105,8 @@ class VSBinaryTree extends VSModelBackend
     {
         $maxRight                 = VSSession::get('reset_tree_max_right');
         $maxProcessItemInOneRound = intval(VSRequest::get('max'));
-
+        if(empty($maxProcessItemInOneRound)) $maxProcessItemInOneRound = 30;
+        
         $sqlChildren = 'SELECT * FROM ' . $this->_tableName . '
             WHERE ' . $this->_fieldPrefix . 'left > ' . $maxRight . '
             ORDER BY ' . $this->_fieldPrefix . 'parent_id, ' . $this->_fieldPrefix . 'left
