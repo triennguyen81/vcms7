@@ -46,7 +46,7 @@ class VSCommentPublicController extends VSControllerPublic
     {
         $commentModel = VSModel::load('Comment');
         $result       = array(
-            'error_msg'   => array(),
+            'error_msg'   => [],
             'success_msg' => '',
         );
         $data = $this->validate->run($this->request->post(), array(

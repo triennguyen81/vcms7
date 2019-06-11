@@ -117,7 +117,7 @@ $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
 
 // Add check all function while add related businesses
 $vsAdmin.initCheckAll('#frm-add-businesses','#chkAllBusinesses','.chkBusiness');
-// initVSSelect();
+// $vsAdmin.initSelect();
 
 // Add selected related businesses
 $('#frm-add-businesses').submit(function(e){

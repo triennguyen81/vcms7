@@ -8,12 +8,40 @@
 
 .menu-message { margin: 20px 0; }
 
-$facebook-color: #3B5998;
-$twitter-color: #1da1f2;
-$youtube-color: #c4302b;
-$linkedin-color: #0077B5;
+$color-facebook: #3B5998;
+$color-instagram: #C13584;
+$color-google-plus: #d34836;
+$color-twitter: #1da1f2;
+$color-youtube: #c4302b;
+$color-linkedin: #0077B5;
+$color-skype: #00AFF0;
+$color-pinterest: #c8232c;
+$color-reddit: #FF4301;
 
-.bgcolor-facebook, .bgcolor-hover-facebook:hover { background: $facebook-color; }
-.bgcolor-youtube, .bgcolor-hover-youtube:hover { background: $youtube-color; }
-.bgcolor-twitter, .bgcolor-hover-twitter:hover { background: $twitter-color; }
-.bgcolor-linkedin, .bgcolor-hover-linkedin:hover { background: $linkedin-color; }
+.bgcolor-facebook, .bgcolor-hover-facebook:hover { background: $color-facebook; color: #fff; }
+.bgcolor-instagram, .bgcolor-hover-instagram:hover { background: $color-instagram; color: #fff; }
+.bgcolor-google-plus, .bgcolor-hover-google-plus:hover { background: $color-google-plus; color: #fff; }
+.bgcolor-youtube, .bgcolor-hover-youtube:hover { background: $color-youtube; color: #fff; }
+.bgcolor-twitter, .bgcolor-hover-twitter:hover { background: $color-twitter; color: #fff; }
+.bgcolor-linkedin, .bgcolor-hover-linkedin:hover { background: $color-linkedin; color: #fff; }
+.bgcolor-skype, .bgcolor-hover-skype:hover { background: $color-skype; color: #fff; }
+.bgcolor-pinterest, .bgcolor-hover-pinterest:hover { background: $color-pinterest; color: #fff; }
+.bgcolor-reddit, .bgcolor-hover-reddit:hover { background: $color-reddit; color: #fff; }
+
+.bgcolor-facebook:hover { background: #fff; color: $color-facebook; border: 1px solid $color-facebook; }
+.bgcolor-instagram:hover { background: #fff; color: $color-instagram; border: 1px solid $color-instagram; }
+.bgcolor-google-plus:hover { background: #fff; color: $color-google-plus; border: 1px solid $color-google-plus;}
+.bgcolor-youtube:hover { background: #fff; color: $color-youtube; border: 1px solid $color-youtube; }
+.bgcolor-twitter:hover { background: #fff; color: $color-twitter; border: 1px solid $color-twitter; }
+.bgcolor-linkedin:hover { background: #fff; color: $color-linkedin; border: 1px solid $color-linkedin; }
+.bgcolor-skype:hover { background: #fff; color: $color-skype; border: 1px solid $color-skype; }
+.bgcolor-pinterest:hover { background: #fff; color: $color-pinterest; border: 1px solid $color-pinterest; }
+.bgcolor-reddit:hover { background: #fff; color: $color-reddit; border: 1px solid $color-reddit; }
+
+.social-circle { border-radius: 50%; text-align: center; }
+
+.ol-nested {
+    counter-reset: item;
+    li{ display: block }
+    li:before { content: counters(item, ".") ". "; counter-increment: item }
+}

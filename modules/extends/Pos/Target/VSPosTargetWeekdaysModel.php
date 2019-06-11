@@ -16,7 +16,7 @@ class VSPosTargetWeekdaysModel extends VSModelBackend {
      protected $_fieldPrefix    = 'pos_target_weekdays_';
 
      public function loadByTarget(VSPosTargetEntity $target) {
-         $data = $this->first(array(), array(
+         $data = $this->first([], array(
              $this->_fieldPrefix.'target_id' => $target->getId()
          ));
 
@@ -31,14 +31,14 @@ class VSPosTargetWeekdaysModel extends VSModelBackend {
       * @param  array  $targets
       * @return array - List of VSEntity (weekdays target object).
       */
-     public function loadByTargets($targets = array()) {
-         if(empty($targets)) return array();
+     public function loadByTargets($targets = []) {
+         if(empty($targets)) return [];
 
          $sql = 'SELECT * FROM '.$this->_tableName.'
             WHERE '.$this->_fieldPrefix.'target_id IN ('.VSString::implode(',', VSArray::keys($targets)).')';
          $data = $this->query($sql);
 
-         $weekdaysTargets = array();
+         $weekdaysTargets = [];
          foreach($data as $row) {
              $weekdaysTarget = $this->parseEntity($row);
              $targets[$row[$this->_fieldPrefix.'target_id']]->setWeekdaysTarget($weekdaysTarget);
@@ -79,8 +79,8 @@ class VSPosTargetWeekdaysModel extends VSModelBackend {
 
     public function getAll($active = false)
     {
-        $elements = array();
-         $data     = $this->getPaging($elements);
+        $elements = [];
+         $data     = $this->getPagingData($elements);
          $exercises = $this->parseEntities($data);
          return $exercises;
     }

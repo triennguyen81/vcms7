@@ -22,7 +22,7 @@ class VSProductBundleOptionItemModel extends VSModelBackend {
       * @param  integer $optionId - Option id.
       * @param  array   $products - List of VSProductEntity.
       */
-     public function addByProducts($optionId = 0, $products = array()) {
+     public function addByProducts($optionId = 0, $products = []) {
          if(empty($optionId) || empty($products)) return;
 
          $optionId = intval($optionId);
@@ -37,7 +37,7 @@ class VSProductBundleOptionItemModel extends VSModelBackend {
              'user_define' => 0
          );
 
-         $itemIds = array();
+         $itemIds = [];
          foreach($products as $product) {
              if(!$product instanceof VSProductEntity) continue;
              $maxOrder++;
@@ -72,7 +72,7 @@ class VSProductBundleOptionItemModel extends VSModelBackend {
                 "WHERE ".$this->_fieldPrefix."order >= ? AND ".$this->_fieldPrefix."order <= ? ".
                 "AND ".$this->_fieldPrefix."option_id = ?";
 
-        $result = $this->query($sql,array($lesser,$greater,$item->getOptionId()));
+        $result = $this->query($sql,[$lesser,$greater,$item->getOptionId(]));
         if($result === false) {
             throw new VSException(__METHOD__." - There was an error while sorting items");
         }
@@ -90,9 +90,9 @@ class VSProductBundleOptionItemModel extends VSModelBackend {
       * @param  array  $ids - List of item id to get items.
       * @return array      - List of VSProductBundleOptionItemEntity.
       */
-     public function getByIds($ids = array(), $pageSize=0) {
+     public function getByIds($ids = [], $pageSize=0) {
          $items = parent::getByIds($ids);
-         $productIds = array();
+         $productIds = [];
          foreach($items as $item) {
              $productIds[$item->getId()] = $item->getProductId();
          }
@@ -110,7 +110,7 @@ class VSProductBundleOptionItemModel extends VSModelBackend {
       * @param  integer $optionId - Option's id to get its item.
       * @return array            - List of VSProductBundleOptionItemEntity
       */
-     public function addToOptions($options = array()) {
+     public function addToOptions($options = []) {
          if(empty($options)) return;
 
          $sql = "SELECT * FROM ".$this->_tableName." ".
@@ -119,8 +119,8 @@ class VSProductBundleOptionItemModel extends VSModelBackend {
          $data = $this->query($sql);
 
          // Add item to option
-         $items = array();
-         $productIds = array();
+         $items = [];
+         $productIds = [];
          foreach($data as $v) {
              $item = clone $this->_entity->init($v);
              $options[$item->getOptionId()]->addItem($item);
@@ -168,16 +168,16 @@ class VSProductBundleOptionItemModel extends VSModelBackend {
 
      public function getAll($active = false)
      {
-        //  $elements = array();
-        //  $where    = array($this->_fieldPrefix . '' => );
+        //  $elements = [];
+        //  $where    = [$this->_fieldPrefix . '' => ];
         //  if ($active) {
-        //      $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
+        //      $where = array_merge($where, [$this->_fieldPrefix . 'status' => 1]);
         //  }
         //  $elements['where'] = $where;
         //  $elements['pagesize'] = ;
          //
-        //  $data     = $this->getPaging($elements);
-        //  $items = array();
+        //  $data     = $this->getPagingData($elements);
+        //  $items = [];
         //  foreach ($data as $k => $v) {
         //      $item                     = clone $this->_entity->init($v);
         //      $items[$item->getId()] = $item;

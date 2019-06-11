@@ -34,7 +34,7 @@ class VSPosAdminEventHandler extends VSEventHandler implements VSEventHandlerInt
         $modelPos->routeGroup($admin);
     }
 
-    public static function addAdminRoles($adminId = 0, $data = array()) {
+    public static function addAdminRoles($adminId = 0, $data = []) {
         if(empty($adminId) || !isset($data['pos_roles'])) return;
 
         $modelPos = VSModel::load('Pos');
@@ -54,12 +54,12 @@ class VSPosAdminEventHandler extends VSEventHandler implements VSEventHandlerInt
     }
 
     public static function displayFormTabContent(VSAdminEntity $user = null) {
-        $admin = VSAdmin::getInstance()->getAuthenticated();
+        $admin = VSAdmin::getAuthenticated();
         if(!$admin->hasPermission('pos/owner')) return;
 
         try {
             $posModel = VSModel::load('Pos');
-            $poss = $posModel->getAll(array('status' => true));
+            $poss = $posModel->getAll(['status' => true]);
             $posModel->loadRoleByPoss($poss);
 
             $modelPermission = VSModel::load('Permission');
@@ -81,7 +81,7 @@ class VSPosAdminEventHandler extends VSEventHandler implements VSEventHandlerInt
     }
 
     public static function displayFormTab() {
-        $admin = VSAdmin::getInstance()->getAuthenticated();
+        $admin = VSAdmin::getAuthenticated();
         if(!$admin->hasPermission('pos/owner')) return;
 
         echo '<li>

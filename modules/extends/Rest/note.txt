@@ -6,7 +6,7 @@
 'HTTP_X_REAL_IP' => string(13) "115.79.39.164"
 'HTTP_X_FORWARDED_FOR' => string(13) "115.79.39.164"
 
-$_SERVER = array(34) {
+$_SERVER = [34] {
   ["HTTP_HOST"]=>
   string(16) "rest.vietsol.net"
   ["HTTP_X_REAL_IP"]=>

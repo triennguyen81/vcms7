@@ -37,7 +37,7 @@ class VSControllerPublic extends VSController
         $this->module = VSModel::load('Module');
         $this->lang   = VSLanguagePublic::getInstance();
 
-        $publicTheme = VSGoogleAmp::isValid() ? VSGoogleAmp::getTheme() : VSSetting::s('global_public_theme', 'public');
+        $publicTheme = VSTheme::get();
 
         require_once VS_THEME_PATH . $publicTheme . DS . 'VSThemeLoader' . PHP_EXT;
         $publicThemePath = VS_THEME_PATH . $publicTheme . '/';
@@ -59,6 +59,10 @@ class VSControllerPublic extends VSController
 
         $this->admin = VSAdmin::getAuthenticated();
         $this->view->addGlobal('ADMIN', $this->admin);
+
+        // Add menu variable to view
+        $this->menu = VSMenu::getInstance();
+        $this->view->addGlobal('MENU', $this->menu);
 
         $aliasPath = VSPath::getInstance()->getByReal(VSRequest::vs(), VSPath::NON_REDIRECT);
         if ($aliasPath instanceof VSPathEntity) {
@@ -134,9 +138,6 @@ class VSControllerPublic extends VSController
      */
     public function init()
     {
-        // Add menu variable to view
-        $this->menu = VSMenu::getInstance();
-        $this->view->addGlobal('MENU', $this->menu);
         // Just for debuging
         // $this->menu->render('main');
         // Get theme loader
@@ -180,14 +181,6 @@ class VSControllerPublic extends VSController
         if (method_exists($publicLoader, 'finalGlobalLoad')) {
             $publicLoader->finalGlobalLoad($this);
         }
-
-        if (!empty($this->model) && method_exists($this->model, 'getPagingElements') && $paging = $this->model->getPagingElements()) {
-            $this->view->addGlobal('paging', $paging);
-            $this->view->addGlobal('paramString', VSURL::serialize(VSArray::removeKeys($this->request->get(), array('vs', 'page'))));
-        }
-
-        // Load all requested files
-        $fileHandler = VSFileHandler::load();
     }
 
     /**
@@ -202,18 +195,29 @@ class VSControllerPublic extends VSController
             // Check if module is installed
             // $reason = $this->__get404ReasonCode();
             // ddd($reason);
-            header('HTTP/1.0 404 Not Found', true, 404);
+            $is404 = true;
+            if(VSModule::checkInstall('Seo')) {
+                $modelSEO = VSModel::load('Seo');
+                $modelURLRemoval = VSModel::load($modelSEO, 'URLRemoval');
+                if($modelURLRemoval->hasPath(ltrim($_SERVER['REQUEST_URI'],'/'))) {
+                    $is404 = false;
+                }
+            }
+
+            if($is404)  header('HTTP/1.0 404 Not Found', true, 404);
+            else header('HTTP/1.0 410 Gone', true, 410);
 
             $publicLoader = VSThemeLoader::getInstance();
             if(VSSystem::hasMethod($publicLoader, 'errorLoader')) {
                 $publicLoader->errorLoader($this);
             }
-
+            
             // clear breadcrumb when view page 404
             $this->view->clearNav();
             $this->view->render('Error/404', array(
                 'message' => $message,
             ));
+
             exit;
         }
     }

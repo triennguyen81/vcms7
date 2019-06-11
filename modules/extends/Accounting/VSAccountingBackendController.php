@@ -139,14 +139,14 @@ class VSAccountingBackendController extends VSControllerERP
     {
         $accountingId    = $this->request->post('accounting_id');
         $transactionType = $this->request->post('transaction_type');
-        $result          = array('status' => true, 'message' => '');
+        $result          = ['status' => true, 'message' => ''];
 
         try {
             $accounting = $this->model->getItem($accountingId);
             $categories = $this->modelCategory->getByAccounting($accounting, $transactionType);
-            $cs         = array();
+            $cs         = [];
             foreach ($categories as $category) {
-                $cs[] = array('id' => $category->getId(), 'title' => $category->getTitle());
+                $cs[] = ['id' => $category->getId(), 'title' => $category->getTitle()];
             }
 
             $result['categories'] = $cs;
@@ -169,11 +169,11 @@ class VSAccountingBackendController extends VSControllerERP
         $transactionType = $this->request->vs(3);
 
         if (strlen($keyword) < 3) {
-            return VSJson::response(array());
+            return VSJson::response([]);
         }
 
         $categories = $this->modelCategory->suggest($keyword);
-        $result     = array();
+        $result     = [];
 
         foreach ($categories as $category) {
             $a['id']   = $category->getId();
@@ -263,7 +263,7 @@ class VSAccountingBackendController extends VSControllerERP
     private function __postViewTransactions()
     {
         $accountingId = $this->request->vs(3);
-        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), ['vs', 'page']));
         VSRedirect::to('accounting/transaction/view/' . $accountingId . '&' . $paramsString);
     }
 
@@ -279,7 +279,7 @@ class VSAccountingBackendController extends VSControllerERP
             $dateRange = $this->getDateRange();
 
             $dataEvent = VSEvent::trigger('admin/accounting/list');
-            $filters   = array();
+            $filters   = [];
             foreach ($dataEvent as $data) {
                 $filters = VSArray::merge($data, $filters);
             }
@@ -298,7 +298,7 @@ class VSAccountingBackendController extends VSControllerERP
             }
 
             // Categories
-            $categories      = array();
+            $categories      = [];
             $transactionType = null;
             if (!empty($filters['transaction_type'])) {
                 $transactionType = $filters['transaction_type'];
@@ -503,7 +503,7 @@ class VSAccountingBackendController extends VSControllerERP
     public function index()
     {
         $dataEvent = VSEvent::trigger('admin/accounting/list');
-        $filters   = array();
+        $filters   = [];
         foreach ($dataEvent as $data) {
             $filters = VSArray::merge($data, $filters);
         }

@@ -11,22 +11,22 @@
 class VSPosSales {
     private static $__instance = null;
 
-    protected $_records = array();
+    protected $_records = [];
     /**
      * List of sales by targets.
      * @var array
      */
-    protected $_saleByTargets = array();
+    protected $_saleByTargets = [];
     /**
      * List of sale by dates
      * @var array
      */
-    protected $_saleByDates = array();
+    protected $_saleByDates = [];
     /**
      * Total of sale by dates
      * @var array
      */
-    protected $_totalByDates = array();
+    protected $_totalByDates = [];
     /**
      * Total of sale, final total for this holder.
      * @var float

@@ -12,7 +12,7 @@ require_once VS_EXTEND_PATH."Product".DS."Type".DS."VSProduct".PHP_EXT;
 class VSOrderItemEntity extends VSEntity
 {
     private $__product = null;
-    private $__items = array();
+    private $__items = [];
 
     public function weight() {
         if($this->hasItems()) {

@@ -51,11 +51,25 @@
                     </div>
                 </div>
             {% endif %}
-            {% if article.getId %}
-            <div class="pull-right">
-                <a class="btn btn-danger" data-title="{{ article.getTitle }}" title="{% lang noedit article_btn_delete_hint = 'Xoá bài này' %}" data-url="{{ MODULE_URL }}delete/{{ article.getId }}&return={{ REQUEST.vs(0)~'/index' }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="fa fa-close"></i> {% lang global_btn_delete = 'Xóa' %}</a>
+            <div class="row">
+                {% if article.getId %}
+                <div class="col-md-2 pull-right">
+                    <a class="btn btn-danger" data-title="{{ article.getTitle }}" title="{% lang noedit article_btn_delete_hint = 'Xoá bài này' %}" data-url="{{ MODULE_URL }}delete/{{ article.getId }}&return={{ REQUEST.vs(0)~'/index' }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="fa fa-close"></i> {% lang global_btn_delete = 'Xóa' %}</a>
+                </div>
+                {% endif %}
+                <div class="col-md-10">
+                    <label>{% lang log_list = 'Lịch sử chỉnh sửa' %}</label>
+                    <table class="table table-hover table-striped">
+                        {% for log in article.getLogs %}
+                        <tr>
+                            <td>{{ log.getDescription|raw }}</td>
+                            <td><time>{{ log.getCreatedAt|date('d/m/Y H:i:s') }}</time>
+                            <td>{% if log.getArchieve is not empty %}<a data-toggle="lightbox" data-remote="{{ MODULE_URL }}viewArchieve/{{ log.getArchieve.getId }}&return={{ REQUEST.get('return') }}" data-title="{{ article.getTitle }}" data-width="1000" title="{% lang article_view_revision = 'Xem phiên bản này' %}" class="btn-xs btn btn-info"><i class="fa fa-newspaper-o"></i></a>{% endif %}</td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </div>
             </div>
-            {% endif %}
         </div>
         <div class="col-md-3">
             {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'published_at' %}
@@ -79,7 +93,7 @@
                         <div class="input-group-addon">
                             <i class="fa fa-calendar"></i>
                         </div>
-                        <input id="datepicker" value="" type="text" name="start_date" class="datepicker form-control" placeholder="{{ SETTING.s('datetime_date_format',"dd/mm/yyyy") }}" />
+                        <input id="datepicker" value="" type="text" name="start_date" class="date-picker form-control" placeholder="{{ SETTING.s('datetime_date_format',"dd/mm/yyyy") }}" />
                     </div>
                     <div class="input-group bootstrap-timepicker">
                         <div class="input-group-addon">

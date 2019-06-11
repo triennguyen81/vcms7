@@ -38,7 +38,7 @@ class VSEmailModel extends VSModelBackend
             $elements['where'][$this->_fieldPrefix . 'status'] = 1;
         }
 
-        $list = $this->getPaging($elements);
+        $list = $this->getPagingData($elements);
 
         return $this->parseEntities($list);
     }
@@ -54,7 +54,7 @@ class VSEmailModel extends VSModelBackend
             return [];
         }
 
-        $data = $this->get(array(), array($this->_fieldPrefix . 'email' => $email));
+        $data = $this->get([], [$this->_fieldPrefix . 'email' => $email]);
 
         if (empty($data)) {
             return [];

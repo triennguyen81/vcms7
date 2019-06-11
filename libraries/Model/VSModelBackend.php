@@ -53,6 +53,14 @@ class VSModelBackend extends VSModel
         parent::__construct($this->__db);
     }
 
+    public function getAdmin() {
+        if (null === $this->admin) {
+            $this->admin = VSAdmin::getAuthenticated();
+        }
+
+        return $this->admin;
+    }
+
     /**
      * Get currently logged in user id as creator id or author id.
      * @return integer - Return 1 if it's VCMS REST Account. Otherwise, return id from internal database.
@@ -60,7 +68,7 @@ class VSModelBackend extends VSModel
     protected function _getCreatorId()
     {
         if (null === $this->admin) {
-            $this->admin = VSAdmin::getInstance()->getAuthenticated();
+            $this->admin = VSAdmin::getAuthenticated();
         }
 
         return $this->admin->getId() > 0 ? $this->admin->getId() : 1;
@@ -72,8 +80,11 @@ class VSModelBackend extends VSModel
      * @return integer - Id of data added to table.
      * @throws VSException
      */
-    public function add($data = array())
+    public function add($data = [], $options = [])
     {
+        // Make file auto add by default
+        if(!isset($options['add_file'])) $options['add_file'] = true;
+
         if ($this->_entity->hasField('virtual') && empty($data['virtual'])) {
             $data['virtual'] = VSRequest::vs(0);
         }
@@ -82,7 +93,7 @@ class VSModelBackend extends VSModel
         if ($this->_entity->hasField('slug')) {
             if (VSSetting::s(VSRequest::vs(0) . '_random_slug', 0)) {
                 $data['slug'] .= '-' . VSString::random(32);
-            } else {
+            } elseif(!empty($options['check_slug']) && $options['check_slug'] !== false) {
                 $checkCondition = $this->_fieldPrefix . 'slug = ' . $this->doQuote($data['slug']);
                 if ($this->_entity->hasField('lang')) {
                     $langCode = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
@@ -122,7 +133,7 @@ class VSModelBackend extends VSModel
             $modelCategoryObject->addToItem($categoryIds, $this->_entity);
         }
 
-        if (!empty($data['files'])) {
+        if ($options['add_file'] && !empty($data['files'])) {
             $modelFile = VSModel::load('File');
             $modelFile->addData($this->_entity, $data['files']);
         }
@@ -132,7 +143,7 @@ class VSModelBackend extends VSModel
         return $itemId;
     }
 
-    private function __saveAttribute($itemId = 0, $data = array())
+    private function __saveAttribute($itemId = 0, $data = [])
     {
         if (empty($data['attribute_group_select'])
             || !VSModule::checkInstall('Attribute')
@@ -152,7 +163,7 @@ class VSModelBackend extends VSModel
         // Get attributes of selected group
         $attributes = $modelAttribute->getByGroupId($attributeGroupId);
 
-        $attributeValues = array();
+        $attributeValues = [];
         foreach ($attributes as $attribute) {
             if ($attribute->getType() != VSAttributeType::DATE_TIME) {
                 if (!isset($data['attribute_' . $attribute->getId()])) {
@@ -202,11 +213,14 @@ class VSModelBackend extends VSModel
      * @param  array   $data
      * @return boolean
      */
-    public function edit($itemId = 0, $data = array())
+    public function edit($itemId = 0, $data = [], $options = [])
     {
         if (count($data) < 0) {
             throw new VSException('Không nhận được dữ liệu để cập nhật', 'global_item_update_no_data');
         }
+
+        // Make file auto add by default
+        if(!isset($options['add_file'])) $options['add_file'] = true;
 
         $data[$this->_primaryKey] = $itemId; // Make sure id is exactly when get entity below
         // Create entity with new data
@@ -225,10 +239,22 @@ class VSModelBackend extends VSModel
             $this->_editHookProcess($itemId, $data);
         }
 
-        if (!empty($data['files'])) {
+        // Processing categories
+        if (isset($data[$this->_fieldPrefix . 'categories']) && !empty($data[$this->_fieldPrefix . 'categories'])) {
+            $modelCategory       = VSModel::load('Category');
+            $modelCategoryObject = VSModel::load($modelCategory, 'Object');
+
+            $categoryIds = $data[$this->_fieldPrefix . 'categories'];
+            $this->_entity->addParentIds($categoryIds);
+            $modelCategoryObject->addToItem($categoryIds, $this->_entity);
+        }
+
+        if ($options['add_file'] && !empty($data['files'])) {
             $modelFile = VSModel::load('File');
             $modelFile->addData($item, $data['files']);
         }
+
+        $item = $this->getItem($itemId, true);
 
         return $item;
     }
@@ -323,7 +349,7 @@ class VSModelBackend extends VSModel
      * @param  string $tableName
      * @return integer
      */
-    protected function insert($data = array(), $tableName = '')
+    protected function insert($data = [], $tableName = '')
     {
         if (empty($data)) {
             throw new VSException(__METHOD__ . ' - Data is empty to insert');
@@ -344,7 +370,7 @@ class VSModelBackend extends VSModel
      * @param  string $tableName
      * @return integer
      */
-    protected function update($data = array(), $where = array(), $sql = '', $tableName = '')
+    protected function update($data = [], $where = [], $sql = '', $tableName = '')
     {
         if (empty($tableName)) {
             return $this->__db->update($this->_tableName, $data, $where, $sql);
@@ -416,28 +442,6 @@ class VSModelBackend extends VSModel
     }
 
     /**
-     * Create method
-     * @param  array  $data
-     * @return integer
-     */
-    protected function create()
-    {
-        return $this->__db->create($this->_tableName, $this->_variables, $this->_primaryKey);
-    }
-
-    /**
-     * Save method
-     * @param  array   $data
-     * @param  integer $id
-     * @param  array   $where
-     * @return integer
-     */
-    protected function save($id = 0)
-    {
-        return $this->__db->save($this->_tableName, $this->_variables, $this->_primaryKey, $id);
-    }
-
-    /**
      * Delete method
      * @param  integer $id
      * @return integer
@@ -453,7 +457,7 @@ class VSModelBackend extends VSModel
      * @param  string $tableName
      * @return integer
      */
-    protected function massDelete($where = array(), $tableName = '')
+    protected function massDelete($where = [], $tableName = '')
     {
         if (empty($tableName)) {
             return $this->__db->massDelete($this->_tableName, $where);

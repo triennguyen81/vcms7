@@ -38,15 +38,16 @@ class VSArticleModel extends VSModelBackend
      * @param  string $to
      * @return integer - Number of articles affected.
      */
-    public function replace($from = '', $to = '') {
-        if(empty($from)) {
+    public function replace($from = '', $to = '')
+    {
+        if (empty($from)) {
             throw new VSException('Bạn chưa nhập vào nội dung cần thay thế', 'article_replace_empty_from');
         }
 
-        $sql = 'UPDATE '.$this->_tableName.'
-            SET '.$this->_fieldPrefix.'content = REPLACE('
-            .$this->_fieldPrefix.'content,?,?)';
-        $result = $this->query($sql,[$from, $to]);
+        $sql = 'UPDATE ' . $this->_tableName . '
+            SET ' . $this->_fieldPrefix . 'content = REPLACE('
+        . $this->_fieldPrefix . 'content,?,?)';
+        $result = $this->query($sql, [$from, $to]);
 
         return $result;
     }
@@ -73,6 +74,23 @@ class VSArticleModel extends VSModelBackend
         return $this->parseEntities($data);
     }
 
+    public function migrateAll($fromClass = '', $toClass = '') {
+        if (empty($fromClass) || empty($toClass)) {
+            throw new VSException('Không thể di chuyển module rỗng', 'article_migrate_all_empty');
+        }
+
+        $result = $this->update(
+            [ $this->_fieldPrefix . 'virtual' => $toClass ],
+            [ $this->_fieldPrefix.'virtual' => $fromClass ]
+        );
+
+        if (false === $result) {
+            throw new VSException('Có lỗi xảy ra trong quá trình chuyển bài viết', 'article_migrate_error');
+        }
+
+        return $result;
+    }
+
     public function migrate($moduleClass = '', $articleIds = [])
     {
         if (empty($moduleClass) || empty($articleIds)) {
@@ -82,8 +100,8 @@ class VSArticleModel extends VSModelBackend
         $count = 0;
         foreach ($articleIds as $id) {
             $result = $this->update(
-                array($this->_fieldPrefix . 'virtual' => $moduleClass),
-                array($this->_primaryKey => $id)
+                [$this->_fieldPrefix . 'virtual' => $moduleClass],
+                [$this->_primaryKey => $id]
             );
 
             if ($result === false) {
@@ -118,7 +136,7 @@ class VSArticleModel extends VSModelBackend
         'AND o.' . $this->_objectPrefix . 'object_id=? ' .
         'ORDER BY a.' . $this->_fieldPrefix . 'published_at DESC,' . $this->_primaryKey . ' DESC';
 
-        $data = $this->query($sql, array($moduleName, $objectId));
+        $data = $this->query($sql, [$moduleName, $objectId]);
 
         $articles = $this->parseEntities($data);
 
@@ -149,7 +167,7 @@ class VSArticleModel extends VSModelBackend
             $sql .= ' AND ' . $this->_objectPrefix . 'article_id IN (' . VSString::implode(',', $articleIds) . ')';
         }
 
-        $result = $this->query($sql, array($moduleName, $objectId));
+        $result = $this->query($sql, [$moduleName, $objectId]);
         if ($result === false) {
             throw new VSException(__METHOD__ . ' - Deleting related products error. Query: ' . $sql);
         }
@@ -174,6 +192,11 @@ class VSArticleModel extends VSModelBackend
         }
 
         if (!empty($data['publish'])) {
+            // If user choose publish time but won't choose date, get current date
+            if(empty($data['start_date'])) {
+                $data['start_date'] = VSDateTime::create()->format('d/m/Y');
+            }
+
             $inputDatetime = $data['start_date'] . ' ' . $data['hour'] . ':' . $data['minute'] . ':00';
             $datetime      = VSDateTime::createFromFormat(
                 VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $inputDatetime);
@@ -251,12 +274,17 @@ class VSArticleModel extends VSModelBackend
         // Make sure slug won't be duplicated when user input manually
         $data['slug'] = VSPath::getInstance()->doSlug($data['slug']);
         // Determine author
-        $posterId          = VSAdmin::getInstance()->getAuthenticated()->getId();
+        $posterId          = VSAdmin::getAuthenticated()->getId();
         $data['author_id'] = intval($posterId);
         // Proccess publishing time
         if (empty($data['publish'])) {
             $datetime = VSDateTime::create();
         } else {
+            // If user choose publish time but won't choose date, get current date
+            if(empty($data['start_date'])) {
+                $data['start_date'] = VSDateTime::create()->format('d/m/Y');
+            }
+
             $inputDatetime = $data['start_date'] . ' ' . $data['hour'] . ':' . $data['minute'] . ':00';
             $datetime      = VSDateTime::createFromFormat(
                 VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $inputDatetime);
@@ -370,6 +398,7 @@ class VSArticleModel extends VSModelBackend
             $whereSql = 'co.' . $this->_categoryObjectPrefix . 'category_id IN (' . VSString::implode(',', $cateIds) . ') ';
         }
 
+        $hasTitleSearch = false;
         if (!empty($title)) {
             if (VSSetting::s("{$moduleName}_search_clean_keyword", 1)) {
                 $cleanKeyword = VSString::unicodeAlphaNumeric($title);
@@ -388,6 +417,8 @@ class VSArticleModel extends VSModelBackend
             } else {
                 $whereSql .= 'AND ' . $this->_fieldPrefix . 'title LIKE ' . $this->doQuote("%$cleanKeyword%") . ' ';
             }
+
+            $hasTitleSearch = true;
         }
 
         if (!empty($extra['from'])) {
@@ -434,7 +465,7 @@ class VSArticleModel extends VSModelBackend
         $whereArr = [];
         if (!empty($extra)) {
             foreach ($extra as $field => $value) {
-                if (empty($value)) {
+                if (empty($value) || !$this->_entity->hasField($field)) {
                     continue;
                 }
 
@@ -469,7 +500,27 @@ class VSArticleModel extends VSModelBackend
             $whereSql .= VSString::implode(' AND ', $whereArr);
         }
 
-        $result = $this->getPagingByCustomSQL($sql . $whereSql, $pageSize, $paging);
+        $order = '';
+        if(false === $hasTitleSearch) {
+            // Default sorting
+            $orderSetting = 'published_at';
+            if (!empty(VSRequest::vs(0))) {
+                $orderSetting = VSSetting::s(VSRequest::vs(0) . '_order_by', 'published_at');
+            }
+
+            $order = ' ORDER BY a.' . $this->_fieldPrefix . $orderSetting . ' DESC';
+            if (isset($filters['sort'])) {
+                $filters['sort'] = VSArray::removeNull($filters['sort']);
+
+                if (!empty($filters['sort'])) {
+                    $order = ' ' . $this->_buildSortQuery($filters['sort']);
+                }
+            }
+        }
+
+        $sql .= $whereSql.$order;
+
+        $result = $this->getPagingByCustomSQL($sql, $pageSize, $paging);
         $items  = $this->parseEntities($result);
 
         // Get categories
@@ -487,9 +538,9 @@ class VSArticleModel extends VSModelBackend
     public function getRecent($filters = [])
     {
         $filters['status'] = VSArticleStatus::NOT_DISABLE;
-        $filters['sort'] = [
-            'created_at' => 'DESC',
-            'published_at' => 'DESC'
+        $filters['sort']   = [
+            'created_at'   => 'DESC',
+            'published_at' => 'DESC',
         ];
 
         $articles = $this->getAll($filters);
@@ -526,11 +577,6 @@ class VSArticleModel extends VSModelBackend
             $requestModule = $filters['module'];
         }
 
-        $categories = [];
-        if (!empty($requestModule)) {
-            $categories = $modelCategory->getByModule($requestModule);
-        }
-
         // Virtual filter
         // Custom filter
         if ($this->virtualFilter && !empty($requestModule) && $this->_entity->hasField('virtual')) {
@@ -546,10 +592,9 @@ class VSArticleModel extends VSModelBackend
         }
 
         if (isset($filters['status'])) {
-            if($filters['status'] == VSArticleStatus::NOT_DISABLE) {
-                $condition[] = 'a.' . $this->_fieldPrefix . 'status > '.VSArticleStatus::DISABLE;
-            }
-            else {
+            if ($filters['status'] == VSArticleStatus::NOT_DISABLE) {
+                $condition[] = 'a.' . $this->_fieldPrefix . 'status > ' . VSArticleStatus::DISABLE;
+            } else {
                 $condition[] = 'a.' . $this->_fieldPrefix . 'status=' . intval($filters['status']);
             }
         }
@@ -571,7 +616,7 @@ class VSArticleModel extends VSModelBackend
             }
 
             if (!empty($filters['sort'])) {
-                $order = 'ORDER BY ' . $this->_buildSortQuery($filters['sort']);
+                $order = $this->_buildSortQuery($filters['sort']);
             }
         }
 
@@ -584,20 +629,22 @@ class VSArticleModel extends VSModelBackend
         $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
 
         $articles = [];
-        if(!empty($filters['load_authors'])) {
+        if (!empty($filters['load_authors'])) {
             $authorIds = [];
-            foreach($data as $row) {
-                $article = $this->parseEntity($row);
+            foreach ($data as $row) {
+                $article                     = $this->parseEntity($row);
                 $articles[$article->getId()] = $article;
-                $authorIds[] = $article->getAuthorId();
+                $authorIds[]                 = $article->getAuthorId();
             }
 
-            $authorIds  = array_unique($authorIds);
-            if(!empty($authorIds)) {
+            $authorIds = array_unique($authorIds);
+            if (!empty($authorIds)) {
                 $modelAdmin = VSModel::load('Admin');
                 $authors    = $modelAdmin->getAdmins($authorIds);
-                foreach($articles as $article) {
-                    if(!isset($authors[$article->getAuthorId()])) continue;
+                foreach ($articles as $article) {
+                    if (!isset($authors[$article->getAuthorId()])) {
+                        continue;
+                    }
 
                     $article->setAuthor($authors[$article->getAuthorId()]);
                 }
@@ -606,7 +653,11 @@ class VSArticleModel extends VSModelBackend
             $articles = $this->parseEntities($data);
         }
 
-        $modelCategoryObject->mapItems($articles, $categories);
+        $categories = [];
+        if (!empty($requestModule) && VSSetting::s($requestModule.'_show_categories',0)) {
+            $categories = $modelCategory->getByModule($requestModule);
+            $modelCategoryObject->mapItems($articles, $categories);
+        }
 
         return $articles;
     }
@@ -676,14 +727,56 @@ class VSArticleModel extends VSModelBackend
             VSFileHandler::requestFeatured('Article', VSArray::keys($article->articles()));
         }
 
+        $this->loadLogs($article);
+
         return $article;
+    }
+
+    public function loadLogs(VSArticleEntity $article, $filters = [])
+    {
+        $tableLog       = TABLE_PREFIX . 'logs';
+        $prefixLog      = 'logs_';
+        $tableArchieve  = TABLE_PREFIX . 'archieved_articles';
+        $prefixArchieve = 'archieved_articles_';
+        $sqlLog         = 'SELECT l.*, ar.* FROM ' . $tableLog . ' l
+            LEFT JOIN ' . $tableArchieve . ' ar
+                ON ar.' . $prefixArchieve . 'log_id = l.' . $prefixLog . 'id
+            WHERE l.' . $prefixLog . 'object_type = ' . $this->doQuote('Article') . '
+                AND l.' . $prefixLog . 'object_id = '.$article->getId().'
+            ORDER BY l.'.$prefixLog.'created_at DESC';
+
+        $limit = 10;
+        if(!empty($fitlers['limit'])) $limit = $filters['limit'];
+
+        $paging = true;
+        if(!empty($filters['paging'])) $paging = false;
+
+        $data = $this->getPagingByCustomSQL($sqlLog, $limit, $paging);
+
+        $modelLog = VSModel::load('Log');
+        $modelArchieve = VSModel::load('Article', 'Archieve');
+
+        $logs = [];
+        foreach($data as $row) {
+            $log = $modelLog->parseEntity($row);
+            if(!empty($row[$prefixArchieve.'id'])) {
+                $archieve = $modelArchieve->parseEntity($row);
+                $log->setArchieve($archieve);
+            }
+
+            $logs[$log->getId()] = $log;
+        }
+
+        $article->setLogs($logs);
+
+        return $logs;
     }
 
     public function countByStatus($status = null)
     {
         $condition = "";
         if (null !== $status) {
-            $condition = $this->_fieldPrefix . 'status=' . intval($status);
+            $condition = $this->_fieldPrefix . 'status = ' . intval($status);
         }
 
         return $this->count($condition);

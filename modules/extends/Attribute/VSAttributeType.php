@@ -43,7 +43,7 @@ class VSAttributeType {
         self::VIDEO => 'Video'
     );
 
-    const HAS_ITEM = array(self::DROPDOWN, self::COLOR, self::IMAGE);
+    const HAS_ITEM = [self::DROPDOWN, self::COLOR, self::IMAGE];
     /**
      * GetInstance
      * @return $__instance

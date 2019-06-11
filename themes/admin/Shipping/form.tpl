@@ -2,7 +2,7 @@
 {% block header %}{% lang shipping_header = 'Quản lý Phí ship' %}{% endblock %}
 {% block custom_css %}
 <style type="text/css">
-.datepicker[readonly],
+.date-picker[readonly],
 .special-picker[readonly] {
     background-color: #fff;
 }

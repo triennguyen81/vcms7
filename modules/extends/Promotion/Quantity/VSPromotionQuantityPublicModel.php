@@ -21,7 +21,7 @@ class VSPromotionQuantityPublicModel extends VSModelPublic
      * @param array $promotion - List of VSPromotionEntity
      * @return array VSPromotionQuantityEntity
      */
-    public function getForPromotions($promotions = array())
+    public function getForPromotions($promotions = [])
     {
         $sql = "SELECT * FROM " . $this->_tableName .
         " WHERE " . $this->_fieldPrefix . "promotion_id IN (" . VSString::implode(", ", VSArray::keys($promotions)) . ")";
@@ -31,7 +31,7 @@ class VSPromotionQuantityPublicModel extends VSModelPublic
             return false;
         }
 
-        $items = array();
+        $items = [];
         foreach ($data as $row) {
             $item = $this->parseEntity($row);
             $promotions[$item->getPromotionId()]->setTypeEntity($item);
@@ -67,16 +67,16 @@ class VSPromotionQuantityPublicModel extends VSModelPublic
 
     public function getAll($active = false)
     {
-        //  $elements = array();
-        //  $where    = array($this->_fieldPrefix . '' => );
+        //  $elements = [];
+        //  $where    = [$this->_fieldPrefix . '' => ];
         //  if ($active) {
-        //      $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
+        //      $where = array_merge($where, [$this->_fieldPrefix . 'status' => 1]);
         //  }
         //  $elements['where'] = $where;
         //  $elements['pagesize'] = ;
         //
-        //  $data     = $this->getPaging($elements);
-        //  $items = array();
+        //  $data     = $this->getPagingData($elements);
+        //  $items = [];
         //  foreach ($data as $k => $v) {
         //      $item                     = clone $this->_entity->init($v);
         //      $items[$item->getId()] = $item;
@@ -94,7 +94,7 @@ class VSPromotionQuantityPublicModel extends VSModelPublic
      */
     public function getByPromotion(VSPromotionEntity $promotion)
     {
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_fieldPrefix . 'promotion_id' => $promotion->getId(),
         ));
 

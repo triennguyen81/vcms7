@@ -101,7 +101,7 @@ class VSUserPublicController extends VSControllerPublic
 
         if (!empty($errors)) {
             VSAlert::setError($errors);
-            $this->view->render('user/password.change', array('user' => $user));
+            $this->view->render('user/password.change', ['user' => $user]);
         }
     }
 
@@ -321,24 +321,22 @@ class VSUserPublicController extends VSControllerPublic
     public function login()
     {
         // Login return URL
-        $loginReturnURL = VSSession::get('login_return');
+        $loginReturnURL = VSUserLoginHandler::get('return');
         // If user already login, redirect to user control panel
         $user = $this->model->getLoggedIn();
         if ($user instanceof VSUserEntity) {
+            VSUserLoginHandler::flush();
+
             if (empty($loginReturnURL)) {
                 VSRedirect::to('user');
             } else {
                 VSRedirect::to($loginReturnURL);
             }
-
         }
 
         if (VSSetting::s('user_use_modal_login', 1)) {
-            if (!empty($loginReturnURL)) {
-                VSSessionFlash::set('login_return', $loginReturnURL);
-                VSSessionFlash::set('login_error_messages', array($this->lang->t('user_must_login', 'Bạn phải đăng nhập để thực hiện chức năng yêu cầu')));
-            }
             VSSessionFlash::set('force_login', true);
+            // Redirect to home page if using modal login
             VSRedirect::to('');
         }
 
@@ -453,7 +451,7 @@ class VSUserPublicController extends VSControllerPublic
         $postData = $this->validate->run($postData, $valid);
         $errors   = $this->validate->getErrors($this);
 
-        if (!VSCaptcha::verify($this->request->post('captcha'))) {
+        if (VSSetting::s('user_register_require_captcha', 1) && !VSCaptcha::verify($this->request->post('captcha'))) {
             $errors[] = $this->lang->t('error_wrong_captcha', 'Mã bảo mật bạn nhập không đúng');
         }
 
@@ -539,22 +537,22 @@ class VSUserPublicController extends VSControllerPublic
     {
         $data = $this->request->post();
 
-        $postData = $this->validate->run($data,
-            array(
+        $postData = $this->validate->run($data, [
                 'email'    => 'required|valid_email',
                 'password' => 'required|min_len,6',
-            )
-        );
+        ]);
 
         $errors = $this->validate->getErrors($this);
         // Custom validate
-        if ($postData !== false) {
+        if (false !== $postData) {
             try {
                 $this->model->login($postData);
                 VSAlert::setSuccess($this->lang->t('user_login_success', 'Đăng nhập thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
+                // Flush all error data
+                VSUserLoginHandler::flush();
 
-                if ($returnURL = VSSessionFlash::get('login_return')) {
-                    VSRedirect::to($returnURL);
+                if (!empty($data['return'])) {
+                    VSRedirect::to($data['return']);
                 }
 
                 VSRedirect::to(VSRequest::referrer());
@@ -565,8 +563,11 @@ class VSUserPublicController extends VSControllerPublic
 
         if (!empty($errors)) {
             VSAlert::setError($errors);
-            VSSessionFlash::set('login_error_messages', $errors);
-            VSSessionFlash::set('login_data', $this->request->post());
+
+            VSUserLoginHandler::flagError();
+            VSUserLoginHandler::set('data', $this->request->post());
+            VSUserLoginHandler::set('return', $this->request->post('return'));
+
             VSRedirect::to(VSRequest::referrer());
         }
     }

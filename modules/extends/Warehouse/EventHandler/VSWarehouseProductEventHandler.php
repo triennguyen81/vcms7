@@ -21,7 +21,7 @@
      /**
       * A trigger called when product edit and price change.
       */
-     public static function editProduct(VSProductEntity $product, $data = array()) {
+     public static function editProduct(VSProductEntity $product, $data = []) {
         //  // Get POS model
         //  $modelWarehouse = VSModel::load('Warehouse');
          //

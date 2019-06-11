@@ -17,7 +17,8 @@
 {% block body %}
 <div class="col-md-12">
     <!-- Default box -->
-    <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}save/{{ article.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ paramsReturn is defined ? '&' ~ paramsReturn }}" method="post" enctype="multipart/form-data">
+    <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}save{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ paramsReturn is defined ? '&' ~ paramsReturn }}" method="post" enctype="multipart/form-data">
+    <input id="article-id" type="hidden" name="id" value="{{ article.getId }}">
     <div class="box">
         <div class="box-header with-border">
             {% if not article.getId %}<i class="fa fa-plus-circle text-light-blue"></i>
@@ -28,7 +29,7 @@
             </h3>
             <div id="sticker" class="pull-right">
                 <div class="pull-right btn-group">
-                    <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_save = 'Lưu' %}</button>
+                    <button id="btn-submit" type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_save = 'Lưu' %}</button>
                     {% hasperm REQUEST.vs(0)~'/all' %}<button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ paramsReturn is defined ? STRING.replace(MODULE_URL, REQUEST.vs(0) ~ '/', '') ~ STRING.replace(paramsReturn, 'return=', '') : MODULE_URL ~ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) }}'"><i class="fa fa-reply"></i> {% lang global_cancel = 'Bỏ qua' %}</button>{% endperm %}
                 </div>
             </div>

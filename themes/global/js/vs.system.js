@@ -14,10 +14,15 @@ $vsSystem = {
      * @param  {mixed}  $data         - Data pass to function.
      */
     call: function($functionName, $data, $target = window) {
-        if(!$vsSystem.isEmpty($functionName)
-        && typeof $target[$functionName] === 'function') {
+        if(typeof $functionName === 'function') {
+            return $functionName($data);
+        }
+
+        if(typeof $target[$functionName] === 'function') {
             return $target[$functionName]($data);
-        } else console.log($functionName + ' is not a function.');
+        }
+
+        console.log($functionName + ' is not a function.');
 
         return false;
     },

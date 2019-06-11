@@ -56,16 +56,31 @@ class VSMenuBackendController extends VSControllerBackend
 
     public function reset()
     {
+        $result = true;
         try {
-            $menuId = $this->__getChosenMenu();
-            $this->model->reset($menuId);
-            $msg = $this->lang->t('menu_reset_success', 'Menu được thiết lập lại thành công!');
-            VSAlert::setSuccess($msg);
+            $this->model->start();
+            $processedCount = $this->model->reset();
+            $this->model->end();
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('menu_reset_success', '%d danh mục được thiết lập lại thành công!'),
+                $processedCount
+            ));
+
+            if (false === $processedCount) {
+                VSRedirect::to('menu');
+            }
+
         } catch (VSException $e) {
+            $this->model->back();
             VSAlert::setError($e->message());
+            $result = false;
         }
 
-        VSRedirect::to('menu');
+        $this->view->make([
+            'processedCount' => $processedCount,
+            'result'         => $result,
+        ]);
     }
 
     private function __deleteCache()
@@ -91,7 +106,7 @@ class VSMenuBackendController extends VSControllerBackend
     public function __call($fname, $args)
     {
         $this->__deleteCache();
-        call_user_func_array(array($this, $fname), $args);
+        call_user_func_array([$this, $fname], $args);
     }
 
     private function postVisible()
@@ -139,7 +154,7 @@ class VSMenuBackendController extends VSControllerBackend
 
     public function menuItem()
     {
-        $result = array('status' => true);
+        $result = ['status' => true];
         $id     = $this->request->get('item_id');
 
         try {
@@ -202,7 +217,7 @@ class VSMenuBackendController extends VSControllerBackend
             $menuId = $this->request->get('menu_id');
 
             $menu           = $this->model->getItem($menuId);
-            $result['html'] = $this->view->render('Menu/menuitem.form', array('menuItem' => $menu), false);
+            $result['html'] = $this->view->render('Menu/menuitem.form', ['menuItem' => $menu], false);
 
             return $result;
         });
@@ -274,7 +289,7 @@ class VSMenuBackendController extends VSControllerBackend
             $title = $this->request->post('keywords');
 
             $modelArticle = VSModel::load('Article');
-            $articles     = $modelArticle->search($title, array(), array('virtual' => ''));
+            $articles     = $modelArticle->search($title, [], ['virtual' => '']);
 
             $result['html'] = $this->view->render('Menu/list.articles', array(
                 'articles'   => $articles,

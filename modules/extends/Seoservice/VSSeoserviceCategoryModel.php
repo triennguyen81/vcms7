@@ -55,7 +55,7 @@ class VSSeoserviceCategoryModel extends VSBinaryTree {
       * @param  array   $data
       * @return VSSeoserviceCategoryEntity
       */
-     public function edit($categoryId = 0, $data = array()) {
+     public function edit($categoryId = 0, $data = []) {
          $category = parent::edit($categoryId, $data);
 
          $modelAchieve = VSModel::load($this,'Achieve');
@@ -68,7 +68,7 @@ class VSSeoserviceCategoryModel extends VSBinaryTree {
       * @param  array $data.
       * @return VSSeoserviceCategoryEntity
       */
-     public function add($data = array()) {
+     public function add($data = []) {
          $rootCategory = $this->getRoot();
          $category = parent::appendChild($rootCategory->getId(), $data);
 
@@ -85,7 +85,7 @@ class VSSeoserviceCategoryModel extends VSBinaryTree {
       * @param $objectId (int) - Id of item to add labels.
       * @return boolean.
       */
-     public function addToItem($ids = array(), $object = null, $objectId = 0)
+     public function addToItem($ids = [], $object = null, $objectId = 0)
      {
          if(empty($ids)) return;
 
@@ -105,8 +105,8 @@ class VSSeoserviceCategoryModel extends VSBinaryTree {
              $this->_prefixObject . 'object_id'     => $objectId,
          );
 
-         $stringValues = array();
-         $values   = array();
+         $stringValues = [];
+         $values   = [];
 
          foreach ($ids as $id) {
              $data[$this->_prefixObject . 'category_id'] = intval($id);
@@ -149,16 +149,16 @@ class VSSeoserviceCategoryModel extends VSBinaryTree {
 
      public function getAll($active = false)
      {
-        //  $elements = array();
-        //  $where    = array($this->_fieldPrefix . '' => );
+        //  $elements = [];
+        //  $where    = [$this->_fieldPrefix . '' => ];
         //  if ($active) {
-        //      $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
+        //      $where = array_merge($where, [$this->_fieldPrefix . 'status' => 1]);
         //  }
         //  $elements['where'] = $where;
         //  $elements['pagesize'] = ;
          //
-        //  $data     = $this->getPaging($elements);
-        //  $items = array();
+        //  $data     = $this->getPagingData($elements);
+        //  $items = [];
         //  foreach ($data as $k => $v) {
         //      $item                     = clone $this->_entity->init($v);
         //      $items[$item->getId()] = $item;

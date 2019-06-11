@@ -31,7 +31,7 @@ class VSAdminFailedLoginEntity extends VSEntity
      * @param  string $fieldPrefix  - Object field prefix.
      * @return self
      */
-    public function init($data = array(), $fieldPrefix = '') {
+    public function init($data = [], $fieldPrefix = '') {
         parent::init($data, $fieldPrefix);
 
         if(!empty($data[$fieldPrefix.'lock_until'])) {

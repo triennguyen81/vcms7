@@ -33,9 +33,9 @@ class VSForumModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function search($title = "", $columns = array(), $extra = array())
+    public function search($title = "", $columns = [], $extra = [])
     {
-        $result = array();
+        $result = [];
         // Adding language filter to extra conditions
         // $languageCode = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
         // Converting datetime input value
@@ -97,7 +97,7 @@ class VSForumModel extends VSModelBackend
             $result = $this->getPagingByCustomSQL($sql);
         }
 
-        $items = array();
+        $items = [];
         if (!empty($result)) {
             if (empty($title)) {
                 foreach ($result as $data) {
@@ -112,7 +112,7 @@ class VSForumModel extends VSModelBackend
             $categoryModel       = VSModel::load('Category');
             $modelCategoryObject = VSModel::load($categoryModel, "Object");
             $requestModule       = VSRequest::vs(0);
-            $categories          = array();
+            $categories          = [];
             if (!empty($requestModule)) {
                 $categories = $categoryModel->getByModule($requestModule);
             }
@@ -129,15 +129,15 @@ class VSForumModel extends VSModelBackend
              }
          }
 
-         $elements = array();
-         $where    = array();
+         $elements = [];
+         $where    = [];
          if (isset($filters['active']) && $filters['active'] === true) {
-             $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
+             $where = array_merge($where, [$this->_fieldPrefix . 'status' => 1]);
          }
 
          $elements['where'] = $where;
 
-         $data     = $this->getPaging($elements);
+         $data     = $this->getPagingData($elements);
          $topics  = $this->parseEntities($data);
 
          return $topics;
@@ -149,7 +149,7 @@ class VSForumModel extends VSModelBackend
          $modelCategoryObject = VSModel::load($categoryModel, "Object");
 
          $categories = $categoryModel->getByModule('Elearning');
-         if(empty($categories)) return array();
+         if(empty($categories)) return [];
 
          $sql = "SELECT l.* FROM " . $this->_tableName . " l " .
          "LEFT JOIN " . $this->_categoryObjectTable . " co " .

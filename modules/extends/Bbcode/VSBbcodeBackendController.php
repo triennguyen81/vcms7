@@ -118,6 +118,6 @@ class VSBbcodeBackendController extends VSControllerBackend
     {
         $bbcodes = $this->model->getAll();
 
-        $this->view->make(array('bbcodes' => $bbcodes));
+        $this->view->make(['bbcodes' => $bbcodes]);
     }
 }

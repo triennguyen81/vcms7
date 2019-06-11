@@ -7,6 +7,28 @@ class VSProfilePublicModel extends VSModelPublic {
      protected $_fieldPrefix    = 'profiles_';
      protected $_multipleCategory = true;
 
+     public $modelLanguage = null;
+
+     public function loadByAdmin(VSAdminEntity $admin) {
+         $data = $this->first([], [
+             $this->_fieldPrefix.'admin_id' => $admin->getId()
+         ]);
+
+         if(empty($data)) return null;
+
+         $profile = $this->parseEntity($data);
+         $admin->setProfile($profile);
+
+         return $profile;
+     }
+     
+     public function getItem($itemId = 0, $reload = false) {
+         $profile = parent::getItem($itemId, $reload);
+         $profile->addLanguages($this->modelLanguage->getByProfileId($profile->getId()));
+
+         return $profile;
+     }
+
      /**
       * Get instance of object for Singleton.
       * @return $__instance - Instance of object.
@@ -27,6 +49,8 @@ class VSProfilePublicModel extends VSModelPublic {
      {
          parent::__construct();
          $this->_entity = VSEntity::getInstance()->load($this);
+
+         $this->modelLanguage = VSModel::load($this,'Language');
      }
 
      public function getAll($filters = [])

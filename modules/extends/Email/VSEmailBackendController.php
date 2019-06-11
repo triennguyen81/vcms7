@@ -147,14 +147,14 @@ class VSEmailBackendController extends VSControllerBackend
 
     public function postSearch()
     {
-        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), ['vs', 'page']));
         VSRedirect::to(VSRequest::vs(0) . '/search&' . $paramsString);
     }
 
     public function search()
     {
         $keyword  = VSRequest::get('keyword');
-        $searchIn = array('name', 'email', 'phone');
+        $searchIn = ['name', 'email', 'phone'];
 
         try {
             $list = $this->model->search($keyword, $searchIn);
@@ -198,7 +198,7 @@ class VSEmailBackendController extends VSControllerBackend
     public function edit()
     {
         $id    = intval(VSRequest::vs(2));
-        $email = $id ? $this->model->getItem($id) : array();
+        $email = $id ? $this->model->getItem($id) : [];
         $this->view->render('email/add_edit', array(
             'email' => $email,
 
@@ -207,7 +207,7 @@ class VSEmailBackendController extends VSControllerBackend
     public function postSave()
     {
         $id     = intval(VSRequest::vs(2));
-        $emails = $id ? $this->model->getItem($id) : array();
+        $emails = $id ? $this->model->getItem($id) : [];
         // $listCategory  = $this->modelCategory->getByModule($this);
         $this->validate->filterRules(array(
             'order'  => 'intval',
@@ -276,7 +276,7 @@ class VSEmailBackendController extends VSControllerBackend
 
             if (!empty($id)) {
                 if (empty($ids)) {
-                    $ids = array($id);
+                    $ids = [$id];
                 } else {
                     $ids[] = $id;
                 }
@@ -290,7 +290,7 @@ class VSEmailBackendController extends VSControllerBackend
                 'list' => $idsSelected,
             ), false);
 
-            return array('data' => $dataHTML);
+            return ['data' => $dataHTML];
         });
     }
 
@@ -352,7 +352,7 @@ class VSEmailBackendController extends VSControllerBackend
                     $cellIterator->setIterateOnlyExistingCells(false); // Loop all cells, even if it is not set
                     $currentCell = 1;
 
-                    $rowData = array();
+                    $rowData = [];
                     foreach ($cellIterator as $cell) {
                         if (VSArray::has($currentCell, $colsName)) {
                             $name = VSString::trim($cell->getCalculatedValue());
@@ -426,14 +426,14 @@ class VSEmailBackendController extends VSControllerBackend
 
     public function postSearchUnsubscribes($value = '')
     {
-        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), ['vs', 'page']));
         VSRedirect::to(VSRequest::vs(0) . '/searchUnsubscribes&' . $paramsString);
     }
 
     public function searchUnsubscribes()
     {
         $keyword          = VSRequest::get('keyword');
-        $searchIn         = array('name', 'email');
+        $searchIn         = ['name', 'email'];
         $unsubscribeModel = VSModel::load($this->model, 'Unsubscribed');
 
         try {
@@ -820,7 +820,7 @@ class VSEmailBackendController extends VSControllerBackend
 
     public function postSearchTasks($value = '')
     {
-        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), ['vs', 'page']));
         VSRedirect::to(VSRequest::vs(0) . '/searchTasks&' . $paramsString);
     }
 

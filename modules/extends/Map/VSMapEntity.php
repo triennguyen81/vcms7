@@ -10,13 +10,13 @@
  */
 
 class VSMapEntity extends VSEntity {
-    private $__markers = array();
+    private $__markers = [];
 
     public function markers() {
         return $this->__markers;
     }
 
-    public function addMarkers($markers = array()) {
+    public function addMarkers($markers = []) {
         $this->__markers += $markers;
 
         return $this;

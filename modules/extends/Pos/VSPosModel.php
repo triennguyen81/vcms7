@@ -42,7 +42,7 @@ class VSPosModel extends VSModelERP
     public $modelTargetPrice    = null;
     public $modelTargetWeekdays = null;
 
-    protected $_userPosIds = array();
+    protected $_userPosIds = [];
 
     public function __construct()
     {
@@ -52,7 +52,7 @@ class VSPosModel extends VSModelERP
         $this->modelTarget         = VSModel::load($this, 'Target/');
         $this->modelTargetPrice    = VSModel::load($this, 'Target/TargetPrice');
         $this->modelTargetWeekdays = VSModel::load($this, 'Target/TargetWeekdays');
-        $this->admin               = VSAdmin::getInstance()->getAuthenticated();
+        $this->admin               = VSAdmin::getAuthenticated();
     }
 
     /**
@@ -158,7 +158,7 @@ class VSPosModel extends VSModelERP
     public function suggest($keyword = '', $ignoreIds = '', $limit = 30)
     {
         if (empty($keyword)) {
-            return array();
+            return [];
         }
 
         $joins        = [];
@@ -201,7 +201,7 @@ class VSPosModel extends VSModelERP
             WHERE r.' . $this->_prefixRole . 'user_id = ' . $user->getId();
         $data = $this->query($sql);
 
-        $ids = array();
+        $ids = [];
         foreach ($data as $row) {
             $ids[] = $row['id'];
         }
@@ -219,11 +219,11 @@ class VSPosModel extends VSModelERP
             return $this->_userPosIds[$user->getId()];
         }
 
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_prefixRole . 'user_id' => $user->getId(),
         ), '', $this->_tableRole);
 
-        $ids = array();
+        $ids = [];
         foreach ($data as $row) {
             $ids[] = $row[$this->_prefixRole . 'pos_id'];
         }
@@ -292,13 +292,13 @@ class VSPosModel extends VSModelERP
         return $this->count($condition);
     }
 
-    public function getAll($filters = array())
+    public function getAll($filters = [])
     {
         $sql = 'SELECT p.* FROM ' . $this->_tableName . ' p ';
 
         $isSearch   = false;
-        $joins      = array();
-        $conditions = array();
+        $joins      = [];
+        $conditions = [];
 
         if (!empty($filters['store'])) {
             $cleanKeyword = VSString::unicodeAlphaNumeric($filters['store']);
@@ -386,7 +386,7 @@ class VSPosModel extends VSModelERP
             // Default sorting
             $order = 'ORDER BY p.' . $this->_fieldPrefix . 'title';
             if (!empty($sort)) {
-                $order = 'ORDER BY ' . $this->_buildSortQuery($sort);
+                $order = $this->_buildSortQuery($sort);
             }
         }
 
@@ -466,7 +466,7 @@ class VSPosModel extends VSModelERP
         return true;
     }
 
-    public function __addRoles($posId = 0, $data = array())
+    public function __addRoles($posId = 0, $data = [])
     {
         if (empty($posId)) {
             throw new VSException(__METHOD__ . ' - Pos id is empty to add role');
@@ -488,7 +488,7 @@ class VSPosModel extends VSModelERP
         }
     }
 
-    public function __addTargets($posId = 0, $data = array())
+    public function __addTargets($posId = 0, $data = [])
     {
         if (empty($posId)) {
             throw new VSException(__METHOD__ . ' - Pos id is empty to add target');
@@ -538,7 +538,7 @@ class VSPosModel extends VSModelERP
      */
     public function hasWarehouse($posId = 0)
     {
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_prefixPosWarehouse . 'pos_id'      => intval($posId),
             $this->_prefixPosWarehouse . 'is_internal' => 1,
         ), '', $this->_tablePosWarehouse);
@@ -633,7 +633,7 @@ class VSPosModel extends VSModelERP
             throw new VSException(__METHOD__ . ' - Pos id is empty');
         }
 
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_prefixTransactionCategory . 'pos_id' => $posId,
         ), 'LIMIT 0,1', $this->_tableTransactionCategory);
 
@@ -812,7 +812,7 @@ class VSPosModel extends VSModelERP
      * @return integer - Id of added pos.
      * @see VSModelBackend::add().
      */
-    public function add($data = array())
+    public function add($data = [])
     {
         // First add pos data
         $data['creator_id'] = $this->_getCreatorId();
@@ -853,13 +853,13 @@ class VSPosModel extends VSModelERP
             WHERE ' . $this->_prefixRole . 'pos_id = ?
             AND ' . $this->_prefixRole . 'user_id = ?';
 
-        $result = $this->query($sql, array($newUserId, $posId, $userId));
+        $result = $this->query($sql, [$newUserId, $posId, $userId]);
         if (false === $result) {
             throw new VSException('Có lỗi xảy ra trong quá trình cập nhật người dùng', 'pos_change_user_error');
         }
     }
 
-    public function edit($posId = 0, $data = array())
+    public function edit($posId = 0, $data = [])
     {
         parent::edit($posId, $data);
 
@@ -875,7 +875,7 @@ class VSPosModel extends VSModelERP
         }
     }
 
-    public function loadRoleByPoss($poss = array())
+    public function loadRoleByPoss($poss = [])
     {
         if(empty($poss)) return null;
 

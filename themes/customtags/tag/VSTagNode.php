@@ -46,8 +46,9 @@ class VSTagNode extends \Twig_Node
         if (empty($tags)) {
             echo '';
         } else {
+            $language = VSLanguage::loadLanguage();
             $tagPath    = strtolower(VSPath::getInstance()->getAlias('tag/detail/' . $key));
-            $tagFormat  = '<a href="' . BASE_URL . $tagPath . '/%s" class="tag-ouput">%s</a>';
+            $tagFormat  = '<a title="'.$language->t($key.'_tag_view', 'Xem nội dung trong chủ đề này').'" href="' . BASE_URL . $tagPath . '/%s" class="tag-ouput">%s</a>';
             $tagsString = '';
             foreach ($tags as $tag) {
                 $tagsString .= sprintf($tagFormat, $tag->getSlug(), $tag->getName());

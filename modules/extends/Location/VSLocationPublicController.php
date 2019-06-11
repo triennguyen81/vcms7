@@ -34,12 +34,12 @@ class VSLocationPublicController extends VSControllerPublic {
     public function postChildren() {
         $parentId = $this->request->vs(2);
         $type = $this->request->post('type');
-        $result = array('status' => true, 'message' => '');
+        $result = ['status' => true, 'message' => ''];
 
         try {
             $locationController = $this->model->getAPIController();
             $areas = $locationController->getAreas($parentId, $type);
-            $data = array();
+            $data = [];
             foreach($areas as $areaId => $area) {
                 $data[$areaId] = $area->getTitle();
             }
@@ -57,11 +57,11 @@ class VSLocationPublicController extends VSControllerPublic {
     public function children() {
         $parentId = $this->request->vs(2);
         $type = $this->request->post('type');
-        $result = array('status' => true, 'message' => '');
+        $result = ['status' => true, 'message' => ''];
 
         try {
             $areas = $this->__getAreas($parentId, $type);
-            $data = array();
+            $data = [];
             foreach($areas as $areaId => $area) {
                 $data[$areaId] = $area->getTitle();
             }

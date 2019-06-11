@@ -39,7 +39,7 @@ class VSCartModel
 
     /**
      * Update cart items' quantity.
-     * @param  array(cartItemId => quantity )  $data - Quantity data.
+     * @param  [cartItemId => quantity ]  $data - Quantity data.
      * @return VSCartEntity - Cart after updated.
      */
     public function update($data = [])
@@ -116,7 +116,7 @@ class VSCartModel
      * @param array $productItems - Selected children of bought product.
      * @return VSCartItemEntity - Added cart item.
      */
-    public function add(VSProductEntity $product, $quantity = 1, $productItems = array())
+    public function add(VSProductEntity $product, $quantity = 1, $productItems = [])
     {
         if (empty($quantity)) {
             return false;

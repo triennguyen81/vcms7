@@ -96,7 +96,7 @@ function refreshOrder() {
 }
 {% endif %}
 $('#order-data').on('change','.order-status',function(){
-    blockPage();
+    $vsAdmin.blockPage();
 
     var url = "{{ MODULE_URL }}updatestatus";
     var status = $(this).val();
@@ -107,11 +107,11 @@ $('#order-data').on('change','.order-status',function(){
         }
         else notie.alert(3, data.message,3 );
 
-        unBlockPage();
+        $vsAdmin.unblockPage();
     })
     .fail(function( jqXHR, textStatus ) {
         notie.alert(3, "Request failed: " + textStatus,3 );
-        unBlockPage();
+        $vsAdmin.unblockPage();
     });
 });
 </script>

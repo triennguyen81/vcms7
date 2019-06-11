@@ -250,7 +250,7 @@ class VSPosBackendController extends VSControllerERP
         try {
             $modelAdmin = VSModel::load('Admin');
             $user       = $modelAdmin->getItem($userId);
-            $poss       = $this->model->getAll(array('status' => true));
+            $poss       = $this->model->getAll(['status' => true]);
             $this->model->loadRoleByPoss($poss);
             $groups = $this->__getGroups();
 
@@ -617,7 +617,7 @@ class VSPosBackendController extends VSControllerERP
                 ));
                 $this->modelTargetPrice->loadByTargets($targets, $dateRange);
 
-                $filters = array();
+                $filters = [];
                 $posIds  = $this->model->getIdsByUser($this->admin);
                 if (!empty($posIds)) {
                     $filters['object'] = array(
@@ -708,7 +708,7 @@ class VSPosBackendController extends VSControllerERP
     {
         $this->view->addNav($this->lang->t('pos_all_nav', 'Danh sách cửa hàng'), 'pos/all');
 
-        $filters = VSArray::removeKeys($this->request->get(), array('vs', 'page'));
+        $filters = VSArray::removeKeys($this->request->get(), ['vs', 'page']);
 
         $dateRange = null;
         if (isset($filters['date_range'])) {
@@ -718,7 +718,7 @@ class VSPosBackendController extends VSControllerERP
         }
 
         if (isset($filters['sort'])) {
-            $filters['sort'] = array($filters['sort'] => $this->request->get('order'));
+            $filters['sort'] = [$filters['sort'] => $this->request->get('order']);
             unset($filters['order']);
         }
 
@@ -759,7 +759,7 @@ class VSPosBackendController extends VSControllerERP
 
     private function __getGroups()
     {
-        $groups = array();
+        $groups = [];
 
         $modelPermission = VSModel::load('Permission');
         $modelGroup      = VSModel::load($modelPermission, 'Group');
@@ -861,7 +861,7 @@ class VSPosBackendController extends VSControllerERP
     {
         $targetId  = $this->request->post('target_id');
         $productId = $this->request->post('product_id');
-        $result    = array('status' => true, 'message' => '');
+        $result    = ['status' => true, 'message' => ''];
 
         try {
             $modelProduct = VSModel::load('Product');
@@ -882,7 +882,7 @@ class VSPosBackendController extends VSControllerERP
     public function postRemoveTarget()
     {
         $targetId = $this->request->post('target_id');
-        $result   = array('status' => true, 'message' => '');
+        $result   = ['status' => true, 'message' => ''];
 
         try {
             $this->modelTarget->remove($targetId);
@@ -912,7 +912,7 @@ class VSPosBackendController extends VSControllerERP
         $posId   = $this->request->post('pos_id');
         $userId  = $this->request->post('user_id');
         $groupId = $this->request->post('group_id');
-        $result  = array('status' => true, 'message' => '');
+        $result  = ['status' => true, 'message' => ''];
 
         try {
             $this->model->changeGroup($posId, $userId, $groupId);
@@ -929,7 +929,7 @@ class VSPosBackendController extends VSControllerERP
         $posId     = $this->request->post('pos_id');
         $userId    = $this->request->post('user_id');
         $newUserId = $this->request->post('new_user_id');
-        $result    = array('status' => true, 'message' => '');
+        $result    = ['status' => true, 'message' => ''];
 
         try {
             $this->model->changeUser($posId, $userId, $newUserId);

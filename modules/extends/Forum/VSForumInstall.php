@@ -100,7 +100,7 @@ class VSForumInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('forum_group_users')
                 ->addColumn('user_id')->setInt(11)->notNull()->addComment('Id bảng users')->unsigned()
                 ->addColumn('group_id')->setInt(11)->notNull()->addComment('Id bảng forum_groups')->unsigned()
-                ->addIndex(array('user_id', 'group_id'))->unique()
+                ->addIndex(['user_id', 'group_id'])->unique()
                 ->addForeignKey('user_id', 'id', 'users')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('group_id', 'id', 'forum_groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;

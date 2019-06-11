@@ -31,7 +31,7 @@
                             <div class="input-group-addon">
                                 <i class="fa fa-calendar"></i>
                             </div>
-                           <input type="text" placeholder="{% lang noedit warehouse_date_today = 'Hôm nay' %}" class="datepicker form-control" name="date" />
+                           <input type="text" placeholder="{% lang noedit warehouse_date_today = 'Hôm nay' %}" class="date-picker form-control" name="date" />
                         </div>
                     </div>
                 </div>

@@ -22,8 +22,7 @@ class VSReviewModel extends VSModelBackend {
             AND '.$this->_fieldPrefix.'object_id = '.$object->getId().'
             AND '.$this->_fieldPrefix.'status = 1';
 
-        $sumSql = 'SELECT AVG('.$this->_fieldPrefix.'rate) AS sum_review,
-                COUNT(*) as sum_total
+        $sumSql = 'SELECT AVG('.$this->_fieldPrefix.'rate) AS sum_review, COUNT(*) as sum_total
             FROM '.$this->_tableName.$conditionString;
         $sumResult = VSArray::first($this->query($sumSql));
         $review = new VSReview($sumResult['sum_review'], $sumResult['sum_total']);
@@ -100,7 +99,7 @@ class VSReviewModel extends VSModelBackend {
             }
 
             if (!empty($filters['sort'])) {
-                $order = 'ORDER BY ' . $this->_buildSortQuery($filters['sort']);
+                $order = $this->_buildSortQuery($filters['sort']);
             }
         }
 

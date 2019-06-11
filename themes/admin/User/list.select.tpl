@@ -9,6 +9,7 @@
     <div class="col-md-12 form-group">{% include 'partials/paging.tpl' %}</div>
 </div>
 <form id="frm-add-users" action="{{ MODULE_URL }}selectlist" method="post">
+    <input class="filter-input" type="hidden" name="template" value="{{ filters['template'] }}" />
 <div class="row">
     <div class="col-md-12 form-group">
         <div class="pull-right">
@@ -161,7 +162,7 @@ $('#btn-apply-filter').click(function(){
     });
 
     var $filterInput = $('#frm-add-users').find('.filter-input');
-    var $url = "{{ MODULE_URL }}selectlist&containerId={{ containerId }}&"+$filterInput.serialize();
+    var $url = "{{ MODULE_URL }}selectlist&userContainerId={{ userContainerId }}&"+$filterInput.serialize();
 
     $.get($url)
     .done(function(data){
@@ -202,7 +203,7 @@ $('#frm-add-users').submit(function(e){
     $vsAdmin.post($url, {
         data: $(this).serialize(),
         success: function($response) {
-            $('#{{ containerId }}').append($response.html);
+            $('#{{ userContainerId }}').append($response.html);
             // Turn off model
             $('#modal-ajax').modal('toggle');
         },

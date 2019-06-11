@@ -66,14 +66,14 @@ class VSCoinPublicController extends VSControllerPublic {
             $cart->addProducts($products);
             $cart->calculateTotal();
 
-            $modelPromotion = VSModel::load('Promotion');
-            $modelPromotion->getActiveByProducts($products, VSDateTime::create()->toDateTimeString());
+            // $modelPromotion = VSModel::load('Promotion');
+            // $modelPromotion->getActiveByProducts($products, VSDateTime::create()->toDateTimeString());
 
-            $promotionHandler = VSPromotionHandler::getInstance();
-            foreach($cart->items() as $item) {
-                $promotionHandler->discountByQuantity($item);
-                $promotionHandler->discountByCouponCode($item);
-            }
+            // $promotionHandler = VSPromotionHandler::getInstance();
+            // foreach($cart->items() as $item) {
+            //     $promotionHandler->discountByQuantity($item);
+            //     $promotionHandler->discountByCouponCode($item);
+            // }
 
             // Get coin using entity
             $modelCoinUsing = VSModel::load($this->model,'CoinUsing');
@@ -81,7 +81,7 @@ class VSCoinPublicController extends VSControllerPublic {
             $coinUsingAmount = 0;
             if(false !== $coinUsing) $coinUsingAmount = $coinUsing->getAmount();
 
-            $finalTotal = $cart->total()-$promotionHandler->totalDiscount()-$coinUsingAmount*$coinAccount->coinToValue();
+            $finalTotal = $cart->total()-$coinUsingAmount*$coinAccount->coinToValue();//-$promotionHandler->totalDiscount();
             $maxCoin = VSNumber::roundDown($finalTotal/$coinAccount->coinToValue());
             if($usingAmount > $maxCoin) {
                 throw new VSException(
@@ -98,7 +98,7 @@ class VSCoinPublicController extends VSControllerPublic {
             $modelCoinUsing->add($data);
             // Update coin account
             $coinAccount->setAmount($coinAccount->getAmount()-$usingAmount);
-            $data = $this->model->parseData($coinAccount);
+            $data = $coinAccount->toArray();
             $this->model->edit($coinAccount->getId(),$data);
         } catch(VSException $e) {
             VSAlert::setError($e->message());
@@ -120,7 +120,7 @@ class VSCoinPublicController extends VSControllerPublic {
     public function history() {
         $user = $this->__checkLogin('coin/history');
 
-        $filters   = array();
+        $filters   = [];
         $orderFrom = $this->request->get('order_from');
         if (!empty($orderFrom)) {
             $from                  = VSDateTime::createFromFormat('d/m/Y H:i:s', $orderFrom . ' 00:00:00');

@@ -33,11 +33,11 @@ class VSProductOptionItemModel extends VSModelBackend {
      public function updateValue($itemId = 0, $type = '', $field = '', $value = '')
      {
          $item = $this->getItem($itemId);
-         $data = array($field => $value);
+         $data = [$field => $value];
 
          if($this->hasValue($itemId)) {
              $result = $this->update($data,
-                    array($this->_fieldPrefix.$type."_item_id" => $item->getId()),'',
+                    [$this->_fieldPrefix.$type."_item_id" => $item->getId()],'',
                     $this->_tableName."_".$type
                 );
         }
@@ -53,7 +53,7 @@ class VSProductOptionItemModel extends VSModelBackend {
          return $value;
      }
 
-     private function __addValueToItems($items = array(), $type = "text") {
+     private function __addValueToItems($items = [], $type = "text") {
          $propertyClassName = 'VSProductOptionItem'.ucfirst($type).'Entity';
 
          $sql = "SELECT * FROM ".$this->_tableName."_".$type." ".
@@ -69,7 +69,7 @@ class VSProductOptionItemModel extends VSModelBackend {
       * Retrieve option items and add to list of options.
       * @param  array $options - List of option to get theirs item.
       */
-     public function addToOptions($options = array()) {
+     public function addToOptions($options = []) {
          if(empty($options)) return;
 
          $sql = "SELECT * FROM ".$this->_tableName." ".
@@ -78,7 +78,7 @@ class VSProductOptionItemModel extends VSModelBackend {
          $data = $this->query($sql);
 
          // Add item to option
-         $items = array();
+         $items = [];
          foreach($data as $v) {
              $item = clone $this->_entity->init($v);
              $option = $options[$item->getOptionId()];
@@ -91,7 +91,7 @@ class VSProductOptionItemModel extends VSModelBackend {
          $this->__addValueToItems($items,'select');
      }
 
-     public function addItemWithoutValue($data = array()) {
+     public function addItemWithoutValue($data = []) {
           $itemId = parent::add($data);
           return $itemId;
      }
@@ -100,7 +100,7 @@ class VSProductOptionItemModel extends VSModelBackend {
       * Add an option item.
       * @param  array $data - Option item data.
       */
-     public function add($data = array()) {
+     public function add($data = []) {
          $this->start();
          parent::setNoCommit();
 
@@ -158,16 +158,16 @@ class VSProductOptionItemModel extends VSModelBackend {
 
      public function getAll($active = false)
      {
-        //  $elements = array();
-        //  $where    = array($this->_fieldPrefix . '' => );
+        //  $elements = [];
+        //  $where    = [$this->_fieldPrefix . '' => ];
         //  if ($active) {
-        //      $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
+        //      $where = array_merge($where, [$this->_fieldPrefix . 'status' => 1]);
         //  }
         //  $elements['where'] = $where;
         //  $elements['pagesize'] = ;
          //
-        //  $data     = $this->getPaging($elements);
-        //  $items = array();
+        //  $data     = $this->getPagingData($elements);
+        //  $items = [];
         //  foreach ($data as $k => $v) {
         //      $item                     = clone $this->_entity->init($v);
         //      $items[$item->getId()] = $item;

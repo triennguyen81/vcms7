@@ -52,27 +52,27 @@ class VSElearningAnswerModel extends VSModelBackend {
 
      public function getAll($active = false)
      {
-        $elements = array();
-        //  $where    = array($this->_fieldPrefix . '' => );
+        $elements = [];
+        //  $where    = [$this->_fieldPrefix . '' => ];
         //  if ($active) {
-        //      $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
+        //      $where = VSArray::merge($where, [$this->_fieldPrefix . 'status' => 1]);
         //  }
         //  $elements['where'] = $where;
         //  $elements['pagesize'] = ;
 
-         $data     = $this->getPaging($elements);
+         $data     = $this->getPagingData($elements);
          $answers = $this->parseEntities($data);
 
          return $answers;
     }
 
-    public function getByObjects($object, $objectId=array()){
+    public function getByObjects($object, $objectId=[]){
 
         $sqtString = "SELECT e.* FROM " . $this->_tableName . ' AS e ' . 
         ' WHERE e.' . $this->_fieldPrefix . "object_id in (" . VSString::implode(",", $objectId) . ") AND " . $this->_fieldPrefix ."object_type=?".
          "ORDER BY e." . $this->_fieldPrefix . "created_at DESC";        
-        $data = $this->query($sqtString, array($object));
-        $answers=array();
+        $data = $this->query($sqtString, [$object]);
+        $answers=[];
         foreach ($data as $row) {
             $item=$this->parseEntity($row);
             $answers[$item->getId()]=$item;

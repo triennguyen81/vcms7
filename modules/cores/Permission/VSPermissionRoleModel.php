@@ -8,7 +8,7 @@ class VSPermissionRoleModel extends VSModelBackend
     protected $_tableName   = TABLE_PREFIX . 'roles';
     protected $_primaryKey  = 'roles_id';
     protected $_fieldPrefix = 'roles_';
-    protected $_roles       = array();
+    protected $_roles       = [];
     private $__permissionModel;
 
     public function __construct()
@@ -37,10 +37,10 @@ class VSPermissionRoleModel extends VSModelBackend
         $roleId = intval($roleId);
         // First deleting all admin & group relationship
         $sqlDelete = 'DELETE FROM ' . TABLE_PREFIX . 'groups_roles WHERE groups_roles_role_id=?';
-        $this->query($sqlDelete, array($roleId));
+        $this->query($sqlDelete, [$roleId]);
     }
 
-    public function editRole($roleId, $data = array())
+    public function editRole($roleId, $data = [])
     {
         $this->start();
         try {
@@ -71,7 +71,7 @@ class VSPermissionRoleModel extends VSModelBackend
         return $role;
     }
 
-    private function __addGroups($roleId = 0, $groupIds = array())
+    private function __addGroups($roleId = 0, $groupIds = [])
     {
         if (count($groupIds) < 1) {
             return;
@@ -79,7 +79,7 @@ class VSPermissionRoleModel extends VSModelBackend
         // Do nothing if no group ids
 
         $sql    = 'INSERT INTO ' . TABLE_PREFIX . 'groups_roles (groups_roles_role_id,groups_roles_group_id) VALUES ';
-        $values = array();
+        $values = [];
         foreach ($groupIds as $v) {
             $sql .= '(?,?),';
             $values[] = $roleId;
@@ -94,7 +94,7 @@ class VSPermissionRoleModel extends VSModelBackend
         }
     }
 
-    public function addRole($data = array())
+    public function addRole($data = [])
     {
         // Starting transaction
         $this->start();
@@ -110,13 +110,13 @@ class VSPermissionRoleModel extends VSModelBackend
 
     public function getAll($active = false, $loadGroup = false)
     {
-        $where = array();
+        $where = [];
         if ($active) {
             $where[$this->_fieldPrefix . 'status'] = 1;
         }
 
-        $roleData = $this->get(array(), $where, 'ORDER BY roles_title');
-        $roleIds  = array();
+        $roleData = $this->get([], $where, 'ORDER BY roles_title');
+        $roleIds  = [];
         foreach ($roleData as $k => $v) {
             $role                         = clone $this->_entity->init($v);
             $this->_items[$role->getId()] = $role;

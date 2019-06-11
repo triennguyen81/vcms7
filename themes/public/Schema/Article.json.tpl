@@ -6,10 +6,10 @@
   "mainEntityOfPage": {
     "@type": "WebPage",
     "@id": "{{ BASE_URL }}{{ article.getItemSlug }}"
-  },
+},
   "image": {
     "@type": "ImageObject",
-    "url": "{{ FILE.getFeatured(article).getThumbURL(800,800) }}",
+    "url": "{{ FILE.hasFeatured(article)?FILE.getFeatured(article).getThumbURL(800,800):ROOT_URL~SETTING.s('global_header_logo') }}",
     "height": 800,
     "width": 800
 },
@@ -19,6 +19,6 @@
     "@type": "Person",
     "name": "{% if article.author is not empty %}{{ article.author.getFirstName }} {{ article.author.getLastName }}{% else %}Tony Nguyen{% endif %}"
   },
-   "publisher": {% include 'Schema/Organization.json.tpl' %},
+   "publisher": {% include 'Schema/Article.Organization.json.tpl' %},
   "description": "{{ article.getIntro }}"
 }

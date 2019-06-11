@@ -126,7 +126,7 @@ class VSWarehouseTrackingTimeModel extends VSModelBackend
              ORDER BY tt.' . $this->_fieldPrefix . 'date, tt.' . $this->_fieldPrefix . 'created_at';
         $data = $this->query($sql);
 
-        $trackingTimes = array();
+        $trackingTimes = [];
         foreach ($data as $row) {
             $trackingTime = $this->parseEntity($row);
             $trackingItem = $this->modelTrackingItem->parseEntity($row);
@@ -163,16 +163,16 @@ class VSWarehouseTrackingTimeModel extends VSModelBackend
 
     public function getAll($active = false)
     {
-        //  $elements = array();
-        //  $where    = array($this->_fieldPrefix . '' => );
+        //  $elements = [];
+        //  $where    = [$this->_fieldPrefix . '' => ];
         //  if ($active) {
-        //      $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
+        //      $where = array_merge($where, [$this->_fieldPrefix . 'status' => 1]);
         //  }
         //  $elements['where'] = $where;
         //  $elements['pagesize'] = ;
         //
-        //  $data     = $this->getPaging($elements);
-        //  $items = array();
+        //  $data     = $this->getPagingData($elements);
+        //  $items = [];
         //  foreach ($data as $k => $v) {
         //      $item                     = clone $this->_entity->init($v);
         //      $items[$item->getId()] = $item;

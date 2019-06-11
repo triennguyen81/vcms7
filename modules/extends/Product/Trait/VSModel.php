@@ -22,7 +22,7 @@ trait VSProductModelTrait {
         $sql = "SELECT * FROM ".TABLE_PREFIX."product_configurable_attributes ca ".
             "WHERE ".$caPrefix."product_id=".$product->getId();
         $data = $this->query($sql);
-        $attributeIds = array();
+        $attributeIds = [];
         foreach($data as $row) {
             $attributeIds[] = $row[$caPrefix."attribute_id"];
         }

@@ -11,11 +11,33 @@
 class VSVisitStatistic {
     private $__total = 0;
     private $__totalActive = 0;
+    private $__totalToday = 0;
+    private $__totalThisWeek = 0;
+
+    public function getTotalThisWeek() {
+        return $this->__totalThisWeek;
+    }
+
+    public function setTotalThisWeek($totalThisWeek = 0) {
+        $this->__totalThisWeek = $totalThisWeek;
+
+        return $this;
+    }
+
+    public function getTotalToday() {
+        return $this->__totalToday;
+    }
+
+    public function setTotalToday($totalToday = 0) {
+        $this->__totalToday = $totalToday;
+
+        return $this;
+    }
 
     public function getTotal() {
         return $this->__total;
     }
-    
+
     public function getTotalActive() {
         return $this->__totalActive;
     }
@@ -32,8 +54,6 @@ class VSVisitStatistic {
         return $this;
     }
 
-    public function __construct($total, $totalActive) {
-        $this->setTotal($total);
-        $this->setTotalActive($totalActive);
+    public function __construct() {
     }
 }

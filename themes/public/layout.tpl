@@ -10,9 +10,9 @@
         <base href="{{ BASE_URL }}">
         {% include 'partials/link.rel.tpl' %}
         {% include 'partials/meta.tpl' %}
-        {% include 'partials/gmarkup.tpl' %}
         {% include 'partials/header.css.tpl' %}
         {% block custom_css %}{% endblock %}
+        {% include 'Google/analytics.tpl' %}
     </head>
     <body>
         {% include 'partials/header.tpl' %}
@@ -20,6 +20,5 @@
         {% include 'partials/footer.tpl' %}
         {% include 'partials/footer.js.tpl' %}
         {% block custom_js %}{% endblock %}
-        {% include 'partials/google.analytics.tpl' %}
     </body>
 </html>

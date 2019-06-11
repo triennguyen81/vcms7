@@ -25,7 +25,7 @@ class VSWarehouseTrackingItemModel extends VSModelBackend
      * @param  array   $data
      * @return VSWarehouseTrackingItemEntity
      */
-    public function edit($trackingItemId = 0, $data = array())
+    public function edit($trackingItemId = 0, $data = [])
     {
         // Get item for history
         $item             = $this->getItem($trackingItemId);
@@ -126,7 +126,7 @@ class VSWarehouseTrackingItemModel extends VSModelBackend
         return $item;
     }
 
-    private function __getLastRecordByTrackingTypeSQL($trackings = array(), $type = 'deposit', VSDateTimeRange $dateRange = null)
+    private function __getLastRecordByTrackingTypeSQL($trackings = [], $type = 'deposit', VSDateTimeRange $dateRange = null)
     {
         $dateRangeCondition = '';
         if (null !== $dateRange) {
@@ -159,21 +159,21 @@ class VSWarehouseTrackingItemModel extends VSModelBackend
      * @param  array $dateRange - Specified date range.
      * @return array - List of loaded VSWarehouseTrackingItemEntity.
      */
-    public function loadLastWithdraw($trackings = array(), VSDateTimeRange $dateRange = null)
+    public function loadLastWithdraw($trackings = [], VSDateTimeRange $dateRange = null)
     {
         if (empty($trackings)) {
-            return array();
+            return [];
         }
 
         $sql  = $this->__getLastRecordByTrackingTypeSQL($trackings, 'withdraw', $dateRange);
         $data = $this->query($sql);
 
         if (empty($data)) {
-            return array();
+            return [];
         }
 
         $modelTrackingTime = VSModel::load($this, 'TrackingTime');
-        $trackingItems     = array();
+        $trackingItems     = [];
         foreach ($data as $row) {
             $trackingTime = $modelTrackingTime->parseEntity($row);
             $trackingItem = $this->parseEntity($row);
@@ -193,21 +193,21 @@ class VSWarehouseTrackingItemModel extends VSModelBackend
      * @param  array $dateRange - Specified date range.
      * @return array - List of loaded VSWarehouseTrackingItemEntity.
      */
-    public function loadLastInventory($trackings = array(), VSDateTimeRange $dateRange = null)
+    public function loadLastInventory($trackings = [], VSDateTimeRange $dateRange = null)
     {
         if (empty($trackings)) {
-            return array();
+            return [];
         }
 
         $sql  = $this->__getLastRecordByTrackingTypeSQL($trackings, 'inventory', $dateRange);
         $data = $this->query($sql);
 
         if (empty($data)) {
-            return array();
+            return [];
         }
 
         $modelTrackingTime = VSModel::load($this, 'TrackingTime');
-        $trackingItems     = array();
+        $trackingItems     = [];
         foreach ($data as $row) {
             $trackingTime = $modelTrackingTime->parseEntity($row);
             $trackingItem = $this->parseEntity($row);
@@ -227,21 +227,21 @@ class VSWarehouseTrackingItemModel extends VSModelBackend
      * @param  array $dateRange - Specified date range.
      * @return array - List of loaded VSWarehouseTrackingItemEntity.
      */
-    public function loadLastQuantity($trackings = array(), VSDateTimeRange $dateRange = null)
+    public function loadLastQuantity($trackings = [], VSDateTimeRange $dateRange = null)
     {
         if (empty($trackings)) {
-            return array();
+            return [];
         }
 
         $sql  = $this->__getLastRecordByTrackingTypeSQL($trackings, 'quantity', $dateRange);
         $data = $this->query($sql);
 
         if (empty($data)) {
-            return array();
+            return [];
         }
 
         $modelTrackingTime = VSModel::load($this, 'TrackingTime');
-        $trackingItems     = array();
+        $trackingItems     = [];
         foreach ($data as $row) {
             $trackingTime = $modelTrackingTime->parseEntity($row);
             $trackingItem = $this->parseEntity($row);
@@ -255,17 +255,17 @@ class VSWarehouseTrackingItemModel extends VSModelBackend
         return $trackingItems;
     }
 
-    public function loadLastDeposit($trackings = array(), VSDateTimeRange $dateRange = null)
+    public function loadLastDeposit($trackings = [], VSDateTimeRange $dateRange = null)
     {
         if (empty($trackings)) {
-            return array();
+            return [];
         }
 
         $sql  = $this->__getLastRecordByTrackingTypeSQL($trackings, 'deposit', $dateRange);
         $data = $this->query($sql);
 
         $modelTrackingTime = VSModel::load($this, 'TrackingTime');
-        $trackingItems     = array();
+        $trackingItems     = [];
         foreach ($data as $row) {
             $trackingTime = $modelTrackingTime->parseEntity($row);
             $trackingItem = $this->parseEntity($row);
@@ -285,17 +285,17 @@ class VSWarehouseTrackingItemModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function getAll($filters = array())
+    public function getAll($filters = [])
     {
-        // $elements = array();
-        // $where    = array();
+        // $elements = [];
+        // $where    = [];
         // if (isset($filters['status']) && $filters['status'] === true) {
-        //     $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
+        //     $where = array_merge($where, [$this->_fieldPrefix . 'status' => 1]);
         // }
         //
         // $elements['where'] = $where;
         //
-        // $data     = $this->getPaging($elements);
+        // $data     = $this->getPagingData($elements);
         // $this->_poss  = $this->parseEntities($data);
         //
         // return $this->_poss;

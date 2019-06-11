@@ -23,7 +23,7 @@ class VSLabelModel extends VSBinaryTree
     protected $_tableObject     = TABLE_PREFIX . 'labels_objects';
     protected $_prefixObject    = 'labels_objects_';
 
-    protected $_rootModules = array();
+    protected $_rootModules = [];
 
     use VSLabelModelTrait;
 
@@ -50,7 +50,7 @@ class VSLabelModel extends VSBinaryTree
     public function getItemLabels($object, $itemId = 0)
     {
         if (empty($itemId)) {
-            return array();
+            return [];
         }
 
         if (is_object($object)) {
@@ -68,8 +68,8 @@ class VSLabelModel extends VSBinaryTree
         'WHERE co.' . $this->_prefixObject . 'object_type=? AND co.' . $this->_prefixObject . 'item_id=? ' .
         'ORDER BY co.' . $this->_prefixObject . 'labels_id';
 
-        $results = $this->query($sqlString, array($moduleName, $itemId));
-        $labels  = array();
+        $results = $this->query($sqlString, [$moduleName, $itemId]);
+        $labels  = [];
 
         foreach ($results as $data) {
             $label                   = $this->_entity->init($data);
@@ -88,7 +88,7 @@ class VSLabelModel extends VSBinaryTree
      * @param $objectId (int) - Id of item to add labels.
      * @return boolean.
      */
-    public function addToItem($ids = array(), $object = null, $objectId = 0)
+    public function addToItem($ids = [], $object = null, $objectId = 0)
     {
         if(empty($ids)) return;
 
@@ -113,8 +113,8 @@ class VSLabelModel extends VSBinaryTree
             $this->_prefixObject . 'object_id'     => $objectId,
         );
 
-        $stringValues = array();
-        $values   = array();
+        $stringValues = [];
+        $values   = [];
 
         foreach ($ids as $id) {
             $data[$this->_prefixObject . 'label_id'] = intval($id);
@@ -140,7 +140,7 @@ class VSLabelModel extends VSBinaryTree
      * @param $listItemId array array of objects' id.
      * @return boolean return true if add success, false otherwise.
      */
-    public function addObjects($labelId = 0, $object, $listItemId = array())
+    public function addObjects($labelId = 0, $object, $listItemId = [])
     {
         if (empty($labelId)) {
             throw new VSException(__METHOD__ . ' - Label id cannot be empty');
@@ -171,7 +171,7 @@ class VSLabelModel extends VSBinaryTree
         'AND `' . $this->_prefixObject . 'labels_id`= ? ' .
         'AND `' . $this->_prefixObject . 'item_id` IN (' . implode(',', $listItemId) . ')';
 
-        $result = $this->query($deleteString, array($moduleName, $labelId));
+        $result = $this->query($deleteString, [$moduleName, $labelId]);
 
         if ($result === false) {
             $this->back();
@@ -189,8 +189,8 @@ class VSLabelModel extends VSBinaryTree
             $this->_prefixObject . 'labels_id'   => $labelId,
         );
 
-        $vlString = array();
-        $values   = array();
+        $vlString = [];
+        $values   = [];
 
         foreach ($listItemId as $id) {
             $data[$this->_prefixObject . 'item_id'] = intval($id);
@@ -216,7 +216,7 @@ class VSLabelModel extends VSBinaryTree
     }
 
 
-    public function addObject($labelId = 0, $object, $listItemId = array())
+    public function addObject($labelId = 0, $object, $listItemId = [])
     {
         if (empty($labelId)) {
             throw new VSException(__METHOD__ . ' - Label id cannot be empty');
@@ -245,7 +245,7 @@ class VSLabelModel extends VSBinaryTree
         $deleteString = 'DELETE FROM ' . $this->_tableObject . ' WHERE ' .
         '`' . $this->_prefixObject . 'object_type`= ? ' .
         'AND `' . $this->_prefixObject . 'labels_id`= ? ';
-        $result = $this->query($deleteString, array($moduleName, $labelId));
+        $result = $this->query($deleteString, [$moduleName, $labelId]);
 
         if ($result === false) {
             $this->back();
@@ -263,8 +263,8 @@ class VSLabelModel extends VSBinaryTree
             $this->_prefixObject . 'labels_id'   => $labelId,
         );
 
-        $vlString = array();
-        $values   = array();
+        $vlString = [];
+        $values   = [];
 
         foreach ($listItemId as $id) {
             $data[$this->_prefixObject . 'item_id'] = intval($id);
@@ -295,7 +295,7 @@ class VSLabelModel extends VSBinaryTree
      * @param $listItemId array array of objects' id.
      * @return boolean return true if remove success, false otherwise.
      */
-    public function removeObjects($labelId = 0, $object, $listItemId = array())
+    public function removeObjects($labelId = 0, $object, $listItemId = [])
     {
         if (empty($labelId)) {
             throw new VSException(__METHOD__ . ' - Label id cannot be empty');
@@ -323,7 +323,7 @@ class VSLabelModel extends VSBinaryTree
         'AND `' . $this->_prefixObject . 'labels_id`= ? ' .
         'AND `' . $this->_prefixObject . 'item_id` IN (' . implode(',', $listItemId) . ')';
 
-        $result = $this->query($deleteString, array($moduleName, $labelId));
+        $result = $this->query($deleteString, [$moduleName, $labelId]);
 
         if ($result === false) {
             throw new VSException('Có lỗi xảy ra trong quá trình xóa các label object hiện tại', 'label_add_object_error');
@@ -335,7 +335,7 @@ class VSLabelModel extends VSBinaryTree
     public function getLabelChildren($parentId = 0)
     {
         $childrenIds = $this->_getChildren($parentId);
-        $labels      = array();
+        $labels      = [];
 
         foreach ($childrenIds as $id) {
             $labels[$id] = $this->_items[$id];
@@ -349,9 +349,9 @@ class VSLabelModel extends VSBinaryTree
         try {
             $rootId = $this->getRoot();
             $levels = $this->getLevels($rootId);
-        } catch (VSException $e) {return array();}
+        } catch (VSException $e) {return [];}
 
-        $labels = array();
+        $labels = [];
 
         foreach ($levels as $id => $level) {
             $node = $this->_items[$id];
@@ -367,7 +367,7 @@ class VSLabelModel extends VSBinaryTree
      * @param  array $data
      * @return VSLabelEntity
      */
-    public function add($data = array())
+    public function add($data = [])
     {
         $parentId = intval($data['parent_id']);
         if(empty($parentId)) {
@@ -377,7 +377,7 @@ class VSLabelModel extends VSBinaryTree
         return $this->appendChild($parentId, $data);
     }
 
-    public function edit($id = 0, $data = array())
+    public function edit($id = 0, $data = [])
     {
         $parentId = intval($data['parent_id']);
         if (empty($parentId)) {
@@ -476,7 +476,7 @@ class VSLabelModel extends VSBinaryTree
             WHERE ' . $this->_fieldPrefix . 'key IN ('.$this->doQuote($key).')';
         $data = $this->query($sql, $key);
 
-        $labels = array();
+        $labels = [];
         foreach ($data as $row) {
             $label                  = $this->parseEntity($row);
             $data[$label->getId()] = $label;
@@ -490,11 +490,11 @@ class VSLabelModel extends VSBinaryTree
      * @param  string or object - array label id
      * @return
      */
-    public function getObjectIds($object, $listLabelIds = array())
+    public function getObjectIds($object, $listLabelIds = [])
     {
 
         if (empty($listLabelIds)) {
-            return array();
+            return [];
         }
 
         if (is_object($object)) {
@@ -510,8 +510,8 @@ class VSLabelModel extends VSBinaryTree
         'FROM ' . $this->_tableObject . ' ' .
         'WHERE ' . $this->_prefixObject . 'object_type = ? ' .
         'AND ' . $this->_prefixObject . 'labels_id IN (' . implode(',', $listLabelIds) . ')';
-        $results = $this->query($sqlString, array($moduleName));
-        $data    = array();
+        $results = $this->query($sqlString, [$moduleName]);
+        $data    = [];
 
         foreach ($results as $v) {
             $data[] = $v[$this->_prefixObject . 'item_id'];

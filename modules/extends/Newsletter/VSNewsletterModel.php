@@ -315,7 +315,7 @@ class VSNewsletterModel extends VSModelBackend
         'AND ' . $this->_prefixObjects . 'object_type=? ' .
         'ORDER BY ' . $this->_prefixObjects . 'order DESC';
 
-        $data = $this->query($sql, array($moduleName));
+        $data = $this->query($sql, [$moduleName]);
 
         if (empty($data)) {
             return;
@@ -333,7 +333,7 @@ class VSNewsletterModel extends VSModelBackend
             $newsletterId = $v[$this->_prefixObjects . $this->_newsletterId];
 
             if ($objects[$objId] instanceof VSEntity) {
-                $newsletters[$newsletterId]->addObjects(array($objId => $objects[$objId]));
+                $newsletters[$newsletterId]->addObjects([$objId => $objects[$objId]]);
             }
         }
     }
@@ -387,7 +387,7 @@ class VSNewsletterModel extends VSModelBackend
         $order        = intval($order);
 
         $this->update(
-            array($this->_prefixObjects . 'order' => $order),
+            [$this->_prefixObjects . 'order' => $order],
             array(
                 $this->_prefixObjects . $this->_newsletterId => $newsletterId,
                 $this->_prefixObjects . 'object_type'        => $moduleName,

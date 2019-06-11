@@ -1,24 +1,4 @@
 <div class="row">
-    {% if SETTING.s('admin_use_avatar', 0) %}
-    <div class="col-md-12" id="frm_avatar">
-        {% if admin.getAvatar is not empty %}
-        <div class="thumbnail avatar">
-            <img src="{{ admin.getAvatar }}" class="img-responsive">
-        </div>
-        {% endif %}
-        <div class="form-group">
-            <label for="avatar">{% lang admin_avatar = 'Avatar' %} </label>
-            <div class="input-group">
-            <input id="avatar" type="text" name="avatar" value="{{ admin.getAvatar }}" class="form-control">
-            <span class="input-group-btn">
-                <a href="{{ REQUEST.r }}file/index/&call-from=avatar&type=image&setting=avatar&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
-                    <i class="fa fa-image"></i>
-                </a>
-            </span>
-             </div>
-        </div>
-    </div>
-    {% endif %}
     <div class="col-lg-8 col-md-7 col-sm-12 col-xs-12">
         <div class="row">
             <div class="col-lg-6 col-xs-6">
@@ -71,6 +51,12 @@
             <label>{% lang admin_address = 'Địa chỉ' %}</label>
             <textarea name="address" class="form-control">{{ admin.getAddress }}</textarea>
         </div>
+        {% if not SETTING.s('admin_public_profile_use_tab', 0) %}
+        <div class="form-group">
+            <label>{% lang admin_profile_intro = 'Giới thiệu' %}</label>
+            <textarea name="profile[intro]" class="form-control">{{ admin.profile.getIntro }}</textarea>
+        </div>
+        {% endif %}
     </div>
     <div class="col-lg-4 col-md-5 col-sm-12 col-xs-12">
         <div class="form-group">
@@ -82,8 +68,8 @@
             <p class="help-block">{% lang admin_force_change_password_help = 'Tài khoản này sẽ phải thay đổi mật khẩu ở lần đăng nhập kế tiếp.' %}</p>
         </div>
         <div class="form-group">
-            <label for="languages_id">{% lang admin_language = 'Ngôn ngữ' %}</label>
-            <select style="width: 100%" class="form-control select2" name="languages_id">
+            <label for="language_id">{% lang admin_language = 'Ngôn ngữ' %}</label>
+            <select style="width: 100%" class="form-control select2" name="language_id">
                 {% for language in languages %}
                 <option value="{{ language.getId }}"{% if language.getId == admin.getLanguageId %} selected{% endif %}>{{ language.getNative }}</option>
                 {% endfor %}
@@ -98,7 +84,7 @@
             </div>
         </div>
         <div class="form-group">
-            {% fileinput 'Admin' = admin.getId group='image' %}
+            {% fileinput 'Profile' = admin.profile.getId group='image' %}
         </div>
     </div>
 </div>

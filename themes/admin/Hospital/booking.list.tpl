@@ -21,6 +21,8 @@
                     <th>{% lang contact_time = 'Thời gian' %}</th>
                     <th>{% lang global_action = 'Tác vụ' %}</th>
                 </tr>
+                {% set bookingStatuses = constant('VSBookingStatus::STATUS') %}
+                {% set bookingStatusLabels = constant('VSBookingStatus::LABEL') %}
                 {% for item in bookings %}
                     <tr>
                         <td>
@@ -30,15 +32,7 @@
                         <td>{{ item.getPhone }}</td>
                         <td>{{ item.getEmail }}</td>
                         <td>
-                           {% if item.getView == 1 %}
-                                <span style="color: red">{% lang contact_receive_status = 'Mới nhận' %}</span>
-                           {% endif %}
-                           {% if item.getView == 2 %}
-                                <span style="color: blue">{% lang contact_viewed = 'Đã xem' %}</span>
-                           {% endif %}
-                           {% if item.getView == 3 %}
-                                <span style="color: green">{% lang contact_replyed = 'Đã trả lời' %}</span>
-                           {% endif %}
+                           <label class="label label-{{ bookingStatusLabels[item.getStatus] }}">{{ LANG.t('hospital_booking_status_'~item.getStatus, bookingStatuses[item.getStatus]) }}</label>
                         </td>
                         <td>
                             <span title="Ngày đặt khám">{{ item.getTime|date('d/m/Y') }}</span>

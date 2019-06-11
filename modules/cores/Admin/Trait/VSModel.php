@@ -22,12 +22,12 @@ trait VSAdminModelTrait {
             return false;
         }
 
-        $where = array($this->_fieldPrefix . 'email' => $email);
+        $where = [$this->_fieldPrefix . 'email' => $email];
         if ($status != '') {
             $where[$this->_fieldPrefix . 'status'] = $status;
         }
 
-        $data = $this->get(array(), $where);
+        $data = $this->get([], $where);
         if (empty($data)) {
             return false;
         }

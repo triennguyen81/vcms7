@@ -12,10 +12,10 @@
 class VSWarehouseTrackingEntity extends VSEntity
 {
     private $__unit                   = null;
-    private $__depositTrackingItems   = array();
-    private $__quantityTrackingItems  = array();
-    private $__withdrawTrackingItems  = array();
-    private $__inventoryTrackingItems = array();
+    private $__depositTrackingItems   = [];
+    private $__quantityTrackingItems  = [];
+    private $__withdrawTrackingItems  = [];
+    private $__inventoryTrackingItems = [];
     private $__weekdaysTarget         = null;
 
     public function isNeededOrder($totalDays = 0)

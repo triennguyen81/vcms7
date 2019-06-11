@@ -24,10 +24,31 @@ class VSCategoryPublicModel extends VSCategory
     protected $_coPrefix    = 'categories_objects_';
 
     protected $_menuTree;
-    protected $_rootModules      = array();
-    protected $_moduleCategories = array();
+    protected $_rootModules      = [];
+    protected $_moduleCategories = [];
 
     use VSCategoryModelTrait;
+
+    public function getForSitemap() {
+        // Check if there is specified module
+        $moduleName = VSString::removeLast(VSString::removeFirst(VSRequest::vs(2)));
+        if($moduleName != 'xml') {
+            $moduleCategories = $this->getByModule($moduleName);
+            VSArray::shift($moduleCategories);
+
+            return $moduleCategories;
+        }
+
+
+        $sql = 'SELECT * FROM '.$this->_tableName.'
+            WHERE '.$this->_fieldPrefix.'key IS NULL
+                AND '.$this->_fieldPrefix.'status = 1';
+
+        $data = $this->query($sql);
+
+        return $this->parseEntities($data);
+    }
+
     /**
      * Get categories by an attribute value.
      * @param  VSAttributeEntity $attribute - Attribute to get by its value.
@@ -35,7 +56,7 @@ class VSCategoryPublicModel extends VSCategory
      * @param  array   $filters             - Data filters.
      * @return array                        - List of VSCategoryEntity.
      */
-    public function getByAttributeValue(VSAttributeEntity $attribute = null, $attributeValue = '', $filters = array())
+    public function getByAttributeValue(VSAttributeEntity $attribute = null, $attributeValue = '', $filters = [])
     {
         if (null === $attribute || empty($attributeValue)) {
             throw new VSException(__METHOD__ . ' - Attribute id or item value is empty');
@@ -46,7 +67,7 @@ class VSCategoryPublicModel extends VSCategory
         $sql                       = 'SELECT c.* FROM ' . $this->_tableName . ' c
             LEFT JOIN ' . $tableAttributeObject . ' ao ON c.' . $this->_primaryKey . ' = ao.' . $attribtributeObjectPrefix . 'object_id';
 
-        $condition = array();
+        $condition = [];
         // Main condition filter
         $condition[] = 'c.' . $this->_fieldPrefix . 'status = 1 AND ao.' . $attribtributeObjectPrefix . 'attribute_id = ' . $attribute->getId() .'
             AND ao.' . $attribtributeObjectPrefix . 'value = ' . $this->doQuote($attributeValue) .'
@@ -75,9 +96,9 @@ class VSCategoryPublicModel extends VSCategory
         if (empty($filters['sort'])) {
             $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'left';
         } else {
-            $sql .= ' ORDER BY ' . $this->_buildSortQuery($filters['sort']);
+            $sql .= ' ' . $this->_buildSortQuery($filters['sort']);
         }
-        
+
         $data       = $this->query($sql);
         $categories = $this->parseEntities($data);
 
@@ -89,7 +110,7 @@ class VSCategoryPublicModel extends VSCategory
      * @param  array  $titles - List of title to get categories.
      * @return array         - List of VSCategoryEntity.
      */
-    public function getByTitle($titles = array(), $order = array())
+    public function getByTitle($titles = [], $order = [])
     {
         $orderString = ' ORDER BY ' . $this->_fieldPrefix . 'left';
         if (!empty($order)) {
@@ -113,7 +134,7 @@ class VSCategoryPublicModel extends VSCategory
     public function getByItem($object, $itemId = 0)
     {
         if (empty($object)) {
-            return array();
+            return [];
         }
         // Identify module name
         $moduleName = VSModule::parseName($object);
@@ -123,7 +144,7 @@ class VSCategoryPublicModel extends VSCategory
         'WHERE co.' . $this->_coPrefix . 'object_type=? AND co.' . $this->_coPrefix . 'object_id=? ' .
         'ORDER BY c.' . $this->_fieldPrefix . 'left';
 
-        $data = $this->query($sqlString, array($moduleName, $itemId));
+        $data = $this->query($sqlString, [$moduleName, $itemId]);
 
         $categories = $this->parseEntities($data);
 
@@ -133,7 +154,7 @@ class VSCategoryPublicModel extends VSCategory
     public function getItemCategories($object, $itemId = 0)
     {
         if (empty($itemId)) {
-            return array();
+            return [];
         }
 
         $moduleName = VSModule::parseName($object);
@@ -143,9 +164,9 @@ class VSCategoryPublicModel extends VSCategory
         'WHERE co.' . $this->_coPrefix . 'object_type=? AND co.' . $this->_coPrefix . 'item_id=? ' .
         'ORDER BY c.' . $this->_fieldPrefix . 'left';
 
-        $results = $this->query($sqlString, array($moduleName, $itemId));
+        $results = $this->query($sqlString, [$moduleName, $itemId]);
 
-        $categories = array();
+        $categories = [];
         foreach ($results as $data) {
             $category                       = clone $this->_entity->init($data);
             $categories[$category->getId()] = $category;
@@ -208,7 +229,7 @@ class VSCategoryPublicModel extends VSCategory
         $rootId      = $this->getRoot();
         $childrenIds = $this->_getChildren($rootId);
 
-        $categories = array();
+        $categories = [];
         foreach ($childrenIds as $id) {
             $categories[$id] = $this->_items[$id];
         }
@@ -221,9 +242,9 @@ class VSCategoryPublicModel extends VSCategory
         try {
             $rootId = $this->getRoot();
             $levels = $this->getLevels($rootId);
-        } catch (VSException $e) {return array();}
+        } catch (VSException $e) {return [];}
 
-        $categories = array();
+        $categories = [];
         foreach ($levels as $id => $level) {
             $node = $this->_items[$id];
             $node->setLevel($level - 1);

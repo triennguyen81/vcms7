@@ -80,7 +80,7 @@ class VSLocationBackendController extends VSControllerBackend
             $rootArea  = $this->modelArea->getRoot();
 
             $count = 0;
-            $maps  = array();
+            $maps  = [];
             foreach ($provinces as $province) {
                 $area = $this->modelArea->add(array(
                     'parent_id' => $rootArea->getId(),
@@ -110,7 +110,7 @@ class VSLocationBackendController extends VSControllerBackend
 
         $districtMaps = VSSession::get('location_import_districts');
         if (empty($districtMaps)) {
-            $districtMaps = array();
+            $districtMaps = [];
         }
 
         if (empty($maps)) {
@@ -121,7 +121,7 @@ class VSLocationBackendController extends VSControllerBackend
         $quantity = intval($this->request->get('quantity'));
 
         $count              = 0;
-        $importedAreas      = array();
+        $importedAreas      = [];
         $totalImportedAreas = 0;
         foreach ($maps as $areaId => $shipchungAreaId) {
             if ($count >= $quantity) {
@@ -174,8 +174,8 @@ class VSLocationBackendController extends VSControllerBackend
         $quantity = intval($this->request->get('quantity'));
 
         $count              = 0;
-        $wardMaps           = array();
-        $importedAreas      = array();
+        $wardMaps           = [];
+        $importedAreas      = [];
         $totalImportedAreas = 0;
         foreach ($districtMaps as $areaId => $shipchungAreaId) {
             if ($count >= $quantity) {
@@ -239,13 +239,13 @@ class VSLocationBackendController extends VSControllerBackend
         $page    = $this->request->get('page');
 
         if (strlen(trim($keyword)) < 3) {
-            return VSJson::response(array());
+            return VSJson::response([]);
         }
 
         $rootArea = $this->modelArea->getRoot();
         $areas    = $this->modelArea->suggest($keyword, $rootArea);
 
-        $result = array();
+        $result = [];
         foreach ($areas as $area) {
             $a['id']   = $area->getId();
             $a['text'] = $area->getTitle();
@@ -294,7 +294,7 @@ class VSLocationBackendController extends VSControllerBackend
     public function loadChildren()
     {
         $parentId = $this->request->get('area_id');
-        $result   = array('status' => true, 'message' => '');
+        $result   = ['status' => true, 'message' => ''];
         try {
             $areas          = $this->modelArea->getChildren($parentId);
             $result['html'] = $this->view->render('Location/list.areas', array(
@@ -312,7 +312,7 @@ class VSLocationBackendController extends VSControllerBackend
     {
         $areaId = $this->request->get('area_id');
 
-        $result = array('status' => true, 'message' => '');
+        $result = ['status' => true, 'message' => ''];
         try {
             $area = $this->modelArea->getItem($areaId);
 
@@ -329,7 +329,7 @@ class VSLocationBackendController extends VSControllerBackend
 
     public function postEditItem()
     {
-        $result = array('status' => true, 'message' => '');
+        $result = ['status' => true, 'message' => ''];
         try {
             $areaId = $this->request->post('area_id');
             $title  = $this->request->post('area_title');
@@ -356,7 +356,7 @@ class VSLocationBackendController extends VSControllerBackend
     public function editItem()
     {
         $areaId = $this->request->get('area_id');
-        $result = array('status' => true, 'message' => '');
+        $result = ['status' => true, 'message' => ''];
 
         try {
             $area           = $this->modelArea->getItem($areaId);
@@ -374,7 +374,7 @@ class VSLocationBackendController extends VSControllerBackend
     public function postSave()
     {
         $area   = $this->_checkRequestId($this->modelArea);
-        $errors = array();
+        $errors = [];
         $data   = $this->validate->run($this->request->post(), array(
             'title' => 'required',
         ), true);
@@ -449,13 +449,13 @@ class VSLocationBackendController extends VSControllerBackend
         $page    = $this->request->get('page');
 
         $root  = $this->labelModel->getModuleRootLabel('area');
-        $areas = $this->labelModel->search($keyword, array(), array(
+        $areas = $this->labelModel->search($keyword, [], array(
             'where' => array(
                 'left >'  => $root->getLeft(),
                 'right <' => $root->getRight(),
             ),
         ));
-        $result = array();
+        $result = [];
         foreach ($areas as $area) {
             $a['id']    = $area->getId();
             $a['title'] = $area->getTitle();

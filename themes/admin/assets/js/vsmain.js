@@ -50,6 +50,19 @@ $(window).keyup(function(e){
  * @type {Object}
  */
 $vsAdmin = {
+    unblockPage: function()
+    {
+        $.unblockUI();
+    },
+    blockPage: function($msg = '<h1>Processing...</h1>') {
+        $.blockUI({
+            message: $msg,
+            baseZ: 999999,
+            css: {
+                paddingBottom: '15px'
+            }
+        });
+    },
     getPositionByContainer: function($object, $container) {
         var $containerOffset = $container.offset();
         var $relX = $object.pageX - $containerOffset.left;
@@ -244,7 +257,7 @@ $vsAdmin = {
     toggleStatus: function($data) {
         $('body').on('click', $data.selector, function(e){
             e.preventDefault();
-            blockPage();
+            $vsAdmin.blockPage();
 
             var $selector = $(this);
             var $itemId = $(this).data('id');
@@ -274,11 +287,11 @@ $vsAdmin = {
                     notie.alert(3, data.message, 3);
                 }
 
-                unBlockPage();
+                $vsAdmin.unblockPage();
             })
             .fail(function( jqXHR, textStatus ) {
                 notie.alert(3, "Request failed: " + textStatus,3 );
-                unBlockPage();
+                $vsAdmin.unblockPage();
             });
         });
     },

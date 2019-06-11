@@ -1023,6 +1023,39 @@ class VSBinaryTree extends VSModelBackend
         return $this->deleteNode($itemId);
     }
 
+    public function deleteBranch(VSBinaryTreeEntity $node) {
+        // Deleting all elements in branch include specified node
+        $result = $this->massDelete([
+            $this->_fieldPrefix . 'left >='           => $node->getLeft(),
+            'AND ' . $this->_fieldPrefix . 'right <=' => $node->getRight(),
+        ]);
+
+        if ($result === false) {
+            throw new VSException('There were an error while deleting branch');
+        }
+
+        $updateNumber = $nodeSize * 2;
+        // Update left & right of neccessary nodes
+        $updateLeftQuery = 'UPDATE ' . $this->_tableName . '
+            SET ' .$this->_fieldPrefix . 'left = ' . $this->_fieldPrefix . 'left - ' . $updateNumber . '
+            WHERE ' . $this->_fieldPrefix . 'left > ?';
+        $updateRightQuery = 'UPDATE ' . $this->_tableName . '
+            SET '.$this->_fieldPrefix . 'right = ' . $this->_fieldPrefix . 'right - ' . $updateNumber . '
+            WHERE ' . $this->_fieldPrefix . 'right > ?';
+
+        $result = $this->query($updateLeftQuery, [$node->getLeft()]);
+        if ($result === false) {
+            throw new VSException('There were an error while updating structure');
+        }
+
+        $result = $this->query($updateRightQuery, [$node->getRight()]);
+        if ($result === false) {
+            throw new VSException('There were an error while updating structure');
+        }
+
+        return $result;
+    }
+
     /**
      * Delete a node, node want to delete must be a leaf.
      * @param $nodeId (int) - id of node
@@ -1072,7 +1105,8 @@ class VSBinaryTree extends VSModelBackend
     {
         $maxRight                 = VSSession::get('reset_tree_max_right');
         $maxProcessItemInOneRound = intval(VSRequest::get('max'));
-
+        if(empty($maxProcessItemInOneRound)) $maxProcessItemInOneRound = 30;
+        
         $sqlChildren = 'SELECT * FROM ' . $this->_tableName . '
             WHERE ' . $this->_fieldPrefix . 'left > ' . $maxRight . '
             ORDER BY ' . $this->_fieldPrefix . 'parent_id, ' . $this->_fieldPrefix . 'left

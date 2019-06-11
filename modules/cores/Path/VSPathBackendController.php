@@ -48,7 +48,7 @@ class VSPathBackendController extends VSControllerBackend
         $paths = $this->model->getAll();
 
         if ($page == 1) {
-            $pagingElements = $this->model->getPagingElements();
+            $pagingElements = $this->model->getPaging();
             VSSession::set('path_clean_max_page', $pagingElements['last']);
         }
 
@@ -160,7 +160,7 @@ class VSPathBackendController extends VSControllerBackend
             ));
 
             if ($page == 1) {
-                $pagingElements = $model->getPagingElements();
+                $pagingElements = VSPaging::getInstance()->getElements();
 
                 $maxPage = 1;
                 if (!empty($pagingElements)) {
@@ -388,9 +388,9 @@ class VSPathBackendController extends VSControllerBackend
     //
     //     try {
     //         $value = $model->editField($id, $name, $value);
-    //         VSJson::response(array('value' => $value));
+    //         VSJson::response(['value' => $value]);
     //     } catch (VSException $e) {
-    //         VSJson::response(array('status' => 'error', 'msg' => $e->message()));
+    //         VSJson::response(['status' => 'error', 'msg' => $e->message()]);
     //     }
     // }
 
@@ -406,7 +406,7 @@ class VSPathBackendController extends VSControllerBackend
     public function searching()
     {
         $keyword = VSSession::get('path_search_keyword');
-        $list    = $this->model->search($keyword, array('real', 'alias', 'item_slug'));
+        $list    = $this->model->search($keyword, ['real', 'alias', 'item_slug']);
 
         $this->view->addNav($this->lang->t('path_nav_search', 'Tìm đường dẫn'));
         $this->view->render('Path/index', array(
@@ -514,7 +514,10 @@ class VSPathBackendController extends VSControllerBackend
                 if(!empty($data['language_code'])
                 && $this->lang->getContentLanguage()->getCode() !== $data['language_code']) {
                     $modelLanguage = VSModel::load('Language');
-                    $modelLanguage->changeLanguage($this->lang->getContentLanguage());
+                    $language = $modelLanguage->getByCode($data['language_code']);
+                    if(false !== $language) {
+                        $modelLanguage->changeLanguage($language);
+                    }
                 }
 
                 if($data['alias'] != 'home') $this->__checkConflict($data['real'], $data['alias']);

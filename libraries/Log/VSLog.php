@@ -5,22 +5,17 @@
  * @package Log
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.0.1
- * @since 7.0
+ * @version 1.0
+ * @since VCMS 7.5
+ * Totally redeveloped, old type of log for visitors counter ommited.
  */
-
-use Jaybizzle\CrawlerDetect\CrawlerDetect;
 
 class VSLog extends VSModelBackend
 {
     private static $__instance = null;
-    protected $_tableName      = TABLE_PREFIX . 'visitors';
-    protected $_primaryKey     = 'visitors_id';
-    protected $_fieldPrefix    = 'visitors_';
-    /*protected $_logsTable      = TABLE_PREFIX . 'visitor_logs';
-    protected $_logsPrefix     = 'visitor_logs_';*/
-
-    const ONLINE_TIME = 300;
+    protected $_tableName      = TABLE_PREFIX . 'logs';
+    protected $_primaryKey     = 'logs_id';
+    protected $_fieldPrefix    = 'logs_';
 
     /**
      * GetInstance
@@ -41,105 +36,37 @@ class VSLog extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    private function __isCrawler($userAgent = '')
+    public static function save($description = '', $detail = '', $object = null, $objectId = 0)
     {
-        $crawlerDetect = new CrawlerDetect;
-
-        if (empty($userAgent)) {
-            // Check the user agent of the current 'visitor'
-            if ($crawlerDetect->isCrawler()) {
-                return true;
-            }
-        } else {
-            // Pass a user agent as a string
-            if ($crawlerDetect->isCrawler($userAgent)) {
-                return true;
-            }
+        if (empty($description)) {
+            throw new VSException(__METHOD__ . ' - Description is empty');
         }
 
-        return false;
-    }
+        $instance = self::getInstance();
 
-    public function getByIp($ip = null)
-    {
-        if (empty($ip)) {
-            return false;
-        }
-
-        $data = $this->get(array(), array($this->_fieldPrefix . 'ip' => $ip));
-
-        if (empty($data)) {
-            return false;
-        }
-
-        return $this->parseEntity($data[0]);
-    }
-
-    public function logAccess()
-    {
-        // if visitor access is not crawler
-        if (!$this->__isCrawler()) {
-            $ip = VSRequest::ip();
-
-            // if visitor ip has exist in database
-            if ($visitor = $this->getByIp($ip)) {
-                $this->updateField($visitor->getId(), 'count', $visitor->getCount() + 1);
+        if (null !== $object) {
+            if (is_object($object)) {
+                $objectName = VSModule::parseName($object);
+                $objectId   = $object->getId();
             } else {
-                $data = array($this->_fieldPrefix . 'ip' => $ip);
-
-                try {
-                    $this->start();
-                    $this->insert($data);
-                    $this->end();
-                } catch (VSException $e) {
-                    $this->back();
-                    VSDebug::logError($e->message());
-                    return;
-                }
+                $objectName = $object;
             }
-
-            /*$dataAccess = array(
-        $this->_logsPrefix . 'real_uri'   => VSRequest::uri(),
-        $this->_logsPrefix . 'vs_uri'     => VSRequest::vs(),
-        $this->_logsPrefix . 'user_agent' => VSRequest::agent(),
-        $this->_logsPrefix . 'ip'         => $ip,
-        );
-
-        try {
-        $this->start();
-        $this->insert($dataAccess, $this->_logsTable);
-        $this->end();
-        } catch (VSException $e) {
-        $this->back();
-        VSDebug::logError($e->message());
-        }*/
         }
-    }
 
-    public function countTotalVisitors()
-    {
-        return $this->count();
-    }
+        // Getting groups
+        $group = VSLogGroup::getByKey($objectName);
+        if (null === $group) {
+            $group = VSLogGroup::create($objectName);
+        }
 
-    public function countVisitorsOnline()
-    {
-        $countWhere = 'UNIX_TIMESTAMP(`' . $this->_fieldPrefix . 'updated_at`) > UNIX_TIMESTAMP() - ' . self::ONLINE_TIME;
+        $logId = $instance->add([
+            'group_id'    => $group->getId(),
+            'description' => $description,
+            'detail'      => $detail,
+            'object_type' => $objectName,
+            'object_id'   => $objectId
+        ]);
 
-        return $this->count($countWhere);
-    }
-
-    public function countVisitorsToday()
-    {
-        $countWhere = 'DATE(`' . $this->_fieldPrefix . 'updated_at`)="' . VSDateTime::create()->toDateString() . '"';
-
-        return $this->count($countWhere);
-    }
-
-    public function countVisitorsThisWeek()
-    {
-        $countWhere = 'DATE(`' . $this->_fieldPrefix . 'updated_at`)>="' . VSDateTime::getStartWeek() .
-        '" AND DATE(`' . $this->_fieldPrefix . 'updated_at`)<="' . VSDateTime::getEndWeek() . '"';
-
-        return $this->count($countWhere);
+        return $instance->getItem($logId);
     }
 }

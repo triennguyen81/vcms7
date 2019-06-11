@@ -1,11 +1,11 @@
 <?php
 
-class VSQtscWasteWaterFactorStatistic extends VSEnvironmentFactorStatistic {
+class VSQtscWasteWaterFactorStatistic extends VSEnvironmentObjectStatistic {
     public function __construct($data = []) {
         $data['factor'] = VSQtscAPI::getWasteWaterFactorById($data['CnlNum']);
         $data['total'] = $data['Total'];
         $data['warning'] = $data['Warning'];
-        
+
         parent::__construct($data);
     }
 }

@@ -127,29 +127,11 @@ class VSSeoModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function getAll($loadUsers = false)
+    public function getAll()
     {
-        $elements = array();
-        $data     = $this->getPaging($elements);
+        $elements = [];
+        $data     = $this->getPagingData($elements);
 
-        $coinAccounts = array();
-        $userIds      = array();
-        foreach ($data as $row) {
-            $coinAccount                         = $this->parseEntity($row);
-            $coinAccounts[$coinAccount->getId()] = $coinAccount;
-            $userIds[$coinAccount->getId()]      = $coinAccount->getUserId();
-        }
-
-        // Load users for coin acounts
-        if ($loadUsers) {
-            $modelUser = VSModel::load("User");
-            $users     = $modelUser->getByIds($userIds);
-
-            foreach ($userIds as $coinAccountId => $userId) {
-                $coinAccounts[$coinAccountId]->addParent($users[$userId]);
-            }
-        }
-
-        return $coinAccounts;
+        return $this->parseEntities($data);
     }
 }

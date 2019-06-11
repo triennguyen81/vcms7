@@ -2,13 +2,13 @@
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 {% include 'File/form.upload.js.tpl' %}
 <script>
-blockPage();
+$vsAdmin.blockPage();
 // Lazy loading page-header
 {% if currentFolder.getId %}
 var $page = 1;
 $(window).scroll(function() {
    if($(window).scrollTop() + $(window).height() == $(document).height()) {
-        blockPage('<h1>{% lang file_loading_more = 'Đang tải thêm file...' %}</h1>');
+        $vsAdmin.blockPage('<h1>{% lang file_loading_more = 'Đang tải thêm file...' %}</h1>');
 
         $vsAdmin.post('{{ MODULE_URL }}loadpage',{
             data: {
@@ -20,11 +20,11 @@ $(window).scroll(function() {
                 $('#file-browser-body').append($response.html);
                 $vsAdmin.initCheck();
                 $vsAdmin.initCheckAll('#form-multi-update-file', '#chk-all-file', '.chk-file');
-                unBlockPage();
+                $vsAdmin.unblockPage();
             },
             fail: function($response) {
                 notie.alert(3, $response.message, 3);
-                unBlockPage();
+                $vsAdmin.unblockPage();
             }
       });
 
@@ -33,7 +33,7 @@ $(window).scroll(function() {
 });
 {% endif %}
 $(document).ready(function() {
-    unBlockPage();
+    $vsAdmin.unblockPage();
 
     $("#sticker").sticky({topSpacing: 0, zIndex: 999});
 
@@ -55,7 +55,9 @@ $(document).ready(function() {
     /**
      * Process click select button.
      */
-    $('#file-btn-select').click(function(){
+    $('#file-btn-select').click(function($e){
+        $vsAdmin.blockPage();
+
         var $return = '{{ return }}';
         var $callback = '{{ callback }}';
         var $object = '{{ browserSetting.object|lower }}';
@@ -68,6 +70,10 @@ $(document).ready(function() {
             if(!$vsSystem.isEmpty($callback)) $vsSystem.call($callback, $data, parent.window);
             if(!$vsSystem.isEmpty($target)) parent.$('#'+$target).val($data);
             if(!$vsSystem.isEmpty($targetImage)) parent.$('#'+$targetImage).attr('src', $data);
+
+            // Close the box
+            parent.$('.vbox-close').trigger('click');
+            $vsAdmin.unblockPage();
         } else { // For other return type
             var $selectedQuantity = $('.chk-file:checked').length;
             if($selectedQuantity > ($limit-$quantity)) {
@@ -80,6 +86,8 @@ $(document).ready(function() {
                 $('html, body').animate({
                    scrollTop: parseInt($("#file-folder-list").offset().top)
                 }, 0);
+
+                $vsAdmin.unblockPage();
                 return false;
             }
 
@@ -88,16 +96,23 @@ $(document).ready(function() {
                     data: $('.chk-file:checked').serialize(),
                     success: function($response) {
                         window.parent.$('#file-list-'+$object+'-'+$group).append($response.html);
+                        // Close the box
+                        parent.$('.vbox-close').trigger('click');
+
+                        $vsAdmin.unblockPage();
                     },
                     fail: function($response) {
                         $vsAdmin.showError($response.message);
+
+                        $vsAdmin.unblockPage();
+                        return false;
                     }
                 }
             );
         }
 
-        // Close the box
-        parent.$('.vbox-close').trigger('click');
+        $e.preventDefault();
+        return false;
     });
 });
 

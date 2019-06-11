@@ -10,7 +10,7 @@
  */
 
 class VSSeoserviceCategoryEntity extends VSEntity {
-    private $__items = array();
+    private $__items = [];
 
     public function items() {
         return $this->__items;

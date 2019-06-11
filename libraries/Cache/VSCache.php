@@ -28,15 +28,15 @@ class VSCache
             return;
         }
 
-        $cachePath = self::PATH . $filePath.self::FILE_EXTENSION;
+        $cachePath = self::PATH . VSTheme::get().DS.$filePath.self::FILE_EXTENSION;
         if (VSFile::exists($cachePath)) {
             VSFile::unlink($cachePath);
         }
 
-        $ampCachePath = self::PATH.'amp'.DS.$filePath.self::FILE_EXTENSION;
-        if(VSGoogleAmp::isEnabled() && VSFile::exists($ampCachePath)) {
-            VSFile::unlink($ampCachePath);
-        }
+        // $ampCachePath = self::PATH.'amp'.DS.$filePath.self::FILE_EXTENSION;
+        // if(VSGoogleAmp::isEnabled() && VSFile::exists($ampCachePath)) {
+        //     VSFile::unlink($ampCachePath);
+        // }
     }
 
     /**
@@ -90,11 +90,11 @@ class VSCache
         }
 
         $filePath = $this->getFilePath();
-        if(VSGoogleAmp::isValid()) {
-            $filePath = 'amp'.DS.$filePath;
-        }
+        // if(VSGoogleAmp::isValid()) {
+        //     $filePath = 'amp'.DS.$filePath;
+        // }
 
-        $savePath = self::PATH.$filePath;
+        $savePath = self::PATH.VSTheme::get().DS.$filePath;
 
         $dir = VSString::removeLast($savePath, "/");
         if (!VSDir::exists($dir)) {
@@ -116,11 +116,11 @@ class VSCache
         }
 
         $filePath  = $this->getFilePath();
-        if(VSGoogleAmp::isValid()) {
-            $filePath = 'amp'.DS.$filePath;
-        }
+        // if(VSGoogleAmp::isValid()) {
+        //     $filePath = 'amp'.DS.$filePath;
+        // }
 
-        $cachePath = self::PATH . $filePath;
+        $cachePath = self::PATH .VSTheme::get().DS.$filePath;
 
         if (!VSFile::exists($cachePath)) {
             return;

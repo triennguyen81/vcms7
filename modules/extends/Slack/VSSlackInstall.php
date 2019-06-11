@@ -32,7 +32,7 @@ class VSSlackInstall extends VSInstaller implements VSInstallerInterface
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
         $this->_setDependencies('Admin');
-        // ->_setDependencies(array('dep1','dep2'));
+        // ->_setDependencies(['dep1','dep2']);
 
         parent::__construct();
     }

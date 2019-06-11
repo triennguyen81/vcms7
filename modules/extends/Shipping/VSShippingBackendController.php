@@ -63,7 +63,7 @@ class VSShippingBackendController extends VSProductBackendController
     {
         $shippings = $this->model->suggest($keyword, $ignoreIds);
 
-        $result = array();
+        $result = [];
         foreach ($shippings as $shipping) {
             $a['id']   = $shipping->getId();
             $a['text'] = $shipping->getTitle();
@@ -72,7 +72,7 @@ class VSShippingBackendController extends VSProductBackendController
 
         if (empty($result)) {
             if ($this->model->countByKeyword($keyword) > 0) {
-                $result[] = array('hasSelected' => true);
+                $result[] = ['hasSelected' => true];
             }
         }
 
@@ -90,7 +90,7 @@ class VSShippingBackendController extends VSProductBackendController
         $type      = $this->request->vs(2);
 
         if (strlen($keyword) < 3) {
-            return VSJson::response(array());
+            return VSJson::response([]);
         }
 
         switch ($type) {
@@ -108,7 +108,7 @@ class VSShippingBackendController extends VSProductBackendController
     public function postDeleteTierPrice()
     {
         $id     = $this->request->post('id');
-        $result = array('status' => true);
+        $result = ['status' => true];
         try {
             $modelTierPrice = VSModel::load('Product', 'TierPrice/');
             $modelTierPrice->deleteItem($id);
@@ -126,18 +126,18 @@ class VSShippingBackendController extends VSProductBackendController
 
         try {
             if (!empty($filters['sort'])) {
-                $filters['sort'] = array($filters['sort'] => empty($filters['order']) ? 'asc' : $filters['order']);
+                $filters['sort'] = [$filters['sort'] => empty($filters['order']] ? 'asc' : $filters['order']);
             }
 
             $shippings = $this->model->getAll($filters);
         } catch (VSException $e) {
             VSAlert::setError($e->message());
-            $shippings = array();
+            $shippings = [];
         }
 
         $this->view->render('Shipping/index', array(
             'shippings'   => $shippings,
-            'paging'     => $this->model->getPagingElements(),
+            'paging'     => $this->model->getPaging(),
         ));
     }
 
@@ -177,7 +177,7 @@ class VSShippingBackendController extends VSProductBackendController
                 $groupSelected = $attributeGroupModel->getItem($groupSelectedId);
                 $attributes    = $modelAttribute->getByGroupId($groupSelected->getId());
 
-                $attributeValues = array();
+                $attributeValues = [];
                 foreach ($attributes as $attribute) {
                     $attributeValues[$attribute->getId()] = $data['attribute_' . $attribute->getId()];
                 }
@@ -249,7 +249,7 @@ class VSShippingBackendController extends VSProductBackendController
                 $groupSelected = $attributeGroupModel->getItem($groupSelectedId);
                 $attributes    = $modelAttribute->getByGroupId($groupSelected->getId());
 
-                $attributeValues = array();
+                $attributeValues = [];
                 foreach ($attributes as $attribute) {
                     $attributeValues[$attribute->getId()] = $data['attribute_' . $attribute->getId()];
                 }
@@ -307,7 +307,7 @@ class VSShippingBackendController extends VSProductBackendController
 
     public function postQuickSave()
     {
-        $result = array('status' => true, 'message' => '');
+        $result = ['status' => true, 'message' => ''];
 
         $rootCategory = $this->modelCategory->getModuleRoot($this->request->vs(0));
         if ($rootCategory->size() > 100) {
@@ -460,7 +460,7 @@ class VSShippingBackendController extends VSProductBackendController
 
     public function postSearch()
     {
-        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), ['vs', 'page']));
 
         VSRedirect::to(VSRequest::vs(0) . '&' . $paramsString);
     }
@@ -472,7 +472,7 @@ class VSShippingBackendController extends VSProductBackendController
     public function searchByTitle()
     {
         $kw   = $this->request->get('kw');
-        $data = array();
+        $data = [];
 
         try {
             $listShippings = $this->model->searchAdvanced($kw, '', '', true);

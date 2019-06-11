@@ -29,7 +29,7 @@
                             <div class="input-group-addon">
                                 <i class="fa fa-calendar"></i>
                             </div>
-                           <input value="{{ transaction.date.displayDate }}" type="text" placeholder="{% lang noedit accounting_transaction_date_today = 'Hôm nay' %}" class="datepicker form-control" name="date" />
+                           <input value="{{ transaction.date.displayDate }}" type="text" placeholder="{% lang noedit accounting_transaction_date_today = 'Hôm nay' %}" class="date-picker form-control" name="date" />
                         </div>
                     </div>
                     <div class="col-lg-4 col-sm-6 col-xs-12 form-group">

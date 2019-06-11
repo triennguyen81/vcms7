@@ -24,13 +24,13 @@ class VSAttributeGroupPublicModel extends VSModelPublic
      * Store loaded group by keys.
      * @var array
      */
-    private $__keys = array();
+    private $__keys = [];
 
     /**
      * Store retrieved attribute group already loaded for object.
      * @var array
      */
-    private $__objects = array();
+    private $__objects = [];
 
     public function __construct()
     {
@@ -43,7 +43,7 @@ class VSAttributeGroupPublicModel extends VSModelPublic
      * @param  array  $objects - List of objects.
      * @return array          - List of objects with loaded group.
      */
-    public function loadByObjects($objects = array())
+    public function loadByObjects($objects = [])
     {
         if (empty($objects)) {
             return;
@@ -74,12 +74,12 @@ class VSAttributeGroupPublicModel extends VSModelPublic
     public function getObjectIdsById($groupId = 0, $object = null, $limit = 12)
     {
         if (empty($groupId) || empty($object)) {
-            return array();
+            return [];
         }
 
         $groupId = intval($groupId);
 
-        $elms['columns']  = array($this->_objectPrefix . 'object_id');
+        $elms['columns']  = [$this->_objectPrefix . 'object_id'];
         $elms['pagesize'] = $limit;
 
         $moduleName    = VSModule::parseName($object);
@@ -91,9 +91,9 @@ class VSAttributeGroupPublicModel extends VSModelPublic
         $elms['order'] = $this->_objectPrefix . 'object_id DESC';
         $elms['table'] = $this->_tableObject;
 
-        $data = $this->getPaging($elms);
+        $data = $this->getPagingData($elms);
 
-        $ids = array();
+        $ids = [];
         foreach ($data as $row) {
             $ids[] = $row[$this->_objectPrefix . 'object_id'];
         }
@@ -101,7 +101,7 @@ class VSAttributeGroupPublicModel extends VSModelPublic
         return $ids;
     }
 
-    public function getByKeys($keys = array())
+    public function getByKeys($keys = [])
     {
         if (empty($keys) || !is_array($keys)) {
             throw new VSException(__METHOD__ . " - Keys are empty or not an array");
@@ -112,7 +112,7 @@ class VSAttributeGroupPublicModel extends VSModelPublic
         " AND " . $this->_fieldPrefix . "status=1";
         $result = $this->query($sql);
 
-        $groups = array();
+        $groups = [];
         foreach ($result as $data) {
             $group                          = clone $this->_entity->init($data);
             $groups[$group->getId()]        = $group;
@@ -134,7 +134,7 @@ class VSAttributeGroupPublicModel extends VSModelPublic
             return $this->__keys[$key];
         }
 
-        $result = $this->first(array(),
+        $result = $this->first([],
             array(
                 $this->_fieldPrefix . 'key'    => $key,
                 $this->_fieldPrefix . 'status' => 1,
@@ -165,8 +165,8 @@ class VSAttributeGroupPublicModel extends VSModelPublic
         'AND ' . $this->_objectPrefix . 'object_id = 0 ' .
         'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
 
-        $list = $this->query($joinSql, array($moduleName));
-        $data = array();
+        $list = $this->query($joinSql, [$moduleName]);
+        $data = [];
 
         foreach ($list as $v) {
             $item                 = clone $this->_entity->init($v);

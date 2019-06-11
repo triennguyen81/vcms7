@@ -46,7 +46,7 @@ class VSCollaboratorBackendController extends VSControllerBackend
 
         $this->view->make(array(
             'items'      => $collaborators,
-            'exportVars' => VSURL::serialize(VSArray::removeKeys($filters, array('vs', 'page'))),
+            'exportVars' => VSURL::serialize(VSArray::removeKeys($filters, ['vs', 'page'])),
         ));
     }
 

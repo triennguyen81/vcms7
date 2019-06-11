@@ -65,9 +65,9 @@ class VSVirtualModel extends VSVirtual
      * @return array of VSVirtualEntity
      */
     public function getByParentClass($class = '') {
-        if(empty($class))  return array();
+        if(empty($class))  return [];
 
-        $data = $this->get(array(),array(
+        $data = $this->get([],array(
             $this->_fieldPrefix.'parent_class' => $class
         ));
 
@@ -82,7 +82,7 @@ class VSVirtualModel extends VSVirtual
      * @param boolean $createMenu - Create menu or not.
      * @return Return of parent::add() method.
      */
-    public function add($data = array(), $createMenu = true)
+    public function add($data = [], $createMenu = true)
     {
         // Init virtual module
         $virtual = $this->parseEntity($data, $this->_fieldPrefix);
@@ -93,7 +93,7 @@ class VSVirtualModel extends VSVirtual
 
         // Getting parent model
         $parentModel  = VSModel::load($virtual->getParentClass());
-        $parentEntity = $parentModel->parseEntity(array());
+        $parentEntity = $parentModel->parseEntity([]);
 
         // Begin transaction
         $this->start();
@@ -118,7 +118,7 @@ class VSVirtualModel extends VSVirtual
             // Updating old content with parent class for virtual field
             $sql = 'UPDATE ' . $parentModel->getTableName() . ' SET ' .
             $parentModel->getFieldPrefix() . 'virtual = ?';
-            $this->query($sql, array($virtual->getParentClass()));
+            $this->query($sql, [$virtual->getParentClass()]);
         }
         // Creating menu
         try {
@@ -171,7 +171,7 @@ class VSVirtualModel extends VSVirtual
      */
     public function getModule($className = '')
     {
-        $data = $this->get(array(), array($this->_fieldPrefix . 'class' => $className));
+        $data = $this->get([], [$this->_fieldPrefix . 'class' => $className]);
 
         $virtual = $this->parseEntity(current($data));
 
@@ -187,14 +187,14 @@ class VSVirtualModel extends VSVirtual
      */
     public function getAll($all = false, $getActive = false)
     {
-        $elms = array();
+        $elms = [];
         if ($getActive) {
-            $elms['where'] = array($this->_fieldPrefix . 'status' => 1);
+            $elms['where'] = [$this->_fieldPrefix . 'status' => 1];
         }
         $elms['order'] = $this->_fieldPrefix . 'class';
 
-        if($all) $data = $this->get(array(),$where, $elms['order']);
-        else $data  = $this->getPaging($elms);
+        if($all) $data = $this->get([],$where, $elms['order']);
+        else $data  = $this->getPagingData($elms);
 
         $modules = $this->parseEntities($data);
 

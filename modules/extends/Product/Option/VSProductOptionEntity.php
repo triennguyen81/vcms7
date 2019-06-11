@@ -11,7 +11,7 @@
  class VSProductOptionEntity extends VSEntity
  {
      private static $__instance     = null;
-     private $__optionItems = array();
+     private $__optionItems = [];
 
      public function getItems() {
          return $this->__optionItems;

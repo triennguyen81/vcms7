@@ -26,7 +26,7 @@ class VSLocationModel extends VSModelBackend {
 
      public function addAreas($locationId, $areaId) {
          $this->massDelete(
-             array($this->_locationAreaPrefix.'location_id' => $locationId),
+             [$this->_locationAreaPrefix.'location_id' => $locationId],
              $this->_tableLocationArea
          );
 
@@ -42,7 +42,7 @@ class VSLocationModel extends VSModelBackend {
          }
      }
 
-     public function add($data = array()) {
+     public function add($data = []) {
          $locationId = parent::add($data);
          if(!empty($data['area_id'])) $this->addAreas($locationId, $data['area_id']);
 
@@ -57,7 +57,7 @@ class VSLocationModel extends VSModelBackend {
          return $location;
      }
 
-     public function edit($locationId = 0, $data = array()) {
+     public function edit($locationId = 0, $data = []) {
          parent::edit($locationId, $data);
 
          $location = $this->getItem($location);
@@ -72,7 +72,7 @@ class VSLocationModel extends VSModelBackend {
       * @param  array  $data
       * @return VSLocationEntity - Added location.
       */
-     public function addObject(VSEntity $object = null, $data = array()) {
+     public function addObject(VSEntity $object = null, $data = []) {
          if(empty($object)) {
              throw new VSException(__METHOD__." - Object is not specified to add location");
          }
@@ -105,7 +105,7 @@ class VSLocationModel extends VSModelBackend {
          return $location;
      }
 
-     public function addItems($objectType = "", $itemId = 0, $addresses = array(), $areas = array()) {
+     public function addItems($objectType = "", $itemId = 0, $addresses = [], $areas = []) {
          if(empty($objectType) || empty($itemId)) {
              throw new VSException(__METHOD__." - Object type and item id cannot be empty");
          }
@@ -115,7 +115,7 @@ class VSLocationModel extends VSModelBackend {
             'item_id'       => $itemId
         );
 
-        $locationIds = array();
+        $locationIds = [];
          foreach($addresses as $index => $address) {
              $data['address'] = $address;
              $data['area_id'] = $areas[$index];
@@ -151,8 +151,8 @@ class VSLocationModel extends VSModelBackend {
 
      public function getAll()
      {
-         $data     = $this->getPaging($elements);
-         $items = array();
+         $data     = $this->getPagingData($elements);
+         $items = [];
          foreach ($data as $k => $v) {
              $item                     = clone $this->_entity->init($v);
              $items[$item->getId()] = $item;

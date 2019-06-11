@@ -19,8 +19,8 @@ class VSFormbuilderModel extends VSModelBackend {
 
     public function getAll()
     {
-        $data     = $this->getPaging($elements);
-        $items = array();
+        $data     = $this->getPagingData($elements);
+        $items = [];
         foreach ($data as $k => $v) {
             $item                     = clone $this->_entity->init($v);
             $items[$item->getId()] = $item;

@@ -29,7 +29,7 @@ class VSLocationEntity extends VSEntity {
      * @param  array  $data
      * @return VSLocationEntity
      */
-    public function init($data = array(), $fieldPrefix = '') {
+    public function init($data = [], $fieldPrefix = '') {
         parent::init($data, $fieldPrefix);
 
         $this->__position = VSGoogleMapPosition::create($this->getLatitude(), $this->getLongitude());

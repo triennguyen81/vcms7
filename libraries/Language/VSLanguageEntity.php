@@ -15,7 +15,7 @@ class VSLanguageEntity extends VSEntity
      */
     private $__isDefault = null;
 
-    public function getItemSlug() {
+    public function getItemSlug($returnModuleSlug = true) {
         if($this->isDefault()) return '';
 
         return $this->getCode();

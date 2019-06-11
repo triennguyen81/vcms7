@@ -21,7 +21,7 @@ class VSBookingHandler {
         return false;
     }
 
-    public static function add($bookings = array()) {
+    public static function add($bookings = []) {
         $handler = self::getInstance();
 
         $handler->__bookings += $bookings;

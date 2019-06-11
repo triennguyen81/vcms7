@@ -43,7 +43,7 @@ class VSHospitalDoctorModel extends VSModelBackend
     public function edit($doctorId = 0, $data = []) {
         $doctor = $this->getItem($doctorId);
 
-        $profile = $this->modelProfile->edit($doctor->getProfileId(), $data);
+        $profile = $this->modelProfile->edit($doctor->getProfileId(), $data, ['add_file' => false]);
         $doctor = $this->getByProfile($profile);
 
         parent::edit($doctor->getId(), $data);
@@ -53,7 +53,7 @@ class VSHospitalDoctorModel extends VSModelBackend
 
     public function add($data = [])
     {
-        $profileId = $this->modelProfile->add($data);
+        $profileId = $this->modelProfile->add($data, ['add_file' => false]);
 
         $data['profile_id'] = $profileId;
         $doctorId = parent::add($data);
@@ -63,6 +63,7 @@ class VSHospitalDoctorModel extends VSModelBackend
 
     public function getAll($filters = []) {
         $sql = 'SELECT * FROM '.$this->_tableName;
+        $isSearch = false;
 
         /**
          * For sorting
@@ -70,18 +71,18 @@ class VSHospitalDoctorModel extends VSModelBackend
         $order = '';
         if ($isSearch === false) {
             // Default sorting
-            $orderSetting = 'created_at';
+            // $orderSetting = 'created_at';
             // if (!empty(VSRequest::vs(0))) {
             //     $orderSetting = VSSetting::s(VSRequest::vs(0) . '_order_by', 'published_at');
             // }
 
-            $order = 'ORDER BY a.' . $this->_fieldPrefix . $orderSetting . ' DESC';
+            $order = ' ORDER BY '.$this->_fieldPrefix.'order DESC, '.$this->_primaryKey.' DESC';
             if (isset($filters['sort'])) {
                 $filters['sort'] = VSArray::removeNull($filters['sort']);
             }
 
             if (!empty($filters['sort'])) {
-                $order = 'ORDER BY ' . $this->_buildSortQuery($filters['sort']);
+                $order = ' ' . $this->_buildSortQuery($filters['sort']);
             }
         }
 

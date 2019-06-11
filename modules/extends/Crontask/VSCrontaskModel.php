@@ -15,7 +15,7 @@ class VSCrontaskModel extends VSModelBackend
     protected $_primaryKey     = 'crontasks_id';
     protected $_fieldPrefix    = 'crontasks_';
 
-    public function add($data = array())
+    public function add($data = [])
     {
         // Auto generate a random key and make hash
         $data['key'] = VSPassword::hash(VSString::randomText(12));
@@ -31,7 +31,7 @@ class VSCrontaskModel extends VSModelBackend
      */
     public function authorize($path = "", $key = "")
     {
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_fieldPrefix . 'path' => $path,
         ));
 
@@ -71,12 +71,12 @@ class VSCrontaskModel extends VSModelBackend
 
     public function getAll()
     {
-        $elements = array();
+        $elements = [];
 
-        $where             = array();
+        $where             = [];
         $elements['where'] = $where;
 
-        $data = $this->getPaging($elements);
+        $data = $this->getPagingData($elements);
 
         $crontasks = $this->parseEntities($data);
 

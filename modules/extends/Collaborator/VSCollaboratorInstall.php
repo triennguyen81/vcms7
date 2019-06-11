@@ -60,7 +60,7 @@ class VSCollaboratorInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('phone')->setVarchar(30)->addComment('Số điện thoại')
             ->addColumn('api_id')->setVarchar(50)->addComment('API ID của bên thứ ba')
             ->addCreatedAt()->addUpdatedAt()
-            ->addIndex(array('name'))->fullText()
+            ->addIndex(['name'])->fullText()
             ->addIndex('email')->unique()
         ;
 

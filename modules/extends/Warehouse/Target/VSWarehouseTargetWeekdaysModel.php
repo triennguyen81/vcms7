@@ -20,7 +20,7 @@ class VSWarehouseTargetWeekdaysModel extends VSModelBackend
      * Saving new targets.
      * @param  array  $data
      */
-    public function massSave(VSWarehouseEntity $warehouse, $data = array())
+    public function massSave(VSWarehouseEntity $warehouse, $data = [])
     {
         $userId        = $this->_getCreatorId();
         $modelProduct  = VSModel::load('Product');
@@ -95,17 +95,17 @@ class VSWarehouseTargetWeekdaysModel extends VSModelBackend
      * @param  array  $trackings
      * @return array - List of VSEntity (weekdays target object).
      */
-    public function loadByTrackings($trackings = array())
+    public function loadByTrackings($trackings = [])
     {
         if (empty($trackings)) {
-            return array();
+            return [];
         }
 
         $sql = 'SELECT * FROM ' . $this->_tableName . '
             WHERE ' . $this->_fieldPrefix . 'tracking_id IN (' . VSString::implode(',', VSArray::keys($trackings)) . ')';
         $data = $this->query($sql);
 
-        $weekdaysTargets = array();
+        $weekdaysTargets = [];
         foreach ($data as $row) {
             $weekdaysTarget = $this->parseEntity($row);
             $trackings[$row[$this->_fieldPrefix . 'tracking_id']]->setWeekdaysTarget($weekdaysTarget);
@@ -120,7 +120,7 @@ class VSWarehouseTargetWeekdaysModel extends VSModelBackend
      * @param  array $data
      * @return integer - Id of added target.
      */
-    public function add($data = array())
+    public function add($data = [])
     {
         $data['creator_id'] = $this->_getCreatorId();
 
@@ -134,7 +134,7 @@ class VSWarehouseTargetWeekdaysModel extends VSModelBackend
      */
     public function getByTracking(VSWarehouseTrackingEntity $tracking)
     {
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_fieldPrefix . 'tracking_id' => $tracking->getId(),
         ));
 
@@ -169,16 +169,16 @@ class VSWarehouseTargetWeekdaysModel extends VSModelBackend
 
     public function getAll($active = false)
     {
-        //  $elements = array();
-        //  $where    = array($this->_fieldPrefix . '' => );
+        //  $elements = [];
+        //  $where    = [$this->_fieldPrefix . '' => ];
         //  if ($active) {
-        //      $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
+        //      $where = array_merge($where, [$this->_fieldPrefix . 'status' => 1]);
         //  }
         //  $elements['where'] = $where;
         //  $elements['pagesize'] = ;
         //
-        //  $data     = $this->getPaging($elements);
-        //  $items = array();
+        //  $data     = $this->getPagingData($elements);
+        //  $items = [];
         //  foreach ($data as $k => $v) {
         //      $item                     = clone $this->_entity->init($v);
         //      $items[$item->getId()] = $item;

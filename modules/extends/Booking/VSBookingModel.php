@@ -49,7 +49,7 @@ class VSBookingModel extends VSModelBackend
             'order'    => $this->_primaryKey . ' DESC',
         );
 
-        $data = $this->getPaging($elements);
+        $data = $this->getPagingData($elements);
         $bookings = $this->parseEntities($data);
 
         return $bookings;

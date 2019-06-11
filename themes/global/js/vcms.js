@@ -27,6 +27,9 @@ window.onload = function() {
  * @type {Object}
  */
 var $vs = {
+    clone: function($object) {
+        return JSON.parse(JSON.stringify($object));
+    },
     touchHandle: function($callback) {
         if(('ontouchstart' in window) || window.DocumentTouch && document instanceof DocumentTouch) {
             $('body').addClass('touch');
@@ -146,10 +149,10 @@ var $vs = {
      * @param  {selector} $container - The jQuery selector that hold the menu.
      */
     activateMenu: function($container, $path) {
-        if(!$vs.isDefined($path) && $path !== false) $path = window.location.href;
+        if(!$vs.isDefined($path) && $path !== false) $path = window.location.pathname;
 
-        var $item = $($container+" a").filter(function(){
-            return this.href == $path;
+        var $item = $($container+' a').filter(function() {
+            return this.pathname == '/'+$path;
         }).parent();
 
         $item.addClass('active');

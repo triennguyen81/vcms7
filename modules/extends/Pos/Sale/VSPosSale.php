@@ -70,7 +70,7 @@ class VSPosSale {
         return $this->_date;
     }
 
-    public function __construct($data = array()) {
+    public function __construct($data = []) {
         $this->_id = empty($data['id'])?0:$data['id'];
         $this->_posId = empty($data['pos_id'])?0:$data['pos_id'];
         $this->_date = empty($data['date'])?null:VSDateTime::createFromFormat('Y-m-d', $data['date']);

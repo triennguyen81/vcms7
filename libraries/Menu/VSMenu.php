@@ -66,9 +66,24 @@ class VSMenu extends VSBinaryTree
      * @return boolean
      * @throws VSException
      */
-    public function createJsonCache($cachePath = '', $menuItems = [])
+    public function createJsonCache($cachePath = '', $menu = null, $menuItems = [])
     {
         $jsonCacheObjects = [];
+        // Creating cache for root menu first
+        $jsonCacheEntity = new VSMenuJsonCacheEntity();
+        $jsonCacheEntity->setId($menu->getId());
+        $jsonCacheEntity->setParentId($menu->getParentId());
+        $jsonCacheEntity->setLevel($menu->getLevel());
+        $jsonCacheEntity->setModuleSlug($menu->getModuleSlug());
+        $jsonCacheEntity->setPath($menu->getPath());
+        $jsonCacheEntity->setTitle($menu->getTitle());
+        $jsonCacheEntity->setTarget($menu->getTarget());
+        $jsonCacheEntity->setLeft($menu->getLeft());
+        $jsonCacheEntity->setRight($menu->getRight());
+        $jsonCacheEntity->setObjectType($menu->getObjectType());
+        $jsonCacheEntity->setObjectId($menu->getObjectId());
+
+        $jsonCacheObjects[] = $jsonCacheEntity;
         foreach ($menuItems as $item) {
             $jsonCacheEntity = new VSMenuJsonCacheEntity();
             $jsonCacheEntity->setId($item->getId());
@@ -112,8 +127,13 @@ class VSMenu extends VSBinaryTree
             VSFileHandler::requestFeatured('Menu', VSArray::keys($menuItems))->load();
         }
 
+        $menu = VSArray::shift($menuItems);
         $view = VSView::getInstance();
-        $html = $view->renderFile($templateName, array('menuItems' => $menuItems), false);
+        $html = $view->renderFile($templateName, [
+            'menu' => $menu,
+            'menuItems' => $menuItems
+        ], false);
+
         echo $html;
     }
 
@@ -182,7 +202,10 @@ class VSMenu extends VSBinaryTree
                 VSFileHandler::requestFeatured('Menu', VSArray::keys($menuItems))->load();
             }
 
-            $html = $view->renderFile($templateName, array('menuItems' => $menuItems), false);
+            $html = $view->renderFile($templateName, [
+                'menu' => $menu,
+                'menuItems' => $menuItems
+            ], false);
             // Creating cache
             if ($cacheSetting) {
                 if (!VSDir::exists(self::CACHE_PATH)) {
@@ -194,7 +217,7 @@ class VSMenu extends VSBinaryTree
                         VSFile::createContent($fileCachePath, $html);
                         break;
                     case 'json':
-                        $this->createJsonCache($fileCachePath, $menuItems);
+                        $this->createJsonCache($fileCachePath, $menu, $menuItems);
                         break;
                 }
             }
@@ -222,6 +245,6 @@ class VSMenu extends VSBinaryTree
         parent::__construct();
 
         $this->_entity = VSEntity::getInstance()->load($this);
-        $this->admin   = VSAdmin::getInstance()->getAuthenticated();
+        $this->admin   = VSAdmin::getAuthenticated();
     }
 }

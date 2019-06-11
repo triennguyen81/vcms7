@@ -32,7 +32,7 @@ class VSForumGroupModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function addUsersToGroup($userIds=array(),$groupId){
+    public function addUsersToGroup($userIds=[],$groupId){
         if(empty($groupId)) {
             $this->back();
             throw new VSException(__METHOD__." - group id is empty");
@@ -42,7 +42,7 @@ class VSForumGroupModel extends VSModelBackend
             $this->_guPrefix . 'group_id' => $groupId,
         );
 
-        $arrValues = $arrBind = array();
+        $arrValues = $arrBind = [];
         foreach ($userIds as $key => $id) {
             $data[$this->_guPrefix . 'user_id']        = $id;
             $arrValues = array_merge(array_values($data), $arrValues);
@@ -69,7 +69,7 @@ class VSForumGroupModel extends VSModelBackend
         "ON a." . $this->_primaryKey . "=o." . $this->_guPrefix . "group_id " .
         "WHERE o." . $this->_guPrefix . "user_id=? " ;
 
-        $data = $this->query($sql, array($idUser));
+        $data = $this->query($sql, [$idUser]);
 
         if($data)
             return clone $this->_entity->init(current($data));
@@ -90,7 +90,7 @@ class VSForumGroupModel extends VSModelBackend
         "AND " . $this->_guPrefix . "user_id=? ";
         
 
-        $result = $this->query($sql, array($groupId,$userId));
+        $result = $this->query($sql, [$groupId,$userId]);
         if ($result === false) {
             $this->back();
             throw new VSException(__METHOD__ . " - Deleting usre class error. Query: " . $sql);
@@ -106,11 +106,11 @@ class VSForumGroupModel extends VSModelBackend
         $sql = "SELECT ".$this->_guPrefix."user_id FROM " . $this->_guTableName.        
         " WHERE " . $this->_guPrefix . "group_id=? ";
 
-        $data = $this->query($sql, array($idGroup));
+        $data = $this->query($sql, [$idGroup]);
         return $data;
     }
 
-    public function add($data=array()){
+    public function add($data=[]){
         // Begining the transaction
          $this->start();
          parent::setNoCommit();
@@ -124,7 +124,7 @@ class VSForumGroupModel extends VSModelBackend
          $this->end();
     }
 
-    public function edit($id = 0, $data = array())
+    public function edit($id = 0, $data = [])
     {
         // Beginning transaction
         $this->start();
@@ -142,7 +142,7 @@ class VSForumGroupModel extends VSModelBackend
         return true;
     }
 
-    private function __checkUsers($idUsers=array()){
+    private function __checkUsers($idUsers=[]){
         if (empty($idUsers)) {
             throw new VSException(__METHOD__ . " - Object or object id is empty");
         }
@@ -150,9 +150,9 @@ class VSForumGroupModel extends VSModelBackend
         $sql = "SELECT * FROM " . $this->_guTableName .
         " WHERE " . $this->_guPrefix . "user_id in(".VSString::implode(",", $idUsers) . ")";
 
-        $result = $this->query($sql, array($idUsers));
+        $result = $this->query($sql, [$idUsers]);
        
-        $ids=array();
+        $ids=[];
 
         if($result){
             foreach ($result as $key => $value) {
@@ -164,7 +164,7 @@ class VSForumGroupModel extends VSModelBackend
             $sql = "DELETE FROM " . $this->_guTableName .
             " WHERE " . $this->_guPrefix . "user_id in (".VSString::implode(",", $ids) . ")";
 
-            $result = $this->query($sql, array($groupId));
+            $result = $this->query($sql, [$groupId]);
             if ($result === false) {
                 $this->back();
                 throw new VSException(__METHOD__ . " - Deleting related products error. Query: " . $sql);
@@ -174,7 +174,7 @@ class VSForumGroupModel extends VSModelBackend
         return false;        
     }
 
-    private function __deleteUsers($userIds=array()){
+    private function __deleteUsers($userIds=[]){
         if (empty($groupId)) {
             throw new VSException(__METHOD__ . " - Object or object id is empty");
         }
@@ -184,7 +184,7 @@ class VSForumGroupModel extends VSModelBackend
         $sql = "DELETE FROM " . $this->_guTableName .
         " WHERE " . $this->_guPrefix . "group_id=? ";
 
-        $result = $this->query($sql, array($groupId));
+        $result = $this->query($sql, [$groupId]);
         if ($result === false) {
             $this->back();
             throw new VSException(__METHOD__ . " - Deleting related products error. Query: " . $sql);
@@ -203,7 +203,7 @@ class VSForumGroupModel extends VSModelBackend
         $sql = "DELETE FROM " . $this->_guTableName .
         " WHERE " . $this->_guPrefix . "group_id=? ";
 
-        $result = $this->query($sql, array($groupId));
+        $result = $this->query($sql, [$groupId]);
         if ($result === false) {
             $this->back();
             throw new VSException(__METHOD__ . " - Deleting related products error. Query: " . $sql);
@@ -211,7 +211,7 @@ class VSForumGroupModel extends VSModelBackend
         return true;
     }
 
-    private function __addUsers($groupId, $postData=array()){
+    private function __addUsers($groupId, $postData=[]){
         if(empty($groupId)) {
             $this->back();
             throw new VSException(__METHOD__." - Class id is empty");
@@ -221,7 +221,7 @@ class VSForumGroupModel extends VSModelBackend
             $this->_guPrefix . 'group_id' => $groupId,
         );
 
-        $arrValues = $arrBind = array();
+        $arrValues = $arrBind = [];
         foreach ($postData['user_ids'] as $key => $id) {
             $data[$this->_guPrefix . 'user_id']        = $id;
             $arrValues = array_merge(array_values($data), $arrValues);
@@ -242,15 +242,15 @@ class VSForumGroupModel extends VSModelBackend
 
     public function getAll($filters) {
         
-         $elements = array();
-         $where    = array();
+         $elements = [];
+         $where    = [];
          if (isset($filters['active']) && $filters['active'] === true) {
-             $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
+             $where = array_merge($where, [$this->_fieldPrefix . 'status' => 1]);
          }
 
          $elements['where'] = $where;
 
-         $data     = $this->getPaging($elements);
+         $data     = $this->getPagingData($elements);
          $groups  = $this->parseEntities($data);
          return $groups;
     }

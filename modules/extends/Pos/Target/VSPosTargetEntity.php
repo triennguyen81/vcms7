@@ -11,14 +11,14 @@
 
 class VSPosTargetEntity extends VSEntity {
 	protected $_weekdaysTarget = null;
-	protected $_dayTargets = array();
+	protected $_dayTargets = [];
 
-	protected $_totalQuantityTarget = array();
-	protected $_totalSaleTarget = array();
+	protected $_totalQuantityTarget = [];
+	protected $_totalSaleTarget = [];
 
 	protected $_product = null;
 
-	protected $_prices = array();
+	protected $_prices = [];
 	protected $_currentPrice = null;
 	protected $_nextPrice = null;
 

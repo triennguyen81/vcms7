@@ -1,5 +1,5 @@
 <!-- jQuery 3.1.1 -->
-<script src="{{ VENDOR_THEME_URL }}jquery/jquery-3.1.1.min.js"></script>
+<script src="{{ VENDOR_THEME_URL }}jquery/jquery-3.3.1.min.js"></script>
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/jQueryUI/jquery-ui.min.js"></script>
 <!-- Bootstrap 3.3.6 -->
 <script src="{{ VENDOR_THEME_URL }}bootstrap/js/bootstrap.min.js"></script>
@@ -90,22 +90,6 @@ function openPopup(url) {
     var l = Math.floor((screen.width - w) / 2);
     var t = Math.floor((screen.height - h) / 2);
     var win = window.open(url, 'ResponsiveFilemanager', "scrollbars=1,width=" + w + ",height=" + h + ",top=" + t + ",left=" + l);
-}
-
-function blockPage($msg = '<h1>{{ LANG.t("global_block_page_msg", "Processing...") }}</h1>')
-{
-    $.blockUI({
-        message: $msg,
-        baseZ: 999999,
-        css: {
-            paddingBottom: '15px'
-        }
-    });
-}
-
-function unBlockPage()
-{
-    $.unblockUI();
 }
 
 function initVSBox() {

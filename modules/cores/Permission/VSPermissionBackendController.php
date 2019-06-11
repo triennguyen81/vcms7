@@ -216,7 +216,7 @@ class VSPermissionBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t('permission_nav_role', 'Nhóm quyền'));
         $roles  = $this->roleModel->getAll(false, true);
         $groups = $this->groupModel->getAll(true);
-        $this->view->make(array('roles' => $roles, 'groups' => $groups));
+        $this->view->make(['roles' => $roles, 'groups' => $groups]);
     }
 
     public function postAssignGroup()
@@ -441,7 +441,7 @@ class VSPermissionBackendController extends VSControllerBackend
     {
         $this->view->addNav($this->lang->t('permission_nav_group', 'Danh sách nhóm'));
         $groups = $this->groupModel->getAll();
-        $this->view->make(array('groups' => $groups));
+        $this->view->make(['groups' => $groups]);
     }
 
     public function delete()
@@ -559,6 +559,6 @@ class VSPermissionBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t('permission_nav_index', 'Danh sách quyền'));
         $permissions = $this->model->getAll();
 
-        $this->view->make(array('permissions' => $permissions));
+        $this->view->make(['permissions' => $permissions]);
     }
 }

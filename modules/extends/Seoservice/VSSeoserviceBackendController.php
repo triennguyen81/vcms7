@@ -323,7 +323,7 @@ class VSSeoserviceBackendController extends VSControllerBackend
             $category = $modelCategory->getItem($categoryId);
         }
 
-        $achieves = array();
+        $achieves = [];
         if (null !== $category) {
             $modelAchieve = VSModel::load($this->model, 'Achieve');
             $achieves     = $modelAchieve->getByCategory($category);
@@ -450,7 +450,7 @@ class VSSeoserviceBackendController extends VSControllerBackend
             $quotationTimes = $this->modelKeywordPrice->getTotalQuotationTimeByWebsiteId($websiteId);
             // Get price list
             $prices         = $this->modelKeywordPrice->getQuotation($websiteId, $quotationTime);
-            $pagingElements = $this->modelKeywordPrice->getPagingElements();
+            $pagingElements = $this->modelKeywordPrice->getPaging();
             $this->view->render('Seoservice/quotation.view', array(
                 'client'           => $client,
                 'website'          => $website,
@@ -520,7 +520,7 @@ class VSSeoserviceBackendController extends VSControllerBackend
 
             $currentRow              = 0;
             $processedRow            = 0;
-            $quotations              = array();
+            $quotations              = [];
             $modelKeyword            = VSModel::load($this->model, 'Keyword');
             $this->modelKeywordPrice = VSModel::load($this->model, 'KeywordPrice');
             // Get quotation time of current website
@@ -538,7 +538,7 @@ class VSSeoserviceBackendController extends VSControllerBackend
                     $cellIterator->setIterateOnlyExistingCells(false); // Loop all cells, even if it is not set
                     $currentCell = 1;
 
-                    $rowData = array();
+                    $rowData = [];
                     foreach ($cellIterator as $cell) {
                         if ($currentCell == 1) {
                             $keywordName = trim($cell->getCalculatedValue());
@@ -571,7 +571,7 @@ class VSSeoserviceBackendController extends VSControllerBackend
 
                         if ($currentCell == 3) {
                             // Convert cpc to vnd, minimum is 200 vnđ
-                            $cpc = floatval(VSString::replace($cell->getCalculatedValue(), array(',')));
+                            $cpc = floatval(VSString::replace($cell->getCalculatedValue(), [',']));
                             if (empty($cpc)) {
                                 $cpc = 200;
                             }

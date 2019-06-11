@@ -149,37 +149,50 @@ class VSView
      */
     public static function addNav($title, $path = null, $icon = '', $position = 0, $hasReplace = false)
     {
+        // Convert to alias
         if (!defined('VS_ADMIN') && !empty($path)) {
-            $pathObj = VSPath::getInstance()->getByReal($path, VSPath::NON_REDIRECT);
-            if ($pathObj !== false) {
-                $path = $pathObj->getAlias();
+            /**
+             * so it won't conflict with language slug in non-default language
+             * In some action add nav just add path,
+             * but add tag with object by item slug have language slug
+             * That make breadcrumb path does not consistent.
+             */
+            $language = VSLanguagePublic::getInstance()->getLanguage();
+            if(!$language->isDefault()) {
+                $path = str_replace($language->getItemSlug().'/', '', $path);
             }
 
+            $path = VSPath::getInstance()->getAlias($path, 1);
         }
 
-        $nav = array('title' => $title, 'path' => $path);
+        // Making nav array
+        $nav = ['title' => $title, 'path' => $path];
         if (!empty($icon)) {
             $nav['icon'] = $icon;
         }
 
-        if (VSArray::valid(self::$__breadcrumb) && !empty(self::$__breadcrumb) && count(self::$__breadcrumb) > 1 && $position > 0) {
-            $arrTmp = array();
-            foreach (self::$__breadcrumb as $k => $v) {
-                if ($position == $k) {
-                    $arrTmp[] = $nav;
-
-                    if ($hasReplace) {
-                        continue;
-                    }
-                }
-
-                $arrTmp[] = $v;
-            }
-
-            self::$__breadcrumb = $arrTmp;
-
-            return;
-        }
+        /**
+         * These code seem not finished yet. It look like for custom the Breadcrumb function.
+         * Commented by Tony Nguyen
+         */
+        // if (VSArray::valid(self::$__breadcrumb) && !empty(self::$__breadcrumb) && count(self::$__breadcrumb) > 1 && $position > 0) {
+        //     $arrTmp = array();
+        //     foreach (self::$__breadcrumb as $k => $v) {
+        //         if ($position == $k) {
+        //             $arrTmp[] = $nav;
+        //
+        //             if ($hasReplace) {
+        //                 continue;
+        //             }
+        //         }
+        //
+        //         $arrTmp[] = $v;
+        //     }
+        //
+        //     self::$__breadcrumb = $arrTmp;
+        //
+        //     return;
+        // }
 
         self::$__breadcrumb[] = $nav;
     }
@@ -315,6 +328,11 @@ class VSView
         }
 
         self::addGlobal('TITLETAG', self::$__titleTag);
+        if (VSPaging::getInstance()->hasBuilt()) {
+            self::addGlobal('PAGING', VSPaging::getInstance()->setParameterString(
+                VSURL::serialize(VSArray::removeKeys(VSRequest::get(), array('vs', 'page')))
+            ));
+        }
 
         if (!defined('VS_INSTALL')) {
             if (VSSetting::s('facebook_enable_open_graph', 0)) {
@@ -344,6 +362,8 @@ class VSView
             if ($controller instanceof VSController) {
                 $controller->finalize();
             }
+
+            VSFileHandler::load();
         }
 
         if (defined('VS_VCMS') && !empty($moduleName) && !empty($functionName)) {

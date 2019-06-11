@@ -10,9 +10,9 @@
  */
 
 class VSPosEntity extends VSEntity {
-	private $__users = array();
-	private $_targets = array();
-	private $__roles = array();
+	private $__users = [];
+	private $_targets = [];
+	private $__roles = [];
 
 	/**
 	 * The main accounting account of this store that hold the sale transactions
@@ -25,7 +25,7 @@ class VSPosEntity extends VSEntity {
 	 */
 	private $__warehouse = null;
 	private $__saleTransactionCategory = null;
-	protected $_totalQuantityTargetByDateRange = array();
+	protected $_totalQuantityTargetByDateRange = [];
 
 	public function isDeleted() {
 		return $this->getIsDeleted() == 1;
@@ -93,7 +93,7 @@ class VSPosEntity extends VSEntity {
 		return $this->_targets;
 	}
 
-	public function addTargets($targets = array()) {
+	public function addTargets($targets = []) {
 		$this->_targets += $targets;
 	}
 
@@ -105,12 +105,12 @@ class VSPosEntity extends VSEntity {
 		$this->__users[$user->getId()] = $user;
 	}
 
-	// protected $_product = array();
+	// protected $_product = [];
 	//
     // public function __construct()  {
     // }
 	//
-    // public function addProduct($product = array()){
+    // public function addProduct($product = []){
     // 	$this->_product = $product;
     // }
 	//

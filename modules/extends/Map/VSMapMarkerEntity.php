@@ -28,7 +28,7 @@ class VSMapMarkerEntity extends VSEntity {
         return $lat;
     }
 
-    public function init($data = array(), $fieldPrefix = '') {
+    public function init($data = [], $fieldPrefix = '') {
         parent::init($data, $fieldPrefix);
         if(!empty($data[$this->__prefixRel.'longitude'])) $this->__lng = $data[$this->__prefixRel.'longitude'];
         if(!empty($data[$this->__prefixRel.'latitude'])) $this->__lat = $data[$this->__prefixRel.'latitude'];

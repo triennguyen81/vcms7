@@ -15,13 +15,13 @@ class VSWarehouseTrackingTimeEntity extends VSEntity {
     private $__quantity = 0;
     private $__date = null;
 
-    protected $_trackingItems = array();
+    protected $_trackingItems = [];
 
     public function date() {
         return $this->__date;
     }
 
-    public function init($data = array(), $fieldPrefix = '') {
+    public function init($data = [], $fieldPrefix = '') {
         parent::init($data, $fieldPrefix);
 
         if(!empty($data['deposit'])) $this->setDeposit($data['deposit']);

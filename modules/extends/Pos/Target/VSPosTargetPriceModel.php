@@ -24,7 +24,7 @@ class VSPosTargetPriceModel extends VSModelERP {
       * @param  integer $price
       */
      public function addProductPriceChange(VSProductEntity $product, $price = 0) {
-         $data = $this->get(array(),array(
+         $data = $this->get([],array(
              $this->_prefixTarget.'product_id' => $product->getId()
          ),'', $this->_tableTarget);
 
@@ -54,7 +54,7 @@ class VSPosTargetPriceModel extends VSModelERP {
             ORDER BY '.$this->_fieldPrefix.'created_at';
          $data = $this->query($sql);
 
-         $targetPrices = array();
+         $targetPrices = [];
          foreach($data as $row) {
              $targetPrice = $this->parseEntity($row);
              $targetPrices[$targetPrice->getId()] = $targetPrice;
@@ -69,8 +69,8 @@ class VSPosTargetPriceModel extends VSModelERP {
       * @param  array  $targets - List of targets to get tracking prices.
       * @return array          - Price list.
       */
-     public function loadByTargets($targets = array(), VSDateTimeRange $dateRange = null) {
-         if(empty($targets)) return array();
+     public function loadByTargets($targets = [], VSDateTimeRange $dateRange = null) {
+         if(empty($targets)) return [];
 
          $sql = 'SELECT * FROM '.$this->_tableName.'
             WHERE '.$this->_fieldPrefix.'target_id IN ('.VSString::implode(',', VSArray::keys($targets)).')
@@ -80,7 +80,7 @@ class VSPosTargetPriceModel extends VSModelERP {
             ORDER BY '.$this->_fieldPrefix.'created_at';
          $data = $this->query($sql);
 
-         $targetPrices = array();
+         $targetPrices = [];
          foreach($data as $row) {
              $targetPrice = $this->parseEntity($row);
              $targetPrices[$targetPrice->getId()] = $targetPrice;
@@ -114,16 +114,16 @@ class VSPosTargetPriceModel extends VSModelERP {
 
      public function getAll($active = false)
      {
-        //  $elements = array();
-        //  $where    = array($this->_fieldPrefix . '' => );
+        //  $elements = [];
+        //  $where    = [$this->_fieldPrefix . '' => ];
         //  if ($active) {
-        //      $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
+        //      $where = array_merge($where, [$this->_fieldPrefix . 'status' => 1]);
         //  }
         //  $elements['where'] = $where;
         //  $elements['pagesize'] = ;
          //
-        //  $data     = $this->getPaging($elements);
-        //  $items = array();
+        //  $data     = $this->getPagingData($elements);
+        //  $items = [];
         //  foreach ($data as $k => $v) {
         //      $item                     = clone $this->_entity->init($v);
         //      $items[$item->getId()] = $item;

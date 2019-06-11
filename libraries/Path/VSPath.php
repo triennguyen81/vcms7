@@ -140,6 +140,9 @@ class VSPath extends VSModelBackend
 
         // Getting pure url without language code element
         $vs = $this->pure();
+
+        if(VSRequest::isPOST()) return;
+
         // Get page parameter
         $page = intval(VSRequest::get('page'));
 

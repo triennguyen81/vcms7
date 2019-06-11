@@ -15,7 +15,8 @@
         "File",
         "Frontpage",
         "Virtual",
-        "Tag"
+        "Tag",
+        "Log"
     ],
     "allow_alias": [
         "Contact",

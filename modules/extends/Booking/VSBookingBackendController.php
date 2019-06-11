@@ -42,7 +42,7 @@ class VSBookingBackendController extends VSControllerBackend
     {
         $this->view->make(array(
             'items'          => $this->model->getAll(),
-            'paging'         => $this->model->getPagingElements(),
+            'paging'         => $this->model->getPaging(),
         ));
     }
 
@@ -163,7 +163,7 @@ class VSBookingBackendController extends VSControllerBackend
             $booking = $this->model->getItem($id);
 
             if (VSModule::checkInstall('Attribute') && VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 0)) {
-                VSModel::load('Attribute')->loadByObjects(array($data->getId() => $data));
+                VSModel::load('Attribute')->loadByObjects([$data->getId() => $data]);
             }
         } catch (VSException $e) {
             VSAlert::setError($e->message());

@@ -58,7 +58,7 @@ class VSEmailInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('email')->setVarchar(255)->notNull()->addComment('Email khách hàng')
                 ->addColumn('phone')->setVarchar(20)->addComment('Số điện thoại của khách hàng')
                 ->addCreatedAt()
-                ->addIndex(array('name','email'))->fullText()
+                ->addIndex(['name','email'])->fullText()
         ->addVersion('1.2')
             ->addTable('email_tasks')
                 ->setPrimaryKey('id')->setInt(11)->unsigned()

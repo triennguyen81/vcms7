@@ -22,7 +22,7 @@ class VSNoteListModel extends VSModelBackend {
              throw new VSException("Không thể xác định được người dùng để lấy danh mục mặc định",'note_get_default_admin_id_empty');
          }
 
-         $data = $this->first(array(), array(
+         $data = $this->first([], array(
              $this->_fieldPrefix.'admin_id' => $adminId,
              $this->_fieldPrefix.'is_default' => 1
          ));
@@ -38,7 +38,7 @@ class VSNoteListModel extends VSModelBackend {
          return $this->count($this->_fieldPrefix."admin_id=".intval($adminId));
      }
 
-     public function add($data = array()) {
+     public function add($data = []) {
          if(empty($this->admin->getId())) {
              throw new VSException("Không thể xác định được người dùng để thêm danh mục ghi chú",'note_add_list_admin_id_empty');
          }
@@ -72,7 +72,7 @@ class VSNoteListModel extends VSModelBackend {
      {
          parent::__construct();
          $this->_entity = VSEntity::getInstance()->load($this);
-         $this->admin = VSAdmin::getInstance()->getAuthenticated();
+         $this->admin = VSAdmin::getAuthenticated();
      }
 
      public function getAll()
@@ -82,7 +82,7 @@ class VSNoteListModel extends VSModelBackend {
                  $this->_fieldPrefix.'admin_id' => $this->admin->getId()
              )
          );
-         $data     = $this->getPaging($elements);
+         $data     = $this->getPagingData($elements);
 
          $lists = $this->parseEntities($data);
 

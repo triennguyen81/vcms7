@@ -13,7 +13,7 @@ class VSUserPasswordResetModel extends VSModelBackend
     protected $_tableName      = TABLE_PREFIX . 'user_password_resets';
     protected $_primaryKey     = 'user_password_resets_id';
     protected $_fieldPrefix    = 'user_password_resets_';
-    private $__data            = array();
+    private $__data            = [];
 
     /**
      * GetInstance
@@ -41,9 +41,9 @@ class VSUserPasswordResetModel extends VSModelBackend
         // First delete expired record
         $deleteSql = "DELETE FROM ".$this->_tableName.
             " WHERE ".$this->_fieldPrefix."created_at < (NOW() - INTERVAL ? HOUR)";
-        $this->query($deleteSql,array($expiredLimit));
+        $this->query($deleteSql,[$expiredLimit]);
         // Then get the last record matched email
-        $data = $this->get(array(),array(
+        $data = $this->get([],array(
             $this->_fieldPrefix."email" => $email
         ),"ORDER BY ".$this->_primaryKey." DESC LIMIT 0,1");
 
@@ -61,7 +61,7 @@ class VSUserPasswordResetModel extends VSModelBackend
 
     public function removePasswordReset($email)
     {
-        $where  = array($this->_fieldPrefix . "email" => $email);
+        $where  = [$this->_fieldPrefix . "email" => $email];
         $result = $this->massDelete($where);
 
         return $result;

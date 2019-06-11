@@ -14,9 +14,9 @@ class VSBusinessEntity extends VSEntity
     private static $__instance = null;
     /**
      * Store custom attributes and theirs values
-     * @var array( key => value )
+     * @var [ key => value ]
      */
-    private $__attributes    = array();
+    private $__attributes    = [];
     /**
      * Attribute group that product belong to.
      * @var VSAttributeGroupEntity
@@ -62,7 +62,7 @@ class VSBusinessEntity extends VSEntity
         $this->__attributes[$key][$item->getId()] = $item;
     }
 
-    public function addAttributes($attributes = array())
+    public function addAttributes($attributes = [])
     {
         $this->__attributes = $attributes;
     }

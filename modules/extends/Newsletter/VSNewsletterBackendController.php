@@ -108,7 +108,7 @@ class VSNewsletterBackendController extends VSControllerBackend
 
         try {
             $newsletter = $this->model->getItem($id);
-            $this->model->loadObjects('Article', array($newsletter->getId() => $newsletter));
+            $this->model->loadObjects('Article', [$newsletter->getId() => $newsletter]);
             if (!empty($newsletter->getObjects('Article'))) {
                 VSFileHandler::requestFeatured('Article', VSArray::keys($newsletter->getObjects('Article')));
             }
@@ -137,7 +137,7 @@ class VSNewsletterBackendController extends VSControllerBackend
 
         try {
             $newsletter = $this->model->getItem($newsletterId);
-            $this->model->loadObjects('Article', array($newsletter->getId() => $newsletter));
+            $this->model->loadObjects('Article', [$newsletter->getId() => $newsletter]);
             if (!empty($newsletter->getObjects('Article'))) {
                 VSFileHandler::requestFeatured('Article', VSArray::keys($newsletter->getObjects('Article')));
             }
@@ -310,7 +310,7 @@ class VSNewsletterBackendController extends VSControllerBackend
         $objectId = $this->request->vs(4);
 
         try {
-            $this->model->removeObjects($newsletter->getId(), $object, array($objectId));
+            $this->model->removeObjects($newsletter->getId(), $object, [$objectId]);
 
             VSAlert::setSuccess(VSString::format($this->lang->t('newsletter_remove_object_success', 'Gỡ bỏ đối tượng cho bản tin <b>%s</b> thành công!')), $newsletter->getTitle());
         } catch (VSException $e) {

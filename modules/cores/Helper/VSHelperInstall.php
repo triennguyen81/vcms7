@@ -49,8 +49,8 @@ class VSHelperInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('path')->setVarchar(255)->addComment('Đường dẫn chức năng')
             ->addColumn('content')->setText()->addComment('Nội dung hướng dẫn')
             ->addStatus()->addCreatedAt()->addUpdatedAt()
-            ->addIndex(array('languages_id', 'path'))->unique()
-            ->addIndex(array('title', 'content'))->fullText()
+            ->addIndex(['languages_id', 'path'])->unique()
+            ->addIndex(['title', 'content'])->fullText()
             ->addForeignKey('languages_id', 'id', 'languages')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
         parent::_init();

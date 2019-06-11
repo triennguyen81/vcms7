@@ -55,8 +55,8 @@ class VSAccountingTransactionModel extends VSModelERP {
      }
 
      public function getOperatingCostByDateRange(VSDateTimeRange $dateRange, VSAccountingEntity $accounting = null) {
-         $joins = array();
-         $conditions = array();
+         $joins = [];
+         $conditions = [];
 
          if(null !== $accounting) {
              $joins[] = 'LEFT JOIN '.$this->_tableAccounting.' a
@@ -68,7 +68,7 @@ class VSAccountingTransactionModel extends VSModelERP {
              $modelPos = VSModel::load('Pos');
              $posIds = $modelPos->getIdsByUser($this->admin);
 
-             if(empty($posIds)) return array();
+             if(empty($posIds)) return [];
 
              $joins[] = 'LEFT JOIN '.$this->_tableAccounting.' a
                 ON a.'.$this->_prefixAccounting.'id = t.'.$this->_fieldPrefix.'accounting_id';
@@ -95,7 +95,7 @@ class VSAccountingTransactionModel extends VSModelERP {
             ORDER BY t.'.$this->_fieldPrefix.'date';
          $data = $this->query($sql);
 
-         $transactions = array();
+         $transactions = [];
          foreach($data as $row) {
              // Replace column value
              $row[$this->_fieldPrefix.'withdraw'] = $row['total_withdraw'];
@@ -111,8 +111,8 @@ class VSAccountingTransactionModel extends VSModelERP {
       * @param  VSAccountingEntity $accounting
       * @return array - List of transactions in account.
       */
-     public function getByAccounting(VSAccountingEntity $accounting, VSDateTimeRange $dateRange = null, $filters = array()) {
-         $conditions = array();
+     public function getByAccounting(VSAccountingEntity $accounting, VSDateTimeRange $dateRange = null, $filters = []) {
+         $conditions = [];
          $conditions[] = 't.'.$this->_fieldPrefix.'accounting_id = '.$accounting->getId();
          // For date range filter
          if(null === $dateRange) {
@@ -149,7 +149,7 @@ class VSAccountingTransactionModel extends VSModelERP {
             ORDER BY t.'.$this->_fieldPrefix.'date, t.'.$this->_fieldPrefix.'created_at';
         $data = $this->query($sql);
 
-        $transactions = array();
+        $transactions = [];
         foreach($data as $row) {
             $transaction = $this->parseEntity($row);
 
@@ -226,7 +226,7 @@ class VSAccountingTransactionModel extends VSModelERP {
       * @param  array   $data
       * @return VSAccountingTransactionEntity
       */
-     public function edit($transactionId = 0, $data = array()) {
+     public function edit($transactionId = 0, $data = []) {
          if(!empty($data['person_id'])) {
              try {
                  $person = $this->modelProfile->getItem($data['person_id']);
@@ -268,7 +268,7 @@ class VSAccountingTransactionModel extends VSModelERP {
       * @param  array $data
       * @return integer - Id of added object.
       */
-     public function add($data = array()) {
+     public function add($data = []) {
          if(!empty($data['person_id'])) {
              try {
                  $person = $this->modelProfile->getItem($data['person_id']);
@@ -301,7 +301,7 @@ class VSAccountingTransactionModel extends VSModelERP {
       * @return VSAccountingTransactionEntity
       */
      public function getLastByAccounting(VSAccountingEntity $accounting) {
-         $data = $this->get(array(),array(
+         $data = $this->get([],array(
              $this->_fieldPrefix.'accounting_id' => $accounting->getId()
          ),'ORDER BY '.$this->_primaryKey.' DESC');
 
@@ -357,10 +357,10 @@ class VSAccountingTransactionModel extends VSModelERP {
          $this->modelAdmin = VSModel::load('Admin');
          $this->modelProfile = VSModel::load('Profile');
 
-         $this->admin = VSAdmin::getInstance()->getAuthenticated();
+         $this->admin = VSAdmin::getAuthenticated();
      }
 
-     public function getAll($filters = array())
+     public function getAll($filters = [])
      {
          $joins = [];
          $conditions = [];
@@ -392,7 +392,7 @@ class VSAccountingTransactionModel extends VSModelERP {
              $modelPos = VSModel::load('Pos');
              $posIds = $modelPos->getIdsByUser($this->admin);
 
-             if(empty($posIds)) return array();
+             if(empty($posIds)) return [];
 
              $joins[] = 'LEFT JOIN '.$this->_tableAccounting.' a
                 ON a.'.$this->_prefixAccounting.'id = t.'.$this->_fieldPrefix.'accounting_id';
@@ -412,7 +412,7 @@ class VSAccountingTransactionModel extends VSModelERP {
             ORDER BY t.'.$this->_fieldPrefix.'date, t.'.$this->_fieldPrefix.'created_at';
         $data = $this->query($sql);
 
-        $transactions = array();
+        $transactions = [];
         foreach($data as $row) {
             $transaction = $this->parseEntity($row);
 

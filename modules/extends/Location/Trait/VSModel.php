@@ -12,7 +12,7 @@
 trait VSLocationModelTrait {
 
     public function loadAreas(VSEntity $location = null) {
-        if(null === $location) return array();
+        if(null === $location) return [];
         $areas = $this->modelArea->getByLocation($location);
         $location->addParents($areas);
 
@@ -25,7 +25,7 @@ trait VSLocationModelTrait {
         }
 
         $objectType = VSModule::parseName($object);
-        $data = $this->get(array(),array(
+        $data = $this->get([],array(
             $this->_fieldPrefix.'object_type' => $objectType,
             $this->_fieldPrefix.'object_id' => $object->getId()
         ));

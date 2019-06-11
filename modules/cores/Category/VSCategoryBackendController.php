@@ -37,13 +37,13 @@ class VSCategoryBackendController extends VSControllerBackend
         $page    = $this->request->get('page');
 
         if (strlen($keyword) < 3) {
-            return VSJson::response(array());
+            return VSJson::response([]);
         }
 
         $rootCategory = $this->model->getRoot();
         $categories   = $this->model->suggest($keyword);
 
-        $result = array();
+        $result = [];
         foreach ($categories as $category) {
             if ($category->getParentId() == $rootCategory->getId()) {
                 continue;
@@ -89,7 +89,7 @@ class VSCategoryBackendController extends VSControllerBackend
     {
         VSJson::process(function () {
             $categories = $this->model->getModuleRootCategories();
-            $modules    = array();
+            $modules    = [];
             foreach ($categories as $id => $category) {
                 $modules[$id] = $category->getTitle();
             }
@@ -120,7 +120,7 @@ class VSCategoryBackendController extends VSControllerBackend
             $objectId   = $this->request->post('id');
 
             $modelCategoryObject = VSModel::load($this->model, 'Object');
-            $modelCategoryObject->addToItem(array($categoryId), $object, $objectId);
+            $modelCategoryObject->addToItem([$categoryId], $object, $objectId);
         });
     }
 
@@ -129,10 +129,11 @@ class VSCategoryBackendController extends VSControllerBackend
         $parentId    = $this->request->get('id');
         $level       = intval($this->request->get('level')) + 1;
         $categoryIds = VSArray::parseInt($this->request->get('categoryIds'));
+        $objectType = $this->request->get('objectType');
         $itemId      = $this->request->get('itemId');
         $catPrefix   = $this->request->get('catprefix');
 
-        $result = array('status' => true);
+        $result = ['status' => true];
 
         try {
             $categories     = $this->model->getChildren($parentId);
@@ -142,6 +143,7 @@ class VSCategoryBackendController extends VSControllerBackend
                 'categories'  => $categories,
                 'level'       => $level,
                 'categoryIds' => $categoryIds,
+                'objectType'    => $objectType,
                 'itemId'      => $itemId,
             ), false);
         } catch (VSException $e) {
@@ -215,14 +217,14 @@ class VSCategoryBackendController extends VSControllerBackend
         }
 
         $attributeModel      = VSModel::load('Attribute');
-        $attributeGroupModel = VSModel::load($attributeModel, 'Group');
+        $modelAttributeGroup = VSModel::load($attributeModel, 'Group');
 
         // In case the add form submited
         $data            = $this->request->post();
         $groupSelectedId = empty($data['attribute_group_select']) ? 0 : $data['attribute_group_select'];
 
-        $attributeCategoryGroupIds = VSArray::keys($attributeGroupModel->getByModule('Category'));
-        $attributeGroups           = $attributeGroupModel->getByModule($this->request->vs(2));
+        $attributeCategoryGroupIds = VSArray::keys($modelAttributeGroup->getByModule('Category'));
+        $attributeGroups           = $modelAttributeGroup->getByModule($this->request->vs(2));
         foreach ($attributeGroups as $groupId => $attributeGroup) {
             if (!in_array($groupId, $attributeCategoryGroupIds)) {
                 unset($attributeGroups[$groupId]);
@@ -240,10 +242,10 @@ class VSCategoryBackendController extends VSControllerBackend
         if ($groupSelectedId) {
             try {
                 // Just make sure the group existed in database
-                $groupSelected = $attributeGroupModel->getItem($groupSelectedId);
+                $groupSelected = $modelAttributeGroup->getItem($groupSelectedId);
                 $attributes    = $attributeModel->getByGroupId($groupSelected->getId());
 
-                $attributeValues = array();
+                $attributeValues = [];
                 foreach ($attributes as $attribute) {
                     if (!isset($data['attribute_' . $attribute->getId()])) {
                         continue;
@@ -334,11 +336,11 @@ class VSCategoryBackendController extends VSControllerBackend
         }
 
         $attributeModel      = VSModel::load('Attribute');
-        $attributeGroupModel = VSModel::load($attributeModel, 'AttributeGroup');
+        $modelAttributeGroup = VSModel::load($attributeModel, 'AttributeGroup');
         $attributeItemModel  = VSModel::load($attributeModel, 'AttributeItem');
 
         // On adding action, group have been selected
-        $attributeGroup = $attributeGroupModel->getByObject($item);
+        $attributeGroup = $modelAttributeGroup->getByObject($item);
         // ddd($attributeGroup);
         if ($attributeGroup instanceof VSAttributeGroupEntity) {
             $attributeGroup->setObject($item);
@@ -353,8 +355,8 @@ class VSCategoryBackendController extends VSControllerBackend
         // In case the add form submited
         $data                      = $this->request->post();
         $groupSelectedId           = isset($data['attribute_group_select']) ? $data['attribute_group_select'] : 0;
-        $attributeCategoryGroupIds = VSArray::keys($attributeGroupModel->getByModule('Category'));
-        $attributeGroups           = $attributeGroupModel->getByModule($this->request->vs(2));
+        $attributeCategoryGroupIds = VSArray::keys($modelAttributeGroup->getByModule('Category'));
+        $attributeGroups           = $modelAttributeGroup->getByModule($this->request->vs(2));
         foreach ($attributeGroups as $groupId => $attributeGroup) {
             if (!VSArray::has($groupId, $attributeCategoryGroupIds)) {
                 unset($attributeGroups[$groupId]);
@@ -374,7 +376,7 @@ class VSCategoryBackendController extends VSControllerBackend
         if ($groupSelectedId) {
             try {
                 // Just make sure the group existed in database
-                $groupSelected   = $attributeGroupModel->getItem($groupSelectedId);
+                $groupSelected   = $modelAttributeGroup->getItem($groupSelectedId);
                 $attributes      = $attributeModel->getByGroupId($groupSelected->getId());
                 $attributeValues = [];
 
@@ -520,7 +522,7 @@ class VSCategoryBackendController extends VSControllerBackend
         $id     = $this->request->get('item_id');
         $module = $this->request->get('module');
 
-        $result = array('status' => true, 'message' => '');
+        $result = ['status' => true, 'message' => ''];
         try {
             $item = $this->model->getItem($id);
 
@@ -539,7 +541,7 @@ class VSCategoryBackendController extends VSControllerBackend
     public function editItem()
     {
         $categoryId = $this->request->get('category_id');
-        $result     = array('status' => true, 'message' => '');
+        $result     = ['status' => true, 'message' => ''];
 
         try {
             $category       = $this->model->getItem($categoryId);
@@ -557,7 +559,7 @@ class VSCategoryBackendController extends VSControllerBackend
 
     public function postEditItem()
     {
-        $result = array('status' => true, 'message' => '');
+        $result = ['status' => true, 'message' => ''];
         try {
             $id     = $this->request->post('item_id');
             $value  = $this->request->post('item_title');

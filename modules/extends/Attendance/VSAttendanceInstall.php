@@ -34,7 +34,7 @@
          $this->_setClass($this);
          $this->_setVersion('1.0.2'); // Declare current version of module, this should be version of module source code package
          $this->_setCMSVersion('7.5'); // Compatible version of CMS
-         $this->_setDependencies(array('Admin'));
+         $this->_setDependencies(['Admin']);
          parent::__construct();
      }
 

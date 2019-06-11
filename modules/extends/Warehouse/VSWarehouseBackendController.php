@@ -343,7 +343,7 @@ class VSWarehouseBackendController extends VSControllerERP
         $ignoreIds = $this->request->get('ignore_ids');
 
         $dataEvent = VSEvent::trigger('admin/warehouse/list');
-        $filters   = array();
+        $filters   = [];
         foreach ($dataEvent as $data) {
             $filters = VSArray::merge($data, $filters);
         }
@@ -357,7 +357,7 @@ class VSWarehouseBackendController extends VSControllerERP
 
         $warehouses = $this->model->getItems();
 
-        $result = array();
+        $result = [];
         foreach ($warehouses as $warehouse) {
             $a['id']   = $warehouse->getId();
             $a['text'] = $warehouse->getTitle();
@@ -471,7 +471,7 @@ class VSWarehouseBackendController extends VSControllerERP
     public function postDeleteTracking()
     {
         $trackingId = $this->request->post('tracking_id');
-        $result     = array('status' => true, 'message' => '');
+        $result     = ['status' => true, 'message' => ''];
 
         try {
             $this->modelTracking->start();
@@ -583,7 +583,7 @@ class VSWarehouseBackendController extends VSControllerERP
     {
 
         $dataEvent = VSEvent::trigger('admin/warehouse/list');
-        $filters   = array();
+        $filters   = [];
         foreach ($dataEvent as $data) {
             $filters = VSArray::merge($data, $filters);
         }
@@ -596,7 +596,7 @@ class VSWarehouseBackendController extends VSControllerERP
 
     // private function __getGroups()
     // {
-    //     $groups = array();
+    //     $groups = [];
     //
     //     $modelPermission = VSModel::load('Permission');
     //     $modelGroup      = VSModel::load($modelPermission, 'Group');

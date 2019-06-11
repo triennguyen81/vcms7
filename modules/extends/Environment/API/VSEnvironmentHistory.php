@@ -1,7 +1,7 @@
 <?php
 class VSEnvironmentHistory {
-    private $__factors = [];
-    // private $__factorStatistics = [];
+    private $__objects = [];
+    // private $__objectStatistics = [];
     private $__paging = null;
     private $__totalRecords = 0;
     private $__records = [];
@@ -9,7 +9,7 @@ class VSEnvironmentHistory {
     public function getRecords() {
         return $this->__records;
     }
-    
+
     public function addRecord(VSEnvironmentHistoryRecord $record) {
         $this->__records[] = $record;
 
@@ -32,30 +32,36 @@ class VSEnvironmentHistory {
         return $this;
     }
 
-    public static function create($factors = []) {
-        return new static($factors);
+    public static function create($objects = []) {
+        return new static($objects);
     }
 
-    // public function getFactorStatisticByFactor(VSEnvironmentObjectFactor $factor) {
-    //     return $this->__factorStatistics[$factor->getId()];
+    // public function getObjectStatisticByObject(VSEnvironmentObjectObject $object) {
+    //     return $this->__objectStatistics[$object->getId()];
     // }
 
-    public function __construct($factors = []) {
-        $this->addFactors($factors);
+    public function __construct($objects = []) {
+        $this->addObjects($objects);
     }
 
-    // public function addFactorStatistic(VSEnvironmentFactorStatistic $factorStatistic) {
-    //     $this->__factorStatistics[$factorStatistic->getId()] = $factorStatistic;
+    // public function addObjectStatistic(VSEnvironmentObjectStatistic $objectStatistic) {
+    //     $this->__objectStatistics[$objectStatistic->getId()] = $objectStatistic;
     //
     //     return $this;
     // }
 
-    public function getFactors() {
-        return $this->__factors;
+    public function getObjectById($id = 0) {
+        if(!isset($this->__objects[$id])) return null;
+
+        return $this->__objects[$id];
     }
 
-    public function addFactors($factors = []) {
-        $this->__factors = $factors;
+    public function getObjects() {
+        return $this->__objects;
+    }
+
+    public function addObjects($objects = []) {
+        $this->__objects = $objects;
 
         return $this;
     }

@@ -75,7 +75,7 @@ class VSOrderBackendController extends VSControllerBackend
             );
 
             $fieldNames  = VSArray::keys(current($data));
-            $columnNames = array();
+            $columnNames = [];
             foreach ($fieldNames as $fieldName) {
                 $columnNames[] = isset($maps[$fieldName]) ? $maps[$fieldName] : $fieldName;
             }
@@ -93,14 +93,14 @@ class VSOrderBackendController extends VSControllerBackend
      */
     public function last()
     {
-        $result = array('status' => true, 'message' => '');
+        $result = ['status' => true, 'message' => ''];
 
         $filters = array(
             'sort'  => $this->request->get('sort'),
             'order' => $this->request->get('order'),
         );
 
-        $orders = array();
+        $orders = [];
         try {
             $orders = $this->model->getAll($filters);
             $html   = $this->view->render('Order/list', array(
@@ -115,8 +115,8 @@ class VSOrderBackendController extends VSControllerBackend
             $result['message'] = $e->message();
         }
 
-        // $ordersUsers = array();
-        // $users       = array();
+        // $ordersUsers = [];
+        // $users       = [];
 
         // if (VSModule::checkInstall('User')) {
         //     $userModel   = VSModel::load('User');

@@ -55,7 +55,7 @@ class VSAccountingTransactionCategoryModel extends VSBinaryTree {
             SET '.$this->_prefixTransaction.'category_id = ?
             WHERE '.$this->_prefixTransaction.'category_id = ?';
 
-         $resultMoving = $this->query($sql, array($destination->getId(), $category->getId()));
+         $resultMoving = $this->query($sql, [$destination->getId(), $category->getId()]);
          if(false === $resultMoving) {
              throw new VSException(
                  'Có lỗi xảy ra trong quá trình chuyển giao dịch qua hạng mục mới',
@@ -96,7 +96,7 @@ class VSAccountingTransactionCategoryModel extends VSBinaryTree {
      }
 
      public function getByTitle($title = '') {
-         $data = $this->first(array(),array(
+         $data = $this->first([],array(
              $this->_fieldPrefix.'title' => $title
          ));
 
@@ -112,7 +112,7 @@ class VSAccountingTransactionCategoryModel extends VSBinaryTree {
       * @return array   - List of VSAccountingTransactionCategoryEntity
       */
      public function suggest($keyword = '', $limit = 30) {
-         if(empty(trim($keyword))) return array();
+         if(empty(trim($keyword))) return [];
 
          $sql = 'SELECT * FROM '.$this->_tableName.'
             WHERE '.$this->_fieldPrefix.'title LIKE '.$this->doQuote('%'.$keyword.'%').'
@@ -177,7 +177,7 @@ class VSAccountingTransactionCategoryModel extends VSBinaryTree {
              throw new VSException(__METHOD__.' - Key is empty');
          }
 
-         $data = $this->get(array(),array(
+         $data = $this->get([],array(
              $this->_fieldPrefix.'key' => $key
          ));
 

@@ -59,6 +59,7 @@ class VSControllerBackend extends VSController
         $this->view->addGlobal('REQUEST', $this->request);
         $this->view->addGlobal('SESSION', VSSession::getInstance());
         $this->view->addGlobal('STRING', VSString::getInstance());
+        $this->view->addGlobal('HTML', VSHTML::getInstance());
         $this->view->addGlobal('ADMIN', $this->admin);
 
         // Load helper
@@ -81,6 +82,13 @@ class VSControllerBackend extends VSController
         if (VSModule::checkInstall('Booking')) {
             $modelBooking = VSModel::load('Booking');
             $totalNewContacts += $modelBooking->countByStatus();
+        }
+
+        if (VSModule::checkInstall('Hospital')) {
+            $modelHospital = VSModel::load('Hospital');
+            $modelHospitalBooking = VSModel::load($modelHospital, 'Booking');
+
+            $totalNewContacts += $modelHospitalBooking->countByStatus();
         }
 
         if (VSSetting::s('banner_show_not_approved', 0)) {
@@ -313,16 +321,6 @@ class VSControllerBackend extends VSController
      */
     public function finalize()
     {
-        // Auto get paging variable
-        if (!empty($this->model) && method_exists($this->model, 'getPagingElements') && $paging = $this->model->getPagingElements()) {
-            $this->view->addGlobal('paging', $paging);
-
-            $params = VSArray::removeKeys($this->request->get(), ['vs', 'page']);
-            if (!empty($params)) {
-                $this->view->addGlobal('paramString', VSURL::serialize($params));
-            }
-
-        }
 
         if (VSString::has($this->request->vs(1), 'post')) {
             $item = $this->_checkRequestId();
@@ -336,9 +334,6 @@ class VSControllerBackend extends VSController
             }
 
         }
-
-        // Load all requested files
-        $fileHandler = VSFileHandler::load();
     }
 
     /**
@@ -394,7 +389,7 @@ class VSControllerBackend extends VSController
         if(!empty(VSRequest::get('return'))) {
             VSRedirect::to(VSRequest::get('return'));
         }
-        
+
         VSRedirect::to(VSRequest::referrer());
     }
 
@@ -569,13 +564,13 @@ class VSControllerBackend extends VSController
             $item = $model->getItem($id);
         } catch (VSException $e) {
             VSAlert::setError($e->message());
-            VSRedirect::to($this->request->vs(0));
+            VSRedirect::to(VSRequest::referrer());
         }
 
         if ($item->hasField('lang')) {
             // if access object wrong lang
             if ($item->getLang() != $this->lang->getContentLanguage()->getCode()) {
-                VSRedirect::to($this->request->vs(0));
+                VSRedirect::to(VSRequest::referrer());
             }
         }
 

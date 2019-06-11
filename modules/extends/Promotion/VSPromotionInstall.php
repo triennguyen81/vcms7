@@ -57,7 +57,7 @@ class VSPromotionInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('value')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment('Giá trị khuyến mãi')
                 ->addSlug()->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addIndex('title')->fulltext()
-                ->addIndex(array('start', 'end'))
+                ->addIndex(['start', 'end'])
         /**
          * Promotion coupon code table.
          */
@@ -100,7 +100,7 @@ class VSPromotionInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('promotion_id')->setInt(11)->notNull()->unsigned()->addComment('Id promotion')
                 ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến promotion')
                 ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến promotion')
-                ->addIndex(array('promotion_id', 'object_type', 'object_id'))->unique()
+                ->addIndex(['promotion_id', 'object_type', 'object_id'])->unique()
                 ->addForeignKey('promotion_id', 'id', 'promotions')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         /**
          * Store quantities for promotion with quantity type
@@ -109,7 +109,7 @@ class VSPromotionInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('promotion_id')->setInt(11)->notNull()->unsigned()->addComment('Id promotion')
                 ->addColumn('type')->setTinyInt(1)->notNull()->unsigned()->addComment('Hình thức áp dụng')
                 ->addColumn('quantity')->setInt(11)->notNull()->unsigned()->addComment('Số lượng sản phẩm áp dụng chương trình')
-                ->addIndex(array('promotion_id'))->unique()
+                ->addIndex(['promotion_id'])->unique()
                 ->addForeignKey('promotion_id', 'id', 'promotions')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         /**
          * Version 1.2
@@ -131,21 +131,21 @@ class VSPromotionInstall extends VSInstaller implements VSInstallerInterface
             //     ->addColumn('code_id')->setInt(11)->notNull()->unsigned()->addComment('Id promotion')
             //     ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến coupon code')
             //     ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến coupon code')
-            //     ->addIndex(array('code_id', 'object_type', 'object_id'))->unique()
+            //     ->addIndex(['code_id', 'object_type', 'object_id'])->unique()
             //     ->addForeignKey('code_id', 'id', 'promotion_coupon_codes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             ->addTable('promotion_coupon_code_limit')
-                ->addIndex(array('code_id'))->unique()
+                ->addIndex(['code_id'])->unique()
             ->addTable('promotions_discount_products')
                 ->addColumn('promotion_id')->setInt(11)->notNull()->unsigned()->addComment('Id chương trình khuyến mãi')
                 ->addColumn('product_id')->setInt(11)->unsigned()->notNull()->addComment('ID của sản phẩm được chọn giảm giá')
-                ->addIndex(array('promotion_id', 'product_id'))->unique()
+                ->addIndex(['promotion_id', 'product_id'])->unique()
                 ->addForeignKey('promotion_id', 'id', 'promotions')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('product_id', 'id', 'products')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             ->addTable('promotions_products_quantities')
                 ->addColumn('promotion_id')->setInt(11)->notNull()->unsigned()->addComment('Id chương trình khuyến mãi')
                 ->addColumn('product_id')->setInt(11)->unsigned()->notNull()->addComment('ID của sản phẩm thuộc nhóm giảm giá')
                 ->addColumn('quantity')->setInt(11)->notNull()->unsigned()->addComment('Số lượng sản phẩm áp dụng chương trình')
-                ->addIndex(array('promotion_id', 'product_id'))->unique()
+                ->addIndex(['promotion_id', 'product_id'])->unique()
                 ->addForeignKey('promotion_id', 'id', 'promotions')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('product_id', 'id', 'products')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;

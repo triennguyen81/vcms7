@@ -43,7 +43,7 @@ class VSJsonPublicController extends VSControllerPublic
         $moduleName = ucfirst($module);
         $className   = VS . $moduleName.'PublicJson';
 
-        $jsonModulePath = $path . $moduleName . DS . 'Json' . DS . $className . PHP_EXT;
+        $jsonModulePath = VSModule::getPath($moduleName) . DS . 'Json' . DS . $className . PHP_EXT;
 
         if (!VSFile::exists($jsonModulePath)) {
             throw new VSException(__METHOD__ . ' - JSON Controller file not found: ' . $jsonModulePath);

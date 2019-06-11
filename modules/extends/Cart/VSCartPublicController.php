@@ -85,7 +85,7 @@ class VSCartPublicController extends VSControllerPublic
                     if (VSSetting::s('cart_recommended_bought_product', 0) == 1) {
                         $modelOrder     = VSModel::load('Order');
                         $productIds     = $modelOrder->getUserBoughtProductIds($user);
-                        $boughtProducts = $this->modelProduct->getByIds($productIds, array('limit' => $productLimit));
+                        $boughtProducts = $this->modelProduct->getByIds($productIds, ['limit' => $productLimit]);
                     }
                 }
             }
@@ -96,9 +96,9 @@ class VSCartPublicController extends VSControllerPublic
                     // Get more products to let quantity same as limit
                     $filters = array(
                         'limit'      => $productLimit - $productQuantity,
-                        'visibility' => array(VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH),
-                        // 'sort'       => array('bought' => 'DESC'),
-                        'virtual'    => array('Product'),
+                        'visibility' => [VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH],
+                        // 'sort'       => ['bought' => 'DESC'],
+                        'virtual'    => ['Product'],
                     );
 
                     $boughtProducts += $this->modelProduct->getAll($filters);

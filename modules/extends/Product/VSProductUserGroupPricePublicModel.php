@@ -21,14 +21,14 @@ class VSProductUserGroupPricePublicModel extends VSModelPublic {
       * @param  array  $products
       * @return array - List of prices.
       */
-     public function loadForProducts($products = array()) {
+     public function loadForProducts($products = []) {
          if(VSSetting::s('product_use_user_group_price',0)==0 || empty($products)) return;
 
          $sql = "SELECT * FROM ".$this->_tableName.
             " WHERE ".$this->_fieldPrefix."product_id IN (".VSString::implode(",",VSArray::keys($products)).")";
         $data = $this->query($sql);
 
-        $prices = array();
+        $prices = [];
         foreach($data as $row) {
             $price = $this->parseEntity($row);
             $product = $products[$price->getProductId()];

@@ -14,7 +14,7 @@ class VSPermissionGroupModel extends VSModelBackend
    protected $_tableName   = TABLE_PREFIX . 'groups';
    protected $_primaryKey  = 'groups_id';
    protected $_fieldPrefix = 'groups_';
-   protected $_groups = array();
+   protected $_groups = [];
 
    protected $_tableGroupPermission = TABLE_PREFIX.'groups_permissions';
    protected $_groupPermissionPrefix = 'groups_permissions_';
@@ -37,7 +37,7 @@ class VSPermissionGroupModel extends VSModelBackend
 
        $sql =   'DELETE FROM '.$this->_tableGroupPermission.' '.
                 'WHERE '.$this->_groupPermissionPrefix.'group_id = ? AND '.$this->_groupPermissionPrefix.'permission_id=?';
-       $result = $this->query($sql,array($groupId,$permissionId));
+       $result = $this->query($sql,[$groupId,$permissionId]);
 
        if(empty($result)) {
            throw new VSException(
@@ -56,7 +56,7 @@ class VSPermissionGroupModel extends VSModelBackend
        $sql =   'INSERT INTO '.$this->_tableGroupPermission.' '.
                 '('.$this->_groupPermissionPrefix.'group_id,'.$this->_groupPermissionPrefix.'permission_id) '.
                 'VALUES (?,?)';
-       $gpId = $this->query($sql,array($groupId,$permissionId));
+       $gpId = $this->query($sql,[$groupId,$permissionId]);
 
        if(empty($gpId)) {
            throw new VSException(
@@ -84,14 +84,14 @@ class VSPermissionGroupModel extends VSModelBackend
     return $group;
    }
 
-   public function getAll($filters = array())
+   public function getAll($filters = [])
    {
-       $conditions = array();
+       $conditions = [];
        foreach($filters as $field => $value) {
            $conditions[$this->_fieldPrefix.$field] = $value;
        }
 
-       $data = $this->get(array(), $conditions, 'ORDER BY '.$this->_fieldPrefix.'title');
+       $data = $this->get([], $conditions, 'ORDER BY '.$this->_fieldPrefix.'title');
        return $this->parseEntities($data);
    }
 }

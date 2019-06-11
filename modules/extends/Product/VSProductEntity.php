@@ -23,7 +23,7 @@ class VSProductEntity extends VSEntity
     private $__userGroupPrices = [];
     /**
      * Store custom attributes and theirs values
-     * @var array( key => value )
+     * @var [ key => value ]
      */
     private $__attributes = [];
     /**

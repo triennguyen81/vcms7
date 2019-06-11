@@ -8,7 +8,7 @@
  * @version 1.0
  */
 interface VSShippingInterface {
-    public function calculate($data = array());
+    public function calculate($data = []);
     public function getAreas($areaId = 0, $customVar = null);
     public function getProvinces();
 }

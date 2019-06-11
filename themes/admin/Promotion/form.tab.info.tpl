@@ -16,7 +16,7 @@
                         <div class="input-group-addon">
                             <i class="fa fa-calendar"></i>
                         </div>
-                        <input {% if promotion is defined %}value="{{ promotion.getStart|date('d/m/Y') }}" {% endif %}type="text" name="start_date" class="datepicker form-control" placeholder="{{ SETTING.s('datetime_date_format'," dd/mm/yyyy ") }}" />
+                        <input {% if promotion is defined %}value="{{ promotion.getStart|date('d/m/Y') }}" {% endif %}type="text" name="start_date" class="daterange-picker form-control" placeholder="{{ SETTING.s('datetime_date_format'," dd/mm/yyyy ") }}" />
                     </div>
                 </div>
                 <div class="form-group col-md-6">
@@ -25,7 +25,7 @@
                         <div class="input-group-addon">
                             <i class="fa fa-calendar"></i>
                         </div>
-                        <input {% if promotion is defined %}value="{{ promotion.getEnd|date('d/m/Y') }}" {% endif %}type="text" name="end_date" class="datepicker form-control" placeholder="{{ SETTING.s('datetime_date_format'," dd/mm/yyyy ") }}" />
+                        <input {% if promotion is defined %}value="{{ promotion.getEnd|date('d/m/Y') }}" {% endif %}type="text" name="end_date" class="daterange-picker form-control" placeholder="{{ SETTING.s('datetime_date_format'," dd/mm/yyyy ") }}" />
                     </div>
                 </div>
             </div>

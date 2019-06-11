@@ -39,11 +39,11 @@ class VSSeoPublicModel extends VSModelPublic {
 
     //  public function getAll($loadUsers = false)
     //  {
-    //      $elements = array();
-    //      $data     = $this->getPaging($elements);
+    //      $elements = [];
+    //      $data     = $this->getPagingData($elements);
      //
-    //      $coinAccounts = array();
-    //      $userIds = array();
+    //      $coinAccounts = [];
+    //      $userIds = [];
     //      foreach($data as $row) {
     //          $coinAccount = $this->parseEntity($row);
     //          $coinAccounts[$coinAccount->getId()] = $coinAccount;

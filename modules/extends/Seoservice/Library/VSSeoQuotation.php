@@ -41,7 +41,7 @@ class VSSeoQuotation {
      * @param  array  $data
      * @return float
      */
-    public static function calculatePrice($data = array()) {
+    public static function calculatePrice($data = []) {
         $words = explode(' ', trim($data['keyword']));
         $shortedDifficulty = 8-count($words);
 

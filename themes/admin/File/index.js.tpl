@@ -1,27 +1,27 @@
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 {% include 'File/form.upload.js.tpl' %}
 <script>
-blockPage();
+$vsAdmin.blockPage();
 
 var $page = 1;
 $(window).scroll(function() {
     if($(window).scrollTop() + $(window).height() == $(document).height()) {
-        blockPage('<h1>{% lang file_loading_more = 'Đang tải thêm file...' %}</h1>');
+        $vsAdmin.blockPage('<h1>{% lang file_loading_more = 'Đang tải thêm file...' %}</h1>');
 
         $vsAdmin.post('{{ MODULE_URL }}loadpage',{
             data: {
-                folder_id: {{ currentFolder.getId }},
+                folder_id: {{ currentFolder.getId?currentFolder.getId:0 }},
                 page: $page
             },
             success: function($response) {
                 $('#file-browser-body').append($response.html);
                 $vsAdmin.initCheck();
                 $vsAdmin.initCheckAll('#form-multi-update-file', '#chk-all-file', '.chk-file');
-                unBlockPage();
+                $vsAdmin.unblockPage();
             },
             fail: function($response) {
                 notie.alert(3, $response.message, 3);
-                unBlockPage();
+                $vsAdmin.unblockPage();
             }
         });
 
@@ -30,7 +30,7 @@ $(window).scroll(function() {
 });
 
 $(document).ready(function() {
-    unBlockPage();
+    $vsAdmin.unblockPage();
 
     $("#sticker").sticky({topSpacing: 50, zIndex: 999});
     $vsAdmin.initCheckAll('#form-multi-update-file', '#chk-all-file', '.chk-file');

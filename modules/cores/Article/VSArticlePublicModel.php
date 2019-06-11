@@ -31,6 +31,21 @@ class VSArticlePublicModel extends VSModelPublic
 
     private $__virtualFilters = [];
 
+    public function getRandomByCategory(VSCategoryEntity $category, $limit = 0) {
+        // Get list of random article id
+        $sql = 'SELECT '.$this->_prefixCategory.'object_id AS id FROM '.$this->_tableCategory.'
+            WHERE '.$this->_prefixCategory.'object_type = '.$this->doQuote('Article').'
+                AND '.$this->_prefixCategory.'category_id = '.$category->getId().'
+            ORDER BY RAND() LIMIT 0, '.intval($limit);
+        $data = $this->query($sql);
+
+        if(empty($data)) return [];
+        $ids = VSArray::flatten($data);
+        if(empty($ids)) return [];
+
+        return $this->getByIds($ids);
+    }
+
     public function getCategoryRss(VSCategoryEntity $category, $limit = 0)
     {
         // Make default limit
@@ -97,7 +112,7 @@ class VSArticlePublicModel extends VSModelPublic
         if (empty($filters['sort'])) {
             $sql .= 'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_fieldPrefix . 'published_at DESC';
         } else {
-            $sql .= 'ORDER BY ' . $this->_buildSortQuery($filters['sort']);
+            $sql .= $this->_buildSortQuery($filters['sort']);
         }
 
         $paging = true;
@@ -186,7 +201,7 @@ class VSArticlePublicModel extends VSModelPublic
         // Default sorting
         $order = 'ORDER BY a.' . $this->_fieldPrefix . 'published_at DESC,' . $this->_primaryKey . ' DESC';
         if (!empty($sort)) {
-            $order = 'ORDER BY ' . $this->_buildSortQuery($sort);
+            $order = $this->_buildSortQuery($sort);
         }
 
         $sql .= ' ' . $order;
@@ -269,6 +284,8 @@ class VSArticlePublicModel extends VSModelPublic
 
         if (!empty($filters['status'])) {
             $conditions[] = 'a.' . $this->_fieldPrefix . 'status = ' . intval($filters['status']);
+        } else {
+            $conditions[] = 'a.'.$this->_fieldPrefix.'status = 1';
         }
 
         $conditions[] = 'a.' . $this->_fieldPrefix . 'published_at <= '
@@ -277,7 +294,7 @@ class VSArticlePublicModel extends VSModelPublic
         if (empty($filters['sort'])) {
             $order .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC, ' . $this->_fieldPrefix . 'published_at DESC';
         } else {
-            $order .= ' ORDER BY ' . $this->_buildSortQuery($filters['sort']);
+            $order .= ' ' . $this->_buildSortQuery($filters['sort']);
         }
 
         $sql = [];
@@ -295,7 +312,7 @@ class VSArticlePublicModel extends VSModelPublic
         if (empty($filters['sort'])) {
             $orderMain .= ' ORDER BY l.' . $this->_fieldPrefix . 'order DESC, l.' . $this->_fieldPrefix . 'published_at DESC';
         } else {
-            $orderMain .= ' ORDER BY ' . $this->_buildSortQuery($filters['sort'], 'l.');
+            $orderMain .= ' ' . $this->_buildSortQuery($filters['sort'], 'l.');
         }
 
         $articleSQL = 'SELECT l.* FROM (' . VSString::implode(' UNION ALL ', $sql, '(%s)') . ') AS l '.$orderMain;
@@ -317,16 +334,18 @@ class VSArticlePublicModel extends VSModelPublic
      */
     private function __addCategories(VSArticleEntity $article)
     {
-        $modelCategory       = VSModel::load('Category');
-        $modelCategoryObject = VSModel::load($modelCategory, 'Object');
-
-        $moduleName = 'Article';
+        $moduleName = 'article';
         if ($this->_entity->hasField('virtual')) {
             $moduleName = $article->getVirtual();
         }
 
+        if(!VSSetting::s($moduleName.'_show_categories',0)) return;
+
+        $modelCategory       = VSModel::load('Category');
+        $modelCategoryObject = VSModel::load($modelCategory, 'Object');
+
         $categories = $modelCategory->getByModule($moduleName);
-        $modelCategoryObject->mapItems(array($article->getId() => $article), $categories);
+        $modelCategoryObject->mapItems([$article->getId() => $article], $categories);
     }
     /**
      * Overwrite method of parent.
@@ -359,7 +378,7 @@ class VSArticlePublicModel extends VSModelPublic
         }
 
         $vValues = [];
-        if (!is_array($values)) {
+        if (!is_[$values]) {
             $vValues[] = $values;
         } else {
             $vValues = $values;
@@ -380,7 +399,7 @@ class VSArticlePublicModel extends VSModelPublic
             'limit'         => $limit,
             'load_category' => $loadCategory,
             'ignore_ids'    => $ignoreIds,
-            'sort'          => array('published_at' => 'DESC'),
+            'sort'          => ['published_at' => 'DESC'],
             'paging'        => $paging,
         );
 
@@ -524,7 +543,7 @@ class VSArticlePublicModel extends VSModelPublic
         if (empty($filters['sort'])) {
             $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_fieldPrefix . 'published_at DESC';
         } else {
-            $sql .= ' ORDER BY ' . $this->_buildSortQuery($filters['sort']);
+            $sql .= ' ' . $this->_buildSortQuery($filters['sort']);
         }
 
         if (empty($filters['limit'])) {
@@ -577,7 +596,7 @@ class VSArticlePublicModel extends VSModelPublic
         }
 
         $result = $this->get(
-            array($this->_primaryKey),
+            [$this->_primaryKey],
             $arrWhere,
             'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' .
             $this->_fieldPrefix . 'published_at DESC LIMIT 0,1'
@@ -685,7 +704,7 @@ class VSArticlePublicModel extends VSModelPublic
             // Default sorting
             $order = 'ORDER BY a.' . $this->_fieldPrefix . 'order DESC, a.' . $this->_fieldPrefix . 'published_at DESC';
             if (!empty($filters['sort'])) {
-                $order = 'ORDER BY ' . $this->_buildSortQuery($filters['sort']);
+                $order = $this->_buildSortQuery($filters['sort']);
             }
         }
 
