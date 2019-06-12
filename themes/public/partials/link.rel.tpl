@@ -4,6 +4,9 @@
 * 2. Put the code {% include 'partials/link.rel.tpl' %} below <base> tag on the <head> of layout.tpl.
 * 3. Remember to remove the <link href="{{ CANONICAL }}" rel="canonical"> in layout.tpl.
 #}
+{% if SETTING.s('global_favicon', '') is not empty %}
+<link rel="icon" href="{{ ROOT_URL }}{{ SETTING.s('global_favicon', '') }}" type="image/png">
+{% endif %}
 <link href="{{ CANONICAL }}" rel="canonical">
 {# Uncomment this if there is AMP version enabled
 <link href="{{ AMP_URL }}" rel="amphtml">
