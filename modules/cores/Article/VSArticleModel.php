@@ -164,7 +164,7 @@ class VSArticleModel extends VSModelBackend
             AND ' . $this->_objectPrefix . 'object_id = ?';
 
         if (!empty($articleIds)) {
-            $sql .= ' AND ' . $this->_objectPrefix . 'article_id IN (' . VSString::implode(',', $articleIds) . ')';
+            $sql .= ' AND ' . $this->_objectPrefix . 'article_id IN (' . VSString::implode(',', VSArray::parseInt( $articleIds)) . ')';
         }
 
         $result = $this->query($sql, [$moduleName, $objectId]);
@@ -395,7 +395,7 @@ class VSArticleModel extends VSModelBackend
             'LEFT JOIN ' . $this->_categoryObjectTable . ' co ' .
             'ON co.' . $this->_categoryObjectPrefix . 'object_id = a.' . $this->_primaryKey . ' ' .
             'AND co.' . $this->_categoryObjectPrefix . 'object_type = ' . $this->doQuote('Article') . ' WHERE ';
-            $whereSql = 'co.' . $this->_categoryObjectPrefix . 'category_id IN (' . VSString::implode(',', $cateIds) . ') ';
+            $whereSql = 'co.' . $this->_categoryObjectPrefix . 'category_id IN (' . VSString::implode(',', VSArray::parseInt( $cateIds)) . ') ';
         }
 
         $hasTitleSearch = false;

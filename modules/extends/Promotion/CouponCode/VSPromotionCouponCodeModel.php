@@ -317,7 +317,7 @@ class VSPromotionCouponCodeModel extends VSModelBackend
 
         if (is_array($codeId)) {
             $sql = 'SELECT * FROM ' . $this->_tableObject . ' ' .
-            'WHERE ' . $this->_objectPrefix . 'code_id IN (' . implode(',', $codeId) . ') ' .
+            'WHERE ' . $this->_objectPrefix . 'code_id IN (' . implode(',', VSArray::parseInt( $codeId)) . ') ' .
             'AND ' . $this->_objectPrefix . 'object_type =' . $this->doQuote($moduleName);
             $data = $this->query($sql);
         } else {
@@ -364,7 +364,7 @@ class VSPromotionCouponCodeModel extends VSModelBackend
 
             // Get objects linked to coupon code
             // $sql = 'SELECT * FROM ' . $this->_tableObject . ' ' .
-            // 'WHERE ' . $this->_objectPrefix . 'code_id IN (' . implode(',', $codeIds) . ')';
+            // 'WHERE ' . $this->_objectPrefix . 'code_id IN (' . implode(',', VSArray::parseInt( $codeIds)) . ')';
 
             // $dataObject = $this->query($sql);
             // $listObject = [];
@@ -378,7 +378,7 @@ class VSPromotionCouponCodeModel extends VSModelBackend
             $sql        = 'SELECT ' .
             $this->_logsPrefix . 'code_id,' . $this->_logsPrefix . 'order_id ' .
             'FROM ' . $this->_tableLogs . ' ' .
-            'WHERE ' . $this->_logsPrefix . 'code_id IN (' . implode(',', $codeIds) . ')';
+            'WHERE ' . $this->_logsPrefix . 'code_id IN (' . implode(',', VSArray::parseInt( $codeIds)) . ')';
             $dataLogs = $this->query($sql);
             $listLogs = [];
 

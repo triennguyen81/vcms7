@@ -155,7 +155,7 @@ class VSFileFolderModel extends VSBinaryTree {
 
 		$sql = 'SELECT COUNT(*) AS file_quantity, ' . $this->_prefixFile . 'folder_id AS folder_id
             FROM ' . $this->_tableFile . '
-            WHERE ' . $this->_prefixFile . 'folder_id IN(' . VSString::implode(',', VSArray::keys($folders)) . ')
+            WHERE ' . $this->_prefixFile . 'folder_id IN (' . VSString::implode(',', VSArray::parseInt( VSArray::keys($folders))) . ')
             GROUP BY ' . $this->_prefixFile . 'folder_id';
 		$data = $this->query($sql);
 

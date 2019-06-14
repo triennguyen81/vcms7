@@ -158,7 +158,7 @@ class VSEmailModel extends VSModelBackend
         $sql = 'SELECT * FROM `' . $this->_tableName . '` ' .
         'LEFT JOIN `' . $this->_tableGroups . '` ' .
         'ON ' . $this->_primaryKey . '=' . $this->_groupsPrefix . 'email_id ' .
-        'WHERE ' . $this->_groupsPrefix . 'group_id IN (' . VSString::implode(',', VSArray::keys($groups)) . ') ' .
+        'WHERE ' . $this->_groupsPrefix . 'group_id IN (' . VSString::implode(',', VSArray::parseInt( VSArray::keys($groups))) . ') ' .
         'GROUP BY ' . $this->_primaryKey;
 
         $list = $this->query($sql);

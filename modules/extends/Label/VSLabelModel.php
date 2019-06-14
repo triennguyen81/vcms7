@@ -509,7 +509,7 @@ class VSLabelModel extends VSBinaryTree
         $sqlString = 'SELECT ' . $this->_tableObject . '.' . $this->_prefixObject . 'item_id ' .
         'FROM ' . $this->_tableObject . ' ' .
         'WHERE ' . $this->_prefixObject . 'object_type = ? ' .
-        'AND ' . $this->_prefixObject . 'labels_id IN (' . implode(',', $listLabelIds) . ')';
+        'AND ' . $this->_prefixObject . 'labels_id IN (' . implode(',', VSArray::parseInt( $listLabelIds)) . ')';
         $results = $this->query($sqlString, [$moduleName]);
         $data    = [];
 

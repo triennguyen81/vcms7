@@ -42,7 +42,7 @@ class VSLocationPublicModel extends VSModelPublic {
          $objectType = VSModule::parseName(VSArray::first($objects));
          $sql = 'SELECT * FROM '.$this->_tableName.'
             WHERE '.$this->_fieldPrefix.'object_type = '.$this->doQuote($objectType).'
-            AND '.$this->_fieldPrefix.'object_id IN ('.VSString::implode(',', VSArray::keys($objects)).')';
+            AND '.$this->_fieldPrefix.'object_id IN ('.VSString::implode(',', VSArray::parseInt( VSArray::keys($objects))).')';
 
          $data = $this->query($sql);
          $locations = [];

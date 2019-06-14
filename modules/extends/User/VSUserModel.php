@@ -89,7 +89,7 @@ class VSUserModel extends VSModelBackend
 
         $sql = 'DELETE FROM ' . $this->_tableGroup .
         ' WHERE ' . $this->_groupPrefix . 'user_id = ?' .
-        ' AND ' . $this->_groupPrefix . 'group_id IN(' . VSString::implode(',', $groupIds) . ')';
+        ' AND ' . $this->_groupPrefix . 'group_id IN (' . VSString::implode(',', VSArray::parseInt( $groupIds)) . ')';
 
         $result = $this->query($sql, [$userId]);
         if ($result === false) {

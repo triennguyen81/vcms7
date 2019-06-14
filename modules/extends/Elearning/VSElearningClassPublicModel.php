@@ -31,7 +31,7 @@ class VSElearningClassPublicModel extends VSModelPublic {
 
     public function getByProducts($products = [], $filters = []) {
         $sql = 'SELECT * FROM '.$this->_tableName.'
-            WHERE '.$this->_fieldPrefix.'product_id IN('.VSString::implode(',', VSArray::keys($products)).')';
+            WHERE '.$this->_fieldPrefix.'product_id IN ('.VSString::implode(',', VSArray::parseInt( VSArray::keys($products))).')';
 
         // Currently just prepare for dynamic sorting later with filters
         $order = ' ORDER BY '.$this->_fieldPrefix.'register_time, '.$this->_fieldPrefix.'start_time, '.$this->_fieldPrefix.'end_time';

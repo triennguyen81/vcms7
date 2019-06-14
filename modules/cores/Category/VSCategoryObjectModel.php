@@ -58,7 +58,7 @@ class VSCategoryObjectModel extends VSModelBackend
 
         $sql = 'DELETE FROM ' . $this->_tableName . ' WHERE ' .
         $this->_fieldPrefix . 'object_type=? ' .
-        'AND ' . $this->_fieldPrefix . 'object_id IN (' . VSString::implode(',', VSArray::keys($objects)) . ')';
+        'AND ' . $this->_fieldPrefix . 'object_id IN (' . VSString::implode(',', VSArray::parseInt( VSArray::keys($objects))) . ')';
 
         return $this->query($sql, [$moduleName]);
     }
@@ -132,7 +132,7 @@ class VSCategoryObjectModel extends VSModelBackend
         $objectIds = VSArray::keys($items);
         $sql       = 'SELECT * FROM ' . $this->_tableName . '
             WHERE ' . $this->_fieldPrefix . 'object_type = ' . $this->doQuote(current($items)->getModuleName()) . '
-            AND ' . $this->_fieldPrefix . 'object_id IN (' . implode(',', $objectIds) . ')' . '
+            AND ' . $this->_fieldPrefix . 'object_id IN (' . implode(',', VSArray::parseInt( $objectIds)) . ')' . '
             ORDER BY ' . $this->_fieldPrefix . 'category_id';
 
         $data = $this->query($sql);

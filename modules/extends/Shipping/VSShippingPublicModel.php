@@ -66,7 +66,7 @@ class VSShippingPublicModel extends VSModelPublic
         $condition   = [];
         $condition[] = 's.' . $this->_fieldPrefix . 'status = 1
              AND s.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) . '
-             AND sa.' . $this->_prefixShippingArea . 'area_id IN (' . VSString::trim(VSString::implode(',', $ids),',') . ')' . '
+             AND sa.' . $this->_prefixShippingArea . 'area_id IN (' . VSString::trim(VSString::implode(',', VSArray::parseInt( $ids)),',') . ')' . '
              AND s.' . $this->_fieldPrefix . 'visibility = ' . VSProductVisibility::NOT_INDIVIDUALLY;
 
         $sql .= ' WHERE ' . VSString::implode(' AND ', $condition) .' GROUP BY s.' . $this->_primaryKey;

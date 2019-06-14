@@ -373,7 +373,7 @@ class VSTagModel extends VSTag
             $sqlCount = 'SELECT '.$this->_prefixObject.'tags_id AS tag_id,
                 COUNT('.$this->_prefixObject.'tags_id) AS quantity
                 FROM '.$this->_tableObject.'
-                WHERE '.$this->_prefixObject.'tags_id IN ('.VSString::implode(',', $tagIds).')
+                WHERE '.$this->_prefixObject.'tags_id IN ('.VSString::implode(',', VSArray::parseInt( $tagIds)).')
                 GROUP BY '.$this->_prefixObject.'tags_id';
             $data = $this->query($sqlCount);
 

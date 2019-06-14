@@ -42,7 +42,7 @@ class VSSeoHreflangModel extends VSModelBackend
         if(empty($ids)) return [];
 
         $sql = 'SELECT * FROM '.$this->_tableName.'
-            WHERE '.$this->_fieldPrefix.'alternative_id IN ('.VSString::implode(',', $ids).')';
+            WHERE '.$this->_fieldPrefix.'alternative_id IN ('.VSString::implode(',', VSArray::parseInt( $ids)).')';
         $data = $this->query($sql);
 
         return $this->parseEntities($data);

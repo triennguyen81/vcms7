@@ -107,7 +107,7 @@ class VSFileModel extends VSFile
             LEFT JOIN ' . $this->_tableData . ' fd
                 ON fd.' . $this->_prefixData . 'file_id = f.' . $this->_primaryKey . '
             WHERE fd.' . $this->_prefixData . 'object_type = ' . $this->doQuote($object) . '
-            AND fd.' . $this->_prefixData . 'object_id IN (' . VSString::implode(',', $objectIds) . ')
+            AND fd.' . $this->_prefixData . 'object_id IN (' . VSString::implode(',', VSArray::parseInt( $objectIds)) . ')
             AND fd.' . $this->_prefixData . 'featured = 1';
         $data = $this->query($sql);
 
@@ -145,7 +145,7 @@ class VSFileModel extends VSFile
 
         $sql = 'SELECT * FROM ' . $this->_tableData . '
             WHERE ' . $this->_prefixData . 'object_type = ' . $this->doQuote($objectType) . '
-            AND ' . $this->_prefixData . 'object_id IN (' . VSString::implode(',', $objectIds) . ')';
+            AND ' . $this->_prefixData . 'object_id IN (' . VSString::implode(',', VSArray::parseInt( $objectIds)) . ')';
         $list = $this->query($sql);
 
         $listFileData = [];
@@ -172,7 +172,7 @@ class VSFileModel extends VSFile
             LEFT JOIN ' . $this->_tableData . ' fd
                 ON fd.' . $this->_prefixData . 'file_id = f.' . $this->_primaryKey . '
             WHERE fd.' . $this->_prefixData . 'object_type = ' . $this->doQuote($object) . '
-            AND fd.' . $this->_prefixData . 'object_id IN (' . VSString::implode(',', $objectIds) . ')';
+            AND fd.' . $this->_prefixData . 'object_id IN (' . VSString::implode(',', VSArray::parseInt( $objectIds)) . ')';
 
         if (!defined('VS_ADMIN')) {
             $sql .= ' AND fd.' . $this->_prefixData . 'is_approved = 1';

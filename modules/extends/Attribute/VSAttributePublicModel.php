@@ -90,7 +90,7 @@ class VSAttributePublicModel extends VSModelPublic
 
         $sql = 'SELECT * FROM ' . $this->_tableObject . '
             WHERE ' . $this->_objectPrefix . 'object_type = ?
-            AND ' . $this->_objectPrefix . 'object_id IN (' . implode(',', $objectIds) . ')';
+            AND ' . $this->_objectPrefix . 'object_id IN (' . implode(',', VSArray::parseInt( $objectIds)) . ')';
 
         $data = $this->query($sql, [$moduleName]);
 

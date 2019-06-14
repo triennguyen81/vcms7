@@ -151,7 +151,7 @@ class VSTag extends VSModelBackend
         'LEFT JOIN ' . $this->_tableObject . ' tobj ' .
         'ON t.' . $this->_primaryKey . ' = ' . $this->_prefixObject . $this->_primaryKey . ' ' .
         'WHERE ' . $this->_prefixObject . 'object_type=? ' .
-        'AND ' . $this->_prefixObject . 'item_id IN (' . implode(',', $objectIds) . ')';
+        'AND ' . $this->_prefixObject . 'item_id IN (' . implode(',', VSArray::parseInt( $objectIds)) . ')';
 
         $data = $this->query($sql, array($moduleName));
 

@@ -37,7 +37,7 @@ class VSUserGroupModel extends VSModelBackend
 
         $sql = 'SELECT g.*, ug.' . $this->_userPrefix . 'user_id FROM ' . $this->_tableName . ' g ' .
         'LEFT JOIN ' . $this->_tableUser . ' ug ON ug.' . $this->_userPrefix . 'group_id=g.' . $this->_primaryKey . ' ' .
-        'WHERE ug.' . $this->_userPrefix . 'user_id IN(' . VSString::implode(',', VSArray::keys($users)) . ')';
+        'WHERE ug.' . $this->_userPrefix . 'user_id IN (' . VSString::implode(',', VSArray::parseInt( VSArray::keys($users))) . ')';
         $data = $this->query($sql);
 
         $groups = [];

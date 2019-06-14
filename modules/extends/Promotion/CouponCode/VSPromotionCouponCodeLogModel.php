@@ -67,7 +67,7 @@ class VSPromotionCouponCodeLogModel extends VSModelBackend
         if (is_array($orderId)) {
             $sql = 'SELECT ' . $this->_fieldPrefix . 'code_id,' . $this->_fieldPrefix . 'order_id ' .
             'FROM ' . $this->_tableName . ' ' .
-            'WHERE ' . $this->_fieldPrefix . 'order_id IN (' . implode(',', $orderId) . ')';
+            'WHERE ' . $this->_fieldPrefix . 'order_id IN (' . implode(',', VSArray::parseInt( $orderId)) . ')';
             $data  = $this->query($sql);
             $codes = $codeIds = [];
 
@@ -79,7 +79,7 @@ class VSPromotionCouponCodeLogModel extends VSModelBackend
             if (!empty($codes)) {
                 // Get objects linked to coupon code
                 $sql = 'SELECT * FROM ' . $this->_tableCouponCodeObject . ' ' .
-                'WHERE ' . $this->_couponCodeObjectPrefix . 'code_id IN (' . implode(',', $codeIds) . ')';
+                'WHERE ' . $this->_couponCodeObjectPrefix . 'code_id IN (' . implode(',', VSArray::parseInt( $codeIds)) . ')';
 
                 $dataObject = $this->query($sql);
                 $listObject = [];

@@ -54,7 +54,7 @@ class VSEmailGroupModel extends VSModelBackend
         }
 
         $sql = 'SELECT * FROM `' . $this->_tableEmailsGroups . '` ' .
-        'WHERE ' . $this->_emailsGroupsPrefix . 'email_id IN (' . VSString::implode(',', VSArray::keys($emails)) . ') ';
+        'WHERE ' . $this->_emailsGroupsPrefix . 'email_id IN (' . VSString::implode(',', VSArray::parseInt( VSArray::keys($emails))) . ') ';
 
         $list     = $this->query($sql);
         $groupIds = [];
@@ -77,7 +77,7 @@ class VSEmailGroupModel extends VSModelBackend
         }
 
         $sql = 'SELECT * FROM `' . $this->_tableTasksGroups . '` ' .
-        'WHERE ' . $this->_tasksGroupsPrefix . 'task_id IN (' . VSString::implode(',', VSArray::keys($tasks)) . ') ';
+        'WHERE ' . $this->_tasksGroupsPrefix . 'task_id IN (' . VSString::implode(',', VSArray::parseInt( VSArray::keys($tasks))) . ') ';
 
         $list     = $this->query($sql);
         $groupIds = [];
@@ -104,7 +104,7 @@ class VSEmailGroupModel extends VSModelBackend
         // Remove first
         $deleteSql = 'DELETE FROM `' . $this->_tableEmailsGroups . '` ' .
         'WHERE ' . $this->_emailsGroupsPrefix . 'group_id=? ' .
-        'AND ' . $this->_emailsGroupsPrefix . 'email_id IN (' . VSString::implode(',', $emailIds) . ')';
+        'AND ' . $this->_emailsGroupsPrefix . 'email_id IN (' . VSString::implode(',', VSArray::parseInt( $emailIds)) . ')';
         $this->query($deleteSql, [$groupId]);
 
         // Start building mass insert query

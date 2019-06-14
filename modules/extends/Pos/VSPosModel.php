@@ -880,7 +880,7 @@ class VSPosModel extends VSModelERP
         if(empty($poss)) return null;
 
         $sql = 'SELECT * FROM ' . $this->_tableRole . '
-            WHERE ' . $this->_prefixRole . 'pos_id IN (' . VSString::implode(',', VSArray::keys($poss)) . ')';
+            WHERE ' . $this->_prefixRole . 'pos_id IN (' . VSString::implode(',', VSArray::parseInt( VSArray::keys($poss))) . ')';
         $data = $this->query($sql);
 
         foreach ($data as $row) {

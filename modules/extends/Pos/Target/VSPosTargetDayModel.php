@@ -67,7 +67,7 @@ class VSPosTargetDayModel extends VSModelBackend {
          if(empty($targets) || null === $dateRange) return [];
 
          $sql = 'SELECT * FROM '.$this->_tableName.'
-            WHERE '.$this->_fieldPrefix.'target_id IN ('.VSString::implode(',', VSArray::keys($targets)).')
+            WHERE '.$this->_fieldPrefix.'target_id IN ('.VSString::implode(',', VSArray::parseInt( VSArray::keys($targets))).')
             AND ('.$this->_fieldPrefix.'date BETWEEN '.$this->doQuote($dateRange->getStartDate()->format('Y-m-d')).'
             AND '.$this->doQuote($dateRange->getEndDate()->format('Y-m-d')).')';
          $data = $this->query($sql);

@@ -188,7 +188,7 @@ class VSPromotionPublicModel extends VSModelPublic
                 ON p.' . $this->_primaryKey . ' = cc.' . $this->_prefixCouponCode . 'promotion_id
             LEFT JOIN ' . $this->_tableLimit . ' cl
                 ON cl.' . $this->_limitPrefix . 'code_id = cc.' . $this->_prefixCouponCode . 'id
-            WHERE po.' . $this->_prefixObject . 'object_id IN (' . VSString::implode(',', $productIds) . ')
+            WHERE po.' . $this->_prefixObject . 'object_id IN (' . VSString::implode(',', VSArray::parseInt( $productIds)) . ')
                 AND po.' . $this->_prefixObject . 'object_type = ' . $this->doQuote('Product') . '
                 AND cc.' . $this->_prefixCouponCode . 'type = ' . VSPromotionCouponCodeType::PUBLIC_MCODE . '
                 AND p.' . $this->_fieldPrefix . 'start < NOW()
@@ -358,7 +358,7 @@ class VSPromotionPublicModel extends VSModelPublic
     //
     //      // Load products for earning coin promotion
     //      $sqlProduct = 'SELECT * FROM '.$this->_tableObject.
-    //         ' WHERE '.$this->_prefixObject.'promotion_id IN('.VSString::implode(',', VSArray::keys($promotions)).')';
+    //         ' WHERE '.$this->_prefixObject.'promotion_id IN ('.VSString::implode(',', VSArray::parseInt( VSArray::keys($promotions))).')';
     //      $dataProduct = $this->query($sqlProduct);
     //      foreach($dataProduct as $row) {
     //          $promotions[$row[$this->_prefixObject.'promotion_id']]->addObjectId('Product',$row[$this->_prefixObject.'object_id']);

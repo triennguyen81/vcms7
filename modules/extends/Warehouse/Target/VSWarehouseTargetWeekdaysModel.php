@@ -102,7 +102,7 @@ class VSWarehouseTargetWeekdaysModel extends VSModelBackend
         }
 
         $sql = 'SELECT * FROM ' . $this->_tableName . '
-            WHERE ' . $this->_fieldPrefix . 'tracking_id IN (' . VSString::implode(',', VSArray::keys($trackings)) . ')';
+            WHERE ' . $this->_fieldPrefix . 'tracking_id IN (' . VSString::implode(',', VSArray::parseInt( VSArray::keys($trackings))) . ')';
         $data = $this->query($sql);
 
         $weekdaysTargets = [];

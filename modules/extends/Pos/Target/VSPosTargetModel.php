@@ -152,7 +152,7 @@ class VSPosTargetModel extends VSModelBackend
         if(!$this->admin->hasPermission('pos/owner')) {
             $modelPos = VSModel::load('Pos');
             $posIds = $modelPos->getIdsByUser($this->admin);
-            $conditions[] = 't.'.$this->_fieldPrefix.'pos_id IN ('.VSString::implode(',',$posIds).')';
+            $conditions[] = 't.'.$this->_fieldPrefix.'pos_id IN ('.VSString::implode(',', VSArray::parseInt($posIds)).')';
         }
 
         $sql = 'SELECT t.*, SUM(tw.' . $this->_prefixTargetWeekdays . 'monday) AS ' . $this->_prefixTargetWeekdays . 'monday,
@@ -211,7 +211,7 @@ class VSPosTargetModel extends VSModelBackend
         if(!$this->admin->hasPermission('pos/owner')) {
             $modelPos = VSModel::load('Pos');
             $posIds = $modelPos->getIdsByUser($this->admin);
-            $conditions[] = $this->_fieldPrefix.'pos_id IN ('.VSString::implode(',',$posIds).')';
+            $conditions[] = $this->_fieldPrefix.'pos_id IN ('.VSString::implode(',', VSArray::parseInt($posIds)).')';
         }
 
         $sql .= ' WHERE '.VSString::implode(' AND ', $conditions);

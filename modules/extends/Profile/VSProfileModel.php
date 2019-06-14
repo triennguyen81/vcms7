@@ -19,7 +19,7 @@ class VSProfileModel extends VSModelBackend {
 
      public function loadByAdmins($admins = []) {
          $sql = 'SELECT * FROM '.$this->_tableName.'
-            WHERE '.$this->_fieldPrefix.'admin_id IN ('.VSString::implode(',', VSArray::keys($admins)).')';
+            WHERE '.$this->_fieldPrefix.'admin_id IN ('.VSString::implode(',', VSArray::parseInt( VSArray::keys($admins))).')';
          $data = $this->query($sql);
 
          if(empty($data)) return [];

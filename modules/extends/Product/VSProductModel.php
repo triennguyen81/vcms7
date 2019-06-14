@@ -754,7 +754,7 @@ class VSProductModel extends VSModelBackend
         'AND ' . $this->__objectPrefix . 'object_id=? ';
 
         if (!empty($productIds)) {
-            $sql .= 'AND ' . $this->__objectPrefix . 'product_id IN (' . VSString::implode(',', $productIds) . ')';
+            $sql .= 'AND ' . $this->__objectPrefix . 'product_id IN (' . VSString::implode(',', VSArray::parseInt( $productIds)) . ')';
         }
 
         $result = $this->query($sql, [$moduleName, $objectId]);
@@ -1046,7 +1046,7 @@ class VSProductModel extends VSModelBackend
             if (!empty($categoryIds)) {
                 $joinSql .= 'LEFT JOIN ' . $this->_tableCategoryObject . ' co ' .
                 'ON co.' . $this->_categoryObjectPrefix . 'object_id=p.' . $this->_primaryKey;
-                $conditions[] = 'co.' . $this->_categoryObjectPrefix . 'category_id IN (' . VSString::implode(',', $categoryIds) . ')';
+                $conditions[] = 'co.' . $this->_categoryObjectPrefix . 'category_id IN (' . VSString::implode(',', VSArray::parseInt( $categoryIds)) . ')';
             }
         }
 

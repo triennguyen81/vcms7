@@ -76,7 +76,7 @@ class VSProductPublicModel extends VSModelPublic
 
             $sql .= 'LEFT JOIN ' . $this->_tableAttributeGroupObject . ' gr ' .
             'ON gr.' . $this->_attributeGroupObjectPrefix . 'object_id=p.' . $this->_primaryKey . ' ';
-            $condition[] = $this->_attributeGroupObjectPrefix . 'group_id IN (' . VSString::implode(',', VSArray::keys($attributeGroups)) . ') ';
+            $condition[] = $this->_attributeGroupObjectPrefix . 'group_id IN (' . VSString::implode(',', VSArray::parseInt( VSArray::keys($attributeGroups))) . ') ';
             unset($filters['attribute_groups']);
         }
 
@@ -170,7 +170,7 @@ class VSProductPublicModel extends VSModelPublic
             $sql .= ' LEFT JOIN ' . $this->_tableAttributeGroupObject . ' gr ' .
             'ON gr.' . $this->_attributeGroupObjectPrefix . 'object_id = ao.' . $this->_prefixAttributeObject . 'object_id ';
 
-            $condition[] = $this->_attributeGroupObjectPrefix . 'group_id IN (' . VSString::implode(',', $groupIds) . ')';
+            $condition[] = $this->_attributeGroupObjectPrefix . 'group_id IN (' . VSString::implode(',', VSArray::parseInt( $groupIds)) . ')';
             unset($filters['attribute_groups']);
         }
 
@@ -178,7 +178,7 @@ class VSProductPublicModel extends VSModelPublic
         if (!empty($filters['categories']) && VSArray::valid($filters['categories'])) {
             $sql .= ' LEFT JOIN ' . $this->_tableCategory . ' co ' .
             'ON co.' . $this->_prefixCategory . 'object_id=p.' . $this->_primaryKey . ' ';
-            $condition[] = 'co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', VSArray::keys($filters['categories'])) . ') ';
+            $condition[] = 'co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', VSArray::parseInt( VSArray::keys($filters['categories']))) . ') ';
 
             unset($filters['categories']);
         }
@@ -260,7 +260,7 @@ class VSProductPublicModel extends VSModelPublic
         ' LEFT JOIN ' . $this->__tableObject . ' o' .
         ' ON p.' . $this->_primaryKey . '=o.' . $this->__objectPrefix . 'product_id' .
         ' WHERE p.' . $this->_fieldPrefix . 'status=1 AND o.' . $this->__objectPrefix . 'object_type=' . $this->doQuote($moduleName) .
-        ' AND o.' . $this->__objectPrefix . 'object_id IN(' . VSString::implode(',', VSArray::keys($objects)) . ')' .
+        ' AND o.' . $this->__objectPrefix . 'object_id IN (' . VSString::implode(',', VSArray::parseInt( VSArray::keys($objects))) . ')' .
         ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_fieldPrefix . 'updated_at DESC,' . $this->_primaryKey . ' DESC';
 
         $data = $this->query($sql);
@@ -421,7 +421,7 @@ class VSProductPublicModel extends VSModelPublic
             if (!empty($categoryIds)) {
                 $sql .= 'LEFT JOIN ' . $this->_tableCategory . ' co ' .
                 'ON co.' . $this->_prefixCategory . 'object_id=p.' . $this->_primaryKey . ' ';
-                $condition[] = 'co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', $categoryIds) . ') ';
+                $condition[] = 'co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', VSArray::parseInt( $categoryIds)) . ') ';
             }
 
             unset($filters['categories']);
@@ -431,7 +431,7 @@ class VSProductPublicModel extends VSModelPublic
         if (!empty($filters['attribute_groups']) && $groupIds = $filters['attribute_groups']) {
             $sql .= 'LEFT JOIN ' . $this->_tableAttributeGroupObject . ' gr ' .
             'ON gr.' . $this->_attributeGroupObjectPrefix . 'object_id=ao.' . $this->_prefixAttributeObject . 'object_id ';
-            $condition[] = 'gr.' . $this->_attributeGroupObjectPrefix . 'group_id IN (' . VSString::implode(',', $groupIds) . ') ';
+            $condition[] = 'gr.' . $this->_attributeGroupObjectPrefix . 'group_id IN (' . VSString::implode(',', VSArray::parseInt( $groupIds)) . ') ';
             unset($filters['attribute_groups']);
         }
 
@@ -701,7 +701,7 @@ class VSProductPublicModel extends VSModelPublic
             $sql[] = 'SELECT p.*,(' . $categoryId . ') as category_id FROM ' . $this->_tableName . ' p ' .
             'LEFT JOIN ' . $this->_tableCategory . ' co ' .
             'ON co.' . $this->_prefixCategory . 'object_id = p.' . $this->_primaryKey .
-            ' WHERE p.' . $this->_fieldPrefix . 'status = 1 AND co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', $categoryIds) . ')
+            ' WHERE p.' . $this->_fieldPrefix . 'status = 1 AND co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', VSArray::parseInt( $categoryIds)) . ')
             AND p.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote($this->lang->getLanguage()->getCode()) . '
             GROUP BY p.' . $this->_primaryKey .
             ' ORDER BY ' . $this->_fieldPrefix . 'updated_at DESC,' . $this->_fieldPrefix . 'updated_at DESC,' . $this->_primaryKey . ' DESC ' .
@@ -757,7 +757,7 @@ class VSProductPublicModel extends VSModelPublic
         $condition[] = 'p.' . $this->_fieldPrefix . 'status = 1
             AND p.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) . '
             AND co.' . $this->_prefixCategory . 'object_type = ' . $this->doQuote('Product') . '
-            AND co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', $ids) . ')' . '
+            AND co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', VSArray::parseInt( $ids)) . ')' . '
             AND p.' . $this->_fieldPrefix . 'visibility IN (' . VSProductVisibility::CATALOG . ',' . VSProductVisibility::CATALOG_SEARCH . ')';
 
         if (!empty($filters['ignore_ids'])) {

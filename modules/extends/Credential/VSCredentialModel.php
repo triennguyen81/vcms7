@@ -340,7 +340,7 @@ class VSCredentialModel extends VSModelERP
         if($isSearch && !empty($credentials)) {
             $sqlRequest = 'SELECT DISTINCT '.$this->_prefixRequest.'credential_id AS id
                 FROM '.$this->_tableRequest.' WHERE '.$this->_prefixRequest.'user_id = '.$currentUserId.'
-                    AND '.$this->_prefixRequest.'credential_id IN ('.VSString::implode(',', VSArray::keys($credentials)).')';
+                    AND '.$this->_prefixRequest.'credential_id IN ('.VSString::implode(',', VSArray::parseInt( VSArray::keys($credentials))).')';
             $dataRequest = $this->query($sqlRequest);
             foreach($dataRequest as $row) {
                 if(!isset($credentials[$row['id']])) continue;

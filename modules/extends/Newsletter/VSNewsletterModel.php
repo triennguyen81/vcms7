@@ -362,7 +362,7 @@ class VSNewsletterModel extends VSModelBackend
         }
 
         if (!empty($objectIds)) {
-            $sql .= ' AND ' . $this->_prefixObjects . 'object_id IN (' . VSString::implode(',', $objectIds) . ')';
+            $sql .= ' AND ' . $this->_prefixObjects . 'object_id IN (' . VSString::implode(',', VSArray::parseInt( $objectIds)) . ')';
         }
 
         $this->query($sql, $arrBind);

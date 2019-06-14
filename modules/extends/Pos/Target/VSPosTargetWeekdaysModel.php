@@ -35,7 +35,7 @@ class VSPosTargetWeekdaysModel extends VSModelBackend {
          if(empty($targets)) return [];
 
          $sql = 'SELECT * FROM '.$this->_tableName.'
-            WHERE '.$this->_fieldPrefix.'target_id IN ('.VSString::implode(',', VSArray::keys($targets)).')';
+            WHERE '.$this->_fieldPrefix.'target_id IN ('.VSString::implode(',', VSArray::parseInt( VSArray::keys($targets))).')';
          $data = $this->query($sql);
 
          $weekdaysTargets = [];

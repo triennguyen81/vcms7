@@ -259,7 +259,7 @@ class VSPosSaleModel extends VSModelERP
         } elseif (!$this->admin->hasPermission('pos/owner')) {
             $modelPos     = VSModel::load('Pos');
             $posIds       = $modelPos->getIdsByUser($this->admin);
-            $conditions[] = 'ps.' . $this->_fieldPrefix . 'pos_id IN (' . VSString::implode(',', $posIds) . ')';
+            $conditions[] = 'ps.' . $this->_fieldPrefix . 'pos_id IN (' . VSString::implode(',', VSArray::parseInt( $posIds)) . ')';
         }
 
         $sql = 'SELECT * FROM ' . $this->_tableName . ' ps
@@ -319,7 +319,7 @@ class VSPosSaleModel extends VSModelERP
         } elseif (!$this->admin->hasPermission('pos/owner')) {
             $modelPos     = VSModel::load('Pos');
             $posIds       = $modelPos->getIdsByUser($this->admin);
-            $conditions[] = 'ps.' . $this->_fieldPrefix . 'pos_id IN (' . VSString::implode(',', $posIds) . ')';
+            $conditions[] = 'ps.' . $this->_fieldPrefix . 'pos_id IN (' . VSString::implode(',', VSArray::parseInt( $posIds)) . ')';
         }
 
         $sql = 'SELECT SUM(op.' . $this->_prefixOrderProduct . 'quantity) AS quantity,
@@ -371,8 +371,8 @@ class VSPosSaleModel extends VSModelERP
         } elseif (!$this->admin->hasPermission('pos/owner')) {
             $modelPos     = VSModel::load('Pos');
             $posIds       = $modelPos->getIdsByUser($this->admin);
-            $subConditions[] = 'ps.' . $this->_fieldPrefix . 'pos_id IN (' . VSString::implode(',', $posIds) . ')';
-            $conditions[]    = 't.' . $this->_prefixTarget . 'pos_id IN (' . VSString::implode(',', $posIds) . ')';
+            $subConditions[] = 'ps.' . $this->_fieldPrefix . 'pos_id IN (' . VSString::implode(',', VSArray::parseInt( $posIds)) . ')';
+            $conditions[]    = 't.' . $this->_prefixTarget . 'pos_id IN (' . VSString::implode(',', VSArray::parseInt( $posIds)) . ')';
         }
 
         if (null === $dateRange) {

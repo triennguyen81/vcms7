@@ -74,7 +74,7 @@ class VSAccountingTransactionModel extends VSModelERP {
                 ON a.'.$this->_prefixAccounting.'id = t.'.$this->_fieldPrefix.'accounting_id';
 
              $conditions[] = 'a.'.$this->_prefixAccounting.'object_type = '.$this->doQuote('Pos').'
-                AND a.'.$this->_prefixAccounting.'object_id IN ('.VSString::implode(',', $posIds).')';
+                AND a.'.$this->_prefixAccounting.'object_id IN ('.VSString::implode(',', VSArray::parseInt( $posIds)).')';
          }
 
          $joins[] = 'LEFT JOIN '.$this->_tableCategory.' tc
@@ -398,7 +398,7 @@ class VSAccountingTransactionModel extends VSModelERP {
                 ON a.'.$this->_prefixAccounting.'id = t.'.$this->_fieldPrefix.'accounting_id';
 
              $conditions[] = 'a.'.$this->_prefixAccounting.'object_type = '.$this->doQuote('Pos').'
-                AND a.'.$this->_prefixAccounting.'object_id IN ('.VSString::implode(',', $posIds).')
+                AND a.'.$this->_prefixAccounting.'object_id IN ('.VSString::implode(',', VSArray::parseInt( $posIds)).')
                 AND tr.'.$this->_prefixReceipt.'object_type != '.$this->doQuote('Order');
          }
 

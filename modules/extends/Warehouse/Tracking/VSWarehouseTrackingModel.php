@@ -114,7 +114,7 @@ class VSWarehouseTrackingModel extends VSModelERP
         }
 
         if (!empty($filters['ids'])) {
-            $subConditions[] = 'tt.' . $this->_prefixTrackingTime . 'warehouse_id IN(' . VSString::implode(',', $filters['ids']) . ')';
+            $subConditions[] = 'tt.' . $this->_prefixTrackingTime . 'warehouse_id IN (' . VSString::implode(',', VSArray::parseInt( $filters['ids'])) . ')';
         }
 
         $sql = 'SELECT t.*, SUM(tti.deposit) AS deposit, SUM(tti.withdraw) AS withdraw

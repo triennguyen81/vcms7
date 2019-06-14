@@ -113,7 +113,7 @@ class VSLabelPublicModel extends VSBinaryTree
         'FROM ' . $this->_loTable . ' AS lo ' .
         'LEFT JOIN ' . $this->_tableName . ' AS l ON lo.' . $this->_loPrefix . 'labels_id=l.' . $this->_fieldPrefix . 'id ' .
         'WHERE lo.' . $this->_loPrefix . 'object_type=? ' .
-        'AND lo.' . $this->_loPrefix . 'item_id IN (' . implode(',', $listItemId) . ') ' .
+        'AND lo.' . $this->_loPrefix . 'item_id IN (' . implode(',', VSArray::parseInt( $listItemId)) . ') ' .
         'ORDER BY lo.' . $this->_loPrefix . 'labels_id';
 
         $list = $this->query($sqlString, [$moduleName]);
@@ -146,7 +146,7 @@ class VSLabelPublicModel extends VSBinaryTree
         $sqlString = 'SELECT ' . $this->_loTable . '.' . $this->_loPrefix . 'item_id ' .
         'FROM ' . $this->_loTable . ' ' .
         'WHERE ' . $this->_loPrefix . 'object_type = ? ' .
-        'AND ' . $this->_loPrefix . 'labels_id IN (' . implode(',', $listLabelIds) . ')';
+        'AND ' . $this->_loPrefix . 'labels_id IN (' . implode(',', VSArray::parseInt( $listLabelIds)) . ')';
 
         $results = $this->query($sqlString, [$moduleName]);
         $data    = [];

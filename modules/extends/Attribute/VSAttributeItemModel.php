@@ -201,7 +201,7 @@ class VSAttributeItemModel extends VSModelBackend
         $sql = 'SELECT `' . $this->_objectFieldPrefix . 'object_id` ' .
         'FROM `' . $this->_objectTableName . '` ' .
         'WHERE ' . $this->_objectFieldPrefix . 'object_type = ? ' .
-        'AND ' . $this->_objectFieldPrefix . 'item_id IN (' . implode(',', $arrBind) . ')';
+        'AND ' . $this->_objectFieldPrefix . 'item_id IN (' . implode(',', VSArray::parseInt( $arrBind)) . ')';
 
         $list = $this->query($sql, $items);
         $data = [];

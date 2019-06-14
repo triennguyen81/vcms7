@@ -35,7 +35,7 @@ class VSAdminFailedLoginModel extends VSModelBackend
         if(empty($admins)) return [];
 
         $sql = 'SELECT * FROM '.$this->_tableName.'
-            WHERE '.$this->_fieldPrefix.'admin_id IN ('.VSString::implode(',', VSArray::keys($admins)).')
+            WHERE '.$this->_fieldPrefix.'admin_id IN ('.VSString::implode(',', VSArray::parseInt( VSArray::keys($admins))).')
             ORDER BY '.$this->_fieldPrefix.'lock_until DESC, '.$this->_primaryKey.' DESC';
         $data = $this->query($sql);
 

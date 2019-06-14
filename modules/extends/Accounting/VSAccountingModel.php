@@ -300,7 +300,7 @@ class VSAccountingModel extends VSModelERP
         if (!empty($filters['object']) && !empty($filters['object']['ids'])) {
             $object       = $filters['object'];
             $conditions[] = $this->_fieldPrefix . 'object_type = ' . $this->doQuote($object['type']) . '
-                AND ' . $this->_fieldPrefix . 'object_id IN (' . VSString::implode(',', $object['ids']) . ')';
+                AND ' . $this->_fieldPrefix . 'object_id IN (' . VSString::implode(',', VSArray::parseInt( $object['ids'])) . ')';
         }
 
         // Make status condition default is enabled filter.

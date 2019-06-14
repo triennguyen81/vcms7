@@ -237,7 +237,7 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
 
     public function loadByPromotions($promotions = []) {
         $sql = 'SELECT * FROM '.$this->_tableName.'
-            WHERE '.$this->_fieldPrefix.'promotion_id IN ('.VSString::implode(',', VSArray::keys($promotions)).')';
+            WHERE '.$this->_fieldPrefix.'promotion_id IN ('.VSString::implode(',', VSArray::parseInt( VSArray::keys($promotions))).')';
         $data = $this->query($sql);
 
         $couponCodes = [];
@@ -300,7 +300,7 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
 
         if (is_array($codeId)) {
             $sql = 'SELECT * FROM ' . $this->_tableObject . ' ' .
-            'WHERE ' . $this->_prefixObject . 'code_id IN (' . implode(',', $codeId) . ') ' .
+            'WHERE ' . $this->_prefixObject . 'code_id IN (' . implode(',', VSArray::parseInt( $codeId)) . ') ' .
             'AND ' . $this->_prefixObject . 'object_type =' . $this->doQuote($moduleName);
             $data = $this->query($sql);
         } else {

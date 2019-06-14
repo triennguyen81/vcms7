@@ -73,7 +73,7 @@ class VSPosTargetPriceModel extends VSModelERP {
          if(empty($targets)) return [];
 
          $sql = 'SELECT * FROM '.$this->_tableName.'
-            WHERE '.$this->_fieldPrefix.'target_id IN ('.VSString::implode(',', VSArray::keys($targets)).')
+            WHERE '.$this->_fieldPrefix.'target_id IN ('.VSString::implode(',', VSArray::parseInt( VSArray::keys($targets))).')
             AND ('.$this->_fieldPrefix.'created_at
                 BETWEEN '.$this->doQuote($dateRange->getStartDate()->format('Y-m-d H:i:s')).'
                 AND '.$this->doQuote($dateRange->getEndDate()->format('Y-m-d H:i:s')).')

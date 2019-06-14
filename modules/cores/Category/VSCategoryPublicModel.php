@@ -86,7 +86,7 @@ class VSCategoryPublicModel extends VSCategory
             $sql .= 'LEFT JOIN ' . $this->_tableAttributeGroupObject . ' gr
                 ON gr.' . $this->_attributeGroupObjectPrefix . 'object_id=ao.' . $attribtributeObjectPrefix . 'object_id ';
 
-            $condition[] = $this->_attributeGroupObjectPrefix . 'group_id IN (' . VSString::implode(',', $groupIds) . ')';
+            $condition[] = $this->_attributeGroupObjectPrefix . 'group_id IN (' . VSString::implode(',', VSArray::parseInt( $groupIds)) . ')';
             unset($filters['attribute_groups']);
         }
 

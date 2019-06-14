@@ -102,7 +102,7 @@ class VSArticlePublicModel extends VSModelPublic
             $sql .= 'LEFT JOIN ' . $this->_tableAttributeGroupObject . ' gr ' .
             'ON gr.' . $this->_attributeGroupObjectPrefix . 'object_id = ao.' . $this->_attributeObjectPrefix . 'object_id ';
 
-            $condition[] = $this->_attributeGroupObjectPrefix . 'group_id IN (' . VSString::implode(',', $groupIds) . ')';
+            $condition[] = $this->_attributeGroupObjectPrefix . 'group_id IN (' . VSString::implode(',', VSArray::parseInt( $groupIds)) . ')';
             unset($filters['attribute_groups']);
         }
 
@@ -193,7 +193,7 @@ class VSArticlePublicModel extends VSModelPublic
         ' LEFT JOIN ' . $this->_tableObject . ' o' .
         ' ON a.' . $this->_primaryKey . '=o.' . $this->_objectPrefix . 'article_id' .
         ' WHERE a.' . $this->_fieldPrefix . 'status>0 AND o.' . $this->_objectPrefix . 'object_type=' . $this->doQuote($moduleName) .
-        ' AND o.' . $this->_objectPrefix . 'object_id IN(' . VSString::implode(',', VSArray::keys($objects)) . ')';
+        ' AND o.' . $this->_objectPrefix . 'object_id IN (' . VSString::implode(',', VSArray::parseInt( VSArray::keys($objects))) . ')';
 
         /**
          * For sorting
@@ -522,7 +522,7 @@ class VSArticlePublicModel extends VSModelPublic
         'LEFT JOIN ' . $this->_tableCategory . ' co ' .
         'ON co.' . $this->_prefixCategory . 'object_id = a.' . $this->_primaryKey . ' ' .
         'AND co.' . $this->_prefixCategory . 'object_type = ' . $this->doQuote($objectType) . ' ' .
-        'WHERE co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', $ids) . ') ' .
+        'WHERE co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', VSArray::parseInt( $ids)) . ') ' .
         'AND ' . $this->_fieldPrefix . 'published_at <= ' . $this->doQuote(date('Y-m-d H:i:s')) . ' ' .
         'AND ' . $this->_fieldPrefix . 'status > 0';
 
@@ -692,7 +692,7 @@ class VSArticlePublicModel extends VSModelPublic
 
         $needCategoryJoin = false;
         if (!empty($filters['category_ids'])) {
-            $conditions[]     = 'co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', $filters['category_ids']) . ')';
+            $conditions[]     = 'co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', VSArray::parseInt( $filters['category_ids'])) . ')';
             $needCategoryJoin = true;
         }
 

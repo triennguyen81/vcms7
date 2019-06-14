@@ -24,7 +24,7 @@ class VSArticleTrackingModel extends VSModelBackend {
      public function load($articles = []) {
          $sql = 'SELECT at.'.$this->_primaryKey.', at.'.$this->_fieldPrefix.'article_id,
             SUM(at.'.$this->_fieldPrefix.'views) AS '.$this->_fieldPrefix.'views FROM '.$this->_tableName.' at
-            WHERE at.'.$this->_fieldPrefix.'article_id IN('.VSString::implode(',', VSArray::keys($articles)).')
+            WHERE at.'.$this->_fieldPrefix.'article_id IN ('.VSString::implode(',', VSArray::parseInt( VSArray::keys($articles))).')
             GROUP BY at.'.$this->_fieldPrefix.'article_id';
          $data = $this->query($sql);
 

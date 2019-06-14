@@ -53,7 +53,7 @@ class VSPromotionModel extends VSModelBackend
 
         // Load products for earning coin promotion
         $sqlProduct = 'SELECT * FROM ' . $this->_tableObject .
-        ' WHERE ' . $this->_prefixObject . 'promotion_id IN(' . VSString::implode(',', VSArray::keys($promotions)) . ')';
+        ' WHERE ' . $this->_prefixObject . 'promotion_id IN (' . VSString::implode(',', VSArray::parseInt( VSArray::keys($promotions))) . ')';
         $dataProduct = $this->query($sqlProduct);
         foreach ($dataProduct as $row) {
             $promotions[$row[$this->_prefixObject . 'promotion_id']]->addObjectId('Product', $row[$this->_prefixObject . 'object_id']);

@@ -127,7 +127,7 @@ class VSPermissionRoleModel extends VSModelBackend
         if (count($roleIds) > 0 && $loadGroup) {
             $sql = 'SELECT g.*,gr.groups_roles_role_id as role_id FROM ' . TABLE_PREFIX . 'groups g RIGHT JOIN ' . TABLE_PREFIX . 'groups_roles gr ' .
             'ON g.groups_id=gr.groups_roles_group_id ' .
-            'WHERE gr.groups_roles_role_id IN (' . implode(',', $roleIds) . ')';
+            'WHERE gr.groups_roles_role_id IN (' . implode(',', VSArray::parseInt( $roleIds)) . ')';
             $groupData = $this->query($sql);
 
             foreach ($groupData as $data) {

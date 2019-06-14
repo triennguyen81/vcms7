@@ -130,7 +130,7 @@ class VSBusinessPublicModel extends VSModelPublic
             if (!empty($categoryIds)) {
                 $sql .= 'LEFT JOIN ' . $this->_tableCategory . ' co ' .
                 'ON co.' . $this->_prefixCategory . 'object_id = b.' . $this->_primaryKey . ' ';
-                $conditions[] = 'co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', $categoryIds) . ')
+                $conditions[] = 'co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', VSArray::parseInt( $categoryIds)) . ')
                     AND co.' . $this->_prefixCategory . 'object_type = ' . $this->doQuote('Business');
             }
 
