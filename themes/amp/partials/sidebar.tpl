@@ -1,53 +1,31 @@
-<div id="cate-left"><!--cate left -->
-	<ul class="lv1">
-	    {% set previousLevel = 0 %} {# khởi tạo level để so sánh #}
-	    {% set openUl = 0 %} {# biến để track có bao nhiêu ul được mở #}
-	    {% set openLi = 0 %} {# biến để track có bao nhiêu li được mở #}
-	    {% for item in cateProducts %}
-	        {# menu hiện tại ngang cấp với menu trước, đóng li #}
-	        {% if item.getLevel == previousLevel and openLi > 0 %}</li>
-	            {% set openLi = openLi-1 %}
-	        {% endif %}
-	        {# menu hiện tại không ngang cấp, không phải menu con => nhảy cấp #}
-	        {% if (item.getLevel < previousLevel) %}
-	            {% set jumpLevel = previousLevel-item.getLevel %} {# tính toán số cấp nhảy #}
-	            {% for i in 1..jumpLevel %}
-	        </li></ul></li>
-	                {% set openUl=openUl-1 %}
-	                {% set openLi=openLi-2 %}
-	            {% endfor %}
-	        {% endif %}
-	        {# menu hiện tại là menu con của menu trước, mở thêm ul #}
-	        {% if item.getLevel == previousLevel+1 %}
-	        {% set openUl = openUl+1 %}
-	        <ul class="lv{{ openUl+1 }}">
-	        {% endif %}
-	        <li{{ item.getId == pageCategory.getId ? ' class="active"' }}>
-	        	<a href="{{ BASE_URL }}{{ item.getPath }}" title="{{ item.getTitle }}">
-	        		<img src="{{ item.getLevel > 0 ? PUBLIC_ASSETS_URL ~ 'img/icon6.png' : listIconsCategories[item.getId].getURL }}">{{ item.getTitle }}
-	        	</a>
-	        {% set openLi = openLi+1 %}
-	        {% set previousLevel = item.getLevel %}
-	    {% endfor %}
-	    {% if openUl > 0 %}
-	        {% for j in 1..openUl %}
-	        </li></ul>
-	        {% set openLi=openLi-1 %}
-	        {% endfor %}
-	    {% endif %}
-	    {% if openLi %}{% for k in 1..openLi %}</li>{% endfor %}{% endif %}
-	</ul><!-- .lv1 -->
-</div><!--end cate-->
-
-<div id="special-left"><!--Special-->
-	<h3>Sản phẩm nổi bật</h3>
-	<div class="special-slick">
-	 	{% for item in specials %}
-			<div>
-				<a href="{{ item.getItemSlug }}" title="{{ item.getTitle }}">
-					<img class="img-responsive" src="{{ FILE.getFeatured(item).getThumbURL(600, 400, 2) }}" alt="{{ item.getTitle }}">
-				</a>
+{% set rightBanners = FILE.get(bannerRightAds) %}
+{% if rightBanners is empty %}
+	{% set rightBanners = FILE.get(bannerHomeRightAds) %}
+{% endif %}
+{% if rightBanners is not empty %}
+	<div id="right-banner-ads">
+	{% for banner in rightBanners  %}
+		{% if banner.link is not empty %}<a href="{{ banner.link }}">{% endif %}
+		<amp-img alt="{{ banner.alt }}" layout="responsive" width="350" height="296" src="{{ banner.getThumbURL(350,296,6) }}"></amp-img>
+		<noscript><img alt="{{ banner.alt }}" class="img-fluid" src="{{ banner.getThumbURL(350,296,6) }}" /></noscript>
+		{% if banner.link is not empty %}</a>{% endif %}
+	{% endfor %}
+	</div>
+{% endif %}
+{% if highlightArticles is not empty %}
+	<div id="sidebar-articles">
+		<h6><span>Bài viết nổi bật</span></h6>
+		{% for highlightArticle in highlightArticles %}
+		<article>
+			<a href="{{ highlightArticle.getItemSlug }}">
+				<amp-img layout="responsive" alt="{{ highlightArticle.getTitle }}" src="{{ FILE.getFeatured(highlightArticle).getThumbURL(195,137,6) }}" width="195" height="137"></amp-img>
+				<noscript><img class="img-fluid" alt="{{ highlightArticle.getTitle }}" src="{{ FILE.getFeatured(highlightArticle).getThumbURL(195,137,6) }}"></noscript>
+			</a>
+			<div class="info">
+				<strong><a href="{{ highlightArticle.getItemSlug }}">{{ highlightArticle.getTitle }}</a></strong>
+				<time datetime="{{ highlightArticle.getPublishedAt }}">{{ highlightArticle.getPublishedAt|date('d/m/Y') }}</time>
 			</div>
+		</article>
 		{% endfor %}
 	</div>
-</div><!--end speacial-->
+{% endif %}

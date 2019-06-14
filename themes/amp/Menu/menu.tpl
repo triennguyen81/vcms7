@@ -1,12 +1,8 @@
 <ul class="lv1">
-    {% set url = PATH.getAlias(REQUEST.vs()) %}
     {% set previousLevel = 1 %} {# khởi tạo level để so sánh #}
     {% set openUl = 0 %} {# biến để track có bao nhiêu ul được mở #}
     {% set openLi = 0 %} {# biến để track có bao nhiêu li được mở #}
     {% for item in menuItems %}
-        {% if item.getLevel == 0 %}
-            {% set itemLv0 = item %}
-        {% endif %}
         {# menu hiện tại ngang cấp với menu trước, đóng li #}
         {% if item.getLevel == previousLevel and openLi > 0 %}</li>
             {% set openLi = openLi-1 %}
@@ -23,12 +19,13 @@
         {# menu hiện tại là menu con của menu trước, mở thêm ul #}
         {% if item.getLevel == previousLevel+1 %}
         {% set openUl = openUl+1 %}
-        <ul class="lv{{ openUl+1 }}">
+        <ul>
         {% endif %}
-        <li{# item.getPath == url ? ' class="activemenu"' #}>
-            <a href="{{ item.getPath }}" title="{{ item.getTitle }}">
+        <li{{ item.getModuleSlug == REQUEST.vs(0) ? ' class="active"' }}>
+            <a href="{{ BASE_URL }}{{ item.getPath }}" title="{{ item.getTitle }}"{{ item.getTarget ? ' target="' ~ item.getTarget ~ '"' }}>
                 {{ item.getTitle }}
             </a>
+            {% if item.hasChildren %} <input type="checkbox"><div class="icon"></div> {% endif %}
         {% set openLi = openLi+1 %}
         {% set previousLevel = item.getLevel %}
     {% endfor %}
@@ -39,4 +36,4 @@
         {% endfor %}
     {% endif %}
     {% if openLi %}{% for k in 1..openLi %}</li>{% endfor %}{% endif %}
-</ul><!-- .lv1 -->
+</ul>
