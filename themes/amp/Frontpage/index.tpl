@@ -2,11 +2,9 @@
 {% extends 'layout.tpl' %}
 {# The following redefined block to overwrite block that defined in layout.tpl #}
 {% block custom_css %}
-    {% if SETTING.s('google_amp_in_dev', 1) is empty %}
-        <style amp-custom>
+    {% if SETTING.s('google_amp_in_dev', 1) != 1 %}
         {% include 'assets/css/font.CavetBrush.css' %}
         {% include 'assets/css/home.css' %}
-        </style>
     {% else %}
     <link href="https://fonts.googleapis.com/css?family=Caveat+Brush|Covered+By+Your+Grace&display=swap" rel="stylesheet">
     <link href="{{ PUBLIC_ASSETS_URL }}css/home.css" rel="stylesheet"/>

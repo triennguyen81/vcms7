@@ -2,20 +2,20 @@
 {% extends 'layout.tpl' %}
 {# The following redefined block to overwrite block that defined in layout.tpl #}
 {% block custom_css %}
-    {% if SETTING.s('google_amp_in_dev', 1) is empty %}
-        <style amp-custom>
+    {% if SETTING.s('google_amp_in_dev', 1) != 1 %}
         {% include 'assets/css/detail.css' %}
-        </style>
     {% else %}
     <link href="{{ PUBLIC_ASSETS_URL }}css/detail.css" rel="stylesheet"/>
     {% endif %}
 {% endblock custom_css %}
+{% block body_children %}
+<amp-sidebar id="article-toc-m" layout="nodisplay" side="right">
+    <button class="btn btn-blue-skype btn-close" on="tap:article-toc-m.close"><i class="fa fa-close"></i></button>
+    {% include 'Article/toc.tpl' %}
+</amp-sidebar>
+{% endblock %}
 {% block body %}
 <article id="article-detail" class="article-detail">
-    <amp-sidebar id="article-toc-m" layout="nodisplay" side="right">
-        <button class="btn btn-blue-skype btn-close" on="tap:article-toc-m.close"><i class="fa fa-close"></i></button>
-        {% include 'Article/toc.tpl' %}
-    </amp-sidebar>
     <div class="container">
         <div class="row">
             <div class="col-lg-8 col-md-7">
@@ -41,7 +41,8 @@
                 {% tag article = article.getId %}
                 {% include 'partials/share.buttons.tpl' %}
                 <aside id="article-author" class="d-flex mb-5">
-                    <img src="{{ FILE.getFeatured(article.author.profile).getThumbURL(96,96,6) }}">
+                    <amp-img src="{{ FILE.getFeatured(article.author.profile).getThumbURL(96,96,6) }}" width="96" height="96"></amp-img>
+                    <noscript><img src="{{ FILE.getFeatured(article.author.profile).getThumbURL(96,96,6) }}"></noscript>
                     <div class="info">
                         <strong>{{ article.author.getFullname }}</strong>
                         <p>{{ article.author.profile.getIntro }}</p>
@@ -53,7 +54,8 @@
                         {% for otherArticle in sameCategoryArticles %}
                         <article class="col-6 col-lg-4 mb-4">
                             <a href="{{ BASE_URL }}{{ otherArticle.getItemSlug }}">
-                                <img alt="{{ otherArticle.getTitle }}" class="img-fluid" src="{{ FILE.getFeatured(otherArticle).getThumbURL(224,154,6) }}">
+                                <amp-img alt="{{ otherArticle.getTitle }}" src="{{ FILE.getFeatured(otherArticle).getThumbURL(224,154,6) }}" width="224" height="154"></amp-img>
+                                <noscript><img alt="{{ otherArticle.getTitle }}" class="img-fluid" src="{{ FILE.getFeatured(otherArticle).getThumbURL(224,154,6) }}"></noscript>
                                 {{ otherArticle.getTitle }}
                             </a>
                         </article>
@@ -74,10 +76,3 @@
     </div>
 </article>
 {% endblock body %}
-
-{% block custom_js %}
-<script async custom-element="amp-position-observer" src="https://cdn.ampproject.org/v0/amp-position-observer-0.1.js"></script>
-<script>
-
-</script>
-{% endblock custom_js %}

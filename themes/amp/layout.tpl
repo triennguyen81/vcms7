@@ -9,13 +9,16 @@
         <meta name="viewport" content="width=device-width,minimum-scale=1,initial-scale=1">
         <style amp-boilerplate>body{-webkit-animation:-amp-start 8s steps(1,end) 0s 1 normal both;-moz-animation:-amp-start 8s steps(1,end) 0s 1 normal both;-ms-animation:-amp-start 8s steps(1,end) 0s 1 normal both;animation:-amp-start 8s steps(1,end) 0s 1 normal both}@-webkit-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-moz-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-ms-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-o-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}</style><noscript><style amp-boilerplate>body{-webkit-animation:none;-moz-animation:none;-ms-animation:none;animation:none}</style></noscript>
         {% include 'Google/gtm.tpl' %}
+        {% if SETTING.s('google_amp_in_dev', 1) != 1 %}<style amp-custom>{% endif %}
         {% include 'partials/header.css.tpl' %}
         {% block custom_css %}{% endblock %}
+        {% if SETTING.s('google_amp_in_dev', 1) != 1 %}</style>{% endif %}
     </head>
     <body id="body">
         <!-- Google Tag Manager -->
         <!-- <amp-analytics config="https://www.googletagmanager.com/amp.json?id=GTM-W57NTLF&gtm.url=SOURCE_URL" data-credentials="include"></amp-analytics> -->
         {% include 'Menu/mobile.tpl' %}
+        {% block body_children %}{% endblock %}
         <div id="main-wrapper" [class]="mainMenuOpen?'open':''">
             {% include 'partials/header.tpl' %}
             {% block body %}{% endblock %}

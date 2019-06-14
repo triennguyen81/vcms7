@@ -5,10 +5,12 @@
                 <h6>Bài viết mới nhất</h6>
                 {% for recentArticle in footerRecentArticles %}
                 <article class="d-flex">
+                    {% if FILE.hasFeatured(recentArticle) %}
                     <div class="img mr-3"><a href="{{ recentArticle.getItemSlug }}">
                         <amp-img alt="{{ recentArticle.getTitle }}" layout="responsive" src="{{ FILE.getFeatured(recentArticle).getThumbURL(100,70,6) }}" width="100" height="70"></amp-img>
                         <noscript><img alt="{{ recentArticle.getTitle }}" class="img-fluid" src="{{ FILE.getFeatured(recentArticle).getThumbURL(100,70,6) }}"></noscript>
                     </a></div>
+                    {% endif %}
                     <div class="info">
                         <strong><a href="{{ recentArticle.getItemSlug }}">{{ recentArticle.getTitle }}</a></strong>
                         <time datetime="{{ recentArticle.getPublishedAt }}">{{ recentArticle.getPublishedAt }}</time>
@@ -40,7 +42,8 @@
             <div class="col-md-8 col-sm-12 mb-4">
                 <div class="row">
                     <div class="col-sm-4 text-center">
-                        <img class="img-fluid" alt="{{ SETTING.s('global_website_name', 'Thị trường today') }} footer logo" src="{{ BASE_URL }}{{ SETTING.s('global_footer_logo', '') }}">
+                        <amp-img width="265" height="90" layout="responsive" alt="{{ SETTING.s('global_website_name', 'Thị trường today') }} footer logo" src="{{ BASE_URL }}{{ SETTING.s('global_footer_logo', '') }}"></amp-img>
+                        <noscript><img class="img-fluid" alt="{{ SETTING.s('global_website_name', 'Thị trường today') }} footer logo" src="{{ BASE_URL }}{{ SETTING.s('global_footer_logo', '') }}"></noscript>
                     </div>
                     <div class="col-sm-8">
                         <h6>Giới thiệu</h6>
