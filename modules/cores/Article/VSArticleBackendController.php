@@ -134,11 +134,6 @@ class VSArticleBackendController extends VSControllerBackend
         VSJson::response($result);
     }
 
-    public function postMigrateModule()
-    {
-
-    }
-
     /**
      * Delete a related article from an object.
      */
@@ -336,16 +331,12 @@ class VSArticleBackendController extends VSControllerBackend
                 unset($data['files'], $data['attribute_group_select'], $data['article_ids'], $data['articles_categories']);
 
                 $this->model->start();
+                // Id is empty the author is creating new article
                 if (empty($data['id'])) {
+                    // Forcing status is disable for first autosave
                     $data['status'] = 0;
                     $articleId      = $result['data']['articleId']      = $this->model->add($data);
                     $article        = $this->model->getItem($articleId);
-
-                    // Add article path
-                    // if (VSSetting::s('path_auto_add', 1)) {
-                    //     $modelPath = VSModel::load('Path');
-                    //     $modelPath->addPath($article);
-                    // }
                 } else {
                     $article = clone $this->model->getItem($data['id']);
                     // Load editing state
@@ -367,6 +358,8 @@ class VSArticleBackendController extends VSControllerBackend
                         $takener           = $modelAdmin->getItem($actions[$article->getId()]);
                         $result['takener'] = $takener->getFullname();
                     } else {
+                        // Not update status with autosave
+                        unset($data['status']);
                         $updatedArticle = $this->model->edit($data['id'], $data);
 
                         // if (VSSetting::s('path_auto_add', 1)) {
@@ -378,7 +371,7 @@ class VSArticleBackendController extends VSControllerBackend
                 $this->model->end();
 
                 // Saving actions
-                VSAction::save('Article', [$artilceId => $this->admin->getId()]);
+                VSAction::save('Article', [$article->getId() => $this->admin->getId()]);
             }
 
             return $result;

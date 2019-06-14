@@ -39,6 +39,8 @@ class VSAction {
         $savePath = self::SAVE_PATH.$moduleName.'.json';
 
         $data = $data+self::load($moduleName);
+        // Make sure empty key will not be saved
+        unset($data['']);
 
         VSJson::encodeFile($savePath, $data);
     }
