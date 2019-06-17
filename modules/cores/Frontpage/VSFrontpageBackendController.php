@@ -189,4 +189,3 @@ class VSFrontpageBackendController extends VSControllerBackend
         $this->view->render('Frontpage/livechat');
     }
 }
->>>>>>> fdb60e6bfd766da092b9dc1788b2bb1040f1cb57
