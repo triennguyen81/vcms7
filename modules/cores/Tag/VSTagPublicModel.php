@@ -150,7 +150,7 @@ class VSTagPublicModel extends VSTag
         $sortBy = $modelObject->hasField('published_at')?'published_at':'created_at';
         $sql = 'SELECT c.* FROM ' . $this->_tableObject . ' tobj
             RIGHT JOIN ' . $tblName . ' c ON c.' . $primaryKey . ' = tobj.' . $this->_prefixObject . 'item_id
-            WHERE c.'.$fieldPrefix.'status = 1 AND tobj.' . $this->_prefixObject . 'tags_id = ' . $tag->getId() . '
+            WHERE c.'.$fieldPrefix.'status > 0 AND tobj.' . $this->_prefixObject . 'tags_id = ' . $tag->getId() . '
             AND tobj.' . $this->_prefixObject . 'object_type = ' . $this->doQuote($moduleName) .' ORDER BY '.$fieldPrefix. $sortBy.' DESC';
 
         if(empty($filters['limit'])) $pageSize = VSSetting::s('tag_public_default_limit', 12);
