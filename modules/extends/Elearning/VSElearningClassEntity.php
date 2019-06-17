@@ -79,6 +79,16 @@ class VSElearningClassEntity extends VSEntity
         return $this->__lessons;
     }
 
+    public function isExpiredStudent(VSUserEntity $student) {
+        if(!$this->hasStudent($student)) {
+            throw new VSException('Bạn không phải là học viên của lớp học này', 'elearning_viewclass_not_student');
+        }
+
+        $student = $this->__students[$student->getId()];
+
+        return $student->isExpired();
+    }
+
     public function hasStudent(VSUserEntity $student) {
         return isset($this->__students[$student->getId()]);
     }

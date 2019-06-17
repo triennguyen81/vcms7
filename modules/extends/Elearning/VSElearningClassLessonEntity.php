@@ -13,6 +13,10 @@ class VSElearningClassLessonEntity extends VSEntity {
     private $__startTime = null;
     private $__endTime = null;
 
+    public function isExpired() {
+        return $this->__endTime->isEarlier(VSDateTime::create());
+    }
+
     public function endTime() {
         return $this->__endTime;
     }

@@ -103,7 +103,10 @@ class VSUserBackendController extends VSControllerBackend
                 $template = $customTemplate;
             }
 
-            $result['html'] = $this->view->render($template, ['listUsers' => $items], false);
+            $result['html'] = $this->view->render($template, [
+                'listUsers' => $items,
+                'ajax'      => true
+            ], false);
 
             return $result;
         });

@@ -240,13 +240,25 @@ class VSElearningPublicController extends VSControllerPublic
     public function lesson()
     {
         $this->process(function () {
+            // Check if user logged in to view this requested class
+            $user = VSUserLoginHandler::check($this->lang->t('elearning_lesson_require_login', 'Bạn cần phải đăng nhập để xem bài giảng này'));
+
             $classLessonId = $this->request->vs(2);
 
             $modelClass       = VSModel::load($this->model, 'Class');
             $modelClassLesson = VSModel::load($this->model, 'ClassLesson');
 
             $classLesson      = $modelClassLesson->getItem($classLessonId);
+            if($classLesson->isExpired()) {
+                throw new VSException('Bài học mà bạn muốn xem đã hết hạn để xem. Vui lòng lên hệ Quản trị viên để được hỗ trợ.', 'elearning_class_lesson_expired');
+            }
+
             $class = $modelClass->getItem($classLesson->getClassId());
+            $class      = $modelClass->getItem($classId);
+            // Check if requested class is existed
+            if ($class->isExpiredStudent($user)) {
+                throw new VSException('Thời gian học của bạn cho lớp <b>%s</b> đã hết hạn. Có thể bạn chưa đóng học phí hoặc việc đóng học phí của bạn đang chờ xử lý. Vui long liên hệ với quản trị viên để được hỗ trợ.', 'elearning_viewclass_expired_student', $class->getTitle());
+            }
 
             $this->view->render('Elearning/lesson', [
                 'class' => $class,
@@ -258,14 +270,15 @@ class VSElearningPublicController extends VSControllerPublic
     public function viewClass()
     {
         $this->process(function () {
+            // Check if user logged in to view this requested class
             $user = VSUserLoginHandler::check($this->lang->t('elearning_viewclass_require_login', 'Bạn cần phải đăng nhập để vào lớp này'));
 
             $classId = $this->request->vs(2);
-
             $modelClass = VSModel::load($this->model, 'Class');
             $class      = $modelClass->getItem($classId);
-            if (!$class->hasStudent($user)) {
-                throw new VSException('Bạn không phải là học viên của lớp học này', 'elearning_viewclass_not_student');
+            // Check if requested class is existed
+            if ($class->isExpiredStudent($user)) {
+                throw new VSException('Thời gian học của bạn cho lớp <b>%s</b> đã hết hạn. Có thể bạn chưa đóng học phí hoặc việc đóng học phí của bạn đang chờ xử lý. Vui long liên hệ với quản trị viên để được hỗ trợ.', 'elearning_viewclass_expired_student', $class->getTitle());
             }
 
             $this->view->render('Elearning/class.view', [
