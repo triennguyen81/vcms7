@@ -2,6 +2,13 @@
 Options -Indexes
 RewriteEngine on
 
+# Restrict access dot files/folder and log files
+RewriteRule ^.+\.(log|htaccess)$ - [R=404,L]
+
+RewriteCond %{THE_REQUEST} ^.*/\.
+RewriteRule ^(.*)$ - [R=404]
+# End restricting
+
 # Redirect non www to www #
 #RewriteCond %{HTTP_HOST} !^www\.
 #RewriteRule ^(.*)$ http://www.%{HTTP_HOST}/$1 [R=301,L]
