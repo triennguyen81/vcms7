@@ -22,11 +22,11 @@ class VSForumBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this);
-        $this->modelComment = VSModel::getInstance()->load($this->model,'ForumComment');
-        $this->modelGroup = VSModel::getInstance()->load($this->model,'ForumGroup');
-        $this->modelUser = VSModel::getInstance()->load('User');
-        $this->modelCategory              = VSModel::getInstance()->load("VSCategoryModel");
+        $this->model = VSModel::load($this);
+        $this->modelComment = VSModel::load($this->model,'ForumComment');
+        $this->modelGroup = VSModel::load($this->model,'ForumGroup');
+        $this->modelUser = VSModel::load('User');
+        $this->modelCategory              = VSModel::load("VSCategoryModel");
     }
 
     public function deleteUser()
@@ -34,7 +34,7 @@ class VSForumBackendController extends VSControllerBackend
         $groupId   = $this->request->vs(2);
         $userId  = $this->request->get('item_id');
 
-        $response = array('result' => true, 'message' => '');
+        $response = ['result' => true, 'message' => ''];
 
         try {
             $this->modelGroup->deleteUser($groupId, $userId);
@@ -50,7 +50,7 @@ class VSForumBackendController extends VSControllerBackend
     public function postListUser()
     {
         $itemIds = $this->request->post('chkId');
-        $modelUser = VSModel::getInstance()->load("User");
+        $modelUser = VSModel::load("User");
         $items   = $modelUser->getByIds($itemIds);
 
         $this->view->render('Forum/list.users', array(
@@ -70,11 +70,11 @@ class VSForumBackendController extends VSControllerBackend
         $filters['ignore_ids'] = $this->request->get('ignore_user_ids');
         try {
             // Get student
-            $modelUser = VSModel::getInstance()->load("User");
+            $modelUser = VSModel::load("User");
             $users     = $modelUser->getAll($filters);
 
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         $this->view->render('Forum/list.user', array(
@@ -91,9 +91,9 @@ class VSForumBackendController extends VSControllerBackend
             $title = $this->lang->t('global_object', "Đối tượng");
             $this->modelGroup->remove($itemId);
             $msg = sprintf($this->lang->t('elearning_class_delete_success', "%s (#%d) đã được xoá thành công"),$title, $itemId);
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
          } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
          VSRedirect::to(VSRequest::referrer());
     }
@@ -127,13 +127,13 @@ class VSForumBackendController extends VSControllerBackend
     public function editGroup(){
         $group = $this->_checkRequestId($this->modelGroup);
         $ids=$this->modelGroup->getUserIdsByGroup($group->getId());
-        $idUsers=array();
+        $idUsers=[];
         foreach ($ids as $key => $value) {
            $idUsers[]=$value['forum_group_users_user_id'];
         }
         $users=$this->modelUser->getByIds($idUsers);
 
-        $this->view->renderWithFile('Forum/group.form', array(
+        $this->view->render('Forum/group.form', array(
             'data'     => $group,
             'users'    => $users
         ));
@@ -158,7 +158,7 @@ class VSForumBackendController extends VSControllerBackend
                     $msg         = $this->lang->t('Forum_group_add_success', "Thêm nhóm mới thành công!");
                 }
 
-                $this->setMessage($msg);
+                VSAlert::setSuccess($msg);
                 VSRedirect::to('forum/group');
             } catch (VSException $e) {
                 $errors[] = $e->message();
@@ -166,31 +166,31 @@ class VSForumBackendController extends VSControllerBackend
         }
 
         if (!empty($errors)) {
-            $this->setErrors($errors);
-            $this->view->renderWithFile('Forum/group.form', array(
+            VSAlert::setError($errors);
+            $this->view->render('Forum/group.form', array(
                 'data'     => $this->model->parseEntity($data),
             ));
         }
     }
 
     public function createGroup(){
-        $this->view->renderWithFile('Forum/group.form',array(
+        $this->view->render('Forum/group.form',array(
 
         ));
     }
 
     public function group(){
         $groups=$this->modelGroup->getAll();
-        $this->view->make(array('groups'=>$groups));
+        $this->view->make(['groups'=>$groups]);
     }
 
     public function index() {
-       $filters = VSArray::removeKeys($this->request->get(),array('page','vs'));
+       $filters = VSArray::removeKeys($this->request->get(),['page','vs']);
 
         $topics = $this->model->getAll($filters);
-        $userModel = VSModel::getInstance()->load('User');
-        $categories = $this->modelCategory->getModuleCategories('Forum');
-        $modelCategoryObject = VSModel::getInstance()->load($this->modelCategory,"Object");
+        $userModel = VSModel::load('User');
+        $categories = $this->modelCategory->getByModule('Forum');
+        $modelCategoryObject = VSModel::load($this->modelCategory,"Object");
         $modelCategoryObject->mapItems($topics,$categories);
 
         $this->view->make(array(
@@ -203,8 +203,8 @@ class VSForumBackendController extends VSControllerBackend
 
     public function create()
     {
-        $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
-        $this->view->renderWithFile('Forum/form', array(
+        $categories = $this->modelCategory->getByModule($this->request->vs(0));
+        $this->view->render('Forum/form', array(
             'categories' => $categories,
         ));
     }
@@ -214,7 +214,7 @@ class VSForumBackendController extends VSControllerBackend
         $topic = $this->_checkRequestId();
 
         try {
-            $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+            $categories = $this->modelCategory->getByModule($this->request->vs(0));
             
             $arrData = array(
                 'categories' => $categories,
@@ -222,9 +222,9 @@ class VSForumBackendController extends VSControllerBackend
                 'edit'       => true
             );
 
-            $this->view->renderWithFile('Forum/form', $arrData, $topic->getId());
+            $this->view->render('Forum/form', $arrData, $topic->getId());
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to(VSRequest::vs(0));
         }
     }
@@ -255,7 +255,7 @@ class VSForumBackendController extends VSControllerBackend
                     $msg         = $this->lang->t('topics_add_success', "Thêm Chủ đề mới thành công!");
                 }
 
-                $this->setMessage($msg);
+                VSAlert::setSuccess($msg);
                 VSRedirect::to('forum' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
             } catch (VSException $e) {
                 $errors[] = $e->message();
@@ -263,9 +263,9 @@ class VSForumBackendController extends VSControllerBackend
         }
 
         if (!empty($errors)) {
-            $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
-            $this->setErrors($errors);
-            $this->view->renderWithFile('Forum/form', array(
+            $categories = $this->modelCategory->getByModule($this->request->vs(0));
+            VSAlert::setError($errors);
+            $this->view->render('Forum/form', array(
                 'topic'     => $this->model->parseEntity($data),
                 'categories' => $categories,
             ));
@@ -282,12 +282,12 @@ class VSForumBackendController extends VSControllerBackend
             $comment = $this->modelComment->getCommentTopic($topicId);
             $arrData = array('topic' =>$topic,
                 'comment' => $comment,
-                'paging' => $this->modelComment->getPagingElements(),
+                'paging' => $this->modelComment->getPaging(),
                 'user'  => $userList
                 );
-            $this->view->renderWithFile('Forum/comment', $arrData);
+            $this->view->render('Forum/comment', $arrData);
         } catch(VSException $e){
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to(VSRequest::vs(0));
         }
     }
@@ -318,7 +318,7 @@ class VSForumBackendController extends VSControllerBackend
         return;
     }
     public function postSearch() {
-        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), ['vs', 'page']));
         VSRedirect::to(VSRequest::vs(0) . '/search&' . $paramsString);
     }
 
@@ -332,11 +332,11 @@ class VSForumBackendController extends VSControllerBackend
         );
         try {
             
-            $topics = $this->model->search($title, array(), $extra);
-            // $adminModel = VSModel::getInstance()->load('Admin');
+            $topics = $this->model->search($title, [], $extra);
+            // $adminModel = VSModel::load('Admin');
             // if (!empty($topics)) {
             //     // Get authors
-            //     $authorIds = array();
+            //     $authorIds = [];
             //     foreach ($topics as $article) {
             //         $authorIds[] = intval($article->getAuthorId());
             //     }
@@ -346,11 +346,11 @@ class VSForumBackendController extends VSControllerBackend
 
             // $users = $adminModel->getAll(true);
 
-            $this->view->renderWithFile('forum/index', array(
+            $this->view->render('forum/index', array(
                 'topics'      => $topics,                
             ));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('forum');
         }
     }

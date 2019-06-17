@@ -11,8 +11,8 @@
             {% if not edit %}<i class="fa fa-plus-circle text-light-blue"></i>
             {% else %}<i class="fa fa-edit text-light-blue"></i>{% endif %}
             <h3 class="box-title">
-                {% if not edit %}{% lang forum_create_group_title = "Tạo nhóm mới" %}
-                {% else %}{% lang forum_edit_group_title = "Chỉnh sửa nhóm: " %} <b>{{ data.getTitle }}</b>{% endif %}
+                {% if not edit %}{% lang forum_create_group_title = 'Tạo nhóm mới' %}
+                {% else %}{% lang forum_edit_group_title = 'Chỉnh sửa nhóm: ' %} <b>{{ data.getTitle }}</b>{% endif %}
             </h3>
             <div id="sticker" class="pull-right">
                 <div class="pull-right btn-group">
@@ -25,10 +25,10 @@
         <div class="nav-tabs-custom">
             <ul class="nav nav-tabs">
                 <li class="active">
-                    <a id="tab-class-info" href="#group-info" data-toggle="tab">{% lang forum_group_tab_info = "Nội dung chính" %}</a>
+                    <a id="tab-class-info" href="#group-info" data-toggle="tab">{% lang forum_group_tab_info = 'Nội dung chính' %}</a>
                 </li>
                 <li>
-                    <a id="tab-class-teacher" href="#group-user" data-toggle="tab">{% lang forum_group_tab_user = "Thành viên"%}</a>
+                    <a id="tab-class-teacher" href="#group-user" data-toggle="tab">{% lang forum_group_tab_user = 'Thành viên' %}</a>
                 </li>
             </ul>
             <div class="tab-content">
@@ -44,7 +44,7 @@
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/ajax.modal.tpl'%}
-<script type="text/javascript">
+<script>
     // Add articles process
     $('.add-users').click(function(){
         var $itemIds = $('#user-list').find('input[name="ignore_user_ids[]"]');

@@ -3,9 +3,6 @@
  * Class VSCurl
  */
 
-require_once VS_VENDOR_PATH . 'php-curl-class' . DS . 'src' . DS . 'Curl' . DS . 'Curl' . PHP_EXT;
-require_once VS_VENDOR_PATH . 'php-curl-class' . DS . 'src' . DS . 'Curl' . DS . 'MultiCurl' . PHP_EXT;
-require_once VS_VENDOR_PATH . 'php-curl-class' . DS . 'src' . DS . 'Curl' . DS . 'CaseInsensitiveArray' . PHP_EXT;
 use \Curl\Curl;
 
 class VSCurl
@@ -77,9 +74,25 @@ class VSCurl
      *
      * @return string
      */
-    public function post($url, $data = array())
+    public function post($url, $data = [])
     {
         self::$__cUrl->post($url, $data);
+
+        return $this;
+    }
+
+    /**
+     * Get
+     *
+     * @access public
+     * @param  $url
+     * @param  $data
+     *
+     * @return string
+     */
+    public function get($url, $data = [])
+    {
+        self::$__cUrl->get($url, $data);
 
         return $this;
     }
@@ -87,5 +100,22 @@ class VSCurl
     public static function getResponseHeaders()
     {
         return self::$__cUrl->responseHeaders;
+    }
+
+    public static function getResponse()
+    {
+        return self::$__cUrl->response;
+    }
+
+    public static function getError()
+    {
+        if (self::$__cUrl->error) {
+            return array(
+                'code'    => self::$__cUrl->errorCode,
+                'message' => self::$__cUrl->errorMessage,
+            );
+        }
+
+        return false;
     }
 }

@@ -24,8 +24,8 @@ class VSSupportonlineBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model      = VSModel::getInstance()->load($this);
-        $this->modelLabel = VSModel::getInstance()->load('Label');
+        $this->model      = VSModel::load($this);
+        $this->modelLabel = VSModel::load('Label');
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t('supportonline_index_header', 'Hỗ trợ trực tuyến'), $link);
@@ -44,7 +44,7 @@ class VSSupportonlineBackendController extends VSControllerBackend
     {
         $id = intval(VSRequest::vs(2));
         try {
-            $supportOnline = $id ? $this->model->getItem($id) : array();
+            $supportOnline = $id ? $this->model->getItem($id) : [];
             $labels        = $this->modelLabel->getModuleLabels($this->__labelKey);
             $this->view->render('Supportonline/index', array(
                 'labels' => $labels,
@@ -53,7 +53,7 @@ class VSSupportonlineBackendController extends VSControllerBackend
                 'edit'   => true,
             ));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('supportonline');
         }
     }
@@ -74,7 +74,7 @@ class VSSupportonlineBackendController extends VSControllerBackend
         );
 
         if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
 
             $this->view->render('Supportonline/index', array(
                 'items'  => $this->model->getAll(),
@@ -94,7 +94,7 @@ class VSSupportonlineBackendController extends VSControllerBackend
             try {
                 $this->model->add($data);
             } catch (VSException $e) {
-                $this->setErrors($e->message());
+                VSAlert::setError($e->message());
                 $this->view->render('Supportonline/index', array(
                     'items'  => $this->model->getAll(),
                     'labels' => $this->modelLabel->getModuleLabels($this->__labelKey),
@@ -111,7 +111,7 @@ class VSSupportonlineBackendController extends VSControllerBackend
             try {
                 $this->model->edit($id, $data);
             } catch (VSException $e) {
-                $this->setErrors($e->message());
+                VSAlert::setError($e->message());
                 $this->view->render('Supportonline/add_edit', array(
                     'items'  => $this->model->getAll(),
                     'labels' => $this->modelLabel->getModuleLabels($this->__labelKey),
@@ -125,7 +125,7 @@ class VSSupportonlineBackendController extends VSControllerBackend
             $msg = $this->lang->t(VSRequest::vs(1) . '_edit_success', 'Sửa tài khoản hỗ trợ trực tuyến thành công.');
         }
 
-        $this->setMessage($msg);
+        VSAlert::setSuccess($msg);
 
         VSRedirect::to(VSRequest::vs(0));
     }

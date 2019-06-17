@@ -1,93 +1,43 @@
-{% extends CALL_FROM in ['banner', 'rte', 'form', 'setting', 'attribute','avatar'] ? 'ajax.tpl' : 'layout.tpl' %}
-{% block header %}{{ LANG.t(REQUEST.vs(0) ~ '_header',"Quản lý file") }} {% endblock %}
+{% extends 'layout.tpl' %}
+{% block header %}{% lang file_header = 'Quản lý file' %}{% endblock %}
 {% block custom_css %}
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}sweetalert/dist/sweetalert.css">
-{% include 'File/css.tpl' %}
-<style type="text/css">
-	.sticky-wrapper{
-		float: left
-	}
-	.file_image img{
-		max-width: 100px
-	}
-</style>
+<link rel="stylesheet" href="{{ ADMIN_THEME_URL }}File/assets/css/main.css">
 {% endblock custom_css %}
 {% block body %}
 <div class="col-md-12">
 	<div class="box">
 		<div class="box-header with-border">
-			<div class="row">
-				{% if not searching %}
-				<div class="col-md-7 col-sm-7">
-					<form id="form_upload_files" method="post" action="{{ MODULE_URL }}upload/{{ indexFolder.getId }}/{{ PARAM_URL }}" enctype="multipart/form-data">
-						{% include 'File/form.upload.tpl' %}
-					</form>
-				</div>
-				{% endif %}
-				<div class="col-md-5 col-sm-5">
-					<form id="form_popup_search_file" method="post" action="{{ MODULE_URL }}search/{{ PARAM_URL }}">
-						{% include 'File/form_search.tpl' %}
-					</form>
-				</div>
-			</div><!-- .row -->
-
-			<ul id="list_file_input" class="list-group no-padding" style="margin: 5px 0"></ul>
-			<button id="start_upload" class="btn btn-primary" style="display: none">{{ LANG.t('file_start_upload',"Bắt đầu tải file") }}</button>
+			{% include 'File/Folder/toolbar.tpl' %}
 		</div><!-- .box-header -->
 	</div><!-- .box -->
 <div class="row">
 	<div class="col-md-12">
-		<form id="form_multi_update_file" method="post" action="{{ MODULE_URL }}MultiUpdateFile/folder/{{ indexFolder.getId }}/{{ PARAM_URL }}">
-		<div class="box box-info">
+		<div id="file-folder-list" class="box box-info">
 	        <div class="box-header with-border">
-				<div id="sticker" class="input-group">
-					{% if FILE_DATA_LIMIT > 1 %}
-						<span class="input-group-addon">
-							<input id="chkAllFile" name="chkAll" class="chkAllFile" type="checkbox">
-						</span>
-					{% endif %}
-					<span class="input-group-btn">
-						{% if CALL_FROM in ['avatar','banner','rte', 'form', 'setting', 'attribute'] %}
-							<button id="btn_select_file" type="button" class="btn btn-warning" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_select_title', "Chọn file") }}">
-								<i class="fa fa-check"></i>
-							</button>
-						{% endif %}
-		                {#<button name="action_multi_copy" class="btn btn-info" type="submit" value="1" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_copy_title', "Sao chép file") }}">
-		                	<i class="fa fa-copy"></i> {{ LANG.t(REQUEST.vs(0) ~ '_button_copy', "Sao chép") }}
-		                </button>
-		                <button name="action_multi_move" class="btn btn-primary" type="submit" value="1" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_move_title', "Di chuyển file") }}">
-		                	<i class="fa fa-cut"></i> {{ LANG.t(REQUEST.vs(0) ~ '_button_move', "Di chuyển") }}
-		                </button>#}
-		                <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{{ LANG.t('global_btn_delete_title', "Xóa hết các mục đã chọn") }}">
-		                	<i class="fa fa-remove"></i> {{ LANG.t('global_btn_delete', "Xóa") }}
-		                </button>
-		            </span>
-	            </div>
+				{% include 'File/index.toolbar.tpl' %}
 			</div><!-- .box-header -->
-			<div class="box-body table-responsive no-padding">
+			<div class="box-body table-responsive">
+				{% include 'partials/ajax.messagebox.tpl' %}
+				{% include 'File/breadcrumb.tpl' %}
+				<form id="form-multi-update-file" method="post" action="{{ MODULE_URL }}MultiUpdateFile/folder/{{ currentFolder.getId }}/{{ PARAM_URL }}">
+				<input id="folder-destination" type="hidden" name="destination" />
 				<table class="table table-hover table-striped">
 					<thead>
 						<tr>
-							<th style="width: 40px;"></th>
-							<th style="width: 120px; "></th>
-							<th>{{ LANG.t(REQUEST.vs(0) ~ '_name', 'File name') }}</th>
-							<th style="width: 120px;">{{ LANG.t('global_type', 'Type') }}</th>
-							<th style="width: 120px;">{{ LANG.t('global_size', 'Size') }}</th>
-							<th style="width: 120px">{{ LANG.t('global_date', 'Date') }}</th>
-							<th style="width: 120px">{{ LANG.t('global_action', 'Action') }}</th>
+							<th style="width: 40px;"><input id="chk-all-file" name="chkAll" class="minimal" type="checkbox"></th>
+							<th style="width: 120px; ">
+								{% if not currentFolder.isRoot %}<a href="{{ MODULE_URL }}index/{{ currentFolder.getParentId }}" title="{% lang file_back = 'Về thư mục cha' %}">
+								<i class="fa fa-long-arrow-left fa-2x"></i></a>{% endif %}
+							</th>
+							<th>{% lang file_name = 'Tên file' %}</th>
+							<th style="width: 120px">{% lang file_type = 'Kiểu file' %}</th>
+							<th style="width: 120px">{% lang file_size = 'Dung lượng' %}</th>
+							<th style="width: 120px">{% lang file_date = 'Ngày' %}</th>
+							<th style="width: 120px">{% lang file_action = 'Tác vụ'  %}</th>
 						</tr>
 					</thead>
-					<tbody>
-					{% if not isRoot and not searching %}
-						<tr>
-							<td></td>
-							<td colspan="6">
-								<a href="{{ MODULE_URL }}index/folder/{{ indexFolder.getParentId }}/{{ PARAM_URL }}" style="display: block" title="{{ LANG.t('global_back', 'Quay lại') }}">
-									<i class="fa fa-long-arrow-left fa-3x"></i>
-								</a>
-							</td>
-						</tr>
-					{% endif %}
+					<tbody id="file-browser-body">
 					{% if searching %}
 						<tr>
 							<td></td>
@@ -98,141 +48,50 @@
 							</td>
 						</tr>
 					{% endif %}
-					{% for folder in listFolder %}
+					{% for folder in folders if ADMIN.hasPermission('file/index/' ~ folder.getId) %}
 						<tr>
-							<td></td>
+							<td><input data-title="{{ folder.title }}" data-type='folder' data-not-empty='{{ folder.isEmpty }}' name="chk_folder_ids[]" class="minimal folder chk-file" type="checkbox" value="{{ folder.getId }}"></td>
 							<td>
-								<a href="{{ MODULE_URL }}index/folder/{{ folder.getId }}/{{ PARAM_URL }}" title="{{ folder.getTitle }}">
+								<a href="{{ MODULE_URL }}index/{{ folder.getId }}" title="{{ folder.getTitle }}">
 									<i class="fa fa-folder fa-2x icon-folder"></i>
 								</a>
 							</td>
 							<td>
-								<a href="{{ MODULE_URL }}index/folder/{{ folder.getId }}/{{ PARAM_URL }}" title="{{ folder.getTitle }}">
+								<a href="{{ MODULE_URL }}index/{{ folder.getId }}" title="{{ folder.getTitle }}">
 									{{ folder.getTitle }}
 								</a>
 							</td>
 							<td>
-								<a href="{{ MODULE_URL }}index/folder/{{ folder.getId }}/{{ PARAM_URL }}" title="{{ folder.getTitle }}">
-									{{ LANG.t(REQUEST.vs(0) ~ '_folder_type', 'Thư mục') }}
+								<a href="{{ MODULE_URL }}index/{{ folder.getId }}" title="{{ folder.getTitle }}">
+									{% lang file_folder_type = 'Thư mục' %}
 								</a>
 							</td>
-							<td></td>
+							<td><a href="{{ MODULE_URL }}index/{{ folder.getId }}" title="{% lang file_folder_number_of_children = 'Số lượng file & folder' %}">
+								({{ folder.numberOfChildren|number_format }})</a></td>
 							<td>
-								<a href="{{ MODULE_URL }}index/folder/{{ folder.getId }}/{{ PARAM_URL }}" title="{{ folder.getTitle }}">
-									{{ folder.getDateTimeCreated }}
+								<a href="{{ MODULE_URL }}index/{{ folder.getId }}" title="{{ folder.getTitle }}">
+									{{ folder.getCreatedAt|date('d/m/Y') }}
 								</a>
 							</td>
-							<td>
-								<div class="btn-group pull-right">
-									<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-objname="{{ folder.getTitle }}" data-objurl="{{ MODULE_URL }}deleteFolder/{{ folder.getId }}/{{ PARAM_URL }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_folder', 'Xóa thư mục') }}">
-										<i class="fa fa-close">&nbsp;</i>
-									</a>
-								</div>
+							<td class="btn-group btn-group-xs">
+								<a href="#" class="btn btn-info" data-toggle="lightbox" data-remote="{{ MODULE_URL }}folder/edit/{{ folder.getId }}" data-title="{% lang file_edit_folder_title = 'Chỉnh sửa thư mục' %}: <small class='label bg-aqua'>{{ folder.getTitle }}</small>"><i class="fa fa-edit"></i></a>
+								{% hasperm 'file/folder/delete' %}<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-url="{{ MODULE_URL }}folder/delete/{{ folder.getId }}" title="{% lang file_delete_folder_title = 'Xoá thư mục này' %}" data-confirm-title="{% lang file_delete_folder_confirm = 'Bạn có chắc muốn xoá thư mục này' %}"><i class="fa fa-close"></i></a>{% endperm %}
 							</td>
 						</tr>
 					{% endfor %}
-	                {% set fileIcon = {pdf:'pdf',doc:'word',docx:'word',xls:'excel',xlsx:'excel'} %}
-					{% for file in items %}
-						<tr>
-							<td>
-								{% set fileURL =  file.getImageUrl %}
-								{% if fileURL is empty %}{% set fileURL = file.getUrl %}{% endif %}
-								{% if CALL_FROM == 'rte' or FILE_DATA_LIMIT == 1 %}
-									{% set typename = 'radio'%}
-								{% else %}
-									{% set typename = 'checkbox'%}
-								{% endif %}
-								<input name="chkId[]" class="chkFile" type="{{ typename }}" value="{{ file.getId }}" data-img-url="{{ fileURL }}">
-							</td>
-							<td class="file_image">
-
-								{% if file.getExtension in fileIcon|keys %}
-								<i class="fa fa-file-{{ fileIcon[file.getExtension] }}-o fa-5x" aria-hidden="true" ></i>
-								{% else %}
-									<a href="{{ file.getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_view_image', 'Xem hình đầy đủ') }}">
-										<img src="{{ file.getImageThumbUrl(100, 90) }}" alt="{{ file.getName }}" class="thumbnail" />
-									</a>
-
-								{% endif %}
-							</td>
-							<td>
-								<p style="word-wrap: break-word; width: 300px;">{{ file.getName }}</p>
-								<input type="text" class="form-control" name="urlImage" value="{{ ROOT_URL }}{{ file.getUrl }}"></td>
-							<td>{{ file.getExtension }}</td>
-							<td>{{ file.getSizeFormatBytes }}</td>
-							<td>{{ file.getDateTimeCreated }}</td>
-							<td>
-								<div class="btn-group pull-right">
-									<a href="{{ file.getUrl }}" class="btn btn-primary">
-										<i class="fa fa-download">&nbsp;</i>
-									</a>
-									{% if CALL_FROM == 'rte' %}
-										<a href="#" class="btn btn-warning apply_img" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_select_title', "Chọn file") }}" data-img-url="{{ file.getImageUrl }}">
-											<i class="fa fa-check"></i>
-										</a>
-									{% endif %}
-									<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-objurl="{{ MODULE_URL }}delete/{{ file.getId }}/folder/{{ file.getCategoriesId }}/{{ PARAM_URL }}" data-objname="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_file', 'Xóa file') }}">
-										<i class="fa fa-close">&nbsp;</i>
-									</a>
-								</div>
-							</td>
-						</tr>
-					{% endfor %}
+					{% set fileIcon = {pdf:'pdf',doc:'word',docx:'word',xls:'excel',xlsx:'excel'} %}
+					{% include 'File/index.files.tpl' %}
 					</tbody>
 				</table>
+				</form>
 			</div><!-- .box-body -->
 			<div class="box-footer"></div><!-- .box-footer -->
 		</div><!-- .box-info -->
-		</form>
 	</div>
 </div>
 {% endblock body %}
-
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
-<script src="{{ VENDOR_THEME_URL }}sweetalert/dist/sweetalert.min.js" type="text/javascript"></script>
-<script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
-<script type="text/javascript">
-initCheckAll('#form_multi_update_file', '#chkAllFile', '.chkFile');
-
-jQuery(function ($) {
-    $(document).ready(function() {
-    	{% set topSpacing = CALL_FROM in ['rte', 'form'] ? 10 : 60 %}
-        $("#sticker").sticky({topSpacing: {{ topSpacing }}, zIndex: 999});
-    });
-});
-</script>
-<script>
-$(function(){
-
-var appendthis =  ("<div class='modal-overlay js-modal-close'></div>");
-
-	$('a[data-modal-id]').click(function(e) {
-		e.preventDefault();
-    $("body").append(appendthis);
-    $(".modal-overlay").fadeTo(500, 0.7);
-    //$(".js-modalbox").fadeIn(500);
-		var modalBox = $(this).attr('data-modal-id');
-		$('#'+modalBox).fadeIn($(this).data());
-	});
-
-
-$(".js-modal-close, .modal-overlay").click(function() {
-    $(".modal-box, .modal-overlay").fadeOut(500, function() {
-        $(".modal-overlay").remove();
-    });
-
-});
-
-$(window).resize(function() {
-    $(".modal-box").css({
-        top: -100,
-    });
-});
-
-$(window).resize();
-
-});
-</script>
-{% include 'File/js.tpl' %}
+{% include 'partials/editable.tpl' %}
+{% include 'File/index.js.tpl' %}
 {% endblock custom_js %}

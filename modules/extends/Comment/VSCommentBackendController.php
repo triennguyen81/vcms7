@@ -4,7 +4,7 @@
  * @category Module
  * @package Comment
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -28,12 +28,12 @@ class VSCommentBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this);
+        $this->model = VSModel::load($this);
         $this->view->addNav($this->lang->t('project_nav',"Bình luận"),'comment');
     }
 
     public function postSend() {
-        $posts = array();
+        $posts = [];
         foreach($this->request->post('data') as $field) {
             $posts[$field['name']] = $field['value'];
         }
@@ -49,7 +49,7 @@ class VSCommentBackendController extends VSControllerBackend
 
             $id = $this->model->add($posts);
             $item = $this->model->getItem($id);
-            $this->view->render('Comment/response',array('list' => array($item)));
+            $this->view->render('Comment/response',['list' => [$item]);
         }
         catch(VSException $e) {
             VSResponse::headerCode(400);

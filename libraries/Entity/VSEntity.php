@@ -9,8 +9,8 @@
  * @category Library
  * @package Entity
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
- * @version 1.1
+ * @copyright 2004-2018 VCMS Group
+ * @version 1.1.1
  */
 
 class VSEntity
@@ -24,43 +24,82 @@ class VSEntity
      * Module name that entity belong to, just for identify module
      * @var string
      */
-    private $__moduleName = "";
+    protected $_moduleName = '';
+
     /**
      * List of parent ids that entity belong to
      * @var array
      */
-    protected $_parentIds = array();
+    protected $_parentIds = [];
     /**
      * List of parents that entity belong to, store instance of VSEntity
      * @var array
      */
-    protected $_parents = array();
+    protected $_parents = [];
 
     private static $__instance = null;
     /**
      * Store value/data of entity's properties
      * @var array
      */
-    private $__vars = array();
+    private $__vars = [];
     /**
      * Database field prefix
      * @var string
      */
-    private $__fieldPrefix = "";
+    private $__fieldPrefix = '';
 
     /**
      * List of column name mapped from database
      * @var array - key is field_name in table,
      * value is title case FieldName without space.
      */
-    private $__columns = array();
+    private $__columns = [];
 
     /**
      * Stored as object properties mapped from FieldName.
      * @var array - key is property name,
      * value is datatype as string, boolean, number
      */
-    private $__properties = array();
+    private $__properties = [];
+
+    /**
+     * Just store language slug for later use
+     * @var string
+     */
+    private $__languageSlug = null;
+
+    /**
+     * Just store for later use
+     * @var string
+     */
+    private $__itemSlug = null;
+
+    /**
+     * VSModel could not initialize VSLanguage in its constructor because VSLanguage extends this class.
+     * Initialize in constructor will make error because of overload by recursion.
+     * This why we declare private property here without double low hyphen and use get magic method to initialize it.
+     * @var VSLanguage
+     */
+    private $lang = null;
+    /**
+     * Get magic method.
+     * @param  string $name - Name of inaccessible property.
+     * @return mixed
+     */
+    public function __get($name = '')
+    {
+        if ($name === 'lang') {
+            if (null === $this->lang) {
+                if (defined('VS_ADMIN')) {
+                    $this->lang = VSLanguageBackend::getInstance();
+                } else {
+                    $this->lang = VSLanguagePublic::getInstance();
+                }
+            }
+            return $this->lang;
+        }
+    }
 
     /**
      * Bind properties and their values to XML document.
@@ -132,7 +171,7 @@ class VSEntity
      * Add multiple objects as this entity's parents.
      * @param  array $parents - List of VSEntity objects.
      */
-    public function addParents($parents = array())
+    public function addParents($parents = [])
     {
         if (!is_array($parents)) {
             return false;
@@ -183,7 +222,7 @@ class VSEntity
      * Add ids of parents.
      * @param  array $ids - List of parents' ids.
      */
-    public function addParentIds($ids = array())
+    public function addParentIds($ids = [])
     {
         $this->_parentIds = $ids + $this->_parentIds;
     }
@@ -192,9 +231,9 @@ class VSEntity
      * Set module name that this entity belong to.
      * @param  string $name - Module name.
      */
-    public function setModuleName($name = "")
+    public function setModuleName($name = '')
     {
-        $this->__moduleName = $name;
+        $this->_moduleName = $name;
     }
 
     /**
@@ -203,7 +242,7 @@ class VSEntity
      */
     public function getModuleName()
     {
-        return $this->__moduleName;
+        return $this->_moduleName;
     }
 
     /**
@@ -211,9 +250,9 @@ class VSEntity
      * @param $fieldName (string) - column name in database
      * @return boolean
      */
-    public function hasField($fieldName = "")
+    public function hasField($fieldName = '')
     {
-        $fieldName = $this->__fieldPrefix . "_" . strtolower($fieldName);
+        $fieldName = $this->__fieldPrefix . '_' . strtolower($fieldName);
         if (isset($this->__columns[$fieldName])) {
             return true;
         }
@@ -229,9 +268,9 @@ class VSEntity
     public function getRealPath()
     {
         $path       = VSPath::getInstance();
-        $actionName = $path->getActionName();
+        $actionName = $path->getDetailActionName();
         // Identify module name
-        $moduleName = "";
+        $moduleName = '';
         if (defined('VS_ADMIN')) {
             // In back-end application, module name is identified as
             // virtual module if it's in virtual application
@@ -248,7 +287,7 @@ class VSEntity
             $moduleName = $this->getModuleName();
         }
 
-        $realPath = strtolower($moduleName) . "/" . $actionName . "/" . $this->getId();
+        $realPath = strtolower($moduleName) . '/' . $actionName . '/' . $this->getId();
 
         return $realPath;
     }
@@ -263,16 +302,32 @@ class VSEntity
      */
     public function getItemSlug($returnModuleSlug = true)
     {
-        return VSPath::getInstance()->getItemSlug($this, $returnModuleSlug);
+        if (null !== $this->__itemSlug) {
+            return $this->__itemSlug;
+        }
+
+        $this->__itemSlug = VSPath::getInstance()->getItemSlug($this, $returnModuleSlug);
+        if (VSString::has($this->__itemSlug, 'http://')
+            || VSString::has($this->__itemSlug, 'https://')) {
+            return $this->__itemSlug;
+        }
+
+        if (defined('VS_VCMS') && null === $this->__languageSlug) {
+            $this->__itemSlug = VSLanguagePublic::getInstance()->getLanguage()->getItemSlug() . '/' . $this->__itemSlug;
+        }
+
+        $this->__itemSlug = trim($this->__itemSlug, '/');
+
+        return $this->__itemSlug;
     }
 
     /**
      * Set the module name.
      * @param  string $moduleName
      */
-    private function __setModuleName($moduleName = "")
+    private function __setModuleName($moduleName = '')
     {
-        $this->__moduleName = $moduleName;
+        $this->_moduleName = $moduleName;
     }
 
     /**
@@ -288,7 +343,7 @@ class VSEntity
      * Set properties of this entity. Using for calling magic method of this entity.
      * @param  array $properties
      */
-    private function __setProperties($properties = array())
+    private function __setProperties($properties = [])
     {
         $this->__properties = $properties;
     }
@@ -297,9 +352,84 @@ class VSEntity
      * Set columns of this entity. Just for data mapping.
      * @param  array $columns
      */
-    private function __setColumns($columns = array())
+    private function __setColumns($columns = [])
     {
         $this->__columns = $columns;
+    }
+
+    /**
+     * Get total likes of this entity
+     * @return integer
+     */
+    public function getRateLike()
+    {
+        if (VSModule::checkInstall('Rate')) {
+            return VSModel::load('Rate')->countLikeByObject($this->getModuleName(), $this->getId());
+        }
+
+        return 0;
+    }
+
+    /**
+     * Check this entity has belong in rate wishlish
+     * @return bool
+     */
+    public function inWishList()
+    {
+        if (VSModule::checkInstall('User') && VSModule::checkInstall('Rate')) {
+            $user = VSModel::load('User')->getLoggedIn();
+            if ($user instanceof VSUserEntity && $user->getId()) {
+                return VSModel::load('Rate')->inWishList($user->getId(), $this->getModuleName(), $this->getId());
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Get total user has rated point
+     * @return [type] [description]
+     */
+    public function getTotalRatedPoint()
+    {
+        if (VSModule::checkInstall('Rate')) {
+            return VSModel::load('Rate')->countRatedPoint($this->getModuleName(), $this->getId());
+        }
+
+        return 0;
+    }
+
+    /**
+     * Get point average of this entity has rated
+     * @return [type] [description]
+     */
+    public function getRatePointAverage()
+    {
+        if (VSModule::checkInstall('Rate')) {
+            return VSModel::load('Rate')->getPointAverage($this->getModuleName(), $this->getId());
+        }
+
+        return 0;
+    }
+
+    /**
+     * Get rate points of this entity
+     * @param VSUserEntity $user User entity
+     * @return integer
+     */
+    public function getRatePoint($user)
+    {
+        if (VSModule::checkInstall('Rate')) {
+            $rate = VSModel::load('Rate')->getPoint($user, $this->getModuleName(), $this->getId());
+
+            if ($rate === false) {
+                return 0;
+            }
+
+            return $rate->getPoint();
+        }
+
+        return 0;
     }
 
     /**
@@ -388,18 +518,40 @@ class VSEntity
      * @param $data (array) - Dataset with field => value.
      * @return VSEntity or inherited class.
      */
-    public function init($data = array(), $fieldPrefix = "")
+    public function init($data = [], $fieldPrefix = '')
     {
-        $this->__vars = array();
+        $this->__vars = [];
 
         foreach ($this->__columns as $k => $v) {
             $field = VSString::replace($k, $fieldPrefix);
-            if (isset($data[$field])) {
-                $this->{'set' . $v}($data[$field]);
+            if (!isset($data[$field])) {
+                continue;
             }
+
+            $this->{'set' . $v}($data[$field]);
         }
 
         return $this;
+    }
+
+    /**
+     * Output entity's data to array.
+     * @param  boolean $ignoreId - Flag to ignore id.
+     * @return array
+     */
+    public function toArray($ignoreId = false)
+    {
+        $data = [];
+
+        if (false === $ignoreId) {
+            $data['id'] = $this->_id;
+        }
+
+        foreach ($this->__vars as $field => $value) {
+            $data[lcfirst($field)] = $value;
+        }
+
+        return $data;
     }
 
     /**
@@ -408,8 +560,8 @@ class VSEntity
      */
     public function getMappingData()
     {
-        $mappingData      = array();
-        $ignoreProperties = array('Id', 'CreatedAt', 'UpdatedAt');
+        $mappingData      = [];
+        $ignoreProperties = array('Id', 'UpdatedAt');
         foreach ($this->__columns as $k => $v) {
             if (in_array($v, $ignoreProperties)) {
                 continue;
@@ -438,11 +590,11 @@ class VSEntity
      * @param $entityPath (string) - path to entity.
      * @return string - name of entity.
      */
-    public function getEntityName($entityPath = "")
+    public function getEntityName($entityPath = '')
     {
         $parts      = explode(DS, $entityPath);
         $fileName   = end($parts);
-        $entityName = strstr($fileName, ".", true);
+        $entityName = strstr($fileName, '.', true);
 
         return $entityName;
     }
@@ -452,7 +604,7 @@ class VSEntity
      * @param $className (string) - a class name want to parse.
      * @return string - Name of entity.
      */
-    public static function parse($className = "")
+    public static function parse($className = '')
     {
         if (strpos($className, ENTITY) !== false) {
             return $className;
@@ -468,7 +620,7 @@ class VSEntity
      * @param $className (string) - Name of class to identify its entity.
      * @return string - Path to entity include file name.
      */
-    public static function getEntityPath($className = "")
+    public static function getEntityPath($className = '')
     {
         $entityName = self::parse($className);
 
@@ -494,6 +646,44 @@ class VSEntity
         return VS_LIBS_PATH . ENTITY . DS . VS . ENTITY . PHP_EXT;
     }
 
+    public function mapFields($fieldMeta = [], $fieldPrefix = '', $entity = null)
+    {
+        if (null === $entity) {
+            $entity = $this;
+        }
+
+        if (empty($fieldMeta)) {
+            return $entity;
+        }
+
+        if(empty($fieldPrefix)) $fieldPrefix = $this->__fieldPrefix;
+
+        $columns    = [];
+        $properties = [];
+        foreach ($fieldMeta as $field => $dataType) {
+            $type = 'string';
+            // if ($dataType == 'tinyint(1)') {
+            //     $type = 'bool';
+            // } else
+            if (strpos($dataType, 'int') !== false) {
+                $type = 'number';
+            }
+
+            $propertyName              = str_replace($fieldPrefix, '', $field);
+            $propertyName              = str_replace(' ', '', ucwords(str_replace('_', ' ', $propertyName)));
+            $properties[$propertyName] = $type;
+            $columns[$field]           = $propertyName;
+        }
+
+        $columns += $entity->__columns;
+        $properties += $entity->__properties;
+
+        $entity->__setColumns($columns);
+        $entity->__setProperties($properties);
+
+        return $entity;
+    }
+
     /**
      * Loading entity.
      * @param $object - Object inherit VSModel.
@@ -503,11 +693,11 @@ class VSEntity
     {
         // Object must be passed to load entity
         if (!is_object($object)) {
-            throw new VSException(__METHOD__ . " - Object must be specifed to load entity");
+            throw new VSException(__METHOD__ . ' - Object must be specifed to load entity');
         }
 
         if (!$object instanceof VSModel) {
-            throw new VSException(__METHOD__ . " - Object must be instance of VSModel to load entity");
+            throw new VSException(__METHOD__ . ' - Object must be instance of VSModel to load entity');
         }
 
         // Getting entity path
@@ -518,26 +708,11 @@ class VSEntity
         $entity = clone VSLoad::getInstance()->load($entityClass, $entityPath);
 
         $fieldMeta   = $object->getColumns();
-        $fieldPrefix = str_replace(TABLE_PREFIX, "", $object->getTableName());
-        $columns     = array();
-        $properties  = array();
-        foreach ($fieldMeta as $field => $dataType) {
-            $type = "string";
-            // if ($dataType == 'tinyint(1)') {
-            //     $type = "bool";
-            // } else
-            if (strpos($dataType, 'int') !== false) {
-                $type = "number";
-            }
+        $fieldPrefix = str_replace(TABLE_PREFIX, '', $object->getTableName());
 
-            $propertyName              = str_replace($fieldPrefix, "", $field);
-            $propertyName              = str_replace(" ", "", ucwords(str_replace("_", " ", $propertyName)));
-            $properties[$propertyName] = $type;
-            $columns[$field]           = $propertyName;
-        }
+        $this->mapFields($fieldMeta, $fieldPrefix, $entity);
         $entity->__setFieldPrefix($fieldPrefix);
-        $entity->__setColumns($columns);
-        $entity->__setProperties($properties);
+
         $moduleName = VSModule::parse($callerClass);
         $entity->__setModuleName($moduleName);
 

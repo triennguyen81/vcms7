@@ -40,7 +40,7 @@
 				<div class="col-md-6">
 					<div class="input-group">
 						<div class="input-group-addon">
-							{% lang attribute_date = "Ngày" %}:
+							{% lang attribute_date = 'Ngày' %}:
 						</div>
 						<input type="text" id="datetime-date-{{ attr.getId }}" data-rel="time" data-id="{{ attr.getId }}" class="date-autosave datepicker form-control" value="{{ attributeValues[attr.getId]|date('d/m/Y') }}">
 						<div class="input-group-addon">
@@ -51,7 +51,7 @@
 				<div class="col-md-6">
 					<div class="input-group bootstrap-timepicker">
 						<div class="input-group-addon">
-							{% lang attribute_time = "Thời gian" %}:
+							{% lang attribute_time = 'Thời gian' %}:
 						</div>
 						<input type="text" id="datetime-time-{{ attr.getId }}" data-rel="date" data-id="{{ attr.getId }}" class="time-autosave timepicker form-control" value="{{ attributeValues[attr.getId]|date('H:i') }}">
 						<div class="input-group-addon">
@@ -62,7 +62,7 @@
 			</div>
 		{% endif %}
 		{% if types[attr.getType] in ['list', 'image', 'color'] %}
-			<select data-id="{{ attr.getId }}" class="attribute-autosave form-control vsselect" style="width: 100%"{{ attr.getItemType ? ' multiple' }}>
+			<select data-id="{{ attr.getId }}" class="attribute-autosave form-control vs-select" style="width: 100%"{{ attr.getItemType ? ' multiple' }}>
 			{% for item in attr.getItems %}
 				<option value="{{ item.getId }}"{{  attributeValues[attr.getId]==item.getId? ' selected="selected"' }} data-id="{{ item.getValue }}">
 					{{ item.getTitle }}
@@ -167,9 +167,9 @@
 				<div class="col-md-6">
 					<div class="input-group">
 						<div class="input-group-addon">
-							{% lang attribute_date = "Ngày" %}:
+							{% lang attribute_date = 'Ngày' %}:
 						</div>
-						<input type="text" name="attribute_{{ attr.getId }}_date" class="datepicker form-control" value="{{ attributeValues[attr.getId] }}">
+						<input type="text" name="attribute_{{ attr.getId }}_date" class="date-picker form-control" value="{{ attributeValues[attr.getId] }}">
 						<div class="input-group-addon">
 							<i class="fa fa-calendar"></i>
 						</div>
@@ -178,7 +178,7 @@
 				<div class="col-md-6">
 					<div class="input-group bootstrap-timepicker">
 						<div class="input-group-addon">
-							{% lang attribute_time = "Thời gian" %}:
+							{% lang attribute_time = 'Thời gian' %}:
 						</div>
 						<input type="text" name="attribute_{{ attr.getId }}_time" class="timepicker form-control" value="{{ attributeValues[attr.getId] }}">
 						<div class="input-group-addon">
@@ -189,7 +189,7 @@
 			</div>
 		{% endif %}
 		{% if types[attr.getType] in ['list', 'image', 'color'] %}
-			<select name="attribute_{{ attr.getId }}{{ attr.getItemType?'[]':'' }}" class="form-control vsselect" style="width: 100%"{{ attr.getItemType ? ' multiple' }}>
+			<select name="attribute_{{ attr.getId }}{{ attr.getItemType?'[]':'' }}" class="form-control vs-select" style="width: 100%"{{ attr.getItemType ? ' multiple' }}>
 			{% for item in attr.getItems %}
 				<option value="{{ item.getId }}"{{ item.getId in listAttributeItems ? ' selected="selected"' }} data-id="{{ item.getValue }}">
 					{{ item.getTitle }}
@@ -283,11 +283,11 @@
 </div>
 
 {% if callByAjax is defined %}
-<script type="text/javascript">
+<script>
 $(document).ready(function() {
 	initVSBox();
-	initVSCheck();
-	initVSSelect();
+	$vsAdmin.initCheck();
+	$vsAdmin.initSelect();
 
 	if(typeof rteHeight === 'undefined') { var rteHeight = 300; }
 	tinymce.init({

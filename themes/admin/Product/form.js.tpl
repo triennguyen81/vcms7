@@ -1,11 +1,15 @@
+<script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
+<script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric.min.js"></script>
 {# Related articles #}
 {% if SETTING.s(REQUEST.vs(0)~'_has_related_article',0) %}
     {% include 'partials/ajax.modal.tpl'%}
     {# List articles javascript #}
     {% set articleContainerId = "article-list" %}
+    {% set items = product.articles %}
+    {% set objectId = product.getId %}
     {% include 'Article/list.articles.js.tpl' %}
-<script type="text/javascript">
-$('#article-list').on('click','.remove-article',function(){
+<script>
+/*$('#article-list').on('click','.remove-article',function(){
     var $articleItem = $(this).parents('.article-item');
     {% if product.getId %}
     var $url = "{{ BASE_URL }}article/deleterelated/{{ product.getId }}";
@@ -20,11 +24,11 @@ $('#article-list').on('click','.remove-article',function(){
     });
     {% else %} $articleItem.remove();
     {% endif %}
-});
+});*/
 </script>
 {% endif %}
 {# Category #}
-{% set catprefix = 'products_' %}
+{% set categoryPrefix = 'products_' %}
 {% set data = product %}
 {% include 'Category/checklist.js.tpl' %}
 {# Configurable product #}
@@ -34,7 +38,7 @@ $('#article-list').on('click','.remove-article',function(){
 {# Product option. Only grouped product don't have option #}
 {% if productType != constant('VSProductType::GROUPED') %}
     {% include 'Product/option.js.tpl' %}
-<script type="text/javascript">
+<script>
 // Process before sumitting
 $('#frm-product').submit(function(){
     // Remove template
@@ -49,6 +53,14 @@ $('#frm-product').submit(function(){
         {% include 'Product/Bundle/bundle.js.tpl' %}
     {% endif %}
 {% endif %}
+{# Business #}
+{% if SETTING.s(REQUEST.vs(0) ~ '_use_business', 0) %}
+    {# List business javascript #}
+    {% set businessContainerId = "business-list" %}
+    {% set items = product.businesses %}
+    {% set objectId = product.getId %}
+    {% include 'Business/list.businesses.js.tpl' %}
+{% endif %}
 {# Attributes #}
 {% if SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 1) %}
     {% include 'Attribute/form.input.js.tpl' %}
@@ -61,19 +73,22 @@ $('#frm-product').submit(function(){
 {% include 'Product/form.tab.related.js.tpl' %}
 {# Ajax modal #}
 {% include 'partials/ajax.modal.tpl' %}
-{% include 'partials/rte.tpl' %}
-{% include 'partials/filer.tpl' %}
+{% if SETTING.s(REQUEST.vs(0) ~ '_show_content', 0) or SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 0) %}
+
+{% endif %}
+{% include 'File/Input/container.js.tpl' %}
 {% include 'partials/daterange.picker.tpl' %}
-<script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
-<script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric-min.js"></script>
-<script type="text/javascript">
+{% if SETTING.s(REQUEST.vs(0) ~ '_show_tags', 0) %}
+    {% include 'Tag/input.js.tpl' %}
+{% endif %}
+<script>
 $(document).ready(function() {
     // Initialize for special price start and end date
     initDateRangePicker($(".special-container"),$('.special-picker'));
     // For numeric
     $('#frm-product').submit(function(){
         $('.vsnumber').each(function(){
-            $(this).val($(this).autoNumeric('get'));
+            $(this).val(AutoNumeric.unformat($(this).val()));
         });
     });
     // Submit types
@@ -82,7 +97,10 @@ $(document).ready(function() {
     });
 
     // autoNumeric with defaults
-    $('.vsnumber').autoNumeric('init');
+    // $('#product-weight').autoNumeric('init');
+    new AutoNumeric.multiple('.vsprice', {
+        decimalPlaces: {{ SETTING.s(REQUEST.vs(0) ~ '_price_number_decimal', 0) }}
+    });
 
     $('#has-weight').change(function(){
         if($(this).val()==0) {
@@ -108,19 +126,38 @@ $(document).ready(function() {
         },
         messages: {
             title: {
-                required: "{% lang product_input_title = "Vui lòng nhập tên sản phẩm" %}"
+                required: "{% lang product_input_title = 'Vui lòng nhập tên sản phẩm' %}"
             },
             sku: {
-                required: "{% lang noedit product_input_sku = "Vui lòng nhập mã sản phẩm" %}"
+                required: "{% lang noedit product_input_sku = 'Vui lòng nhập mã sản phẩm' %}"
             },
             slug: {
-                required: "{% lang noedit product_input_slug = "Vui lòng nhập đường dẫn SEO" %}"
+                required: "{% lang noedit product_input_slug = 'Vui lòng nhập đường dẫn SEO' %}"
             }
         },
     });
 
     $("#sticker").sticky({topSpacing: 60, zIndex: 999});
 });
+{# for unit suggestion #}
+{% if SETTING.s(REQUEST.vs(0) ~ '_unit', 0) %}
+$vsAdmin.makeSelectOnEnter();
+var $unitSearchData = {
+    container: $('.product-unit'),
+    url: '{{ BASE_URL }}product/suggest/unit',
+    tags: true,
+    tokenSeparators: [';',','],
+    language: {
+        errorLoading: function() {
+            return '{% lang product_unit_search_not_found = 'Đơn vị tính này chưa được thêm vào hệ thống trước đây. Bấm ENTER để thêm đơn vị mới.' %}'
+        }
+    }
+}
+
+$(document).ready(function(){
+    $vsAdmin.selectSearch($unitSearchData);
+});
+{% endif %}
 </script>
 {% if SETTING.s(REQUEST.vs(0)~'_use_location', 0) %}
     {% include 'Location/parent.input.js.tpl' %}
@@ -128,7 +165,7 @@ $(document).ready(function() {
 {% if not product.getId %}
 	{% include 'partials/slug.tpl' %}
     {% if SETTING.s('product_sku_auto_input',1) %}
-    <script type="text/javascript">
+    <script>
         // Make sku auto input
         var triggerSkuInput = false;
         $('#product-title').change(function(){

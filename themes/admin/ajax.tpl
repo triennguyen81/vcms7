@@ -4,6 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="robots" content="noindex,noarchive,nofollow,noimageindex" />
     <title>Admin | {{ SETTING.s('global_cms_title','VSCMS 7') }}</title>
     <!-- Tell the browser to be responsive to screen width -->
     <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
@@ -53,6 +54,7 @@
     </div>
     <!-- ./wrapper -->
     {% include 'partials/footer.tpl' %}
+    {% include 'partials/footer.js.tpl' %}
     {% block custom_js %}{% endblock %}
 </body>
 </html>

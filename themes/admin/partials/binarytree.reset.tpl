@@ -3,10 +3,10 @@
     <div class="modal-content">
       <div class="modal-header">
         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-        <h4 class="modal-title">{% lang global_structure_reset = "Thiết lập lại cấu trúc" %}</h4>
+        <h4 class="modal-title">{% lang global_structure_reset = 'Thiết lập lại cấu trúc' %}</h4>
       </div>
       <div class="modal-body">
-        <p>{% lang global_structure_reset_content = "Tác vụ này sẽ thiết lập lại cấu trúc cây với các thành phần trở thành ngang hàng. Bạn có chắc muốn thực hiện tác vụ này" %}?</p>
+        <p>{% lang global_structure_reset_content = 'Tác vụ này sẽ thiết lập lại cấu trúc cây với các thành phần trở thành ngang hàng. Bạn có chắc muốn thực hiện tác vụ này' %}?</p>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-default" data-dismiss="modal">{{ LANG.t('global_confirm_no',"Không") }}</button>
@@ -15,7 +15,7 @@
     </div><!-- /.modal-content -->
   </div><!-- /.modal-dialog -->
 </div><!-- /.modal -->
-<script type="text/javascript">
+<script>
 $('#modal-reset').on('show.bs.modal', function (event) {
     var button = $(event.relatedTarget) // Button that triggered the modal
     var objurl = button.data('objurl')

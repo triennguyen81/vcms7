@@ -4,13 +4,14 @@
  * @category Module
  * @package Cart
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
-require_once __DIR__ . DS . "VSCartItemEntity" . PHP_EXT;
+require_once __DIR__ . DS . 'VSCartItemEntity' . PHP_EXT;
 
-class VSCartEntity {
-    private $__items = array();
+class VSCartEntity
+{
+    private $__items = [];
     private $__total = null;
 
     /**
@@ -23,26 +24,29 @@ class VSCartEntity {
      * Store shipping data loaded from cookie or session.
      * @var array
      */
-    private $__shippingData = array();
+    private $__shippingData = [];
 
     private $__coinUsing = null;
 
     /**
      * Reset cart.
      */
-    public function reset() {
-        $this->__items = array();
-        $this->__total = 0;
-        $this->__shipping = null;
-        $this->__shippingData = array();
-        $this->__coinUsing = null;
+    public function reset()
+    {
+        $this->__items        = [];
+        $this->__total        = 0;
+        $this->__shipping     = null;
+        $this->__shippingData = [];
+        $this->__coinUsing    = null;
     }
 
-    public function coinUsing() {
+    public function coinUsing()
+    {
         return $this->__coinUsing;
     }
 
-    public function addCoinUsing(VSCoinUsingEntity $coinUsing) {
+    public function addCoinUsing(VSCoinUsingEntity $coinUsing)
+    {
         $this->__coinUsing = $coinUsing;
     }
 
@@ -50,13 +54,19 @@ class VSCartEntity {
      * Get shipping fee.
      * @return float
      */
-    public function shippingFee() {
+    public function shippingFee()
+    {
         // Unidentify shipping fee
-        if(empty($this->__shipping)) return -1;
-        // Free shipping
-        if($this->total() >= VSSetting::s('order_free_shipping_amount', 300000)) return 0;
+        if (empty($this->__shipping)) {
+            return -1;
+        }
 
-        return $this->__shipping->fee();
+        // Free shipping
+        if ($this->total() >= VSSetting::s('order_free_shipping_amount', 300000)) {
+            return 0;
+        }
+
+        return $this->__shipping->fee($this->total());
     }
 
     /**
@@ -64,17 +74,26 @@ class VSCartEntity {
      * @return VSShippingEntity
      * @see /modules/extends/Order/Shipping
      */
-    public function shipping() {
+    public function shipping()
+    {
         return $this->__shipping;
     }
 
-    public function finalTotal() {
+    /**
+     * Final total is total after apply shipping fee and coin using amount for cart.
+     * @return float
+     */
+    public function finalTotal()
+    {
         // Get shipping fee
         $shippingFee = $this->shippingFee();
-        if($shippingFee < 0) $shippingFee = 0;
-        $total = $shippingFee+$this->__total;
+        if ($shippingFee < 0) {
+            $shippingFee = 0;
+        }
+
+        $total = $shippingFee + $this->__total;
         // Apply coin using
-        if(!empty($this->__coinUsing)) {
+        if (!empty($this->__coinUsing)) {
             $total += $this->__coinUsing->getAmount();
         }
 
@@ -85,16 +104,28 @@ class VSCartEntity {
      * Apply shipping to cart.
      * @param  VSShippingEntity $shipping
      */
-    public function applyShipping(VSShippingEntityInterface $shipping) {
+    public function applyShipping(VSShippingEntity $shipping = null)
+    {
         $this->__shipping = $shipping;
     }
 
     /**
      * Calculate cart total and saving it to total property for later use.
      */
-    public function calculateTotal() {
+    public function calculateTotal()
+    {
+        $promotionHandler = null;
+        if (VSModule::checkInstall('Promotion')) {
+            $promotionHandler = VSPromotionHandler::getInstance();
+        }
+
         $total = 0;
-        foreach($this->__items as $id => $item) {
+        foreach ($this->__items as $id => $item) {
+            if(null !== $promotionHandler) {
+                $total += $promotionHandler->calculateCartItemTotal($item);
+                continue;
+            }
+
             $total += $item->total();
         }
 
@@ -105,9 +136,12 @@ class VSCartEntity {
      * Get cart total (not include shipping fee).
      * @return float
      */
-    public function total() {
+    public function total()
+    {
         // Calculate total if total is null
-        if($this->__total == null) $this->calculateTotal();
+        if ($this->__total == null) {
+            $this->calculateTotal();
+        }
 
         return $this->__total;
     }
@@ -117,15 +151,21 @@ class VSCartEntity {
      * @param  integer $id - Cart item id.
      * @return VSCartItemEntity - Removed Item.
      */
-    public function removeItem($id = 0, $subId = 0) {
+    public function removeItem($id = 0, $subId = 0)
+    {
         // Check if main item existed
-        if(!isset($this->__items[$id])) return false;
+        if (!isset($this->__items[$id])) {
+            return false;
+        }
 
         $item = $this->__items[$id];
-        if(!empty($subId)) {
+        if (!empty($subId)) {
             $subItem = $item->removeItem($subId);
             // If main item still have sub item, just return here
-            if(count($item->subItems()) > 0) return $subItem;
+            if (count($item->subItems()) > 0) {
+                return $subItem;
+            }
+
         }
 
         $item = $this->__items[$id];
@@ -134,7 +174,8 @@ class VSCartEntity {
         return $item;
     }
 
-    public function addItem(VSCartItemEntity $item) {
+    public function addItem(VSCartItemEntity $item)
+    {
         $this->__items[$item->getId()] = $item;
     }
 
@@ -142,11 +183,12 @@ class VSCartEntity {
      * Get total quantity of items in cart.
      * @return integer
      */
-    public function quantity() {
+    public function quantity()
+    {
         $quantity = 0;
-        foreach($this->__items as $id => $item) {
-            if($item->hasItems()) {
-                foreach($item->subItems() as $subItem) {
+        foreach ($this->__items as $id => $item) {
+            if ($item->hasItems()) {
+                foreach ($item->subItems() as $subItem) {
                     $quantity += $subItem->quantity();
                 }
                 continue;
@@ -159,18 +201,30 @@ class VSCartEntity {
     }
 
     /**
+     * Cart empty state.
+     * @return boolean
+     */
+    public function isEmpty() {
+        return empty($this->__items);
+    }
+
+    /**
      * Get total number of cart items.
      * @return integer
      */
-    public function totalItems() {
+    public function totalItems()
+    {
         return count($this->__items);
     }
 
-    public function getProducts() {
-        $products = array();
-        foreach($this->__items as $id => $item) {
+    public function getProducts()
+    {
+        $products = [];
+        foreach ($this->__items as $id => $item) {
             $product = $item->product();
-            if($product === null) continue;
+            if ($product === null) {
+                continue;
+            }
 
             $products[$id] = $item->product();
         }
@@ -182,16 +236,23 @@ class VSCartEntity {
      * Set products to items.
      * @param  array $products - List of VSProductEntity.
      */
-    public function addProducts($products = array()) {
-        if(empty($products)) return false;
+    public function addProducts($products = [])
+    {
+        if (empty($products)) {
+            return false;
+        }
 
-        foreach($products as $product) {
-            if(!isset($this->__items[$product->getId()])) continue;
+        foreach ($products as $product) {
+            if (!isset($this->__items[$product->getId()])) {
+                continue;
+            }
 
             $item = $this->__items[$product->getId()];
             $item->setProduct($product);
-            foreach($item->subItems() as $subItem) {
-                if(!isset($products[$subItem->id()])) continue;
+            foreach ($item->subItems() as $subItem) {
+                if (!isset($products[$subItem->id()])) {
+                    continue;
+                }
 
                 $subItem->setProduct($products[$subItem->id()]);
             }
@@ -204,10 +265,11 @@ class VSCartEntity {
      * Get product ids.
      * @return array - List of product id.
      */
-    public function productIds() {
+    public function productIds()
+    {
         $productIds = VSArray::keys($this->__items);
-        foreach($this->__items as $item) {
-            foreach($item->subItems() as $subItem) {
+        foreach ($this->__items as $item) {
+            foreach ($item->subItems() as $subItem) {
                 $productIds[] = $subItem->id();
             }
         }
@@ -219,7 +281,8 @@ class VSCartEntity {
      * Get all cart items.
      * @return array - VSCartItemEntity.
      */
-    public function items() {
+    public function items()
+    {
         return $this->__items;
     }
 
@@ -228,8 +291,11 @@ class VSCartEntity {
      * @param  integer $itemId - Item id.
      * @return VSCartItemEntity
      */
-    public function item($itemId = 0) {
-        if(empty($itemId) || !isset($this->__items[$itemId])) return false;
+    public function item($itemId = 0)
+    {
+        if (empty($itemId) || !isset($this->__items[$itemId])) {
+            return false;
+        }
 
         return $this->__items[$itemId];
     }
@@ -241,43 +307,50 @@ class VSCartEntity {
      * @param array $productItems - Selected children of bought product.
      * @return VSCartItemEntity
      */
-    public function add(VSProductEntity $product, $quantity = 0, $productItems = array()) {
-        if(empty($quantity)) return false;
+    public function add(VSProductEntity $product, $quantity = 0, $productItems = [])
+    {
+        if (empty($quantity)) {
+            return false;
+        }
 
         // If product is already in cart, just increase quantity
-        if($item = $this->item($product->getId())) {
+        if ($item = $this->item($product->getId())) {
             $item->addQuantity($quantity);
-        }
-        else { // Add new item to cart and its quantity
-            $item = new VSCartItemEntity($product->getId(), $quantity);
+        } else {
+            // Add new item to cart and its quantity
+            $item                       = new VSCartItemEntity($product->getId(), $quantity);
             $this->__items[$item->id()] = $item;
         }
         // Set product to cart item
-        if(empty($item->product())) $item->setProduct($product);
+        if (empty($item->product())) {
+            $item->setProduct($product);
+        }
 
-        $items = array();
-        foreach($productItems as $productItem) {
-            if($subItem = $item->getItem($productItem->getId())) {
+        $items = [];
+        foreach ($productItems as $productItem) {
+            if ($subItem = $item->getItem($productItem->getId())) {
                 $subItem->addQuantity($quantity);
-            }
-            else {
+            } else {
                 $subItem = new VSCartItemEntity($productItem->getId(), $quantity);
                 $item->addItem($subItem);
             }
         }
 
-        if(!empty($items)) $item->addItems($items);
+        if (!empty($items)) {
+            $item->addItems($items);
+        }
 
         return $item;
     }
 
-    public function init($data = array()) {
-        if(!empty($data['items'])) {
-            foreach($data['items'] as $itemId => $quantity) {
-                $item = new VSCartItemEntity($itemId, $quantity);
+    public function init($data = [])
+    {
+        if (!empty($data['items'])) {
+            foreach ($data['items'] as $itemId => $quantity) {
+                $item                       = new VSCartItemEntity($itemId, $quantity);
                 $this->__items[$item->id()] = $item;
-                if(isset($data['subItems'][$item->id()])) {
-                    foreach($data['subItems'][$item->id()] as $subItemId => $quantity) {
+                if (isset($data['subItems'][$item->id()])) {
+                    foreach ($data['subItems'][$item->id()] as $subItemId => $quantity) {
                         $subItem = new VSCartItemEntity($subItemId, $quantity);
                         $item->addItem($subItem);
                     }
@@ -285,7 +358,9 @@ class VSCartEntity {
             }
         }
 
-        if(!empty($data['shipping'])) $this->__shippingData = $data['shipping'];
+        if (!empty($data['shipping'])) {
+            $this->__shippingData = $data['shipping'];
+        }
 
         return $this;
     }
@@ -294,12 +369,13 @@ class VSCartEntity {
      * Get cart mapping data as array.
      * @return array - Cart mapping data.
      */
-    public function getMappingData() {
-        $data = array();
+    public function getMappingData()
+    {
+        $data = [];
         // Cart items (products) array
-        foreach($this->__items as $item) {
+        foreach ($this->__items as $item) {
             $data['items'][$item->id()] = $item->quantity();
-            foreach($item->subItems() as $subItem) {
+            foreach ($item->subItems() as $subItem) {
                 $data['subItems'][$item->id()][$subItem->id()] = $subItem->quantity();
             }
         }

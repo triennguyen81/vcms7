@@ -4,7 +4,7 @@
  * @category Module
  * @package Virtual
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -29,7 +29,7 @@ class VSVirtualPublicController
      */
     public function __construct()
     {
-        $this->model = VSModel::getInstance()->load($this);
+        $this->model = VSModel::load($this);
 
         $requestModule = VSRequest::vs(0);
 
@@ -47,9 +47,9 @@ class VSVirtualPublicController
      * @param  string $moduleName - Module name to get its controller.
      * @return string - Controller name.
      */
-    private function __getController($moduleName = "")
+    private function __getController($moduleName = '')
     {
-        return VS . ucfirst($moduleName) . "PublicController";
+        return VS . ucfirst($moduleName) . 'PublicController';
     }
 
     /**

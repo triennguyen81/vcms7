@@ -3,7 +3,7 @@
         <div class="col-md-6">
             <div class="form-group">
                 <label for="title">{% lang forum_group_title = 'Tên nhóm' %} <small class="label bg-red">{% lang article_required = 'Bắt buộc' %}</small></label>
-                <input type="text" class="form-control inputSlug" id="title" name="title" placeholder="{% lang noedit forum_group_title_placeholder = "Nhập vào tiêu đề bài viết" %}" value="{{ data.getTitle }}">
+                <input type="text" class="form-control inputSlug" id="title" name="title" placeholder="{% lang noedit forum_group_title_placeholder = 'Nhập vào tiêu đề bài viết' %}" value="{{ data.getTitle }}">
             </div>
                                
         </div>
@@ -11,13 +11,13 @@
             <div class="form-group">
                 <label for="intro">{% lang article_intro = 'Giới thiệu ngắn' %}</label>
                 <textarea rows="3" class="form-control" id="intro" name="intro" placeholder="">{{ data.getIntro }}</textarea>
-                <p class="help-block">{% lang forum_intro_help = "Mô tả ngắn về nhóm diễn đàn" %}.</p>
+                <p class="help-block">{% lang forum_intro_help = 'Mô tả ngắn về nhóm diễn đàn' %}.</p>
             </div>
         </div>
         <div class="clearfix"></div>
         <div class="col-md-12">
            <div class="box box-success">
-                <h3 class="box-title">{% lang forum_group_topics_permision = "Quyền chủ đề" %}</h3>
+                <h3 class="box-title">{% lang forum_group_topics_permision = 'Quyền chủ đề' %}</h3>
                 <div class="row">
                     <div class="col-md-4">
                         <h4>Thêm mới</h4>
@@ -57,7 +57,7 @@
         </div>
         <div class="col-md-12">
            <div class="box box-success">
-                <h3 class="box-title">{% lang forum_group_comment_permision = "Quyền comment" %}</h3>
+                <h3 class="box-title">{% lang forum_group_comment_permision = 'Quyền comment' %}</h3>
                 <div class="row">
                     <div class="col-md-4">
                         <h4>Thêm mới</h4>

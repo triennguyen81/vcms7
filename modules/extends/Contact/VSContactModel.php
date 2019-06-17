@@ -4,7 +4,7 @@
  * @category Module
  * @package Contact
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -23,14 +23,22 @@ class VSContactModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
+    public function getForDownload() {
+        $data = $this->get();
+        $contacts = $this->parseEntities($data);
+
+        return $contacts;
+    }
+
     public function getAll()
     {
         $elements = array(
+            'paging' => true,
             'pagesize' => VSSetting::s('contact_admin_pagesize', 20),
             'order'    => $this->_primaryKey . ' DESC',
         );
 
-        $data = $this->getPaging($elements);
+        $data = $this->getPagingData($elements);
         $contacts = $this->parseEntities($data);
 
         return $contacts;
@@ -39,16 +47,28 @@ class VSContactModel extends VSModelBackend
     public function countByStatus($status = self::NOT_VIEW)
     {
         $status = intval($status);
-        $sql    = 'SELECT count(`' . $this->_primaryKey . '`) as total ' .
-        'FROM `' . $this->_tableName . '` ' .
-        'WHERE ' . $this->_fieldPrefix . "view=$status";
-
-        $result = $this->query($sql);
-
-        if (isset($result[0]['total'])) {
-            return $result[0]['total'];
+        $select = 'COUNT(' . $this->_primaryKey . ') as total';
+        $groupBy = '';
+        $hasVirtual = false;
+        if($this->_entity->hasField('virtual')) {
+            $select .= ', '.$this->_fieldPrefix.'virtual';
+            $groupBy = ' GROUP BY '.$this->_fieldPrefix.'virtual';
+            $hasVirtual = true;
         }
 
-        return 0;
+        $sql    = 'SELECT '.$select.' FROM ' . $this->_tableName . '
+            WHERE ' . $this->_fieldPrefix . 'view = '.$status.$groupBy;
+
+        $data = $this->query($sql);
+
+        $result = [];
+        foreach($data as $row) {
+            $virtualModule = 'contact';
+            if($hasVirtual) $virtualModule = $row[$this->_fieldPrefix.'virtual'];
+
+            $result[$virtualModule] = $row['total'];
+        }
+
+        return $result;
     }
 }

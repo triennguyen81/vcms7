@@ -4,14 +4,14 @@
  * @category Module
  * @package Attribute
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
 class VSAttributeGroupEntity extends VSEntity {
-    private $__attributes = array();
-    private $__moduleClasses = array();
-    private $__groups = array();
+    private $__attributes = [];
+    private $__moduleClasses = [];
+    private $__groups = [];
     /**
      * Just for identity if group is an instance belong to an object.
      * @var VSEntity
@@ -30,7 +30,7 @@ class VSAttributeGroupEntity extends VSEntity {
         return $this->__groups;
     }
 
-    public function addGroups($groups = array()) {
+    public function addGroups($groups = []) {
         if(empty($groups)) return;
 
         $this->__groups += $groups;
@@ -44,7 +44,7 @@ class VSAttributeGroupEntity extends VSEntity {
         return false;
     }
 
-    public function addModuleClasses($moduleClasses = array()) {
+    public function addModuleClasses($moduleClasses = []) {
         if(empty($moduleClasses)) return;
 
         $this->__moduleClasses += $moduleClasses;
@@ -58,7 +58,7 @@ class VSAttributeGroupEntity extends VSEntity {
         return false;
     }
 
-    public function addAttributes($attributes = array()) {
+    public function addAttributes($attributes = []) {
         if(empty($attributes)) return;
 
         $this->__attributes += $attributes;

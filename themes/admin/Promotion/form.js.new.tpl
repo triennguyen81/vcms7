@@ -1,15 +1,36 @@
 {% include 'partials/slug.tpl' %}
-<script type="text/javascript">
+<script>
+initPromotionValueType('#promotion-value-type');
+initPromotionType('#promotion-type');
+initPromotionCouponCode('#promotion-coupon-code-type');
+initQuantityType('#quantity-type');
+
 $("#promotion-value-type").change(function(){
-    if($(this).val()=={{ constant("VSPromotionValueType::FIXED") }}){
-        $('#unit').html("{% lang promotion_value_type_fixed = 'đ' %}");
-    }else{
-        $('#unit').html("{% lang promotion_value_type_percent = '%' %}");
-    }
+    initPromotionValueType(this);
 });
 
 $("#promotion-type").change(function(){
-    switch($(this).val()) {
+    initPromotionType(this);
+});
+
+$("#promotion-coupon-code-type").change(function(){
+    initPromotionCouponCode(this);
+});
+
+$('#quantity-type').change(function() {
+    initQuantityType(this);
+});
+
+function initPromotionValueType(obj) {
+    if($(obj).val() == {{ constant("VSPromotionValueType::FIXED") }}){
+        $('#unit').html("{% lang promotion_value_type_fixed = 'đ' %}");
+    } else {
+        $('#unit').html("{% lang promotion_value_type_percent = '%' %}");
+    }
+}
+
+function initPromotionType(obj) {
+    switch($(obj).val()) {
         case '{{ constant("VSPromotionType::QUANTITY") }}':
             $('#coupon-code-type').toggle(false);
             $('#coupon-code').toggle(false);
@@ -84,7 +105,7 @@ $("#promotion-type").change(function(){
                 $('#members,#products,#promotion-coupon-code,#generate-btn,#generate-code-hb').toggle(true);
                 $('#coupon-code-limit-container,#multi-code,#multi-code-hb').toggle(false);
             } else {
-                if ($("#promotion-coupon-code-type").val()=={{ constant("VSPromotionCouponCodeType::PUBLIC_CODE") }}) {
+                if ($("#promotion-coupon-code-type").val()=={{ constant("VSPromotionCouponCodeType::PUBLIC_MCODE") }}) {
                     $('#members,#multi-code,#multi-code-hb').toggle(false);
                     $('#products,#coupon-code-limit-container,#promotion-coupon-code,#generate-btn,#generate-code-hb').toggle(true);
                 } else {
@@ -97,15 +118,15 @@ $("#promotion-type").change(function(){
             }
         break;
     }
-});
+}
 
-$("#promotion-coupon-code-type").change(function(){
-    if($(this).val()=={{ constant("VSPromotionCouponCodeType::PRIVATE_CODE") }}) {
+function initPromotionCouponCode(obj) {
+    if($(obj).val()=={{ constant("VSPromotionCouponCodeType::PRIVATE_CODE") }}) {
         $('#members,#products,#promotion-coupon-code,#generate-btn,#generate-code-hb').toggle(true);
         $('#coupon-code-limit-container,#multi-code,#multi-code-hb').toggle(false);
         $("#promotion-value-type").children("option[value^=" + {{ constant("VSPromotionValueType::FIXED") }} + "]").toggle(true);
     } else {
-        if ($(this).val()=={{ constant("VSPromotionCouponCodeType::PUBLIC_CODE") }}) {
+        if ($(obj).val()=={{ constant("VSPromotionCouponCodeType::PUBLIC_MCODE") }}) {
             $('#members,#multi-code,#multi-code-hb').toggle(false);
             $('#products,#coupon-code-limit-container,#promotion-coupon-code,#generate-btn,#generate-code-hb').toggle(true);
             $("#promotion-value-type").children("option[value^=" + {{ constant("VSPromotionValueType::FIXED") }} + "]").toggle(true);
@@ -117,13 +138,13 @@ $("#promotion-coupon-code-type").change(function(){
             $('#coupon-code-limit-container,#multi-code,#multi-code-hb').toggle(true);
         }
     }
-});
+}
 
-$('#quantity-type').change(function() {
-    if($(this).val() == {{ constant("VSPromotionQuantityType::EACH") }}) {
+function initQuantityType(obj) {
+    if($(obj).val() == {{ constant("VSPromotionQuantityType::EACH") }}) {
         $('#product-list .select').toggle(false);
     } else {
         $('#product-list .select').toggle(true);
     }
-})
+}
 </script>

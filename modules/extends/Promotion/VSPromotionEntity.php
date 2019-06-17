@@ -4,7 +4,7 @@
  * @category Module
  * @package Promotion
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -15,11 +15,34 @@ class VSPromotionEntity extends VSEntity
     private $__typeEntity = null;
     private $__start      = null;
     private $__end        = null;
-    private $__objectIds  = array();
 
-    private $__products           = array();
-    private $__productsQuantities = array();
-    private $__users              = array();
+    private $__products           = [];
+    private $__productsQuantities = [];
+    private $__users              = [];
+
+    public function discount(VSProductEntity $product) {
+        if ($this->getValueType() == VSPromotionValueType::FIXED) {
+            return $this->getValue();
+        }
+
+        return $product->sellPrice() * $this->getValue()/100;
+    }
+    /**
+     * Parse a price with apllied coupon code.
+     * @param  integer $price - Price to parse.
+     * @return float - Parsed price.
+     */
+    public function parsePrice($price = 0)
+    {
+        if ($this->getValueType() == VSPromotionValueType::FIXED) {
+            $price = $price - $this->getValue();
+            return $price;
+        }
+
+        $price = $price * (100 - $this->getValue()) / 100;
+
+        return $price;
+    }
 
     public function hasUser(VSUserEntity $user)
     {
@@ -31,7 +54,7 @@ class VSPromotionEntity extends VSEntity
         return $this->__users;
     }
 
-    public function addUsers($users = array())
+    public function addUsers($users = [])
     {
         $this->__users += $users;
     }
@@ -61,14 +84,14 @@ class VSPromotionEntity extends VSEntity
         return $this->__productsQuantities;
     }
 
-    public function addProductsQuantities($productsQuantities = array())
+    public function addProductsQuantities($productsQuantities = [])
     {
         if (VSArray::valid($productsQuantities)) {
             $this->__productsQuantities = $productsQuantities;
         }
     }
 
-    public function addProducts($products = array())
+    public function addProducts($products = [])
     {
         $this->__products += $products;
     }

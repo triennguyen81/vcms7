@@ -4,7 +4,7 @@
  * @category Module
  * @package Article
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.1
  * @since VCMS 7.0, Article 1.0
  */
@@ -12,12 +12,20 @@
 class VSArticleEntity extends VSEntity
 {
     private static $__instance = null;
-    protected $_lang;
-    protected $_multipleParents = true;
-    private $__tagNames         = array();
+    /**
+     * Store article author. This usually just used for SEO author.
+     * @var VSAdminEntity
+     */
+    private $__author   = null;
+    private $__tagNames = [];
+    /**
+     * Store tags entity
+     * @var [ key => value ]
+     */
+    private $__tags = [];
 
-    protected $__products = array();
-    private $__articles = array();
+    protected $__products = [];
+    private $__articles   = [];
     /**
      * View object.
      * @var VSArticleViewEntity
@@ -25,30 +33,93 @@ class VSArticleEntity extends VSEntity
     private $__tracking = null;
     /**
      * Store custom attributes and theirs values
-     * @var array( key => value )
+     * @var [ key => value ]
      */
-    private $__attributes    = array();
+    private $__attributes = [];
+    private $__publishedAt = null;
+    private $__review = null;
+    private $__logs = [];
 
-    public function tracking() {
+    public function getLogs() {
+        return $this->__logs;
+    }
+
+    public function setLogs($logs) {
+        $this->__logs = $logs;
+    }
+
+    public function addLog($log) {
+        $this->__logs[] = $log;
+    }
+
+    public function review() {
+        return $this->__review;
+    }
+
+    public function setReview(VSReview $review) {
+        $this->__review = $review;
+
+        return $this;
+    }
+
+    public function __toString() {
+        return $this->getTitle();
+    }
+
+    public function getContent($length = null, $raw = false, $substr = '...') {
+        $content = parent::getContent();
+
+        if($raw) $content = VSString::stripTags($content);
+        if(null === $length) return $content;
+
+        return VSString::safeTruncate($content, $length, $substr);
+    }
+
+    public function getIntro($length = null, $substr = '...') {
+        $intro = parent::getIntro();
+
+        if(null === $length) return $intro;
+
+        return VSString::safeTruncate($intro, $length, $substr);
+    }
+
+    public function author()
+    {
+        return $this->__author;
+    }
+
+    public function setAuthor(VSAdminEntity $author = null)
+    {
+        $this->__author = $author;
+        return $this;
+    }
+
+    public function tracking()
+    {
         return $this->__tracking;
     }
 
-    public function setTracking(VSEntity $tracking) {
+    public function setTracking(VSEntity $tracking)
+    {
         $this->__tracking = $tracking;
     }
 
-    public function getTitleTag() {
+    public function getTitleTag()
+    {
         $titleTag = parent::getTitleTag();
-        if(empty($titleTag)) return $this->getTitle();
+        if (empty($titleTag)) {
+            return $this->getTitle();
+        }
 
         return $titleTag;
     }
 
-    public function attributes() {
+    public function attributes()
+    {
         return $this->__attributes;
     }
 
-    public function attribute($key = "")
+    public function attribute($key = '')
     {
         if (empty($key) || !isset($this->__attributes[$key])) {
             return null;
@@ -62,34 +133,51 @@ class VSArticleEntity extends VSEntity
         $this->__attributes[$attribute->key()] = $attribute;
     }
 
-    public function addAttributeItem($key = "", $item)
+    public function addAttributeItem($key = '', $item)
     {
         $this->__attributes[$key][$item->getId()] = $item;
     }
 
-    public function articles() {
+    public function hasArticles()
+    {
+        return !empty($this->__articles);
+    }
+
+    public function articles()
+    {
         return $this->__articles;
     }
 
-    public function addArticle(VSArticleEntity $article) {
+    public function addArticle(VSArticleEntity $article)
+    {
         $this->__articles[$article->getId()] = $article;
     }
 
-    public function addArticles($articles = array()) {
+    public function addArticles($articles = [])
+    {
         $this->__articles = $articles;
     }
 
-    public function products() {
+    public function hasProducts() {
+        return !empty($this->__products);
+    }
+    
+    public function products()
+    {
         return $this->__products;
     }
 
-    public function addProducts($products = array()) {
-        if(empty($products)) return;
+    public function addProducts($products = [])
+    {
+        if (empty($products)) {
+            return;
+        }
 
         $this->__products += $products;
     }
 
-    public function addRelatedProduct(VSProductEntity $product) {
+    public function addRelatedProduct(VSProductEntity $product)
+    {
         $this->__products[$product->getId()] = $product;
     }
 
@@ -97,13 +185,16 @@ class VSArticleEntity extends VSEntity
      * Check if this entity is new
      * @return boolean
      */
-    public function isNew() {
+    public function isNew()
+    {
         $module = VSRequest::vs(0);
-        if(empty($module)) $module = 'article';
+        if (empty($module)) {
+            $module = 'article';
+        }
 
-        $newDuration = VSSetting::s($module."_new_duration",7);
-        $duration = time()-$this->unixTime();
-        if($duration < $newDuration*86400) {
+        $newDuration = VSSetting::s($module . '_new_duration', 7);
+        $duration    = time() - $this->unixTime();
+        if ($duration < $newDuration * 86400) {
             return true;
         }
 
@@ -115,29 +206,32 @@ class VSArticleEntity extends VSEntity
         return strtotime($this->getPublishedAt());
     }
 
-    public function getLang()
-    {
-        if (defined('VS_ADMIN')) {
-            $lang = VSLanguageBackend::getInstance()->getContentLanguage();
-        } else {
-            $lang = VSLanguagePublic::getInstance()->getLanguage();
-        }
-
-        $this->_lang = $lang->getCode();
-    }
-
     public function getTagsString()
     {
-        return implode(", ", $this->__tagNames);
+        return implode(', ', $this->__tagNames);
     }
 
-    public function addTagNames($tagNames = array())
+    public function addTagNames($tagNames = [])
     {
-        if (!is_array($tagNames)) {
+        if (!is_[$tagNames]) {
             return;
         }
 
         $this->__tagNames = array_merge($tagNames, $this->__tagNames);
+    }
+
+    public function getTags()
+    {
+        return $this->__tags;
+    }
+
+    public function addTags($tags = [])
+    {
+        if (!VSArray::valid($tags)) {
+            return;
+        }
+
+        $this->__tags += $tags;
     }
 
     /**
@@ -156,22 +250,15 @@ class VSArticleEntity extends VSEntity
     public function __construct()
     {
     }
-    
-    public function getFiles(){
 
-       return VSFile::getInstance()->getDataByListIds('article',$this->getId());
+    public function publishedAt() {
+        if(null === $this->__publishedAt) {
+            $this->__publishedAt = VSDateTime::createFromFormat(
+                VSDateTime::DB_DATETIME, parent::getPublishedAt()
+            );
+        }
 
-    }
-    public function getCreatedDate()
-    {
-        $arr = explode(" ", $this->getCreatedAt());
-        return !empty($arr[0]) ? $arr[0] : '';
-    }
-
-    public function getPublishDate()
-    {
-        $arr = explode(" ", $this->getPublishedAt());
-        return !empty($arr[0]) ? $arr[0] : '';
+        return $this->__publishedAt;
     }
 
     public function getMetaDescription()
@@ -182,5 +269,23 @@ class VSArticleEntity extends VSEntity
     public function getMetaKeyword()
     {
         return $this->getKeyword();
+    }
+
+    public function parseBbcode($property = 'Content')
+    {
+        if (empty($property)) {
+            return null;
+        }
+
+        if (VSModule::checkInstall('Bbcode')) {
+            $modelBbcode = VSModel::load('Bbcode');
+            $bbcodes     = $modelBbcode->getForParsing();
+
+            if (!empty($bbcodes)) {
+                $this->{"set$property"}(strtr($this->{"get$property"}(), $bbcodes));
+            }
+        }
+
+        return $this->{"get$property"}();
     }
 }

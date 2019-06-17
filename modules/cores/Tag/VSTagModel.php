@@ -4,25 +4,50 @@
  * @category Module
  * @package Tag
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS GroupGroup
+ * @copyright 2004-2018 VCMS GroupGroup
  * @version 1.0
  */
 class VSTagModel extends VSTag
 {
     private static $__instance = null;
 
+    public function getBySlug($slug = '')
+    {
+        if (isset($this->_items[$slug])) {
+            return $this->_items[$slug];
+        }
+
+        if (!$this->__isSlugExisted($slug)) {
+            throw new VSException(
+                'Không tồn tại nội dung cho tag: %s',
+                'tag_slug_not_exist', str_replace('-', ' ', $slug)
+            );
+        }
+
+        $data = $this->get([], array(
+            $this->_fieldPrefix . 'slug' => $slug,
+        ));
+
+        $item = $this->parseEntity(current($data));
+
+        $this->_items[$slug] = $item;
+
+        return $item;
+    }
+
     /**
      * Get suggest tags.
      * @param  string $keyword
      * @return array - List of VSTagEntity
      */
-    public function suggest($keyword = "") {
-        $tags = $this->search($keyword,array(),array('pagesize' => VSSetting::s('tag_suggest_pagesize',30)));
+    public function suggest($keyword = '')
+    {
+        $tags = $this->search($keyword, [], ['pagesize' => VSSetting::s('tag_suggest_pagesize', 30)]);
 
         return $tags;
     }
 
-    private function __has($name = "")
+    private function __has($name = '')
     {
         if (empty($name)) {
             return null;
@@ -43,13 +68,13 @@ class VSTagModel extends VSTag
      * @param strin $name keyword to get keyword entity.
      * @return object instance of VSEntity.
      */
-    public function getByName($name = "")
+    public function getByName($name = '')
     {
         if (empty($name)) {
             return false;
         }
 
-        $data = $this->get(array(), array($this->_fieldPrefix . 'name' => $name));
+        $data = $this->get([], [$this->_fieldPrefix . 'name' => $name]);
         if (empty($data)) {
             return false;
         }
@@ -67,28 +92,24 @@ class VSTagModel extends VSTag
      * @param integer $itemId id of object item
      * @param string $tagsString - Tag list separated by comma.
      * @return boolean return true if add tags success, throw 1 object VSException if failed
-     * @author BabyWolf (Tony Nguyen)
      */
-    public function addTags($object, $itemId = 0, $tags = array())
+    public function save($object, $itemId = 0, $tags = [])
     {
         if (empty($itemId)) {
-            throw new VSException(__METHOD__ . " - Item id cannot be empty to add categories");
+            throw new VSException(__METHOD__ . ' - Item id cannot be empty to add categories');
         }
 
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
         $itemId     = intval($itemId);
 
-        // Beginning transaction
-        $this->start();
         // First deleting current relationship
-        $deleteString = "DELETE FROM " . $this->_tableObject . " WHERE " .
-        "`" . $this->_objectPrefix . "object_type`= ? AND `" . $this->_objectPrefix . "item_id`= ?";
+        $deleteString = 'DELETE FROM ' . $this->_tableObject . ' WHERE ' .
+        '`' . $this->_prefixObject . 'object_type`= ? AND `' . $this->_prefixObject . 'item_id`= ?';
 
-        $result = $this->query($deleteString, array($moduleName, $itemId));
+        $result = $this->query($deleteString, [$moduleName, $itemId]);
 
         if ($result === false) {
-            $this->back();
-            throw new VSException("Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết", 'category_add_object_error');
+            throw new VSException('Có lỗi xảy ra trong quá trình xóa tag cũ', 'tag_add_object_error_delete_current_relationship');
         }
 
         if (!empty($tags)) {
@@ -98,12 +119,12 @@ class VSTagModel extends VSTag
             $path = VSPath::getInstance();
 
             $data = array(
-                $this->_objectPrefix . 'object_type' => $moduleName,
-                $this->_objectPrefix . 'item_id'     => $itemId,
+                $this->_prefixObject . 'object_type' => $moduleName,
+                $this->_prefixObject . 'item_id'     => $itemId,
             );
 
-            $vlString = array();
-            $values   = array();
+            $vlString = [];
+            $values   = [];
             foreach ($tags as $tag) {
                 // Ignore tag process if it is empty
                 if (empty($tag)) {
@@ -121,31 +142,19 @@ class VSTagModel extends VSTag
                         'name' => $tag,
                         'slug' => $path->doSlug($tag),
                     );
-                    try {
-                        $tagId = $this->add($tagData);
-                    } catch (VSException $e) {
-                        $this->back();
-                        throw $e;
-                    }
+
+                    $tagId = $this->add($tagData);
                 }
 
-                $data[$this->_objectPrefix . $this->_primaryKey] = $tagId;
-                $values                                      = array_merge(array_values($data), $values);
-                $vlString[]                                  = "(?,?,?)";
+                $data[$this->_prefixObject . $this->_primaryKey] = $tagId;
+                $values                                          = array_merge(array_values($data), $values);
+                $vlString[]                                      = '(?,?,?)';
             }
 
-            $sqlString = "INSERT INTO " . $this->_tableObject . " (" . VSDatabase::getColumnString('', array_keys($data)) . ")";
-            $sqlString .= " VALUES " . implode(",", $vlString);
+            $sqlString = 'INSERT INTO ' . $this->_tableObject . ' (' . VSDatabase::getColumnString('', array_keys($data)) . ')';
+            $sqlString .= ' VALUES ' . implode(',', $vlString);
 
             $result = $this->query($sqlString, $values);
-            if ($result === false) {
-                $this->back();
-                throw new VSException("Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết", 'category_add_object_error');
-            }
-        }
-
-        if ($this->_noCommit === false) {
-            $this->end();
         }
 
         return true;
@@ -158,25 +167,35 @@ class VSTagModel extends VSTag
      * @return boolean         - True if success.
      * @author BabyWolf (Tony Nguyen)
      */
-    public function edit($tagId = 0, $data = array())
+    public function edit($tagId = 0, $data = [])
     {
         $tagId = intval($tagId);
         if (empty($tagId) || empty($data)) {
             throw new VSException(
-                "Không thể xác định đường dẫn hoặc dữ liệu cần update rỗng",
+                'Không thể xác định đường dẫn hoặc dữ liệu cần update rỗng',
                 'tag_update_null'
             );
         }
 
         // First checking if tag is duplicated
         if ($this->__isExisted($data[$this->_fieldPrefix . 'name'], $tagId)) {
-            throw new VSException("Tag này đã tồn tại", 'tag_add_existed');
+            throw new VSException('Tag này đã tồn tại', 'tag_add_existed');
         }
 
         // Parsing slug in case user input slug directly
         $data[$this->_fieldPrefix . 'slug'] = VSString::slugify($data[$this->_fieldPrefix . 'slug']);
         if ($this->__isSlugExisted($data[$this->_fieldPrefix . 'slug'], $tagId)) {
-            throw new VSException("Slug bị trùng lặp", 'tag_slug_duplicated');
+            $tag = $this->getBySlug($data['slug']);
+
+            VSAlert::setInfo(VSString::format(
+                $this->lang->t('tag_slug_duplicate_hint', 'Vui lòng nhập hoặc chọn tag <b>%s</b> thay cho tag bạn đã nhập <b>%s</b>'),
+                $tag->getName(), $data['name']
+            ));
+
+            throw new VSException(
+                'Slug bị trùng lặp với tag <b>%s</b>',
+                'tag_slug_duplicated', $tag->getName()
+            );
         }
 
         parent::edit($tagId, $data);
@@ -188,7 +207,7 @@ class VSTagModel extends VSTag
      * @param  integer $ignoreId - Id to ignore checking. Usually used for edit item.
      * @return boolean
      */
-    private function __isExisted($name = "", $ignoreId = 0)
+    private function __isExisted($name = '', $ignoreId = 0)
     {
         if (empty($name)) {
             return false;
@@ -196,7 +215,7 @@ class VSTagModel extends VSTag
 
         $result = $this->count(
             $this->_fieldPrefix . 'name=' . $this->doQuote($name) .
-            (empty($ignoreId) ? "" : ' AND ' . $this->_primaryKey . '=' . intval($ignoreId))
+            (empty($ignoreId) ? '' : ' AND ' . $this->_primaryKey . '=' . intval($ignoreId))
         );
 
         if ($result > 0) {
@@ -212,7 +231,7 @@ class VSTagModel extends VSTag
      * @param  integer $ignoreId - Id to ignore checking. Usually used for edit item.
      * @return boolean
      */
-    private function __isSlugExisted($slug = "", $ignoreId = 0)
+    private function __isSlugExisted($slug = '', $ignoreId = 0)
     {
         if (empty($slug)) {
             return false;
@@ -220,7 +239,7 @@ class VSTagModel extends VSTag
 
         $result = $this->count(
             $this->_fieldPrefix . 'slug=' . $this->doQuote($slug) .
-            (empty($ignoreId) ? "" : ' AND ' . $this->_primaryKey . '=' . intval($ignoreId))
+            (empty($ignoreId) ? '' : ' AND ' . $this->_primaryKey . '=' . intval($ignoreId))
         );
 
         if ($result > 0) {
@@ -234,17 +253,27 @@ class VSTagModel extends VSTag
      * @param  array $data [description]
      * @author BabyWolf (Tony Nguyen)
      */
-    public function add($data = array())
+    public function add($data = [])
     {
         // First checking if tag is duplicated
         if ($this->__isExisted($data['name'])) {
-            throw new VSException("Tag này đã tồn tại", 'tag_add_existed');
+            throw new VSException('Tag này đã tồn tại', 'tag_add_existed');
         }
 
         // Parsing slug in case user input slug directly
         $data['slug'] = VSString::slugify($data['slug']);
         if ($this->__isSlugExisted($data['slug'])) {
-            throw new VSException("Slug bị trùng lặp", 'tag_slug_duplicated');
+            $tag = $this->getBySlug($data['slug']);
+
+            VSAlert::setInfo(VSString::format(
+                $this->lang->t('tag_slug_duplicate_hint', 'Vui lòng nhập hoặc chọn tag <b>%s</b> thay cho tag bạn đã nhập <b>%s</b>'),
+                $tag->getName(), $data['name']
+            ));
+
+            throw new VSException(
+                'Slug bị trùng lặp với tag <b>%s</b>',
+                'tag_slug_duplicated', $tag->getName()
+            );
         }
 
         return parent::add($data);
@@ -259,7 +288,7 @@ class VSTagModel extends VSTag
      */
     public function editSlug($itemId = 0, $value = '')
     {
-        $data = array($this->_fieldPrefix . 'slug' => $value);
+        $data = [$this->_fieldPrefix . 'slug' => $value];
         $this->edit($itemId, $data);
 
         return $value;
@@ -292,24 +321,67 @@ class VSTagModel extends VSTag
      * @param  boolean $hasPaging get list tags with paging or not
      * @return array return list tags
      */
-    public function getAll($hasPaging = true)
+    public function getAll($filters = [])
     {
-        $elms['order'] = $this->_fieldPrefix . 'name';
+        $sql = 'SELECT * FROM '.$this->_tableName;
 
-        if ($hasPaging) {
-            $data = $this->getPaging($elms);
-        } else {
-            $data = $this->get(array(), array(), 'ORDER BY ' . $this->_fieldPrefix . 'name');
+        $conditions = [];
+        if(!empty($filters['search'])) {
+            $cleanKeyword = VSString::unicodeAlphaNumeric($filters['search']);
+            $noSpace      = str_replace(' ', '', $cleanKeyword);
+            if (strlen($noSpace) < 3) {
+                throw new VSException(
+                    'Từ khoá tìm kiếm phải có ít nhất 3 ký tự không bao gồm khoảng trắng và các ký tự đặc biệt',
+                    'search_keyword_length_error'
+                );
+            }
+
+            $conditions[] = 'MATCH('.$this->_fieldPrefix.'name,'.$this->_fieldPrefix.'description,'.$this->_fieldPrefix.'title_tag,'.$this->_fieldPrefix.'meta_description)
+                AGAINST('.$this->doQuote($cleanKeyword).' IN NATURAL LANGUAGE MODE)';
         }
 
-        $items = array();
-        foreach ($data as $k => $v) {
-            $item                  = clone $this->_entity->init($v);
-            $items[$item->getId()] = $item;
+        $paging = false;
+        if(!empty($filters['paging'])) {
+            $paging = $filters['paging'];
         }
 
-        $this->_items = array_merge($items, $this->_items);
+        // Default order
+        $order = $this->_fieldPrefix.'name';
+        if(!empty($filters['sort'])) {
+            $order = $this->_buildSortQuery($filters['sort']);
+        }
 
-        return $items;
+        $limit = null;
+        if(!empty($filters['limit'])) {
+            $limit = intval($filters['limit']);
+        }
+
+        if(!empty($conditions)) $sql .= ' WHERE '.VSString::implode(' AND ', $conditions);
+        // Currently no condition yet
+        $sql .= ' ORDER BY '.$order;
+        $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
+
+        $tags = [];
+        $tagIds = [];
+        foreach ($data as $row) {
+            $tag = $this->parseEntity($row);
+            $tags[$tag->getId()] = $tag;
+            $tagIds[] = $tag->getId();
+        }
+
+        if(!empty($filters['count']) && true === $filters['count'] && !empty($tagIds)) {
+            $sqlCount = 'SELECT '.$this->_prefixObject.'tags_id AS tag_id,
+                COUNT('.$this->_prefixObject.'tags_id) AS quantity
+                FROM '.$this->_tableObject.'
+                WHERE '.$this->_prefixObject.'tags_id IN ('.VSString::implode(',', VSArray::parseInt( $tagIds)).')
+                GROUP BY '.$this->_prefixObject.'tags_id';
+            $data = $this->query($sqlCount);
+
+            foreach($data as $row) {
+                $tags[$row['tag_id']]->setQuantity($row['quantity']);
+            }
+        }
+
+        return $tags;
     }
 }

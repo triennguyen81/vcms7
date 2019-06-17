@@ -97,14 +97,13 @@
     </div>
 {% endblock %}
 {% block custom_js %}
-{% include 'partials/setStatus.tpl' %}
 {% include 'partials/editable.tpl' %}
 {% include 'partials/confirm.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
-<script type="text/javascript">
+<script>
 jQuery(function ($) {
     $(document).ready(function() {
-        initCheckAll('#form_multi_update_filter', '#chkAllAttribute', '.chkAttribute');
+        $vsAdmin.initCheckAll('#form_multi_update_filter', '#chkAllAttribute', '.chkAttribute');
 
         $("#frm").validate({
             rules: {

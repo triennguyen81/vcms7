@@ -19,7 +19,7 @@
 {% block body %}
 <section id="group-demo" class="panel">
     <header class="panel-heading">
-        <h3 class="panel-title">{% lang forum_topics_title = "Tiêu đề: " %}
+        <h3 class="panel-title">{% lang forum_topics_title = 'Tiêu đề: ' %}
                 <b>{{ topic.getTitle }}</b></h3>
     </header>
     <article class="panel-body">
@@ -54,7 +54,7 @@
 
 {% endblock %}
 {% block custom_js %}
-<script type="text/javascript">
+<script>
 $(".fa-trash").on('click', function(){
 	var commentId = $(this).attr('data-id');
 	var url = '{{ MODULE_URL }}deleteComment';

@@ -5,7 +5,7 @@
 {% block body %}
 {% endblock %}
 {% block custom_js %}
-<script type="text/javascript">
+<script>
 $(document).ready(function(){
   setInterval(function(){
     $(location).attr('href', '{{ MODULE_URL }}cleanemptyfolder&start={{ start }}&refresh={{ refresh }}&max={{ max }}');

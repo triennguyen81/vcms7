@@ -4,8 +4,9 @@
  * @category Module
  * @package Order
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
- * @version 1.2
+ * @copyright 2004-2018 VCMS Group
+ * @version 1.7
+ * @since VCMS 7.0, Order 1.0
  */
 
 class VSOrderInstall extends VSInstaller implements VSInstallerInterface
@@ -28,12 +29,12 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Đơn hàng");
-        $this->_setDescription("Module quản lý Đơn đặt hàng");
+        $this->_setTitle('Đơn hàng');
+        $this->_setDescription('Module quản lý Đơn đặt hàng');
         $this->_setClass($this);
-        $this->_setVersion("1.6"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.4"); // Compatible version of CMS
-        $this->_setDependencies('Cart','Product','File');
+        $this->_setVersion('1.6.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion('7.5'); // Compatible version of CMS
+        $this->_setDependencies('Product','File');
 
         parent::__construct();
     }
@@ -42,15 +43,12 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
     {
         // Adding menu
         $this->addMenu('Đơn hàng', 'order')->setIcon('credit-card');
-        // ->addMenu('Danh mục', 'category/index/product')->setIcon('angle-right')
-        // ->addMenu('Danh sách', 'product/index')->setIcon('angle-right')
-        // ->addMenu('Thuộc tính đơn giản', 'productproperties')->setIcon('angle-right');
         // Adding settings
 
         // Table schema
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion('1.0')
             ->addTable('orders')->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addColumn('user_id')->setInt(11)->unsigned()->addComment("Id người đặt hàng")
+                ->addColumn('user_id')->setInt(11)->unsigned()->addComment('Id người đặt hàng')
                 ->addColumn('name')->setVarchar(255)->addComment('Tên người đặt hàng')
                 ->addColumn('phone')->setVarchar(20)->addComment('Số điện thoại người đặt hàng')
                 ->addColumn('email')->setVarchar(64)->addComment('Email người đặt hàng')
@@ -65,10 +63,9 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('receiver_address')->setVarchar(255)->notNull()->addComment('Địa chỉ người nhận, địa chỉ giao hàng')
                 ->addColumn('payment_type')->setTinyInt(1)->unsigned()->addComment('Hình thức thanh toán')
                 ->addColumn('status')->setTinyInt(2)->unsigned()->defaultValue(0)->addComment('Tình trạng đơn hàng')
-                ->addColumn('shipping_fee')->setDecimal()->addComment("Phí shipping")
-                ->addColumn('total')->setDecimal()->unsigned()->addComment("Tổng giá trị đơn hàng, chưa bao gồm ship")
+                ->addColumn('shipping_fee')->setDecimal()->addComment('Phí shipping')
+                ->addColumn('total')->setDecimal()->unsigned()->addComment('Tổng giá trị đơn hàng, chưa bao gồm ship')
                 ->addCreatedAt()->addUpdatedAt()
-
             ->addTable('orders_products')
                 ->addColumn('order_id')->setInt(11)->unsigned()
                 ->addColumn('product_id')->setInt(11)->unsigned()->addComment('Id sản phẩm')
@@ -78,38 +75,38 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('price')->setDecimal()->unsigned()->addComment('Đơn giá sản phẩm')
                 ->addColumn('sell_price')->setDecimal()->unsigned()->addComment('Giá sau khi giảm')
                 ->addColumn('quantity')->setMediumInt(8)->unsigned()->addComment('Số lượng sản phẩm')
-                ->addIndex(array('order_id', 'product_id'))->unique()
+                ->addIndex(['order_id', 'product_id'])->unique()
                 ->addForeignKey('order_id', 'id', 'orders')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('product_id', 'id', 'products')->fkDelete('SET NULL')->fkUpdate('CASCADE')
-        ->setVersion("1.1")
+        ->addVersion('1.1')
             ->addTable('orders')
-                ->addColumn('code')->setVarchar(32)->addComment("Mã đơn hàng")
-                ->addColumn('need_invoice')->setTinyInt(1)->unsigned()->addComment("Yêu cầu xuất hoá đơn")
-                ->addColumn('company_name')->setVarchar(255)->addComment("Tên công ty")
-                ->addColumn('company_address')->setVarchar(255)->addComment("Địa chỉ công ty")
-                ->addColumn('company_tax_code')->setVarchar(12)->addComment("Mã số thuế")
-                ->addColumn('note')->setVarchar(512)->addComment("Ghi chú thêm từ Khách hàng")
-                ->addColumn('token')->setVarchar(60)->addComment("Token liên kết với system cookie")
-        ->setVersion("1.2")
+                ->addColumn('code')->setVarchar(32)->addComment('Mã đơn hàng')
+                ->addColumn('need_invoice')->setTinyInt(1)->unsigned()->addComment('Yêu cầu xuất hoá đơn')
+                ->addColumn('company_name')->setVarchar(255)->addComment('Tên công ty')
+                ->addColumn('company_address')->setVarchar(255)->addComment('Địa chỉ công ty')
+                ->addColumn('company_tax_code')->setVarchar(12)->addComment('Mã số thuế')
+                ->addColumn('note')->setVarchar(512)->addComment('Ghi chú thêm từ Khách hàng')
+                ->addColumn('token')->setVarchar(60)->addComment('Token liên kết với system cookie')
+        ->addVersion('1.2')
             ->addTable('orders')
-                ->addColumn('transaction_id')->setVarchar(16)->addComment("Mã giao dịch từ Payment gateway")
-        ->setVersion("1.3")
+                ->addColumn('transaction_id')->setVarchar(16)->addComment('Mã giao dịch từ Payment gateway')
+        ->addVersion('1.3')
             ->addTable('orders')
-                ->addColumn('province')->setInt(11)->unsigned()->addComment("Id Tỉnh thành")
-                ->addColumn('district')->setInt(11)->unsigned()->addComment("Id Quận/Huyện")
-                ->addColumn('ward')->setInt(11)->unsigned()->addComment("Id Phường/Xã")
-                ->addColumn('receiver_province')->setInt(11)->unsigned()->addComment("Id Tỉnh thành")
-                ->addColumn('receiver_district')->setInt(11)->unsigned()->addComment("Id Quận/Huyện")
-                ->addColumn('receiver_ward')->setInt(11)->unsigned()->addComment("Id Phường/Xã")
-                ->addColumn('billing_province')->setInt(11)->unsigned()->addComment("Id Tỉnh thành")
-                ->addColumn('billing_district')->setInt(11)->unsigned()->addComment("Id Quận/Huyện")
-                ->addColumn('billing_ward')->setInt(11)->unsigned()->addComment("Id Phường/Xã")
-        ->setVersion("1.4")
+                ->addColumn('province')->setInt(11)->unsigned()->addComment('Id Tỉnh thành')
+                ->addColumn('district')->setInt(11)->unsigned()->addComment('Id Quận/Huyện')
+                ->addColumn('ward')->setInt(11)->unsigned()->addComment('Id Phường/Xã')
+                ->addColumn('receiver_province')->setInt(11)->unsigned()->addComment('Id Tỉnh thành')
+                ->addColumn('receiver_district')->setInt(11)->unsigned()->addComment('Id Quận/Huyện')
+                ->addColumn('receiver_ward')->setInt(11)->unsigned()->addComment('Id Phường/Xã')
+                ->addColumn('billing_province')->setInt(11)->unsigned()->addComment('Id Tỉnh thành')
+                ->addColumn('billing_district')->setInt(11)->unsigned()->addComment('Id Quận/Huyện')
+                ->addColumn('billing_ward')->setInt(11)->unsigned()->addComment('Id Phường/Xã')
+        ->addVersion('1.4')
             ->addTable('orders_products')->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addColumn('type')->setTinyInt(1)->unsigned()->defaultValue(1)->addComment("Loại sản phẩm: Simple, Virtual, Configuration, Bundle, Group, Downloadable")
+                ->addColumn('type')->setTinyInt(1)->unsigned()->defaultValue(1)->addComment('Loại sản phẩm: Simple, Virtual, Configuration, Bundle, Group, Downloadable')
                 ->addColumn('sku')->setVarchar(50)->addComment('Mã sản phẩm')
             ->addTable('order_product_items')
-                ->addColumn('parent_id')->setInt(11)->unsigned()->addComment("Id sản phẩm cha")
+                ->addColumn('parent_id')->setInt(11)->unsigned()->addComment('Id sản phẩm cha')
                 ->addColumn('product_id')->setInt(11)->unsigned()->addComment('Id sản phẩm')
                 ->addColumn('title')->setVarchar(255)->addComment('Tiêu đề sản phẩm')
                 ->addColumn('description')->setVarchar(255)->addComment('Mô tả tóm tắt sản phẩm')
@@ -118,20 +115,28 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('price')->setDecimal()->unsigned()->addComment('Đơn giá sản phẩm')
                 ->addColumn('sell_price')->setDecimal()->unsigned()->addComment('Giá sau khi giảm')
                 ->addColumn('quantity')->setMediumInt(8)->unsigned()->addComment('Số lượng sản phẩm')
-                ->addIndex(array('parent_id', 'product_id'))->unique()
+                ->addIndex(['parent_id', 'product_id'])->unique()
                 ->addForeignKey('product_id', 'id', 'products')->fkDelete('SET NULL')->fkUpdate('CASCADE')
-        ->setVersion("1.5")
+        ->addVersion('1.5')
             ->addTable('orders')
-                ->addColumn('tracking_code')->setVarchar(20)->addComment("Mã vận đơn")
-        ->setVersion("1.6")
+                ->addColumn('tracking_code')->setVarchar(20)->addComment('Mã vận đơn')
+        ->addVersion('1.6')
             ->addTable('orders_products')
                 ->addColumn('total')->setDecimal()->unsigned()->addComment('Thành tiền')
             ->addTable('order_product_items')
                 ->addColumn('total')->setDecimal()->unsigned()->addComment('Thành tiền')
+        ->addVersion('1.6.1')
+            ->addTable('orders')
+                ->addIndex([
+                    'code', 'name', 'billing_name', 'receiver_name',
+                    'email', 'billing_email', 'receiver_email',
+                    'phone', 'billing_phone', 'receiver_phone',
+                    'address', 'billing_address', 'receiver_address'
+                ], 'ft_search')->fullText()
         ;
         parent::_init();
     }
 
-    public function createData()
+    public function initData()
     {}
 }

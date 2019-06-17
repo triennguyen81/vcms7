@@ -14,11 +14,12 @@
 	{% for attr in attributes %}
 	<div class="form-group col-md-6">
 		<label>{{ attr.getTitle }}</label>
-
 		{% if types[attr.getType] == 'text' %}
 			<input type="text" data-id="{{ attr.getId }}" class="attribute-autosave form-control" value="{{ attributeValues[attr.getId] }}">
 		{% endif %}
-
+		{% if types[attr.getType] == 'number' %}
+			<input type="number" data-id="{{ attr.getId }}" class="attribute-autosave form-control" value="{{ attributeValues[attr.getId] }}">
+		{% endif %}
 		{% if types[attr.getType] == 'textarea' %}
 			<textarea data-id="{{ attr.getId }}" class="attribute-autosave form-control">{{ attributeValues[attr.getId] }}</textarea>
 		{% endif %}
@@ -40,7 +41,7 @@
 				<div class="col-md-6">
 					<div class="input-group">
 						<div class="input-group-addon">
-							{% lang attribute_date = "Ngày" %}:
+							{% lang attribute_date = 'Ngày' %}:
 						</div>
 						<input type="text" id="datetime-date-{{ attr.getId }}" data-rel="time" data-id="{{ attr.getId }}" class="date-autosave datepicker form-control" value="{{ attributeValues[attr.getId]|date('d/m/Y') }}">
 						<div class="input-group-addon">
@@ -51,7 +52,7 @@
 				<div class="col-md-6">
 					<div class="input-group bootstrap-timepicker">
 						<div class="input-group-addon">
-							{% lang attribute_time = "Thời gian" %}:
+							{% lang attribute_time = 'Thời gian' %}:
 						</div>
 						<input type="text" id="datetime-time-{{ attr.getId }}" data-rel="date" data-id="{{ attr.getId }}" class="time-autosave timepicker form-control" value="{{ attributeValues[attr.getId]|date('H:i') }}">
 						<div class="input-group-addon">
@@ -62,29 +63,29 @@
 			</div>
 		{% endif %}
 		{% if types[attr.getType] in ['list', 'image', 'color'] %}
-			<select data-id="{{ attr.getId }}" class="attribute-autosave form-control vsselect" style="width: 100%"{{ attr.getItemType ? ' multiple' }}>
+			<select data-id="{{ attr.getId }}" class="attribute-autosave form-control vs-select" style="width: 100%"{{ attr.getItemType ? ' multiple' }}>
+				<option value="">------</option>
 			{% for item in attr.getItems %}
-				<option value="{{ item.getId }}"{{  attributeValues[attr.getId]==item.getId? ' selected="selected"' }} data-id="{{ item.getValue }}">
+				<option value="{{ item.getId }}"{{ (not attr.getItemType and attributeValues[attr.getId] == item.getId) or (attr.getItemType and item.getId in attributeValues[attr.getId]) ? ' selected="selected"' }} data-id="{{ item.getValue }}">
 					{{ item.getTitle }}
 				</option>
 			{% endfor %}
 			</select>
 		{% endif %}
-
 		{% if types[attr.getType] == 'image_label' %}
 			{% for item in attr.getItems %}
 				<div class="item-image">
 					{% if listAttributeItemValues[item.getId] %}
 						<div class="thumbnail">
-							<img src="{{ listAttributeItemValues[item.getId] }}" class="img-responsive">
+							<img id="attr_img_item_{{ item.getId }}" src="{{ listAttributeItemValues[item.getId] }}" class="img-responsive">
 						</div>
 					{% endif %}
 					<div class="input-group">
 						<span class="input-group-addon">{{ item.getTitle }}</span>
 						<input id="attr_item_{{ item.getId }}" type="text" name="attribute_item_{{ item.getId }}" value="{{ listAttributeItemValues[item.getId] }}" class="form-control">
 						<span class="input-group-btn">
-							<a href="{{ REQUEST.r }}file/index/&call-from=setting&type=image&setting=attr_item_{{ item.getId }}&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
-								<i class="fa fa-file"></i>
+							<a data-url="{{ BASE_URL }}file/browser&return=url&target=attr_item_{{ item.getId }}&target_image=attr_img_item_{{ item.getId }}" class="vs-box file-btn-select btn btn-info" data-vbtype="iframe">
+								<i class="fa fa-image"></i>
 							</a>
 						</span>
 					</div>
@@ -136,6 +137,9 @@
 				<input type="hidden" name="attribute_{{ attr.getId }}[]" value="{{ item.getId }}">
 			{% endfor %}
 		{% endif %}
+		{% if attr.getHelp is not empty %}
+		<p class="help-block">{{ attr.getHelp }}</p>
+		{% endif %}
 	</div>
 	{{ loop.index % 2 ? '' : '<div class="clearfix"></div>' }}
 	{% endfor %}
@@ -146,7 +150,9 @@
 		{% if types[attr.getType] == 'text' %}
 			<input type="text" name="attribute_{{ attr.getId }}" class="form-control" value="{{ attributeValues[attr.getId] }}">
 		{% endif %}
-
+		{% if types[attr.getType] == 'number' %}
+			<input type="number" name="attribute_{{ attr.getId }}" class="form-control" value="{{ attributeValues[attr.getId] }}">
+		{% endif %}
 		{% if types[attr.getType] == 'textarea' %}
 			<textarea name="attribute_{{ attr.getId }}" class="form-control">{{ attributeValues[attr.getId] }}</textarea>
 		{% endif %}
@@ -167,9 +173,9 @@
 				<div class="col-md-6">
 					<div class="input-group">
 						<div class="input-group-addon">
-							{% lang attribute_date = "Ngày" %}:
+							{% lang attribute_date = 'Ngày' %}:
 						</div>
-						<input type="text" name="attribute_{{ attr.getId }}_date" class="datepicker form-control" value="{{ attributeValues[attr.getId] }}">
+						<input type="text" name="attribute_{{ attr.getId }}_date" class="date-picker form-control" value="{{ attributeValues[attr.getId] }}">
 						<div class="input-group-addon">
 							<i class="fa fa-calendar"></i>
 						</div>
@@ -178,7 +184,7 @@
 				<div class="col-md-6">
 					<div class="input-group bootstrap-timepicker">
 						<div class="input-group-addon">
-							{% lang attribute_time = "Thời gian" %}:
+							{% lang attribute_time = 'Thời gian' %}:
 						</div>
 						<input type="text" name="attribute_{{ attr.getId }}_time" class="timepicker form-control" value="{{ attributeValues[attr.getId] }}">
 						<div class="input-group-addon">
@@ -189,9 +195,9 @@
 			</div>
 		{% endif %}
 		{% if types[attr.getType] in ['list', 'image', 'color'] %}
-			<select name="attribute_{{ attr.getId }}{{ attr.getItemType?'[]':'' }}" class="form-control vsselect" style="width: 100%"{{ attr.getItemType ? ' multiple' }}>
+			<select name="attribute_{{ attr.getId }}{{ attr.getItemType?'[]':'' }}" class="form-control vs-select" style="width: 100%"{{ attr.getItemType ? ' multiple' }}>
 			{% for item in attr.getItems %}
-				<option value="{{ item.getId }}"{{ item.getId in listAttributeItems ? ' selected="selected"' }} data-id="{{ item.getValue }}">
+				<option value="{{ item.getId }}"{{ item.getId in attributeValues[attr.getId] ? ' selected="selected"' }} data-id="{{ item.getValue }}">
 					{{ item.getTitle }}
 				</option>
 			{% endfor %}
@@ -216,16 +222,16 @@
 				<div class="item-image">
 					{% if listAttributeItemValues[item.getId] %}
 		                <div class="thumbnail">
-		                    <img src="{{ listAttributeItemValues[item.getId] }}" class="img-responsive">
+		                    <img id="attr_img_item_{{ item.getId }}" src="{{ listAttributeItemValues[item.getId] }}" class="img-responsive">
 		                </div>
 		            {% endif %}
 			        <div class="input-group">
 			        	<span class="input-group-addon">{{ item.getTitle }}</span>
 		                <input id="attr_item_{{ item.getId }}" type="text" name="attribute_item_{{ item.getId }}" value="{{ listAttributeItemValues[item.getId] }}" class="form-control">
 		                <span class="input-group-btn">
-		                    <a href="{{ REQUEST.r }}file/index/&call-from=setting&type=image&setting=attr_item_{{ item.getId }}&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
-		                        <i class="fa fa-file"></i>
-		                    </a>
+		                    <a data-url="{{ BASE_URL }}file/browser&return=url&target=attr_item_{{ item.getId }}&target_image=attr_img_item_{{ item.getId }}" class="vs-box file-btn-select btn btn-info" data-vbtype="iframe">
+								<i class="fa fa-image"></i>
+							</a>
 		                </span>
 		            </div>
 		        </div>
@@ -283,11 +289,11 @@
 </div>
 
 {% if callByAjax is defined %}
-<script type="text/javascript">
+<script>
 $(document).ready(function() {
 	initVSBox();
-	initVSCheck();
-	initVSSelect();
+	$vsAdmin.initCheck();
+	$vsAdmin.initSelect();
 
 	if(typeof rteHeight === 'undefined') { var rteHeight = 300; }
 	tinymce.init({

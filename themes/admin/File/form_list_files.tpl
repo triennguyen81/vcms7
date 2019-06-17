@@ -13,7 +13,7 @@
 			<tr>
 				<td></td>
 				<td colspan="6">
-					<a href="{{ url }}/folder/{{ indexFolder.getParentId }}{{ RTE_URL }}" style="display: block" title="{{ LANG.t('global_back', 'Quay lại') }}">
+					<a href="{{ url }}/folder/{{ currentFolder.getParentId }}{{ RTE_URL }}" style="display: block" title="{{ LANG.t('global_back', 'Quay lại') }}">
 						<i class="fa fa-long-arrow-left fa-3x"></i>
 					</a>
 				</td>
@@ -103,8 +103,8 @@
         <button name="action_multi_move" class="btn btn-primary" type="submit" value="1" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_move_title', "Di chuyển file") }}">
         	<i class="fa fa-cut"></i> {{ LANG.t(REQUEST.vs(0) ~ '_button_move', "Di chuyển") }}
         </button>
-        <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{{ LANG.t('global_btn_delete_title', "Xóa hết các mục đã chọn") }}">
-        	<i class="fa fa-remove"></i> {{ LANG.t('global_btn_delete', "Xóa") }}
+        <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang global_btn_delete_title = 'Xóa hết các mục đã chọn' %}">
+        	<i class="fa fa-remove"></i> {% lang global_btn_delete = 'Xóa' %}
         </button>
     </div>
 </div><!-- .box-footer -->

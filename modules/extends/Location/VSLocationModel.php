@@ -4,7 +4,7 @@
  * @category Module
  * @package Location
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  * @since VCMS 7.4, Location 1.0
  */
@@ -25,6 +25,11 @@ class VSLocationModel extends VSModelBackend {
      use VSLocationModelTrait;
 
      public function addAreas($locationId, $areaId) {
+         $this->massDelete(
+             [$this->_locationAreaPrefix.'location_id' => $locationId],
+             $this->_tableLocationArea
+         );
+
          $areas = $this->modelArea->getPath($areaId);
 
          foreach($areas as $area) {
@@ -37,9 +42,11 @@ class VSLocationModel extends VSModelBackend {
          }
      }
 
-     public function add($data = array()) {
+     public function add($data = []) {
          $locationId = parent::add($data);
          if(!empty($data['area_id'])) $this->addAreas($locationId, $data['area_id']);
+
+         return $locationId;
      }
 
      public function getItem($locationId = 0, $reload = false) {
@@ -50,31 +57,32 @@ class VSLocationModel extends VSModelBackend {
          return $location;
      }
 
-     public function edit($locationId = 0, $data = array()) {
+     public function edit($locationId = 0, $data = []) {
          parent::edit($locationId, $data);
 
          $location = $this->getItem($location);
-
-         $this->massDelete(
-             array($this->_locationAreaPrefix.'location_id' => $locationId),
-             $this->_tableLocationArea
-         );
-
          if(!empty($data['area_id'])) $this->addAreas($locationId, $data['area_id']);
 
          return $location;
      }
 
-     public function addObject(VSEntity $object = null, $data = array()) {
+     /**
+      * Add an object map to a location.
+      * @param  VSEntity $object
+      * @param  array  $data
+      * @return VSLocationEntity - Added location.
+      */
+     public function addObject(VSEntity $object = null, $data = []) {
          if(empty($object)) {
              throw new VSException(__METHOD__." - Object is not specified to add location");
          }
 
          if(empty($data)) return;
 
-         $objectType = VSModule::parseModuleName($object);
+         $objectType = VSModule::parseName($object);
+
          // Check if object's location existed? If yes, just update location
-         $location = $this->getByObject($object);
+         $location = $this->loadByObject($object);
          if(false !== $location) {
              $this->edit($location->getId(), $data);
          }
@@ -83,10 +91,21 @@ class VSLocationModel extends VSModelBackend {
              $data['object_id']  = $object->getId();
 
              $locationId = $this->add($data);
+             $location = $this->getItem($locationId);
          }
+
+         // Get Google latitude and longitude
+         if(VSSetting::s('location_auto_update_coordinate', 1)) {
+             $position = VSGoogleMap::getPositionByAddress($location->getFullAddress());
+             if(false !== $position) {
+                 $this->edit($location->getId(), $position->toArray());
+             }
+         }
+
+         return $location;
      }
 
-     public function addItems($objectType = "", $itemId = 0, $addresses = array(), $areas = array()) {
+     public function addItems($objectType = "", $itemId = 0, $addresses = [], $areas = []) {
          if(empty($objectType) || empty($itemId)) {
              throw new VSException(__METHOD__." - Object type and item id cannot be empty");
          }
@@ -96,7 +115,7 @@ class VSLocationModel extends VSModelBackend {
             'item_id'       => $itemId
         );
 
-        $locationIds = array();
+        $locationIds = [];
          foreach($addresses as $index => $address) {
              $data['address'] = $address;
              $data['area_id'] = $areas[$index];
@@ -127,13 +146,13 @@ class VSLocationModel extends VSModelBackend {
          parent::__construct();
          $this->_entity = VSEntity::getInstance()->load($this);
 
-         $this->modelArea = VSModel::getInstance()->load($this,"Area");
+         $this->modelArea = VSModel::load($this,"Area");
      }
 
      public function getAll()
      {
-         $data     = $this->getPaging($elements);
-         $items = array();
+         $data     = $this->getPagingData($elements);
+         $items = [];
          foreach ($data as $k => $v) {
              $item                     = clone $this->_entity->init($v);
              $items[$item->getId()] = $item;

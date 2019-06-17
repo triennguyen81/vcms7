@@ -4,86 +4,89 @@
  * @category Module
  * @package Prouduct
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
-class VSProductOptionModel extends VSModelBackend {
-     private static $__instance = null;
-     protected $_tableName      = TABLE_PREFIX . 'product_options';
-     protected $_primaryKey     = 'product_options_id';
-     protected $_fieldPrefix    = 'product_options_';
+class VSProductOptionModel extends VSModelBackend
+{
+    private static $__instance = null;
+    protected $_tableName      = TABLE_PREFIX . 'product_options';
+    protected $_primaryKey     = 'product_options_id';
+    protected $_fieldPrefix    = 'product_options_';
 
-     public $_itemModel = null;
-     //protected $_multipleCategory = true;
+    public $_itemModel = null;
+    //protected $_multipleCategory = true;
 
-     /**
-      * Get product options by product id.
-      * @param  string $productId - Product id.
-      * @return array            - List of VSProductOptionEntity
-      */
-     public function getByProductId($productId = "") {
-         $data = $this->get(array(),array(
-             $this->_fieldPrefix.'product_id' => intval($productId)
-         ));
+    /**
+     * Get product options by product id.
+     * @param  string $productId - Product id.
+     * @return array            - List of VSProductOptionEntity
+     */
+    public function getByProductId($productId = "")
+    {
+        $data = $this->get([], array(
+            $this->_fieldPrefix . 'product_id' => intval($productId),
+        ));
 
-         $options = array();
-         foreach($data as $v) {
-             $option = clone $this->_entity->init($v);
-             $options[$option->getId()] = $option;
-         }
-         // Add items to options
-         $this->_itemModel->addToOptions($options);
+        $options = [];
+        foreach ($data as $v) {
+            $option                    = clone $this->_entity->init($v);
+            $options[$option->getId()] = $option;
+        }
+        // Add items to options
+        $this->_itemModel->addToOptions($options);
 
-         return $options;
-     }
+        return $options;
+    }
 
-     /**
-      * Get instance of object for Singleton.
-      * @return $__instance - Instance of object.
-      */
-     public static function getInstance()
-     {
-         if (null === self::$__instance) {
-             self::$__instance = new self();
-         }
+    /**
+     * Get instance of object for Singleton.
+     * @return $__instance - Instance of object.
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
 
-         return self::$__instance;
-     }
+        return self::$__instance;
+    }
 
-     public function getItemModel() {
+    public function getItemModel()
+    {
         return $this->_itemModel;
-     }
+    }
 
-     /**
-      * Class constructor. A model need to load an enity.
-      */
-     public function __construct()
-     {
-         parent::__construct();
-         $this->_entity = VSEntity::getInstance()->load($this);
-         $this->_itemModel = VSModel::getInstance()->load($this,'OptionItem');
-     }
+    /**
+     * Class constructor. A model need to load an enity.
+     */
+    public function __construct()
+    {
+        parent::__construct();
+        $this->_entity    = VSEntity::getInstance()->load($this);
+        $this->_itemModel = VSModel::load($this, 'OptionItem');
+    }
 
-     public function getAll($active = false)
-     {
-        //  $elements = array();
-        //  $where    = array($this->_fieldPrefix . '' => );
+    public function getAll($active = false)
+    {
+        //  $elements = [];
+        //  $where    = [$this->_fieldPrefix . '' => ];
         //  if ($active) {
-        //      $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
+        //      $where = array_merge($where, [$this->_fieldPrefix . 'status' => 1]);
         //  }
         //  $elements['where'] = $where;
         //  $elements['pagesize'] = ;
-         //
-        //  $data     = $this->getPaging($elements);
-        //  $items = array();
+        //
+        //  $data     = $this->getPagingData($elements);
+        //  $items = [];
         //  foreach ($data as $k => $v) {
         //      $item                     = clone $this->_entity->init($v);
         //      $items[$item->getId()] = $item;
         //  }
-         //
+        //
         //  $this->_items = array_merge($items, $this->_items);
-         //
+        //
         //  return $items;
-     }
+    }
 }

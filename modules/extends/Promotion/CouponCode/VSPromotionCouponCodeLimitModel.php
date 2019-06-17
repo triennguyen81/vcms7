@@ -4,7 +4,7 @@
  * @category Module
  * @package Promotion
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -21,7 +21,7 @@ class VSPromotionCouponCodeLimitModel extends VSModelBackend
      */
     public function getByCouponCode(VSPromotionCouponCodeEntity $couponCode)
     {
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_fieldPrefix . 'code_id' => $couponCode->getId(),
         ));
 
@@ -48,7 +48,7 @@ class VSPromotionCouponCodeLimitModel extends VSModelBackend
         " SET " . $this->_fieldPrefix . "used_quantity=" . $this->_fieldPrefix . "used_quantity+?" .
         " WHERE " . $this->_fieldPrefix . "code_id=?";
 
-        $result = $this->query($sql, array($usedQuantity, $couponCode->getId()));
+        $result = $this->query($sql, [$usedQuantity, $couponCode->getId()]);
         if ($result === false) {
             throw new VSException(__METHOD__ . " - There was an error while updating limit for coupon code");
         }
@@ -96,12 +96,12 @@ class VSPromotionCouponCodeLimitModel extends VSModelBackend
             throw new VSException(__METHOD__ . " - Promotion coupon code id is empty");
         }
 
-        $ccLimit = $this->get(array(), array($this->_fieldPrefix . 'code_id' => $codeId));
+        $ccLimit = $this->get([], [$this->_fieldPrefix . 'code_id' => $codeId]);
 
         if ($ccLimit) {
             $this->update(
-                array($this->_fieldPrefix . 'limit' => $limit),
-                array($this->_fieldPrefix . 'code_id' => $codeId)
+                [$this->_fieldPrefix . 'limit' => $limit],
+                [$this->_fieldPrefix . 'code_id' => $codeId]
             );
         } else {
             $this->insert(array(

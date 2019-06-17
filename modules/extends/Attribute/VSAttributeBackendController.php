@@ -4,9 +4,9 @@
  * @category Module
  * @package Attribute
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
- * @since VCMS 7.3, Attribute 1.0
+ * @since VCMS 7.2, Attribute 1.0
  */
 
 class VSAttributeBackendController extends VSControllerBackend
@@ -29,9 +29,9 @@ class VSAttributeBackendController extends VSControllerBackend
     {
         parent::__construct();
 
-        $this->model      = VSModel::getInstance()->load($this);
-        $this->modelItem  = VSModel::getInstance()->load($this->model, "AttributeItem");
-        $this->modelGroup = VSModel::getInstance()->load($this->model, "AttributeGroup");
+        $this->model      = VSModel::load($this);
+        $this->modelItem  = VSModel::load($this->model, "AttributeItem");
+        $this->modelGroup = VSModel::load($this->model, "AttributeGroup");
         $this->modelFile  = VSFile::getInstance();
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
@@ -73,7 +73,7 @@ class VSAttributeBackendController extends VSControllerBackend
         );
 
         try {
-            $this->model->addGroups($id, array($groupId));
+            $this->model->addGroups($id, [$groupId]);
         } catch (VSException $e) {
             $data['result']  = false;
             $data['message'] = $e->message();
@@ -87,13 +87,13 @@ class VSAttributeBackendController extends VSControllerBackend
      */
     public function createGroup()
     {
-        $modelModule  = VSModel::getInstance()->load('Module');
-        $modelVirtual = VSModel::getInstance()->load('Virtual');
+        $modelModule  = VSModel::load('Module');
+        $modelVirtual = VSModel::load('Virtual');
 
         $this->view->addNav($this->lang->t('attribute_add_group_title', 'Thêm nhóm thuộc tính'));
 
         $this->view->render('Attribute/form.group', array(
-            'attributes' => $this->model->getAll(array('unlimit' => true)),
+            'attributes' => $this->model->getAll(['unlimit' => true]),
             'modules'    => $modelModule->getPublic(),
             'virtuals'   => $modelVirtual->getAll(true, true),
         ));
@@ -112,7 +112,7 @@ class VSAttributeBackendController extends VSControllerBackend
         } catch (VSException $e) {
             VSDebug::logError($e->message());
 
-            $this->setErrors(sprintf($this->lang->t('attribute_edit_view_error', 'Không thể vào chế độ chỉnh sửa thuộc tính #%d'), $id));
+            VSAlert::setError(sprintf($this->lang->t('attribute_edit_view_error', 'Không thể vào chế độ chỉnh sửa thuộc tính #%d'), $id));
 
             VSRedirect::to('attribute');
         }
@@ -133,7 +133,7 @@ class VSAttributeBackendController extends VSControllerBackend
         } catch (VSException $e) {
             VSDebug::logError($e->message());
 
-            $this->setErrors(sprintf($this->lang->t('attribute_edit_view_error', 'Không thể vào chế độ chỉnh sửa nhóm thuộc tính #%d'), $id));
+            VSAlert::setError(sprintf($this->lang->t('attribute_edit_view_error', 'Không thể vào chế độ chỉnh sửa nhóm thuộc tính #%d'), $id));
 
             VSRedirect::to('attribute/group');
         }
@@ -141,15 +141,14 @@ class VSAttributeBackendController extends VSControllerBackend
         return $group;
     }
 
-    public function index()
+    public function all()
     {
         $list = $this->model->getAll();
 
-        $this->view->make(array(
-            'list'      => $list,
-            'listType'  => $this->model->getTypes(),
-            'listFiles' => $this->modelFile->getRepresentative('attribute', array_keys($list)),
-        ));
+        $this->view->render('attribute/all', [
+            'list'     => $list,
+            'listType' => $this->model->getTypes(),
+        ]);
     }
 
     public function add()
@@ -158,7 +157,11 @@ class VSAttributeBackendController extends VSControllerBackend
         $groups = $this->modelGroup->getAll();
 
         $this->view->addNav($this->lang->t('attribute_create_title', 'Tạo thuộc tính mới'));
+<<<<<<< HEAD
         $this->view->renderWithFile('Attribute/form', array(
+=======
+        $this->view->render('Attribute/form', array(
+>>>>>>> fdb60e6bfd766da092b9dc1788b2bb1040f1cb57
             'groups' => $groups,
         ));
     }
@@ -169,9 +172,8 @@ class VSAttributeBackendController extends VSControllerBackend
         // Make select group while adding attribute, easier for users
         $groups = $this->modelGroup->getAll();
 
-        $listFiles = $this->modelFile->getDataByListIds('Attribute', $attribute->getId());
-
         $this->view->addNav($this->lang->t('attribute_create_title', 'Sửa thuộc tính') . ' ' . $attribute->getTitle());
+<<<<<<< HEAD
         $this->view->renderWithFile('Attribute/form', array(
             'attribute'          => $attribute,
             'listType'           => $this->model->getTypes(),
@@ -179,6 +181,13 @@ class VSAttributeBackendController extends VSControllerBackend
             'groups'             => $groups,
             'listFiles'          => $listFiles,
             'showFileResponsive' => true,
+=======
+        $this->view->render('Attribute/form', array(
+            'attribute' => $attribute,
+            'listType'  => $this->model->getTypes(),
+            'items'     => $this->modelItem->getByAttributeId($attribute->getId()),
+            'groups'    => $groups,
+>>>>>>> fdb60e6bfd766da092b9dc1788b2bb1040f1cb57
         ), $attribute->getId());
     }
 
@@ -199,6 +208,7 @@ class VSAttributeBackendController extends VSControllerBackend
      */
     public function postSaveValue()
     {
+<<<<<<< HEAD
         $objectType = $this->request->post('objectType');
         $objectId   = $this->request->post('objectId');
         $id         = $this->request->post('id');
@@ -213,6 +223,19 @@ class VSAttributeBackendController extends VSControllerBackend
                 'message' => $e->message(),
             ));
         }
+=======
+        VSJson::process(function () {
+            $objectType = $this->request->post('objectType');
+            $objectId   = $this->request->post('objectId');
+            $id         = $this->request->post('id');
+            $value      = $this->request->post('value');
+            $result     = ['status' => true, 'message' => '', 'model' => $this->model];
+
+            $this->model->start();
+            $this->model->editValue($id, $objectType, $objectId, $value);
+            $this->model->end();
+        });
+>>>>>>> fdb60e6bfd766da092b9dc1788b2bb1040f1cb57
     }
 
     public function postSave()
@@ -236,39 +259,35 @@ class VSAttributeBackendController extends VSControllerBackend
 
         if (empty($errors)) {
             try {
+                $this->model->start();
                 if ($attribute) {
                     $this->model->edit($attribute->getId(), $data);
-                    $this->setMessage($this->lang->t('attribute_edit_success', "Sửa thuộc tính thành công!"));
+                    VSAlert::setSuccess($this->lang->t('attribute_edit_success', "Sửa thuộc tính thành công!"));
                 } else {
                     $attributeId = $this->model->add($data);
-                    $this->setMessage($this->lang->t('attribute_add_success', "Thêm thuộc tính mới thành công!"));
+                    VSAlert::setSuccess($this->lang->t('attribute_add_success', "Thêm thuộc tính mới thành công!"));
                 }
+                $this->model->end();
 
-                if (!$attribute && $attributeId && $listFileIds = VSRequest::post('hd_file_attribute_ids')) {
-                    try {
-                        $this->modelFile->addData($listFileIds, 'attribute', $attributeId);
-                    } catch (VSException $e) {
-                        VSDebug::logError($e->message());
-                    }
-                }
             } catch (VSException $e) {
+                $this->model->back();
                 $errors[] = $e->message();
             }
         }
 
         if (!empty($errors)) {
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
 
             if ($attribute) {
                 $this->view->addNav($this->lang->t('attribute_edit_title', 'Sửa thuộc tính') . ' ' . $attribute->getTitle());
-                $this->view->renderWithFile('Attribute/form', array(
+                $this->view->render('Attribute/form', array(
                     'attribute' => $attribute,
                     'listType'  => $this->model->getTypes(),
                     'item'      => $this->modelItem->getByAttributeId($attribute->getId()),
                 ), $attribute->getId());
             } else {
                 $this->view->addNav($this->lang->t('attribute_create_title', 'Tạo thuộc tính mới'));
-                $this->view->renderWithFile('Attribute/form', array(
+                $this->view->render('Attribute/form', array(
                     'attribute' => $this->model->parseEntity($this->request->post()),
                     'listType'  => $this->model->getTypes(),
                 ));
@@ -277,7 +296,7 @@ class VSAttributeBackendController extends VSControllerBackend
             return;
         }
 
-        VSRedirect::to('attribute');
+        VSRedirect::to('attribute/all');
     }
 
     public function postSearch()
@@ -297,15 +316,15 @@ class VSAttributeBackendController extends VSControllerBackend
             $list = $this->model->searchTitle($searchKw);
 
             if (count($list) > 0) {
-                $this->setMessage(sprintf($this->lang->t('attribute_search_success', 'Tìm được %d thuộc tính.'), count($list)));
+                VSAlert::setSuccess(sprintf($this->lang->t('attribute_search_success', 'Tìm được %d thuộc tính.'), count($list)));
             } else {
-                $this->setMessage($this->lang->t('attribute_find_not_found', 'Không có thuộc tính nào phù hợp với tiêu đề tìm kiếm.'));
+                VSAlert::setSuccess($this->lang->t('attribute_find_not_found', 'Không có thuộc tính nào phù hợp với tiêu đề tìm kiếm.'));
             }
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
-        $this->view->renderWithFile('Attribute/index', array(
+        $this->view->render('Attribute/index', array(
             'list'          => $list,
             'searchKeyword' => $searchKw,
             'listFiles'     => $this->modelFile->getRepresentative('product', array_keys($list)),
@@ -327,15 +346,19 @@ class VSAttributeBackendController extends VSControllerBackend
         $group->addModuleClasses($this->modelGroup->getModuleClasses($group->getId()));
         $group->addGroups($this->modelGroup->getChildren($group->getId()));
 
-        $modelModule  = VSModel::getInstance()->load('Module');
-        $modelVirtual = VSModel::getInstance()->load('Virtual');
+        $modelModule  = VSModel::load('Module');
+        $modelVirtual = VSModel::load('Virtual');
 
         $this->view->addNav($this->lang->t('attribute_group_title', 'Nhóm thuộc tính'), 'attribute/group');
         $this->view->addNav($this->lang->t('attribute_group_edit_title', 'Sửa nhóm thuộc tính') . ' ' . $group->getTitle());
         $this->view->render('Attribute/form.group', array(
             'group'      => $group,
             'groups'     => $group->children(),
+<<<<<<< HEAD
             'attributes' => $this->model->getAll(array('unlimit' => true)),
+=======
+            'attributes' => $this->model->getAll(['unlimit' => true]),
+>>>>>>> fdb60e6bfd766da092b9dc1788b2bb1040f1cb57
             'modules'    => $modelModule->getAll(false),
             'virtuals'   => $modelVirtual->all(),
         ));
@@ -369,8 +392,13 @@ class VSAttributeBackendController extends VSControllerBackend
         $moduleClass = $this->request->post('moduleClass');
 
         try {
+<<<<<<< HEAD
             $this->modelGroup->removeModules($groupId, array($moduleClass));
             VSJson::response(array('status' => true));
+=======
+            $this->modelGroup->removeModules($groupId, [$moduleClass]);
+            VSJson::response(['status' => true]);
+>>>>>>> fdb60e6bfd766da092b9dc1788b2bb1040f1cb57
         } catch (VSException $e) {
             VSJson::response(array(
                 'status'  => false,
@@ -388,8 +416,13 @@ class VSAttributeBackendController extends VSControllerBackend
         $moduleClass = $this->request->post('moduleClass');
 
         try {
+<<<<<<< HEAD
             $this->modelGroup->addModules($groupId, array($moduleClass));
             VSJson::response(array('status' => true));
+=======
+            $this->modelGroup->addModules($groupId, [$moduleClass]);
+            VSJson::response(['status' => true]);
+>>>>>>> fdb60e6bfd766da092b9dc1788b2bb1040f1cb57
         } catch (VSException $e) {
             VSJson::response(array(
                 'status'  => false,
@@ -404,7 +437,11 @@ class VSAttributeBackendController extends VSControllerBackend
         $objectType = $this->request->post('objectType');
         $objectId   = $this->request->post('objectId');
 
+<<<<<<< HEAD
         $result = array('status' => true, 'message' => '');
+=======
+        $result = ['status' => true, 'message' => ''];
+>>>>>>> fdb60e6bfd766da092b9dc1788b2bb1040f1cb57
 
         try {
             $this->modelGroup->unplug($groupId, $objectType, $objectId);
@@ -439,13 +476,15 @@ class VSAttributeBackendController extends VSControllerBackend
 
         if (empty($errors)) {
             try {
+                $this->modelGroup->start();
                 if ($group) {
                     $this->modelGroup->edit($group->getId(), $data);
-                    $this->setMessage($this->lang->t('attribute_group_edit_success', "Sửa nhóm thuộc tính thành công!"));
+                    VSAlert::setSuccess($this->lang->t('attribute_group_edit_success', "Sửa nhóm thuộc tính thành công!"));
                 } else {
                     $attributeGroupId = $this->modelGroup->add($data);
-                    $this->setMessage($this->lang->t('attribute_group_add_success', "Thêm nhóm thuộc tính mới thành công!"));
+                    VSAlert::setSuccess($this->lang->t('attribute_group_add_success', "Thêm nhóm thuộc tính mới thành công!"));
                 }
+                $this->modelGroup->end();
 
                 VSRedirect::to('attribute/group');
             } catch (VSException $e) {
@@ -454,14 +493,14 @@ class VSAttributeBackendController extends VSControllerBackend
         }
 
         if (!empty($errors)) {
-            $modelModule  = VSModel::getInstance()->load('Module');
-            $modelVirtual = VSModel::getInstance()->load('Virtual');
+            $modelModule  = VSModel::load('Module');
+            $modelVirtual = VSModel::load('Virtual');
 
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
 
             $childGroupTitles = $this->request->post('child_title');
             $childGroupKeys   = $this->request->post('child_key');
-            $groups           = array();
+            $groups           = [];
             foreach ($childGroupTitles as $key => $title) {
                 $gData['title'] = $title;
                 $gData['key']   = $childGroupKeys[$key];
@@ -491,9 +530,9 @@ class VSAttributeBackendController extends VSControllerBackend
             $item = $this->modelGroup->getItem($id);
             $this->modelGroup->remove($id);
             $msg = sprintf($this->lang->t('attribute_group_delete_success', "Nhóm thuộc tính %s (#%d) đã được xoá thành công!"), $item->getTitle(), $id);
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         VSRedirect::to('attribute/group');
@@ -501,20 +540,18 @@ class VSAttributeBackendController extends VSControllerBackend
 
     public function postDeleteItem()
     {
-        $itemId = intval($this->request->post('itemId'));
-        $result = array(
-            'error_msg' => '',
-        );
+        VSJson::process(function () {
+            $attributeId = intval($this->request->post('attrId'));
+            $itemId      = intval($this->request->post('itemId'));
+            $result      = ['status' => true, 'message' => '', 'model' => $this->model];
+            $attribute   = $this->model->getItem($attributeId);
+            $item        = $this->modelItem->getItem($itemId);
 
-        try {
-            $item = $this->modelItem->getItem($itemId);
+            $this->model->start();
+            $this->model->removeObjectByItem($attribute->getId(), $item->getId());
             $this->modelItem->delete($item->getId());
-        } catch (VSException $e) {
-            VSDebug::logError($e->message());
-            $result['error_msg'] = $this->lang->t('attribute_delete_item_fail', 'Xóa giá trị của thuộc tính thất bại.');
-        }
-
-        VSJson::response($result);
+            $this->model->end();
+        });
     }
 
     public function postUpdateItemField()
@@ -523,7 +560,11 @@ class VSAttributeBackendController extends VSControllerBackend
         $name  = $this->request->post('name');
         $value = $this->request->post('value');
 
+<<<<<<< HEAD
         $result = array('status' => true, 'message' => "");
+=======
+        $result = ['status' => true, 'message' => ""];
+>>>>>>> fdb60e6bfd766da092b9dc1788b2bb1040f1cb57
         try {
             $newValue        = $this->modelItem->updateField($id, $name, $value);
             $result['value'] = $newValue;

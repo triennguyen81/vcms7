@@ -4,7 +4,7 @@
  * @category Module
  * @package Favorite
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -16,7 +16,7 @@ class VSFavoriteItemPublicModel extends VSModelBackend {
      protected $_user = null;
 
      public function getObjectIdsByUser(VSUserEntity $user, $object = NULL) {
-         $moduleName = VSModule::parseModuleName($object);
+         $moduleName = VSModule::parseName($object);
 
          $favorTable = TABLE_PREFIX."favorites";
          $favorPrefix = "favorites_";
@@ -29,9 +29,9 @@ class VSFavoriteItemPublicModel extends VSModelBackend {
         }
 
         $data = $this->query($sql);
-        if(empty($data)) return array();
+        if(empty($data)) return [];
 
-        $objectIds = array();
+        $objectIds = [];
         foreach($data as $row) {
             $objectIds[$row['object_id']] = $row['id'];
         }
@@ -50,21 +50,21 @@ class VSFavoriteItemPublicModel extends VSModelBackend {
 
         $data = $this->getPagingByCustomSQL($sql, $limit);
 
-        if(empty($data)) return array();
+        if(empty($data)) return [];
 
-        $objectIds = array();
-        $favoriteItems = array();
+        $objectIds = [];
+        $favoriteItems = [];
         foreach($data as $row) {
             $favoriteItem = $this->parseEntity($row);
             $favoriteItems[$favoriteItem->getId()] = $favoriteItem;
             $objectIds[$favoriteItem->getObjectType()][] = $favoriteItem->getObjectId();
         }
 
-        $objects = array();
+        $objects = [];
         foreach($objectIds as $moduleName => $ids) {
             if(empty($moduleName)) continue;
 
-            $model = VSModel::getInstance()->load($moduleName);
+            $model = VSModel::load($moduleName);
             $objects[$moduleName] = $model->getByIds($ids);
         }
 
@@ -80,7 +80,7 @@ class VSFavoriteItemPublicModel extends VSModelBackend {
         return $favoriteItems;
      }
 
-     public function addToFavorite(VSFavoriteEntity $favorite, $data = array()) {
+     public function addToFavorite(VSFavoriteEntity $favorite, $data = []) {
          if(empty($data['object_type']) || empty($data['object_id'])) {
              throw new VSException(__METHOD__." - Object type and object id is empty");
          }
@@ -119,6 +119,6 @@ class VSFavoriteItemPublicModel extends VSModelBackend {
      {
          parent::__construct();
          $this->_entity = VSEntity::getInstance()->load($this);
-         $this->_user = VSModel::getInstance()->load("User")->getLoggedIn();
+         $this->_user = VSModel::load("User")->getLoggedIn();
      }
  }

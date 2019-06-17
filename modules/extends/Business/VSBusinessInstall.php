@@ -4,8 +4,9 @@
  * @category Module
  * @package Business
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
- * @version 1.0
+ * @copyright 2004-2018 VCMS Group
+ * @version 1.0.1
+ * @since VCMS 7.2
  */
 class VSBusinessInstall extends VSInstaller implements VSInstallerInterface
 {
@@ -27,11 +28,11 @@ class VSBusinessInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Doanh nghiệp");
-        $this->_setDescription("Module quản lý thông tin doanh nghiệp hoặc chi nhánh, văn phòng của một doanh nghiệp");
+        $this->_setTitle('Doanh nghiệp');
+        $this->_setDescription('Module quản lý thông tin doanh nghiệp hoặc chi nhánh, văn phòng của một doanh nghiệp');
         $this->_setClass($this);
-        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.0"); // Compatible version of CMS
+        $this->_setVersion('1.0.3'); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion('7.5'); // Compatible version of CMS
         parent::__construct();
     }
 
@@ -40,7 +41,7 @@ class VSBusinessInstall extends VSInstaller implements VSInstallerInterface
         // Adding menu
         // Adding settings
         // Table schema
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion('1.0')
             ->addTable('businesses')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('name')->setVarchar(128)->addComment('Tên công ty')
                 ->addColumn('short_name')->setVarchar(32)->addComment('Tên viết tắt')
@@ -49,7 +50,7 @@ class VSBusinessInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('email')->setVarchar(128)->addComment('Email')
                 ->addColumn('phone')->setVarchar(20)->addComment('Điện thoại')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
-                ->addIndex(array('name','short_name','english_name'))->fulltext()
+                ->addIndex(['name','short_name','english_name'])->fulltext()
                 ->addIndex('address')->fulltext()
                 ->addIndex('phone')->fulltext()
             ->addTable('business_fields')->setPrimaryKey('id')->setInt(11)->unsigned()
@@ -58,12 +59,35 @@ class VSBusinessInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('value')->setVarchar(128)->addComment('Dữ liệu field')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addForeignKey('business_id', 'id', 'businesses')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        ->addVersion('1.0.1')
+            ->addTable('businesses')
+                ->addColumn('description')->setVarchar(1024)->addComment('Mô tả doanh nghiệp')
+                ->addColumn('slug')->setVarchar(128)->addComment('Slug doanh nghiệp')
+                ->addColumn('title_tag')->setVarchar(70)->addComment('Thẻ meta title')
+                ->addColumn('meta_description')->setVarchar(160)->addComment('Thẻ meta description')
+                ->addColumn('meta_keywords')->setVarchar(160)->addComment('Thẻ meta keyword')
+                ->addColumn('order')->setInt(10)->defaultValue(0)->addComment('Thứ tự doanh nghiệp')
+                ->addIndex('slug')->unique()
+            ->addTable('businesses_objects')
+                ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết doanh nghiệp')
+                ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID đối tượng liên kết doanh nghiệp')
+                ->addColumn('business_id')->setInt(11)->notNull()->unsigned()->addComment('ID doanh nghiệp')
+                ->addIndex(['business_id', 'object_type', 'object_id'])->unique()
+                ->addForeignKey('business_id', 'id', 'businesses')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        ->addVersion('1.0.2')
+            ->addTable('businesses')
+                ->addIndex('name','ft_name')->fullText()
+                ->addIndex('short_name','ft_short_name')->fullText()
+        ->addVersion('1.0.3')
+            ->addTable('businesses')
+                ->addColumn('lang')->setChar(5)->defaultValue('vi')->addComment('Mã ngôn ngữ')
+                ->addIndex('lang')
         ;
 
         parent::_init();
     }
 
-    public function createData() {
+    public function initData() {
 
     }
 }

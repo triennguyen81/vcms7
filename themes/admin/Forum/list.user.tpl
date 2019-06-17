@@ -4,7 +4,7 @@
 <div class="row">
     <div class="col-md-12 form-group">
         <div class="pull-right">
-            <button class="btn btn-info" type="submit">{% lang class_add_selected_user = "Thêm học viên đã chọn" %}</button>
+            <button class="btn btn-info" type="submit">{% lang class_add_selected_user = 'Thêm học viên đã chọn' %}</button>
         </div>
     </div>
 </div>
@@ -15,7 +15,7 @@
                 <input value="{{ filters['search'] }}" name="search" type="text" class="filter-input form-control" placeholder="{% lang noedit article_filter_title_placeholder="Nhập vào tiêu đề bài viết" %}" />
             </div>
             <div class="col-md-1">
-                <button id="btn-filter" type="button" class="btn btn-default">{% lang article_filter_btn = "Tìm" %}</button>
+                <button id="btn-filter" type="button" class="btn btn-default">{% lang article_filter_btn = 'Tìm' %}</button>
             </div>
         </div>
         <table id="treetable" class="table table-hover table-striped">
@@ -24,10 +24,10 @@
                     <th><input id="chkAllUser" name="chkAll" class="minimal" type="checkbox" /></th>
                     <th>ID</th>
                     <th>{% lang global_image = 'Hình ảnh' %}</th>
-                    <th>{% lang class_user_name = "Tên thành viên" %}</th>
-                    <th>{% lang class_user_email = "Địa chỉ Email" %}</th>
-                    <th>{% lang lesson_user_phone = "Số Điện thoại" %}</th>
-                    <th>{% lang lesson_user_birthday = "Ngày sinh" %}</th>
+                    <th>{% lang class_user_name = 'Tên thành viên' %}</th>
+                    <th>{% lang class_user_email = 'Địa chỉ Email' %}</th>
+                    <th>{% lang lesson_user_phone = 'Số Điện thoại' %}</th>
+                    <th>{% lang lesson_user_birthday = 'Ngày sinh' %}</th>
                 </tr>
             </thead>
             <tbody>
@@ -53,7 +53,7 @@
 <div class="row">
     <div class="col-md-12 form-group">
         <div class="pull-right">
-            <button class="btn btn-info" type="submit">{% lang class_add_selected_user = "Thêm học viên đã chọn" %}</button>
+            <button class="btn btn-info" type="submit">{% lang class_add_selected_user = 'Thêm học viên đã chọn' %}</button>
         </div>
     </div>
 </div>
@@ -68,7 +68,7 @@
     width: 80% !important;
 }
 </style>
-<script type="text/javascript">
+<script>
 // Filter button process
 $('#btn-filter').click(function(){
     var $filterInput = $('#frm-add-user').find('.filter-input');
@@ -105,8 +105,8 @@ $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
 });
 
 // Add check all function while add related articles
-initCheckAll('#frm-add-user','#chkAllUser','.chkArticle');
-initVSSelect();
+$vsAdmin.initCheckAll('#frm-add-user','#chkAllUser','.chkArticle');
+$vsAdmin.initSelect();
 
 // Add selected related articles
 $('#frm-add-user').submit(function(e){
@@ -125,7 +125,7 @@ $('#frm-add-user').submit(function(e){
 </script>
 {% else %}
 <div class="callout callout-info">
-    <h4>{% lang lesson_user_select_list_empty = "Không có học viên nào để thực hiện yêu cầu của bạn" %}</h4>
-    <p>{% lang lesson_user_select_list_hint = "Có thể bạn chưa thêm học viên nào vào hệ thống trước đó, hoặc bạn đã thêm hết toàn bộ học viên vào lớp này" %}.</p>
+    <h4>{% lang lesson_user_select_list_empty = 'Không có học viên nào để thực hiện yêu cầu của bạn' %}</h4>
+    <p>{% lang lesson_user_select_list_hint = 'Có thể bạn chưa thêm học viên nào vào hệ thống trước đó, hoặc bạn đã thêm hết toàn bộ học viên vào lớp này' %}.</p>
 </div>
 {% endif %}

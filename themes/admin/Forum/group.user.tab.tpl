@@ -4,9 +4,9 @@
 			<div class="box box-success">
 		        <div class="box-header with-border">
 		            <i class="fa fa-edit text-light-blue"></i>
-		            <h3 class="box-title">{% lang forum_group_add_user = "Thành viên của nhóm "%}</h3>
+		            <h3 class="box-title">{% lang forum_group_add_user = 'Thành viên của nhóm ' %}</h3>
 		            <div class="pull-right">
-		                <button data-url="{{ MODULE_URL }}listUser&containerUserId=user-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="add-users btn btn-info">{% lang forum_group_add_users = "Thêm thành viên cho nhóm" %}</button>
+		                <button data-url="{{ MODULE_URL }}listUser&containerUserId=user-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="add-users btn btn-info">{% lang forum_group_add_users = 'Thêm thành viên cho nhóm' %}</button>
 		            </div>
 		        </div><!-- .box-header -->
 		        <div class="box-body">

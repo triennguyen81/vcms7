@@ -4,7 +4,7 @@
  * @category Module
  * @package Seoservice
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -41,8 +41,8 @@ class VSSeoQuotation {
      * @param  array  $data
      * @return float
      */
-    public static function calculatePrice($data = array()) {
-        $words = explode(" ", trim($data['keyword']));
+    public static function calculatePrice($data = []) {
+        $words = explode(' ', trim($data['keyword']));
         $shortedDifficulty = 8-count($words);
 
         $volume = (intval($data['volume']) < 1)?1:$data['volume'];

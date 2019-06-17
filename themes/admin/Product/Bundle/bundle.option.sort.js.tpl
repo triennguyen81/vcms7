@@ -1,4 +1,4 @@
-<script type="text/javascript">
+<script>
 // Drag & drop rows
 var $tabs=$('.option-draggable');
 // Making dragging element and its children having same width

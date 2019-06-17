@@ -1,0 +1,204 @@
+<?php
+/**
+ * Class VSBusinessPublicController
+ * @category Module
+ * @package Business
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2018 VCMS Group
+ * @version 1.0.1
+ * @since VCMS 7.5, Business 1.0.1
+ */
+
+class VSBusinessPublicController extends VSControllerPublic
+{
+
+    private static $__instance = null;
+
+    /**
+     * getInstance
+     * @return $instance
+     */
+
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        $this->model = VSModel::load($this);
+
+        $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
+        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Doanh nghiệp/chi nhánh/văn phòng'), $link);
+    }
+
+    public function detail()
+    {
+        $businessId = intval($this->request->vs(2));
+        $moduleName = $this->request->vs(0);
+
+        try {
+            // Getting item to view detail
+            $business = $this->model->getItem($businessId);
+
+            if (VSModule::checkInstall('Attribute') && VSSetting::s($moduleName . '_allow_select_attribute', 0)) {
+                $modelAttribute = VSModel::load('Attribute');
+                $modelAttribute->loadByObjects([$business->getId() => $business]);
+            }
+
+            $vars = array(
+                'business' => $business,
+            );
+
+            VSFileHandler::requestFeatured('Business', VSArray::keys($this->model->getItems()))
+                ->request('Business', $business->getId());
+
+            // Setting title & title tag
+            $this->view->setTitle($business->getTitle());
+
+            $titleTag = $business->getTitleTag() ? $business->getTitleTag() : $business->getTitle();
+            $this->view->setTitleTag($titleTag);
+            $this->view->setMetaDescription($business->getDescription());
+            $this->view->setMetaKeyword($business->getKeyword());
+            // Set canonical URL
+            $canonical = VSURL::base() . $business->getItemSlug();
+            $this->view->setCanonical($canonical, false);
+
+            if (VSSetting::s($moduleName . '_public_detail_show_item_breadcrumb', 1)) {
+                $this->view->addNav($business->getTitle(), $business->getItemSlug());
+            }
+
+            $this->view->make($vars);
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+            $this->error404();
+        }
+    }
+
+    public function search()
+    {
+        $params = VSArray::removeKeys($this->request->get(), ['vs', 'page']);
+
+        try {
+            // Filter parameter with empty value
+            $params = VSArray::removeNull($params);
+
+            if (empty($params)) {
+                throw new VSException('Không có giá trị tìm kiếm nào được yêu cầu', 'product_search_empty_parameter');
+            }
+
+            if (!empty($params['category'])) {
+                if (!isset($params['categories'])) {
+                    $params['categories'] = [];
+                }
+
+                $params['categories'] += [$params['category']];
+            }
+
+            $businesses = $this->model->getAll($params);
+            $totalRows  = $this->model->getTotalRows();
+
+            $businessesQuantity = count($businesses);
+            if ($businessesQuantity > 0) {
+                VSAlert::setSuccess(sprintf($this->lang->t('business_search_success', 'Tìm được <strong>%d</strong> doanh nghiệp.'), $businessesQuantity));
+            } else {
+                VSAlert::setInfo($this->lang->t('business_find_not_found', 'Không có doanh nghiệp nào phù hợp với điều kiện tìm kiếm.'));
+            }
+
+            VSFileHandler::requestFeatured('Business', VSArray::keys($businesses));
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
+        $categories = [];
+        if (VSSetting::s('business_public_search_load_categories', 0)) {
+            $modelCategory = VSModel::load('Category');
+            $categories    = $modelCategory->getByModule('Business');
+            VSArray::shift($categories);
+        }
+
+        $this->view->setTitleTag($this->lang->t('business_search_page_title_tag', 'Tìm doanh nghiệp'));
+        $this->view->addNav($this->lang->t('business_search_page_title_tag', 'Tìm doanh nghiệp'));
+        $this->view->addNav($title);
+        $this->view->render('Business/search', array(
+            'categories' => $categories,
+            'businesses' => $businesses,
+            'totalRows'  => $totalRows,
+        ));
+    }
+
+    /**
+     * Perform post search action.
+     * This one will just build search url then redirect to get method.
+     */
+    public function postSearch()
+    {
+        $params = VSArray::removeNull($this->request->post());
+        VSRedirect::to('business/search?' . VSURL::serialize($params));
+    }
+
+    public function postSearchByLocation()
+    {
+        $areas  = $this->request->post('areas');
+        $isAjax = empty($this->request->post('ajax')) ? false : true;
+
+        $businesses = $this->model->getAll(array(
+            'areas' => $areas,
+        ));
+
+        if ($isAjax) {
+            VSJson::process(function () use ($businesses) {
+                $result['html'] = $this->view->render('Business/search', array(
+                    'businesses' => $businesses,
+                ), false);
+
+                return $result;
+            });
+        }
+    }
+
+    public function index()
+    {
+        $moduleName = $this->request->vs(0);
+        $businesses = $this->model->getAll([
+            'sort'   => [
+                VSSetting::s('business_public_index_order_by', 'order') => VSSetting::s('business_public_index_order_type', ''),
+            ],
+            'paging' => true,
+            'limit'  => VSSetting::s('business_public_index_limit', 12),
+        ]);
+
+        VSFileHandler::requestFeatured('Business', VSArray::keys($businesses));
+
+        $categories = [];
+        if (VSSetting::s('business_public_index_load_categories', 0)) {
+            $modelCategory = VSModel::load('Category');
+            $categories    = $modelCategory->getByModule('Business');
+            VSArray::shift($categories);
+        }
+
+        $provinces = [];
+        if (VSSetting::s('business_public_index_load_provinces', 0)) {
+            $modelLocation = VSModel::load('Location');
+            // Get location
+            $locationController = $modelLocation->getAPIController();
+            $provinces          = $locationController->getProvinces();
+        }
+
+        $this->view->setTitle($this->lang->t($moduleName . '_public_title', 'Doanh nghiệp'));
+        $this->view->setTitleTag($this->lang->t($moduleName . '_public_title_tag', 'Doanh nghiệp'));
+        $this->view->setMetaDescription($this->lang->t($moduleName . '_public_meta_description', 'Thông tin doanh nghiệp'));
+        $this->view->setMetaKeyword($this->lang->t($moduleName . '_public_meta_keyword', 'doanh nghiệp, doanh nghiep, thông tin doanh nghiệp, thong tin doanh nghiep'));
+        $this->view->make(array(
+            'categories' => $categories,
+            'businesses' => $businesses,
+            'provinces'  => $provinces,
+        ));
+    }
+}

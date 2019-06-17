@@ -2,6 +2,7 @@
     "core_modules": [
         "Admin",
         "Adminmenu",
+        "Cache",
         "Setting",
         "Module",
         "Language",

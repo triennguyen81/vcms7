@@ -4,7 +4,7 @@
  * @category Module
  * @package Seoservice
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -30,7 +30,7 @@ class VSSeoserviceEntity extends VSEntity {
         return $this->__totalQuotation;
     }
 
-    public function init($data = array(), $fieldPrefix = "") {
+    public function init($data = [], $fieldPrefix = "") {
         parent::init($data, $fieldPrefix);
         if(isset($data['total_website'])) $this->__totalWebsite = intval($data['total_website']);
         if(isset($data['total_quotation'])) $this->__totalQuotation = intval($data['total_quotation']);

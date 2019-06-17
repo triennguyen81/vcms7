@@ -4,7 +4,7 @@
  * @category Module
  * @package Module
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 class VSModuleBackendController extends VSControllerBackend
@@ -28,9 +28,49 @@ class VSModuleBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this);
+        $this->model = VSModel::load($this);
 
-        $this->view->addNav($this->lang->t('module_nav', "Quản lý module"), 'module');
+        $this->view->addNav($this->lang->t('module_nav', 'Quản lý module'), 'module');
+    }
+
+    public function clean()
+    {
+        $uninstalledModules = $this->model->getUninstalledDirectories();
+        if (empty($uninstalledModules)) {
+            VSRedirect::to('module');
+        }
+
+        $count       = 1;
+        $maxPerCycle = 10;
+        foreach ($uninstalledModules as $folderName) {
+            if ($count > $maxPerCycle) {
+                break;
+            }
+
+            // Delete Module folder
+            $modulePath = VS_EXTEND_PATH . $folderName;
+            if (VSDir::exists($modulePath)) {
+                VSDir::remove($modulePath);
+                VSAlert::setSuccess(VSString::format(
+                    $this->lang->t('module_clean_success', 'Module <b>%s</b> đã được xoá khỏi hệ thống!'),
+                    $folderName
+                ));
+            }
+
+            $adminThemePath = VS_ADMIN_THEME_PATH . $folderName;
+            if (!VSDir::exists($adminThemePath)) {
+                continue;
+            }
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('module_theme_clean_success', 'Theme <b>%s</b> đã được xoá khỏi hệ thống!'),
+                $folderName
+            ));
+
+            $count++;
+        }
+
+        $this->view->render('Module/clean');
     }
 
     public function uninstall()
@@ -39,11 +79,11 @@ class VSModuleBackendController extends VSControllerBackend
 
         try {
             $installer = $this->model->uninstall($moduleId);
-            $msg       = $this->lang->t('module_uninstall_success', "Module %s đã được gỡ bỏ thành công");
+            $msg       = $this->lang->t('module_uninstall_success', 'Module %s đã được gỡ bỏ thành công');
             $msg       = sprintf($msg, $installer->getTitle());
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         VSRedirect::to('module');
@@ -56,11 +96,13 @@ class VSModuleBackendController extends VSControllerBackend
         try {
             $module = $this->model->getItem($moduleId);
             $this->model->upgrade($moduleId);
-            $msg = $this->lang->t('module_upgrade_success', "Module %s đã được nâng cấp thành công");
-            $msg = sprintf($msg, $module->getTitle());
-            $this->setMessage($msg);
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('module_upgrade_success', 'Module %s đã được nâng cấp thành công'),
+                $module->getTitle()
+            ));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         VSRedirect::to('module');
@@ -72,11 +114,11 @@ class VSModuleBackendController extends VSControllerBackend
 
         try {
             $installer = $this->model->install($moduleClass);
-            $msg       = $this->lang->t('module_install_success', "Module %s đã được cài đặt thành công");
+            $msg       = $this->lang->t('module_install_success', 'Module %s đã được cài đặt thành công');
             $msg       = sprintf($msg, $installer->getTitle());
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         VSRedirect::to('module/install');
@@ -84,9 +126,9 @@ class VSModuleBackendController extends VSControllerBackend
 
     public function install()
     {
-        $this->view->addNav($this->lang->t('module_nav_install', "Cài đặt"));
+        $this->view->addNav($this->lang->t('module_nav_install', 'Cài đặt'));
         $uninstalledModules = $this->model->getUninstalledModules();
-        $this->view->make(array('umodules' => $uninstalledModules));
+        $this->view->make(['umodules' => $uninstalledModules]);
     }
 
     public function postEdit()
@@ -118,7 +160,7 @@ class VSModuleBackendController extends VSControllerBackend
         $moduleData = array_merge($moduleData, $this->request->post());
 
         if ($postData === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             $this->view->render('module/index', array(
                 'moduledata' => $moduleData,
                 'modules'    => $modules,
@@ -129,12 +171,12 @@ class VSModuleBackendController extends VSControllerBackend
 
         try {
             $this->model->updateModule($moduleItem->getId(), $postData);
-            $msg = sprintf($this->lang->t('module_edit_success', "Module %s (#%d) được cập nhật thành công"),
+            $msg = sprintf($this->lang->t('module_edit_success', 'Module %s (#%d) được cập nhật thành công'),
                 $moduleItem->getTitle(), $moduleItem->getId());
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
             VSRedirect::to('module');
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->render('module/index', array(
                 'moduledata' => $moduleData,
                 'modules'    => $modules,
@@ -145,7 +187,7 @@ class VSModuleBackendController extends VSControllerBackend
 
     public function edit()
     {
-        $this->view->addNav($this->lang->t('module_nav_edit', "Chỉnh sửa module"));
+        $this->view->addNav($this->lang->t('module_nav_edit', 'Chỉnh sửa module'));
 
         $moduleId = $this->request->vs(2);
 
@@ -162,7 +204,7 @@ class VSModuleBackendController extends VSControllerBackend
                 'edit'       => true,
             ));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('module');
         }
     }
@@ -177,7 +219,7 @@ class VSModuleBackendController extends VSControllerBackend
         $modules = $this->model->getAll();
 
         if ($moduleData === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             $this->view->make(array(
                 'moduledata' => $this->request->post(),
                 'modules'    => $modules,
@@ -187,11 +229,11 @@ class VSModuleBackendController extends VSControllerBackend
 
         try {
             $this->model->createModule($moduleData);
-            $msg = $this->lang->t('module_add_success', "Thêm module mới thành công");
-            $this->setMessage($msg);
+            $msg = $this->lang->t('module_add_success', 'Thêm module mới thành công');
+            VSAlert::setSuccess($msg);
             VSRedirect::to('module');
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->make(array(
                 'moduledata' => $moduleData,
                 'modules'    => $modules,
@@ -201,9 +243,9 @@ class VSModuleBackendController extends VSControllerBackend
 
     public function index()
     {
-        $this->view->addNav($this->lang->t('language_nav_index', "Danh sách module"));
+        $this->view->addNav($this->lang->t('language_nav_index', 'Danh sách module'));
         $modules = $this->model->getAll();
-        $this->view->make(array('modules' => $modules));
+        $this->view->make(['modules' => $modules]);
     }
 
     private function __changeStatus($key = 'status', $status = false)
@@ -221,11 +263,11 @@ class VSModuleBackendController extends VSControllerBackend
             $field      = ($key == 'status') ? $key : 'is_' . $key;
 
             $this->model->updateStatus($field, $status, $moduleId);
-            $msg = sprintf($this->lang->t('module_' . $action . '_' . $key . '_success', "Module [%s] được %s%s thành công."),
+            $msg = sprintf($this->lang->t('module_' . $action . '_' . $key . '_success', 'Module [%s] được %s%s thành công.'),
                 $moduleName, $actionText, $forText);
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
         VSRedirect::to('module');
     }

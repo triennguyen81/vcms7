@@ -1,7 +1,7 @@
 <!-- jQuery.filer -->
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}fancytree/dist/skin-bootstrap/ui.fancytree.min.css">
 <script src="{{ VENDOR_THEME_URL }}fancytree/dist/jquery.fancytree-all.min.js"></script>
-<script type="text/javascript">
+<script>
 glyph_opts = {
     map: {
         doc: "glyphicon glyphicon-file",

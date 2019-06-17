@@ -4,7 +4,7 @@
  * @category Module
  * @package Product
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -17,7 +17,7 @@ trait VSUserGroupPriceModelTrait {
     public function getByProduct(VSProductEntity $product) {
         if(empty($product->getId())) return false;
 
-        $data = $this->get(array(),array(
+        $data = $this->get([],array(
             $this->_fieldPrefix.'product_id' => $product->getId()
         ));
 

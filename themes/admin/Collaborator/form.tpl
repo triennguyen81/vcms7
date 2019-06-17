@@ -18,23 +18,23 @@
 	        </div><!-- .box-header -->
 	        <div class="box-body">
                 <div class="form-group col-md-4">
-                    <label>{% lang collaborator_name = "Họ Tên" %} <small class="label bg-red">{% lang global_required = "Bắt buộc" %}</small></label>
+                    <label>{% lang collaborator_name = 'Họ Tên' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                     <input tabindex=1 class="form-control" type="text" name="name" value="{{ data.getName }}" />
                 </div>
                 <div class="form-group col-md-4">
-                    <label>{% lang collaborator_email = "Email" %} <small class="label bg-red">{% lang global_required = "Bắt buộc" %}</small></label>
+                    <label>{% lang collaborator_email = 'Email' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                     <input tabindex=2 class="form-control" type="email" name="email" value="{{ data.getEmail }}" />
                 </div>
                 <div class="form-group col-md-4">
-                    <label>{% lang collaborator_phone = "Số điện thoại" %} <small class="label bg-red">{% lang global_required = "Bắt buộc" %}</small></label>
+                    <label>{% lang collaborator_phone = 'Số điện thoại' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                     <input tabindex=5 class="form-control" type="text" name="phone" value="{{ data.getPhone }}" />
                 </div>
                 <div class="form-group col-md-12">
-                    <label>{% lang collaborator_address = "Địa chỉ" %}</label>
+                    <label>{% lang collaborator_address = 'Địa chỉ' %}</label>
                     <input tabindex=5 class="form-control" type="text" name="address" value="{{ data.getAddress }}" />
                 </div>
                 <div class="form-group col-md-12">
-                    <label>{% lang collaborator_api_id = "API ID của bên thứ ba" %}</label>
+                    <label>{% lang collaborator_api_id = 'API ID của bên thứ ba' %}</label>
                     <input tabindex=5 class="form-control" type="text" name="api_id" value="{{ data.getApiId }}" />
                 </div>
             </div><!-- .box-body -->

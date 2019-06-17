@@ -8,7 +8,7 @@ class VSTrademarkModel extends VSModelBackend
     protected $_tableName   = TABLE_PREFIX . 'trademarks';
     protected $_primaryKey  = 'trademarks_id';
     protected $_fieldPrefix = 'trademarks_';
-    protected $_trademarks  = array();
+    protected $_trademarks  = [];
 
     public function __construct()
     {
@@ -18,7 +18,7 @@ class VSTrademarkModel extends VSModelBackend
 
     public function getAll()
     {
-        $trademarksData = $this->get(array(), array(), "LIMIT 0,10");
+        $trademarksData = $this->get([], [], "LIMIT 0,10");
         foreach ($trademarksData as $k => $v) {
             $trademarkItem                              = clone $this->_entity->init($v);
             $this->_trademarks[$trademarkItem->getId()] = $trademarkItem;
@@ -26,7 +26,7 @@ class VSTrademarkModel extends VSModelBackend
 
         return $this->_trademarks;
     }
-    public function add($data = array())
+    public function add($data = [])
     {
         $this->start();
         if (empty($data)) {

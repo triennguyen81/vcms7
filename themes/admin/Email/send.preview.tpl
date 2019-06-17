@@ -11,7 +11,7 @@
       <div class="modal-body" id="preview-body">
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-default" data-dismiss="modal">{% lang global_modal_close = "Đóng" %}</button>
+        <button type="button" class="btn btn-default" data-dismiss="modal">{% lang global_modal_close = 'Đóng' %}</button>
       </div>
     </div><!-- /.modal-content -->
   </div><!-- /.modal-dialog -->

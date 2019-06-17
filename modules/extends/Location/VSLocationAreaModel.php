@@ -4,123 +4,133 @@
  * @category Module
  * @package Location
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  * @since VCMS 7.4.1, Locaiton 1.0
  */
 
-require_once __DIR__.DS."Trait".DS."VSAreaModel".PHP_EXT;
+require_once __DIR__ . DS . "Trait" . DS . "VSAreaModel" . PHP_EXT;
 
- class VSLocationAreaModel extends VSBinaryTree {
-      private static $__instance = null;
-      protected $_tableName      = TABLE_PREFIX . 'location_areas';
-      protected $_primaryKey     = 'location_areas_id';
-      protected $_fieldPrefix    = 'location_areas_';
-      protected $_keyField       = 'location_areas_key';
+class VSLocationAreaModel extends VSBinaryTree
+{
+    private static $__instance = null;
+    protected $_tableName      = TABLE_PREFIX . 'location_areas';
+    protected $_primaryKey     = 'location_areas_id';
+    protected $_fieldPrefix    = 'location_areas_';
+    protected $_keyField       = 'key';
 
-      protected $_tableLocationArea = TABLE_PREFIX.'locations_areas';
-      protected $_locationAreaPrefix = 'locations_areas_';
+    protected $_tableLocationArea  = TABLE_PREFIX . 'locations_areas';
+    protected $_locationAreaPrefix = 'locations_areas_';
 
-      use VSLocationAreaModelTrait;
-      
-      public function getItem($areaId = 0, $reload = false) {
-          $area = parent::getItem($areaId);
-          $parentNode = $this->getNode($area->getParentId());
-          $area->addParent($parentNode);
+    use VSLocationAreaModelTrait;
 
-          return $area;
-      }
+    public function getPathString(VSLocationAreaEntity $area) {
+        $paths = $this->getPath($area->getId());
+        $paths = array_reverse($paths);
 
-      public function edit($areaId = 0, $data = array()) {
-          $oldItem = $this->getNode($areaId);
-          $item = $this->parseEntity($data, $this->_fieldPrefix);
+        $pathAreas = [];
+        foreach ($paths as $pathArea) {
+            $pathAreas[] = $pathArea->getTitle();
+        }
 
-          // Check if admin choose itself as parent category
-          if ($oldItem->getId() == $item->getParentId()) {
-              throw new VSException(
-                  "Không thể chọn danh mục đang chỉnh sửa là danh mục cha",
-                  'category_update_self_parent'
-              );
-          }
+        $path = VSString::implode(', ', $pathAreas);
 
-          $parentNode = $this->getNode($item->getParentId());
-          // Begin transaction
-          $this->start();
-          // Check if parent id has changed
-          if ($oldItem->getParentId() != $item->getParentId()) {
-              $result = $this->moveNodeAtIndex($oldItem, $parentNode);
-              if ($result === false) {
-                  $this->back();
-                  throw new VSException("Có lỗi xảy ra trong quá trình chuyển vị trí danh mục", 'category_update_move_error');
-              }
-          }
+        return $path;
+    }
 
-          $result = $this->update($item->getMappingData(), array(
-              $this->_primaryKey => $areaId
-          ));
-          if ($result === false) {
-              $this->back();
-              throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu Danh mục", 'category_update_error');
-          }
+    public function getItem($areaId = 0, $reload = false)
+    {
+        $area       = parent::getItem($areaId);
+        $parentNode = $this->getNode($area->getParentId());
+        $area->addParent($parentNode);
+
+        return $area;
+    }
+
+    public function edit($areaId = 0, $data = [])
+    {
+        $parentId = intval($data['parent_id']);
+        if (empty($parentId)) {
+            throw new VSException(
+                'Id danh mục cha rỗng', 'category_edit_parent_id_empty'
+            );
+        }
+
+        $oldItem = $this->getNode($areaId);
+
+        // Check if admin choose itself as parent category
+        if ($oldItem->getId() == $parentId) {
+            throw new VSException(
+                'Không thể chọn khu vực đang chỉnh sửa là khu vực cha',
+                'location_update_self_parent'
+            );
+        }
+
+        // Check if parent id has changed
+        if ($oldItem->getParentId() != $parentId) {
+            $parent = $this->getNode($parentId);
+            $result = $this->moveNodeAtIndex($oldItem, $parent);
+        }
+
+        $area = $this->getItem($areaId);
+        $data['path'] = $this->getPathString($area);
+        
+        $this->updateNode($areaId, $data);
+    }
+
+    public function add($data = [])
+    {
+        // If parent id is empty, specify it as root
+        $parentId = intval($data['parent_id']);
+        if (empty($parentId)) {
+            $parent   = $this->getRoot();
+            $parentId = $parent->getId();
+        }
 
 
-          $this->end();
+        $area = $this->appendChild($parentId, $data);
+        $path = $this->getPathString($area);
+        $this->updateField($area->getId(), 'path', $path);
 
-          return true;
-      }
+        return $area;
+    }
 
-      public function add($data = array()) {
-          // If parent id is empty, specify it as root
-          $area = clone $this->_entity->init($data, $this->_fieldPrefix);
-          $parentId = intval($data['parent_id']);
-          if(empty($parentId)) {
-              $parent = $this->getRoot();
-              $parentId = $parent->getId();
-          }
-
-          // Begin transaction
-          $this->start();
-          $area = $this->appendChild($parentId, $area->getMappingData());
-          // Commit transaction
-          $this->end();
-
-          return $area;
-      }
-
-    //   public function getAll()
-    //   {
-    //       $rootId      = $this->getRoot();
-    //       $rootArea = $this->_items[$rootId];
-      //
-    //       $childrenIds = $this->_getChildren($rootId);
-      //
-    //       $areas = array($rootId => $rootArea);
-    //       foreach ($childrenIds as $id) {
-    //           $areas[$id] = $this->_items[$id];
-    //       }
-      //
-    //       return $areas;
-    //   }
-
-      /**
-       * Get instance of object for Singleton.
-       * @return $__instance - Instance of object.
-       */
-      public static function getInstance()
+      public function getAll($filters = [])
       {
-          if (null === self::$__instance) {
-              self::$__instance = new self();
+          $sql = 'SELECT * FROM '.$this->_tableName.'
+            ORDER BY '.$this->_fieldPrefix.'left';
+
+          $limit = null;
+          if(!empty($filters['limit'])) {
+              $limit = intval($filters['limit']);
           }
 
-          return self::$__instance;
+          $data = $this->getPagingByCustomSQL($sql, $limit, true);
+
+          $areas = $this->parseEntities($data);
+
+          return $areas;
       }
 
-      /**
-       * Class constructor. A model need to load an enity.
-       */
-      public function __construct()
-      {
-          parent::__construct();
-          $this->_entity = VSEntity::getInstance()->load($this);
-      }
- }
+    /**
+     * Get instance of object for Singleton.
+     * @return $__instance - Instance of object.
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    /**
+     * Class constructor. A model need to load an enity.
+     */
+    public function __construct()
+    {
+        parent::__construct();
+        $this->_entity = VSEntity::getInstance()->load($this);
+    }
+}

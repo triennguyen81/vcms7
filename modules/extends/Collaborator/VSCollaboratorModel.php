@@ -4,7 +4,7 @@
  * @category Module
  * @package Collaborator
  * @author DinhNguyen <nguyen.dn@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -33,12 +33,12 @@ class VSCollaboratorModel extends VSModelBackend
         return self::$__instance;
     }
 
-    public function getAll($filters = array())
+    public function getAll($filters = [])
     {
         /**
          * Build condition
          */
-        $condition = array();
+        $condition = [];
         // First name and last name
         if (!empty($filters['name'])) {
             $condition[] = 'MATCH(' . $this->_fieldPrefix . 'name' .

@@ -4,7 +4,7 @@
  * @category Module
  * @package Note
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -18,7 +18,7 @@ class VSNoteModel extends VSModelBackend {
      public $admin = null;
      //protected $_multipleCategory = true;
 
-     public function add($data = array()) {
+     public function add($data = []) {
          if($this->admin->getId() < 1) {
              throw new VSException("Không thể xác định được người dùng",'note_admin_id_empty');
          }
@@ -58,9 +58,9 @@ class VSNoteModel extends VSModelBackend {
      public function __construct()
      {
          parent::__construct();
-         $this->modelList = VSModel::getInstance()->load($this, "List");
+         $this->modelList = VSModel::load($this, "List");
          $this->_entity = VSEntity::getInstance()->load($this);
-         $this->admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+         $this->admin = VSAdmin::getAuthenticated();
      }
 
      public function getAll()
@@ -71,8 +71,8 @@ class VSNoteModel extends VSModelBackend {
              )
          );
 
-         $data     = $this->getPaging($elements);
-         $items = array();
+         $data     = $this->getPagingData($elements);
+         $items = [];
          foreach ($data as $k => $v) {
              $item                     = clone $this->_entity->init($v);
              $items[$item->getId()] = $item;

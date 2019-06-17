@@ -137,19 +137,18 @@
     </div>
 {% endblock %}
 {% block custom_js %}
-{% include 'partials/rte.tpl' %}
-{% include 'partials/filer.tpl' %}
+
+{% include 'File/Input/container.js.tpl' %}
 {% include 'partials/confirm.tpl' %}
-{% include 'partials/setStatus.tpl' %}
 {% include 'partials/editable.tpl' %}
 {% if not edit %}
 {% include 'partials/slug.tpl' %}
 {% endif %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
-<script type="text/javascript">
+<script>
 jQuery(function ($) {
     $(document).ready(function() {
-        initCheckAll('#form_multi_update_trademarks', '#chkAllTrademarks', '.chkTrademark');
+        $vsAdmin.initCheckAll('#form_multi_update_trademarks', '#chkAllTrademarks', '.chkTrademark');
 
         $("#frm").validate({
             rules: {

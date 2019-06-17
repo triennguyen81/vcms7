@@ -39,7 +39,7 @@
                     <div class="form-group">
                         <label for="filter_title">{% lang filter_unit = 'Đơn vị' %}</label>
                         <input type="text" class="form-control" name="unit" placeholder="" value="{{ filter.getTitle }}">
-                        <p class="help-block">{% lang filter_unit_help = "Ví dụ: m2, VNĐ, kg,..." %}</p>
+                        <p class="help-block">{% lang filter_unit_help = 'Ví dụ: m2, VNĐ, kg,...' %}</p>
                     </div>
                 </div>
                 <div class="col-md-3">
@@ -53,24 +53,24 @@
                             </option>
                         {% endfor %}
                         </select>
-                        <p class="help-block">{% lang filter_type_help = "Vui lòng chọn kỹ loại lọc. Bạn không thể thay đổi sau khi đã lưu."%}</p>
+                        <p class="help-block">{% lang filter_type_help = 'Vui lòng chọn kỹ loại lọc. Bạn không thể thay đổi sau khi đã lưu.' %}</p>
                         {% else %}
-                        <label>{% lang filter_type_chosen = "Kiểu lọc đã chọn" %}</label>
+                        <label>{% lang filter_type_chosen = 'Kiểu lọc đã chọn' %}</label>
                         <p><b><i>{{ LANG.t('filter_type_'~filter.getType) }}</i></b></p>
                         {% endif %}
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="form-group">
-                        <label>{% lang global_status = "Trạng thái" %}</label>
+                        <label>{% lang global_status = 'Trạng thái' %}</label>
                         <div class="radio">
                             <label class="no-padding">
-                                <input type="radio" name="status" value="1"{{ filter.getStatus or filter.getStatus is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
+                                <input type="radio" name="status" value="1"{{ filter.getStatus or filter.getStatus is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = 'Kích hoạt' %}
                             </label>
                         </div>
                         <div class="radio">
                             <label class="no-padding">
-                                <input type="radio" name="status" value="0"{{ filter.getStatus is defined and filter.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
+                                <input type="radio" name="status" value="0"{{ filter.getStatus is defined and filter.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = 'Vô hiệu hóa' %}
                             </label>
                         </div>
                     </div>
@@ -79,20 +79,20 @@
                     <div class="form-group">
                         <label for="filter_title">{% lang filter_field = 'Thuộc tính trả về' %}</label>
                         <input type="text" class="form-control" name="placeholder" placeholder="" value="{{ filter.getPlaceholder }}" />
-                        <p class="help-block">{% lang filter_field_help = "Thuộc tính trả về khi bộ lọc được gửi, hay giá trị <b>name</b> của form input." %}</p>
+                        <p class="help-block">{% lang filter_field_help = 'Thuộc tính trả về khi bộ lọc được gửi, hay giá trị <b>name</b> của form input.' %}</p>
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="form-group">
                         <label for="filter_title">{% lang filter_placeholder = 'Nội dung hiển thị trong ô nhập' %}</label>
-                        <input type="text" class="form-control" name="placeholder" placeholder="{% lang filter_placeholder_help = "Nội dung bạn nhập sẽ hiển thị tại đây" %}" value="{{ filter.getPlaceholder }}" />
+                        <input type="text" class="form-control" name="placeholder" placeholder="{% lang filter_placeholder_help = 'Nội dung bạn nhập sẽ hiển thị tại đây' %}" value="{{ filter.getPlaceholder }}" />
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="form-group">
                         <label for="filter_title">{% lang filter_help = 'Nội dung hướng dẫn dưới ô nhập' %}</label>
                         <input type="text" class="form-control" name="title" placeholder="" value="{{ filter.getHelp }}" />
-                        <p class="help-block">{% lang filter_placeholder_help = "Nội dung bạn nhập sẽ hiển thị tại đây" %}</p>
+                        <p class="help-block">{% lang filter_placeholder_help = 'Nội dung bạn nhập sẽ hiển thị tại đây' %}</p>
                     </div>
                 </div>
             </div><!-- .row -->
@@ -117,7 +117,7 @@
                         </tbody>
                         <tfoot>
                             <tr>
-                                <td colspan=4 align="right"><p  class="help-block">{% lang filter_range_help = "Để trống khoảng cao nhất nếu muốn lọc giá trị lớn hơn không giới hạn." %}</p></td>
+                                <td colspan=4 align="right"><p  class="help-block">{% lang filter_range_help = 'Để trống khoảng cao nhất nếu muốn lọc giá trị lớn hơn không giới hạn.' %}</p></td>
                             </tr>
                         </tfoot>
                     </table>
@@ -139,7 +139,7 @@
             </div>
         </div>
         <div class="box-body">
-            <p>{% lang filter_group_add_help = "Chọn nhóm lọc để thêm lọc này cho nhóm." %}</p>
+            <p>{% lang filter_group_add_help = 'Chọn nhóm lọc để thêm lọc này cho nhóm.' %}</p>
             <div class="row">
             {% for group in groups %}
                 <div class="col-md-3">
@@ -220,7 +220,7 @@
                         </td>
                         <td>
                             <button class="btn btn-danger ajax_remove_item" data-item-id="{{ row.getId }}" type="button">
-                                {% lang filter_item_delete = "Xóa" %}
+                                {% lang filter_item_delete = 'Xóa' %}
                             </button>
                         </td>
                     </div>
@@ -239,12 +239,12 @@
 </div><!-- .col-md-12 -->
 {% endblock body %}
 {% block custom_js %}
-{% include 'partials/rte.tpl' %}
-{% include 'partials/filer.tpl' %}
+
+{% include 'File/Input/container.js.tpl' %}
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/colorpicker/bootstrap-colorpicker.min.js"></script>
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 {% include 'Filter/form.js.tpl' %}
-<script type="text/javascript">
+<script>
 {# Script for editing #}
 {% if filter.getId %}
 $('.item-autosave').change(function(){
@@ -375,7 +375,7 @@ $(document).ready(function() {
                       + '   </td>'
                       + '   <td>'
                       + '       <div class="form-group">'
-                      + '           <button class="btn btn-danger remove_item" type="button">{% lang filter_item_delete = "Xóa" %}</button>'
+                      + '           <button class="btn btn-danger remove_item" type="button">{% lang filter_item_delete = 'Xóa' %}</button>'
                       + '       </div>'
                       + '   </td>';
 
@@ -394,7 +394,7 @@ $(document).ready(function() {
 
     $('.ajax_remove_item').click(function(e){
         e.preventDefault();
-        blockPage();
+        $vsAdmin.blockPage();
 
         var obj = $(this);
         var request = $.ajax({
@@ -417,7 +417,7 @@ $(document).ready(function() {
             notie.alert(3, "Request failed: " + textStatus, 3);
         });
 
-        unBlockPage();
+        $vsAdmin.unblockPage();
     });
 
     /*$('#item-filter').on('change','.filter_item', function() {

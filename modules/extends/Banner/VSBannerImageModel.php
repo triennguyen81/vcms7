@@ -4,7 +4,7 @@
  * @category Module
  * @package Banner
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -18,7 +18,7 @@ class VSBannerImageModel extends VSModelBackend {
      public function getByBanner(VSBannerEntity $banner, $timeTracking = false) {
          $sql = "SELECT * FROM ".$this->_tableName;
 
-         $condition = array();
+         $condition = [];
          $condition[] = $this->_fieldPrefix."banner_id=".$banner->getId();
 
          if(true === $timeTracking) {
@@ -29,7 +29,7 @@ class VSBannerImageModel extends VSModelBackend {
          $sql .= " WHERE ".VSString::implode(" AND ", $condition);
          $data = $this->query($sql);
 
-         $images = array();
+         $images = [];
          foreach($data as $row) {
              $image = $this->parseEntity($row);
              $images[$image->getFileId()] = $image;

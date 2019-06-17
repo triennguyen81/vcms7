@@ -4,7 +4,7 @@
  * @category Module
  * @package Promotion
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -18,13 +18,73 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
     protected $_promotionPrefix = "promotions_";
 
     protected $_tableObject  = TABLE_PREFIX . 'promotion_coupon_codes_objects';
-    protected $_objectPrefix = 'promotion_coupon_codes_objects_';
+    protected $_prefixObject = 'promotion_coupon_codes_objects_';
 
     protected $_tableLog  = TABLE_PREFIX . "promotion_coupon_code_logs";
     protected $_logPrefix = "promotion_coupon_code_logs_";
 
     protected $_tableLimit  = TABLE_PREFIX . 'promotion_coupon_code_limit';
     protected $_limitPrefix = 'promotion_coupon_code_limit_';
+
+    public function privateTypeValidate(VSPromotionCouponCodeEntity $code)  {
+        // User must login to for once coupon code
+        $modelUser = VSModel::load('User');
+        $user      = $modelUser->getLoggedIn();
+        if (null === $user) {
+            throw new VSUnauthenticatedUserException(
+                'Bạn cần phải đăng nhập để sử dụng mã khuyến mãi mà bạn đã nhập',
+                'promotion_require_login'
+            );
+        }
+
+        // Check if coupon code is for current user
+        if ($code->getType() == VSPromotionCouponCodeType::PRIVATE_CODE
+        && !$code->promotion()->hasUser($user)) {
+            throw new VSInvalidCouponCodeException(
+                'Mã khuyến mãi mà bạn nhập không trùng khớp với mã mà bạn được cấp',
+                'promotion_coupon_code_no_user'
+            );
+        }
+
+        // Check coupon code log
+        $modelCouponCodeLog = VSModel::load($this, 'CouponCodeLog');
+        if ($modelCouponCodeLog->hasUsedByUser($code, $user)) {
+            throw new VSInvalidCouponCodeException(
+                'Bạn đã sử dụng mã khuyến mãi <b>%s</b> với các giao dịch khác. Mỗi mã khuyến mãi chỉ được sử dụng 1 lần duy nhất cho 1 đơn hàng',
+                'promotion_coupon_code_used', $code->getCode()
+            );
+        }
+    }
+
+    /**
+     * Validate coupon code when applying it to cart.
+     * @see VSPromotionCouponCodeType for more specs.
+     * @param  VSPromotionCouponCodeEntity $code - Coupon code to validate.
+     * @throws VSInvalidCouponCodeException
+     */
+    public function publicTypeValidate(VSPromotionCouponCodeEntity $code) {
+        // Check limit
+        $this->loadLimit($code);
+        if(!empty($code->getLimit()) && $code->getLimit() == $code->getUsedQuantity()) {
+            throw new VSInvalidCouponCodeException(
+                'Mã khuyến mãi mà bạn nhập vào đã vượt quá số lần sử dụng cho phép',
+                'promotion_coupon_code_over_limit'
+            );
+        }
+
+        // $collaboratorIds = $this->modelCouponCode->getObjectIds($couponCode->getId(), 'Collaborator');
+        // if (empty($collaboratorIds)) {
+        //     throw new VSInvalidCouponCodeException('Mã khuyến mãi %s chưa được kích hoạt sử dụng', 'promotion_multi_code_not_linked_collaborator', $couponCode->getCode());
+        // }
+        //
+        // // Check limit if coupon code is multi code
+        // if (!empty($couponCode->getLimit()) && $couponCode->getLimit() == $modelCouponCodeLog->countCodeUsedByUser($couponCode->getId(), $user->getId())) {
+        //     throw new VSInvalidCouponCodeException(
+        //         'Mã khuyến mãi mà bạn nhập vào đã vượt quá số lần sử dụng cho phép',
+        //         'promotion_coupon_code_over_limit'
+        //     );
+        // }
+    }
 
     public function __construct()
     {
@@ -37,18 +97,18 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
     //         "LEFT JOIN ".$this->_tablePromotion." p ".
     //         "ON cc.".$this->_fieldPrefix."promotion_id=p.".$this->_promotionPrefix."id ".
     //         "RIGHT JOIN ".$this->_tableObject." cco ".
-    //         "ON cco.".$this->_objectPrefix."code_id=cc.".$this->_primaryKey." ".
+    //         "ON cco.".$this->_prefixObject."code_id=cc.".$this->_primaryKey." ".
     //         "LEFT JOIN ".$this->_tableLog." l ".
     //         "ON l.".$this->_logPrefix."code_id=cc.".$this->_primaryKey." ".
     //         "AND l.".$this->_logPrefix."user_id=".$user->getId()." ".
-    //         "WHERE cco.".$this->_objectPrefix."object_type='User' ".
-    //         "AND cco.".$this->_objectPrefix."object_id=".$user->getId()." ".
+    //         "WHERE cco.".$this->_prefixObject."object_type='User' ".
+    //         "AND cco.".$this->_prefixObject."object_id=".$user->getId()." ".
     //         "AND cc.".$this->_fieldPrefix."type=".VSPromotionCouponCodeType::PRIVATE_CODE." ".
     //         "ORDER BY p.".$this->_promotionPrefix."end";
     //     $data = $this->query($sql);
     //
-    //     $couponCodes = array();
-    //     $modelPromotion = VSModel::getInstance()->load("Promotion");
+    //     $couponCodes = [];
+    //     $modelPromotion = VSModel::load("Promotion");
     //     foreach($data as $row) {
     //         $couponCode = $this->parseEntity($row);
     //         $promotion = $modelPromotion->parseEntity($row);
@@ -67,12 +127,12 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
      * @param  VSOrderEntity $order
      * @return boolen - true if success.
      */
-    public function log(VSUserEntity $user, VSOrderEntity $order)
+    public function log(VSCouponCodeEntity $couponCode, VSUserEntity $user, VSOrderEntity $order)
     {
-        $modelCouponCodeLog  = VSModel::getInstance()->load($this, 'CouponCodeLog');
+        $modelCouponCodeLog  = VSModel::load($this, 'CouponCodeLog');
         $couponCodeLogPrefix = $modelCouponCodeLog->getFieldPrefix();
 
-        $modelCouponCodeLimit = VSModel::getInstance()->load($this, 'CouponCodeLimit');
+        $modelCouponCodeLimit = VSModel::load($this, 'CouponCodeLimit');
 
         $this->start();
         // Get applied coupon code
@@ -116,16 +176,16 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
     // public function getItem($id = 0, $reload=false) {
     //     $couponCode = parent::getItem($id,$reload);
     //     // Get promotion
-    //     $modelPromotion = VSModel::getInstance()->load("Promotion");
+    //     $modelPromotion = VSModel::load("Promotion");
     //     $promotion = $modelPromotion->getItem($couponCode->getPromotionId());
     //     $couponCode->addParent($promotion);
     //
-    //     $data = $this->get(array(),array(
-    //         $this->_objectPrefix."code_id"  => $couponCode->getId()
+    //     $data = $this->get([],array(
+    //         $this->_prefixObject."code_id"  => $couponCode->getId()
     //     ),"", $this->_tableObject);
     //
     //     foreach($data as $row) {
-    //         $couponCode->addObjectId($row[$this->_objectPrefix.'object_type'],$row[$this->_objectPrefix.'object_id']);
+    //         $couponCode->addObjectId($row[$this->_prefixObject.'object_type'],$row[$this->_prefixObject.'object_id']);
     //     }
     //
     //     return $couponCode;
@@ -144,7 +204,7 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
         }
 
         // Get limited quantity
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_limitPrefix . 'code_id' => $couponCode->getId(),
         ), '', $this->_tableLimit);
 
@@ -161,13 +221,13 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
 
     // public function getAll()
     // {
-    //     $elements = array();
+    //     $elements = [];
     //
     //     $elements['order'] = $this->_fieldPrefix . 'id DESC';
     //
-    //     $data     = $this->getPaging($elements);
+    //     $data     = $this->getPagingData($elements);
     //
-    //     $codes = array();
+    //     $codes = [];
     //     foreach ($data as $v) {
     //         $item                         = clone $this->_entity->init($v);
     //         $this->_items[$item->getId()] = $codes[$item->getId()] = $item;
@@ -175,6 +235,21 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
     //     return $codes;
     // }
 
+    public function loadByPromotions($promotions = []) {
+        $sql = 'SELECT * FROM '.$this->_tableName.'
+            WHERE '.$this->_fieldPrefix.'promotion_id IN ('.VSString::implode(',', VSArray::parseInt( VSArray::keys($promotions))).')';
+        $data = $this->query($sql);
+
+        $couponCodes = [];
+        foreach($data as $row) {
+            $couponCode = $this->parseEntity($row);
+            $promotions[$couponCode->getPromotionId()]->setTypeEntity($couponCode);
+
+            $couponCodes[$couponCode->getId()] = $couponCode;
+        }
+
+        return $couponCodes;
+    }
     /**
      * Load coupon code for a prommotion.
      * @param  VSPromotionEntity $promotion
@@ -185,7 +260,7 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
             return;
         }
 
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_fieldPrefix . "promotion_id" => $promotion->getId(),
         ));
 
@@ -196,7 +271,7 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
             return $couponCode;
         }
         // Get limited quantity
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_limitPrefix . 'code_id' => $couponCode->getId(),
         ), '', $this->_tableLimit);
 
@@ -214,34 +289,34 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
     public function getObjectIds($codeId = 0, $object = '')
     {
         if (empty($object)) {
-            return array();
+            return [];
         }
 
         if (empty($codeId)) {
-            return array();
+            return [];
         }
 
         $moduleName = VSModule::parseModuleName($object);
 
         if (is_array($codeId)) {
             $sql = 'SELECT * FROM ' . $this->_tableObject . ' ' .
-            'WHERE ' . $this->_objectPrefix . 'code_id IN (' . implode(',', $codeId) . ') ' .
-            'AND ' . $this->_objectPrefix . 'object_type =' . $this->doQuote($moduleName);
+            'WHERE ' . $this->_prefixObject . 'code_id IN (' . implode(',', VSArray::parseInt( $codeId)) . ') ' .
+            'AND ' . $this->_prefixObject . 'object_type =' . $this->doQuote($moduleName);
             $data = $this->query($sql);
         } else {
-            $data = $this->get(array(),
+            $data = $this->get([],
                 array(
-                    $this->_objectPrefix . 'code_id'     => $codeId,
-                    $this->_objectPrefix . 'object_type' => $moduleName,
+                    $this->_prefixObject . 'code_id'     => $codeId,
+                    $this->_prefixObject . 'object_type' => $moduleName,
                 ),
                 '', $this->_tableObject
             );
         }
 
-        $list = array();
+        $list = [];
 
         foreach ($data as $v) {
-            $list[] = $v[$this->_objectPrefix . 'object_id'];
+            $list[] = $v[$this->_prefixObject . 'object_id'];
         }
 
         return $list;

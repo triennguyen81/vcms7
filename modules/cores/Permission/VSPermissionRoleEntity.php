@@ -4,7 +4,7 @@
  */
 
 class VSPermissionRoleEntity extends VSEntity {
-    private $__groups = array();
+    private $__groups = [];
 
     /**
 	 * GetInstance
@@ -34,7 +34,7 @@ class VSPermissionRoleEntity extends VSEntity {
 
     public function addGroup($group) {
         if(!$group instanceof VSPermissionGroupEntity) {
-            throw new VSException(__METHOD__." - Object must be instance of VSPermissionGroupEntity");
+            throw new VSException(__METHOD__.' - Object must be instance of VSPermissionGroupEntity');
         }
 
         $this->__groups[$group->getId()] = $group;

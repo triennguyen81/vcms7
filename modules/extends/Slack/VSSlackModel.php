@@ -4,7 +4,7 @@
  * @category Module
  * @package Slack
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -15,7 +15,7 @@ class VSSlackModel extends VSModelBackend {
      protected $_fieldPrefix    = 'slack_accounts_';
 
      public function getByAdminId($adminId = "") {
-         $data = $this->first(array(),array(
+         $data = $this->first([],array(
              $this->_fieldPrefix.'admin_id' => $adminId
          ));
 
@@ -25,7 +25,7 @@ class VSSlackModel extends VSModelBackend {
      }
 
      public function getByUserId($userId = "")  {
-         $data = $this->first(array(),array(
+         $data = $this->first([],array(
              $this->_fieldPrefix.'user_id' => $userId
          ));
 
@@ -58,16 +58,16 @@ class VSSlackModel extends VSModelBackend {
 
      public function getAll()
      {
-        //  $elements = array();
-        //  $where    = array($this->_fieldPrefix . '' => );
+        //  $elements = [];
+        //  $where    = [$this->_fieldPrefix . '' => ];
         //  if ($active) {
-        //      $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
+        //      $where = array_merge($where, [$this->_fieldPrefix . 'status' => 1]);
         //  }
         //  $elements['where'] = $where;
         //  $elements['pagesize'] = ;
          //
-        //  $data     = $this->getPaging($elements);
-        //  $items = array();
+        //  $data     = $this->getPagingData($elements);
+        //  $items = [];
         //  foreach ($data as $k => $v) {
         //      $item                     = clone $this->_entity->init($v);
         //      $items[$item->getId()] = $item;

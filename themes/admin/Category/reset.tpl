@@ -6,7 +6,7 @@
 {% endblock %}
 {% block custom_js %}
 {% if result %}
-<script type="text/javascript">
+<script>
 $(document).ready(function(){
   setInterval(function(){
     $(location).attr('href', '{{ MODULE_URL }}reset&processed={{ processedCount }}&refresh={{ REQUEST.get('refresh') }}&max={{ REQUEST.get('max') }}');

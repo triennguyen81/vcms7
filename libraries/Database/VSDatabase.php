@@ -5,16 +5,41 @@
  * @category Library
  * @package Database
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
- * @version 1.0
+ * @copyright 2004-2018 VCMS Group
+ * @version 1.1
+ * @since VCMs 7.5, Database 1.0
  */
 
 require_once VS_VENDOR_PATH . 'PDO_Class_Wrapper' . DS . 'class' . DS . 'class.pdowrapper' . PHP_EXT;
+
+/**
+ * Just constant defined class.
+ */
+class VSDBSearchType {
+    /**
+     * Normal search type, this using SQL LIKE syntax
+     * @var integer
+     */
+    const NORMAL = 0;
+
+    /**
+     * Fulltext search with binary mode
+     * @var integer
+     */
+    const FT_BINARY = 1;
+
+    /**
+     * Fulltext search with natural language mode
+     * @var integer
+     */
+    const FT_NATURAL = 2;
+}
 
 class VSDatabase
 {
     private static $__instance = null;
     private static $__db;
+    private static $__debug = false;
 
     /**
      * Get database instance.
@@ -29,13 +54,17 @@ class VSDatabase
     {
         if (null === self::$__instance) {
             // Just allow VSModel calling this instance
-            if(!$object instanceof VSModel) {
+            if (!$object instanceof VSModel) {
                 throw new VSException("Only VSModel can get database instance");
             }
 
             self::$__instance = new self();
             self::__getConnection($host, $database, $username, $password);
             self::$__db->query("SET time_zone = '+07:00'");
+            if (!empty(VSRequest::get('sqldebug'))) {
+                self::$__debug = true;
+            }
+
         }
         return self::$__instance;
     }
@@ -44,6 +73,57 @@ class VSDatabase
     {
     }
 
+    /**
+     * Build normal search string.
+     * Using for building search conditions with LIKE syntax.
+     * @param  array    $fields  - Fields to search.
+     * @param  mixed    $matches - String or array of keywords.
+     * @param  boolean  $begin   - Specify if search is begining with or end with. NULL value is for both.
+     * @return string
+     */
+    public static function buildNormalSearchString($fields = [], $matches = [], $begin = null) {
+        $keyword = is_array($matches)?VSString::implode($matches,'%'):VSString::replace($matches,' ','%');
+
+        $pattern = '%'.$keyword.'%';
+        if(false === $begin) $pattern = '%'.$keyword;
+        if(true === $begin) $pattern = $keyword.'%';
+
+        $strings = [];
+        foreach($fields as $field) {
+            $strings[] = $field.' LIKE '.self::$__db->doQuote($pattern);
+        }
+
+        return '('.VSString::implode($strings, ' OR ').')';
+    }
+
+    /**
+     * Build natural fulltext search string.
+     * Using for building search conditions with natural language search mode.
+     * @param  array  $fields  - Fields to search.
+     * @param  array  $matches - String or array of keywords.
+     * @return string
+     */
+    public static function buildNaturalFulltextSearchString($fields = [], $matches = []) {
+        $keyword = is_array($matches)?VSString::implode($matches,' '):$matches;
+
+        return 'MATCH('.VSString::implode($fields, ',').')
+            AGAINST('.self::$__db->doQuote($matches).' IN NATURAL LANGUAGE MODE)';
+    }
+
+    public static function buildBinaryFulltextSearchString($fileds = [], $matches = []) {
+        throw new VSException('This function currently does not implemented yet by VCMS.');
+    }
+
+    public static function switchDatabase($object, $host, $database, $username, $password) {
+        if (!$object instanceof VSModel) {
+            throw new VSException("Only VSModel can get database instance");
+        }
+
+        self::__getConnection($host, $database, $username, $password);
+        self::$__db->query("SET time_zone = '+07:00'");
+
+        return self::$__instance;
+    }
     /**
      * Return string of columns.
      * @param $prefix (string) - field prefix.
@@ -143,15 +223,22 @@ class VSDatabase
 
         switch ($operation) {
             case 'SELECT':
-                return self::$__db->pdoQuery($sql, $bindParams)->results();
+                $result = self::$__db->pdoQuery($sql, $bindParams)->results();
                 break;
             case 'INSERT':
-                return self::$__db->pdoQuery($sql, $bindParams)->getLastInsertId();
+                $result = self::$__db->pdoQuery($sql, $bindParams)->getLastInsertId();
+                break;
             case 'UPDATE':
             case 'DELETE':
-                return self::$__db->pdoQuery($sql, $bindParams)->affectedRows();
+                $result = self::$__db->pdoQuery($sql, $bindParams)->affectedRows();
                 break;
         }
+
+        if (self::$__debug) {
+            self::showDebug();
+        }
+
+        return $result;
     }
 
     /**
@@ -163,7 +250,7 @@ class VSDatabase
     {
         // Limit number of record to prevent big data table
         $limit = 500;
-        return self::$__db->select($table,array(),array(),"LIMIT 0,".$limit)->results();
+        return self::$__db->select($table, array(), array(), "LIMIT 0," . $limit)->results();
     }
 
     /**
@@ -176,7 +263,32 @@ class VSDatabase
      */
     public function get($table, $columns = array(), $where = array(), $sql = '')
     {
-        return self::$__db->select($table, $columns, $where, $sql)->results();
+        $result = self::$__db->select($table, $columns, $where, $sql)->results();
+
+        if (self::$__debug) {
+            self::showDebug();
+        }
+
+        return $result;
+    }
+
+    public static function showDebug()
+    {
+        self::showQuery();
+
+        // Trace
+        echo "<pre>";
+        $count = 1;
+        foreach (debug_backtrace() as $k => $v) {
+            echo $v['class'] . "::" . $v['function'] . " - " . $v['file'] . ":" . $v['line'] . "<br />";
+            $count++;
+
+            if (!empty($trace = VSRequest::get('trace')) && $count > $trace) {
+                break;
+            }
+
+        }
+        echo "</pre>";
     }
 
     /**
@@ -332,35 +444,6 @@ class VSDatabase
     }
 
     /**
-     * Create method
-     * @param  string $table
-     * @param  array  $data
-     * @param  string $primaryKey
-     * @return integer
-     */
-    public function create($table, $data = array(), $primaryKey)
-    {
-        unset($data[$primaryKey]);
-        return self::$__db->insert($table, $data)->getLastInsertId();
-    }
-
-    /**
-     * Save method
-     * @param  string  $table
-     * @param  array   $data
-     * @param  integer  $primaryKey
-     * @param  integer $id
-     * @return integer return amount of affected rows
-     */
-    public function save($table, $data = array(), $primaryKey, $id = 0)
-    {
-        unset($data[$primaryKey]);
-        $where = array($primaryKey => $id);
-
-        return self::$__db->update($table, $data, $where)->affectedRows();
-    }
-
-    /**
      * Delete a record
      * @param  string $table
      * @param  integer $primaryKey
@@ -389,10 +472,13 @@ class VSDatabase
      * Display the previous query. Just work when SQL_DEBUG is on.
      * @return string
      */
-    public function showQuery()
+    public static function showQuery()
     {
         // Just process this function when SQL_DEBUG is on
-        if(!SQL_DEBUG) return;
+        if (!SQL_DEBUG) {
+            return;
+        }
+
         return self::$__db->showQuery();
     }
 

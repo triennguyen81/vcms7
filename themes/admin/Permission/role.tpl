@@ -1,29 +1,29 @@
 {% extends 'layout.tpl' %}
-{% block header %}{% lang permission_role_index_header = "Quản lý nhóm quyền" %} {% endblock %}
+{% block header %}{% lang permission_role_index_header = 'Quản lý nhóm quyền' %} {% endblock %}
 {% block body %}
 <div class="col-md-4">
 <div class="box box-info">
     <div class="box-header with-border">
         {% if not edit %}<i class="fa fa-plus-circle text-light-blue"></i>
         {% else %}<i class="fa fa-edit text-light-blue"></i>{% endif %}
-        <h3 class="box-title">{% if not edit %}{% lang permission_role_create = "Tạo nhóm quyền mới" %}
-            {% else %}{% lang permission_role_edit = "Chỉnh sửa nhóm quyền: " %}<b>{{ roledata.getTitle }}</b>{% endif %}
+        <h3 class="box-title">{% if not edit %}{% lang permission_role_create = 'Tạo nhóm quyền mới' %}
+            {% else %}{% lang permission_role_edit = 'Chỉnh sửa nhóm quyền: ' %}<b>{{ roledata.getTitle }}</b>{% endif %}
         </h3>
     </div>
     <div class="box-body">
         <form action="{{ MODULE_URL }}{% if not edit %}role{% else %}editrole{% endif %}" method="post">
         {% if roledata.getId %}<input type="hidden" name="roles_id" value="{{ roledata.getId }}" />{% endif %}
         <div class="form-group">
-            <label>{% lang permission_role_title = "Tên nhóm quyền" %}</label>
+            <label>{% lang permission_role_title = 'Tên nhóm quyền' %}</label>
             <input type="text" class="form-control" name="title" value="{{ roledata.getTitle }}" />
         </div>
         <div class="form-group">
-            <label>{% lang permission_role_desc = "Mô tả" %}</label>
+            <label>{% lang permission_role_desc = 'Mô tả' %}</label>
             <textarea name="description" class="form-control" row="5">{{ roledata.getDescription }}</textarea>
         </div>
         {% if groups %}
         <div class="form-group">
-            <label for="group_ids[]">{% lang permission_role_group = "Nhóm" %}</label>
+            <label for="group_ids[]">{% lang permission_role_group = 'Nhóm' %}</label>
             <select class="form-control" name="group_ids[]" multiple="multiple">
             {% for group in groups %}
                 <option value="{{ group.getId }}"{% if roledata.hasGroup(group.getId) %} selected{% endif %}>{{ group.getTitle }}</option>
@@ -32,19 +32,19 @@
         </div>
         {% endif %}
         <div class="form-group">
-            <label>{% lang permission_role_status = "Trạng thái" %}</label>
+            <label>{% lang permission_role_status = 'Trạng thái' %}</label>
                 <div class="checkbox">
-                  <input class="minimal" type="checkbox" name="status"{% if roledata.getStatus %} checked{% endif %}> {% lang permission_role_active = "Kích hoạt" %}
+                  <input class="minimal" type="checkbox" name="status"{% if roledata.getStatus %} checked{% endif %}> {% lang permission_role_active = 'Kích hoạt' %}
               </div>
         </div>
     </div>
         <div class="box-footer">
             <button type="submit" name="submit" class="btn btn-primary">
-                {% if not edit %}{% lang permission_role_add_btn = "Thêm" %}
-                {% else %}{% lang permission_role_edit_btn = "Sửa" %}{% endif %}
+                {% if not edit %}{% lang permission_role_add_btn = 'Thêm' %}
+                {% else %}{% lang permission_role_edit_btn = 'Sửa' %}{% endif %}
             </button>
-            {% if not edit %}<button type="reset" class="btn btn-default pull-right">{% lang permission_role_cancel_btn = "Bỏ qua" %}</button>
-            {% else %}<button type="submit" name="cancel" value="1" class="btn btn-default pull-right">{% lang permission_role_cancel_btn = "Bỏ qua" %}</button>{% endif %}
+            {% if not edit %}<button type="reset" class="btn btn-default pull-right">{% lang permission_role_cancel_btn = 'Bỏ qua' %}</button>
+            {% else %}<button type="submit" name="cancel" value="1" class="btn btn-default pull-right">{% lang permission_role_cancel_btn = 'Bỏ qua' %}</button>{% endif %}
         </div>
     </form>
     </div>
@@ -53,18 +53,18 @@
     <div class="box box-info">
         <div class="box-header width-border">
             <i class="fa fa-bars text-light-blue"></i>
-            <h3 class="box-title">{% lang permission_role_current_list = "Danh Sách Nhóm Quyền" %}</h3>
+            <h3 class="box-title">{% lang permission_role_current_list = 'Danh Sách Nhóm Quyền' %}</h3>
         </div>
         <div class="box-body no-padding">
             <table class="table table-responsive table-hover table-striped">
                 <tr>
-                <th style="width: 40px">{% lang permission_id = "ID" %}</th>
+                <th style="width: 40px">{% lang permission_id = 'ID' %}</th>
                 <th style="width: 160px">{% lang permission_role_title %}</th>
                 <th>{% lang permission_role_desc %}</th>
-                <th style="width: 160px">{% lang permission_role_group = "Nhóm" %}</th>
-                <th style="width: 80px">{% lang permission_role_status = "Trạng thái" %}</th>
-                <th style="width: 40px">{% lang permission_role_edit_action = "Sửa" %}</th>
-                <th style="width: 40px">{% lang permission_role_delete_action = "Xoá" %}</th>
+                <th style="width: 160px">{% lang permission_role_group = 'Nhóm' %}</th>
+                <th style="width: 80px">{% lang permission_role_status = 'Trạng thái' %}</th>
+                <th style="width: 40px">{% lang permission_role_edit_action = 'Sửa' %}</th>
+                <th style="width: 40px">{% lang permission_role_delete_action = 'Xoá' %}</th>
             </tr>
             {% for role in roles %}<tr>
                 <td>{{ role.getId }}</td>
@@ -75,8 +75,8 @@
                         {{ group.getTitle }}<br />
                     {% endfor %}
                 </td>
-                <td id="td-{{ role.getId }}">{% if role.getStatus %}<a href="javascript:setStatus({{ role.getId }},'disable','role')" title="{% lang noedit global_btn_active = "Trạng thái đang bật, bấm vào đây để TẮT" %}"><i class="fa fa-2x fa-toggle-on">
-                    {% else %}<a href="javascript:setStatus({{ role.getId }},'enable','role')" title="{% lang noedit global_btn_disable = "Trạng thái đang tắt, bấm vào đây để BẬT" %}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
+                <td id="td-{{ role.getId }}">{% if role.getStatus %}<a href="javascript:setStatus({{ role.getId }},'disable','role')" title="{% lang noedit global_btn_active = 'Trạng thái đang bật, bấm vào đây để TẮT' %}"><i class="fa fa-2x fa-toggle-on">
+                    {% else %}<a href="javascript:setStatus({{ role.getId }},'enable','role')" title="{% lang noedit global_btn_disable = 'Trạng thái đang tắt, bấm vào đây để BẬT' %}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
                 <td><a href="{{ MODULE_URL }}editrole/{{ role.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                 <td><a href="{{ MODULE_URL }}deleterole/{{ role.getId }}"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                 </tr>
@@ -87,5 +87,4 @@
 </div>
 {% endblock %}
 {% block custom_js %}
-{% include 'partials/setStatus.tpl' %}
 {% endblock %}

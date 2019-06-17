@@ -31,7 +31,7 @@
                 <label><a data-name="title" data-pk="{{ group.getId }}" data-value="{{ group.getTitle }}" data-type="text" data-url="{{ MODULE_URL }}updateGroupField" href="javascript:void(0);" class="editable-text">{{ group.getTitle }}</a></label>
                 <div class="pull-right">
                     <a href="{{ MODULE_URL }}editgroup/{{ group.getId }}" type="button" class="btn btn-xs btn-info"><i class="fa fa-edit"></i></a>
-                    <a href="#" title="{% lang noedit attribute_group_delete_btn = "Xoá nhóm thuộc tính này" %}" data-objact="deletegroup" data-objname="{{ group.getTitle }}" data-objid="{{ group.getId }}" data-toggle="modal" data-target="#modal-confirm" class="btn btn-xs btn-danger"><i class="fa fa-trash"></i></a>
+                    <a href="#" title="{% lang noedit attribute_group_delete_btn = 'Xoá nhóm thuộc tính này' %}" data-objact="deletegroup" data-objname="{{ group.getTitle }}" data-objid="{{ group.getId }}" data-toggle="modal" data-target="#modal-confirm" class="btn btn-xs btn-danger"><i class="fa fa-trash"></i></a>
                 </div>
             </div>
             {% endfor %}
@@ -43,7 +43,6 @@
     </div>
 {% endblock %}
 {% block custom_js %}
-{% include 'partials/setStatus.tpl' %}
 {% include 'partials/editable.tpl' %}
 {% include 'partials/confirm.tpl' %}
 {% endblock custom_js %}

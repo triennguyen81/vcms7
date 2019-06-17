@@ -4,11 +4,12 @@
  * @category Module
  * @package Virtual
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS GroupGroup
+ * @copyright 2004-2018 VCMS GroupGroup
  * @version 1.0
  */
 class VSVirtualPublicModel extends VSVirtual
 {
+    private static $__instance = null;
     public $lang;
 
     /**
@@ -30,16 +31,18 @@ class VSVirtualPublicModel extends VSVirtual
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function getByClass($className = "") {
-        $data = $this->get(array(),array(
-            $this->_fieldPrefix.'class' => $className,
-            $this->_fieldPrefix.'status' => 1
+    public static function getByClass($className = '') {
+        $virtual = self::getInstance();
+
+        $data = $virtual->get([],array(
+            $virtual->_fieldPrefix.'class' => $className,
+            $virtual->_fieldPrefix.'status' => 1
         ));
 
         if(empty($data)) return false;
-        
-        $virtual = $this->parseEntity(current($data));
 
-        return $virtual;
+        $module = $virtual->parseEntity(current($data));
+
+        return $module;
     }
 }

@@ -4,7 +4,7 @@
  * @category Library
  * @package Number
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -35,8 +35,18 @@ class VSNumber
         return floor($number);
     }
 
-    public static function roundMiddle($number = 0)
+    public static function roundMiddle($number = 0, $precision = 2)
     {
-        return round($number);
+        return round($number, $precision);
+    }
+
+    /**
+     * Finds whether a variable is a number or a numeric string
+     * @param  mixed $var
+     * @return bool  Returns TRUE if $var is a number or a numeric string, FALSE otherwise.
+     */
+    public static function valid($var)
+    {
+        return is_numeric($var);
     }
 }

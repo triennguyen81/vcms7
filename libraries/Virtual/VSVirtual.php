@@ -4,7 +4,7 @@
  * @category Library
  * @package Virtual
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  * @since 7.0
  */
@@ -12,11 +12,11 @@
 class VSVirtual extends VSModelBackend
 {
     private static $__instance = null;
-    private $__moduleName      = "";
+    private $__moduleName      = '';
 
-    protected $_tableName   = TABLE_PREFIX . "virtuals";
-    protected $_primaryKey  = "virtuals_id";
-    protected $_fieldPrefix = "virtuals_";
+    protected $_tableName   = TABLE_PREFIX . 'virtuals';
+    protected $_primaryKey  = 'virtuals_id';
+    protected $_fieldPrefix = 'virtuals_';
     public $lang;
 
     /**
@@ -35,7 +35,7 @@ class VSVirtual extends VSModelBackend
     public function __construct()
     {
         parent::__construct();
-        // $this->_entity = VSEntity::getInstance()->load($this);
+        $this->_entity = VSEntity::getInstance()->load($this);
     }
 
     /**
@@ -44,23 +44,25 @@ class VSVirtual extends VSModelBackend
      * @param  string $path - Path to check.
      * @return string       - Path after revert process.
      */
-    public function revertPath($path = "")
+    public function revertPath($path = '')
     {
         if (empty($path)) {
             return $path;
         }
 
-        $parts = explode("/", $path);
+        $parts = explode('/', $path);
         try {
-            $module   = $this->getByClass(current($parts));
-            if($module === false) return $path;
+            $module = $this->getByClass(current($parts));
+            if ($module === false) {
+                return $path;
+            }
 
             $parts[0] = $module->getParentClass();
         } catch (VSException $e) {
             return $path;
         }
 
-        return implode("/", $parts);
+        return implode('/', $parts);
     }
 
     /**
@@ -68,7 +70,7 @@ class VSVirtual extends VSModelBackend
      * @param  string $path - Path to translate.
      * @return string       - Path after translated.
      */
-    public function translatePath($path = "")
+    public function translatePath($path = '')
     {
         // If path is empty, nothing to translate
         if (empty($path)) {
@@ -102,10 +104,10 @@ class VSVirtual extends VSModelBackend
      * @param  string $functionName - Function name to check.
      * @return string               - Module name after checking.
      */
-    public function translateView($moduleName = "", $functionName = "")
+    public function translateView($moduleName = '', $functionName = '')
     {
         if (empty($moduleName) || empty($functionName)) {
-            throw new VSException(__METHOD__ . " - Module name and function name is empty");
+            throw new VSException(__METHOD__ . ' - Module name and function name is empty');
         }
 
         if (!$this->isInVirtualApp()) {
@@ -124,10 +126,10 @@ class VSVirtual extends VSModelBackend
      * @param  string $functionName - Function name to identify path to template.
      * @return string               - Path to template.
      */
-    private function __getTemplatePath($functionName = "")
+    private function __getTemplatePath($functionName = '')
     {
         if (empty($functionName)) {
-            throw new VSException(__METHOD__ . " - Function name is empty");
+            throw new VSException(__METHOD__ . ' - Function name is empty');
         }
 
         $moduleName = $this->getModuleName();
@@ -170,19 +172,31 @@ class VSVirtual extends VSModelBackend
         return false;
     }
 
-    public function getByClass($className = "")
+    public static function translateModule($moduleName = '')
+    {
+        $virtual = self::getInstance();
+
+        $module = $virtual->getByClass($moduleName);
+        if (false !== $module) {
+            return $module->getParentClass();
+        }
+
+        return $moduleName;
+    }
+
+    public static function getByClass($className = '')
     {
         if (empty($className)) {
-            throw new VSException(__METHOD__ . " - Class name cannot be empty");
+            throw new VSException(__METHOD__ . ' - Class name cannot be empty');
         }
-        $data = $this->get(array(), array($this->_fieldPrefix . 'class' => $className));
+
+        $virtual = static::getInstance();
+        $data = $virtual->get(array(), array($virtual->_fieldPrefix . 'class' => $className));
         if (empty($data)) {
             return false;
         }
 
-        $this->_entity                = VSEntity::getInstance()->load($this);
-        $item                         = $this->parseEntity(current($data));
-        $this->_items[$item->getId()] = $item;
+        $item = $virtual->parseEntity(current($data));
 
         return $item;
     }
@@ -192,23 +206,23 @@ class VSVirtual extends VSModelBackend
      * @param $moduleClass (string) - Module name to check.
      * @return boolean - result if module is activated.
      */
-    public function publicCheck($moduleClass = "")
+    public static function publicCheck($moduleClass = '')
     {
         if (empty($moduleClass)) {
             return false;
         }
 
-        $result = $this->count(
-            $this->_fieldPrefix . "class=" . $this->doQuote($moduleClass)
-            . " AND " . $this->_fieldPrefix . "status=1"
+        $instance = self::getInstance();
+
+        $result = $instance->count(
+            $instance->_fieldPrefix . 'class = ' . $instance->doQuote($moduleClass)
+            . ' AND ' . $instance->_fieldPrefix . 'status = 1'
         );
 
-        if ($result > 0) {
-            return true;
-        }
+        return $result > 0;
     }
 
-    public function hasModule($moduleName = "")
+    public function hasModule($moduleName = '')
     {
         $moduleName = strtolower($moduleName);
         $result     = $this->count($this->_fieldPrefix . 'class=' . $this->doQuote($moduleName));

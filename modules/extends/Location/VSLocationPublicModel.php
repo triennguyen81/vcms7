@@ -4,12 +4,12 @@
  * @category Module
  * @package Location
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  * @since VCMS 7.4.1, Location 1.1
  */
 
-require_once __DIR__.DS."Trait".DS."VSModel".PHP_EXT;
+require_once __DIR__.DS.'Trait'.DS.'VSModel'.PHP_EXT;
 
 class VSLocationPublicModel extends VSModelPublic {
      private static $__instance = null;
@@ -24,23 +24,28 @@ class VSLocationPublicModel extends VSModelPublic {
 
      use VSLocationModelTrait;
 
-     public function getObjectIdsByAreaIdQuery($objectType = "", $locationId = 0, $objectIdFieldAlias = "") {
-         return $sql = "SELECT l.".$this->_fieldPrefix."object_id AS ".$objectIdFieldAlias." FROM ".$this->_tableName." l
-            LEFT JOIN ".$this->_tableLocationArea." la
-            ON la.".$this->_locationAreaPrefix."location_id=l.".$this->_primaryKey."
-            WHERE la.".$this->_locationAreaPrefix."area_id=".intval($locationId);
+     public function getObjectIdsByAreaIdQuery($objectType = '', $locationId = 0, $objectIdFieldAlias = '') {
+         return $sql = 'SELECT l.'.$this->_fieldPrefix.'object_id AS '.$objectIdFieldAlias.' FROM '.$this->_tableName.' l
+            LEFT JOIN '.$this->_tableLocationArea.' la
+            ON la.'.$this->_locationAreaPrefix.'location_id=l.'.$this->_primaryKey.'
+            WHERE la.'.$this->_locationAreaPrefix.'area_id='.intval($locationId);
      }
 
-     public function mapObjects($objects = array()) {
+     /**
+      * Map location to list of objects.
+      * @param  array  $objects
+      * @return array - List of mapped locations.
+      */
+     public function mapObjects($objects = []) {
          if(empty($objects)) return;
 
-         $objectType = VSModule::parseModuleName(VSArray::first($objects));
-         $sql = "SELECT * FROM ".$this->_tableName."
-            WHERE ".$this->_fieldPrefix."object_type=".$this->doQuote($objectType)."
-            AND ".$this->_fieldPrefix."object_id IN(".VSString::implode(",", VSArray::keys($objects)).")";
+         $objectType = VSModule::parseName(VSArray::first($objects));
+         $sql = 'SELECT * FROM '.$this->_tableName.'
+            WHERE '.$this->_fieldPrefix.'object_type = '.$this->doQuote($objectType).'
+            AND '.$this->_fieldPrefix.'object_id IN ('.VSString::implode(',', VSArray::parseInt( VSArray::keys($objects))).')';
 
          $data = $this->query($sql);
-         $locations = array();
+         $locations = [];
          foreach($data as $row) {
              $location = $this->parseEntity($row);
              $objects[$location->getObjectId()]->setLocation($location);
@@ -48,12 +53,14 @@ class VSLocationPublicModel extends VSModelPublic {
          }
 
          $this->modelArea->mapLocations($locations);
+
+         return $locations;
      }
 
      public function getAll()
      {
-         $data     = $this->getPaging($elements);
-         $items = array();
+         $data     = $this->getPagingData($elements);
+         $items = [];
          foreach ($data as $k => $v) {
              $item                     = clone $this->_entity->init($v);
              $items[$item->getId()] = $item;

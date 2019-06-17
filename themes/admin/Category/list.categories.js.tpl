@@ -1,4 +1,4 @@
-<script type="text/javascript">
+<script>
 $('body').on('dblclick', '.category-content', function() {
     editItem($(this));
 });

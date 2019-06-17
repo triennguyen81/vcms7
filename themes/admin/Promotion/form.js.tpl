@@ -1,6 +1,6 @@
 {# GENERAL INCLUDING #}
 {% include 'partials/ajax.modal.tpl' %}
-{% include 'partials/filer.tpl' %}
+{% include 'File/Input/container.js.tpl' %}
 {% include 'partials/daterange.picker.tpl' %}
 {% include 'partials/time.picker.tpl' %}
 {% include 'partials/confirm.tpl' %}
@@ -12,11 +12,11 @@
 {# List user javascript #}
 {% set userContainerId = "user-list" %}
 {% include 'User/list.users.js.tpl' %}
-<script type="text/javascript">
+<script>
 // autoNumeric with defaults
 $('.vsnumber').autoNumeric('init');
 
-initCheckAll('#form_multi_update_coupon_code', '#chkAllCodes', '.chkCode');
+$vsAdmin.initCheckAll('#form_multi_update_coupon_code', '#chkAllCodes', '.chkCode');
 
 $("#sticker").sticky({
     topSpacing: 60,
@@ -73,17 +73,5 @@ $('#generate-btn').click(function() {
         $('#promotion-coupon-code').val(data[0]);
     });
 });
-
-function initPromotion() {
-    if (($("#promotion-type").val() != {{ constant("VSPromotionType::QUANTITY") }} && 
-    $("#promotion-type").val() != {{ constant("VSPromotionType::PRODUCT_GROUP") }}) || 
-        $('#quantity-type').val() == {{ constant("VSPromotionQuantityType::EACH") }}) {
-        $('#product-list .select').toggle(false);
-    }
-
-    if ($("#promotion-type").val() != {{ constant("VSPromotionType::PRODUCT_GROUP") }}) {
-        $('#product-list .quantity').toggle(false);
-    }
-}
 </script>
 {# end GENERAL INCLUDING #}

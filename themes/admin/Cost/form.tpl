@@ -29,13 +29,13 @@
                 <div class="row">
                     <div class="form-group col-md-6">
                         <label for="title">{% lang costs_form_title = 'Tên chi phí' %} <small class="label bg-red">{% lang costs_required = 'Bắt buộc' %}</small></label>
-                        <input type="text" class="form-control inputSlug" id="labels_title" name="labels_title" placeholder="{% lang noedit costs_title_placeholder = "Nhập vào tên chi phí" %}" value="{{label['labels_title']}}{{label.getTitle}}">
-                        <p class="help-block">{% lang costs_title_help = "Tên chi phí hiển thị trên trang nội dung" %}.</p>
+                        <input type="text" class="form-control inputSlug" id="labels_title" name="labels_title" placeholder="{% lang noedit costs_title_placeholder = 'Nhập vào tên chi phí' %}" value="{{label['labels_title']}}{{label.getTitle}}">
+                        <p class="help-block">{% lang costs_title_help = 'Tên chi phí hiển thị trên trang nội dung' %}.</p>
                          <label for="intro">
                         {% lang costs_form_note = 'Tóm tắt' %}<small class="label bg-red">{% lang costs_required = 'Bắt buộc' %}</small> </label>
 
                         <textarea name="labels_intro" id="labels_intro" class="form-control inputSlug" placeholder="{% lang noedit costs_intro_placeholder = 'Nhập vào tóm tắt' %}">{{ label['labels_intro']}}{{label.getIntro}}</textarea>
-                        <p class="help-block">{% lang costs_intro_help = "Tóm tắt hiển thị trên trang nội dung" %}.</p>
+                        <p class="help-block">{% lang costs_intro_help = 'Tóm tắt hiển thị trên trang nội dung' %}.</p>
                     </div>
                     <div class="form-group col-md-6">
                         <label for="slug">{% lang costs_stores_id = 'Tên cửa hàng' %}</label>
@@ -87,7 +87,7 @@
                                 <input style="margin-bottom: 5px;" type="text" class="form-control inputSlug vsnumber"  id="costs_value{{item.getType}}" name="value_old[{{item.getId}}]"
                                 value="{{item.getValue}}{{label['value_old']}}"/>
                             </div>
-                            <a data-cost='{{item.getId}}' title="{% lang article_btn_delete_hint = "Xoá bài này" %}" data-objact="delete" class="costs_delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
+                            <a data-cost='{{item.getId}}' title="{% lang article_btn_delete_hint = 'Xoá bài này' %}" data-objact="delete" class="costs_delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
                         </div>
                         {% endfor %}
                         {% endif %}
@@ -101,7 +101,7 @@
 {% endblock %}
 {% block custom_js %}
 
-<script type="text/javascript">
+<script>
 $('#frm').submit(function(){
         $('.vsnumber').each(function(){
             $(this).val($(this).autoNumeric('get'));
@@ -119,7 +119,7 @@ $(document).ready(function(){
 });
 </script>
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric-min.js"></script>
-<script type="text/javascript">
+<script>
 jQuery(function ($) {
 $('.vsnumber').autoNumeric('init');
     $(document).ready(function() {
@@ -147,14 +147,14 @@ $('.vsnumber').autoNumeric('init');
 });
 
 </script>
-<script type="text/javascript">
+<script>
     $(document).ready(function(){
     $("body").on("click",".delete_costs",function(){
         $(this).parent().parent().remove();
     });
 })
 </script>
-<script type="text/javascript">
+<script>
     $(".costs_delete").click(function(){
         cost_id=$(this).attr('data-cost');
         label_id=$("#label_id").val();

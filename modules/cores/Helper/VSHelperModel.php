@@ -5,10 +5,10 @@
 
 class VSHelperModel extends VSModelBackend
 {
-    protected $_tableName   = TABLE_PREFIX . "helpers";
-    protected $_primaryKey  = "helpers_id";
-    protected $_fieldPrefix = "helpers_";
-    private $__helperPath   = "";
+    protected $_tableName   = TABLE_PREFIX . 'helpers';
+    protected $_primaryKey  = 'helpers_id';
+    protected $_fieldPrefix = 'helpers_';
+    private $__helperPath   = '';
     private $__helper       = null;
 
     /**
@@ -37,7 +37,7 @@ class VSHelperModel extends VSModelBackend
         }
 
         $helperPath = $this->__getHelperPath();
-        $helperData = $this->get(array(), array(
+        $helperData = $this->get([], array(
             $this->_fieldPrefix . 'path'   => $helperPath,
             $this->_fieldPrefix . 'status' => 1,
         ));
@@ -54,14 +54,14 @@ class VSHelperModel extends VSModelBackend
             return $this->__helperPath;
         }
 
-        /*$vsPath = trim(VSRequest::vs(),"/");
-        $pathParts = array_slice(explode("/",$vsPath),0,2);
-        $helperPath = implode("/",$pathParts);
+        /*$vsPath = trim(VSRequest::vs(),'/');
+        $pathParts = array_slice(explode('/',$vsPath),0,2);
+        $helperPath = implode('/',$pathParts);
 
         $this->__helperPath = $helperPath;
 
         return $helperPath;*/
-        return $this->__helperPath = trim(VSRequest::vs(), "/");
+        return $this->__helperPath = trim(VSRequest::vs(), '/');
     }
 
     public function hasContent()
@@ -73,7 +73,7 @@ class VSHelperModel extends VSModelBackend
         $helperPath = $this->__getHelperPath();
 
         try {
-            $result = $this->count($this->_fieldPrefix . "path='" . $helperPath . "' AND " . $this->_fieldPrefix . 'status=1');
+            $result = $this->count($this->_fieldPrefix . 'path=' . $this->doQuote($helperPath) . ' AND ' . $this->_fieldPrefix . 'status=1');
             if ($result > 0) {
                 return true;
             }
@@ -86,14 +86,14 @@ class VSHelperModel extends VSModelBackend
 
     public function getAll($getActive = false)
     {
-        $elms = array();
+        $elms = [];
         if ($getActive) {
-            $elms['where'] = array($this->_fieldPrefix . 'status' => 1);
+            $elms['where'] = [$this->_fieldPrefix . 'status' => 1];
         }
         $elms['order'] = $this->_fieldPrefix . 'path';
 
-        $helperData = $this->getPaging($elms);
-        $helpers    = array();
+        $helperData = $this->getPagingData($elms);
+        $helpers    = [];
         foreach ($helperData as $k => $v) {
             $helper                    = clone $this->_entity->init($v);
             $helpers[$helper->getId()] = $helper;

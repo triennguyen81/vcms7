@@ -5,13 +5,14 @@
 #search_title{
     width: 300px
 }
+.more-categories { display: none; }
 </style>
 {% endblock custom_css %}
 {% block header %}
     {% if REQUEST.vs(1) == 'searching' %}
-        {{ LANG.t(REQUEST.vs(0) ~ '_searching_header', 'Tìm Sản phẩm') }}
+        {% lang global_searching_header = 'Tìm Sản phẩm' %}
     {% else %}
-        {{ LANG.t(REQUEST.vs(0) ~ '_header', 'Quản lý Sản phẩm') }}
+        {% lang global_header = 'Quản lý Sản phẩm' %}
     {% endif %}
 {% endblock %}
 {% block body %}
@@ -19,7 +20,7 @@
     <div class="box box-info">
         <div class="box-body">
             <form action="{{ MODULE_URL }}search" method="post" class="pull-left form-inline">
-                <input id="search_title" name="search" type="text" class="form-control" placeholder="{% lang noedit product_search_title_placeholder = 'Nhập vào tiêu đề' %}" value="{{ searchKeyword }}" />
+                <input id="search_title" name="search" type="text" class="form-control" placeholder="{% lang noedit product_search_title_placeholder = 'Nhập vào tiêu đề' %}" value="{{ REQUEST.get('search') }}" />
                 {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
                     <select style="width: 200px;" name="categories[]" class="select2 form-control">
                         <option value="">{% lang global_search_all_category = 'Tất cả danh mục' %}</option>
@@ -53,34 +54,40 @@
                 </div>
             </form>
             <div class="pull-right btn-group">
-                {% if SETTING.s('product_allow_export',0) %}<a class="btn btn-info" title="{% lang product_export_excel = "Xuất sản phẩm ra file Excel" %}" href="{{ MODULE_URL }}export"><i class="fa fa-download"></i></a>{% endif %}
-                {% if SETTING.s('product_allow_import',0) %}<a class="btn btn-info" title="{% lang product_import_excel = "Nhập sản phẩm qua file Excel" %}" data-toggle="modal" data-target="#modal-import" href="#"><i class="fa fa-upload"></i></a>{% endif %}
+                {% if SETTING.s('product_allow_export',0) %}<a class="btn btn-info" title="{% lang product_export_excel = 'Xuất sản phẩm ra file Excel' %}" href="{{ MODULE_URL }}export"><i class="fa fa-download"></i></a>{% endif %}
+                {% if SETTING.s('product_allow_import',0) %}<a class="btn btn-info" title="{% lang product_import_excel = 'Nhập sản phẩm qua file Excel' %}" data-toggle="modal" data-target="#modal-import" href="#"><i class="fa fa-upload"></i></a>{% endif %}
             </div>
         </div><!-- .box-body -->
     </div><!-- .box.box-info -->
     <form id="form_multi_update_products" action="{{ MODULE_URL }}MultiUpdate" method="post">
     <div class="box box-info">
         <div class="box-header">
+            {% hasperm 'product/edit' %}
             <div id="sticker" class="input-group pull-left">
                 <span class="input-group-addon">
                     <input id="chkAllProducts" name="chkAll" class="minimal" type="checkbox">
                 </span>
-                {% hasperm 'product/edit' %}
                 <span class="input-group-btn">
                     <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang noedit global_btn_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-sort-numeric-desc"></i></button>
-                    <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
+                    <input id="product-multi-delete" type="hidden" name="action_multi_delete" value="0"/>
+                    <button data-callback='callbackProductMultiDelete' data-title="{% lang noedit product_selected = 'Sản phẩm đã chọn' %}" data-toggle="modal" data-target="#modal-confirm" data-confirm-title="{% lang noedit product_multi_delete_confirm_title = 'Bạn có chắc muốn xoá sản phẩm đã chọn' %}" data-message="{% lang noedit product_delete_message = 'Toàn bộ dữ liệu sản phẩm sẽ bị xoá ngoại trừ tên và mã, lịch sử thay đổi giá để lưu trong dữ liệu thống kê.' %}" class="btn btn-danger" type="button" value="1" title="{% lang noedit global_btn_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
                 </span>
-                {% endperm %}
             </div>
+            {% endperm %}
             <div class="btn-group pull-right">
                 {% if SETTING.s('product_quantity_tracking',0) == 1 %}
                 <a href="{{ MODULE_URL }}quantity" class="btn btn-info">
                     <i class="fa fa-plus"></i> {% lang product_btn_quantity = 'Cập nhật số lượng' %}
                 </a>
                 {% endif %}
+                {% hasperm 'full' %}
+                <button data-toggle="modal" data-target="#modal-reset-path" class="btn btn-default" type="button" title="{% lang noedit path_reset_btn_title = 'Thiết lập lại đường dẫn' %}"><i class="fa fa-code-fork"></i></button>
+                {% endperm %}
+                {% hasperm 'product/add' %}
                 <a href="{{ MODULE_URL }}add{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-primary" title="{% lang product_add = 'Thêm sản phẩm' %}">
                     <i class="fa fa-plus"></i> {% lang product_add = 'Thêm sản phẩm' %}
                 </a>
+                {% endperm %}
                 {% if SETTING.s('product_enable_type', 0) %}
                 <a href="#" data-toggle="dropdown" class="btn btn-primary"><i class="fa fa-caret-down"></i></a>
                 <ul class="dropdown-menu">
@@ -99,28 +106,36 @@
             <table id="treetable" class="table table-hover table-striped">
                 <thead>
                     <tr>
+                        {% hasperm 'product/edit' %}
                         <th>&nbsp;</th>
-                        <th><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">ID</a></th>
+                        {% endperm %}
+                        <th><a title="{% lang noedit global_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">ID</a></th>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
                             <th>{% lang global_image = 'Hình ảnh' %}</th>
                         {% endif %}
-                        <th><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{{ LANG.t(REQUEST.vs(0) ~ '_title', 'Tiêu đề') }}</a></th>
-                        <th>{{ LANG.t(REQUEST.vs(0) ~ '_type', "Loại") }}</th>
+                        <th><a title="{% lang noedit global_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang global_title = 'Tiêu đề' %}</a></th>
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_price', 1) %}<th>{% lang product_price = 'Giá bán' %}</th>{% endif %}
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_type', 0) %}<th>{% lang product_type = 'Loại' %}</th>{% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
-                            <th>{% lang global_category = 'Danh mục' %}</th>
+                            <th style="width: 250px">{% lang global_category = 'Danh mục' %}</th>
                         {% endif %}
                         {% hasperm 'product/edit' %}
-                        <th style="width: 100px"><hasperm><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}&sort=order{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang global_order = 'Thứ tự' %}</a></hasperm></th>
-                        <th style="width: 80px"><hasperm>{{ LANG.t(REQUEST.vs(0) ~ '_status', 'Trạng thái') }}</hasperm></th>
-                        <th style="width: 40px"><hasperm>{{ LANG.t(REQUEST.vs(0) ~ '_edit', 'Sửa') }}</hasperm></th>
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_order', 1) %}<th style="width: 100px"><hasperm><a title="{% lang noedit global_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}&sort=order{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang global_order = 'Thứ tự' %}</a></hasperm></th>{% endif %}
+                        <th style="width: 80px"><hasperm>{% lang global_status = 'Trạng thái' %}</hasperm></th>
+                        <th style="width: 40px"><hasperm>{% lang global_edit = 'Sửa' %}</hasperm></th>
                         {% endperm %}
                         {% hasperm 'product/delete' %}
-                        <th style="width: 40px"><hasperm>{{ LANG.t(REQUEST.vs(0) ~ '_delete', 'Xoá') }}</hasperm></th>
+                        <th style="width: 40px"><hasperm>{% lang global_delete = 'Xoá' %}</hasperm></th>
                         {% endperm %}
                     </tr>
                 </thead>
                 <tbody>
-                    {% for key, row in list %}
+                    {% set disablePublic = SETTING.s('global_disable_public', 0) %}
+                    {% set languageBase = '' %}
+                    {% if not LANG.getContentLanguage.isDefault %}
+                        {% set languageBase = LANG.getContentLanguage.getCode~'/' %}
+                    {% endif %}
+                    {% for key, row in products %}
                         <tr>
                             {% hasperm 'nolock' 'product/edit' %}
                             <td>
@@ -130,36 +145,39 @@
                             <td>{{ row.getId }}</td>
                             {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
                             <td>
-                                {% if listFiles[key].getImageUrl %}
-                                    <a href="{{ listFiles[key].getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ listFiles[key].getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
-                                        <img src="{{ listFiles[key].getImageThumbUrl(100, 90) }}" alt="{{ listFiles[key].getName }}" />
+                                {% if FILE.getFeatured(row) is not empty %}
+                                    <a href="{{ FILE.getFeatured(row).getURL }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ FILE.getFeatured(row).file.getName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
+                                        <img src="{{ FILE.getFeatured(row).getThumbURL(100, 90) }}" alt="{{ FILE.getFeatured(row).file.getName }}" />
                                     </a>
                                 {% endif %}
                             </td>
                             {% endif %}
-                            <td><a href="{{ row.getItemSlug }}" target="_blank" title="{% lang noedit product_view_public_title = "Xem nội dung ngoài website" %}"><i class="fa fa-external-link"></i></a> <a href="#" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
-                            <td>{{ row.getTypeName }}</td>
+                            <td>{% if disablePublic == 0 %}<a href="{{ ROOT_URL }}{{ languageBase }}{{row.getItemSlug }}" target="_blank" title="{% lang noedit product_view_public_title = 'Xem nội dung ngoài website' %}"><i class="fa fa-external-link"></i></a>{% endif %}
+                                {% hasperm 'nolock' 'product/edit' %}<a href="#" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle|raw }}</a>{% noperm %}
+                                {{ row.getTitle|raw }}{% endperm %}
+                                <p class="help-block">{% lang product_sku = 'Mã' %}: {{ row.getSku }}</p>
+                            </td>
+                            {% if SETTING.s(REQUEST.vs(0) ~ '_show_price', 1) %}<td>{% lang product_currency_default = 'đ' %} {{ row.getPrice|number_format(2) }}</td>{% endif %}
+                            {% if SETTING.s(REQUEST.vs(0) ~ '_show_type', 0) %}<td>{{ row.getTypeName }}</td>{% endif %}
                             {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
                                 <td>
                                     {% for category in row.getParents %}
+                                    {% if loop.index == 5 %}<a title="{% lang product_categories_view_more = 'Xem thêm danh mục' %}" data-target="#more-categories-{{ row.getId }}" class="btn-more-categories label label-default"><i class="fa fa-plus"></i></a> <div id="more-categories-{{ row.getId }}" class="more-categories">{% endif %}
                                         <a href="{{ MODULE_URL }}&categories[]={{ category.getId }}">
                                             <span class="label label-{{ REQUEST.get('category') == category.getId ? 'primary' : 'default' }}">{{ category.getTitle }}</span>
                                         </a>
+                                    {% if loop.last and row.getParents|length > 4 %}</div>{% endif %}
                                     {% endfor %}
                                 </td>
                             {% endif %}
                             {% hasperm 'nolock' 'product/edit' %}
+                                {% if SETTING.s(REQUEST.vs(0) ~ '_show_order', 1) %}
                                 <td>
                                     <input name="chkOrder[]" type="text" class="form-control" value="{{ row.getOrder }}" />
                                     <input name="hdId[]" type="hidden" class="form-control" value="{{ row.getId }}" />
                                 </td>
-                                <td id="td-{{ row.getId }}">
-                                    {% if row.getStatus %}
-                                        <a href="javascript:setStatus({{ row.getId }},'disable')" title="{% lang noedit global_btn_active = 'Trạng thái đang bật, bấm vào đây để TẮT' %}"><i class="fa fa-2x fa-toggle-on"></i></a>
-                                    {% else %}
-                                        <a href="javascript:setStatus({{ row.getId }},'enable')" title="{% lang noedit global_btn_disable = 'Trạng thái đang tắt, bấm vào đây để BẬT' %}"><i class="fa fa-2x fa-toggle-off"></i></a>
-                                    {% endif %}
-                                </td>
+                                {% endif %}
+                                <td><a class="vs-status" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a></td>
                                 <td>
                                     <a href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ REQUEST.vs(1) != 'index' ? '&back=' ~ REQUEST.vs() }}">
                                         <i class="fa fa-2x fa-edit">&nbsp;</i>
@@ -168,7 +186,7 @@
                             {% endperm %}
                             {% hasperm 'nolock' 'product/delete' %}
                                 <td>
-                                    <a data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#">
+                                    <a data-url="{{ MODULE_URL }}delete/{{ row.getId }}" data-id="{{ row.getId }}" data-title="{{ row.getTitle }}" data-toggle="modal" data-target="#modal-confirm" href="#" data-confirm-title="{% lang product_delete_confirm_title = 'Bạn có chắc muốn xoá sản phẩm này' %}" data-message="{% lang product_delete_message = 'Toàn bộ dữ liệu sản phẩm sẽ bị xoá ngoại trừ tên, mã & các lịch sử thay đổi giá để lưu trong dữ liệu thống kê.' %}">
                                         <i class="text-red fa-2x fa fa-close">&nbsp;</i>
                                     </a>
                                 </td>
@@ -197,98 +215,29 @@
 {% endblock %}
 
 {% block custom_js %}
+{% hasperm 'full' %}
+{% include 'Path/reset.modal.tpl' %}
+{% endperm %}
 {% include 'partials/confirm.tpl' %}
-{% include 'partials/setStatus.tpl' %}
 {% include 'partials/editable.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
-<script type="text/javascript">
-initCheckAll('#form_multi_update_products', '#chkAllProducts', '.chkProduct');
+<script>
+$vsAdmin.initCheckAll('#form_multi_update_products', '#chkAllProducts', '.chkProduct');
 
-jQuery(function ($) {
-    $(document).ready(function() {
-        $("#sticker").sticky({topSpacing: 60, zIndex: 999, wrapperClassName: 'product-index-sticky'});
+var callbackProductMultiDelete = function() {
+    $('#product-multi-delete').val(1);
+    $('#form_multi_update_products').submit();
+};
+$(document).ready(function() {
+    $("#sticker").sticky({topSpacing: 60, zIndex: 999, wrapperClassName: 'product-index-sticky'});
+    $('.btn-more-categories').click(function() {
+        var $i = $(this).find('i');
 
-        $('#product-update-property').click(function(){
-            var labelId = $('#list-labels').val();
-            var listProductIds = document.getElementsByName('chkId[]');
-            var listProductChecked = [];
-
-            for (i = 0; i < listProductIds.length; i++) {
-                if (listProductIds[i].checked) {
-                    listProductChecked.push(listProductIds[i].value);
-                }
-            }
-
-            if (!listProductChecked.length) {
-                swal('{% lang global_error = "Lỗi" %}', '{% lang product_not_checked = "Chưa có sản phẩm nào được chọn" %}', 'error');
-                return;
-            }
-
-            var request = $.ajax({
-                url: "{{ MODULE_URL }}UpdateProperty",
-                method: "POST",
-                data: {
-                    labelId : labelId,
-                    productIds : listProductChecked
-                }
-            });
-
-            request.done(function(data) {
-                if (data.success_msg != '') {
-                    notie.alert(1, data.success_msg, 3);
-                    // location.reload();
-                } else {
-                    if (data.error_msg != '') {
-                        notie.alert(3, data.error_msg, 3);
-                    }
-                }
-            });
-
-            request.fail(function( jqXHR, textStatus ) {
-                notie.alert(3, "Ajax request failed: " + textStatus, 3);
-            });
-        });
-
-        $('#product-remove-property').click(function(){
-            var labelId = $('#list-labels').val();
-            var listProductIds = document.getElementsByName('chkId[]');
-            var listProductChecked = [];
-
-            for (i = 0; i < listProductIds.length; i++) {
-                if (listProductIds[i].checked) {
-                    listProductChecked.push(listProductIds[i].value);
-                }
-            }
-
-            if (!listProductChecked.length) {
-                swal('{% lang global_error = "Lỗi" %}', '{% lang product_not_checked = "Chưa có sản phẩm nào được chọn" %}', 'error');
-                return;
-            }
-
-            var request = $.ajax({
-                url: "{{ MODULE_URL }}RemoveProperty",
-                method: "POST",
-                data: {
-                    labelId : labelId,
-                    productIds : listProductChecked
-                }
-            });
-
-            request.done(function(data) {
-                if (data.success_msg != '') {
-                    notie.alert(1, data.success_msg, 3);
-                    location.reload();
-                } else {
-                    if (data.error_msg != '') {
-                        notie.alert(3, data.error_msg, 3);
-                    }
-                }
-            });
-
-            request.fail(function( jqXHR, textStatus ) {
-                notie.alert(3, "Ajax request failed: " + textStatus, 3);
-            });
-        });
+        $('.more-categories').hide();
+        if($i.hasClass('fa-plus')) {
+            $($(this).data('target')).show('slow');
+            $i.addClass('fa-minus').removeClass('fa-plus');
+        } else $i.addClass('fa-plus').removeClass('fa-minus');
     });
 });
 </script>

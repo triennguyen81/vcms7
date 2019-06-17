@@ -4,7 +4,7 @@
  * @category Module
  * @package Admin
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 class VSRestInstall extends VSInstaller implements VSInstallerInterface
@@ -44,7 +44,7 @@ class VSRestInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
 
         // Table schema
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion("1.0")
         /**
          * Table store REST account. One rest account will have API key and name.
          */
@@ -91,7 +91,7 @@ class VSRestInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
     }
 
-    public function createData() {
+    public function initData() {
 
     }
 }

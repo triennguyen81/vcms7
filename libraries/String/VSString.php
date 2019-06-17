@@ -4,32 +4,15 @@
  * @category Library
  * @package String
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
- * @version 1.0
+ * @copyright 2004-2018 VCMS Group
+ * @version 1.1
  */
 
-require_once VS_VENDOR_PATH . 'Stringy' . DS . 'src' . DS . 'Stringy' . PHP_EXT;
 use Stringy\Stringy as S;
 
-class VSString implements VSInterfaceLibrary
+class VSString
 {
     private static $__instance = null;
-
-    /**
-     * Autoloader implement. @see VSInterfaceLibrary
-     */
-    public function autoLoader()
-    {
-        // $vendors = array(
-        //     'Stringy' => VS_VENDOR_PATH . 'Stringy' . DS . 'src' . DS . 'Stringy' . PHP_EXT
-        // );
-        //
-        // spl_autoload_register(function($name) {
-        //     if(isset($vendors[$name])) {
-        //         require_once $vendors[$name];
-        //     }
-        // });
-    }
 
     /**
      * GetInstance
@@ -46,27 +29,56 @@ class VSString implements VSInterfaceLibrary
 
     public function __construct()
     {
-        $this->autoLoader();
     }
 
-    public static function valid($value = "") {
+    /**
+     * Split string with TitleCase (also camelCase) to words.
+     * This function will find uppercase character and splitted in to words.
+     * @param  string $string - String to split.
+     * @return array - List of splited words.
+     */
+    public static function splitTitleCase($string)
+    {
+        return preg_split('/(?=[A-Z])/', $string);
+    }
+
+    /**
+     *  Make a string's first character uppercase but also applied for UTF-8.
+     * @param  string $string   - The input string.
+     * @return sting            - The resulting string.
+     */
+    public static function ucFirst($string = '')
+    {
+        return mb_strtoupper(mb_substr($string, 0, 1)) . mb_substr($string, 1);
+    }
+
+    public static function valid($value = '')
+    {
         return is_string($value);
     }
-    
-    public static function rightTrim($string = "", $characterMask = " \t\n\r\0\x0B") {
+
+    public static function rightTrim($string = '', $characterMask = ' \t\n\r\0\x0B')
+    {
         return rtrim($string, $characterMask);
     }
 
-    public static function trim($string = "", $characterMask = " \t\n\r\0\x0B") {
+    public static function trim($string = '', $characterMask = null)
+    {
+        if (empty($characterMask)) {
+            return trim($string);
+        }
+
         return trim($string, $characterMask);
     }
 
-    public static function length($string = "") {
+    public static function length($string = '')
+    {
         return strlen($string);
     }
 
-    public static function replace($string = "",$needle  = "",$replacement = "") {
-        return str_replace($needle,$replacement,$string);
+    public static function replace($string = '', $needle = '', $replacement = '')
+    {
+        return str_replace($needle, $replacement, $string);
     }
 
     /**
@@ -77,28 +89,49 @@ class VSString implements VSInterfaceLibrary
      * @return mixed         - Portion of string, or false if needle is not found.
      * @see http://php.net/manual/en/function.strstr.php
      */
-    public static function has($string = "", $needle = "", $beforeNeedle = false) {
-        return strstr($string,$needle,$beforeNeedle);
+    public static function has($string = '', $needle = '', $beforeNeedle = false)
+    {
+        return strstr($string, $needle, $beforeNeedle);
     }
 
-    public static function toTitle($string = "") {
+    public static function toTitle($string = '')
+    {
         return ucwords($string);
     }
 
-    public static function toLower($string = "") {
+    public static function toLower($string = '')
+    {
         return strtolower($string);
     }
 
-    public static function toUpper($string = "") {
-        return strtoupper($string);
+    /**
+     * Change string to uppercase
+     * @param  string $string    string need upppercase
+     * @param  string $upperMode mode to upper, include all|first|words
+     * @return string            string upppercased
+     */
+    public static function toUpper($string = '', $upperMode = 'all')
+    {
+        if ($upperMode === 'all') {
+            return strtoupper($string);
+        }
+
+        if ($upperMode === 'first') {
+            return self::ucFirst($string);
+        }
+
+        if ($upperMode === 'words') {
+            return self::toTitle($string);
+        }
     }
 
-    public static function cleanNumericInput($string = "") {
-        $string = str_replace(",","",$string);
-        $parts = explode(" ",$string);
+    public static function cleanNumericInput($string = '')
+    {
+        $string = str_replace(',', '', $string);
+        $parts  = explode(' ', $string);
         $number = 0;
-        foreach($parts as $part) {
-            if(is_numeric($part)) {
+        foreach ($parts as $part) {
+            if (is_numeric($part)) {
                 $number = $part;
                 break;
             }
@@ -113,7 +146,7 @@ class VSString implements VSInterfaceLibrary
      * @param  string $sep    - Separated character.
      * @return string         - String after removed.
      */
-    public static function removeLast($string = "", $sep = ".")
+    public static function removeLast($string = '', $sep = '.')
     {
         $lpos = strrpos($string, $sep);
         if ($lpos === false) {
@@ -129,10 +162,12 @@ class VSString implements VSInterfaceLibrary
      * @param  string $sep    - Separated character.
      * @return string         - String after removed.
      */
-    public static function removeFirst($string = "", $sep = ".", $notEmpty = false)
+    public static function removeFirst($string = '', $sep = '.', $notEmpty = false)
     {
         $subString = trim(strstr($string, $sep), $sep);
-        if(empty($subString) && $notEmpty) return $string;
+        if (empty($subString) && $notEmpty) {
+            return $string;
+        }
 
         return $subString;
     }
@@ -143,7 +178,7 @@ class VSString implements VSInterfaceLibrary
      * @param $sep (string) - separated characters.
      * @return string - first element of string.
      */
-    public static function getFirst($string = "", $sep = "/")
+    public static function getFirst($string = '', $sep = '/')
     {
         $str = strstr($string, $sep, true);
         if ($str === false) {
@@ -159,7 +194,7 @@ class VSString implements VSInterfaceLibrary
      * @param $sep (string) - separated characters.
      * @return string - last element of string.
      */
-    public static function getLast($string = "", $sep = "/")
+    public static function getLast($string = '', $sep = '/')
     {
         $lpos = strrpos($string, $sep);
         if ($lpos === false) {
@@ -169,8 +204,22 @@ class VSString implements VSInterfaceLibrary
         return substr($string, $lpos + strlen($sep));
     }
 
-    public static function explode($string = "", $sep = "/") {
+    public static function explode($string = '', $sep = '/')
+    {
         return explode($sep, $string);
+    }
+
+    /**
+     * Format string.
+     * @param  string $format. @see http://php.net/manual/en/function.sprintf.php
+     * @return string - Formated string.
+     */
+    public static function format($format = '')
+    {
+        $args = func_get_args();
+        VSArray::shift($args);
+
+        return vsprintf($format, $args);
     }
 
     /**
@@ -180,42 +229,27 @@ class VSString implements VSInterfaceLibrary
      * @param $format (string) - Format of string, must have %s as variable will be replaced with values.
      * @return string - String wrapped with prefix.
      */
-    public static function implode($sep = "", $values = array(), $format = "")
+    public static function implode($sep = '', $values = array(), $format = '')
     {
-        if(empty($format)) return implode($sep,$values);
+        if (empty($format)) {
+            return implode($sep, $values);
+        }
 
         $count  = count($values);
         $string = trim(str_repeat($format . $sep, $count), $sep);
+
+        $varQuantity = substr_count($format, '%s');
+        if ($varQuantity > 1) {
+            for ($i = 1; $i < $varQuantity; $i++) {
+                $values = VSArray::merge($values, $values);
+            }
+
+            sort($values);
+        }
+
         $string = vsprintf($string, $values);
 
         return $string;
-    }
-
-    /**
-     * GetLibraryPath
-     * @param  string $libName
-     * @return string
-     */
-    public static function getLibraryPath($libName = "")
-    {
-        return VS_LIBS_PATH . $libName . DS;
-    }
-
-    /**
-     * GetLibraryName
-     * @param  string $className
-     * @return string
-     */
-    public static function getLibraryName($className = '')
-    {
-        $libraryName = str_replace(array(
-            BACKEND . CONTROLLER,
-            FRONTEND . CONTROLLER,
-            MODEL, BACKEND, FRONTEND,
-            VS, ENTITY, 'Item', 'Group',
-        ), '', $className);
-
-        return $libraryName;
     }
 
     /**
@@ -225,7 +259,7 @@ class VSString implements VSInterfaceLibrary
      */
     public static function filterDataKey($key)
     {
-        return preg_replace("/[^a-zA-Z0-9_]+/", '_', $key);
+        return self::toLower(preg_replace('/[^a-zA-Z0-9_]+/', '_', $key));
     }
 
     /**
@@ -235,8 +269,8 @@ class VSString implements VSInterfaceLibrary
      */
     public static function unicodeAlphaNumeric($string)
     {
-        $clean = preg_replace("/[^\p{L}|\p{N}]+/u", " ", $string);
-        $clean = preg_replace("/[\p{Z}]{2,}/u", " ", $clean);
+        $clean = preg_replace('/[^\p{L}|\p{N}]+/u', ' ', $string);
+        $clean = preg_replace('/[\p{Z}]{2,}/u', ' ', $clean);
 
         return $clean;
     }
@@ -278,9 +312,9 @@ class VSString implements VSInterfaceLibrary
     /**
      * [convertStr2ListOption convert data string to array list option, use for setting]
      * @param  string $s [string need convert, ex:
-     * "one = 1
+     * 'one = 1
      * two = 2
-     * three = 3"]
+     * three = 3']
      * @return array    [array list option, ex:
      * array(
      *     'one' => 1,
@@ -326,8 +360,18 @@ class VSString implements VSInterfaceLibrary
     public static function slugify($string, $replacement = '-')
     {
         // Don't do slugify for non-latin language
-        $ignoreSlugify = explode(",",VSSetting::s('global_slugify_ignore_langcode',"zh,ko,ja"));
-        if(in_array(VSLanguageBackend::getInstance()->getContentLanguage()->getCode(),$ignoreSlugify)) {
+        $ignoreSlugify = explode(',', VSSetting::s('global_slugify_ignore_langcode', 'zh,ko,ja'));
+
+        $languageCode = null;
+        // Make sure language type is public for public application
+        if (!defined('VS_ADMIN')) {
+            $languageCode = VSLanguagePublic::getInstance()->getLanguage()->getCode();
+        }
+        else {
+            $languageCode = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+        }
+
+        if (in_array($languageCode, $ignoreSlugify)) {
             return $string;
         }
 
@@ -386,10 +430,10 @@ class VSString implements VSInterfaceLibrary
             'u' => 'ú|ù|ủ|ũ|ụ|ư|ứ|ừ|ử|ữ|ự',
             'U' => 'Ú|Ù|Ủ|Ũ|Ụ|Ư|Ứ|Ừ|Ử|Ữ|Ự',
             'y' => 'ý|ỳ|ỷ|ỹ|ỵ',
-            'Y' => 'Ý|Ỳ|Ỷ|Ỹ|Ỵ'
+            'Y' => 'Ý|Ỳ|Ỷ|Ỹ|Ỵ',
         );
         foreach ($unicode as $nonUnicode => $uni) {
-            $str = preg_replace("/($uni)/i", $nonUnicode, $str);
+            $str = preg_replace('/($uni)/i', $nonUnicode, $str);
         }
 
         return $str;
@@ -448,7 +492,7 @@ class VSString implements VSInterfaceLibrary
 
     public static function trimLines($Str = '')
     {
-        $parseStr = explode("\r\n", $Str);
+        $parseStr = explode('\r\n', $Str);
 
         $totalLines = count($parseStr);
 
@@ -456,7 +500,7 @@ class VSString implements VSInterfaceLibrary
 
         for ($i = 0; $i < $totalLines; $i++) {
             if ($parseStr[$i] != '') {
-                $strResult .= trim($parseStr[$i]) . "\r\n";
+                $strResult .= trim($parseStr[$i]) . '\r\n';
             }
 
         }
@@ -479,17 +523,17 @@ class VSString implements VSInterfaceLibrary
 
     public static function utf8ToLower($inputData)
     {
-        $inputData = mb_convert_case(trim($inputData), MB_CASE_LOWER, "UTF-8");
+        $inputData = mb_convert_case(trim($inputData), MB_CASE_LOWER, 'UTF-8');
     }
 
     public static function utf8ToUpper($inputData)
     {
-        $inputData = mb_convert_case(trim($inputData), MB_CASE_UPPER, "UTF-8");
+        $inputData = mb_convert_case(trim($inputData), MB_CASE_UPPER, 'UTF-8');
     }
 
     public static function utf8ToTitle($inputData)
     {
-        $inputData = mb_convert_case(trim($inputData), MB_CASE_TITLE, "UTF-8");
+        $inputData = mb_convert_case(trim($inputData), MB_CASE_TITLE, 'UTF-8');
     }
 
     public static function split($Char = '', $Str = '')
@@ -648,7 +692,7 @@ class VSString implements VSInterfaceLibrary
             $string .= implode(' ', $words);
         }
 
-        $string = ucfirst(mb_convert_case(trim($string), MB_CASE_LOWER, "UTF-8"));
+        $string = ucfirst(mb_convert_case(trim($string), MB_CASE_LOWER, 'UTF-8'));
 
         $string = preg_replace('/(.*?) một$/i', '$1 mốt', $string);
 
@@ -656,7 +700,7 @@ class VSString implements VSInterfaceLibrary
     }
 
     /**
-     * Returns a "safe" version of the given string - basically only US-ASCII and
+     * Returns a 'safe' version of the given string - basically only US-ASCII and
      * numbers. Needed because filenames and titles and such, can't use all characters.
      *
      * @param string  $str
@@ -665,21 +709,21 @@ class VSString implements VSInterfaceLibrary
      *
      * @return string
      */
-    public static function makeSafe($str, $strict = false, $extrachars = "")
+    public static function makeSafe($str, $strict = false, $extrachars = '')
     {
         $slugify = Slugify::create('/([^a-zA-Z0-9] |-)+/u');
         $str     = $slugify->slugify($str);
-        $str     = str_replace("&amp;", "", $str);
+        $str     = str_replace('&amp;', '', $str);
 
         $delim = '/';
-        if ($extrachars != "") {
+        if ($extrachars != '') {
             $extrachars = preg_quote($extrachars, $delim);
         }
         if ($strict) {
-            $str   = strtolower(str_replace(" ", "-", $str));
-            $regex = "[^a-zA-Z0-9_" . $extrachars . "-]";
+            $str   = strtolower(str_replace(' ', '-', $str));
+            $regex = '[^a-zA-Z0-9_' . $extrachars . '-]';
         } else {
-            $regex = "[^a-zA-Z0-9 _.," . $extrachars . "-]";
+            $regex = '[^a-zA-Z0-9 _.,' . $extrachars . '-]';
         }
 
         $str = preg_replace($delim . $regex . $delim, '', $str);
@@ -780,7 +824,7 @@ class VSString implements VSInterfaceLibrary
             0x111, 0x111, 0x0, 0x111, 0x110, 0x110, 0x0, 0x110,
         );
 
-        return mb_encode_numericentity($str, $convmap, "UTF-8");
+        return mb_encode_numericentity($str, $convmap, 'UTF-8');
     }
 
     public static function decimalToUni($str)
@@ -833,7 +877,17 @@ class VSString implements VSInterfaceLibrary
             0x111, 0x111, 0x0, 0x111, 0x110, 0x110, 0x0, 0x110,
         );
 
-        return mb_decode_numericentity($str, $convmap, "UTF-8");
+        return mb_decode_numericentity($str, $convmap, 'UTF-8');
+    }
+
+    /**
+     * Strip all HTML tags of a string.
+     * @param  string $string    - String to strip its HTML tags.
+     * @param  string $allowTags - Allowable tags, these specified tags will not be stripped.
+     * @return string - Content after stripped HTML.
+     */
+    public static function stripTags($string, $allowTags = '') {
+        return strip_tags($string, $allowTags);
     }
 
     public static function safeTruncate($string, $length, $substr = '...')
@@ -853,12 +907,12 @@ class VSString implements VSInterfaceLibrary
     /*-------------------------------------------------------------------------*/
     public static function makePassword()
     {
-        $pass  = "";
+        $pass  = '';
         $chars = array(
-            "1", "2", "3", "4", "5", "6", "7", "8", "9", "0",
-            "a", "A", "b", "B", "c", "C", "d", "D", "e", "E", "f", "F", "g", "G", "h", "H", "i", "I", "j", "J",
-            "k", "K", "l", "L", "m", "M", "n", "N", "o", "O", "p", "P", "q", "Q", "r", "R", "s", "S", "t", "T",
-            "u", "U", "v", "V", "w", "W", "x", "X", "y", "Y", "z", "Z");
+            '1', '2', '3', '4', '5', '6', '7', '8', '9', '0',
+            'a', 'A', 'b', 'B', 'c', 'C', 'd', 'D', 'e', 'E', 'f', 'F', 'g', 'G', 'h', 'H', 'i', 'I', 'j', 'J',
+            'k', 'K', 'l', 'L', 'm', 'M', 'n', 'N', 'o', 'O', 'p', 'P', 'q', 'Q', 'r', 'R', 's', 'S', 't', 'T',
+            'u', 'U', 'v', 'V', 'w', 'W', 'x', 'X', 'y', 'Y', 'z', 'Z');
 
         $count = count($chars) - 1;
 
@@ -869,27 +923,5 @@ class VSString implements VSInterfaceLibrary
         }
 
         return ($pass);
-    }
-
-    public static function ipAddress()
-    {
-        $ipaddress = '';
-        if (getenv('HTTP_CLIENT_IP')) {
-            $ipaddress = getenv('HTTP_CLIENT_IP');
-        } else if (getenv('HTTP_X_FORWARDED_FOR')) {
-            $ipaddress = getenv('HTTP_X_FORWARDED_FOR');
-        } else if (getenv('HTTP_X_FORWARDED')) {
-            $ipaddress = getenv('HTTP_X_FORWARDED');
-        } else if (getenv('HTTP_FORWARDED_FOR')) {
-            $ipaddress = getenv('HTTP_FORWARDED_FOR');
-        } else if (getenv('HTTP_FORWARDED')) {
-            $ipaddress = getenv('HTTP_FORWARDED');
-        } else if (getenv('REMOTE_ADDR')) {
-            $ipaddress = getenv('REMOTE_ADDR');
-        } else {
-            $ipaddress = 'UNKNOWN';
-        }
-
-        return $ipaddress;
     }
 }

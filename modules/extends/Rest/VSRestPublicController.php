@@ -4,7 +4,7 @@
  * @category Module
  * @package Rest
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -30,7 +30,7 @@ class VSRestPublicController extends VSControllerPublic
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this);
+        $this->model = VSModel::load($this);
 
         $this->__run();
     }

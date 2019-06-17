@@ -1,21 +1,21 @@
 {% extends 'layout.tpl' %}
-{% block header %}{% lang language_index_header = "Quản lý ngôn ngữ" %}: <b>{{ language.getName }}</b> ({{ language.getNative }}){% endblock %}
+{% block header %}{% lang language_index_header = 'Quản lý ngôn ngữ' %}: <b>{{ language.getName }}</b> ({{ language.getNative }}){% endblock %}
 {% block body %}
 <div class="col-md-3">
     <div class="box box-info">
         <div class="box-header width-border">
             <i class="fa fa-bars text-light-blue"></i>
-            <h3 class="box-title">{% lang language_group_list = "Danh Sách Nhóm Từ" %}</h3>
+            <h3 class="box-title">{% lang language_group_list = 'Danh Sách Nhóm Từ' %}</h3>
         </div>
         <div class="box-body">
-            <p class="form-inline">{% lang language_choose = "Chọn ngôn ngữ" %}:
+            <p class="form-inline">{% lang language_choose = 'Chọn ngôn ngữ' %}:
                 <select id="choose-language" class="form-control input-sm">
                     {% for item in languages %}
                     <option value="{{ item.getId }}"{% if item.getId == language.getId %} seleted{% endif %}>{{ item.getName }}</option>
                     {% endfor %}
                 </select>
             </p>
-            <p>{% lang language_choose_group = "Chọn nhóm từ để chỉnh sửa hoặc dịch" %}</p>
+            <p>{% lang language_choose_group = 'Chọn nhóm từ để chỉnh sửa hoặc dịch' %}</p>
             <ul class="list-group">
             {% for group in groups %}
                 <li class="list-group-item">
@@ -36,7 +36,7 @@
 {% include 'partials/confirm.tpl' %}
 {% set languageid = language.getId %}
 {% include 'Language/saveitem.js.tpl' %}
-<script type="text/javascript">
+<script>
 function viewgroup(group) {
     url = '{{ MODULE_URL }}viewgroup/';// + group + '/{{ language.getId }}/{{ langtype }}';
     $.get(url,{ group: group, languageid: '{{language.getId}}', langtype: '{{ langtype }}'})
@@ -48,30 +48,23 @@ function viewgroup(group) {
     });
 }
 
-$(document).ready(function(){
-    $('#choose-language').change(function(){
-        var url = '{{ MODULE_URL }}view{{ langtype }}/' + $(this).val();
-        $(location).attr('href',url);
-    });
-    $('#group-items').on('click','.btn-delete', function(){
-        blockPage();
+$('#choose-language').change(function(){
+    var url = '{{ MODULE_URL }}view{{ langtype }}/' + $(this).val();
+    $(location).attr('href',url);
+});
 
-        var itemid = $(this).data('id');
+$('#group-items').on('click','.btn-delete', function(){
+    var $itemId = $(this).data('id');
 
-        $.get("{{ MODULE_URL }}deleteitem",{ itemid: itemid })
-        .done(function(data) {
-            if (data.result == true) {
-                notie.alert(1, data.message, 3);
-                $('#tr-' + itemid).remove();
-            } else {
-                notie.alert(3, data.message, 3);
-            }
-        })
-        .fail(function( jqXHR, textStatus ) {
-            notie.alert(3, "Request failed: " + textStatus, 3 );
-        });
-
-        unBlockPage();
+    $vsAdmin.post('{{ MODULE_URL }}deleteitem', {
+        data: { item_id: $itemId },
+        success: function($response) {
+            notie.alert(1, $response.message, 3);
+            $('#tr-' + $itemId).remove();
+        },
+        fail: function($response) {
+            notie.alert(3, $response.message, 3);
+        }
     });
 });
 </script>

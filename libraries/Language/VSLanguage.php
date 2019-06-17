@@ -4,7 +4,7 @@
  * @category Library
  * @package Language
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 class VSLanguage extends VSModelBackend
@@ -13,13 +13,13 @@ class VSLanguage extends VSModelBackend
 
     private static $__instance = null;
 
-    protected $_tableName   = TABLE_PREFIX . "languages";
-    protected $_primaryKey  = "languages_id";
-    protected $_fieldPrefix = "languages_";
+    protected $_tableName   = TABLE_PREFIX . 'languages';
+    protected $_primaryKey  = 'languages_id';
+    protected $_fieldPrefix = 'languages_';
 
-    private $__langCode = "";
-    private $__langType = "";
-    private $__langPath = "";
+    private $__langCode = '';
+    private $__langType = '';
+    private $__langPath = '';
     /**
      * Store cache language items of a page for editing on language edit mode.
      * @var array
@@ -57,7 +57,7 @@ class VSLanguage extends VSModelBackend
      */
     public static function loadLanguage() {
         // Make sure language type is public for public application
-        if (!defined("VS_ADMIN")) {
+        if (!defined('VS_ADMIN')) {
             return VSLanguagePublic::getInstance();
         }
 
@@ -81,9 +81,11 @@ class VSLanguage extends VSModelBackend
      * @param  string $languageCode - specified code to get language.
      * @return VSLanguageEntity
      */
-    public function getByCode($languageCode = "")
+    public function getByCode($languageCode = '')
     {
-        $languageData = $this->get(array(), array($this->_fieldPrefix . "code" => $languageCode));
+        if(empty($languageCode)) return false;
+
+        $languageData = $this->get(array(), array($this->_fieldPrefix . 'code' => $languageCode));
 
         if (empty($languageData)) {
             return false;
@@ -100,7 +102,7 @@ class VSLanguage extends VSModelBackend
      * Set language code
      * @param  string $langCode - Language code value.
      */
-    protected function _setLangCode($langCode = "")
+    protected function _setLangCode($langCode = '')
     {
         $this->__langCode = strtolower($langCode);
     }
@@ -109,15 +111,15 @@ class VSLanguage extends VSModelBackend
      * Set language type (admin or public).
      * @param  string $langType - Language type value.
      */
-    protected function _setLangType($langType = "")
+    protected function _setLangType($langType = '')
     {
         // Make default language type is admin if its setting value is empty
         if (empty($langType)) {
-            $langType = "admin";
+            $langType = 'admin';
         }
         // Make sure language type is public for public application
-        if (!defined("VS_ADMIN")) {
-            $langType = "public";
+        if (!defined('VS_ADMIN')) {
+            $langType = 'public';
         }
 
         $this->__langType = $langType;
@@ -129,10 +131,10 @@ class VSLanguage extends VSModelBackend
      * @param  string $code - Code to get path.
      * @return string           - Path store language item files.
      */
-    public static function getPath($code = "", $type = 'admin')
+    public static function getPath($code = '', $type = 'admin')
     {
         if (empty($code)) {
-            throw new VSException(__METHOD__ . " - Language code cannot be empty");
+            throw new VSException(__METHOD__ . ' - Language code cannot be empty');
         }
 
         return VS_LANG_PATH . $type . DS . strtolower($code) . DS;
@@ -144,11 +146,11 @@ class VSLanguage extends VSModelBackend
     protected function _init()
     {
         if (!$this->__langCode || !$this->__langType) {
-            throw new Exception(__CLASS__ . " - Languages code & type must be set to init.");
+            throw new Exception(__CLASS__ . ' - Languages code & type must be set to init.');
         }
 
         if(!$this instanceof VSLanguagePublic && !$this instanceof VSLanguageBackend) {
-            throw new VSException(__METHOD__." - Illegal access, this function only called by VSLanguageBackend or VSLanguagePublic class.");
+            throw new VSException(__METHOD__.' - Illegal access, this function only called by VSLanguageBackend or VSLanguagePublic class.');
         }
 
         $this->__langPath = $this->getPath($this->__langCode, $this->__langType);
@@ -190,20 +192,41 @@ class VSLanguage extends VSModelBackend
      * @param $defaultValue (string) - if no string stored, just return default value and save it.
      * @return string - language string or default value.
      */
-    public function t($key = "", $defaultValue = "")
+    public function t($key = '', $defaultValue = '')
     {
         if (empty($this->_itemModel)) {
-            throw new VSException(__METHOD__ . " - Language item model isn't loaded");
+            throw new VSException(__METHOD__ . ' - Language item model isn\'t loaded');
         }
-        return $this->_itemModel->getText($key, $defaultValue);
+
+        $text = $this->_itemModel->getText($key, $defaultValue);
+
+        $admin = VSAdmin::getAuthenticated();
+        if(null !== $admin && $admin->mode() == 'language'
+        && VSSetting::s('admin_language_mode_listing_item', 1) == 1) $this->addPageLanguageItem($key, $text);
+
+        return $text;
     }
 
-    public function set($key, $value = "")
+    public function set($key, $value = '')
     {
         if (empty($key)) {
-            throw new VSException(__METHOD__ . " - Key must be specified to set language item");
+            throw new VSException(__METHOD__ . ' - Key must be specified to set language item');
         }
         return $this->_itemModel->set($key, $value);
+    }
+
+    /**
+     * Make an array of VSLanguageEntity to an array with language code is array keys.
+     * @param  array  $languages
+     * @return array - List of VSLanguageEntity with array keys is language code.
+     */
+    public function makeArrayKeyByCode($languages = []) {
+        $results = [];
+        foreach($languages as $language) {
+            $results[$language->getCode()] = $language;
+        }
+
+        return $results;
     }
 
     /**
@@ -218,7 +241,7 @@ class VSLanguage extends VSModelBackend
             $condition = array($this->_fieldPrefix . 'status' => 1);
         }
 
-        $data = $this->get(array(), $condition, "ORDER BY " . $this->_primaryKey);
+        $data = $this->get(array(), $condition, 'ORDER BY ' . $this->_primaryKey);
         $languages = $this->parseEntities($data);
 
         return $languages;

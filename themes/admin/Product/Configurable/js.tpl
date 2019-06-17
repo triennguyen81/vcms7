@@ -1,4 +1,4 @@
-<script type="text/javascript">
+<script>
 // Click hanler for creating configurable button
 $('#btn-create-configurable').click(function(){
     // Product title & sku must be input before creating configurable

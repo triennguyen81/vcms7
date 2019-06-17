@@ -4,9 +4,9 @@
  * @category Module
  * @package Profile
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
- * @version 1.1
- * @since VCMS 7.4, Location 1.0
+ * @copyright 2004-2018 VCMS Group
+ * @version 1.1.1
+ * @since VCMS 7.5, Location 1.0
  */
 class VSLocationInstall extends VSInstaller implements VSInstallerInterface
 {
@@ -28,11 +28,11 @@ class VSLocationInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Địa danh & Địa điểm");
-        $this->_setDescription("Module quản lý khu vực địa lý, địa danh, địa điểm");
+        $this->_setTitle('Địa danh & Địa điểm');
+        $this->_setDescription('Module quản lý khu vực địa lý, địa danh, địa điểm');
         $this->_setClass($this);
-        $this->_setVersion("1.1"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.4.1"); // Compatible version of CMS
+        $this->_setVersion('1.1.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion('7.5'); // Compatible version of CMS
         parent::__construct();
     }
 
@@ -43,7 +43,7 @@ class VSLocationInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
 
         // Table schema
-        $this->_installerData->setVersion("1.1")
+        $this->_installerData->addVersion('1.1')
             ->addTable('location_areas')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('parent_id')->setInt(11)->unsigned()->notNull()->addComment('Id cha của Danh mục')
                 ->addColumn('left')->setInt(11)->unsigned()->notNull()->addComment('Danh mục trái')
@@ -58,8 +58,8 @@ class VSLocationInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('meta_keyword')->setVarchar(255)->addComment('Từ khóa Danh mục')
                 ->addColumn('meta_description')->setVarchar(255)->addComment('Mô tả Danh mục')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
-                ->addIndex(array('parent_id', 'left', 'right', 'slug'))
-                ->addIndex(array('key'))
+                ->addIndex(['parent_id', 'left', 'right', 'slug'])
+                ->addIndex(['key'])
                 ->addIndex('title')->fullText()
             ->addTable('locations')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('object_type')->setVarchar(32)->addComment('Loại đối tượng')
@@ -67,23 +67,26 @@ class VSLocationInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('address')->setVarchar(128)->addComment('Địa chỉ')
                 ->addColumn('longitude')->setFloat()->addComment('Toạ độ X')
                 ->addColumn('latitude')->setFloat()->addComment('Toạ độ Y')
-                ->addIndex(array('object_type','object_id'))
+                ->addIndex(['object_type','object_id'])
                 ->addIndex('address')->fullText()
-                ->addIndex(array('longitude','latitude'))
+                ->addIndex(['longitude','latitude'])
             ->addTable('locations_areas')
-                ->addColumn('location_id')->setInt(11)->unsigned()->addComment("Id địa điểm")
-                ->addColumn('area_id')->setInt(11)->unsigned()->addComment("Id khu vực")
+                ->addColumn('location_id')->setInt(11)->unsigned()->addComment('Id địa điểm')
+                ->addColumn('area_id')->setInt(11)->unsigned()->addComment('Id khu vực')
                 ->addIndex('area_id')
                 ->addIndex('location_id')
-                ->addIndex(array('location_id','area_id'))
+                ->addIndex(['location_id','area_id'])
                 ->addForeignKey('area_id', 'id', 'location_areas')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('location_id', 'id', 'locations')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-
+        ->addVersion('1.1.1')
+            ->addTable('location_areas')
+                ->addColumn('path')->setVarchar(128)->addComment('Đường dẫn khu vực')
+                ->addIndex(['path','left','right'], 'suggest')
         ;
 
         parent::_init();
     }
 
-    public function createData() {
+    public function initData() {
     }
 }

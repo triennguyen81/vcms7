@@ -1,0 +1,2 @@
+<label for="html">{% lang email_content = 'Nội dung' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
+<textarea name="content" id="html" rows="15" class="form-control vcms-rte">{{ task.getContent ? task.getContent|raw : contentNewsletter|raw }}</textarea>

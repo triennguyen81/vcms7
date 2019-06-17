@@ -10,14 +10,13 @@
             <h3 class="box-title">{% lang exercises_list = 'Danh sách Bài tập' %}</h3>
             <div class="pull-right">
                 {% if filters is not empty %}
-                <a href="{{ MODULE_URL }}" class="btn btn-default">{% lang global_btn_view_full = "Xem đầy đủ" %}</a>
+                <a href="{{ MODULE_URL }}" class="btn btn-default">{% lang global_btn_view_full = 'Xem đầy đủ' %}</a>
                 {% endif %}
-                <a href="{{ MODULE_URL }}createexercise{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-info">{% lang global_btn_create = "Thêm mới" %}</a>
+                <a href="{{ MODULE_URL }}createexercise{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-info"><i class="fa fa-plus"></i> {% lang global_btn_create = 'Thêm mới' %}</a>
             </div>
         </div>
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
-            {% include 'Article/search.form.tpl' %}
             <form id="form_multi_update_articles" action="{{ MODULE_URL }}MultiUpdateExercise" method="post">
             <div class="col-md-2">
                 <div id="sticker">
@@ -28,25 +27,23 @@
             <table id="treetable" class="table dataTable table-responsive table-hover table-striped">
                 <thead>
                     <tr>
-                        <th>
+                        <th style="width: 30px">
                             <div id="sticker" class="input-group">
                                 <input name="chkAll" id="chkAllArticles" class="minimal" type="checkbox">
                             </div>
                         </th>
-                        <th>ID</th>
-                        {% if SETTING.s('exercise_show_image', 1) %}
+                        <th style="width: 50px">ID</th>
                         <th style="width: 120px">{% lang article_picture = 'Hình' %}</th>
-                        {% endif %}
-                        <th class="sorting"><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}exercises&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang lesson_title = 'Tiêu đề' %}</a></th>
-                        <th>
-                            <a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=teacher_id{{ REQUEST.get('order') == '' ? '&order=desc' }}">
-                                {% lang lesson_teacher = 'Giảng viên' %}
+                        <th class="sorting"><a title="{% lang global_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}exercises&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang elearning_lesson_title = 'Tiêu đề' %}</a></th>
+                        <th style="width: 160px">
+                            <a title="{% lang global_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=teacher_id{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                                {% lang elearning_lesson_teacher = 'Giảng viên' %}
                             </a>
                         </th>
-                        <th>{% lang elearning_comment="Trả lời" %}</th>
-                        <th style="width: 80px">{% lang article_status = 'Trạng thái' %}</th>
-                        <th style="width: 40px">{% lang article_edit = 'Sửa' %}</th>
-                        <th style="width: 40px">{% lang article_delete = 'Xoá' %}</th>
+                        <th style="width: 80px">{% lang elearning_comment = "Trả lời" %}</th>
+                        <th style="width: 120px">{% lang elearning_subject = 'Môn học' %}</th>
+                        <th style="width: 80px">{% lang global_status = 'Trạng thái' %}</th>
+                        <th style="width: 100px">{% lang global_action = 'Tác vụ' %}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -56,31 +53,34 @@
                             <input name="chkId[]" class="minimal chkArticle" type="checkbox" value="{{ row.getId }}">
                         </td>
                         <td>{{ row.getId }}</td>
-                        {% if SETTING.s('exercise_show_image', 1) %}
                         <td>
-                            {% if listFiles[key].getImageUrl %}
-                                <a href="{{ listFiles[key].getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ listFiles[key].getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
-                                    <img src="{{ listFiles[key].getImageThumbUrl(100, 90) }}" alt="{{ listFiles[key].getName }}" />
-                                </a>
-                            {% endif %}
+                            <a href="{{ FILE.getFeatured('elearning_exercise', 'image', row.getId).getURL }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ listFiles[key].getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
+                                <img src="{{ FILE.getFeatured('elearning_exercise', 'image', row.getId).getThumbURL(100, 90) }}" />
+                            </a>
                         </td>
-                        {% endif %}
-                        <td><a title="{% lang lesson_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a></td>
+                        <td><a title="{% lang elearning_lesson_edit_hint = 'Bấm vào đây để chỉnh sửa tiêu đề' %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a></td>
                         <td>
-                            <a title="{% lang lesson_view_teacher = "Xem bài giảng bởi" %} {% if row.getTeacherId == 0 %}{% lang elearning_no_teacher = "Chưa có" %}{% else %}{{ teachers[row.getTeacherId].getName }}{% endif %}" href="{{MODULE_URL}}&teacher={{ row.getTeacherId }}">
+                            <a title="{% lang elearning_lesson_view_teacher = 'Xem bài giảng bởi' %} {% if row.getTeacherId == 0 %}{% lang elearning_no_teacher = 'Chưa có' %}{% else %}{{ teachers[row.getTeacherId].getName }}{% endif %}" href="{{MODULE_URL}}&teacher={{ row.getTeacherId }}">
                                 {{ row.getTeacherId ? teachers[row.getTeacherId].getName }}
                             </a>
                         </td>
-                        <td><a href="#"><i class="fa fa-comments" aria-hidden="true"></i></a></td>  
-                        <td id="td-{{ row.getId }}">
-                            {% if row.getStatus %}
-                            <a href="javascript:setStatus({{ row.getId }},'disable')" title="{% lang noedit global_btn_enable = 'Trạng thái đang bật, bấm vào đây để TẮT' %}"><i class="fa fa-2x fa-toggle-on"></i></a>
-                            {% else %}
-                            <a href="javascript:setStatus({{ row.getId }},'enable')" title="{% lang noedit global_btn_disable = 'Trạng thái đang tắt, bấm vào đây để BẬT' %}"><i class="fa fa-2x fa-toggle-off"></i></a>
-                            {% endif %}
+                        <td><a href="#"><i class="fa fa-comments" aria-hidden="true"></i></a></td>
+                        <td>
+                            {% for subject in row.getParents %}
+                                <a title="{% lang elearning_view_by_subject = 'Xem bài viết thuộc danh mục' %} {{ subject.getTitle }}" href="{{ MODULE_URL }}&subject={{ subject.getId }}">
+                                    <span class="label label-default">
+                                        {{ subject.getTitle }}
+                                    </span>
+                                </a><br>
+                            {% endfor %}
                         </td>
-                        <td><a title="{% lang lesson_btn_edit_hint = "Sửa bài giảng này" %}" href="{{ MODULE_URL }}editexercises/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                        <td><a title="{% lang lesson_btn_delete_hint = "Xoá bài giảng này" %}" data-objact="deleteexercise" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
+                        <td>
+                            <a class="vs-status" data-extend='Exercise' data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a>
+                        </td>
+                        <td class="btn-group">
+                            <a class="btn btn-info" title="{% lang elearning_lesson_btn_edit_hint = 'Sửa bài giảng này' %}" href="{{ MODULE_URL }}editexercise/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-edit"></i></a>
+                            <a class="btn btn-danger" title="{% lang elearning_lesson_btn_delete_hint = 'Xoá bài giảng này' %}" data-url="{{ MODULE_URL }}delete/exercise/{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="fa fa-close"></i></a>
+                        </td>
                     </tr>
                 {% endfor %}
                 </tbody>
@@ -95,14 +95,14 @@
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/daterange.picker.tpl' %}
-{% include 'partials/filer.tpl' %}
+{% include 'File/Input/container.js.tpl' %}
 {% include 'partials/editable.tpl' %}
 {% include 'partials/confirm.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
-<script type="text/javascript">
+<script>
 jQuery(function ($) {
     $(document).ready(function() {
-        initCheckAll('#form_multi_update_articles', '#chkAllArticles', '.chkArticle');
+        $vsAdmin.initCheckAll('#form_multi_update_articles', '#chkAllArticles', '.chkArticle');
 
         $("#sticker").sticky({topSpacing: 60, zIndex: 999});
 
@@ -129,9 +129,9 @@ jQuery(function ($) {
 
 </script>
 
-<script type="text/javascript">
+<script>
 function setStatus(itemId, status, suffix) {
-    blockPage();
+    $vsAdmin.blockPage();
 
     var url = '{{ MODULE_URL }}statusexercise/' + status;
     if(typeof suffix !== 'undefined') url += suffix;
@@ -155,7 +155,7 @@ function setStatus(itemId, status, suffix) {
         notie.alert(3, "Request failed: " + textStatus,3 );
     });
 
-    unBlockPage();
+    $vsAdmin.unblockPage();
 }
 </script>
 

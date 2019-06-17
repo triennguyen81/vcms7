@@ -4,7 +4,7 @@
  * @category Module
  * @package Coin
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -28,9 +28,9 @@ class VSCoinBackendController extends VSControllerBackend {
     {
         parent::__construct();
 
-        $this->model         = VSModel::getInstance()->load($this);
-        // $this->modelLog = VSModel::getInstance()->load($this->model,"CoinLog");
-        $this->modelUser     = VSModel::getInstance()->load('User');
+        $this->model         = VSModel::load($this);
+        // $this->modelLog = VSModel::load($this->model,"CoinLog");
+        $this->modelUser     = VSModel::load('User');
     }
 
     /**
@@ -40,12 +40,12 @@ class VSCoinBackendController extends VSControllerBackend {
         try {
             $filters = $this->request->get();
             $filters['load_users'] = true;
-            if(!empty($filters['sort'])) $filters['sort'] = array($filters['sort'] => empty($filters['order'])?'asc':$filters['order']);
+            if(!empty($filters['sort'])) $filters['sort'] = [$filters['sort'] => empty($filters['order']]?'asc':$filters['order']);
             
             $coinAccounts = $this->model->getAll($filters);
         }
         catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         $this->view->make(array(

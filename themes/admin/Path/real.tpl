@@ -1,5 +1,5 @@
 {% extends 'layout.tpl' %}
-{% block header %}{% lang path_index_header = "Quản lý đường dẫn hệ thống" %} {% endblock %}
+{% block header %}{% lang path_index_header = 'Quản lý đường dẫn hệ thống' %} {% endblock %}
 {% block body %}
 <div class="col-md-7">
     <form method="post" action="{{ MODULE_URL }}real">
@@ -8,15 +8,15 @@
     <div class="box box-info">
         <div class="box-header with-border">
             <i class="fa fa-check-circle text-green"></i>
-            <h3 class="box-title">{% lang path_confirm = "Xác nhận chuyển hướng" %}</h3>
+            <h3 class="box-title">{% lang path_confirm = 'Xác nhận chuyển hướng' %}</h3>
         </div>
         <div class="box-body">
             <div class="callout callout-info">
-                <h4>{% lang path_input_header = "Đường dẫn đã nhập" %}!</h4>
+                <h4>{% lang path_input_header = 'Đường dẫn đã nhập' %}!</h4>
                 <dl class="dl-horizontal">
-                    <dt>{% lang path_input_real = "Đường dẫn nguồn" %}:</dt>
+                    <dt>{% lang path_input_real = 'Đường dẫn nguồn' %}:</dt>
                     <dd>{{ inputreal }}</dd>
-                    <dt>{% lang path_input_alias = "Đường dẫn đích" %}:</dt>
+                    <dt>{% lang path_input_alias = 'Đường dẫn đích' %}:</dt>
                     <dd>{{ inputalias }}</dd>
                 </dl>
             </div>
@@ -32,9 +32,9 @@
                 {% endif %}
                 {% endfor %}
             </ul>
-            <p>{% lang path_transfer_to = "Đang được chuyển hướng đến" %}: <b class="text-blue">{{ destination }}</b>.</p>
+            <p>{% lang path_transfer_to = 'Đang được chuyển hướng đến' %}: <b class="text-blue">{{ destination }}</b>.</p>
             <div class="form-group">
-                <label for="destination">{% lang path_confirm_text = "Vui lòng xác nhận đường dẫn đích cho toàn bộ đường dẫn trên" %}:</label>
+                <label for="destination">{% lang path_confirm_text = 'Vui lòng xác nhận đường dẫn đích cho toàn bộ đường dẫn trên' %}:</label>
                 <div class="radio">
                     <label class="text-green"><input value="{{ alias }}" checked="checked" type="radio" name="destination" /> <b>{{ alias }}</b></label>
                 </div>
@@ -42,20 +42,20 @@
                     <label class="text-blue"><input value="{{ destination }}" type="radio" name="destination" /> <b>{{ destination }}</b></label>
                 </div>
                 <div class="radio">
-                    <label><input id="radio_new" value="new" type="radio" name="destination" /> {% lang path_input_new = "Hoặc nhập vào đường dẫn bên dưới" %}:</label>
-                    <input id="input_new" name="input_new" type="text" class="form-control" placeholder="{% lang noedit path_input_new_holder = "Nhập vào đường dẫn đích mới" %}" />
+                    <label><input id="radio_new" value="new" type="radio" name="destination" /> {% lang path_input_new = 'Hoặc nhập vào đường dẫn bên dưới' %}:</label>
+                    <input id="input_new" name="input_new" type="text" class="form-control" placeholder="{% lang noedit path_input_new_holder = 'Nhập vào đường dẫn đích mới' %}" />
                 </div>
             </div>
         </div>
         <div class="box-footer">
-            <button type="submit" name="submit" class="btn btn-primary">{% lang path_confirm_btn = "Xác nhận" %}</button>
-            <a href="{{ MODULE_URL }}" class="btn btn-default">{% lang path_confirm_cancel = "Bỏ qua" %}</a>
+            <button type="submit" name="submit" class="btn btn-primary">{% lang path_confirm_btn = 'Xác nhận' %}</button>
+            <a href="{{ MODULE_URL }}" class="btn btn-default">{% lang path_confirm_cancel = 'Bỏ qua' %}</a>
         </div>
     </form>
 </div>
 {% endblock %}
 {% block custom_js %}
-<script type="text/javascript">
+<script>
 $('#radio_new').change(function() {
     if($(this).is(':checked')) {
         $('#input_new').focus();

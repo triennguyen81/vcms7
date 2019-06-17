@@ -5,7 +5,7 @@
  * @package Attribute
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @author asmking <nguyen.nd@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 class VSAttributeGroupModel extends VSModelBackend
@@ -24,7 +24,7 @@ class VSAttributeGroupModel extends VSModelBackend
      * Store retrieved attribute group already loaded for object.
      * @var array
      */
-    private $__objects = array();
+    private $__objects = [];
 
     public function __construct()
     {
@@ -53,7 +53,7 @@ class VSAttributeGroupModel extends VSModelBackend
             throw new VSException(__METHOD__ . " - There was an error while unpluging group from object");
         }
 
-        $modelAttribute = VSModel::getInstance()->load("Attribute");
+        $modelAttribute = VSModel::load("Attribute");
         $modelAttribute->removeObject($objectType, $objectId);
 
         $this->end();
@@ -91,16 +91,16 @@ class VSAttributeGroupModel extends VSModelBackend
     public function getChildren($groupId = 0)
     {
         if (empty($groupId)) {
-            return array();
+            return [];
         }
 
         $groupId = intval($groupId);
-        $data    = $this->get(array(), array(
+        $data    = $this->get([], array(
             $this->_fieldPrefix . 'parent_id' => $groupId),
             "ORDER BY " . $this->_fieldPrefix . "order"
         );
 
-        $groups = array();
+        $groups = [];
         foreach ($data as $row) {
             $group                   = $this->_entity->init($row);
             $groups[$group->getId()] = $group;
@@ -114,22 +114,17 @@ class VSAttributeGroupModel extends VSModelBackend
      * @param  integer $id   - Group id.
      * @param  array   $data - Data to edit.
      */
-    public function edit($id = 0, $data = array())
+    public function edit($id = 0, $data = [])
     {
         if (empty($id)) {
             throw new VSException(__METHOD__ . " - Id is empty");
         }
 
-        $this->start();
-        parent::setNoCommit();
-
         parent::edit($id, $data);
         $this->__addChildGroups($id, $data);
-
-        $this->end();
     }
 
-    private function __addChildGroups($groupId = 0, $data = array())
+    private function __addChildGroups($groupId = 0, $data = [])
     {
         // Add child groups
         if (empty($data['child_title'])) {
@@ -137,7 +132,7 @@ class VSAttributeGroupModel extends VSModelBackend
         }
 
         $groupId   = intval($groupId);
-        $childData = array($this->_fieldPrefix . 'parent_id' => $groupId);
+        $childData = [$this->_fieldPrefix . 'parent_id' => $groupId];
         $count     = 1;
         foreach ($data['child_title'] as $key => $title) {
             if (empty(trim($title))) {
@@ -158,14 +153,13 @@ class VSAttributeGroupModel extends VSModelBackend
      * @param  array $data
      * @return integer - Group id.
      */
-    public function add($data = array())
+    public function add($data = [])
     {
         if (empty($data)) {
             throw new VSException(__METHOD__ . " - Data is empty");
         }
 
         $this->start();
-        parent::setNoCommit();
 
         $groupId = parent::add($data);
         $this->__addChildGroups($groupId, $data);
@@ -193,18 +187,18 @@ class VSAttributeGroupModel extends VSModelBackend
     public function getObjectIdsById($groupId = 0, $object = null)
     {
         if (empty($groupId)) {
-            return array();
+            return [];
         }
 
         $groupId = intval($groupId);
-        $where   = array($this->_objectPrefix . 'group_id' => $groupId);
+        $where   = [$this->_objectPrefix . 'group_id' => $groupId];
         if (!empty($object)) {
-            $moduleName                                  = VSModule::parseModuleName($object);
+            $moduleName                                  = VSModule::parseName($object);
             $where[$this->_objectPrefix . 'object_type'] = $moduleName;
         }
 
-        $data = $this->get(array($this->_objectPrefix . "object_id"), $where, '', $this->_tableObject);
-        $ids  = array();
+        $data = $this->get([$this->_objectPrefix . "object_id"], $where, '', $this->_tableObject);
+        $ids  = [];
         foreach ($data as $row) {
             $ids[] = $row[$this->_objectPrefix . 'object_id'];
         }
@@ -214,13 +208,13 @@ class VSAttributeGroupModel extends VSModelBackend
 
     public function getAll()
     {
-        $list = $this->get(array(), array(
+        $list = $this->get([], array(
             $this->_fieldPrefix . 'parent_id' => 0,
         ),
             'ORDER BY ' . $this->_primaryKey . ' DESC'
         );
 
-        $data = array();
+        $data = [];
 
         foreach ($list as $k => $v) {
             $item                 = clone $this->_entity->init($v);
@@ -236,7 +230,7 @@ class VSAttributeGroupModel extends VSModelBackend
             return false;
         }
 
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
 
         $joinSql = 'SELECT `' . $this->_tableName . '`.* FROM `' . $this->_tableName . '` ' .
         'LEFT JOIN ' . $this->_tableObject . ' ON ' .
@@ -245,8 +239,8 @@ class VSAttributeGroupModel extends VSModelBackend
         'AND ' . $this->_objectPrefix . 'object_id = 0 ' .
         'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
 
-        $list = $this->query($joinSql, array($moduleName));
-        $data = array();
+        $list = $this->query($joinSql, [$moduleName]);
+        $data = [];
 
         foreach ($list as $v) {
             $item                 = clone $this->_entity->init($v);
@@ -276,7 +270,7 @@ class VSAttributeGroupModel extends VSModelBackend
             return false;
         }
 
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
         $objectId   = intval($objectId);
 
         if (isset($this->__objects[$moduleName][$objectId])) {
@@ -284,7 +278,7 @@ class VSAttributeGroupModel extends VSModelBackend
         }
 
         $result = $this->get(
-            array($this->_objectPrefix . 'group_id'),
+            [$this->_objectPrefix . 'group_id'],
             array(
                 $this->_objectPrefix . 'object_type' => $moduleName,
                 $this->_objectPrefix . 'object_id'   => $objectId,
@@ -310,7 +304,7 @@ class VSAttributeGroupModel extends VSModelBackend
     public function getModuleClasses($groupId = 0)
     {
         $list = $this->get(
-            array($this->_objectPrefix . 'object_type'),
+            [$this->_objectPrefix . 'object_type'],
             array(
                 $this->_objectPrefix . 'object_id' => 0,
                 $this->_objectPrefix . 'group_id'  => intval($groupId),
@@ -319,7 +313,7 @@ class VSAttributeGroupModel extends VSModelBackend
             $this->_tableObject
         );
 
-        $data = array();
+        $data = [];
         foreach ($list as $v) {
             $data[] = $v[$this->_objectPrefix . 'object_type'];
         }
@@ -334,8 +328,8 @@ class VSAttributeGroupModel extends VSModelBackend
     public function getDefault()
     {
         $result = $this->get(
-            array($this->_primaryKey),
-            array($this->_fieldPrefix . 'parent_id' => 0),
+            [$this->_primaryKey],
+            [$this->_fieldPrefix . 'parent_id' => 0],
             'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' .
             $this->_primaryKey . ' DESC LIMIT 0,1'
         );
@@ -352,7 +346,7 @@ class VSAttributeGroupModel extends VSModelBackend
      * @param  integer $groupId      - Group id.
      * @param  array   $attributeIds - List of attributes' id.
      */
-    public function addAttributes($groupId = 0, $attributeIds = array())
+    public function addAttributes($groupId = 0, $attributeIds = [])
     {
         if (empty($groupId)) {
             throw new VSException(__METHOD__ . " - Group id is empty.");
@@ -367,7 +361,7 @@ class VSAttributeGroupModel extends VSModelBackend
             $this->_attributeGroupPrefix . 'group_id' => $groupId,
         );
 
-        $arrValues = $arrBind = array();
+        $arrValues = $arrBind = [];
         foreach ($attributeIds as $id) {
             $data[$this->_attributeGroupPrefix . 'attribute_id'] = intval($id);
 
@@ -403,7 +397,7 @@ class VSAttributeGroupModel extends VSModelBackend
             return false;
         }
 
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
         $objectId   = intval($objectId);
         $groupId    = intval($groupId);
 
@@ -431,7 +425,7 @@ class VSAttributeGroupModel extends VSModelBackend
             throw new VSException(__METHOD__ . " - Object is empty");
         }
 
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
         $objectId   = intval($objectId);
 
         // Delete group object
@@ -439,7 +433,7 @@ class VSAttributeGroupModel extends VSModelBackend
         " WHERE " . $this->_objectPrefix . "object_type=?" .
         " AND " . $this->_objectPrefix . "object_id=?";
 
-        $result = $this->query($sqlGroup, array($moduleName, $objectId));
+        $result = $this->query($sqlGroup, [$moduleName, $objectId]);
         if ($result === false) {
             $this->back();
             throw new VSException(__METHOD__ . " - An error occur while deleting attribute group");
@@ -468,12 +462,12 @@ class VSAttributeGroupModel extends VSModelBackend
 
         // Make sure group existed
         $group      = $this->getItem($groupId);
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
         $objectId   = intval($objectId);
 
         // if ($objectEdited = $this->getByObject($object, $objectId)) {
         //     return $this->update(
-        //         array($this->_objectPrefix . 'group_id' => $groupId),
+        //         [$this->_objectPrefix . 'group_id' => $groupId],
         //         array(
         //             $this->_objectPrefix . 'object_type' => $moduleName,
         //             $this->_objectPrefix . 'object_id'   => $objectId,
@@ -497,7 +491,7 @@ class VSAttributeGroupModel extends VSModelBackend
         return true;
     }
 
-    public function removeModules($groupId = 0, $moduleClasses = array())
+    public function removeModules($groupId = 0, $moduleClasses = [])
     {
         if (empty($groupId)) {
             throw new VSException(__METHOD__ . " - Group id is empty.");
@@ -532,25 +526,21 @@ class VSAttributeGroupModel extends VSModelBackend
         if (empty($id)) {
             throw new VSException(__METHOD__ . " - Group id is empty");
         }
-        $this->start();
 
-        parent::setNoCommit();
         parent::remove($id);
 
-        $result = $this->massDelete(array($this->_fieldPrefix . 'parent_id' => $id));
+        $result = $this->massDelete([$this->_fieldPrefix . 'parent_id' => $id]);
         if ($result === false) {
             $this->back();
             throw new VSException(__METHOD__ . " - There is an error while deleting group's children");
         }
-
-        $this->end();
     }
     /**
      * Add list of modules to group.
      * @param  integer $groupId       - Group id.
      * @param  array   $moduleClasses - List of module's classes.
      */
-    public function addModules($groupId = 0, $moduleClasses = array())
+    public function addModules($groupId = 0, $moduleClasses = [])
     {
         if (empty($groupId)) {
             throw new VSException(__METHOD__ . " - Group id is empty.");

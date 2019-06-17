@@ -4,7 +4,7 @@
  * @category Module
  * @package Attribute
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -27,32 +27,33 @@ class VSAttributeItemPublicModel extends VSModelPublic
      * @param  integer $rangeSize   - Range size.
      * @return array               - List of VSAttributeItemEntity
      */
-    public function getAlphaBetRange($attributeId = 0, $rangeLimit = 4, $rangeSize = 60) {
+    public function getAlphaBetRange($attributeId = 0, $rangeLimit = 4, $rangeSize = 60)
+    {
         $attributeId = intval($attributeId);
 
-        $total = $this->count($this->_fieldPrefix."attribute_id=".$attributeId);
+        $total = $this->count($this->_fieldPrefix . "attribute_id=" . $attributeId);
 
-        $maxRange = ceil($total/$rangeSize);
-        if($maxRange > $rangeLimit) {
-            $maxRange = $rangeLimit;
-            $rangeSize = floor($total/$maxRange);
+        $maxRange = ceil($total / $rangeSize);
+        if ($maxRange > $rangeLimit) {
+            $maxRange  = $rangeLimit;
+            $rangeSize = floor($total / $maxRange);
 
         }
 
-        $data = $this->get(array(),
-                array($this->_fieldPrefix.'attribute_id' => $attributeId),
-                "ORDER BY ".$this->_fieldPrefix."title"
-            );
+        $data = $this->get([],
+            [$this->_fieldPrefix . 'attribute_id' => $attributeId],
+            "ORDER BY " . $this->_fieldPrefix . "title"
+        );
 
-        $count = 1;
-        $rangePart = 1;
-        $ranges = array();
+        $count          = 1;
+        $rangePart      = 1;
+        $ranges         = [];
         $previousLetter = "";
-        $letter = "";
-        foreach($data as $row) {
-            $letter = VSString::toUpper($row[$this->_fieldPrefix.'title'][0]);
+        $letter         = "";
+        foreach ($data as $row) {
+            $letter = VSString::toUpper($row[$this->_fieldPrefix . 'title'][0]);
 
-            if($letter != $previousLetter && $count > $rangeSize) {
+            if ($letter != $previousLetter && $count > $rangeSize) {
                 $previousLetterItems = $ranges[$rangePart][$previousLetter];
                 unset($ranges[$rangePart][$previousLetter]);
 
@@ -62,9 +63,9 @@ class VSAttributeItemPublicModel extends VSModelPublic
                 $count = count($previousLetterItems);
             }
 
-            $item = clone $this->_entity->init($row);
+            $item                                        = clone $this->_entity->init($row);
             $ranges[$rangePart][$letter][$item->getId()] = $item;
-            $this->_items[$item->getId()] = $item;
+            $this->_items[$item->getId()]                = $item;
             $count++;
             $previousLetter = $letter;
         }
@@ -79,23 +80,31 @@ class VSAttributeItemPublicModel extends VSModelPublic
      * @param  integer $limit       - Number of item.
      * @return array               - List of VSAttributeItemEntity.
      */
-    public function getByAttributeId($attributeId = 0, $order = "", $limit = 0) {
-        if(empty($attributeId)) return array();
+    public function getByAttributeId($attributeId = 0, $order = "", $limit = 0)
+    {
+        if (empty($attributeId)) {
+            return [];
+        }
 
         $attributeId = intval($attributeId);
 
-        if(empty($order)) $order = "order DESC";
-        $sql = "ORDER BY ".$this->_fieldPrefix.$order;
+        if (empty($order)) {
+            $order = "order DESC";
+        }
 
-        if(!empty($limit)) $sql .= " LIMIT 0,".$limit;
+        $sql = "ORDER BY " . $this->_fieldPrefix . $order;
 
-        $data = $this->get(array(),array(
-            $this->_fieldPrefix.'attribute_id' => $attributeId
+        if (!empty($limit)) {
+            $sql .= " LIMIT 0," . $limit;
+        }
+
+        $data = $this->get([], array(
+            $this->_fieldPrefix . 'attribute_id' => $attributeId,
         ), $sql);
 
-        $items = array();
-        foreach($data as $row) {
-            $item = clone $this->_entity->init($row);
+        $items = [];
+        foreach ($data as $row) {
+            $item                  = clone $this->_entity->init($row);
             $items[$item->getId()] = $item;
         }
 
@@ -109,15 +118,18 @@ class VSAttributeItemPublicModel extends VSModelPublic
      * @param  array  $attributes - List of attributes.
      * @return array - List of VSAttributeEntity with loaded items.
      */
-    public function loadForAttributes($attributes = array()) {
-        if(empty($attributes)) return;
+    public function loadByAttributes($attributes = [])
+    {
+        if (empty($attributes)) {
+            return;
+        }
 
-        $sql = "SELECT * FROM ".$this->_tableName.
-            " WHERE ".$this->_fieldPrefix."attribute_id IN (".VSString::implode(",", VSArray::keys($attributes)).")".
-            " ORDER BY ".$this->_fieldPrefix."order DESC";
+        $sql = "SELECT * FROM " . $this->_tableName .
+        " WHERE " . $this->_fieldPrefix . "attribute_id IN (" . VSString::implode(",", VSArray::keys($attributes)) . ")" .
+        " ORDER BY " . $this->_fieldPrefix . "order DESC";
         $data = $this->query($sql);
 
-        foreach($data as $row) {
+        foreach ($data as $row) {
             $item = clone $this->_entity->init($row);
             $attributes[$item->getAttributeId()]->addItem($item);
         }
@@ -131,23 +143,24 @@ class VSAttributeItemPublicModel extends VSModelPublic
      * @param array $attributes - List of VSAttributeEntity.
      * @return array - List of VSAttributeItemEntity.
      */
-    public function loadByIds($ids = array(), $attributes = array()) {
+    public function loadByIds($ids = [], $attributes = [])
+    {
         if (empty($ids)) {
-            return array();
+            return [];
         }
 
         $ids = VSArray::unique($ids);
-        $sql = "SELECT * FROM ".$this->_tableName.
-            " WHERE ".$this->_primaryKey." IN (".VSString::implode(",", $ids) . ")";
+        $sql = 'SELECT * FROM ' . $this->_tableName .
+        ' WHERE ' . $this->_primaryKey . ' IN (' . VSString::implode(',', $ids) . ')';
 
         $data = $this->query($sql);
 
-        $items = array();
+        $items = [];
         foreach ($data as $row) {
             $item                  = clone $this->_entity->init($row);
             $items[$item->getId()] = $item;
 
-            if(isset($attributes[$item->getAttributeId()])) {
+            if (isset($attributes[$item->getAttributeId()])) {
                 $attributes[$item->getAttributeId()]->addItem($item);
             }
         }

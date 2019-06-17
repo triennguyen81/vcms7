@@ -4,7 +4,7 @@
         <div class="box-header with-border">
             <h4 class="box-title">
                 <a data-toggle="collapse" data-parent="#accordion" href="#collapseOne">
-                {% lang noedit business_attribute = "Thông tin khác" %}
+                {% lang noedit business_attribute = 'Thông tin khác' %}
                 </a>
             </h4>
         </div>

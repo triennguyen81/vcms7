@@ -37,11 +37,11 @@
 	                    <input name="settings_key" class="form-control" id="settings_key" type="text" value="{{ setting.settings_key }}">
 	                </div>
 	                <div class="form-group">
-	                    <label for="settings_value">{% lang global_title = "Tiêu đề" %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
+	                    <label for="settings_value">{% lang global_title = 'Tiêu đề' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
 	                    <input name="settings_title" class="form-control" id="settings_title" type="text" value="{{ setting.settings_title }}">
 	                </div>
 	                <div class="form-group">
-	                    <label for="settings_value">{% lang global_description = "Mô tả" %}</label>
+	                    <label for="settings_value">{% lang global_description = 'Mô tả' %}</label>
 	                    <textarea name="settings_description" class="form-control" id="settings_description">{{ setting.settings_description }}</textarea>
 	                </div>
 	                <div class="form-group">
@@ -53,13 +53,13 @@
 	                    <div class="radio" style="margin-top: 0">
                             <label class="no-padding">
                                 <input type="radio" name="settings_type" value="{{ typeRoot }}"{{ setting.settings_type == typeRoot ? ' checked="checked"' }} class="minimal" />
-                                {% lang setting_root = "Root developer" %}
+                                {% lang setting_root = 'Root developer' %}
                             </label>
                         </div>
                         <div class="radio">
                             <label class="no-padding">
                                 <input type="radio" name="settings_type" value="{{ typeAdmin }}"{{ setting.settings_type == typeAdmin ? ' checked="checked"' }} class="minimal" />
-                                {% lang global_admin = "Quản trị website" %}
+                                {% lang global_admin = 'Quản trị website' %}
                             </label>
                         </div>
 	                </div>
@@ -119,7 +119,7 @@
     </form>
 {% endblock body %}
 {% block custom_js %}
-<script type="text/javascript">
+<script>
 $(document).ready(function(){
 	initSettingsFieldType();
 

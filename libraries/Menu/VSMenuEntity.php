@@ -4,11 +4,11 @@
  * @category Module
  * @package Menu
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  * @since 7.0
  */
-// require_once VS_LIBS_PATH . "BinaryTree/VSBinaryTreeEntity.php";
+// require_once VS_LIBS_PATH . 'BinaryTree/VSBinaryTreeEntity.php';
 
 class VSMenuEntity extends VSBinaryTreeEntity
 {
@@ -34,7 +34,8 @@ class VSMenuEntity extends VSBinaryTreeEntity
         parent::__construct();
     }
 
-    public function getItemSlug($returnModuleSlug = true) {
+    public function getItemSlug($returnModuleSlug = true)
+    {
         return $this->getPath();
     }
 
@@ -42,7 +43,7 @@ class VSMenuEntity extends VSBinaryTreeEntity
      * Getting object of menu, in somecase to access its data.
      * @return instance of VSEntity - object linked by menu.
      */
-    public function getObject()
+    public function object()
     {
         if ($this->_object instanceof VSEntity) {
             return $this->_object;
@@ -50,19 +51,25 @@ class VSMenuEntity extends VSBinaryTreeEntity
 
         try {
             $objectType = $this->getObjectType();
-            // Special case
-            if ($objectType == 'CustomLink') {
-                $modelName = "VSMenuModel";
-                $menuModel = VSModel::getInstance()->load($modelName);
-                $model     = VSModel::getInstance()->load($menuModel, "VSMenuCustomLinkModel");
-            } else {
-                $modelName = VS . ucfirst($objectType) . MODEL;
-                $model     = VSModel::getInstance()->load($modelName);
+            if (empty($objectType)) {
+                return null;
             }
 
-            $item          = $model->getItem($this->getItemId(), true);
+            // Special case
+            if ($objectType == 'CustomLink') {
+                $modelName = 'Menu';
+                $modelMenu = VSModel::load($modelName);
+                $model     = VSModel::load($modelMenu, 'CustomLink');
+            } else {
+                $modelName = ucfirst($objectType);
+                $model     = VSModel::load($modelName);
+            }
+
+            $item          = $model->getItem($this->getObjectId());
             $this->_object = $item;
-        } catch (VSException $e) {return null;}
+        } catch (VSException $e) {
+            return null;
+        }
 
         return $this->_object;
     }
@@ -70,9 +77,9 @@ class VSMenuEntity extends VSBinaryTreeEntity
     public function getPath()
     {
         try {
-            $obj = $this->getObject();
-            if (!empty($obj)) {
-                return $obj->getItemSlug();
+            $object = $this->object();
+            if (null !== $object) {
+                return $object->getItemSlug();
             }
 
         } catch (VSException $e) {
@@ -81,7 +88,7 @@ class VSMenuEntity extends VSBinaryTreeEntity
         }
     }
 
-    public function getMenuTitle($shiftLevel = 0, $levelShiftChar = "--")
+    public function getMenuTitle($shiftLevel = 0, $levelShiftChar = '--')
     {
         if (empty($this->getTitle()) || $this->isRoot()) {
             return 'Root';
@@ -92,12 +99,17 @@ class VSMenuEntity extends VSBinaryTreeEntity
             $level = 0;
         }
 
-        return str_repeat($levelShiftChar, $level) . " " . $this->getTitle();
+        return str_repeat($levelShiftChar, $level) . ' ' . $this->getTitle();
     }
 
     public function getModuleSlug()
     {
         $menuPath = $this->getPath();
+
+        if (VSString::has($menuPath, 'http://')
+        || VSString::has($menuPath, 'https://')) {
+            $menuPath = VSString::replace($menuPath, VSURL::base(), '');
+        }
 
         // Return item slug with lang code prefix
         $langCode = VSLanguagePublic::getInstance()->getLanguage()->getCode();
@@ -107,15 +119,17 @@ class VSMenuEntity extends VSBinaryTreeEntity
         }
 
         if ($langCode != VSSetting::s('global_language_default_public', VSLanguage::DEFAULT_LANGUAGE)) {
-            $menuPath = VSString::replace($menuPath,$langCode . "/");
+            $menuPath = VSString::replace($menuPath, $langCode . '/');
         }
 
         $path = VSPath::getInstance()->getByAlias($menuPath);
 
         if ($path) {
-            $menuPath = $path->getReal();
+            $menuPath = VSString::getFirst($path->getReal());
+        } else {
+            $menuPath = VSString::getFirst($menuPath);
         }
 
-        return VSString::getFirst($menuPath, "/");
+        return $menuPath;
     }
 }

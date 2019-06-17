@@ -4,7 +4,7 @@
  * @category Module
  * @package Article
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  * @since VCMS 7.4.1, Article 1.5
  */
@@ -21,14 +21,14 @@ class VSArticleTrackingModel extends VSModelBackend {
       * @param  array  $articles
       * @return array - Tracking data.
       */
-     public function load($articles = array()) {
-         $sql = "SELECT at.".$this->_primaryKey.", at.".$this->_fieldPrefix."article_id,
-            SUM(at.".$this->_fieldPrefix."views) AS ".$this->_fieldPrefix."views FROM ".$this->_tableName." at
-            WHERE at.".$this->_fieldPrefix."article_id IN(".VSString::implode(",", VSArray::keys($articles)).")
-            GROUP BY at.".$this->_fieldPrefix."article_id";
+     public function load($articles = []) {
+         $sql = 'SELECT at.'.$this->_primaryKey.', at.'.$this->_fieldPrefix.'article_id,
+            SUM(at.'.$this->_fieldPrefix.'views) AS '.$this->_fieldPrefix.'views FROM '.$this->_tableName.' at
+            WHERE at.'.$this->_fieldPrefix.'article_id IN ('.VSString::implode(',', VSArray::parseInt( VSArray::keys($articles))).')
+            GROUP BY at.'.$this->_fieldPrefix.'article_id';
          $data = $this->query($sql);
 
-         $trackings = array();
+         $trackings = [];
          foreach($data as $row) {
              $tracking = $this->parseEntity($row);
              $articles[$tracking->getArticleId()]->setTracking($tracking);
@@ -47,7 +47,7 @@ class VSArticleTrackingModel extends VSModelBackend {
      public function increase(VSArticleEntity $article) {
          // Get today view
          $today = VSDateTime::create()->format('Y-m-d');
-         $data = $this->get(array(),array(
+         $data = $this->get([],array(
              $this->_fieldPrefix.'article_id' => $article->getId(),
              $this->_fieldPrefix.'date' => $today
          ));
@@ -66,7 +66,7 @@ class VSArticleTrackingModel extends VSModelBackend {
          $trackingData = VSArray::first($data);
          $trackingData[$this->_fieldPrefix.'views']++;
          $tracking = $this->parseEntity($trackingData);
-         $this->edit($tracking->getId(), array('views' => $tracking->getViews()));
+         $this->edit($tracking->getId(), ['views' => $tracking->getViews()]);
 
          $article->setTracking($tracking);
 
@@ -97,16 +97,16 @@ class VSArticleTrackingModel extends VSModelBackend {
 
      public function getAll($active = false)
      {
-        //  $elements = array();
-        //  $where    = array($this->_fieldPrefix . '' => );
+        //  $elements = [];
+        //  $where    = [$this->_fieldPrefix . '' => ];
         //  if ($active) {
-        //      $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
+        //      $where = array_merge($where, [$this->_fieldPrefix . 'status' => 1]);
         //  }
         //  $elements['where'] = $where;
         //  $elements['pagesize'] = ;
          //
-        //  $data     = $this->getPaging($elements);
-        //  $items = array();
+        //  $data     = $this->getPagingData($elements);
+        //  $items = [];
         //  foreach ($data as $k => $v) {
         //      $item                     = clone $this->_entity->init($v);
         //      $items[$item->getId()] = $item;

@@ -4,7 +4,7 @@
  * @category Library
  * @package Language
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -31,7 +31,7 @@ class VSLanguageBackend extends VSLanguage
      * Set current content language.
      * @param  VSLanguageEntity $language - Language to set.
      */
-    protected function _setContentLanguage($language)
+    public function setContentLanguage($language)
     {
         $this->__contentLanguage = $language;
     }
@@ -73,6 +73,6 @@ class VSLanguageBackend extends VSLanguage
         }
 
         $contentLanguage = $this->getByCode($contentLanguageCode);
-        $this->_setContentLanguage($contentLanguage);
+        $this->setContentLanguage($contentLanguage);
     }
 }

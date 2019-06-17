@@ -7,7 +7,7 @@
  * @category Library
  * @package Controller
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.2
  * @since 7.0, Controller 1.0
  */
@@ -35,7 +35,7 @@ class VSControllerBackend extends VSController
     {
         parent::__construct();
 
-        $this->admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+        $this->admin = VSAdmin::getAuthenticated();
         $this->lang  = VSLanguageBackend::getInstance();
 
         $this->view = VSView::getInstance($this, VS_ADMIN_THEME_PATH, VS_ADMIN_CACHE_PATH);
@@ -45,31 +45,87 @@ class VSControllerBackend extends VSController
         $publicTheme    = $this->setting->s('global_public_theme', 'public');
         $publicThemeUrl = BASE_URL . 'themes/' . $publicTheme . '/';
         $this->view->addGlobal('PUBLIC_THEME_URL', $publicThemeUrl);
+        // Global assets URL
+        // $globalAssetsURL = BASE_URL . 'themes/global/';
+        $this->view->addGlobal('GLOBAL_ASSETS_URL', VS_GLOBAL_THEME_URL);
 
         $this->view->addGlobal('LANG', $this->lang);
+        // Get all enabled languages
+        $languages = $this->__checkLanguagePermission($this->lang->getContentLanguage());
+        $this->view->addGlobal('LANGUAGES', $languages);
+
+        $this->view->addGlobal('FILE', VSFileHandler::getInstance());
         $this->view->addGlobal('SETTING', $this->setting);
         $this->view->addGlobal('REQUEST', $this->request);
         $this->view->addGlobal('SESSION', VSSession::getInstance());
         $this->view->addGlobal('STRING', VSString::getInstance());
+        $this->view->addGlobal('HTML', VSHTML::getInstance());
         $this->view->addGlobal('ADMIN', $this->admin);
 
         // Load helper
         if (VSModule::checkInstall('Helper')) {
-            $this->helper = VSModel::getInstance()->load('Helper');
+            $this->helper = VSModel::load('Helper');
             $this->view->addGlobal('HELPER', $this->helper);
         }
 
         // Load admin menu
-        if (VSModule::checkInstall('Adminmenu')) {
-            $adminMenus = VSModel::getInstance()->load('Adminmenu')->getAll(true, true);
-            $this->view->addGlobal('MENU', $adminMenus);
-        }
+        $adminMenus = VSModel::load('Adminmenu')->getAll(true, true);
+        $this->view->addGlobal('MENU', $adminMenus);
 
         // Load count contact info new
+        $totalNewContacts = [];
         if (VSModule::checkInstall('Contact')) {
-            $contactModel = VSModel::getInstance()->load('Contact');
-            $this->view->addGlobal('totalContactNew', $contactModel->countByStatus());
+            $modelContact     = VSModel::load('Contact');
+            $totalNewContacts = $modelContact->countByStatus();
         }
+
+        if (VSModule::checkInstall('Booking')) {
+            $modelBooking = VSModel::load('Booking');
+            $totalNewContacts += $modelBooking->countByStatus();
+        }
+
+        if (VSModule::checkInstall('Hospital')) {
+            $modelHospital = VSModel::load('Hospital');
+            $modelHospitalBooking = VSModel::load($modelHospital, 'Booking');
+
+            $totalNewContacts += $modelHospitalBooking->countByStatus();
+        }
+
+        if (VSSetting::s('banner_show_not_approved', 0)) {
+            // Load count banner's image that not approved yet
+            $totalNewContacts['banner'] = VSModel::load('File')->countNotApproved('Banner');
+        }
+
+        $this->view->addGlobal('totalNewContact', $totalNewContacts);
+    }
+
+    private function __checkLanguagePermission(VSLanguageEntity $contentLanguage) {
+        $languages = $this->lang->getAll(true);
+        if(empty(VSSetting::s('permission_enable_by_language', 0))) return $languages;
+
+        $admin = VSAdmin::getAuthenticated();
+        if(null === $admin || $admin->hasPermission('language-permission/all')) return $languages;
+
+        $hasLanguagePermission = false;
+        foreach($languages as $language) {
+            if(!$admin->hasPermission('language-permission/'.$language->getId())) {
+                unset($languages[$language->getId()]);
+                continue;
+            }
+
+            $hasLanguagePermission = true;
+            if($admin->hasPermission('language-permission/'.$contentLanguage->getId())) {
+                break;
+            }
+
+            $contentLanguage = $language;
+            VSSession::set('content_language_code', $contentLanguage->getCode());
+        }
+
+        if(!$hasLanguagePermission && VSRequest::vs() != 'permission/denied') VSRedirect::to('permission/denied');
+
+        $this->lang->setContentLanguage($contentLanguage);
+        return $languages;
     }
 
     private function __attributeInit()
@@ -91,15 +147,15 @@ class VSControllerBackend extends VSController
             return;
         }
 
-        $attributeModel      = VSModel::getInstance()->load('Attribute');
-        $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'Group');
+        $modelAttribute      = VSModel::load('Attribute');
+        $modelAttributeGroup = VSModel::load($modelAttribute, 'Group');
 
         // In case the add form submited
         $data            = $this->request->post();
         $groupSelectedId = empty($data['attribute_group_select']) ? 0 : $data['attribute_group_select'];
 
-        $attributeCategoryGroupIds = VSArray::keys($attributeGroupModel->getByModule('Category'));
-        $attributeGroups           = $attributeGroupModel->getByModule($this->request->vs(0));
+        $attributeCategoryGroupIds = VSArray::keys($modelAttributeGroup->getByModule('Category'));
+        $attributeGroups           = $modelAttributeGroup->getByModule(VSRequest::vs(0));
 
         foreach ($attributeGroups as $groupId => $attributeGroup) {
             if (in_array($groupId, $attributeCategoryGroupIds)) {
@@ -118,20 +174,24 @@ class VSControllerBackend extends VSController
         if ($groupSelectedId) {
             try {
                 // Just make sure the group existed in database
-                $groupSelected = $attributeGroupModel->getItem($groupSelectedId);
-                $attributes    = $attributeModel->getByGroupId($groupSelected->getId());
+                $groupSelected = $modelAttributeGroup->getItem($groupSelectedId);
+                $attributes    = $modelAttribute->getByGroupId($groupSelected->getId());
 
                 $attributeValues = array();
                 foreach ($attributes as $attribute) {
+                    if (!isset($data['attribute_' . $attribute->getId()])) {
+                        continue;
+                    }
+
                     $attributeValues[$attribute->getId()] = $data['attribute_' . $attribute->getId()];
                 }
 
                 $this->view->addGlobal('attributeGroupSelected', $groupSelectedId);
                 $this->view->addGlobal('attributes', $attributes);
                 $this->view->addGlobal('attributeValues', $attributeValues);
-                $this->view->addGlobal('types', $attributeModel->getTypes());
+                $this->view->addGlobal('types', $modelAttribute->getTypes());
             } catch (VSException $e) {
-                $this->setErrors($e->message());
+                VSAlert::setError($e->message());
             }
         }
     }
@@ -146,19 +206,20 @@ class VSControllerBackend extends VSController
             return;
         }
 
-        $attributeModel      = VSModel::getInstance()->load('Attribute');
-        $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
-        $attributeItemModel  = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
+        $modelAttribute      = VSModel::load('Attribute');
+        $modelAttributeGroup = VSModel::load($modelAttribute, 'AttributeGroup');
+        $attributeItemModel  = VSModel::load($modelAttribute, 'AttributeItem');
 
-        $attributeGroup = $attributeGroupModel->getByObject($item);
+        $attributeGroup = $modelAttributeGroup->getByObject($item);
         // On adding action, group have been selected
         if (false !== $attributeGroup) {
             $attributeGroup->setObject($item);
-            $attributes = $attributeModel->getByGroupId($attributeGroup->getId());
+            $attributes = $modelAttribute->getByGroupId($attributeGroup->getId());
             $this->view->addGlobal('attributeGroup', $attributeGroup);
             $this->view->addGlobal('attributes', $attributes);
-            $this->view->addGlobal('types', $attributeModel->getTypes());
-            $this->view->addGlobal('attributeValues', $attributeModel->getObjectValues($item));
+            $this->view->addGlobal('types', $modelAttribute->getTypes());
+            $this->view->addGlobal('attributeValues', $modelAttribute->getObjectValues($item));
+
             return;
         }
 
@@ -166,40 +227,49 @@ class VSControllerBackend extends VSController
         // In case the add form submited
         $data                      = $this->request->post();
         $groupSelectedId           = isset($data['attribute_group_select']) ? $data['attribute_group_select'] : 0;
-        $attributeCategoryGroupIds = VSArray::keys($attributeGroupModel->getByModule('Category'));
-        $attributeGroups           = $attributeGroupModel->getByModule($this->request->vs(0));
+        $attributeCategoryGroupIds = VSArray::keys($modelAttributeGroup->getByModule('Category'));
+        $attributeGroups           = $modelAttributeGroup->getByModule($this->request->vs(0));
         foreach ($attributeGroups as $groupId => $attributeGroup) {
             if (in_array($groupId, $attributeCategoryGroupIds)) {
                 unset($attributeGroups[$groupId]);
             }
 
         }
+
         $this->view->addGlobal('attributeSets', $attributeGroups);
         if (empty($groupSelectedId) && count($attributeGroups) == 1) {
             $attributeGroup  = current($attributeGroups);
             $groupSelectedId = $attributeGroup->getId();
+
+            $attributeGroup->setObject($item);
+            $this->view->addGlobal('attributeGroup', $attributeGroup);
         }
 
         // In case add form submited
         if ($groupSelectedId) {
             try {
                 // Just make sure the group existed in database
-                $groupSelected = $attributeGroupModel->getItem($groupSelectedId);
-                $attributes    = $attributeModel->getByGroupId($groupSelected->getId());
+                $groupSelected   = $modelAttributeGroup->getItem($groupSelectedId);
+                $attributes      = $modelAttribute->getByGroupId($groupSelected->getId());
+                $attributeValues = [];
 
-                $attributeValues = array();
-                foreach ($attributes as $attribute) {
-                    if (!isset($data['attribute_' . $attribute->getId()])) {
-                        continue;
+                // process post edit
+                if (VSRequest::isPOST()) {
+                    foreach ($attributes as $attribute) {
+                        if (!isset($data['attribute_' . $attribute->getId()])) {
+                            continue;
+                        }
+
+                        $attributeValues[$attribute->getId()] = $data['attribute_' . $attribute->getId()];
                     }
-
-                    $attributeValues[$attribute->getId()] = $data['attribute_' . $attribute->getId()];
+                } else {
+                    $attributeValues = $modelAttribute->getObjectValues($item);
                 }
 
                 $this->view->addGlobal('attributeGroupSelected', $groupSelectedId);
                 $this->view->addGlobal('attributes', $attributes);
                 $this->view->addGlobal('attributeValues', $attributeValues);
-                $this->view->addGlobal('types', $attributeModel->getTypes());
+                $this->view->addGlobal('types', $modelAttribute->getTypes());
             } catch (VSException $e) {
                 VSDebug::logError($e->message());
             }
@@ -208,26 +278,40 @@ class VSControllerBackend extends VSController
 
     private function __addProcess()
     {
-        $this->__addInitAttribute();
+        if (VSModule::checkInstall('Attribute')) {
+            $this->__addInitAttribute();
+        }
+
     }
 
     private function __editProcess()
     {
         $item = $this->_checkRequestId();
-        $this->__editInitAttribute($item);
+
+        if (VSModule::checkInstall('Attribute')) {
+            $this->__editInitAttribute($item);
+        }
+
     }
 
     public function init()
     {
         $action = $this->request->vs(1);
+        $id     = $this->request->vs(2);
+
         switch ($action) {
             case 'create':
             case 'new':
             case 'add':
+            case 'view':
+            case 'duplicate':
                 $this->__addProcess();
                 break;
             case 'edit':
                 $this->__editProcess();
+                break;
+            case 'save':
+                empty($id) ? $this->__addProcess() : $this->__editProcess();
                 break;
         }
     }
@@ -237,24 +321,18 @@ class VSControllerBackend extends VSController
      */
     public function finalize()
     {
-        // Auto get paging variable
-        if (!empty($this->model) && method_exists($this->model, 'getPagingElements') && $paging = $this->model->getPagingElements()) {
-            $this->view->addGlobal('paging', $paging);
 
-            $params = VSArray::removeKeys($this->request->get(), array('vs', 'page'));
-            if (!empty($params)) {
-                $this->view->addGlobal('paramString', VSURL::serialize($params));
-            }
-
-        }
-
-        if (VSString::has($this->request->vs(1), "post")) {
+        if (VSString::has($this->request->vs(1), 'post')) {
             $item = $this->_checkRequestId();
-            if ($item === false) {
-                $this->__addInitAttribute();
-            } else {
-                $this->__editInitAttribute($item);
+
+            if (VSModule::checkInstall('Attribute')) {
+                if ($item === false) {
+                    $this->__addInitAttribute();
+                } else {
+                    $this->__editInitAttribute($item);
+                }
             }
+
         }
     }
 
@@ -276,9 +354,18 @@ class VSControllerBackend extends VSController
             $model = current($args);
         }
 
+        if (!VSNumber::valid($itemId)) {
+            $itemId       = $this->request->vs(3);
+            $extendMethod = $this->request->vs(2);
+
+            if (!empty($extendMethod)) {
+                $model = VSModel::load($this->model, $extendMethod);
+            }
+        }
+
         try {
             $item  = $model->getItem($itemId);
-            $title = $this->lang->t('global_object', "Đối tượng");
+            $title = $this->lang->t('global_object', 'Đối tượng');
             if (method_exists($item, 'getTitle')) {
                 $title = $item->getTitle();
             }
@@ -286,12 +373,21 @@ class VSControllerBackend extends VSController
                 $title = $item->getName();
             }
 
+            $model->start();
             $model->remove($itemId);
-            $msg = sprintf($this->lang->t($moduleName . '_delete_success', "%s (#%d) đã được xoá thành công"),
-                $title, $item->getId());
-            $this->setMessage($msg);
+            $model->end();
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t($moduleName . '_delete_success', '<b>%s</b> (#%d) đã được xoá thành công'),
+                $title, $item->getId()
+            ));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            $model->back();
+            VSAlert::setError($e->message());
+        }
+
+        if(!empty(VSRequest::get('return'))) {
+            VSRedirect::to(VSRequest::get('return'));
         }
 
         VSRedirect::to(VSRequest::referrer());
@@ -299,10 +395,15 @@ class VSControllerBackend extends VSController
 
     public function postMultiUpdate($urlSuffix = '', $model = '')
     {
-        $postData = $this->request->post();
+        $postData     = $this->request->post();
+        $extendMethod = $this->request->vs(2);
 
         if (empty($model) || !($model instanceof VSModelBackend)) {
             $model = $this->model;
+        }
+
+        if (!empty($extendMethod)) {
+            $model = VSModel::load($this->model, $extendMethod);
         }
 
         if (isset($postData['action_multi_change_order'])) {
@@ -311,25 +412,91 @@ class VSControllerBackend extends VSController
                     $model->updateOrder(intval($v), intval($postData['chkOrder'][$k]));
                 }
 
-                $this->setMessage($this->lang->t('global_multi_change_order_success', "Cập nhập thứ tự thành công."));
+                VSAlert::setSuccess($this->lang->t('global_multi_change_order_success', 'Cập nhập thứ tự thành công.'));
             } else {
-                $this->setErrors($this->lang->t('global_multi_change_order_empty', "Không có đối tượng nào được chọn để cập nhật thứ tự."));
+                VSAlert::setError($this->lang->t('global_multi_change_order_empty', 'Không có đối tượng nào được chọn để cập nhật thứ tự.'));
             }
         }
 
-        if (isset($postData['action_multi_delete'])) {
+        if (!empty($postData['action_multi_delete'])) {
             if (isset($postData['chkId']) && !empty($postData['chkId'])) {
                 foreach ($postData['chkId'] as $k => $v) {
                     $model->remove($v);
                 }
 
-                $this->setMessage($this->lang->t('global_multi_delete_success', "Xóa các đối tượng đã chọn thành công."));
+                VSAlert::setSuccess($this->lang->t('global_multi_delete_success', 'Xóa các đối tượng đã chọn thành công.'));
             } else {
-                $this->setErrors($this->lang->t('global_multi_delete_empty', "Không có đối tượng nào được chọn để xóa."));
+                VSAlert::setError($this->lang->t('global_multi_delete_empty', 'Không có đối tượng nào được chọn để xóa.'));
             }
         }
 
-        VSRedirect::to(VSRequest::vs(0) . $urlSuffix);
+        if (!empty($postData['action_multi_change_status'])) {
+            if (isset($postData['chkId']) && !empty($postData['chkId'])) {
+                if (!isset($postData['status'])) {
+                    VSAlert::setError($this->lang->t('global_multi_change_status_empty_status', 'Không có trạng thái nào được chọn để thay đổi.'));
+                } else {
+                    foreach ($postData['chkId'] as $k => $v) {
+                        $model->updateStatus($v, intval($postData['status']));
+                    }
+
+                    VSAlert::setSuccess($this->lang->t('global_multi_change_status_success', 'Thay đổi trạng thái các đối tượng đã chọn thành công.'));
+                }
+            } else {
+                VSAlert::setError($this->lang->t('global_multi_change_status_empty', 'Không có đối tượng nào được chọn để thay đổi trạng thái.'));
+            }
+        }
+
+        if (!empty($postData['action_multi_add_cates'])) {
+            if (isset($postData['chkId']) && !empty($postData['chkId'])) {
+                if (empty($postData['categories'])) {
+                    VSAlert::setError($this->lang->t('global_multi_add_cates_empty_cate', 'Không có danh mục nào được chọn để thêm.'));
+                } else {
+                    $modelCategory       = VSModel::load('Category');
+                    $modelCategoryObject = VSModel::load($modelCategory, 'Object');
+                    $objects             = $model->getByIds($postData['chkId']);
+
+                    foreach ($objects as $obj) {
+                        foreach ($postData['categories'] as $cateId) {
+                            $modelCategoryObject->removeFromItem($obj, $obj->getId(), $cateId);
+                        }
+
+                        $modelCategoryObject->addToItem($postData['categories'], $obj);
+                    }
+
+                    VSAlert::setSuccess($this->lang->t('global_multi_add_cates_success', 'Thêm danh mục vào các đối tượng thành công.'));
+                }
+            } else {
+                VSAlert::setError($this->lang->t('global_multi_add_cates_empty', 'Không có đối tượng nào được chọn để thêm danh mục.'));
+            }
+        }
+
+        if (!empty($postData['action_multi_edit_cates'])) {
+            if (isset($postData['chkId']) && !empty($postData['chkId'])) {
+                if (empty($postData['categories'])) {
+                    VSAlert::setError($this->lang->t('global_multi_edit_cates_empty_cate', 'Không có danh mục nào được chọn để thay đổi.'));
+                } else {
+                    $modelCategory       = VSModel::load('Category');
+                    $modelCategoryObject = VSModel::load($modelCategory, 'Object');
+                    $objects             = $model->getByIds($postData['chkId']);
+
+                    if ($modelCategoryObject->removeObjects($objects)) {
+                        foreach ($objects as $obj) {
+                            $modelCategoryObject->addToItem($postData['categories'], $obj);
+                        }
+
+                        VSAlert::setSuccess($this->lang->t('global_multi_edit_cates_success', 'Thay đổi danh mục của các đối tượng đã chọn thành công.'));
+                    }
+                }
+            } else {
+                VSAlert::setError($this->lang->t('global_multi_edit_cates_empty', 'Không có đối tượng nào được chọn để thay đổi danh mục.'));
+            }
+        }
+
+        if (!empty(VSRequest::get('return'))) {
+            VSRedirect::to(VSRequest::get('return'));
+        }
+
+        VSRedirect::to(VSRequest::vs(0) . $urlSuffix . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
     }
 
     public function disable()
@@ -348,12 +515,12 @@ class VSControllerBackend extends VSController
         $extendMethod = $this->request->vs(2);
 
         if (!empty($extendMethod)) {
-            $model = VSModel::getInstance()->load($this->model, $extendMethod);
+            $model = VSModel::load($this->model, $extendMethod);
         }
 
         $result = array(
             'status'  => true,
-            'message' => $this->lang->t('global_disable_success', "Chuyển sang trạng thái vô hiệu hóa thành công"),
+            'message' => $this->lang->t('global_disable_success', 'Chuyển sang trạng thái vô hiệu hóa thành công'),
         );
 
         if (empty($model)) {
@@ -361,10 +528,12 @@ class VSControllerBackend extends VSController
         }
 
         try {
+            $model->start();
             $model->updateField($itemId, 'status', $status);
+            $model->end();
 
             if ($status == 1) {
-                $result['message'] = $this->lang->t('global_enable_success', "Chuyển sang trạng thái kích hoạt thành công");
+                $result['message'] = $this->lang->t('global_enable_success', 'Chuyển sang trạng thái kích hoạt thành công');
             }
         } catch (VSException $e) {
             $result['status']  = false;
@@ -378,9 +547,10 @@ class VSControllerBackend extends VSController
      * Check if requested of object id for editing existed.
      * @return mixed - false if item not found, child instance of VSEntity.
      */
-    protected function _checkRequestId($model = null)
+    protected function _checkRequestId($model = null, $requestVS = 2)
     {
-        $id = intval($this->request->vs(2));
+        $requestVS = intval($requestVS);
+        $id        = intval($this->request->vs($requestVS));
 
         if (empty($id)) {
             return false;
@@ -393,8 +563,15 @@ class VSControllerBackend extends VSController
         try {
             $item = $model->getItem($id);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
-            VSRedirect::to($this->request->vs(0));
+            VSAlert::setError($e->message());
+            VSRedirect::to(VSRequest::referrer());
+        }
+
+        if ($item->hasField('lang')) {
+            // if access object wrong lang
+            if ($item->getLang() != $this->lang->getContentLanguage()->getCode()) {
+                VSRedirect::to(VSRequest::referrer());
+            }
         }
 
         return $item;
@@ -406,24 +583,31 @@ class VSControllerBackend extends VSController
     public function index()
     {
         // Get the module name
-        $moduleName = VSModule::parseModuleName($this);
+        $moduleName = VSModule::parseName($this);
         // Get all items for index listing
-        $items = $this->model->getAll();
+        $items = $this->model->getAll([
+            'paging' => true,
+        ]);
 
-        $this->view->render($moduleName . "/index", array(
+        $this->view->render($moduleName . '/index', [
             'items' => $items,
-        ));
+        ]);
     }
 
     public function postUpdateField($model = '')
     {
+        $id           = $this->request->post('pk');
+        $name         = $this->request->post('name');
+        $value        = $this->request->post('value');
+        $extendMethod = $this->request->vs(2);
+
+        if (!empty($extendMethod)) {
+            $model = VSModel::load($this->model, $extendMethod);
+        }
+
         if (empty($model) || !($model instanceof VSModelBackend)) {
             $model = $this->model;
         }
-
-        $id    = $this->request->post('pk');
-        $name  = $this->request->post('name');
-        $value = $this->request->post('value');
 
         try {
             $newValue = $model->updateField($id, $name, $value);
@@ -436,6 +620,9 @@ class VSControllerBackend extends VSController
         }
     }
 
+    /**
+     * Make a string become slug.
+     */
     public function doSlug()
     {
         $slug = $this->request->get('slug');
@@ -466,7 +653,29 @@ class VSControllerBackend extends VSController
     {
         // Display error 404 page content if method controller of method does not exist
         if (!method_exists($this, $method)) {
+            if (DEBUG && DEBUG_TRACE) {
+                try {
+                    throw new VSException(__METHOD__.' - The called method '.$method.' does not exist');
+                } catch (VSException $e) {
+                    VSAlert::setError($e->message());
+                }
+            }
+
             $this->view->render('Error/404');
         }
+    }
+
+    /**
+     * Perform post search action.
+     */
+    public function postSearch()
+    {
+        $action = $this->request->vs(2);
+        if (empty($action)) {
+            $action = 'search';
+        }
+
+        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        VSRedirect::to(VSRequest::vs(0) . '/' . $action . '&' . $paramsString);
     }
 }

@@ -1,6 +1,5 @@
-{% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
+{% if SETTING.s(REQUEST.vs(0) ~ '_fileinput_show_image', 1) %}
 <div id="product_images" class="tab-pane">
-    {% set showFileResponsive = SETTING.s(REQUEST.vs(0) ~ '_show_file_image_responsive' , '1') %}
-    {% include 'File/data.tpl' %}
+    {% fileinput REQUEST.vs(0) = product.getId group = 'image'  %}
 </div>
 {% endif %}

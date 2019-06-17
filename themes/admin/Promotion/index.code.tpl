@@ -14,12 +14,12 @@
                         <button name="action_multi_delete" type="submit" class="btn btn-xs btn-danger" title="{% lang noedit global_btn_delete_title = 'Xóa hết các mục đã chọn' %}" value="1"><i class="fa fa-trash"></i></button>
                     </th>
                     <th>
-                        {% lang promotion_coupon_code = "Mã khuyến mãi" %}
+                        {% lang promotion_coupon_code = 'Mã khuyến mãi' %}
                     </th>
                     <th>
                         {% lang promotion_coupon_code_created = 'Ngày tạo mã' %}
                     </th>
-                    <th>{% lang promotion_coupon_code_public_limit = "Số lượng sử dụng tối đa" %}</th>
+                    <th>{% lang promotion_coupon_code_public_limit = 'Số lượng sử dụng tối đa' %}</th>
                     {% if collaborators is not empty %}
                     <th>
                         {% lang promotion_coupon_code_partner = 'Cộng tác viên' %}
@@ -38,16 +38,16 @@
                         <input name="chkId[]" class="minimal chkCode" type="checkbox" value="{{ row.getId }}">
                     </td>
                     <td>
-                        {#<a href="#" data-toggle="lightbox" data-remote="{{ MODULE_URL }}editCouponCode/{{ row.getId }}" data-title="{% lang noedit promotion_coupon_code_edit_title = "Sửa mã khuyến mãi" %}" title="{% lang noedit promotion_coupon_code_edit_code = "Bấm vào đây để chỉnh sửa mã khuyến mãi này" %}">#}
-                        <a title="{% lang noedit promotion_quick_edit_coupon_code = "Bấm vào đây để chỉnh sửa mã" %}"
+                        {#<a href="#" data-toggle="lightbox" data-remote="{{ MODULE_URL }}editCouponCode/{{ row.getId }}" data-title="{% lang noedit promotion_coupon_code_edit_title = 'Sửa mã khuyến mãi' %}" title="{% lang noedit promotion_coupon_code_edit_code = 'Bấm vào đây để chỉnh sửa mã khuyến mãi này' %}">#}
+                        <a title="{% lang noedit promotion_quick_edit_coupon_code = 'Bấm vào đây để chỉnh sửa mã' %}"
                             data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}"
                             data-value="{{ row.getCode }}" data-url="{{ MODULE_URL }}updateCouponMultiCode" href="javascript:void(0);">{{ row.getCode }}</a>
                     </td>
                     <td>{{ row.getCreatedAt | date('d/m/Y H:i:s') }}</td>
                     <td>
-                        <a title="{% lang noedit promotion_quick_edit_coupon_code_limit = "Bấm vào đây để chỉnh sửa số lượng sử dụng tối đa" %}"
+                        <a title="{% lang noedit promotion_quick_edit_coupon_code_limit = 'Bấm vào đây để chỉnh sửa số lượng sử dụng tối đa' %}"
                             data-name="limit" class="editable-text" data-type="text" data-pk="{{ row.getId }}"
-                            data-value="{{ row.getLimit }}" data-url="{{ MODULE_URL }}updateCouponCodeLimit" href="javascript:void(0);">{{ row.getLimit ? row.getLimit : LANG.t('promotion_multi_code_no_limit', 'Không giới hạn') }}</a>
+                            data-value="{{ row.getLimit }}" data-url="{{ MODULE_URL }}updateCouponCodeLimit" href="javascript:void(0);">{{ row.getLimit ? row.getLimit : LANG.t('promotion_MULTI_CODE_no_limit', 'Không giới hạn') }}</a>
                     </td>
 
                     {% if collaborators is not empty %}
@@ -63,10 +63,10 @@
                     {% endif %}
                     <td>{{ row.getOrdersTotal|number_format }} đ</td>
                     {#<td>
-                        <a title="{% lang promotion_coupon_code_btn_edit = "Sửa thông tin mã khuyến mãi này" %}" href="{{ MODULE_URL }}editCouponCode/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>
+                        <a title="{% lang promotion_coupon_code_btn_edit = 'Sửa thông tin mã khuyến mãi này' %}" href="{{ MODULE_URL }}editCouponCode/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>
                     </td>#}
                     <td>
-                        <a title="{% lang promotion_btn_delete_hint = "Xoá bài này" %}" data-objurl="{{ MODULE_URL }}deleteCouponCode/{{ row.getId }}" data-objname="{{ row.getCode }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
+                        <a title="{% lang promotion_btn_delete_hint = 'Xoá bài này' %}" data-objurl="{{ MODULE_URL }}deleteCouponCode/{{ row.getId }}" data-objname="{{ row.getCode }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
                     </td>
                 </tr>
             {% endfor %}

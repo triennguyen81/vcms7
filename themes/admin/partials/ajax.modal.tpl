@@ -1,4 +1,4 @@
-<div id="modal-ajax" class="modal fade" tabindex="-1" role="dialog">
+<div id="modal-ajax" class="modal fade" role="dialog">
   <div class="modal-dialog">
     <div class="modal-content">
         <div id="modal-header" class="modal-header" style="display: none;">
@@ -11,12 +11,12 @@
       <div class="modal-body" id="modal-body">
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-default" data-dismiss="modal">{% lang global_modal_close = "Đóng" %}</button>
+        <button type="button" class="btn btn-default" data-dismiss="modal">{% lang global_modal_close = 'Đóng' %}</button>
       </div>
     </div><!-- /.modal-content -->
   </div><!-- /.modal-dialog -->
 </div><!-- /.modal -->
-<script type="text/javascript">
+<script>
 $('#modal-ajax').on('show.bs.modal', function (event) {
     var $button = $(event.relatedTarget); // Button that triggered the modal
     var $url = $button.data('url');

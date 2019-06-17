@@ -4,7 +4,7 @@
  * @category Module
  * @package Collaborator
  * @author DinhNguyen <nguyen.dn@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -28,7 +28,7 @@ class VSCollaboratorBackendController extends VSControllerBackend
     {
         parent::__construct();
 
-        $this->model = VSModel::getInstance()->load($this);
+        $this->model = VSModel::load($this);
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý CTV'), $link);
@@ -46,7 +46,7 @@ class VSCollaboratorBackendController extends VSControllerBackend
 
         $this->view->make(array(
             'items'      => $collaborators,
-            'exportVars' => VSURL::serialize(VSArray::removeKeys($filters, array('vs', 'page'))),
+            'exportVars' => VSURL::serialize(VSArray::removeKeys($filters, ['vs', 'page'])),
         ));
     }
 

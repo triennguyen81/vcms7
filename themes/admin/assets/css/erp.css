@@ -1,0 +1,6 @@
+.vs-table-bordered>thead>tr>th, .vs-table-bordered>thead:first-child>tr:first-child>th, .vs-table-bordered>tbody>tr>th, .vs-table-bordered>tfoot>tr>th, .vs-table-bordered>thead>tr>td, .vs-table-bordered>tbody>tr>td, .vs-table-bordered>tfoot>tr>td { border: 1px solid #ddd; }
+.vs-table>tbody>tr:first-child>td { border-top: 2px solid #ddd; }
+.vs-table.table-striped>tbody>tr:nth-of-type(odd) { background-color: inherit;}
+.vs-table>thead>tr, .vs-table.table-striped>tbody>tr:nth-of-type(even) { background-color: #f9f9f9;}
+.table-hover>tbody>tr:hover { background-color: #f5f5f5 !important; }
+th { text-align: center; }

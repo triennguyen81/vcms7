@@ -25,7 +25,7 @@
 	);
 
 	//ksort($arrayPost);
-	$signature = makeSignature('POST',$url, array(), $arrayPost, PRIVATE_KEY_BAOKIM);
+	$signature = makeSignature('POST',$url, [], $arrayPost, PRIVATE_KEY_BAOKIM);
 	$url_signature = $uri.$url.'?signature='.$signature;
     $curl = curl_init($url_signature);
 

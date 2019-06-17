@@ -4,7 +4,7 @@
  * @category Module
  * @package Coin
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -53,12 +53,14 @@ class VSCoinPublicModel extends VSModelBackend {
       * @param  VSUserEntity $user
       * @return VSCoinEntity
       */
-     public function getByUser(VSUserEntity $user) {
-         $data = $this->get(array(),array(
+     public function getByUser(VSUserEntity $user = null) {
+         if(null === $user) return null;
+
+         $data = $this->get([],array(
              $this->_fieldPrefix.'user_id' => $user->getId()
          ));
 
-         if(empty($data)) return false;
+         if(empty($data)) return null;
 
          return $this->parseEntity(current($data));
      }
@@ -84,7 +86,7 @@ class VSCoinPublicModel extends VSModelBackend {
          parent::__construct();
          $this->_entity = VSEntity::getInstance()->load($this);
 
-         $this->__modelLog = VSModel::getInstance()->load($this,"CoinLog");
+         $this->__modelLog = VSModel::load($this,"CoinLog");
          $this->__valueToCoin = VSSetting::s('coin_value_to_coin','10000');
          $this->__coinToValue = VSSetting::s('coin_to_value','5');
      }

@@ -4,10 +4,14 @@
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <title>Admin | {% setting global_cms_title = 'VSCMS 7' %}</title>
+    <meta name="robots" content="noindex,noarchive,nofollow,noimageindex" />
+    <title>Admin | {% setting global_cms_title = 'VCMS' %}</title>
     <!-- Tell the browser to be responsive to screen width -->
     <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
     {% include 'partials/header.css.tpl' %}
+    {% if SETTING.s('global_favicon_url')is not empty %}
+        <link rel="shortcut icon" href="{{ SETTING.s('global_favicon_url') }}" type="{{ SETTING.s('global_favicon_type', 'image/x-icon') }}">
+    {% endif %}
     {% block custom_css %}{% endblock %}
     <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
     <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
@@ -19,7 +23,7 @@
 <!-- ADD THE CLASS fixed TO GET A FIXED HEADER AND SIDEBAR LAYOUT -->
 <!-- the fixed layout is not compatible with sidebar-mini -->
 
-<body class="hold-transition skin-{% setting global_skin = 'blue' %} fixed sidebar-mini">
+<body class="hold-transition skin-{{ ADMIN.getSkin }} fixed sidebar-mini">
     <!-- Site wrapper -->
     <div class="wrapper">
         {% include 'partials/header.tpl' %}
@@ -34,6 +38,7 @@
                 <h1>
                     {% block header %}{% endblock %}
                 </h1>
+                {% block header_extends %}{% endblock %}
                 <ol class="breadcrumb">
                     <li>
                 		<a href="{{ BASE_ADMIN }}" title="{{ LANG.t('global_home', 'Home') }}">
@@ -55,15 +60,10 @@
             <!-- /.content -->
         </div>
         <!-- /.content-wrapper -->
-        <footer class="main-footer">
-            <div class="pull-right hidden-xs">
-                <b>Version</b> {{ constant('VERSION') }}
-            </div>
-            <strong>Copyright &copy; 2004-{{ now|date('Y') }} <a href="http://www.vietsol.net/" title="Công ty TNHH TMDT Giải Pháp Việt">Viet Solution</a></strong>. All rights reserved.
-        </footer>
+        {% include 'partials/footer.tpl' %}
     </div>
     <!-- ./wrapper -->
-    {% include 'partials/footer.tpl' %}
+    {% include 'partials/footer.js.tpl' %}
     {% include 'Helper/helperview.tpl' %}
     {% block custom_js %}{% endblock %}
 </body>

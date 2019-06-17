@@ -4,7 +4,7 @@
  * @category Module
  * @package Product
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -65,19 +65,19 @@ class VSProductConfigurable {
         $attributeIds = $this->request->get('configurable_attributes');
         $attributeGroupId = $this->request->get('configurable_attribute_group');
 
-        $attributeGroups = array();
+        $attributeGroups = [];
         $attributeGroup = null;
-        $attributes = array();
+        $attributes = [];
         if (VSModule::checkInstall("Attribute")) {
             $isAttributeInstalled = true;
 
-            $modelAttribute      = VSModel::getInstance()->load('Attribute');
+            $modelAttribute      = VSModel::load('Attribute');
             if(!empty($attributeIds)) {
                 $attributes = $modelAttribute->getByIds($attributeIds);
             }
 
             // Get attribute group
-            $attributeGroupModel = VSModel::getInstance()->load($modelAttribute, 'AttributeGroup');
+            $attributeGroupModel = VSModel::load($modelAttribute, 'AttributeGroup');
             $attributeGroups     = $attributeGroupModel->getByModule($this->request->vs(0));
 
             if(empty($attributeGroupId) && $product instanceof VSProductEntity) {
@@ -110,7 +110,7 @@ class VSProductConfigurable {
     {
         $groupId = $this->request->get('groupId');
 
-        $modelAttribute = VSModel::getInstance()->load('Attribute');
+        $modelAttribute = VSModel::load('Attribute');
         // Just get attributes that has item type
         $filters = array(
             'load_item' => false,
@@ -128,8 +128,8 @@ class VSProductConfigurable {
     {
         $attributeId        = $this->request->vs('3');
         $attributeItemIds = $this->request->get('attribute_item_ids');
-        $modelAttribute     = VSModel::getInstance()->load('Attribute');
-        $modelAttributeItem = VSModel::getInstance()->load($modelAttribute, "Item");
+        $modelAttribute     = VSModel::load('Attribute');
+        $modelAttributeItem = VSModel::load($modelAttribute, "Item");
 
         try {
             $attribute      = $modelAttribute->getItem($attributeId);
@@ -141,7 +141,7 @@ class VSProductConfigurable {
 
         } catch (VSException $e) {
             $attribute      = null;
-            $attributeItems = array();
+            $attributeItems = [];
         }
 
         $this->view->render('Product/Configurable/attribute.items', array(
@@ -158,14 +158,14 @@ class VSProductConfigurable {
      * @param array $attributeItems - List of VSAttributeItemEntity.
      * @return array - Built data
      */
-    private function __buildProducts(&$postData = array(), $attributeItems = array())
+    private function __buildProducts(&$postData = [], $attributeItems = [])
     {
         $attributeId = VSArray::shift($postData['attributes']);
 
         $title      = "";
         $sku        = "";
-        $data       = array();
-        $returnData = array();
+        $data       = [];
+        $returnData = [];
         // Deepest processing
         if (empty($postData['attributes'])) {
             $title = $postData['product_title'];
@@ -194,7 +194,7 @@ class VSProductConfigurable {
                     unset($row['sku']);
                 }
 
-                $loopData                              = array();
+                $loopData                              = [];
                 $loopData['title']                     = $title . "-" . $attributeItems[$attributeItemId]->getTitle();
                 $loopData['sku']                       = $sku . $attributeItems[$attributeItemId]->getId();
                 $loopData['attribute_' . $attributeId] = $attributeItemId;
@@ -215,15 +215,15 @@ class VSProductConfigurable {
     {
         $postData = $this->request->post();
         // Get attribute models
-        $modelAttribute      = VSModel::getInstance()->load("Attribute");
-        $modelAttributeGroup = VSModel::getInstance()->load($modelAttribute, "Group");
-        $modelAttributeItem  = VSModel::getInstance()->load($modelAttribute, "Item");
+        $modelAttribute      = VSModel::load("Attribute");
+        $modelAttributeGroup = VSModel::load($modelAttribute, "Group");
+        $modelAttributeItem  = VSModel::load($modelAttribute, "Item");
         // Get attribute group id
         $attributeGroup = $modelAttributeGroup->getItem($postData['attribute_group']);
         // List of selected attributes
         $attributes     = $modelAttribute->getByIds($postData['attributes']);
 
-        $attributeItemIds = array();
+        $attributeItemIds = [];
         foreach ($postData['attributes'] as $key => $attributeId) {
             if (!isset($postData['attribute_' . $attributeId])) {
                 unset($postData['attributes'][$key]);
@@ -253,10 +253,10 @@ class VSProductConfigurable {
     {
         $data = $this->request->post();
         $attributeGroupId = $data['attribute_group_id'];
-        $result = array('status' => true);
+        $result = ['status' => true];
 
         try {
-            $productIds = array();
+            $productIds = [];
             foreach($data['products'] as $productData) {
                 $productData['slug'] = VSPath::getInstance()->doSlug($productData['title']);
                 $productData['attribute_group_select'] = $attributeGroupId;
@@ -269,12 +269,12 @@ class VSProductConfigurable {
                 $productIds[] = $this->model->add($productData);
             }
 
-            $modelAttribute = VSModel::getInstance()->load("Attribute");
+            $modelAttribute = VSModel::load("Attribute");
             $attributes = $modelAttribute->getByIds($data['attributes']);
 
             $products = $this->model->getByIds($productIds);
             if(!empty($products)) {
-                $modelAttribute->loadForObjects($products);
+                $modelAttribute->loadByObjects($products);
             }
 
             $result['html'] = $this->view->render('Product/Configurable/products',array(
@@ -292,7 +292,7 @@ class VSProductConfigurable {
     }
 
     private function __remove() {
-        $result = array('status' => true, 'message' => '');
+        $result = ['status' => true, 'message' => ''];
         $productId = $this->request->post('id');
 
         try {

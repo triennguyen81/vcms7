@@ -4,7 +4,7 @@
  * @category Module
  * @package Product
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -12,35 +12,39 @@ class VSProductEntity extends VSEntity
 {
     private static $__instance = null;
 
-    private $__articles = array();
+    private $__promotions = [];
 
-    private $__tierPrices = array();
+    private $__businesses = [];
 
-    private $__userGroupPrices = array();
+    private $__articles = [];
+
+    private $__tierPrices = [];
+
+    private $__userGroupPrices = [];
     /**
      * Store custom attributes and theirs values
-     * @var array( key => value )
+     * @var [ key => value ]
      */
-    private $__attributes = array();
+    private $__attributes = [];
     /**
      * Attributes of configurable product.
      * @var array - List of VSAttributeEntity.
      */
-    private $__configurableAttributes = array();
+    private $__configurableAttributes = [];
     /**
      * List of configurable products.
      * @var array - List of VSProductEntity
      */
-    private $__configurableProducts = array();
+    private $__configurableProducts = [];
 
     /**
      * Attribute group that product belong to.
      * @var VSAttributeGroupEntity
      */
     private $__attributeGroup  = null;
-    private $__bundleOptions   = array();
-    private $__options         = array();
-    private $__relatedProducts = array();
+    private $__bundleOptions   = [];
+    private $__options         = [];
+    private $__relatedProducts = [];
     private $__lowestPrice     = 1000000000000;
     private $__highestPrice    = 0;
 
@@ -52,6 +56,60 @@ class VSProductEntity extends VSEntity
      * @var VSArticleViewEntity
      */
     private $__tracking = null;
+    private $__unit     = null;
+
+    protected $_wishList = false;
+    protected $_like     = false;
+
+    private $__review = null;
+
+    public function review() {
+        return $this->__review;
+    }
+
+    public function setReview(VSReview $review) {
+        $this->__review = $review;
+
+        return $this;
+    }
+
+    public function getPromotions($type = 0) {
+        if(!$this->hasPromotion($type)) return null;
+
+        return $this->__promotions[$type];
+    }
+
+    public function hasPromotion($type = 0) {
+        return !empty($this->__promotions[$type]);
+    }
+
+    public function addPromotion(VSPromotionEntity $promotion) {
+        $this->__promotions[$promotion->getType()][] = $promotion;
+
+        return $this;
+    }
+
+    public function businesses()
+    {
+        return $this->__businesses;
+    }
+
+    public function addBusinesses($businesses = [])
+    {
+        $this->__businesses += $businesses;
+
+        return $this;
+    }
+
+    public function unit()
+    {
+        return $this->__unit;
+    }
+
+    public function setUnit(VSEntity $unit)
+    {
+        $this->__unit = $unit;
+    }
 
     public function tracking()
     {
@@ -78,7 +136,7 @@ class VSProductEntity extends VSEntity
         return $this->__articles;
     }
 
-    public function addArticles($articles = array())
+    public function addArticles($articles = [])
     {
         $this->__articles = $articles;
     }
@@ -88,7 +146,7 @@ class VSProductEntity extends VSEntity
         return $this->__tierPrices;
     }
 
-    public function addTierPrices($prices = array())
+    public function addTierPrices($prices = [])
     {
         $this->__tierPrices = $prices;
     }
@@ -103,7 +161,7 @@ class VSProductEntity extends VSEntity
         $this->__userGroupPrices[$price->getId()] = $price;
     }
 
-    public function addUserGroupPrices($prices = array())
+    public function addUserGroupPrices($prices = [])
     {
         $this->__userGroupPrices = $prices;
     }
@@ -144,8 +202,7 @@ class VSProductEntity extends VSEntity
             }
         }
 
-        $this->__hasDiscountedPrice = false;
-        return false;
+        return $this->__hasDiscountedPrice = false;
     }
     /**
      * Product sell price. Auto identify sell price from original or special price.
@@ -170,18 +227,21 @@ class VSProductEntity extends VSEntity
             }
         }
 
+        $this->__sellPrice = $this->getPrice();
         if ($this->__tierPrices && $quantity) {
+            $tierPrice = null;
             foreach ($this->__tierPrices as $price) {
                 if ($quantity >= $price->getQuantity()) {
                     $tierPrice = $price->getPrice();
                 }
             }
 
-            $this->__sellPrice = $tierPrice;
-            return $this->__sellPrice;
+            if(null !== $tierPrice) {
+                $this->__sellPrice = $tierPrice;
+                return $this->__sellPrice;
+            }
         }
 
-        $this->__sellPrice = $this->getPrice();
         return $this->__sellPrice;
     }
 
@@ -215,7 +275,7 @@ class VSProductEntity extends VSEntity
         $this->__relatedProducts[$product->getId()] = $product;
     }
 
-    public function addRelatedProducts($products = array())
+    public function addRelatedProducts($products = [])
     {
         // Don't add if options is not array
         if (!is_array($products) || empty($products)) {
@@ -253,7 +313,7 @@ class VSProductEntity extends VSEntity
     {
         return $this->__configurableProducts;
     }
-    public function addConfigurableProducts($products = array())
+    public function addConfigurableProducts($products = [])
     {
         $this->__configurableProducts = $products;
     }
@@ -269,12 +329,12 @@ class VSProductEntity extends VSEntity
      * Add configurable attributes of an configurable product.
      * @param  array $attributes
      */
-    public function addConfigurableAttributes($attributes = array())
+    public function addConfigurableAttributes($attributes = [])
     {
         $this->__configurableAttributes = $attributes;
     }
 
-    public function addAttributes($attributes = array())
+    public function addAttributes($attributes = [])
     {
         $this->__attributes = $attributes;
     }
@@ -287,7 +347,7 @@ class VSProductEntity extends VSEntity
         return $this->__options;
     }
 
-    public function addOptions($options = array())
+    public function addOptions($options = [])
     {
         if ($this->getType() == VSProductType::GROUPED) {
             throw new VSException(__METHOD__ . " - Grouped product can't add options");
@@ -337,7 +397,7 @@ class VSProductEntity extends VSEntity
      * Add list of bundle options to product.
      * @param  array $options - List of VSProductBundleOptionEntity.
      */
-    public function addBundleOptions($options = array())
+    public function addBundleOptions($options = [])
     {
         if ($this->getType() != VSProductType::BUNDLE) {
             throw new VSException(__METHOD__ . " - Only bundle product can add bundle options");
@@ -385,6 +445,11 @@ class VSProductEntity extends VSEntity
         // Special price is empty?
         if (empty(floatval(self::getSpecialPrice()))) {
             return false;
+        }
+
+        // No special from input but got special price
+        if (empty(self::specialFrom())) {
+            return true;
         }
 
         $currentTime = VSDateTime::create();
@@ -488,5 +553,15 @@ class VSProductEntity extends VSEntity
         $typeName = $lang->t('product_type_' . $type, VSProductType::TYPE[self::getType()]);
 
         return $typeName;
+    }
+
+    public function setLike($value = true)
+    {
+        $this->_like = $value;
+    }
+
+    public function setWishList($value = true)
+    {
+        $this->_wishList = $value;
     }
 }

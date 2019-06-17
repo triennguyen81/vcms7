@@ -16,7 +16,7 @@
         <div class="box-body">
             <form action="{{ MODULE_URL }}search" method="post" class="pull-left form-inline">
                     <select class="form-control" id="costs_stores_id" name="costs_stores_id">
-                            {% for row in listStore%}                               
+                            {% for row in listStore%}
                                 <option value="{{ row.getId }}" {% if row.getId == idStore %} selected {% endif %}>
                                     {{ row.getName }}
                                 </option>
@@ -28,7 +28,7 @@
                            <i class="fa fa-search"></i> {% lang cost_searchs = 'Tìm' %}
                         </button>
                     </span>
-                   
+
                     {% if search %}
                   <!--   <div class="messeage" style="background :#00a65a; width:100%; display: block; color:white;height:33px; margin-left: 30px;text-align: center;  font-size: 18px;">Đang tìm kiếm {{store.getName}} </div> -->
                     {% endif %}
@@ -49,7 +49,7 @@
             <h3 class="box-title">{% lang cost_list = 'Danh sách Chi phí' %}</h3>
             <div class="pull-right">
                 <a href="{{ MODULE_URL }}create{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-info btn-add">
-                    {% lang store_btn_create = "Thêm mới" %}
+                    {% lang store_btn_create = 'Thêm mới' %}
                 </a>
             </div>
         </div>
@@ -68,7 +68,7 @@
                 <thead>
                     <tr>
                         <th>
-                          
+
                         </th>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_id', 1) %}
                             <th>ID</th>
@@ -91,18 +91,18 @@
                             <td>{{ row.getId }}</td>
                         {% endif %}
                          <td>
-                            
+
                                 {{row.getTitle}}
                         </td>
                         <td>
                             {{row.getIntro}}
                         </td>
 
-                    
+
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_publish_datetime', 1) %}
                             <td>{{ row.getCreatedAt|date('d/m/Y')}}</td>
                         {% endif %}
-                        
+
                         <td id="td-{{ row.getId }}">
                           <!--   {% if row.getStatus %}
                             <a href="javascript:setStatus({{ row.getId }},'disable')" title="{% lang noedit global_btn_enable = 'Trạng thái đang bật, bấm vào đây để TẮT' %}"><i class="fa fa-2x fa-toggle-on"></i></a>
@@ -113,9 +113,9 @@
                            <td >
                             <a class="cost_show index-show" href="#" data-id='{{row.getId}}'><i  class="fa fa-eye"></i></a>
                         </td>
-                        <td><a class="index-view" title="{% lang article_btn_edit_hint = "Sửa nội dung bài này" %}" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><img src="{{ VENDOR_THEME_URL }}update.png"
+                        <td><a class="index-view" title="{% lang article_btn_edit_hint = 'Sửa nội dung bài này' %}" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><img src="{{ VENDOR_THEME_URL }}update.png"
                         height="15" width="15"></a></td>
-                        <td><!-- <a title="{% lang article_btn_delete_hint = "Xoá bài này" %}" data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a> -->
+                        <td><!-- <a title="{% lang article_btn_delete_hint = 'Xoá bài này' %}" data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a> -->
                         </td>
                     </tr>
                 {% endfor %}
@@ -131,15 +131,14 @@
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/daterange.picker.tpl' %}
-{% include 'partials/filer.tpl' %}
-{% include 'partials/setStatus.tpl' %}
+{% include 'File/Input/container.js.tpl' %}
 {% include 'partials/editable.tpl' %}
 {% include 'partials/confirm.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
-<script type="text/javascript">
+<script>
 jQuery(function ($) {
     $(document).ready(function() {
-        initCheckAll('#form_multi_update_articles', '#chkAllArticles', '.chkArticle');
+        $vsAdmin.initCheckAll('#form_multi_update_articles', '#chkAllArticles', '.chkArticle');
 
         $("#sticker").sticky({topSpacing: 60, zIndex: 999});
 
@@ -165,7 +164,7 @@ jQuery(function ($) {
 });
 
 </script>
-<script type="text/javascript">
+<script>
 
 $(document).ready(function(){
     $(".cost_show").click(function(){

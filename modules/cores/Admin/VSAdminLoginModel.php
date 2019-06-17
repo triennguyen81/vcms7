@@ -4,7 +4,7 @@
  * @category Module
  * @package Admin
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -34,10 +34,10 @@ class VSAdminLoginModel extends VSAdminLogin
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function addLogin($adminId = 0, $token = "")
+    public function addLogin($adminId = 0, $token = '')
     {
         if (is_null($adminId) || empty($token)) {
-            throw new VSException("Admin id and token must be specified to add login");
+            throw new VSException('Admin id and token must be specified to add login');
         }
 
         $adminId   = intval($adminId);
@@ -47,5 +47,7 @@ class VSAdminLoginModel extends VSAdminLogin
             'admin_id' => $adminId,
             'token'    => $hashToken,
         ));
+
+        return true;
     }
 }

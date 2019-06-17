@@ -4,7 +4,7 @@
  * @category Module
  * @package Product
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -22,13 +22,13 @@ trait VSProductModelTrait {
         $sql = "SELECT * FROM ".TABLE_PREFIX."product_configurable_attributes ca ".
             "WHERE ".$caPrefix."product_id=".$product->getId();
         $data = $this->query($sql);
-        $attributeIds = array();
+        $attributeIds = [];
         foreach($data as $row) {
             $attributeIds[] = $row[$caPrefix."attribute_id"];
         }
         if(empty($attributeIds)) return;
 
-        $modelAttribute = VSModel::getInstance()->load("Attribute");
+        $modelAttribute = VSModel::load("Attribute");
         $attributes = $modelAttribute->getByIds($attributeIds);
         if(empty($attributes)) return;
 
@@ -43,7 +43,7 @@ trait VSProductModelTrait {
         $products = $this->parseEntities($data);
         $product->addConfigurableProducts($products);
 
-        $modelAttribute->loadForObjects($products);
+        $modelAttribute->loadByObjects($products);
 
         return $products;
     }

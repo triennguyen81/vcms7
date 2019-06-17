@@ -4,7 +4,7 @@
  * @category Module
  * @package Admin
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 class VSAdminPasswordResetModel extends VSModelBackend
@@ -39,26 +39,26 @@ class VSAdminPasswordResetModel extends VSModelBackend
      * @param  string $email
      * @return VSAdminPasswordResetEntity
      */
-    public function getByEmail($email = "") {
+    public function getByEmail($email = '') {
         // In hour, default 1 day
         $expiredLimit = VSSetting::s('admin_reset_password_expired_limit',1);
         // First delete expired record
-        $deleteSql = "DELETE FROM ".$this->_tableName.
-            " WHERE ".$this->_fieldPrefix."created_at < (NOW() - INTERVAL ? HOUR)";
-        $this->query($deleteSql,array($expiredLimit));
+        $deleteSql = 'DELETE FROM '.$this->_tableName.
+            ' WHERE '.$this->_fieldPrefix.'created_at < (NOW() - INTERVAL ? HOUR)';
+        $this->query($deleteSql,[$expiredLimit]);
 
         if(empty($email)) {
-            throw new VSException("Không xác định được thông tin email",'admin_reset_password_empty_email');
+            throw new VSException('Không xác định được thông tin email','admin_reset_password_empty_email');
         }
 
         // Then get the last record matched email
-        $data = $this->get(array(),array(
-            $this->_fieldPrefix."email" => $email
-        ),"ORDER BY ".$this->_primaryKey." DESC LIMIT 0,1");
+        $data = $this->get([],array(
+            $this->_fieldPrefix.'email' => $email
+        ),'ORDER BY '.$this->_primaryKey.' DESC LIMIT 0,1');
 
         if(empty($data)) {
             throw new VSException(
-                "Thông tin phục hồi mật khẩu với email mà bạn cung cấp không tồn tại hoặc đã hết hiệu lực",
+                'Thông tin phục hồi mật khẩu với email mà bạn cung cấp không tồn tại hoặc đã hết hiệu lực',
                 'admin_reset_password_no_record'
             );
         }
@@ -75,7 +75,7 @@ class VSAdminPasswordResetModel extends VSModelBackend
      */
     public function removePasswordReset($email)
     {
-        $where  = array($this->_fieldPrefix . "email" => $email);
+        $where  = [$this->_fieldPrefix . 'email' => $email];
         $result = $this->massDelete($where);
 
         return $result;

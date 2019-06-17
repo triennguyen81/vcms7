@@ -10,6 +10,12 @@ var $vsLocation = {
         var $child = $($data.child);
 
         $('body').on('change', $data.select, function(){
+            if($vsSystem.isDefined($data.disable)) {
+                $.each($data.disable, function($index, $value){
+                    $($value).prop('disabled', true);
+                });
+            }
+
             if($select.val() == 0) {
         		$child.prop('disabled',true);
         		return;

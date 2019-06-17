@@ -1,6 +1,6 @@
 {% include 'Product/Bundle/bundle.option.item.sort.js.tpl' %}
 {% include 'Product/Bundle/bundle.option.sort.js.tpl' %}
-<script type="text/javascript">
+<script>
 // Add bundle option
 var count = 1;
 $('#bundle-add-option').click(function(){

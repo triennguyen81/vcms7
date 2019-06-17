@@ -4,7 +4,7 @@
  */
 
 class VSHelperEntity extends VSEntity {
-	protected $_path = "";
+	protected $_path = '';
 
     /**
 	 * GetInstance
@@ -22,8 +22,8 @@ class VSHelperEntity extends VSEntity {
         parent::__construct();
     }
 
-	public function setPath($path="") {
-		$this->_path = trim($path,"/");
+	public function setPath($path='') {
+		$this->_path = trim($path,'/');
 	}
 
 	public function getPath() {
@@ -31,7 +31,7 @@ class VSHelperEntity extends VSEntity {
 	}
 
     public function isRoot() {
-        if(strstr(trim($this->getPath(),"/"),"/")) return false;
+        if(strstr(trim($this->getPath(),'/'),'/')) return false;
 
         return true;
     }

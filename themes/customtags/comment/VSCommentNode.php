@@ -39,7 +39,7 @@ class VSCommentNode extends \Twig_Node
         $key = $params[0];
         $value = $params[1];
         // Get tags
-        $commentModel = VSModel::getInstance()->load("Comment");
+        $commentModel = VSModel::load("Comment");
 
         // Current comments of object
         $comments = $commentModel->getComments($key,$value);

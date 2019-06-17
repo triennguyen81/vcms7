@@ -4,7 +4,7 @@
  * @category Module
  * @package Rest
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -28,7 +28,7 @@ class VSRestBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model               = VSModel::getInstance()->load($this);
+        $this->model               = VSModel::load($this);
     }
 
     public function postEdit() {
@@ -38,10 +38,10 @@ class VSRestBackendController extends VSControllerBackend
         ), false);
 
         $list = $this->model->getAll();
-        $paging  = $this->model->getPagingElements();
+        $paging  = $this->model->getPaging();
 
         if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             $this->view->render('Rest/index',array(
                 'data' => $this->model->getEntity($this->request->post()),
                 'list'    => $list,
@@ -58,11 +58,11 @@ class VSRestBackendController extends VSControllerBackend
             $this->model->edit($id, $data);
 
             $msg = sprintf($this->lang->t('rest_edit_success', "Chỉnh sửa thông tin REST %s thành công"),$item->getName());
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
             VSRedirect::to('rest');
         }
         catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->make(array(
                 'data' => $this->model->getEntity($data),
                 'list'    => $list,
@@ -73,7 +73,7 @@ class VSRestBackendController extends VSControllerBackend
 
     public function edit() {
         $list = $this->model->getAll();
-        $paging  = $this->model->getPagingElements();
+        $paging  = $this->model->getPaging();
         $item = $this->model->getItem($this->request->vs(2));
 
         $this->view->render('Rest/index',array(
@@ -107,7 +107,7 @@ class VSRestBackendController extends VSControllerBackend
                     $this->model->edit($rest->getId(),$data);
                 }
 
-                $this->setMessage($msg);
+                VSAlert::setSuccess($msg);
                 VSRedirect::to('rest');
             }
             catch(VSException $e) {
@@ -116,7 +116,7 @@ class VSRestBackendController extends VSControllerBackend
         }
 
         if(!empty($errors)) {
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             $rests = $this->model->getAll();
             $this->view->render('Rest/index',array(
                 'rest' => $this->model->parseEntity($data),

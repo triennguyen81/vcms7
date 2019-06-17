@@ -5,12 +5,12 @@
  * @category Library
  * @package Validate
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
- * @version 1.1
+ * @copyright 2004-2018 VCMS Group
+ * @version 1.1.1
  * @since 7.0
  */
 
-class VSValidate implements VSInterfaceLibrary
+class VSValidate
 {
     private static $__instance = null;
     private static $__validator;
@@ -29,23 +29,8 @@ class VSValidate implements VSInterfaceLibrary
         return self::$__instance;
     }
 
-    public function autoLoader()
-    {
-        $vendors = array(
-            'GUMP' => VS_VENDOR_PATH . 'GUMP' . DS . 'gump.class' . PHP_EXT,
-        );
-
-        spl_autoload_register(function ($name) use ($vendors) {
-            if (isset($vendors[$name])) {
-                require_once $vendors[$name];
-            }
-        });
-    }
-
     public function __construct()
     {
-        $this->autoLoader();
-
         self::$__validator = new GUMP();
 
         GUMP::add_filter("html_purifier", function ($value, $params = null) {
@@ -71,7 +56,6 @@ class VSValidate implements VSInterfaceLibrary
 
     public static function filterHTML($html)
     {
-        require_once VS_VENDOR_PATH . 'htmlpurifier' . DS . 'library' . DS . 'HTMLPurifier.auto.php';
 
         $config = HTMLPurifier_Config::createDefault();
 
@@ -123,7 +107,7 @@ class VSValidate implements VSInterfaceLibrary
             throw new Exception(__METHOD__ . " - Could not identify class to get errors");
         }
 
-        $langGroup = VSString::toLower(VSModule::parseModuleName($object));
+        $langGroup = VSString::toLower(VSModule::parseName($object));
 
         // Added by Tony Nguyen so that error message can use multilingal
         $errors    = self::$__validator->errors();

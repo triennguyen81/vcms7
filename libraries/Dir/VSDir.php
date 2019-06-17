@@ -4,14 +4,11 @@
  * @category Library
  * @package Dir
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
-require_once __DIR__.DS."VSDirectoryEntity".PHP_EXT;
-// require_once VS_VENDOR_PATH . 'path-util' . DS . 'src' . DS . 'Url' . PHP_EXT;
-// require_once VS_VENDOR_PATH . 'path-util' . DS . 'src' . DS . 'Path' . PHP_EXT;
-// use Webmozart\PathUtil\Path;
+require_once __DIR__.DS.'VSDirectoryEntity'.PHP_EXT;
 
 class VSDir
 {
@@ -20,7 +17,7 @@ class VSDir
      * @param $filePath (string) - a path to file
      * @return string - path of directory that hold the file
      */
-    public static function getPath($filePath = "")
+    public static function getPath($filePath = '')
     {
         return dirname($filePath);
     }
@@ -30,7 +27,7 @@ class VSDir
      * @param $className (string) - Class name to get directory path
      * @return string - path to directory that hold class
      */
-    public static function getClassPath($className = "")
+    public static function getClassPath($className = '')
     {
         $reflector = new ReflectionClass($className);
         return self::getPath($reflector->getFileName());
@@ -43,13 +40,13 @@ class VSDir
      */
     public static function exists($dirPath)
     {
-        $dirPath = VSString::rightTrim($dirPath,"/");
-        return (self::valid($dirPath) && file_exists($dirPath));
+        $dirPath = VSString::rightTrim($dirPath,'/');
+        return (self::isValid($dirPath) && file_exists($dirPath));
     }
 
     public static function make($dirPath)
     {
-        $dirPath = VSString::rightTrim($dirPath,"/");
+        $dirPath = VSString::rightTrim($dirPath,'/');
         if (!self::exists($dirPath)) {
             mkdir($dirPath, 0755, true); // create folder
         }
@@ -84,15 +81,15 @@ class VSDir
         if (is_dir($source)) {
             $dir_handle = opendir($source);
             while ($file = readdir($dir_handle)) {
-                if ($file != "." && $file != "..") {
-                    if (is_dir($source . "/" . $file)) {
-                        if (!is_dir($dest . "/" . $file)) {
+                if ($file != '.' && $file != '..') {
+                    if (is_dir($source . '/' . $file)) {
+                        if (!is_dir($dest . '/' . $file)) {
 
-                            mkdir($dest . "/" . $file);
+                            mkdir($dest . '/' . $file);
                         }
-                        self::copy($source . "/" . $file, $dest . "/" . $file);
+                        self::copy($source . '/' . $file, $dest . '/' . $file);
                     } else {
-                        copy($source . "/" . $file, $dest . "/" . $file);
+                        copy($source . '/' . $file, $dest . '/' . $file);
                     }
                 }
             }
@@ -116,9 +113,9 @@ class VSDir
         }
         // Prevent to delete folder in root and out side of root
         // Only can delete from 2nd level
-        $rootDepth = substr_count(VS_ROOT_PATH, "/");
-        $pathDepth = substr_count($path, "/");
-        if ($pathDepth <= ($rootDepth + 1)) {
+        $rootDepth = substr_count(rtrim(VS_ROOT_PATH,'/'), '/');
+        $pathDepth = substr_count($path, '/');
+        if ($pathDepth <= ($rootDepth+1)) {
             return false;
         }
 
@@ -171,7 +168,7 @@ class VSDir
      * @param  string $path
      * @return boolean
      */
-    public static function valid($path = "") {
+    public static function isValid($path = '') {
         return is_dir($path);
     }
 
@@ -180,18 +177,18 @@ class VSDir
      * @param  string $path - Directory path.
      * @return array - List of directories.
      */
-    public static function allDir($path = "", $recursive = false)
+    public static function allDir($path = '', $recursive = false)
     {
-        if(!self::valid($path)) {
-            throw new VSException(__METHOD__." - Path you specified is not a directory");
+        if(!self::isValid($path)) {
+            throw new VSException(__METHOD__.' - Path you specified is not a directory');
         }
 
-        $path = VSString::rightTrim($path,"/");
+        $path = VSString::rightTrim($path,'/');
         $directories = array();
         $ffs = scandir($path);
         foreach ($ffs as $ff) {
             $dirPath = $path.DS.$ff;
-            if ($ff == '.' || $ff == '..' || !self::valid($dirPath)) continue;
+            if ($ff == '.' || $ff == '..' || !self::isValid($dirPath)) continue;
 
             $directory = new VSDirectoryObject($ff, $dirPath);
             $directories[] = $directory;
@@ -207,9 +204,9 @@ class VSDir
 
     public static function all($path = '', $recursive = false)
     {
-        $path = VSString::rightTrim($path,"/");
-        if (!self::valid($path)) {
-            throw new VSException(__METHOD__." - Path you specified is not a directory");
+        $path = VSString::rightTrim($path,'/');
+        if (!self::isValid($path)) {
+            throw new VSException(__METHOD__.' - Path you specified is not a directory');
         }
 
         $objects = array();
@@ -219,7 +216,7 @@ class VSDir
             $dirPath = $path.DS.$ff;
             if ($ff == '.' || $ff == '..') continue;
 
-            if(self::valid($dirPath)) {
+            if(self::isValid($dirPath)) {
                 $object = new VSDirectoryObject($ff, $dirPath);
                 $isDirectory = true;
             }
@@ -238,7 +235,7 @@ class VSDir
 
     public static function listMatch($pattern)
     {
-        // $listTxt=listMatch("*.txt");
+        // $listTxt=listMatch('*.txt');
 
         $dataMatches = glob($pattern);
 

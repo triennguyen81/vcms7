@@ -1,5 +1,5 @@
 {% extends 'layout.tpl' %}
-{% block header %}{{ LANG.t('user_index_header', "Quản lý thành viên") }} {% endblock %}
+{% block header %}{% lang user_index_header = 'Quản lý thành viên' %} {% endblock %}
 {% block body %}
 {% include 'User/filter.tpl' %}
 <div class="col-md-12">
@@ -22,8 +22,8 @@
                 <div class="table-responsive">
                     <div class="col-md-2">
                         <div id="sticker">
-                            <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = "Xóa hết các mục đã chọn" %}">
-                                <i class="fa fa-remove"></i> {% lang global_delete = "Xóa" %}
+                            <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = 'Xóa hết các mục đã chọn' %}">
+                                <i class="fa fa-remove"></i> {% lang global_delete = 'Xóa' %}
                             </button>
                         </div>
                     </div>
@@ -39,10 +39,10 @@
                             <th>{{ LANG.t('user_gender',"Giới tính") }}</th>
                             <th>{{ LANG.t('user_register_date',"Ngày đăng ký") }}</th>
                             <th style="width: 80px">{{ LANG.t('global_status',"Trạng thái") }}</th>
-                            <th style="width: 50px">{{ LANG.t('global_edit',"Sửa") }}</th>
+                            <th style="width: 50px">{% lang global_btn_edit = 'Sửa' %}</th>
                             <th style="width: 50px">{{ LANG.t('global_delete',"Xóa") }}</th>
                         </tr>
-                        {% for item in items%}
+                        {% for item in items %}
                         <tr>
                             <td>
                                 <input name="chkId[]" class="minimal chkUser" type="checkbox" value="{{ item.getId }}">
@@ -67,14 +67,8 @@
                             <td>{{ item.getBirthdayDate }}</td>
                             <td>{{ item.getGenderText }}</td>
                             <td>{{ item.getRegisterDate }}</td>
-                            <td id="td-{{ item.getId }}">
-                                <hasperm>
-                                {% if item.getStatus %}
-                                <a href="javascript:setStatus({{ item.getId }},'disable')" title="{% lang noedit global_btn_active = 'Trạng thái đang bật, bấm vào đây để TẮT' %}"><i class="fa fa-2x fa-toggle-on"></i></a>
-                                {% else %}
-                                <a href="javascript:setStatus({{ item.getId }},'enable')" title="{% lang noedit global_btn_disable = 'Trạng thái đang tắt, bấm vào đây để BẬT' %}"><i class="fa fa-2x fa-toggle-off"></i></a>
-                                {% endif %}
-                                </hasperm>
+                            <td>
+                                <a class="vs-status" data-id="{{ item.getId }}" data-status={{ item.getStatus?'true':'false' }} href="#" title="{% if item.getStatus %}{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ item.getStatus?'on':'off' }}"></i></a>
                             </td>
                             <td>
                                 <hasperm>
@@ -83,7 +77,7 @@
                             </td>
                             <td>
                                 <hasperm>
-                                    <a data-objact="delete" data-objname="{{ item.getTitle }}" data-objid="{{ item.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
+                                    <a data-url="{{ MODULE_URL }}delete/{{ item.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#" data-title="{{ item.getName }}"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
                                 </hasperm>
                             </td>
                         </tr>
@@ -101,11 +95,10 @@
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
-{% include 'partials/setStatus.tpl' %}
 {% include 'partials/editable.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
-<script type="text/javascript">
-initCheckAll('#form_multi_update_users', '#chkAllUsers', '.chkUser');
+<script>
+$vsAdmin.initCheckAll('#form_multi_update_users', '#chkAllUsers', '.chkUser');
 
 jQuery(function ($) {
     $(document).ready(function() {

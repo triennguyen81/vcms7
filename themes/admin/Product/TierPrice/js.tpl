@@ -1,7 +1,7 @@
-<script type="text/javascript">
+<script>
 $('body').on('click','.remove-price',function(){
     var $html = $(this).parent().parent();
-    
+
     var id=$(this).data('id');
     var url = '{{ MODULE_URL }}DeleteTierPrice';
 
@@ -15,21 +15,6 @@ $('body').on('click','.remove-price',function(){
     .fail(function(jqXHR, textStatus) {
         notie.alert(3, "Request failed: " + textStatus, 3);
     });
-
-    // $.ajax({
-    //     url: url,
-    //     type: 'POST',
-    //     data: {id:id},
-    //     success:function(result){
-    //         if(result.status == true) {
-    //             notie.alert(3, data.message, 3);
-    //             $html.remove();
-    //         } 
-    //     }
-    //     .fail(function(jqXHR, textStatus) {
-    //         notie.alert(3, "Request failed: " + textStatus, 3);
-    //     });
-    // });
 });
 
 $('body').on('click','.more-price',function(){

@@ -4,7 +4,7 @@
  * @category Module
  * @package Attribute
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -28,6 +28,7 @@ class VSAttributeType {
 
     const TYPE = array(
         self::TEXT => 'Văn bản',
+        self::NUMBER => 'Số',
         self::TEXTAREA => 'Đoạn văn bản',
         self::RTE => 'Văn bản định dạng',
         self::YESNO => 'Có/Không',
@@ -42,7 +43,7 @@ class VSAttributeType {
         self::VIDEO => 'Video'
     );
 
-    const HAS_ITEM = array(self::DROPDOWN, self::COLOR, self::IMAGE);
+    const HAS_ITEM = [self::DROPDOWN, self::COLOR, self::IMAGE];
     /**
      * GetInstance
      * @return $__instance

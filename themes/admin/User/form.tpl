@@ -20,23 +20,23 @@
 	            <div class="col-md-6">
 	                <div class="row">
                         <div class="form-group col-md-7">
-    	                    <label>{% lang user_lastname = "Họ" %}</label>
+    	                    <label>{% lang user_lastname = 'Họ' %}</label>
     	                    <input tabindex=1 class="form-control" type="text" name="last_name" value="{{ data.getLastName }}" />
     	                </div>
                         <div class="form-group col-md-5">
-    	                    <label>{% lang user_firstname = "Tên" %} <small class="label bg-red">{% lang global_required = "Bắt buộc" %}</small></label>
+    	                    <label>{% lang user_firstname = 'Tên' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
     	                    <input tabindex=1 class="form-control" type="text" name="first_name" value="{{ data.getFirstName }}" />
     	                </div>
                         <div class="form-group col-md-12">
-    	                    <label>{% lang users_email = "Email" %} <small class="label bg-red">{% lang global_required = "Bắt buộc" %}</small></label>
+    	                    <label>{% lang users_email = 'Email' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
     	                    <input tabindex=2 class="form-control" type="email" name="email" value="{{ data.getEmail }}" />
     	                </div>
                         <div class="form-group col-md-6">
-    	                    <label>{% lang users_password = "Mật khẩu" %}{% if not data.getId %} <small class="label bg-red">{% lang global_required = "Bắt buộc" %}</small>{% endif %}</label>
+    	                    <label>{% lang users_password = 'Mật khẩu' %}{% if not data.getId %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small>{% endif %}</label>
     	                    <input tabindex=3 class="form-control" type="password" name="password" value="" />
     	                </div>
     	                <div class="form-group col-md-6">
-    	                    <label>{% lang users_confirm_password = "Nhập lại mật khẩu" %}{% if not data.getId %} <small class="label bg-red">{% lang global_required = "Bắt buộc" %}</small>{% endif %}</label>
+    	                    <label>{% lang users_confirm_password = 'Nhập lại mật khẩu' %}{% if not data.getId %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small>{% endif %}</label>
     	                    <input tabindex=3 class="form-control" type="password" name="confirm_password" value="" />
     	                </div>
                     </div>
@@ -44,7 +44,7 @@
 	            <div class="col-md-6">
                     <div class="row">
                         <div class="form-group col-md-12">
-    		                <label>{% lang users_birthday = "Ngày sinh" %}</label>
+    		                <label>{% lang users_birthday = 'Ngày sinh' %}</label>
     		               	<div class="row">
     			                <div class="col-md-4">
     			                	<select name="day" class="form-control">
@@ -73,11 +73,11 @@
     	                    </div><!-- .row -->
     	                </div>
                         <div class="form-group col-md-6">
-    	                    <label>{% lang users_phone = "Số điện thoại" %}</label>
+    	                    <label>{% lang users_phone = 'Số điện thoại' %}</label>
     	                    <input tabindex=5 class="form-control" type="text" name="phone" value="{{ data.getPhone }}" />
     	                </div>
                         <div class="form-group col-md-6">
-                            <label>{% lang users_gender = "Giới tính" %}</label>
+                            <label>{% lang users_gender = 'Giới tính' %}</label>
                             <select name="gender" class="form-control">
                                 <option value="1"{{ data.getGender == 1 ? ' selected="selected"' }}>{% lang user_gender_male = 'Nam' %}</option>
                                 <option value="2"{{ data.getGender == 2 ? ' selected="selected"' }}>{% lang user_gender_female = 'Nữ' %}</option>
@@ -85,47 +85,53 @@
                             </select>
                         </div>
                         <div class="form-group col-md-12">
-    	                    <label>{% lang users_address = "Địa chỉ" %}</label>
+    	                    <label>{% lang users_address = 'Địa chỉ' %}</label>
     	                    <input tabindex=5 class="form-control" type="text" name="address" value="{{ data.getAddress }}" />
     	                </div>
                     </div>
             	</div>
                 <div class="col-md-12 form-group">
                     <div class="row">
+                    {% if provinces is not empty %}
                         <div class="col-md-3">
-                            <label>{% lang user_province = "Tỉnh/Thành" %}</label>
-                            <select data-id="{{ data.getProvince }}" id="province" name="province" class="form-control vsselect">
+                            <label>{% lang user_province = 'Tỉnh/Thành' %}</label>
+                            <select data-id="{{ data.getProvince }}" id="province" name="province" class="form-control vs-select">
                                 {% if not data.getProvince %}
-                                <option value="">--{% lang user_province_choose = "Chọn Tỉnh/Thành"%}--</option>
+                                <option value="">--{% lang user_province_choose = 'Chọn Tỉnh/Thành' %}--</option>
                                 {% endif %}
                                 {% for province in provinces %}
                                 <option value="{{ province.getId }}"{% if data.getProvince==province.getId %} selected{% endif %}>{{ province.getTitle }}</option>
                                 {% endfor %}
                             </select>
                         </div>
+                    {% endif %}
+                    {% if districts is not empty %}
                         <div class="col-md-3">
-                            <label>{% lang user_district = "Quận/Huyện" %}</label>
-                            <select id="district" name="district" class="form-control vsselect"{{ data.getDistrict?'':' disabled'}}>
-                                <option value="">--{% lang user_district_choose = "Chọn Quận/Huyện" %}--</option>
+                            <label>{% lang user_district = 'Quận/Huyện' %}</label>
+                            <select id="district" name="district" class="form-control vs-select"{{ data.getDistrict?'':' disabled'}}>
+                                <option value="">--{% lang user_district_choose = 'Chọn Quận/Huyện' %}--</option>
                                 {% for district in districts %}
                                 <option value="{{ district.getId }}"{% if data.getDistrict==district.getId %} selected{% endif %}>{{ district.getTitle }}</option>
                                 {% endfor %}
                             </select>
                         </div>
+                    {% endif %}
+                    {% if wards is not empty %}
                         <div class="col-md-3">
-                            <label>{% lang user_district = "Phường/Xã" %}</label>
-                            <select id="ward" name="ward" class="form-control vsselect"{{ data.getWard?'':' disabled' }}>
-                                <option value="">--{% lang user_ward_choose = "Chọn Phường/Xã" %}--</option>
+                            <label>{% lang user_ward = 'Phường/Xã' %}</label>
+                            <select id="ward" name="ward" class="form-control vs-select"{{ data.getWard?'':' disabled' }}>
+                                <option value="">--{% lang user_ward_choose = 'Chọn Phường/Xã' %}--</option>
                                 {% for ward in wards %}
                                 <option value="{{ ward.getId }}"{% if data.getWard==ward.getId %} selected{% endif %}>{{ ward.getTitle }}</option>
                                 {% endfor %}
                             </select>
                         </div>
+                    {% endif %}
                     </div>
                 </div>
                 {% if SETTING.s('user_use_group', 0) %}
                 <div class="col-md-12 form-group">
-                	<label>{% lang user_group = "Nhóm thành viên" %}</label>
+                	<label>{% lang user_group = 'Nhóm thành viên' %}</label>
                     <div class="row">
                         {% for group in groups %}
                             <div class="col-md-3">
@@ -145,7 +151,7 @@
 </div>
 {% endblock %}
 {% block custom_js %}
-<script type="text/javascript">
+<script>
 {% if data.getId %}
 $('.group-autosave').on('ifChecked ifUnchecked',function(e){
     var url = '{{ MODULE_URL }}';

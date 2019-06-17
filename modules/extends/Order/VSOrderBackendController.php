@@ -4,7 +4,7 @@
  * @category Module
  * @package Order
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -28,8 +28,16 @@ class VSOrderBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model     = VSModel::getInstance()->load($this);
-        $this->modelItem = VSModel::getInstance()->load($this->model, "Item");
+        $this->model     = VSModel::load($this);
+        $this->modelItem = VSModel::load($this->model, "Item");
+    }
+
+    public function search() {
+        $filters = VSArray::removeKeys($this->request->get(), ['vs', 'page']);
+
+        $orders = $this->model->getAll($filters);
+
+        $this->view->render('Order/index', [ 'orders' => $orders ]);
     }
 
     public function postExport()
@@ -67,7 +75,7 @@ class VSOrderBackendController extends VSControllerBackend
             );
 
             $fieldNames  = VSArray::keys(current($data));
-            $columnNames = array();
+            $columnNames = [];
             foreach ($fieldNames as $fieldName) {
                 $columnNames[] = isset($maps[$fieldName]) ? $maps[$fieldName] : $fieldName;
             }
@@ -85,14 +93,14 @@ class VSOrderBackendController extends VSControllerBackend
      */
     public function last()
     {
-        $result = array('status' => true, 'message' => '');
+        $result = ['status' => true, 'message' => ''];
 
         $filters = array(
             'sort'  => $this->request->get('sort'),
             'order' => $this->request->get('order'),
         );
 
-        $orders = array();
+        $orders = [];
         try {
             $orders = $this->model->getAll($filters);
             $html   = $this->view->render('Order/list', array(
@@ -107,11 +115,11 @@ class VSOrderBackendController extends VSControllerBackend
             $result['message'] = $e->message();
         }
 
-        // $ordersUsers = array();
-        // $users       = array();
+        // $ordersUsers = [];
+        // $users       = [];
 
         // if (VSModule::checkInstall('User')) {
-        //     $userModel   = VSModel::getInstance()->load('User');
+        //     $userModel   = VSModel::load('User');
         //     $ordersUsers = $this->model->getObjectId('User', array_keys($list));
         //     $users       = $userModel->getByIds(array_values($ordersUsers));
         // }
@@ -141,10 +149,9 @@ class VSOrderBackendController extends VSControllerBackend
      */
     public function index()
     {
-        $filters = array(
-            'sort'  => $this->request->get('sort'),
-            'order' => $this->request->get('order'),
-        );
+        $filters = [
+            'sort' => [ $this->request->get('sort') => $this->request->get('order')]
+        ];
 
         $orders = $this->model->getAll($filters);
 
@@ -161,12 +168,12 @@ class VSOrderBackendController extends VSControllerBackend
             $order = $this->model->getItem($orderId);
 
             // Get order items
-            $items        = $this->modelItem->getByOrderId($order->getId());
-            $modelSubItem = VSModel::getInstance()->load($this->model, 'SubItem');
+            $items        = $this->modelItem->loadByOrder($order);
+            $modelSubItem = VSModel::load($this->model, 'SubItem');
             $modelSubItem->loadSubItems($items);
             $order->addItems($items);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         $this->view->make(array(
@@ -178,8 +185,8 @@ class VSOrderBackendController extends VSControllerBackend
     // public function ecounttest() {
     //     $order = $this->model->getItem('192');
     //     // Get order items
-    //     $items = $this->modelItem->getByOrderId($order->getId());
-    //     $modelSubItem = VSModel::getInstance()->load($this->model,"SubItem");
+    //     $items = $this->modelItem->loadByOrder($order);
+    //     $modelSubItem = VSModel::load($this->model,"SubItem");
     //     $modelSubItem->loadSubItems($items);
     //
     //     $stockAPIName = "Ecount";
@@ -202,28 +209,27 @@ class VSOrderBackendController extends VSControllerBackend
 
         try {
             $order        = $this->model->getItem($orderId);
-            $items        = $this->modelItem->getByOrderId($order->getId());
-            $modelSubItem = VSModel::getInstance()->load($this->model, 'SubItem');
+            $items        = $this->modelItem->loadByOrder($order);
+            $modelSubItem = VSModel::load($this->model, 'SubItem');
             $modelSubItem->loadSubItems($items);
-            $order->addItems($items);
             // Some process for finished status
             if ($newStatus == VSOrderStatus::FINISHED) {
                 // Coin update
                 if (!empty($order->getUserId()) && VSModule::checkInstall('Coin')) {
                     // Get order user
-                    $modelUser = VSModel::getInstance()->load('User');
+                    $modelUser = VSModel::load('User');
                     $user      = $modelUser->getItem($order->getUserId());
                     // Add coin to user
-                    $modelCoin = VSModel::getInstance()->load('Coin');
+                    $modelCoin = VSModel::load('Coin');
                     $modelCoin->addByOrder($order, $user);
                 }
 
                 // Product bought quantity update
-                $modelProduct         = VSModel::getInstance()->load('Product');
-                $modelProductTracking = VSModel::getInstance()->load($modelProduct, 'Tracking');
+                $modelProduct         = VSModel::load('Product');
+                $modelProductTracking = VSModel::load($modelProduct, 'Tracking');
                 // Get order items
-                $items        = $this->modelItem->getByOrderId($order->getId());
-                $modelSubItem = VSModel::getInstance()->load($this->model, 'SubItem');
+                $items        = $this->modelItem->loadByOrder($order);
+                $modelSubItem = VSModel::load($this->model, 'SubItem');
                 $modelSubItem->loadSubItems($items);
 
                 foreach ($items as $item) {
@@ -256,8 +262,8 @@ class VSOrderBackendController extends VSControllerBackend
     {
         $orderId      = intval($this->request->get('orderId'));
         $order        = $this->model->getItem($orderId);
-        $items        = $this->modelItem->getByOrderId($order->getId());
-        $modelSubItem = VSModel::getInstance()->load($this->model, 'SubItem');
+        $items        = $this->modelItem->loadByOrder($order);
+        $modelSubItem = VSModel::load($this->model, 'SubItem');
         $modelSubItem->loadSubItems($items);
         $order->addItems($items);
 

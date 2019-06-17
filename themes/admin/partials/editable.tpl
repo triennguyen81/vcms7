@@ -1,9 +1,9 @@
 <!-- x-editable 1.5.1 -->
 <script src="{{ VENDOR_THEME_URL }}x-editable/dist/bootstrap3-editable/js/bootstrap-editable.min.js"></script>
-<script type="text/javascript">
+<script>
 $(document).ready(function() {
 	$('.editable-text').editable({
-		title: "Enter username",
+		title: $(this).data('title'),
 		display: function(value, response) {
 			return false;
 		},

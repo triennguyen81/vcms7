@@ -1,138 +1,144 @@
 {% extends 'layout.tpl' %}
 
 {% block custom_css %}
+<style type="text/css">
+.vs-google-map{
+	height: 400px
+}
+</style>
 {% endblock custom_css %}
 
 {% block body %}
 <section class="contact">
 	<div class="container">
-		<h1>{{ LANG.t('contact_title', 'Liên hệ') }}</h1>
-
-		<div id="contact-map"></div>
-
-		<div class="form-contact">
-			<div class="row">
-				<div class="col-md-6">
-					<p>
-						<img src="{{ PUBLIC_ASSETS_URL }}img/img-icon-home.png" alt="Địa chỉ">
-						{{ LANG.t('contact_address', 'A75/6F/14 Bạch Đằng, Phường 2, Quận Tân Bình, TP.HCM') }}
-					</p>
-					<p>
-						<img src="{{ PUBLIC_ASSETS_URL }}img/img-icon-phone.png" alt="Điện thoại">
-						{{ LANG.t('contact_phone','(08) 6297 2066') }}
-					</p>
-					<p>
-						<img src="{{ PUBLIC_ASSETS_URL }}img/img-icon-mail.png" alt="Email">
-						{{ LANG.t('contact_mail','info@vietsol.net') }}
-					</p>
-					<p>{{ contactContent | raw }}</p>
+		<div class="row ct_top">
+			<div class="left col-md-7 col-sm-7 col-xs-12">
+				<div class="title col-md-12">
+					<p>{% lang contact_company_name = 'CÔNG TY TNHH SONG THẢO' %}<br> <span>{% lang contact_company_desc = 'Độc quyền nhập khẩu & phân phối dược mỹ phẩm Swissline tại Việt Nam' %}</span></p>
 				</div>
-				<div class="col-md-6">
-                    <form action="{{ BASE_URL }}contact"  method="post" class="form">
-						<div class="form-group">
-							<label><i class="fa fa-user"></i> {% lang contact_label_name = 'Họ tên' %}</label>
-							<input required name="contacts_name" class="form-control" type="text" value="{{ contact.getName }}" />
+				<div class="item col-md-12">
+					<p>{% lang contact_head_quarter = 'Trụ sở chính' %}:<br><span>{% lang contact_head_quarter_address = '42/242 Hoàng Hoa Thám, Phường 7, Quận Bình Thạnh, Tp.HCM' %}</span></p>
+				</div>
+				<div class="item col-md-12">
+					<p>{% lang contact_showroom = 'Showroom công ty' %}:<br><span>{% lang contact_showroom_address = '63 Cách Mạng Tháng 8, Phường Bến Thành, Quận 1, Tp.HCM' %}</span></p>
+				</div>
+				<div class="clearfix"></div>
+				<div class="item col-md-6">
+					<p>{% lang contact_tell = 'Tell' %}:<br><span>{% lang contact_tell_number = '(08) 62911781' %}</span></p>
+				</div>
+				<div class="item col-md-6">
+					<p>Fax:<br><span>{% lang contact_fax = '(08) 62911804' %}</span></p>
+				</div>
+				<div class="item col-md-6">
+					<p>Hotline:<br><span>{% lang contact_hotline = '0902 482 439 - 0908 138 821' %}</span></p>
+				</div>
+				<div class="item col-md-6">
+					<p>Email:<br><span>{% lang contact_admin_email = 'swisslinevietnam@swisslinevietnam.com' %}</span></p>
+				</div>
+				<div class="item col-md-6">
+					<p>{% lang contact_coop = 'Liên kết mở đại lý, spa' %} : <br><span>{% lang contact_coop_number = '0908 138 821 - 0903 932 226' %}</span></p>
+				</div>
+				<div class="clearfix"></div>
+			</div>
+
+			<div class="right col-md-5 col-sm-5 col-xs-12 contact-right">
+				<p class="col-md-12 padingtop20">
+					<span class="same">{% lang contact_distribute_north = 'ĐDPP Khu vực phía Bắc' %}</span><br>
+					<span class="diff">{% lang contact_distribute_company = 'CÔNG TY TNHH GIẢI PHÁP A+ VIỆT NAM' %}</span>
+				</p>
+				<p class="col-md-12">
+					<span class="same">{% lang contact_distribute_brand = 'Chi nhánh' %}:</span><br>
+					<span class="same_1">{% lang contact_distribute_address = '611 Bạch Đằng. P. Chương Dương, Q. Hoàn Kiếm, Hà Nội' %}</span>
+				</p>
+				<div class="clearfix"></div>
+				<p class="col-md-4">
+					<span class="same">{% lang contact_tell = 'Tell' %}:</span><br>
+					<span class="same_1">{% lang contact_distribute_tell = '(04) 6654 8866' %}</span>
+				</p>
+				<p class="col-md-7 col-md-offset-1">
+					<span class="same">{% lang contact_distribute_coop = 'Liên kết mở đại lý, spa khu vực phía Bắc' %}:</span><br>
+					<span class="same_1">{% lang contact_distribute_coop_number = '0934 536 837' %}</span>
+				</p>
+				<p class="col-md-4">
+					<span class="same">Hotline:</span><br>
+					<span class="same_1">{% lang contact_distribute_hotline = '(04) 6654 8866' %}</span>
+				</p>
+				<p class="col-md-7 col-md-offset-1">
+					<span class="same">Email:</span><br>
+					<span class="same_1">{% lang contact_distribute_email = 'swisslinevietnam@ymail.com' %}</span>
+				</p>
+			</div>
+		</div>
+
+		<div class="row ct_bottom">
+			<!-- left -->
+			<div class="left col-md-7 col-sm-7 col-xs-12">
+				<div class="frm_contact">
+					<div class="title_frm col-md-12">
+						<h3>{% lang contact_form_title = 'Form liên hệ' %}</h3>
+						<p>{% lang contact_form_desc = 'Để Chúng tôi có thể hỗ trợ bạn một cách nhanh chóng, vui lòng Chọn mong muốn và điền đầy đủ thông tin vào form dưới đây.' %}</p>
+					</div>
+					<form action="{{ MODULE_URL }}send" method="post" role="form">
+						<div class="form-group col-md-4">
+							<input type="text" class="form-control" name="name" placeholder="{% lang contact_name_placeholder = 'Họ & tên*' %}" value="{{ contact.getName }}">
 						</div>
-						<div class="form-group">
-							<label><i class="fa fa-envelope"></i> {% lang contact_label_email = 'Email' %}</label>
-							<input required name="contacts_email" class="form-control" type="email" value="{{ contact.getEmail }}" />
+						<div class="form-group col-md-4">
+							<input type="text" class="form-control" name="phone" placeholder="{% lang contact_phone_placeholder = 'Điện thoại' %}" value="{{ contact.getPhone }}">
 						</div>
-						<div class="form-group">
-							<label><i class="fa fa-file-o"></i> {% lang contact_label_subject = 'Tiêu đề' %}</label>
-							<input required name="contacts_title" class="form-control" type="text" value="{{ contact.getTitle }}" />
+						<div class="form-group col-md-4">
+							<input type="email" class="form-control" name="email" placeholder="Email*" value="{{ contact.getEmail }}">
 						</div>
-						<div class="form-group">
-							<label><i class="fa fa-comments"></i> {% lang contact_label_content = 'Nội dung' %}</label>
-							<textarea required name="contacts_content" class="form-control">{{ contact.getContent }}</textarea>
+						<div class="form-group col-md-12">
+							<input type="text" class="form-control" name="title" placeholder="{% lang contact_title_placeholder = 'Tiêu đề' %}" value="{{ contact.getTitle }}">
 						</div>
-						<div class="row">
-							<div class="form-group col-md-6 col-sm-6">
-								<div id="img_cap">
-									<img src="{{ captcha }}" alt="Mã chống spam">
-								</div>
-								<a id="reload">{% lang contact_reload_captcha = 'Tạo mã chống spam mới' %}</a>
+						<div class="form-group col-md-12">
+							<textarea name="content" class="form-control" rows="5" placeholder="{% lang contact_content_placeholder = 'Nội dung*' %}">{{ contact.getContent }}</textarea>
+						</div>
+						<div class="form-group col-md-6">
+							<div class="line form-group">
+								<input type="text" class="form-control" name="captcha" placeholder="{{ LANG.t('contact_input_code', 'Mã bảo mật*') }}">
 							</div>
-							<div class="form-group col-md-6 col-sm-6">
-								<label><i class="fa fa-comments"></i> {% lang contact_captcha = 'Mã chống spam' %}</label>
-								<input required class="form-control" name="contacts_code" type="text"/>
-							</div>
 						</div>
-						<div class="form-group">
-							<button type="submit" class="btn btn-primary"><i class="fa fa-send"></i> Gửi</button>
+						<div class="form-group col-md-6">
+							<span id="img_cap">
+								<img src="{{ captcha }}" alt="Captcha" style="max-width: 100px">
+							</span>
+							<i class="fa fa-refresh" aria-hidden="true" style="cursor: pointer"></i>
+						</div>
+						<div class="form-group col-md-12 center">
+							<button type="submit" class="btn">{% lang contact_send_button = 'Gửi' %}</button>
 						</div>
 					</form>
 				</div>
-			</div>
-		</div><!-- .form-contact -->
-	</div><!-- .container -->
-</section><!-- .contact -->
+			</div><!-- end left -->
 
+			<div class="right col-md-5 col-sm-5 col-xs-12">
+				<div class="vs-google-map"></div>
+			</div><!-- end right -->
+		</div>
+	</div>
+</section>
 {% endblock body %}
 
 {% block custom_js %}
 <!-- Register google api key by tech@vietsol.net account -->
-<script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBJUaQ1TMD51WpfWrl3-lM3O3hfYIQyigM&callback=initMap" type="text/javascript"></script>
 <script type="text/javascript">
 $(document).ready(function(){
-    $("#reload").click(function(){
-	    $.get("{{ BASE_URL }}contact/captcha", function(data, status){
+	$(".fa-refresh").click(function(){
+	    $.get("{{ BASE_URL }}contact/captcha&w=100", function(data, status){
 			$('#img_cap').html(data);
-	        // alert("Data: " + data + "\nStatus: " + status);
 	    });
 	});
+
+	// Script map
+	$vs.GoogleMap({
+	    container: '.vs-google-map',
+	    latitude: {{ SETTING.s('contact_gmap_latitude','10.830316') }},
+	    longitude: {{ SETTING.s('contact_gmap_longitude','106.724932') }},
+	    title: '{% lang contact_gmap_title = 'Viet Solution' %}',
+	    address: '{% lang contact_address = 'Số 25 Đường 23 (Phạm Văn Đồng), Q. Thủ Đức, Tp.HCM' %}',
+	    geoCodeType: '{{ SETTING.s('contact_gmap_type', 'location') }}'
+	});
 });
-
-// Script map
-var geocoder;
-var map;
-var address ="{{ LANG.t('contact_gmap_address','A75/6F/14 Bạch Đằng, Phường 2, Quận Tân Bình, TP.HCM') }}";
-
-function initMap() {
-    geocoder = new google.maps.Geocoder();
-    var latlng = new google.maps.LatLng({{ SETTING.s('contact_gmap_latitude','10.815731') }},{{ SETTING.s('contact_gmap_longitude','106.672115') }});
-    var myOptions = {
-		zoom: 16,
-		center: latlng,
-		mapTypeControl: true,
-		mapTypeControlOptions: {style: google.maps.MapTypeControlStyle.DROPDOWN_MENU},
-		navigationControl: true,
-		mapTypeId: google.maps.MapTypeId.ROADMAP
-    };
-    map = new google.maps.Map(document.getElementById("contact-map"), myOptions);
-    if (geocoder) {
-		geocoder.geocode({
-		{% if SETTING.s('contact_gmap_type', 'location') == 'location' %}
-			'location': latlng
-		{% endif %}
-		{% if SETTING.s('contact_gmap_type', 'address') == 'address' %}
-			'address': address
-		{% endif %}
-		}, function(results, status) {
-	        if (status == google.maps.GeocoderStatus.OK) {
-				if (status != google.maps.GeocoderStatus.ZERO_RESULTS) {
-					map.setCenter(results[0].geometry.location);
-
-		            var infowindow = new google.maps.InfoWindow(
-		                { content: "<p id='map_cp_name'>{{ LANG.t('global_company_name','Viet Solution') }}</p>"+'<b>'+address+'</b>',
-		                  size: new google.maps.Size(150,50)
-		                });
-
-		            var marker = new google.maps.Marker({
-		                position: results[0].geometry.location,
-		                map: map,
-		                title:address
-		            });
-
-		            infowindow.open(map,marker);
-
-		        } else {
-		            alert("No results found");
-		        }
-	        } else {
-	        	alert("Geocode was not successful for the following reason: " + status);
-	        }
-      	});
-    }
- }
 </script>
 {% endblock custom_js %}

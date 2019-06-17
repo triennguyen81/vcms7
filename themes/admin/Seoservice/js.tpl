@@ -1,6 +1,5 @@
 {% include 'partials/confirm.tpl' %}
-{% include 'partials/setStatus.tpl' %}
-<script type="text/javascript">
+<script>
 /* Add website to client */
 var $websiteIndex = 0;
 $('#add-website-btn').click(function(){

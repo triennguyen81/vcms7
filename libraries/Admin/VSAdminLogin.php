@@ -4,8 +4,9 @@
  * @category Library
  * @package Admin
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
+ * @since VCMS 7.0, Admin 1.0
  */
 
 class VSAdminLogin extends VSModelBackend
@@ -36,27 +37,25 @@ class VSAdminLogin extends VSModelBackend
 
     public function validate($adminId = 0, $token = "")
     {
-        if (is_null($adminId) || empty($token)) {
+        if (empty($adminId) || empty($token)) {
             return false;
         }
 
         $adminId = intval($adminId);
 
-        $loginData = $this->get(array(), array($this->_fieldPrefix . 'admin_id' => $adminId),
-        "ORDER BY ".$this->_primaryKey." DESC");
-
-        if (empty($loginData)) {
+        $data = $this->get(array(), array($this->_fieldPrefix . 'admin_id' => $adminId),
+            'ORDER BY ' . $this->_primaryKey . ' DESC');
+        // No record for logged in data
+        if (empty($data)) {
             return false;
         }
 
-        $login = $this->parseEntity(current($loginData));
+        $login = $this->parseEntity(current($data));
 
-        if (!VSPassword::verify($token, $login->getToken())) {
-            $this->removeLogin($adminId);
-            return false;
-        }
+        if (VSPassword::verify($token, $login->getToken())) return true;
 
-        return true;
+        $this->removeLogin($adminId);
+        return false;
     }
 
     public function removeLogin($adminId = 0)

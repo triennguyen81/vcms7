@@ -4,14 +4,13 @@
  * @category Library
  * @package Module
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  * @since VCMS 7.0, Module 1.0
  */
 
 class VSModuleEntity extends VSEntity
 {
-    private $__lang;
     private $__upToDate;
     private $__installer;
     private $__updateType = 'NONE';
@@ -23,18 +22,6 @@ class VSModuleEntity extends VSEntity
 
     public function __construct()
     {
-        if (defined('VS_ADMIN')) {
-            $this->__lang = VSLanguageBackend::getInstance();
-        } else {
-            $this->__lang = VSLanguagePublic::getInstance();
-        }
-
-    }
-
-    public function getSettingURL()
-    {
-        $settingURI = VSModule::getURI('Setting');
-        return VSURL::base() . BASE_ADMIN . $settingURI . '/group/' . strtolower($this->getClass());
     }
 
     public function isUpToDate()
@@ -134,12 +121,12 @@ class VSModuleEntity extends VSEntity
 
     public function removeTitle()
     {
-        return $this->__lang->remove('module_' . $this->getClass() . '_description');
+        return $this->lang->remove('module_' . $this->getClass() . '_description');
     }
 
     public function removeDescription()
     {
-        return $this->__lang->remove('module_' . $this->getClass() . '_title');
+        return $this->lang->remove('module_' . $this->getClass() . '_title');
     }
 
     public function setTitle($title = "")
@@ -151,7 +138,7 @@ class VSModuleEntity extends VSEntity
             );
         }
 
-        $this->__lang->set('module_' . $this->getClass() . '_title', $title);
+        $this->lang->set('module_' . $this->getClass() . '_title', $title);
         return true;
     }
 
@@ -162,7 +149,7 @@ class VSModuleEntity extends VSEntity
             return;
         }
 
-        $this->__lang->set('module_' . $this->getClass() . '_description', $description);
+        $this->lang->set('module_' . $this->getClass() . '_description', $description);
         return true;
     }
 
@@ -171,7 +158,7 @@ class VSModuleEntity extends VSEntity
         if (!$this->getClass()) {
             throw new Exception("Getting title of undefined module's class.");
         }
-        return $this->__lang->t('module_' . $this->getClass() . '_title', "Module " . $this->getClass());
+        return $this->lang->t('module_' . $this->getClass() . '_title', "Module " . $this->getClass());
     }
 
     public function getDescription()
@@ -179,6 +166,6 @@ class VSModuleEntity extends VSEntity
         if (!$this->getClass()) {
             throw new Exception("Getting description of undefined module's class.");
         }
-        return $this->__lang->t('module_' . $this->getClass() . '_description', "Description of " . $this->getClass());
+        return $this->lang->t('module_' . $this->getClass() . '_description', "Description of " . $this->getClass());
     }
 }

@@ -4,7 +4,7 @@
  * @category Module
  * @package Favorite
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -24,7 +24,7 @@ class VSFavoritePublicModel extends VSModelBackend {
              throw new VSException(__METHOD__." - Unauthorized user");
          }
 
-         $data = $this->get(array(),array(
+         $data = $this->get([],array(
              $this->_fieldPrefix.'user_id' => $this->_user->getId()
          ),"ORDER BY ".$this->_primaryKey." LIMIT 0,1");
 
@@ -55,7 +55,7 @@ class VSFavoritePublicModel extends VSModelBackend {
       * @return VSFavoriteEntity
       */
      public function getItemByUser(VSUserEntity $user, $id = 0) {
-         $data = $this->get(array(),array(
+         $data = $this->get([],array(
              $this->_fieldPrefix.'user_id' => $user->getId(),
              $this->_primaryKey => $id
          ));
@@ -89,6 +89,6 @@ class VSFavoritePublicModel extends VSModelBackend {
      {
          parent::__construct();
          $this->_entity = VSEntity::getInstance()->load($this);
-         $this->_user = VSModel::getInstance()->load("User")->getLoggedIn();
+         $this->_user = VSModel::load("User")->getLoggedIn();
      }
 }

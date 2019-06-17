@@ -12,24 +12,24 @@ require_once 'vsmain.php';
 
 try {
     // Check maintenance mode is enabled
-    if(VSSetting::s('global_site_maintenance_mode', 0) == 1
-    && null === $admin && VSFile::exists('maintenance.php')) {
+    if (VSSetting::s('global_site_maintenance_mode', 0) == 1
+        && null === $admin && VSFile::exists('maintenance.php')) {
         throw new VSException('System is under maintenance. Please check again later.');
     }
 
     // Check if crontask module is installed.
-    if(!VSModule::checkInstall('Crontask')) {
+    if (!VSModule::checkInstall('Crontask')) {
         throw new VSException('Crontask module is not installed');
     }
     // Check action path and key
     $path = VSRequest::vs();
-    $key = VSRequest::get('k');
-    if(empty($path) || empty($key)) {
+    $key  = VSRequest::get('k');
+    if (empty($path) || empty($key)) {
         throw new VSException('Bad request: action path or key is empty');
     }
 
-    $modelCron = VSModel::getInstance()->load("Crontask");
-    $crontask = $modelCron->authorize($path, $key);
+    $modelCron = VSModel::load("Crontask");
+    $crontask  = $modelCron->authorize($path, $key);
 
     // Get controller & action
     $controllerName = VSRequest::getInstance()->getControllerName();
@@ -47,7 +47,6 @@ try {
 
     // Add this so the 404 won't do stupid process
     VSController::getInstance()->load($controllerName, $actionName);
-}
-catch(VSException $e) {
+} catch (VSException $e) {
     die($e->message());
 }

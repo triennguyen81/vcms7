@@ -4,13 +4,73 @@
  * @category Library
  * @package HTML
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  * @since 7.4
  */
 
+use PHPHtmlParser\Dom;
+
 class VSHTML
 {
+    private static $__instance = null;
+
+    /**
+     * GetInstance
+     * @return $__instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    public function __construct()
+    {
+    }
+    
+    /**
+     * Load string with HTML format to DOM object.
+     * @param  string $html
+     * @return [type]       [description]
+     * @author BabyWolf (Tony Nguyen)
+     */
+    public static function domLoad($html = '') {
+        $dom = new Dom;
+        $dom->load($html);
+
+        return $dom;
+    }
+
+    public static function clean($content = '', $pureTag = false) {
+        $config = HTMLPurifier_Config::createDefault();
+        if($pureTag) {
+            $config->set('CSS.AllowedProperties', []);
+            $config->set('HTML.ForbiddenAttributes', ['class']);
+        }
+
+        $purifier = new HTMLPurifier($config);
+
+        return $purifier->purify($content);
+    }
+
+    public static function minify($content = '') {
+        $search = array(
+            '/\>[^\S ]+/s',     // strip whitespaces after tags, except space
+            '/[^\S ]+\</s',     // strip whitespaces before tags, except space
+            '/(\s)+/s',         // shorten multiple whitespace sequences
+            '/<!--(.|\s)*?-->/' // Remove HTML comments
+        );
+
+        $replace = array('>','<','\\1','');
+
+        $result = preg_replace($search, $replace, $content);
+
+        return $result;
+    }
     /**
      * Convert special characters to HTML entities.
      * @param  string $string
@@ -25,11 +85,11 @@ class VSHTML
 
     public static function encode($str)
     {
-        $str = htmlentities($str, ENT_QUOTES);
+        return htmlentities($str, ENT_QUOTES);
     }
 
     public static function decode($str)
     {
-        $str = html_entity_decode($str, ENT_QUOTES);
+        return html_entity_decode($str, ENT_QUOTES);
     }
 }

@@ -6,13 +6,13 @@ class VSRestModel extends VSModelBackend {
      protected $_fieldPrefix    = 'rests_';
      //protected $_multipleCategory = true;
 
-     public function add($data = array()) {
+     public function add($data = []) {
          $this->start();
          parent::setNoCommit();
          $itemId = parent::add($data);
          // Adding website to REST
          // First make address clean
-         $modelRestWebsite = VSModel::getInstance()->load($this,"Website");
+         $modelRestWebsite = VSModel::load($this,"Website");
          foreach($data['website'] as $key => $website) {
              $website['address'] = VSString::replace(trim($website['address'],"/"),"http://");
              $website['rest_id'] = $itemId;
@@ -48,18 +48,18 @@ class VSRestModel extends VSModelBackend {
 
      public function getAll($active = false)
      {
-         $elements = array();
+         $elements = [];
 
-         $where = array();
+         $where = [];
          if ($active) {
-             $where = $where + array($this->_fieldPrefix . 'status' => 1);
+             $where = $where + [$this->_fieldPrefix . 'status' => 1];
          }
 
          $elements['where'] = $where;
          $elements['pagesize'] = VSSetting::s('rest_pagesize',30);
 
-         $data     = $this->getPaging($elements);
-         $items = array();
+         $data     = $this->getPagingData($elements);
+         $items = [];
          foreach ($data as $k => $v) {
              $item                     = clone $this->_entity->init($v);
              $items[$item->getId()] = $item;

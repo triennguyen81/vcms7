@@ -1,25 +1,25 @@
 <ul class="sidebar-menu" id="sidebar-menu">
 {% for menu in MENU %}
     {% if ADMIN.hasPermission(menu.getPath) %}
-        <li class="{{ menu.hasChild() ? 'treeview ' }}{{ menu.isActive() ? 'active' }}">
-            <a href="{{ menu.hasChild() ? '#' : BASE_URL~ menu.getPath() }}">
-                <i class="fa {{ menu.getIcon() }}"></i> <span>{{ menu.getTitle() }}</span>
-                {% if menu.getPath() == 'contact' %}
-                    <span class="label label-success">{{ totalContactNew }}</span>
+        <li class="{{ menu.hasChild ? 'treeview ' }}{{ menu.isActive ? 'active' }}">
+            <a href="{{ menu.getURL }}" title="{{ menu.getTitle }}">
+                <i class="fa {{ menu.getIcon }}"></i> <span>{{ menu.getTitle }}</span>
+                {% if totalNewContact[menu.getPath] %}
+                    <span class="label label-success">{{ totalNewContact[menu.getPath] }}</span>
                 {% endif %}
-                {% if menu.hasChild() %}
+                {% if menu.hasChild %}
                     <span class="pull-right-container">
                         <i class="fa fa-angle-left pull-right"></i>
                     </span>
                 {% endif %}
             </a>
-            {% if menu.hasChild() %}
+            {% if menu.hasChild %}
                 <ul class="treeview-menu">
-                {% for childmenu in menu.getChildren() %}
+                {% for childmenu in menu.getChildren %}
                     {% if ADMIN.hasPermission(childmenu.getPath) %}
-                        <li{{ childmenu.isActive() ? ' class="active"' }}>
-                            <a href="{{ BASE_URL }}{{ childmenu.getPath() }}">
-                                <i class="fa {{ childmenu.getIcon() }}"></i> {{ childmenu.getTitle() }}
+                        <li{{ childmenu.isActive ? ' class="active"' }}>
+                            <a href="{{ childmenu.getURL }}" title="{{ childmenu.getTitle }}">
+                                <i class="fa {{ childmenu.getIcon }}"></i> {{ childmenu.getTitle }}
                             </a>
                         </li>
                     {% endif %}

@@ -4,8 +4,9 @@
  * @category Module
  * @package Admin
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
+ * @since VCMs 7.0, Admin 1.0
  */
 class VSAdminFailedLoginModel extends VSModelBackend
 {
@@ -13,26 +14,42 @@ class VSAdminFailedLoginModel extends VSModelBackend
     protected $_tableName       = TABLE_PREFIX . 'admin_failed_logins';
     protected $_fieldPrefix     = 'admin_failed_logins_';
     protected $_primaryKey      = 'admin_failed_logins_id';
-    private $__timeFrame        = 5; // Time frame in minute to get recent failed login
-    private $__throttleSettings = array(3 => 300, 5 => 1800, 10 => 3600);
 
     /**
-     * GetInstance
-     * @return $__instance
+     * Time frame in minute to get recent failed login
+     * @var integer
      */
-    public static function getInstance()
-    {
-        if (null === self::$__instance) {
-            self::$__instance = new self();
+    private $__timeFrame        = 5;
+    /**
+     * Throttle settings for failed login.
+     * @var array (failed login time => seconds)
+     */
+    private $__throttleSettings = [3 => 300, 5 => 1800, 10 => 3600];
+
+    /**
+     * Load failed login to list of admins.
+     * @param  array  $admins - List of VSAdminEntity.
+     * @return array - List of VSFailedLoginEntity.
+     */
+    public function loadByAdmins($admins = []) {
+        if(empty($admins)) return [];
+
+        $sql = 'SELECT * FROM '.$this->_tableName.'
+            WHERE '.$this->_fieldPrefix.'admin_id IN ('.VSString::implode(',', VSArray::parseInt( VSArray::keys($admins))).')
+            ORDER BY '.$this->_fieldPrefix.'lock_until DESC, '.$this->_primaryKey.' DESC';
+        $data = $this->query($sql);
+
+        $failedLogins = [];
+        foreach($data as $row) {
+            $failedLogin = $this->parseEntity($row);
+            $failedLogins[$failedLogin->getId()] = $failedLogin;
+
+            if(!isset($admins[$failedLogin->getAdminId()])) continue;
+
+            $admins[$failedLogin->getAdminId()]->addFailedLogin($failedLogin);
         }
 
-        return self::$__instance;
-    }
-
-    public function __construct()
-    {
-        parent::__construct();
-        $this->_entity = VSEntity::getInstance()->load($this);
+        return $failedLogins;
     }
 
     /**
@@ -42,7 +59,7 @@ class VSAdminFailedLoginModel extends VSModelBackend
      */
     public function getLast($adminId = 0)
     {
-        $data = $this->first(array(), array($this->_fieldPrefix . "admin_id" => intval($adminId)));
+        $data = $this->first([], [$this->_fieldPrefix . 'admin_id' => intval($adminId)]);
 
         if (empty($data)) {
             return false;
@@ -53,10 +70,15 @@ class VSAdminFailedLoginModel extends VSModelBackend
         return $item;
     }
 
+    /**
+     * Get recent failed login within time frame setting of an admin.
+     * @param  integer $adminId
+     * @return integer - Number of login within time frame.
+     */
     public function getRecentFailedNumber($adminId = 0)
     {
-        $result = $this->count($this->_fieldPrefix . "admin_id=" . intval($adminId) . " AND " .
-            $this->_fieldPrefix . "attempted_at > DATE_SUB(NOW(), INTERVAL " . $this->__timeFrame . " MINUTE)");
+        $result = $this->count($this->_fieldPrefix . 'admin_id=' . intval($adminId) . ' AND ' .
+            $this->_fieldPrefix . 'attempted_at > DATE_SUB(NOW(), INTERVAL ' . $this->__timeFrame . ' MINUTE)');
 
         return $result;
     }
@@ -85,14 +107,14 @@ class VSAdminFailedLoginModel extends VSModelBackend
                 break;
             }
         }
-
+        // If lock until is not specified. Make it current time
         if (empty($lockUntil)) {
             $lockUntil = time();
         }
 
-        $newLockUntil = date('Y-m-d H:i:s', $lockUntil + $secondToLock);
+        $newLockUntil = date(VSDateTime::DB_DATETIME, $lockUntil + $secondToLock);
 
-        $ipAddress       = VSString::ipAddress();
+        $ipAddress       = VSSystem::ipAddress();
         $failedLoginData = array(
             $this->_fieldPrefix . 'admin_id'   => $adminId,
             $this->_fieldPrefix . 'ip_address' => $ipAddress,
@@ -115,6 +137,25 @@ class VSAdminFailedLoginModel extends VSModelBackend
             return;
         }
 
-        return $this->massDelete(array($this->_fieldPrefix . 'admin_id' => intval($adminId)));
+        return $this->massDelete([$this->_fieldPrefix . 'admin_id' => intval($adminId)]);
+    }
+
+    /**
+     * GetInstance
+     * @return $__instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->_entity = VSEntity::getInstance()->load($this);
     }
 }

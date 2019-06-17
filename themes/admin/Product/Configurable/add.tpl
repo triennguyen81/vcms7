@@ -1,16 +1,16 @@
 {% if not isAttributeInstalled %}
 <div class="callout callout-info">
-    <h4>{% lang attribute_not_installed = "Module thuộc tính chưa được cài đặt" %}</h4>
+    <h4>{% lang attribute_not_installed = 'Module thuộc tính chưa được cài đặt' %}</h4>
     <p>{% lang attribute_not_installed_hint = "Bạn cần phải <b><a href='%s%s?vs=module/doinstall/attribute' target='_blank'>cài đặt module Thuộc tính</a></b> để thực hiện tính năng này" BASE_URL BASE_ADMIN %}.</p>
 </div>
 {% elseif SETTING.s(REQUEST.vs(0)~'_allow_select_attribute', 1) == 0 %}
 <div class="callout callout-info">
-    <h4>{% lang attribute_not_setting = "Module này chưa được bật cấu hình sử dụng thuộc tính" %}</h4>
+    <h4>{% lang attribute_not_setting = 'Module này chưa được bật cấu hình sử dụng thuộc tính' %}</h4>
     <p>{% lang attribute_not_setting_hint = "Bạn cần phải <b><a href='%s%s?vs=setting/group/product' target='_blank'>bật Cấu hình</a></b> để thực hiện tính năng này" BASE_URL BASE_ADMIN %}.</p>
 </div>
 {% elseif attributeGroups is empty %}
 <div class="callout callout-info">
-    <h4>{% lang attribute_no_group = "Chưa có nhóm thuộc tính nào" %}</h4>
+    <h4>{% lang attribute_no_group = 'Chưa có nhóm thuộc tính nào' %}</h4>
     <p>{% lang attribute_no_group_hint = "Bạn cần phải <b><a href='%s%s?vs=attribute/group' target='_blank'>tạo Nhóm Thuộc tính</a></b> để thực hiện tính năng này" BASE_URL BASE_ADMIN %}.</p>
 </div>
 {% else %}
@@ -19,21 +19,21 @@
     <input type="hidden" name="product_sku" value="{{ productSku }}"/>
     <div class="row">
         <div class="col-md-12 form-group">
-            <label>{% lang attribute_group = "Nhóm thuộc tính" %}</label>
+            <label>{% lang attribute_group = 'Nhóm thuộc tính' %}</label>
             <select data-select=0 id="attribute-group" class="form-control select2" name="attribute_group">
-            <option class="not-selected">--{% lang noedit attribute_group_choose = "Chọn nhóm thuộc tính" %}--</option>
+            <option class="not-selected">--{% lang noedit attribute_group_choose = 'Chọn nhóm thuộc tính' %}--</option>
             {% for attributeGroup in attributeGroups %}
             <option value="{{ attributeGroup.getId }}">{{ attributeGroup.getTitle }}</option>
             {% endfor %}
             </select>
-            <p class="help-block">{% lang attribute_group_choose_help = "Chọn nhóm thuộc tính để bắt đầu thiết lập sản phẩm cấu hình" %}</p>
+            <p class="help-block">{% lang attribute_group_choose_help = 'Chọn nhóm thuộc tính để bắt đầu thiết lập sản phẩm cấu hình' %}</p>
         </div>
         <div id="configurable-attributes" class="col-md-12 form-group">
         </div>
     </div>
 </form>
-<script type="text/javascript">
-initVSSelect();
+<script>
+$vsAdmin.initSelect();
 $('#attribute-group').change(function() {
     // Trigger first time selected
     if($(this).data('select')==0) {
@@ -41,7 +41,7 @@ $('#attribute-group').change(function() {
         $(this).data('select',1);
     }
 
-    blockPage();
+    $vsAdmin.blockPage();
 
     var url = '{{ MODULE_URL }}configurable/attributegroup';
     var group = $(this).val();
@@ -53,7 +53,7 @@ $('#attribute-group').change(function() {
     .fail(function( jqXHR, textStatus ) {
         notie.alert(3, "Request failed: " + textStatus,3 );
     });
-    unBlockPage();
+    $vsAdmin.unblockPage();
 });
 
 $('#frm-configurable-attribute').submit(function(e){

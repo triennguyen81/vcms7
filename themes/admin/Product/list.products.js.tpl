@@ -1,8 +1,8 @@
-<script type="text/javascript">
+<script>
 $(document).ready(function(){
 	// Add products process
 	$('#add-products').click(function(){
-	    var $itemIds = $('#{{ productContainerId }}').find('input[name="ignore_product_ids[]"]');
+	    var $itemIds = $('#{{ productContainerId }}').find('input[name="i_ids[]"]');
 	    if($itemIds.length > 0) {
 	        $(this).data('params','&'+$itemIds.serialize());
 	    }
@@ -20,7 +20,5 @@ function initSelectProduct() {
 		$('.product-item .selected').removeClass('selected');
 		$(this).parents('.product-item').find('.product-item-border').addClass('selected');
 	});
-
-	initPromotion();
 }
 </script>

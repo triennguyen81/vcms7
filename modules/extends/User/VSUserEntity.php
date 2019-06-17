@@ -1,24 +1,32 @@
 <?php
 /**
  * Class VSUserEntity
+ * @category Module
+ * @package User
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2018 VCMS Group
+ * @since VCMS 7.0
  */
 
 class VSUserEntity extends VSEntity
 {
-    public function ward() {
-        $modelLocation = VSModel::getInstance()->load("Location");
+    public function ward()
+    {
+        $modelLocation = VSModel::load('Location');
         $locController = $modelLocation->getAPIController();
         return $locController->getWardName($this->getWard(), $this->getDistrict());
     }
 
-    public function district() {
-        $modelLocation = VSModel::getInstance()->load("Location");
+    public function district()
+    {
+        $modelLocation = VSModel::load('Location');
         $locController = $modelLocation->getAPIController();
         return $locController->getDistrictName($this->getDistrict(), $this->getProvince());
     }
 
-    public function province() {
-        $modelLocation = VSModel::getInstance()->load("Location");
+    public function province()
+    {
+        $modelLocation = VSModel::load('Location');
         $locController = $modelLocation->getAPIController();
         return $locController->getProvinceName($this->getProvince());
     }
@@ -56,7 +64,17 @@ class VSUserEntity extends VSEntity
 
     public function getBirthdayDate()
     {
-        return date(VSSetting::s('global_date_format_' . VSLanguageBackend::getInstance()->getContentLanguage()->getCode(), 'd/m/Y'), strtotime($this->getBirthday()));
+        if (VSDateTime::create($this->getBirthday())->isEmpty() || empty($this->getBirthday())) {
+            return '';
+        }
+
+        if (defined('VS_ADMIN')) {
+            $langCode = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+        } else {
+            $langCode = VSLanguagePublic::getInstance()->getLanguage()->getCode();
+        }
+
+        return VSDateTime::create($this->getBirthday())->format(VSSetting::s('global_date_format_' . $langCode, 'd/m/Y'));
     }
 
     public function getRegisterDate()
@@ -64,7 +82,8 @@ class VSUserEntity extends VSEntity
         return date(VSSetting::s('global_date_time_format_' . VSLanguageBackend::getInstance()->getContentLanguage()->getCode(), 'd/m/Y H:i:s'), strtotime($this->getCreatedAt()));
     }
 
-    public function gender() {
+    public function gender()
+    {
         return $this->getGenderText();
     }
 
@@ -82,11 +101,13 @@ class VSUserEntity extends VSEntity
         }
     }
 
-    public function name() {
+    public function name()
+    {
         return $this->getName();
     }
 
-    public function getName() {
-        return $this->getLastName()." ".$this->getFirstName();
+    public function getName()
+    {
+        return $this->getLastName() . ' ' . $this->getFirstName();
     }
 }

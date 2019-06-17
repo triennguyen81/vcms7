@@ -38,15 +38,15 @@
                 </div>
                 <div class="col-md-2">
                     <div class="form-group">
-                        <label class="no-margin">{% lang global_status = "Trạng thái" %}</label>
+                        <label class="no-margin">{% lang global_status = 'Trạng thái' %}</label>
                         <div class="radio">
                             <label class="no-padding">
-                                <input type="radio" name="status" value="1"{{ group.getStatus or group.getStatus is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
+                                <input type="radio" name="status" value="1"{{ group.getStatus or group.getStatus is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = 'Kích hoạt' %}
                             </label>
                         </div>
                         <div class="radio">
                             <label class="no-padding">
-                                <input type="radio" name="status" value="0"{{ group.getStatus is defined and group.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
+                                <input type="radio" name="status" value="0"{{ group.getStatus is defined and group.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = 'Vô hiệu hóa' %}
                             </label>
                         </div>
                     </div>
@@ -96,12 +96,12 @@
             </div>
             <div class="form-group">
                 <label>{% lang attribute_group_select_module = 'Chọn module' %}</label>
-                <p class="help-block">{% lang attribute_module_help = "Chọn module sử dụng nhóm thuộc tính này. Lưu ý: chỉ những module được kích hoạt cho public mới xuất hiện ở đây." %}</p>
+                <p class="help-block">{% lang attribute_module_help = 'Chọn module sử dụng nhóm thuộc tính này. Lưu ý: chỉ những module được kích hoạt cho public mới xuất hiện ở đây.' %}</p>
                 <div class="row">
                     {% if modules is empty and virtuals is empty %}
                     <div class="col-md-12">
                         <div class="callout callout-danger">
-                            <h4>{% lang attribute_no_module = "Không có module nào để áp dụng nhóm thuộc tính" %}</h4>
+                            <h4>{% lang attribute_no_module = 'Không có module nào để áp dụng nhóm thuộc tính' %}</h4>
                             <p>{% lang attribute_no_module_hint = "Các module áp dụng phải được <strong>kích hoạt public</strong> đối với <a href='%s%s?vs=module' target='_blank'>module gốc</a> và <strong>trạng thái kích hoạt</strong> đối với <a href='%s%s?vs=virtual' target='_blank'>module ảo</a>" BASE_URL BASE_ADMIN BASE_URL BASE_ADMIN %}.</p>
                         </div>
                     </div>
@@ -142,7 +142,7 @@
 {% if not edit %}
 {% include 'partials/slug.tpl' %}
 {% endif %}
-<script type="text/javascript">
+<script>
 $('#add-child').click(function(){
     var item = $('#children-container .child-item:first').clone();
     item.find('input').each(function(){ $(this).val('') });

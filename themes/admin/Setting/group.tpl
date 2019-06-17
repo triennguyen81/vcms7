@@ -13,29 +13,41 @@
 {% if firstGroup %}
     {% set group = firstGroup %}
 
-    {% if group.list_settings %}
-        {% include 'Setting/form_update.tpl' %}
-    {% endif %}
+    <div class="col-md-6">
+        {% if group.list_settings %}
+            {% include 'Setting/form_update.tpl' %}
+        {% endif %}
 
-    {% for group in firstGroup.list_groups_lv2 %}
-        {% include 'Setting/form_update.tpl' %}
-    {% endfor %}
+        {% for group in firstGroup.list_groups_lv2 %}
+            {% if loop.index is even %}
+                {% include 'Setting/form_update.tpl' %}
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    <div class="col-md-6">
+        {% for group in firstGroup.list_groups_lv2 %}
+            {% if loop.index is odd %}
+                {% include 'Setting/form_update.tpl' %}
+            {% endif %}
+        {% endfor %}
+    </div>
 {% endif %}
 
 {% endblock body %}
 {% block custom_js %}
-<script type="text/javascript">
+<script>
 var rteHeight = 200;
 </script>
-{% include 'partials/rte.tpl' %}
-{% include 'partials/filer.tpl' %}
+
+{% include 'File/Input/container.js.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}bootstrap-number-input/bootstrap-number-input.js"></script>
-<script type="text/javascript">
+<script>
 $(document).ready(function(){
     $('.setting_number').bootstrapNumber();
 
     $('.quick_update_single').click(function(){
-        blockPage();
+        $vsAdmin.blockPage();
 
         var key = $(this).val();
         var value = $('#' + key).val();
@@ -60,12 +72,12 @@ $(document).ready(function(){
             notie.alert(3, "Request failed: " + textStatus, 3);
         });
 
-        unBlockPage();
+        $vsAdmin.unblockPage();
     });
 });
 
 function quickUpdateSingle(key, value) {
-    blockPage();
+    $vsAdmin.blockPage();
 
     var request = $.ajax({
         url: "{{ MODULE_URL }}UpdateSingle",
@@ -87,7 +99,7 @@ function quickUpdateSingle(key, value) {
         notie.alert(3, "Request failed: " + textStatus, 3);
     });
 
-    unBlockPage();
+    $vsAdmin.unblockPage();
 }
 </script>
 {% endblock custom_js %}

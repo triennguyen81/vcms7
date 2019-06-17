@@ -1,10 +1,7 @@
-{% set pagingURL = BASE_URL~REQUEST.vs %}
-
-{% if paramString is not empty %}
-    {% set pagingURL = pagingURL~"&"~paramString|join('&') %}
-{% endif %}
-
-{% if paging.total %}
+{% if pagingURL is empty %}{% set pagingURL = BASE_URL~REQUEST.vs %}{% endif %}
+{% if PAGING.getParameterString is not empty %}{% set pagingURL = pagingURL~"&"~PAGING.getParameterString|join('&') %}{% endif %}
+{% set pagingElements = PAGING.getElements %}
+{% if pagingElements.total %}
     {{ LANG.t('global_paging_no',"Trang") }} {{ paging.current }}/{{ paging.total }} {{ LANG.t('global_paging_total',"Tổng số trang") }}
     <ul class="pagination pull-right" style="margin: 2px 0px;">
         {% if paging.first %}<li class="paginate_button"><a href="{{ pagingURL }}&page={{ paging.first }}">{{ LANG.t('global_paging_first',"Trang đầu") }}</a></li>{% endif %}
@@ -13,10 +10,10 @@
         {% if paging.last %}<li class="paginate_button"><a href="{{ pagingURL }}&page={{ paging.last }}">{{ LANG.t('global_paging_last',"Trang cuối") }}</a></li>{% endif %}
     </ul>
 {% else %}
-    {% if paging %}
+    {% if pagingElements %}
         <ul class="pagination pull-right" style="margin: 2px 0px;">
             {% set currentpage = REQUEST.get('page') %}
-            {% for key,page in paging %}
+            {% for key,page in pagingElements %}
                 {% if key=='first' %}
                     <li class="paginate_button{% if currentpage== 1%} active{% endif %}"><a title="{{ LANG.t('global_paging_first',"Trang đầu") }}" href="{{ pagingURL }}">&lt;&lt;</a></li>
                 {% elseif key=='last' %}

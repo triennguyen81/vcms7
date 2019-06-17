@@ -1,5 +1,5 @@
 {% extends 'layout.tpl' %}
-{% block header %}{% lang language_index_header = "Quản lý ngôn ngữ" %} {% endblock %}
+{% block header %}{% lang language_index_header = 'Quản lý ngôn ngữ' %} {% endblock %}
 {% block body %}
 {% if not edit %}
     {% hasperm 'language/add' %}
@@ -14,8 +14,7 @@
     {% include 'Language/form.import.tpl' %}
 {% endblock %}
 {% block custom_js %}
-{% include 'partials/setStatus.tpl' %}
-<script type="text/javascript">
+<script>
 $('#modal-import').on('show.bs.modal', function (event) {
     var button = $(event.relatedTarget) // Button that triggered the modal
     var id = button.data('id') // Extract info from data-* attributes
@@ -28,7 +27,7 @@ $('#modal-import').on('show.bs.modal', function (event) {
 });
 $('#frm-import').submit(function(){
     if($('#import-file').val()=='') {
-        $('#file-msg').html("{% lang language_import_file_empty = "Bạn chưa chọn file nào để upload" %}");
+        $('#file-msg').html("{% lang language_import_file_empty = 'Bạn chưa chọn file nào để upload' %}");
         return false;
     }
 });

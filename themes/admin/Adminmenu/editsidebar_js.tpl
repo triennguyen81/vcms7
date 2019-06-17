@@ -1,5 +1,5 @@
 <script src="{{ VENDOR_THEME_URL }}jquery-sortable-lists/jquery-sortable-lists.min.js"></script>
-<script type="text/javascript">
+<script>
 // Drag & drop
 var options = {
     placeholderClass: 'menu-item-placeholder',
@@ -54,7 +54,7 @@ var options = {
         });
         $.post( url, { item_id: menuitem.id, parent_id: menuitem.parentId, order: menuitem.order }, function(msg) {
           if(msg == 'true') {
-              var successMsg = '{% lang noedit adminmenu_move_success = "Vị trí mới đã được lưu" %}';
+              var successMsg = '{% lang noedit adminmenu_move_success = 'Vị trí mới đã được lưu' %}';
               notie.alert(1,successMsg,3);
           }
           else {

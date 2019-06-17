@@ -4,7 +4,7 @@
  * @category Library
  * @package Module
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 class VSModule extends VSModelBackend
@@ -33,10 +33,10 @@ class VSModule extends VSModelBackend
 
     private static $__instance = null;
 
-    public function getByClass($className = "")
+    public function getByClass($className = '')
     {
         if (empty($className)) {
-            throw new VSException(__METHOD__ . " - Class name cannot be empty");
+            throw new VSException(__METHOD__ . ' - Class name cannot be empty');
         }
 
         $data = $this->get(array(), array($this->_fieldPrefix . 'class' => $className));
@@ -49,22 +49,6 @@ class VSModule extends VSModelBackend
         $this->_items[$module->getId()] = $module;
 
         return $module;
-    }
-
-    /**
-     * Get module URI with specified class name
-     * @param $className (string) - Specified class name to get module URI.
-     * @return string - URI of module.
-     */
-    public static function getURI($className = "")
-    {
-        $moduleName = self::parse($className);
-
-        if (defined('VS_ADMIN')) {
-            return VS_URI . strtolower($moduleName);
-        }
-
-        return strtolower($moduleName);
     }
 
     /**
@@ -101,7 +85,8 @@ class VSModule extends VSModelBackend
      * Parse an object or class name to module name.
      * @return string - Module name.
      */
-    public static function parseModuleName($object) {
+    public static function parseName($object)
+    {
         // Identify class name
         if (is_object($object)) {
             $className = get_class($object);
@@ -119,14 +104,15 @@ class VSModule extends VSModelBackend
      */
     public static function parse($className = '', $forceBackend = false)
     {
-        return ucfirst(VSString::replace($className,array(
+        return VSString::ucFirst(VSString::replace($className, [
             VS,
             INSTALL,
             BACKEND,
             FRONTEND,
             CONTROLLER,
             MODEL,
-            ENTITY)));
+            ENTITY])
+        );
     }
 
     /**
@@ -166,17 +152,17 @@ class VSModule extends VSModelBackend
      * @param $moduleClass (string) - Module name to check.
      * @return boolean - result if module is valid for public.
      */
-    public static function publicCheck($moduleClass = "")
+    public static function publicCheck($moduleClass = '')
     {
         if (empty($moduleClass)) {
             return false;
         }
 
         $result = self::getInstance()->count(
-            self::getInstance()->_fieldPrefix . "class=" .
+            self::getInstance()->_fieldPrefix . 'class=' .
             self::getInstance()->doQuote(ucfirst($moduleClass)) .
-            " AND " . self::getInstance()->_fieldPrefix . "is_public=1" .
-            " AND " . self::getInstance()->_fieldPrefix . "status=1"
+            ' AND ' . self::getInstance()->_fieldPrefix . 'is_public=1' .
+            ' AND ' . self::getInstance()->_fieldPrefix . 'status=1'
         );
 
         if ($result > 0) {
@@ -191,26 +177,46 @@ class VSModule extends VSModelBackend
      * @param $moduleClass (string) - Module name to check.
      * @return boolean - result if module is istalled.
      */
-    public static function checkInstall($moduleClass = "")
+    public static function checkInstall($moduleClass = '')
     {
         // Absolutely false if module class is empty
         if (empty($moduleClass)) {
             return false;
         }
 
-        if(isset(self::$_installed[$moduleClass])) return self::$_installed[$moduleClass];
+        if (isset(self::$_installed[$moduleClass])) {
+            return self::$_installed[$moduleClass];
+        }
 
         $result = false;
         $static = self::getInstance();
 
         $count = $static->count(
-            $static->_fieldPrefix . "class=" . $static->doQuote(ucfirst($moduleClass)));
+            $static->_fieldPrefix . 'class=' . $static->doQuote(ucfirst($moduleClass)));
 
-        if ($count > 0) $result = true;
+        if ($count > 0) {
+            $result = true;
+        }
 
         self::$_installed[$moduleClass] = $result;
 
         return $result;
+    }
+
+    /**
+     * Checking if a module is exist (both real and virtual)
+     * @param  string $moduleClass [description]
+     * @return [type]              [description]
+     */
+    public static function checkExist($moduleClass = '')
+    {
+        $real = self::getInstance()->checkInstall($moduleClass);
+
+        if (!$real) {
+            return VSVirtual::getInstance()->hasModule($moduleClass);
+        }
+
+        return $real;
     }
 
     /**

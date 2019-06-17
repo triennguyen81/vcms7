@@ -4,7 +4,7 @@
  * @category Module
  * @package Article
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.5
  * @since VCMS 7.0, Article 1.0
  */
@@ -29,21 +29,62 @@ class VSArticleBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model         = VSModel::getInstance()->load($this);
-        $this->modelCategory = VSModel::getInstance()->load("VSCategoryModel");
+        $this->model         = VSModel::load($this);
+        $this->modelCategory = VSModel::load('VSCategoryModel');
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý bài viết'), $link);
         $this->view->addGlobal('hasProduct', VSModule::checkInstall('product'));
     }
 
+    public function postReplace()
+    {
+        $from = $this->request->post('from');
+        $to   = $this->request->post('to');
+
+        try {
+            $this->model->start();
+            $rowNumber = $this->model->replace($from, $to);
+            $this->model->end();
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('article_replace_success', 'Bạn đã thay thế toàn bộ <b>%s</b> sang <b>%s</b> cho <b>%d</b> bài viết thành công!'),
+                $from, $to, $rowNumber
+            ));
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+        }
+        VSRedirect::to(VSRequest::referrer());
+    }
+
+    public function suggest()
+    {
+        $keyword = $this->request->get('keyword');
+        $page    = $this->request->get('page');
+
+        if (strlen($keyword) < 3) {
+            return VSJson::response([]);
+        }
+
+        $articles = $this->model->suggest($keyword);
+
+        $result = [];
+        foreach ($articles as $article) {
+            $a['id']   = $article->getId();
+            $a['text'] = $article->getTitle();
+            $result[]  = $a;
+        }
+
+        VSJson::response($result);
+    }
+
     public function postMigrate()
     {
-        $moduleClass = VSString::toUpper($this->request->post('to_module'));
+        $moduleClass = $this->request->post('to_module');
         $articleIds  = $this->request->get('chkId');
 
         try {
-            $moduleName = $this->lang->t('article_module_name', "Bài viết");
+            $moduleName = $this->lang->t('article_module_name', 'Bài viết');
             $module     = VSVirtual::getInstance()->getByClass($moduleClass);
             if (false !== $module) {
                 $moduleName = $module->getName();
@@ -51,12 +92,12 @@ class VSArticleBackendController extends VSControllerBackend
 
             $quantity = $this->model->migrate($moduleClass, $articleIds);
 
-            $msg = sprintf($this->lang->t('article_migrate_success', "Chuyển %d bài viết sang module [%s - %s] thành công"),
+            $msg = sprintf($this->lang->t('article_migrate_success', 'Chuyển %d bài viết sang module [%s - %s] thành công'),
                 $quantity, $moduleClass, $moduleName);
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
             VSRedirect::to($moduleClass);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         VSRedirect::to(VSRequest::referrer());
@@ -64,16 +105,16 @@ class VSArticleBackendController extends VSControllerBackend
 
     public function modules()
     {
-        $result = array('status' => true);
+        $result = ['status' => true];
 
         try {
-            $virtualModel = VSModel::getInstance()->load("Virtual");
-            $modules      = $virtualModel->getByParentClass("Article");
+            $virtualModel = VSModel::load('Virtual');
+            $modules      = $virtualModel->getByParentClass('Article');
 
-            $data       = array();
+            $data       = [];
             $moduleName = VSString::toLower(VSRequest::vs(0));
             if ($moduleName != 'article') {
-                $data['article'] = $this->lang->t('article_module_name', "Bài viết");
+                $data['article'] = $this->lang->t('article_module_name', 'Bài viết');
             }
 
             foreach ($modules as $id => $module) {
@@ -93,31 +134,20 @@ class VSArticleBackendController extends VSControllerBackend
         VSJson::response($result);
     }
 
-    public function postMigrateModule()
-    {
-
-    }
-
     /**
      * Delete a related article from an object.
      */
-    public function deleteRelated()
+    public function postDeleteRelated()
     {
-        $objectId   = $this->request->vs(2);
-        $objectType = $this->request->get('type');
-        $relatedId  = $this->request->get('article_id');
+        VSJson::process(function () {
+            $objectId   = $this->request->post('object_id');
+            $objectType = VSVirtual::translateModule($this->request->post('object_type'));
+            $relatedId  = $this->request->post('article_id');
 
-        $result = array('status' => true, 'message' => '');
-
-        try {
-            $this->model->deleteRelated($objectType, $objectId, array($relatedId));
-            $response['message'] = $this->lang->t('article_delete_related_success', "Xoá bài viết liên quan thành công!");
-        } catch (VSException $e) {
-            $response['status']  = false;
-            $response['message'] = $e->message();
-        }
-
-        VSJson::response($response);
+            $this->model->start();
+            $this->model->deleteRelated($objectType, $objectId, [$relatedId]);
+            $this->model->end();
+        });
     }
 
     /**
@@ -135,17 +165,16 @@ class VSArticleBackendController extends VSControllerBackend
             $template = $customTemplate;
         }
 
-        $articleImgs = VSFile::getInstance()->getRepresentative('Article', VSArray::keys($items));
+        VSFileHandler::requestFeatured('Article', VSArray::keys($items));
 
         $this->view->render($template, array(
-            'items'       => $items,
-            'articleImgs' => $articleImgs,
-            'ajax'        => true,
+            'articleItems' => $items,
+            'ajax'         => true,
         ));
     }
 
     /**
-     * Listing products action to add to somewhere (an HTML container).
+     * Listing articles action to add to somewhere (an HTML container).
      */
     public function selectList()
     {
@@ -156,23 +185,25 @@ class VSArticleBackendController extends VSControllerBackend
         $filters['paging']     = true;
 
         try {
-            // Flag to get all article, no virtual module filter
-            $this->model->virtualFilter = false;
-            $articles                   = $this->model->getAll($filters);
-            // $categories = $this->modelCategory->getModuleCategories('Article');
+            if (!isset($filters['module']) || empty($filters['module'])) {
+                // Flag to get all article, no virtual module filter
+                $this->model->virtualFilter = false;
+            }
+
+            $articles = $this->model->getAll($filters);
+            // $categories = $this->modelCategory->getByModule('Article');
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
-        $articleImgs = VSFile::getInstance()->getRepresentative('Article', array_keys($articles));
+        VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
 
         // Get virtual modules to filter
-        $modelVirtual = VSModel::getInstance()->load("Virtual");
+        $modelVirtual = VSModel::load('Virtual');
         $modules      = $modelVirtual->getByParentClass('Article');
 
         $this->view->render('Article/list.select', array(
             'articles'    => $articles,
-            'articleImgs' => $articleImgs,
             'containerId' => $containerId,
             'modules'     => $modules,
             // 'categories'  => $categories,
@@ -196,88 +227,282 @@ class VSArticleBackendController extends VSControllerBackend
 
     public function create()
     {
-        $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+        $categories = [];
 
-        $this->view->renderWithFile('Article/form', array(
+        if (VSSetting::s(VSRequest::vs(0) . '_show_categories', 1)) {
+            $categories = $this->modelCategory->getByModule($this->request->vs(0));
+        }
+
+        $this->view->render('Article/form', array(
             'categories' => $categories,
         ));
     }
 
     public function index()
     {
-        $filters = array(
+        // Permission checking
+        if (!$this->admin->hasPermission(VSRequest::vs(0) . '/all')) {
+            VSRedirect::to('permission/denied');
+        }
+
+        $filters = [
             'author'   => $this->request->get('author'),
-            'sort'     => array($this->request->get('sort') => $this->request->get('order')),
+            'sort'     => [
+                $this->request->get('sort') => $this->request->get('order'),
+            ],
             'category' => $this->request->get('category'),
             'paging'   => true,
-        );
+        ];
+
+        if (VSRequest::get('status') != '') {
+            $filters['status'] = intval(VSRequest::get('status'));
+        }
 
         $list = $this->model->getAll($filters);
 
-        $authorIds = array();
+        $authorIds = [];
         foreach ($list as $article) {
             $authorIds[] = intval($article->getAuthorId());
         }
         $authorIds  = array_unique($authorIds);
-        $adminModel = VSModel::getInstance()->load('Admin');
-        $authors    = $adminModel->getAdmins($authorIds);
-        $users      = $adminModel->getAll(array(
+        $modelAdmin = VSModel::load('Admin');
+        $authors    = $modelAdmin->getAdmins($authorIds);
+        $users      = $modelAdmin->getAll([
             'active' => true,
             'paging' => false,
-        ));
+        ]);
 
-        $this->view->make(array(
-            'list'      => $list,
-            'authors'   => $authors,
-            'users'     => $users,
-            'listFiles' => VSFile::getInstance()->getRepresentative('article', array_keys($list)),
-        ));
+        VSFileHandler::requestFeatured('Article', VSArray::keys($list));
+
+        // Check if article in list are editing by others
+        $actions   = VSAction::load('Article');
+        $actioners = $modelAdmin->getAdmins($actions);
+
+        $this->view->make([
+            'list'         => $list,
+            'authors'      => $authors,
+            'users'        => $users,
+            'actions'      => $actions,
+            'actioners'    => $actioners,
+            'paramsReturn' => VSString::replace(VSURL::serialize(VSArray::removeKeys($this->request->get(), ['page'])), 'vs=', 'return='),
+        ]);
     }
 
-    public function postNew()
+    public function postTakeOverAction()
     {
+        VSJson::process(function () {
+            $articleId = $this->request->post('articleId');
+            // Remove action
+            VSAction::removeById('Article', $articleId);
+
+            $article = $this->model->getItem($articleId);
+            // Saving actions
+            VSAction::save('Article', [$article->getId() => $this->admin->getId()]);
+        });
+    }
+
+    public function postRemoveEditAction()
+    {
+        $articleId = $this->request->post('articleId');
+        // Remove action
+        VSAction::removeById('Article', $articleId);
+    }
+
+    public function postUpdate()
+    {
+        VSJson::process(function () {
+            $result = [
+                'data'        => ['articleId' => 0],
+                'isTakenOver' => false,
+            ];
+
+            $data = $this->request->post();
+            if (!empty($data['title']) || !empty($data['title_tag']) || !empty($data['keyword'])
+                || !empty($data['intro'] || !empty($data['description'] || !empty($data['content'])))) {
+                if (empty($data['title'])) {
+                    $data['title'] = $this->lang->t('article_no_title', 'Chưa có tiêu đề');
+                }
+
+                if (empty($data['slug'])) {
+                    $data['slug'] = VSString::slugify($data['title']);
+                }
+
+                // Not saving files for autosave because it conflict on key contrainst
+                unset($data['files'], $data['attribute_group_select'], $data['article_ids'], $data['articles_categories']);
+
+                $this->model->start();
+                // Id is empty the author is creating new article
+                if (empty($data['id'])) {
+                    // Forcing status is disable for first autosave
+                    $data['status'] = 0;
+                    $articleId      = $result['data']['articleId']      = $this->model->add($data);
+                    $article        = $this->model->getItem($articleId);
+                } else {
+                    $article = clone $this->model->getItem($data['id']);
+                    // Load editing state
+                    $actions = VSAction::load('Article');
+                    // Check if article is editing by another person
+                    if (isset($actions[$article->getId()]) && $this->admin->getId() != $actions[$article->getId()]) {
+                        // Log and archieve
+                        $log = VSLog::save(VSString::format(
+                            $this->lang->t('article_log_edit', 'Bài viết <b>%s (#%d)</b> được chỉnh sửa bởi <b>%s</b>'),
+                            $article->getTitle(), $article->getId(), $this->admin->getFullname()
+                        ), '', $article);
+
+                        $article->addLog($log);
+                        $modelArchieve = VSModel::load($this->model, 'Archieve');
+                        $modelArchieve->save($article);
+                        $result['isTakenOver'] = true;
+
+                        $modelAdmin        = VSModel::load('Admin');
+                        $takener           = $modelAdmin->getItem($actions[$article->getId()]);
+                        $result['takener'] = $takener->getFullname();
+                    } else {
+                        // Not update status with autosave
+                        unset($data['status']);
+                        $updatedArticle = $this->model->edit($data['id'], $data);
+
+                        // if (VSSetting::s('path_auto_add', 1)) {
+                        //     $modelPath = VSModel::load('Path');
+                        //     $modelPath->editPath($article, $updatedArticle);
+                        // }
+                    }
+                }
+                $this->model->end();
+
+                // Saving actions
+                VSAction::save('Article', [$article->getId() => $this->admin->getId()]);
+            }
+
+            return $result;
+        });
+    }
+
+    /**
+     * Save article (add & edit).
+     */
+    public function postSave()
+    {
+        $articleId = $this->request->post('id');
+        if (!empty($articleId)) {
+            $article = $this->model->getItem($articleId);
+        }
+
         $data = $this->validate->run($this->request->post(), array(
             'title' => 'required',
             'slug'  => 'required',
         ), false);
 
-        $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+        $errors = $this->validate->getErrors($this);
 
-        if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
-            $this->view->renderWithFile('Article/form', array(
-                'data'       => $this->model->parseEntity($this->request->post(), 'articles_'),
-                'categories' => $categories,
-            ));
-            return;
-        }
+        if (empty($errors)) {
+            try {
+                $this->model->start();
 
-        $categoryIds = $this->request->post('categories');
-        if (!empty($categoryIds)) {
-            $data['categories'] = $categoryIds;
-        }
-
-        try {
-            $articleId = $this->model->add($data);
-
-            if ($articleId) {
-                if ($listFileIds = $this->request->post('hd_file_article_ids')) {
-                    VSFile::getInstance()->addData($listFileIds, 'article', $articleId);
+                $language     = $this->lang->getContentLanguage();
+                $languageCode = '';
+                if (!$language->isDefault()) {
+                    $languageCode = $language->getCode() . '/';
                 }
 
-                if ($listFileIds = $this->request->post('hd_file_article_docs_ids')) {
-                    VSFile::getInstance()->addData($listFileIds, 'article_docs', $articleId);
+                if (null !== $article) {
+                    // Assign for later use
+                    $oldArticle     = clone $article;
+                    $articleId      = $article->getId();
+                    $updatedArticle = $this->model->edit($articleId, $data);
+                    // Set real path of article
+                    $realPath = $this->request->vs(0) . '/detail/' . $articleId;
+                    // Deleting cache
+                    VSCache::delete($realPath);
+                    // Log and archieve
+                    $log = VSLog::save(VSString::format(
+                        $this->lang->t('article_log_edit', 'Bài viết <b>%s (#%d)</b> được chỉnh sửa bởi <b>%s</b>'),
+                        $article->getTitle(), $article->getId(), $this->admin->getFullname()
+                    ), '', $article);
+
+                    $oldArticle->addLog($log);
+                    $modelArchieve = VSModel::load($this->model, 'Archieve');
+                    $modelArchieve->save($oldArticle);
+
+                    // Get public URL
+                    $publicURL = $languageCode . VSPath::getAlias($realPath, VSPath::NON_REDIRECT);
+                    VSAlert::setSuccess(VSString::format(
+                        $this->lang->t('article_edit_success', 'Bài viết <b>%s (#%d)</b> được cập nhật thành công! <a href=\'%s\' target=\'_blank\'>Xem nội dung ngoài website</a>.'),
+                        $article->getTitle(), $articleId, $publicURL
+                    ));
+
+                    if (VSSetting::s('path_auto_add', 1)) {
+                        $modelPath = VSModel::load('Path');
+                        $modelPath->editPath($article, $updatedArticle);
+                    }
+                } else {
+                    $articleId = $this->model->add($data);
+                    $article   = $this->model->getItem($articleId);
+
+                    $publicURL = $languageCode . VSPath::getAlias($this->request->vs(0) . '/detail/' . $articleId, VSPath::NON_REDIRECT);
+                    VSAlert::setSuccess(VSString::format(
+                        $this->lang->t('article_add_success', 'Thêm bài viết mới <b>%s (#%d)</b> thành công! <a href=\'%s\' target=\'_blank\'>Xem nội dung ngoài website</a>.'),
+                        $data['title'], $articleId, $publicURL
+                    ));
+
+                    VSLog::save(VSString::format(
+                        $this->lang->t('article_log_add', 'Bài viết <b>%s (#%d)</b> được tạo bởi <b>%s</b>'),
+                        $data['title'], $articleId, $this->admin->getFullname()
+                    ), '', $article);
+
+                    // Add article path
+                    if (VSSetting::s('path_auto_add', 1)) {
+                        $modelPath = VSModel::load('Path');
+                        $modelPath->addPath($article);
+                    }
                 }
+
+                // Add & edit both adding new hreflangs if specified
+                if (VSSetting::s('seo_enable_hreflang', 0)) {
+                    $modelSEO = VSModel::load('Seo');
+                    $modelSEO->addHrefLang('Article', $articleId, $data);
+                }
+
+                // Submiting Google
+                // if(VSModule::checkInstall('Seo')) {
+                //     $URL = BASE_URL.$this->lang->getContentLanguage()->getItemSlug().'/'.$article->getItemSlug();
+                //     if(VSGoogleIndexing::updateURL($URL)) {
+                //         VSLog::save(VSString::format(
+                //             $this->lang->t('article_log_add_google_success', 'Bài viết <b><a href="%s">%s (#%d)</a></b> được gửi đến Google index thành công'),
+                //             $URL, $data['title'], $articleId
+                //         ), '', $article);
+                //     }
+                //     else {
+                //         VSLog::save(VSString::format(
+                //             $this->lang->t('article_log_add_google_fail', 'Bài viết <b><a href="%s">%s (#%d)</a></b> được gửi đến Google index thất bại'),
+                //             $URL, $data['title'], $articleId
+                //         ), '', $article);
+                //     }
+                // }
+
+                $this->model->end();
+
+                if (!empty(VSRequest::get('return'))) {
+                    VSRedirect::to(VSURL::base() . VSRequest::get('return') . '&' . VSURL::serialize(
+                        VSArray::removeKeys(VSRequest::get(), ['vs', 'return'])
+                    ));
+                }
+
+                VSRedirect::to(VSRequest::vs(0) . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
+            } catch (VSException $e) {
+                $this->model->back();
+                $errors[] = $e->message();
             }
+        }
 
-            $msg = $this->lang->t('article_add_success', "Thêm Bài viết mới thành công!");
-            $this->setMessage($msg);
-            VSRedirect::to(VSRequest::vs(0) . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
-            $this->view->renderWithFile('Article/form', array(
-                'data'       => $this->model->parseEntity($data, 'articles_'),
-                'list'       => $list,
+        if (!empty($errors)) {
+            VSAlert::setError($errors);
+
+            VSFileHandler::request('Article', $this->request->post('id'));
+            $categories = $this->modelCategory->getByModule($this->request->vs(0));
+
+            $this->view->render('Article/form', array(
+                'article'    => $this->model->parseInput($this->request->post()),
                 'categories' => $categories,
             ));
         }
@@ -285,147 +510,215 @@ class VSArticleBackendController extends VSControllerBackend
 
     public function postSearch()
     {
-        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), ['vs', 'page']));
         VSRedirect::to(VSRequest::vs(0) . '/search&' . $paramsString);
     }
 
     public function search()
     {
-        $title = $this->request->get('title');
-        // Other filters
-        $extra = array(
-            'author' => $this->request->get('author'),
-            'from'   => $this->request->get('from'),
-            'to'     => $this->request->get('to'),
-        );
+        $title               = VSRequest::get('title');
+        $cateIds             = VSRequest::get('categories');
+        $extra               = [];
+        $searchingCategories = [];
+
+        if (!empty($cateIds)) {
+            foreach ($cateIds as $k => $id) {
+                if (!VSNumber::valid($id)) {
+                    unset($cateIds[$k]);
+                }
+            }
+
+            $searchingCategories = $this->modelCategory->getByIds($cateIds);
+        }
+
+        if (!empty(VSRequest::get('author'))) {
+            $extra['author'] = VSRequest::get('author');
+        }
+
+        if (!empty(VSRequest::get('from'))) {
+            $extra['from'] = VSRequest::get('from');
+        }
+
+        if (!empty(VSRequest::get('to'))) {
+            $extra['to'] = VSRequest::get('to');
+        }
 
         try {
-            if (VSSetting::s('article_separated_virtual_search', 1)) {
+            if (VSSetting::s('article_separated_virtual_search', 1) && (!empty($title) || !empty($cateIds))) {
                 $extra['virtual'] = $this->request->vs(0);
             }
 
-            $list = $this->model->search($title, array(), $extra);
+            $list = $this->model->search($title, $cateIds, $extra);
 
-            $adminModel = VSModel::getInstance()->load('Admin');
+            $categories          = $this->modelCategory->getByModule(VSRequest::vs(0));
+            $modelCategoryObject = VSModel::load($this->modelCategory, 'Object');
+            $modelCategoryObject->mapItems($list, $categories);
+
+            $modelAdmin = VSModel::load('Admin');
             if (!empty($list)) {
                 // Get authors
-                $authorIds = array();
+                $authorIds = [];
                 foreach ($list as $article) {
                     $authorIds[] = intval($article->getAuthorId());
                 }
                 $authorIds = array_unique($authorIds);
-                $authors   = $adminModel->getAdmins($authorIds);
+                $authors   = $modelAdmin->getAdmins($authorIds);
             }
 
-            $users = $adminModel->getAll(array(
+            $users = $modelAdmin->getAll(array(
                 'paging' => false,
             ));
 
-            $this->view->renderWithFile('article/index', array(
-                'list'      => $list,
-                'authors'   => $authors,
-                'users'     => $users,
-                'listFiles' => VSFile::getInstance()->getRepresentative('article', array_keys($list)),
+            VSFileHandler::requestFeatured('Article', VSArray::keys($list));
+
+            $this->view->render('article/index', array(
+                'list'                => $list,
+                'authors'             => $authors,
+                'users'               => $users,
+                'searchingCategories' => $searchingCategories,
+                'paramsReturn'        => VSString::replace(VSURL::serialize(VSArray::removeKeys($this->request->get(), ['page'])), 'vs=', 'return='),
             ));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('article');
         }
     }
 
+    public function revertArchieve()
+    {
+        try {
+            $archieveId       = $archieveId       = $this->request->vs(2);
+            $modelArchieve    = VSModel::load($this->model, 'Archieve');
+            $archievedArticle = $modelArchieve->getItem($archieveId);
+
+            $article = $this->model->getItem($archievedArticle->getArticleId());
+
+            $this->model->start();
+            $this->model->edit($archievedArticle->getArticleId(), [
+                'title'       => $archievedArticle->getTitle(),
+                'slug'        => $article->getSlug(),
+                'intro'       => $archievedArticle->getIntro(),
+                'content'     => $archievedArticle->getContent(),
+                'title_tag'   => $archievedArticle->getTitleTag(),
+                'keyword'     => $archievedArticle->getKeyword(),
+                'description' => $archievedArticle->getDescription(),
+            ]);
+
+            // Log and archieve
+            $log = VSLog::save(VSString::format(
+                $this->lang->t('article_log_archieve_revert', 'Bài viết <b>%s (#%d)</b> được phục hồi bởi <b>%s</b> với phiên bản <b>#%d</b>'),
+                $archievedArticle->getTitle(), $archievedArticle->getArticleId(), $this->admin->getFullname(), $archievedArticle->getId()
+            ), '', 'Article', $archievedArticle->getArticleId());
+
+            $this->model->end();
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('article_archieve_revert_sucess', 'Bài viết <b>%s (#%d)</b> được phục hồi thành công với phiên bản <b>#%d</b>'),
+                $archievedArticle->getTitle(), $archievedArticle->getArticleId(), $archievedArticle->getId()
+            ));
+        } catch (VSExeption $e) {
+            VSAlert::setError($e->message());
+        }
+
+        VSRedirect::to($this->request->vs(0) . '/edit/' . $archievedArticle->getArticleId() . '&return=' . $this->request->get('return'));
+    }
+
+    public function viewArchieve()
+    {
+        try {
+            $archieveId       = $this->request->vs(2);
+            $modelArchieve    = VSModel::load($this->model, 'Archieve');
+            $archievedArticle = $modelArchieve->getItem($archieveId);
+        } catch (VSExeption $e) {
+
+        }
+
+        $this->view->render('Article/archieve', [
+            'archievedArticle' => $archievedArticle,
+        ]);
+    }
+
+    /**
+     * Edit form.
+     */
     public function edit()
     {
-        $id = intval($this->request->vs(2));
+        $articleId = intval($this->request->vs(2));
 
         try {
-            $data       = $this->model->getItem($id);
-            $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
-            $arrData    = array(
-                'categories'      => $categories,
-                'data'            => $data,
-                'edit'            => true,
-                'listFiles'       => VSFile::getInstance()->getDataByListIds('article', $id),
-                'listArticleDocs' => VSFile::getInstance()->getDataByListIds('article_docs', $id),
+            $article = $this->model->getItem($articleId);
+
+            // Permission checking
+            if (!$this->admin->hasPermission(VSRequest::vs(0) . '/editAll') && $this->admin->getId() != $article->getAuthorId()) {
+                VSRedirect::to('permission/denied');
+            }
+
+            $categories = [];
+            if (VSSetting::s(VSRequest::vs(0) . '_show_categories', 1)) {
+                $categories = $this->modelCategory->getByModule($this->request->vs(0));
+            }
+
+            $data = array(
+                'categories' => $categories,
+                'article'    => $article,
             );
 
-            if (VSSetting::s(VSRequest::vs(0) . "_has_related_product", 0)
-                && VSModule::checkInstall("Product")) {
-                // Get product images
-                $arrData['productImgs'] = VSFile::getInstance()->getRepresentative("Product", VSArray::keys($data->products()));
+            if (!empty(VSRequest::get('return'))) {
+                $data['paramsReturn'] = VSURL::serialize(VSArray::removeKeys($this->request->get(), ['vs', 'page']));
             }
 
-            if (VSSetting::s(VSRequest::vs(0) . '_has_related_article', 0)) {
-                // get related article images
-                $arrData['articleImgs'] = VSFile::getInstance()->getRepresentative('Article', VSArray::keys($data->articles()));
+            if (VSSetting::s('seo_enable_hreflang', 0)) {
+                $modelSEO          = VSModel::load('Seo');
+                $data['hreflangs'] = $modelSEO->getHrefLang($article);
             }
 
-            $this->view->renderWithFile('Article/form', $arrData, $id);
+            VSFileHandler::request('Article', $article->getId());
+            VSFileHandler::requestFeatured('Product', VSArray::keys($article->products()));
+
+            // Check if any other person editing
+            $actions = VSAction::load('Article');
+            if (isset($actions[$article->getId()]) && $this->admin->getId() != $actions[$article->getId()]) {
+                try {
+                    $modelAdmin            = VSModel::load('Admin');
+                    $data['editingPerson'] = $modelAdmin->getItem($actions[$article->getId()]);
+                } catch (VSException $e) {
+                    // Remove action
+                    VSAction::removeById('Article', $article->getId());
+                }
+            } else {
+                // Saving actions
+                VSAction::save('Article', [$article->getId() => $this->admin->getId()]);
+            }
+
+            $this->view->render('Article/form', $data);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to(VSRequest::vs(0));
         }
     }
 
-    public function postEdit()
+    public function suggestCategories()
     {
-        $list       = $this->model->getAll();
-        $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+        $keyword = $this->request->get('keyword');
 
-        // $this->validate->filterRules(array(
-        //     'content' => 'basic_tags',
-        // ));
-
-        $data = $this->validate->run($this->request->post(), array(
-            'title' => 'required',
-            'slug'  => 'required',
-        ), false);
-
-        if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
-            $this->view->renderWithFile('Article/form', array(
-                'data'       => $this->model->parseEntity($this->request->post(), 'articles_'),
-                'list'       => $list,
-                'categories' => $categories,
-                'edit'       => true,
-            ));
-            return;
+        if (strlen($keyword) < 3) {
+            return [];
         }
 
-        $categoryIds = $this->request->post('categories');
-        if (!empty($categoryIds)) {
-            $data['categories'] = $categoryIds;
+        $rootCategory = $this->modelCategory->getModuleRoot(VSRequest::vs(0));
+        $categories   = $this->modelCategory->suggest($keyword, '', VSSetting::s(VSRequest::vs(0) . '_suggest_categories_limit', 10), $rootCategory);
+        $result       = [[
+            'id'   => $rootCategory->getId(),
+            'text' => $this->lang->t('category_root_title', 'Danh mục gốc'),
+        ]];
+
+        foreach ($categories as $cate) {
+            $result[] = [
+                'id'   => $cate->getId(),
+                'text' => $cate->getTitle(),
+            ];
         }
 
-        $id    = $this->request->post('id');
-        $title = $this->request->post('title');
-
-        try {
-            $this->model->edit($id, $data);
-
-            if ($id) {
-                if ($listFileIds = $this->request->post('hd_file_article_ids')) {
-                    VSFile::getInstance()->addData($listFileIds, 'article', $id);
-                }
-
-                if ($listFileIds = $this->request->post('hd_file_article_docs_ids')) {
-                    VSFile::getInstance()->addData($listFileIds, 'article_docs', $id);
-                }
-            }
-
-            $publicURL = $this->request->vs(0) . "/detail/" . $id;
-            $msg       = sprintf(
-                $this->lang->t('article_edit_success', "Bài viết %s (#%d) được cập nhật thành công! <a href=\"%s\" target=\"_blank\">Xem nội dung ngoài website</a>."),
-                $title, $id, $publicURL);
-            $this->setMessage($msg);
-            VSRedirect::to(VSRequest::vs(0) . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
-            $this->view->renderWithFile('Article/form', array(
-                'data'       => $this->model->parseEntity($data, 'articles_'),
-                'list'       => $list,
-                'categories' => $categories,
-                'edit'       => true,
-            ), $id);
-        }
+        VSJson::response($result);
     }
 }

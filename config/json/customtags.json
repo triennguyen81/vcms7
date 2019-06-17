@@ -5,5 +5,13 @@
     "img": "Image",
     "taginput": "Taginput",
     "tag": "Tag",
-    "comment":"Comment"
+    "comment":"Comment",
+    "event":"Event",
+    "fileinput":"FileInput",
+    "file":"File",
+    "js":"JS",
+    "jsoutput": "JSOutput",
+    "css":"CSS",
+    "cssoutput": "CSSOutput",
+    "critical": "Critical"
 }

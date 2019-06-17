@@ -1,5 +1,5 @@
 {% if promotion.typeEntity.getType != constant("VSPromotionCouponCodeType::MULTI_CODE") %}
-<script type="text/javascript">
+<script>
 $('#coupon-code-limit').change(function() {
     var ccid = $(this).data('coupon-code-id');
 
@@ -19,7 +19,7 @@ $('#coupon-code-limit').change(function() {
 {% include 'partials/editable.tpl' %}
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/datatables/jquery.dataTables.min.js" type="text/javascript"></script>
 {#<script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/datatables/dataTables.bootstrap.min.js" type="text/javascript"></script>#}
-<script type="text/javascript">
+<script>
 $(document).ready(function() {
     $('.select_collaborator').select2({
         ajax: {
@@ -89,3 +89,17 @@ $('#couponCodeTable select[name="collaborators"]').change(function() {
 });
 </script>
 {% endif %}
+<script>
+initPromotionProducts();
+function initPromotionProducts() {
+    if (($("#promotion-type").val() != {{ constant("VSPromotionType::QUANTITY") }} && 
+    $("#promotion-type").val() != {{ constant("VSPromotionType::PRODUCT_GROUP") }}) || 
+        $('#quantity-type').val() == {{ constant("VSPromotionQuantityType::EACH") }}) {
+        $('#product-list .select').toggle(false);
+    }
+
+    if ($("#promotion-type").val() != {{ constant("VSPromotionType::PRODUCT_GROUP") }}) {
+        $('#product-list .quantity').toggle(false);
+    }
+}
+</script>

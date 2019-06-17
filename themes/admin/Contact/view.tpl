@@ -7,17 +7,31 @@
 	                {% lang contact_view_title = 'Thông tin liên hệ' %}
 	            </h4>
             </div>
-             <div class="box-body">
-             	<h3> {% lang contact_view_name = 'Tên: ' %}{{ data.getName}} </h3>
-             	<p> {% lang contact_view_phone = 'Số điện thoại: ' %}{{ data.getPhone}} </p>
-             	<p> {% lang contact_view_address = 'Địa chỉ: ' %}{{ data.getAddress}} </p>
-             	<p> {% lang contact_view_Email = 'Email: ' %}{{ data.getEmail}} </p>
-             	<p> {% lang contact_view_tit = 'Tiêu đề: ' %}{{ data.getTitle}} </p>
-                <p> {% lang contact_view_content = 'Nội dung: ' %}</p>
-                <p> {{ data.getContent|raw}} </p>
-
+            <div class="box-body">
                 <div class="col-md-12">
-
+                 	<h3>{% lang contact_view_name = 'Tên: ' %}{{ data.getName }}</h3>
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_view_show_path', 1) %}
+                    <p>{% lang contact_view_from = 'Nơi liên hệ' %}: <a href="{{ BASE_URL }}{{ data.getPath }}">{% lang contact_page_title = 'Trang' %} <strong>{{ data.getPageTitle is empty?data.getPath:data.getPageTitle }}</strong></a></p>
+                    {% endif %}
+                 	<p>{% lang contact_view_phone = 'Số điện thoại: ' %}{{ data.getPhone }}</p>
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_view_show_address', 1) %}
+                 	<p>{% lang contact_view_address = 'Địa chỉ: ' %}{{ data.getAddress }}</p>
+                    {% endif %}
+                 	<p>{% lang contact_view_Email = 'Email: ' %}{{ data.getEmail }}</p>
+                 	<p>{% lang contact_view_title = 'Tiêu đề' %}: {{ data.getTitle }} </p>
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_view_show_content', 1) %}
+                        <p> {% lang contact_view_content = 'Nội dung: ' %}</p>
+                    {% endif %}
+                    <p> {{ data.getContent|raw}} </p>
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 0) %}
+                        {% for attr in attributes %}
+                            {% if contact.attribute(attr.getKey) is not empty %}
+                                <p>{{ attr.getPublicTitle }}: {{ data.attribute(attr.getKey) }}</p>
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                <div class="col-md-12">
                     {% if data.getReply %}
                         <h3>{% lang contact_reply_content_title = 'Nội dung trả lời' %}</h3>
                         <div class="editor">

@@ -4,7 +4,7 @@
  * @category Library
  * @package Cookie
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -12,6 +12,8 @@ class VSCookie
 {
     const VS_COOKIE_NAME = "VSTC"; // Viet Solution Tracking Cookie
     const ARRAY_PREFIX = "VSA_";
+
+    private static $__secure = false;
 
     /**
      * Get system cookie value.
@@ -29,6 +31,12 @@ class VSCookie
         $token = self::system();
         if(empty($token)) {
             $token = VSPassword::hash(VSString::random());
+        }
+        // Set cookie secure with request schema
+        self::$__secure = false;
+
+        if(VSString::has(BASE_URL,'https')) {
+            self::$__secure = true;
         }
 
         self::set(self::VS_COOKIE_NAME, $token, 60*24*30);
@@ -77,10 +85,10 @@ class VSCookie
         // Check if value is array
         if(is_array($cookieValue)) {
             $cookieValue = serialize($cookieValue);
-            $cookieName = "VSA_".$cookieName;
+            $cookieName = self::ARRAY_PREFIX.$cookieName;
         }
 
-        return setcookie($cookieName, $cookieValue, $mins, '/', $_SERVER['SERVER_NAME']);
+        return setcookie($cookieName, $cookieValue, $mins, '/', $_SERVER['SERVER_NAME'], self::$__secure);
     }
 
     /**
@@ -89,7 +97,7 @@ class VSCookie
      */
     public static function destroy($cookieName = '')
     {
-        setcookie($cookieName, '', 1, '/', $_SERVER['SERVER_NAME']);
-        setcookie(self::ARRAY_PREFIX.$cookieName, '', 1, '/', $_SERVER['SERVER_NAME']);
+        setcookie($cookieName, '', 1, '/', $_SERVER['SERVER_NAME'], self::$__secure);
+        setcookie(self::ARRAY_PREFIX.$cookieName, '', 1, '/', $_SERVER['SERVER_NAME'], self::$__secure);
     }
 }

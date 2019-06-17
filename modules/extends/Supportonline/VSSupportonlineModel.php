@@ -14,7 +14,7 @@ class VSSupportonlineModel extends VSModelBackend
     {
         parent::__construct();
         $this->_entity      = VSEntity::getInstance()->load($this);
-        $this->__labelModel = VSModel::getInstance()->load('Label');
+        $this->__labelModel = VSModel::load('Label');
     }
 
     public function getItem($id = 0, $reload = false)
@@ -27,7 +27,7 @@ class VSSupportonlineModel extends VSModelBackend
         return $item;
     }
 
-    public function edit($id = 0, $data = array())
+    public function edit($id = 0, $data = [])
     {
         // Beginning transaction
         $this->start();
@@ -46,7 +46,7 @@ class VSSupportonlineModel extends VSModelBackend
     private function __addLabels($itemId, $labelIds)
     {
         try {
-            $this->__labelModel = VSModel::getInstance()->load('Label');
+            $this->__labelModel = VSModel::load('Label');
             $this->__labelModel->setNoCommit();
             $this->__labelModel->addLabels($this, $itemId, $labelIds);
         } catch (VSException $e) {
@@ -55,7 +55,7 @@ class VSSupportonlineModel extends VSModelBackend
         }
     }
 
-    public function add($data = array())
+    public function add($data = [])
     {
         // Beginning transaction
         $this->start();
@@ -77,7 +77,7 @@ class VSSupportonlineModel extends VSModelBackend
         /**
          * Determine condition
          */
-        $where = array($this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
+        $where = [$this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance(]->getContentLanguage()->getCode());
 
        
 
@@ -95,8 +95,8 @@ class VSSupportonlineModel extends VSModelBackend
 
         
 
-        $list     = $this->getPaging($elements);
-        $data = array();
+        $list     = $this->getPagingData($elements);
+        $data = [];
         foreach ($list as $k => $v) {
             $item                         = clone $this->_entity->init($v);
             $data[$item->getId()]         = $item;

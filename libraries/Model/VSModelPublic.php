@@ -4,7 +4,7 @@
  * @category Library
  * @package Model
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -38,4 +38,15 @@ class VSModelPublic extends VSModel
         parent::__construct($this->__db);
     }
 
+    public static function switchDatabase($name = '') {
+        if(empty($name)) return;
+
+        $instance = self::getInstance();
+
+        $host       = VSConfig::getDatabase('host', $name);
+        $database   = VSConfig::getDatabase('database', $name);
+        $username   = VSConfig::getDatabase('username', $name);
+        $password   = VSConfig::getDatabase('password', $name);
+        $instance->__db = VSDatabase::switchDatabase($instance, $host, $database, $username, $password);
+    }
 }

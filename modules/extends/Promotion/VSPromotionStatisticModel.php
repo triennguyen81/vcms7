@@ -4,7 +4,7 @@
  * @category Module
  * @package Promotion
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -58,12 +58,12 @@ class VSPromotionStatisticModel extends VSModelBackend {
          if($promotion->getType() == VSPromotionType::COUPON_CODE) {
              $couponCode = $promotion->typeEntity();
              if($couponCode->getType() == VSPromotionCouponCodeType::PRIVATE_CODE) {
-                 $modelPromotion = VSModel::getInstance()->load("Promotion");
+                 $modelPromotion = VSModel::load("Promotion");
                  // With private code, number of user is the number of coupon code
                  $totalCouponCode = $modelPromotion->countObject($promotion, "User");
                  $couponCode->setLimit($totalCouponCode);
              } else {
-                 $modelLimit = VSModel::getInstance()->load($this,"CouponCode/CouponCodeLimit");
+                 $modelLimit = VSModel::load($this,"CouponCode/CouponCodeLimit");
                  // The method below is already set limit for coupon code
                  $modelLimit->getByCouponCode($couponCode);
              }
@@ -77,7 +77,7 @@ class VSPromotionStatisticModel extends VSModelBackend {
             "ORDER BY o.".$this->_orderPrefix."id DESC";
          $orderData = $this->query($sqlOrder);
 
-         $modelOrder = VSModel::getInstance()->load("Order");
+         $modelOrder = VSModel::load("Order");
          foreach($orderData as $row) {
              $order = $modelOrder->parseEntity($row);
              $stat->addOrder($order);

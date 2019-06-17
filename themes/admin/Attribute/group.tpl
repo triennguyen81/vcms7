@@ -26,24 +26,22 @@
         </div><!-- .box-header -->
         <form id="form_multi_update_attribute_group" action="{{ MODULE_URL }}MultiUpdateGroup" method="post">
         <div class="box-body">
-            {% for group in groups %}
+        {% for group in groups %}
             <div class="col-md-3 group-item">
                 <label><a data-name="title" data-pk="{{ group.getId }}" data-value="{{ group.getTitle }}" data-type="text" data-url="{{ MODULE_URL }}updateGroupField" href="javascript:void(0);" class="editable-text">{{ group.getTitle }}</a></label>
                 <div class="pull-right">
                     <a href="{{ MODULE_URL }}editgroup/{{ group.getId }}" type="button" class="btn btn-xs btn-info"><i class="fa fa-edit"></i></a>
-                    <a href="#" title="{% lang noedit attribute_group_delete_btn = "Xoá nhóm thuộc tính này" %}" data-objact="deletegroup" data-objname="{{ group.getTitle }}" data-objid="{{ group.getId }}" data-toggle="modal" data-target="#modal-confirm" class="btn btn-xs btn-danger"><i class="fa fa-trash"></i></a>
+                    <a href="#" title="{% lang noedit attribute_group_delete_btn = 'Xoá nhóm thuộc tính này' %}" data-url="{{ MODULE_URL }}delete/group/{{ group.getId }}" data-toggle="modal" data-target="#modal-confirm" class="btn btn-xs btn-danger"><i class="fa fa-trash"></i></a>
                 </div>
             </div>
-            {% endfor %}
+        {% endfor %}
         </div><!-- .box-body -->
         </form>
-        <div class="box-footer">
-        </div>
+        <div class="box-footer"></div>
     </div><!-- .box -->
     </div>
 {% endblock %}
 {% block custom_js %}
-{% include 'partials/setStatus.tpl' %}
 {% include 'partials/editable.tpl' %}
 {% include 'partials/confirm.tpl' %}
 {% endblock custom_js %}

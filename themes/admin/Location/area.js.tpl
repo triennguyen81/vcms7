@@ -1,4 +1,4 @@
-<script type="text/javascript">
+<script>
 $('#province').change(function(){
 	appendAreas($(this),$('#district'),'district');
 

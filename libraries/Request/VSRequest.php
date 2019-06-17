@@ -4,19 +4,13 @@
  * @category Library
  * @package Request
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
- * @version 1.0
+ * @copyright 2004-2018 VCMS Group
+ * @version 1.1
  */
-
-require_once VS_VENDOR_PATH . 'crawler_detect' . DS . 'src' . DS . 'Fixtures' . DS . 'AbstractProvider' . PHP_EXT;
-require_once VS_VENDOR_PATH . 'crawler_detect' . DS . 'src' . DS . 'Fixtures' . DS . 'Crawlers' . PHP_EXT;
-require_once VS_VENDOR_PATH . 'crawler_detect' . DS . 'src' . DS . 'Fixtures' . DS . 'Exclusions' . PHP_EXT;
-require_once VS_VENDOR_PATH . 'crawler_detect' . DS . 'src' . DS . 'Fixtures' . DS . 'Headers' . PHP_EXT;
-require_once VS_VENDOR_PATH . 'crawler_detect' . DS . 'src' . DS . 'CrawlerDetect' . PHP_EXT;
 
 use Jaybizzle\CrawlerDetect\CrawlerDetect;
 
-class VSRequest implements VSInterfaceLibrary
+class VSRequest
 {
     private static $__instance = null;
     private static $__vs       = null;
@@ -30,6 +24,9 @@ class VSRequest implements VSInterfaceLibrary
      * @var string
      */
     const OVERRIDE = 'HTTP_X_HTTP_METHOD_OVERRIDE';
+
+    const TRANSPORT_SOCKET = 'Requests_Transport_fsockopen';
+    const TRANSPORT_CURL   = 'Requests_Transport_cURL';
 
     /**
      * An array of trusted proxy IP addresses.
@@ -95,26 +92,6 @@ class VSRequest implements VSInterfaceLibrary
     public function __construct()
     {
         self::__setVS();
-        $this->autoLoader();
-    }
-
-    public function autoLoader()
-    {
-        $vendors = array(
-            'Requests' => VS_VENDOR_PATH . 'Requests' . DS . 'library' . DS . 'Requests' . PHP_EXT,
-        );
-
-        spl_autoload_register(function ($name) use ($vendors) {
-            if (isset($vendors[$name])) {
-                require_once $vendors[$name];
-            }
-
-            switch ($name) {
-                case 'Requests':
-                    Requests::register_autoloader();
-                    break;
-            }
-        });
     }
 
     /**
@@ -143,21 +120,30 @@ class VSRequest implements VSInterfaceLibrary
         if (is_null(self::$__vs)) {
             self::__setVS();
         }
+
         if (empty(self::$__vs[1])) {
             self::$__vs[1] = DEFAULT_ADMIN_ACTION;
         }
+
         if (is_null($index)) {
             return self::$__vsString;
         }
+
         if (!array_key_exists($index, self::$__vs)) {
             return null;
         }
+
+        if ($index == 0) {
+            return VSString::toLower(self::$__vs[$index]);
+        }
+
         return self::$__vs[$index];
     }
 
     private static function __setVS()
     {
         $vsParam = trim(self::get('vs'), "/");
+
         // In public
         if (!defined('VS_ADMIN') && !empty($vsParam)) {
             $vsParam = VSPath::getInstance()->getReal($vsParam);
@@ -237,9 +223,10 @@ class VSRequest implements VSInterfaceLibrary
         if (!empty(self::$__vs)) {
             $moduleName     = self::vs(0) ? self::vs(0) : '';
             $controllerName = ucfirst($moduleName);
-            //echo $controllerName;exit;
+
             return $controllerName;
         }
+
         return null;
     }
 
@@ -257,20 +244,6 @@ class VSRequest implements VSInterfaceLibrary
             return $actionName;
         }
         return null;
-    }
-
-    /**
-     * r
-     * @param string $path
-     * @return string
-     */
-    public static function r($path = '')
-    {
-        if (defined('VS_ADMIN')) {
-            return VSURL::base() . $path;
-        } else {
-            return VSURL::base() . BASE_INDEX . VS_URI . $path;
-        }
     }
 
     /**
@@ -366,7 +339,12 @@ class VSRequest implements VSInterfaceLibrary
      */
     public static function get($key = null, $default = null)
     {
-        return static::lookup($_GET, $key, $default);
+        $result = static::lookup($_GET, $key, $default);
+        if (is_string($result)) {
+            $result = ltrim($result, '/');
+        }
+
+        return $result;
     }
 
     public static function setPost($key, $value = "")
@@ -750,20 +728,7 @@ class VSRequest implements VSInterfaceLibrary
      */
     public static function uri()
     {
-        foreach (static::resolvers() as $key => $resolver) {
-            $key = is_numeric($key) ? $resolver : $key;
-            if (isset($_SERVER[$key])) {
-                if (is_callable($resolver)) {
-                    $uri = $resolver($_SERVER[$key]);
-                    if ($uri !== false) {
-                        return $uri;
-                    }
-
-                } else {
-                    return $_SERVER[$key];
-                }
-            }
-        }
+        return $_SERVER['REQUEST_URI'];
     }
 
     /**

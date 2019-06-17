@@ -4,12 +4,12 @@
  * @category Module
  * @package Label
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
 class VSLabelUsageEntity extends VSEntity {
-    private $__labelIds = array();
+    private $__labelIds = [];
 
     public function isInLabel($id) {
         if(in_array($id,$this->__labelIds)) return true;
@@ -21,7 +21,7 @@ class VSLabelUsageEntity extends VSEntity {
         $this->__labelIds[] = $id;
     }
 
-    public function addLabelIds($ids = array()) {
+    public function addLabelIds($ids = []) {
         $this->__labelIds = array_merge($ids,$this->__labelIds);
     }
     

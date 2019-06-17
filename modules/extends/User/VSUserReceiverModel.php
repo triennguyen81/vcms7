@@ -5,7 +5,7 @@
  * @package User
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @author Binh Dang Quang
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -17,7 +17,7 @@ class VSUserReceiverModel extends VSModelBackend
     protected $_fieldPrefix = 'user_order_receivers_';
 
     public function getByUser(VSUserEntity $user) {
-        $data = $this->get(array(),array(
+        $data = $this->get([],array(
             $this->_fieldPrefix.'user_id' => $user->getId()
         ));
 

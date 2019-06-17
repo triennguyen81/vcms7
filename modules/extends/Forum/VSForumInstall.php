@@ -4,7 +4,7 @@
  * @category Module
  * @package Elearning
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.3
  */
 
@@ -49,7 +49,7 @@ class VSForumInstall extends VSInstaller implements VSInstallerInterface
 
         // Table schema
         $this->_installerData
-        ->setVersion("1.0")
+        ->addVersion("1.0")
         /**
          * Table store topic data. topic can be belong to many categories (using categories)
          */
@@ -100,14 +100,14 @@ class VSForumInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('forum_group_users')
                 ->addColumn('user_id')->setInt(11)->notNull()->addComment('Id bảng users')->unsigned()
                 ->addColumn('group_id')->setInt(11)->notNull()->addComment('Id bảng forum_groups')->unsigned()
-                ->addIndex(array('user_id', 'group_id'))->unique()
+                ->addIndex(['user_id', 'group_id'])->unique()
                 ->addForeignKey('user_id', 'id', 'users')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('group_id', 'id', 'forum_groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
         parent::_init();
     }
 
-    public function createData()
+    public function initData()
     {
 
     }

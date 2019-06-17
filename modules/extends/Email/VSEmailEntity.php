@@ -5,15 +5,20 @@
 
 class VSEmailEntity extends VSEntity
 {
+    private $__groups = [];
 
-    /**
-     * GetInstance
-     * @return $__instance
-     */
-
-    public function __construct()
+    public function addGroup(VSEmailGroupEntity $group)
     {
-
+        $this->__groups[$group->getId()] = $group;
     }
 
+    public function addGroups($groups = [])
+    {
+        $this->__groups += $groups;
+    }
+
+    public function getGroups()
+    {
+        return $this->__groups;
+    }
 }

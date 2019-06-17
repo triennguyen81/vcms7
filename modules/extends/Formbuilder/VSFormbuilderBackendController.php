@@ -4,7 +4,7 @@
  * @category Module
  * @package Formbuilder
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  * @since VCMS 7.4.1, Formbuilder 1.0
  */
@@ -34,7 +34,7 @@ class VSFormbuilderBackendController extends VSControllerBackend {
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this);
-        $this->modelGroup = VSModel::getInstance()->load($this->model,"Group");
+        $this->model = VSModel::load($this);
+        $this->modelGroup = VSModel::load($this->model,"Group");
     }
 }

@@ -4,7 +4,7 @@
  * @category Module
  * @package Email
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -14,27 +14,59 @@ class VSEmailPublicController extends VSControllerPublic
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this);
+
+        $this->model = VSModel::load($this);
+
+        // $moduleName = VSRequest::vs(0);
+        // if (empty($moduleName)) {
+        //     $moduleName = VSString::toLower(VSSetting::s('global_public_default_module', 'email'));
+        // }
+
+        // $this->view->addNav($this->lang->t($moduleName . '_nav', ucfirst($moduleName)), $moduleName);
     }
 
-    public function postIndex()
+    public function index()
     {
-        $data = $this->validate->run($this->request->post(), array(
+        $this->view->make();
+    }
+
+    public function postSubscribe()
+    {
+        $data = $this->validate->run(VSRequest::post(), array(
             'email' => 'required|valid_email',
         ));
 
         $errors = $this->validate->getErrors($this);
 
-        if ($this->model->checkExistEmail($this->request->post('email'))) {
-            $errors[] = $this->lang->t('email_error_email_duplicated', 'Email này đã được đăng ký.');
+        if ($this->model->checkExistEmail(VSRequest::post('email'))) {
+            $groupId = intval(VSRequest::post('group'));
+
+            if (!empty(VSRequest::post('group'))) {
+                $email      = $this->model->getByEmail(VSRequest::post('email'));
+                $groupModel = VSModel::load($this->model, 'Group');
+                $groupModel->addEmailsGroups($groupId, [$email->getId()]);
+
+                VSAlert::setSuccess($message, $this->lang->t('email_add_group_success', 'Đăng ký email nhận bản tin với nhóm thành công'));
+                VSSessionFlash::set('email_subscribe_success_message', $message);
+                VSRedirect::to(VSRequest::referrer());
+            }
+
+            $errors[] = $this->lang->t('email_error_duplicated', 'Email này đã được đăng ký.');
         }
 
-        if(empty($errors)) {
+        if (empty($errors)) {
             try {
                 $this->model->add($data);
 
                 $message = $this->lang->t('email_add_success', 'Đăng ký email nhận tin thành công.');
-                $this->setMessage($message);
+                if(!empty(VSRequest::post('ajax'))) {
+                    VSJson::response([
+                        'status' => true,
+                        'message' => $message
+                    ]);
+                }
+
+                VSAlert::setSuccess($message, $this->lang->t('email_success_title', 'Xin cảm ơn'));
                 VSSessionFlash::set('email_subscribe_success_message', $message);
             } catch (VSException $e) {
                 VSDebug::logError($e->message());
@@ -43,10 +75,38 @@ class VSEmailPublicController extends VSControllerPublic
         }
 
         if (!empty($errors)) {
-            $this->setErrors($errors);
+            if(!empty(VSRequest::post('ajax'))) {
+                VSJson::response([
+                    'status' => false,
+                    'errors' => $errors
+                ]);
+            }
+            VSAlert::setError($errors);
             VSSessionFlash::set('email_subscribe_error_message', $errors);
         }
 
         VSRedirect::to(VSRequest::referrer());
+    }
+
+    public function postUnsubscribe()
+    {
+        VSJson::process(function () {
+            $email = $this->model->getByEmail($this->request->post('email'));
+
+            if (!empty($email)) {
+                $this->model->remove($email->getId());
+
+                $unsubscribeModel = VSModel::load($this->model, 'Unsubscribed');
+                $unsubscribeModel->add(array(
+                    'name'  => $email->getName(),
+                    'email' => $email->getEmail(),
+                    'phone' => $email->getPhone(),
+                ));
+
+                return ['message' => VSString::format($this->lang->t('email_unsubscribe_success', 'Email %s đã được gỡ khỏi danh sách nhận bản tin.'), $email->getEmail())];
+            }
+
+            return ['status' => false, 'message' => $this->lang->t('email_unsubscribe_error_not_exist', 'Email bạn nhập không tồn tại trong danh sách đăng ký')];
+        }, $this->model);
     }
 }

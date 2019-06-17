@@ -5,7 +5,7 @@
  * @category Library
  * @package Exception
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -52,8 +52,16 @@ class VSException extends Exception {
         }
         else $msg = $this->getMessage().": ".$this->getLine();
 
-        if(DEBUG_TRACE) $msg .= $this->getTraceAsString();
+        if(DEBUG_TRACE) $msg .= '<br />'.nl2br($this->getTraceAsString());
 
         return $msg;
+    }
+
+    public static function deprecated($method, $alternate = null, $version = '7.5') {
+        $message = $method.' - This function is deprecated from VCMS '.$version;
+        if(null === $alternate) $message .= 'No need to use this anymore';
+        else $message .= '. Please use '.$alternate.' instead';
+
+        throw new self($message);
     }
 }

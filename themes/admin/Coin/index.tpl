@@ -1,32 +1,32 @@
 {% extends 'layout.tpl' %}
-{% block header %}{% lang user_index_header = "Quản lý tài khoản điểm tín dụng" %} {% endblock %}
+{% block header %}{% lang user_index_header = 'Quản lý tài khoản điểm tín dụng' %} {% endblock %}
 {% block body %}
 <div class="col-md-12">
     <form id="form_multi_update_users" action="{{ MODULE_URL }}MultiUpdate" method="post">
         <div class="box box-info">
             <div class="box-header with-border">
-                <h3 class="box-title">{% lang user_title = "Danh sách tài khoản" %}</h3>
+                <h3 class="box-title">{% lang user_title = 'Danh sách tài khoản' %}</h3>
             </div>
             <div class="box-body">
                 <div class="table-responsive">
                     <div class="col-md-2">
                         <div id="sticker">
-                            <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = "Xóa hết các mục đã chọn" %}">
-                                <i class="fa fa-remove"></i> {% lang global_delete = "Xóa" %}
+                            <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = 'Xóa hết các mục đã chọn' %}">
+                                <i class="fa fa-remove"></i> {% lang global_delete = 'Xóa' %}
                             </button>
                         </div>
                     </div>
                     <table class="table">
                         <tr>
                             <th><input id="chkAllUsers" class="minimal" type="checkbox"></th>
-                            <th><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">#</a></th>
-                            <th>{% lang user_name = "Họ tên" %}</th>
-                            <th>{% lang user_email = "Email" %}</th>
-                            <th>{% lang user_phone = "Số điện thoại" %}</th>
-                            <th><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}&sort=amount{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang coin_amount = "Điểm tín dụng" %}</a></th>
-                            <th><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}&sort=created_at{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang coin_created_date = "Ngày khởi tạo" %}</a></th>
-                            <th style="width: 80px">{% lang global_status = "Trạng thái" %}</th>
-                            <th style="width: 50px">{% lang global_delete = "Xóa" %}</th>
+                            <th><a title="{% lang global_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">#</a></th>
+                            <th>{% lang user_name = 'Họ tên' %}</th>
+                            <th>{% lang user_email = 'Email' %}</th>
+                            <th>{% lang user_phone = 'Số điện thoại' %}</th>
+                            <th><a title="{% lang global_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}&sort=amount{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang coin_amount = 'Điểm tín dụng' %}</a></th>
+                            <th><a title="{% lang global_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}&sort=created_at{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang coin_created_date = 'Ngày khởi tạo' %}</a></th>
+                            <th style="width: 80px">{% lang global_status = 'Trạng thái' %}</th>
+                            <th style="width: 50px">{% lang global_delete = 'Xóa' %}</th>
                         </tr>
                         {% for account in coinAccounts %}
                         <tr>
@@ -37,7 +37,7 @@
                             <td>{{ account.firstParent.getName }}</td>
                             <td>{{ account.firstParent.getEmail }}</td>
                             <td>{{ account.firstParent.getPhone }}</td>
-                            <td title="{% lang coin_edit_amount_title = "Bấm vào điểm để sửa" %}"><a data-max='2000000000' data-title="{% lang coin_max_amount = "Số điểm tối đa" %}: 2,000,000,000" data-name="amount" class="editable-text" data-parse="integer" data-type="number" data-pk="{{ account.getId }}" data-value="{{ account.getAmount }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
+                            <td title="{% lang coin_edit_amount_title = 'Bấm vào điểm để sửa' %}"><a data-max='2000000000' data-title="{% lang coin_max_amount = 'Số điểm tối đa' %}: 2,000,000,000" data-name="amount" class="editable-text" data-parse="integer" data-type="number" data-pk="{{ account.getId }}" data-value="{{ account.getAmount }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
                                 {{ account.getAmount }}</a></td>
                             <td>{{ account.getCreatedAt|date('d/m/Y H:i:s') }}</td>
                             <td id="td-{{ account.getId }}">
@@ -69,11 +69,10 @@
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
-{% include 'partials/setStatus.tpl' %}
 {% include 'partials/editable.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
-<script type="text/javascript">
-initCheckAll('#form_multi_update_users', '#chkAllUsers', '.chkUser');
+<script>
+$vsAdmin.initCheckAll('#form_multi_update_users', '#chkAllUsers', '.chkUser');
 
 jQuery(function ($) {
     $(document).ready(function() {

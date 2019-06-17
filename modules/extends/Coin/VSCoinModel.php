@@ -4,7 +4,7 @@
  * @category Module
  * @package Coin
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -60,7 +60,7 @@ class VSCoinModel extends VSModelBackend
      */
     public function getByUser(VSUserEntity $user)
     {
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_fieldPrefix . 'user_id' => $user->getId(),
         ));
 
@@ -81,10 +81,6 @@ class VSCoinModel extends VSModelBackend
      */
     public function addByOrder(VSOrderEntity $order, VSUserEntity $user)
     {
-        // Starting transaction
-        $this->start();
-        parent::setNoCommit();
-
         // Get user account
         try {
             $account = $this->getByUser($user);
@@ -108,16 +104,14 @@ class VSCoinModel extends VSModelBackend
 
         // Update coin account
         $account->addAmount($coinAmount);
-        $data = $this->parseData($account);
-        parent::edit($account->getId(), $data);
+
+        parent::edit($account->getId(), $account->toArray());
         // Get coin using of order
-        $modelCoinUsing  = VSModel::getInstance()->load($this, 'CoinUsing');
+        $modelCoinUsing  = VSModel::load($this, 'CoinUsing');
         $coinUsing       = $modelCoinUsing->getByOrderId($order->getId());
         $coinUsingAmount = $coinUsing instanceof VSCoinUsingEntity ? $coinUsing->getAmount() : 0;
 
         $this->__modelLog->addByOrder($order, $user, $account, $coinAmount, $coinUsingAmount);
-
-        $this->end();
 
         return $account;
     }
@@ -143,22 +137,22 @@ class VSCoinModel extends VSModelBackend
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
 
-        $this->__modelLog    = VSModel::getInstance()->load($this, "CoinLog");
+        $this->__modelLog    = VSModel::load($this, "CoinLog");
         $this->__valueToCoin = VSSetting::s('coin_value_to_coin', '10000');
         $this->__coinToValue = VSSetting::s('coin_to_value', '5');
     }
 
-    public function getAll($filters = array())
+    public function getAll($filters = [])
     {
-        $elements = array();
+        $elements = [];
         if (isset($filters['sort'])) {
             $elements['order'] = $this->_buildSortQuery($filters['sort']);
         }
 
-        $data = $this->getPaging($elements);
+        $data = $this->getPagingData($elements);
 
-        $coinAccounts = array();
-        $userIds      = array();
+        $coinAccounts = [];
+        $userIds      = [];
         foreach ($data as $row) {
             $coinAccount                         = $this->parseEntity($row);
             $coinAccounts[$coinAccount->getId()] = $coinAccount;
@@ -167,7 +161,7 @@ class VSCoinModel extends VSModelBackend
 
         // Load users for coin acounts
         if (isset($filters['load_users']) && true === $filters['load_users']) {
-            $modelUser = VSModel::getInstance()->load("User");
+            $modelUser = VSModel::load("User");
             $users     = $modelUser->getByIds($userIds);
 
             foreach ($userIds as $coinAccountId => $userId) {

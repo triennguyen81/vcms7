@@ -4,7 +4,7 @@
  * @category Module
  * @package Setting
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.2
  */
 
@@ -28,24 +28,28 @@ class VSSettingInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Cấu hình hệ thống");
-        $this->_setDescription("Module quản lý các thông tin cấu hình trong VCMS");
+        $this->_setTitle('Cấu hình hệ thống');
+        $this->_setDescription('Module quản lý các thông tin cấu hình trong VCMS');
         $this->_setClass($this);
-        $this->_setVersion("1.1"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.4"); // Compatible version of CMS
+        $this->_setVersion('1.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion('7.4'); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
-        // $this->_setDependencies(array('dep1','dep2'));
+        // $this->_setDependencies(['dep1','dep2']);
         parent::__construct();
     }
 
     public function init()
     {
         // Adding menu
-        $this->addMenu('Cấu hình', 'setting/dev')->setIcon('cogs');
+        $this->addMenu('Cấu hình hệ thống', 'setting/dev')->setIcon('cogs')
+        ->addMenu('Tất cả', 'setting/dev')->setIcon('cog')
+        ->addMenu('Cấu hình chung', 'setting/global')->setIcon('cog')
+        ->addMenu('Cấu hình trang chủ', 'setting/home')->setIcon('cog')
+        ;
         // Adding settings
 
         // Table schema
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion('1.0')
             ->addTable('setting_groups')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('parent_id')->setInt(11)->unsigned()->defaultValue(0)->notNull()->addComment('ID cha')
                 ->addColumn('key')->setVarchar(64)->addComment('Mã khóa của nhóm, không có 2 khóa trùng nhau')->notNull()
@@ -64,25 +68,24 @@ class VSSettingInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex('setting_groups_id')
                 ->addForeignKey('setting_groups_id', 'id', 'setting_groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
 
-            ->setVersion("1.1")->addTable('settings')
+            ->addVersion('1.1')->addTable('settings')
                 ->addColumn('title')->setVarchar(255)->addComment('Tiêu đề của cấu hình')
                 ->addColumn('type')->setTinyInt(2)->defaultValue(1)->addComment('Loại cấu hình (1: root dev | 2: admin)')
                 ->addColumn('description')->setVarchar(255)->addComment('Mô tả thông tin cấu hình')
         ;
     }
 
-    public function createData()
+    public function initData()
     {
         VSSetting::s('global_language_default_admin', 'vi');
         VSSetting::s('global_language_default_public', 'vi');
-        VSSetting::s('global_public_email_driver', 'smtp');
-        VSSetting::s('global_public_email_host', 'smtp.gmail.com');
-        VSSetting::s('global_public_email_port', '587');
-        VSSetting::s('global_public_email_from_address', 'cms@vietsol.net');
-        VSSetting::s('global_public_email_from_name', 'Admin');
-        VSSetting::s('global_public_email_encryption', 'tls');
-        VSSetting::s('global_public_email_username', 'cms@vietsol.net');
-        VSSetting::s('global_public_email_password', 'csm@kt2015');
+        VSSetting::s('email_admin_address', 'cms@vietsol.net');
+        VSSetting::s('email_admin_name', 'Viet Solution');
+        VSSetting::s('email_smtp_host', 'smtp.gmail.com');
+        VSSetting::s('email_smtp_port', '587');
+        VSSetting::s('email_smtp_encryption', 'tls');
+        VSSetting::s('email_stmp_username', 'mailer@gmail.com');
+        VSSetting::s('email_smtp_password', 'password');
         VSSetting::s('global_google_site_verification', '');
         VSSetting::s('global_google_analytics_code', '');
         VSSetting::s('global_meta_author', 'Viet Solution');

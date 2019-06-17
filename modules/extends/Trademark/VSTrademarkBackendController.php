@@ -22,9 +22,9 @@ class VSTrademarkBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model         = VSModel::getInstance()->load($this);
-        $this->modelCategory = VSModel::getInstance()->load("VSCategoryModel");
-        $this->modelLabel    = VSModel::getInstance()->load('Label');
+        $this->model         = VSModel::load($this);
+        $this->modelCategory = VSModel::load("VSCategoryModel");
+        $this->modelLabel    = VSModel::load('Label');
         $this->modelFile     = VSFile::getInstance();
         $link                = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t('trademark_header', 'Quản lý Thương Hiệu'), $link);
@@ -42,13 +42,13 @@ class VSTrademarkBackendController extends VSControllerBackend
 
         );
 
-        $this->view->renderWithFile('Trademark/index', $outputData);
+        $this->view->render('Trademark/index', $outputData);
     }
     public function add()
     {
 
         $this->view->addNav($this->lang->t('trademarks_create_title', 'Tạo Thương Hiệu mới'));
-        $this->view->renderWithFile('Trademark/form', array(
+        $this->view->render('Trademark/form', array(
         ));
     }
 
@@ -60,8 +60,8 @@ class VSTrademarkBackendController extends VSControllerBackend
         ), false);
 
         if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
-            $this->view->renderWithFile('Trademark/index', array(
+            VSAlert::setError($this->validate->getErrors($this));
+            $this->view->render('Trademark/index', array(
                 'data' => $this->model->parseEntity($this->request->post()),
             ));
             return;
@@ -78,10 +78,10 @@ class VSTrademarkBackendController extends VSControllerBackend
             }
 
             $msg = $this->lang->t('trademark_add_success', "Thêm thương hiệu mới thành công!");
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
             VSRedirect::to('trademark');
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->render('Trademark/index', array(
                 'data'       => $this->model->parseEntity($data),
                 'list'       => $list,
@@ -100,7 +100,7 @@ class VSTrademarkBackendController extends VSControllerBackend
             $data = $this->model->getItem($id);
 
             $list = $this->model->getAll();
-            $this->view->renderWithFile('Trademark/index', array(
+            $this->view->render('Trademark/index', array(
 
                 'list'           => $list,
 
@@ -120,7 +120,7 @@ class VSTrademarkBackendController extends VSControllerBackend
 
         } catch (VSException $e) {
 
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
 
             VSRedirect::to('Trademark');
 
@@ -141,9 +141,9 @@ class VSTrademarkBackendController extends VSControllerBackend
 
         if ($data === false) {
 
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
 
-            $this->view->renderWithFile('Trademark/index', array(
+            $this->view->render('Trademark/index', array(
 
                 'data' => $this->model->parseEntity($this->request->post()),
 
@@ -175,15 +175,15 @@ class VSTrademarkBackendController extends VSControllerBackend
 
             $msg = sprintf($this->lang->t('trademarks_edit_success', "Thương hiệu %s (#%d) được cập nhật thành công!"), $title, $id);
 
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
 
             VSRedirect::to('Trademark');
 
         } catch (VSException $e) {
 
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
 
-            $this->view->renderWithFile('trademark/index', array(
+            $this->view->render('trademark/index', array(
 
                 'data'   => $data,
 

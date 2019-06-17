@@ -4,7 +4,7 @@
  * @category Module
  * @package Label
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -13,9 +13,9 @@ require_once VS_LIBS_PATH . "BinaryTree/VSBinaryTreeEntity.php";
 class VSLabelEntity extends VSBinaryTreeEntity
 {
     private static $__instance = null;
-    private $__items = array();
+    private $__items = [];
 
-    public function getItems() {
+    public function items() {
         return $this->__items;
     }
 
@@ -25,10 +25,7 @@ class VSLabelEntity extends VSBinaryTreeEntity
         return false;
     }
 
-    public function addItem($item) {
-        if(!$item instanceof VSEntity) {
-            throw new VSException(__METHOD__." - Item must be instance of VSEntity");
-        }
+    public function addItem(VSEntity $item) {
         $this->__items[$item->getId()] = $item;
     }
 

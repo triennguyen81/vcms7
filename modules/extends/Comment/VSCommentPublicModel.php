@@ -4,7 +4,7 @@
  * @category Module
  * @package Comment
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 class VSCommentPublicModel extends VSModelBackend
@@ -39,7 +39,7 @@ class VSCommentPublicModel extends VSModelBackend
     public function getByObject($object = '', $itemId = 0)
     {
         if (empty($object) || empty($itemId)) {
-            return array();
+            return [];
         }
 
         // Identify class name
@@ -52,11 +52,11 @@ class VSCommentPublicModel extends VSModelBackend
         $moduleName = VSModule::parse($className);
         $itemId     = intval($itemId);
 
-        $list = $this->get(array(), array(
+        $list = $this->get([], array(
             $this->_fieldPrefix . 'object_type' => $moduleName,
             $this->_fieldPrefix . 'item_id'     => $itemId,
         ));
-        $data = array();
+        $data = [];
 
         foreach ($list as $v) {
             $item                 = $this->_entity->init($v);

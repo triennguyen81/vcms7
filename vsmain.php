@@ -3,7 +3,7 @@
  * Initialize main process of VCMS.
  * This file contain process that both admin and public application using.
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2017 VCMS Group.
+ * @copyright 2004-2018 VCMS Group.
  * @since 7.0
  */
 
@@ -21,10 +21,11 @@ define('VS_ROOT_PATH', dirname(__FILE__) . DS);
 define('VS_CONFIG_PATH', VS_ROOT_PATH . 'config' . DS);
 // Load constants, config file
 require_once VS_CONFIG_PATH . 'constants.php';
-
+// Vendor autoload
+require_once VS_VENDOR_PATH.'autoload.php';
 // Load library var dump
-if (true === DEBUG) {
-    require_once VS_VENDOR_PATH . 'kint' . DS . 'Kint.class' . PHP_EXT;
+if (false === DEBUG) {
+    Kint::$enabled_mode = false;
 }
 
 // Autoload files class
@@ -62,7 +63,7 @@ spl_autoload_register(function ($className) {
     }
 });
 
-// require_once VS_LIBS_PATH . 'System' . DS . 'VSSystem' . PHP_EXT;
+require_once VS_LIBS_PATH . 'System' . DS . 'VSSystem' . PHP_EXT;
 // PHP version checking
 $currentPHPVersion = VSVersion::create(PHP_VERSION);
 $comparePHPVersion = VSVersion::create('5.6.0');
@@ -73,7 +74,4 @@ if ($currentPHPVersion->isEarlier($comparePHPVersion)) {
     exit;
 }
 
-// Initialize session
-VSSession::start();
-// Enable VSDebug (tracy)
-VSDebug::enable();
+VSSystem::init();

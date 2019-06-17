@@ -4,12 +4,12 @@
  * @category Module
  * @package Promotion
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
 class VSPromotionStatistic {
-    private $__orders = array();
+    private $__orders = [];
     private $__promotion = null;
     private $__totalOrder = 0;
     private $__orderTotal = 0;

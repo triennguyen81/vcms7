@@ -27,26 +27,26 @@
     <input type="hidden" name="object_type" value="{{ objectType }}" />
     <div class="box-header width-border">
         <i class="fa fa-wechat text-light-blue"></i>
-        <h3 class="box-title">{% lang comment_send = "Gửi bình luận" %}</h3>
+        <h3 class="box-title">{% lang comment_send = 'Gửi bình luận' %}</h3>
     </div>
     <div class="box-body no-padding">
         <div class="form-group">
-            <label>{% lang comment_title = "Tiêu đề" %}</label>
+            <label>{% lang comment_title = 'Tiêu đề' %}</label>
             <input name="title" type="text" class="form-control" />
         </div>
         <div class="form-group">
-            <label>{% lang comment_content = "Nội dung" %}</label>
+            <label>{% lang comment_content = 'Nội dung' %}</label>
             <textarea rows=5 class="form-control" name="content"></textarea>
         </div>
     </div>
     <div class="box-footer">
         <div class="pull-right">
-            <button type="submit" class="btn btn-primary">{% lang comment_submit_btn = "Gửi" %}</button>
+            <button type="submit" class="btn btn-primary">{% lang comment_submit_btn = 'Gửi' %}</button>
         </div>
     </div>
     </form>
 </div>
-<script type="text/javascript">
+<script>
 $("#frm-comment").submit(function() {
     event.preventDefault();
     var $form = $( this ),

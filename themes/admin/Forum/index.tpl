@@ -9,9 +9,9 @@
             <h3 class="box-title">{% lang topic_list = 'Danh sách các chủ đề' %}</h3>
             <div class="pull-right">
                 {% if filters is not empty %}
-                <a href="{{ MODULE_URL }}" class="btn btn-default">{% lang global_btn_view_full = "Xem đầy đủ" %}</a>
+                <a href="{{ MODULE_URL }}" class="btn btn-default">{% lang global_btn_view_full = 'Xem đầy đủ' %}</a>
                 {% endif %}
-                <!--<a href="{{ MODULE_URL }}create{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-info">{% lang global_btn_create = "Thêm mới" %}</a>-->
+                <!--<a href="{{ MODULE_URL }}create{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-info">{% lang global_btn_create = 'Thêm mới' %}</a>-->
             </div>
         </div>
         <!-- /.box-header -->
@@ -32,13 +32,13 @@
                             </div>
                         </th>
                         <th>ID</th>
-                        <th class="sorting"><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang lesson_title = 'Tiêu đề' %}</a></th>
-                        <th>{% lang topics_category = "Chuyên mục" %}</th>
-                        <th>{% lang topics_like = "Lượt like" %}</th>
+                        <th class="sorting"><a title="{% lang global_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang lesson_title = 'Tiêu đề' %}</a></th>
+                        <th>{% lang topics_category = 'Chuyên mục' %}</th>
+                        <th>{% lang topics_like = 'Lượt like' %}</th>
                         <th>{% lang topics_cate_post = 'Ngày đăng' %}</th>
                         <th style="width: 80px">{% lang topics_status = 'Trạng thái' %}</th>
                         <th style="width: 40px">{% lang topics_comment = 'comment' %}</th>
-                       
+
                         <th style="width: 40px">{% lang topics_edit = 'Sửa' %}</th>
                         <th style="width: 40px">{% lang topics_delete = 'Xoá' %}</th>
                     </tr>
@@ -50,17 +50,17 @@
                             <input name="chkId[]" class="minimal chkArticle" type="checkbox" value="{{ row.getId }}">
                         </td>
                         <td>{{ row.getId }}</td>
-                        <td><a title="{% lang lesson_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a></td>
+                        <td><a title="{% lang lesson_edit_hint = 'Bấm vào đây để chỉnh sửa tiêu đề' %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a></td>
                         <td>
                             {% for category in row.getParents %}
-                                <a title="{% lang article_view_category = "Xem bài viết thuộc danh mục" %} {{ category.getTitle }}" href="{{ MODULE_URL }}&category={{ category.getId }}">
+                                <a title="{% lang article_view_category = 'Xem bài viết thuộc danh mục' %} {{ category.getTitle }}" href="{{ MODULE_URL }}&category={{ category.getId }}">
                                     <span class="label label-default">
                                         {{ category.getTitle }}
                                     </span>
                                 </a><br>
                             {% endfor %}
                         </td>
-                        
+
                         <td>{{row.getLike}}</td>
                         <td>
                             {{row.getCreatedAt | date('d/m/Y - h:m')}}
@@ -74,15 +74,15 @@
                         </td>
                         <td align="center">
                             {% if row.getComment %}
-                            <a title="{% lang topics_btn_detail = "Chi tiết Comment" %}" href="{{ MODULE_URL }}comment/{{ row.getId }}">
+                            <a title="{% lang topics_btn_detail = 'Chi tiết Comment' %}" href="{{ MODULE_URL }}comment/{{ row.getId }}">
                             <i class="fa fa-comment" aria-hidden="true"></i></a>
                             {% else %}
                             <i class="fa fa-comment-o" aria-hidden="true"></i>
                             {% endif %}
                         </td>
-                        
-                        <td><a title="{% lang topics_btn_edit_hint = "Sửa chủ đề này" %}" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                        <td><a title="{% lang lesson_btn_delete_hint = "Xoá chủ đề này" %}" data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
+
+                        <td><a title="{% lang topics_btn_edit_hint = 'Sửa chủ đề này' %}" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
+                        <td><a title="{% lang lesson_btn_delete_hint = 'Xoá chủ đề này' %}" data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                     </tr>
                 {% endfor %}
                 </tbody>
@@ -97,13 +97,12 @@
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/daterange.picker.tpl' %}
-{% include 'partials/setStatus.tpl' %}
 {% include 'partials/editable.tpl' %}
 {% include 'partials/confirm.tpl' %}
-<script type="text/javascript">
+<script>
 jQuery(function ($) {
     $(document).ready(function() {
-        initCheckAll('#form_multi_update_articles', '#chkAllArticles', '.chkArticle');
+        $vsAdmin.initCheckAll('#form_multi_update_articles', '#chkAllArticles', '.chkArticle');
 
         $('.btn-search').click(function(){
             var sTitle = $('#search_title').val();
@@ -117,4 +116,3 @@ jQuery(function ($) {
 
 </script>
 {% endblock custom_js %}
-

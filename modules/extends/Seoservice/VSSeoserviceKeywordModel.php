@@ -4,7 +4,7 @@
  * @category Module
  * @package Seoservice
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -14,17 +14,38 @@
       protected $_primaryKey     = 'seo_keywords_id';
       protected $_fieldPrefix    = 'seo_keywords_';
       //protected $_multipleCategory = true;
-      
-      public function has($keyword = "") {
-          if(empty(trim($keyword))) return true;
 
-          $data = $this->get(array(),array(
-              $this->_fieldPrefix.'keyword' => $keyword
-          ));
+      /**
+       * Get a keyword by specified name. If it does not existed, create it.
+       * @param  string $name
+       * @return VSSeoserviceKeywordEntity
+       */
+      public function getByName($name = '') {
+          $keyword = $this->has($name);
+          if (false === $keyword) {
+              $keywordId = $this->add(array(
+                  'keyword' => $name,
+              ));
 
-          if(empty($result)) return false;
+              $keyword = $this->getItem($keywordId);
+          }
 
-          return $this->parseEntity(current($data));
+          return $keyword;
+      }
+
+      public function has($name = '') {
+          $name = trim($name);
+          if(empty($name)) return true;
+
+          $sql = 'SELECT * FROM '.$this->_tableName.'
+            WHERE '.$this->_fieldPrefix.'keyword = '.$this->doQuote($name).' COLLATE utf8_bin
+            LIMIT 0,1';
+
+          $data = $this->query($sql);
+
+          if(empty($data)) return false;
+
+          return $this->parseEntity(VSArray::first($data));
       }
 
       /**
@@ -51,16 +72,16 @@
 
       public function getAll($active = false)
       {
-        //   $elements = array();
-        //   $where    = array($this->_fieldPrefix . '' => );
+        //   $elements = [];
+        //   $where    = [$this->_fieldPrefix . '' => ];
         //   if ($active) {
-        //       $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
+        //       $where = array_merge($where, [$this->_fieldPrefix . 'status' => 1]);
         //   }
         //   $elements['where'] = $where;
         //   $elements['pagesize'] = ;
           //
-        //   $data     = $this->getPaging($elements);
-        //   $items = array();
+        //   $data     = $this->getPagingData($elements);
+        //   $items = [];
         //   foreach ($data as $k => $v) {
         //       $item                     = clone $this->_entity->init($v);
         //       $items[$item->getId()] = $item;

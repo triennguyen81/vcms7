@@ -4,7 +4,7 @@
  * @category Module
  * @package Cart
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -13,13 +13,13 @@ class VSCartItemEntity {
     private $__product = null;
     private $__quantity = 0;
     private $__description = "";
-    private $__attribute = array();
+    private $__attribute = [];
 
     /**
      * Store sub-items.
      * @var array
      */
-    private $__items = array();
+    private $__items = [];
 
     /**
      * Check if this has sub item.
@@ -65,7 +65,7 @@ class VSCartItemEntity {
      * Add sub items.
      * @param  array $items - List of VSCartItemEntity
      */
-    public function addItems($items = array()) {
+    public function addItems($items = []) {
         $this->__items += $items;
     }
 

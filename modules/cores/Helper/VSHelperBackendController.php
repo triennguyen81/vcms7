@@ -22,8 +22,8 @@ class VSHelperBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this);
-        $this->view->addNav($this->lang->t('helper_nav', "Hướng dẫn sử dụng"), 'helper');
+        $this->model = VSModel::load($this);
+        $this->view->addNav($this->lang->t('helper_nav', 'Hướng dẫn sử dụng'), 'helper');
     }
 
     public function postEdit()
@@ -44,7 +44,7 @@ class VSHelperBackendController extends VSControllerBackend
         ), false);
 
         if ($helperData === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             $this->view->render('helper/index', array(
                 'helperdata' => $this->model->parseEntity($this->request->post()),
                 'helpers'    => $helpers,
@@ -58,12 +58,12 @@ class VSHelperBackendController extends VSControllerBackend
         try {
             $helper = $this->model->getItem($helperId);
             $this->model->edit($helperId, $helperData);
-            $msg = sprintf($this->lang->t('helper_edit_success', "Nội dung hướng dẫn %s (#%d) được cập nhật thành công"),
+            $msg = sprintf($this->lang->t('helper_edit_success', 'Nội dung hướng dẫn %s (#%d) được cập nhật thành công'),
                 $helper->getTitle(), $helperId);
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
             VSRedirect::to('helper');
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->render('helper/index', array(
                 'helperdata' => $helperData,
                 'helpers'    => $helpers,
@@ -74,7 +74,7 @@ class VSHelperBackendController extends VSControllerBackend
 
     public function edit()
     {
-        $this->view->addNav($this->lang->t('helper_nav_edit', "Chỉnh sửa"));
+        $this->view->addNav($this->lang->t('helper_nav_edit', 'Chỉnh sửa'));
         $helperId = $this->request->vs(2);
 
         try {
@@ -86,18 +86,18 @@ class VSHelperBackendController extends VSControllerBackend
                 'edit'       => true,
             ));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('helper');
         }
     }
 
     public function index()
     {
-        $this->view->addNav($this->lang->t('helper_nav_index', "Danh sách"));
+        $this->view->addNav($this->lang->t('helper_nav_index', 'Danh sách'));
 
         $helpers = $this->model->getAll();
 
-        $this->view->make(array('helpers' => $helpers));
+        $this->view->make(['helpers' => $helpers]);
     }
 
     public function postIndex()
@@ -114,7 +114,7 @@ class VSHelperBackendController extends VSControllerBackend
         $helpers = $this->model->getAll();
 
         if ($helperData === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             $this->view->make(array(
                 'helperdata' => $this->model->parseEntity($this->request->post()),
                 'helpers'    => $helpers,
@@ -127,8 +127,8 @@ class VSHelperBackendController extends VSControllerBackend
             $helperData['status']       = 'on';
 
             $this->model->add($helperData);
-            $msg = $this->lang->t('helper_add_success', "Thêm hướng dẫn mới thành công");
-            $this->setMessage($msg);
+            $msg = $this->lang->t('helper_add_success', 'Thêm hướng dẫn mới thành công');
+            VSAlert::setSuccess($msg);
             $helperURL = $this->request->post('helper_url');
             if (empty($helperURL)) {
                 VSRedirect::to('helper');
@@ -137,7 +137,7 @@ class VSHelperBackendController extends VSControllerBackend
             }
 
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             $this->view->make(array(
                 'helperdata' => $helperData,
                 'helpers'    => $helpers,

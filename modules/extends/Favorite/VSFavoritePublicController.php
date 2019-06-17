@@ -4,7 +4,7 @@
  * @category Module
  * @package Favorite
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -30,8 +30,8 @@ class VSFavoritePublicController extends VSControllerPublic {
     {
         parent::__construct();
 
-        $this->model         = VSModel::getInstance()->load($this);
-        $this->modelItem = VSModel::getInstance()->load($this->model,"Item");
+        $this->model         = VSModel::load($this);
+        $this->modelItem = VSModel::load($this->model,"Item");
 
         // Module breadcrumb
         if(!empty($this->request->vs(0)) && VSSetting::s($this->request->vs(0).'_show_module_breadcrumb',1)) {
@@ -45,9 +45,9 @@ class VSFavoritePublicController extends VSControllerPublic {
      */
     public function checkLogin()
     {
-        $modelUser = VSModel::getInstance()->load("User");
+        $modelUser = VSModel::load("User");
         if (!($user = $modelUser->getLoggedIn())) {
-            $this->setErrors($this->lang->t('favorite_require_login', "Bạn cần phải đăng nhập để thực hiện chức năng yêu cầu"));
+            VSAlert::setError($this->lang->t('favorite_require_login', "Bạn cần phải đăng nhập để thực hiện chức năng yêu cầu"));
             VSSession::set('login_return', VSRequest::referrer());
             VSRedirect::to('user/login');
         }
@@ -64,7 +64,7 @@ class VSFavoritePublicController extends VSControllerPublic {
             $favoriteItems = $this->modelItem->getByUser($user, $limit, true);
         }
         catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         $this->view->render('Favorite/home', array(
@@ -87,10 +87,10 @@ class VSFavoritePublicController extends VSControllerPublic {
             $this->modelItem->remove($item->getId());
 
             $msg = $this->lang->t('favorite_remove_item_success',"Xoá đối tượng khỏi danh mục ưa thích thành công");
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
         }
         catch(VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         VSRedirect::to("favorite");

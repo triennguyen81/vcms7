@@ -5,7 +5,7 @@
  * @package Category
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @author Nam Nguyen (nam.nv@vietsol.net)
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 require_once VS_LIBS_PATH . "BinaryTree/VSBinaryTreeEntity.php";
@@ -13,28 +13,21 @@ require_once VS_LIBS_PATH . "BinaryTree/VSBinaryTreeEntity.php";
 class VSCategoryEntity extends VSBinaryTreeEntity
 {
     private static $__instance = null;
-    private $__children = array();
-    private $__featuredImage = null;
+    private $__children        = array();
 
-    public function featureImage() {
-        return $this->__featuredImage;
-    }
-
-    public function setFeatureImage(VSFileEntity $image) {
-        $this->__featuredImage = $image;
-    }
     /**
      * Store custom attributes and theirs values
      * @var array( key => value )
      */
-    private $__attributes    = array();
+    private $__attributes = array();
 
     public function addAttributes($attributes = array())
     {
         $this->__attributes = $attributes;
     }
 
-    public function attributes() {
+    public function attributes()
+    {
         return $this->__attributes;
     }
 
@@ -57,20 +50,32 @@ class VSCategoryEntity extends VSBinaryTreeEntity
         $this->__attributes[$key][$item->getId()] = $item;
     }
 
-    public function attributeGroup() {
+    public function attributeGroup()
+    {
         return $this->__attributeGroup;
     }
 
-    public function setAttributeGroup(VSAttributeGroupEntity $group) {
+    public function setAttributeGroup(VSAttributeGroupEntity $group)
+    {
         $this->__attributeGroup = $group;
     }
 
-    public function children() {
+    public function children()
+    {
         return $this->__children;
     }
 
-    public function addChild(VSEntity $child) {
+    public function addChild(VSEntity $child)
+    {
         $this->__children[$child->getId()] = $child;
+    }
+
+    public function setChildren($children = array())
+    {
+        if (VSArray::valid($children) && VSArray::current($children) instanceof VSEntity) {
+            $this->__children = $children;
+        }
+
     }
 
     /**
@@ -103,7 +108,6 @@ class VSCategoryEntity extends VSBinaryTreeEntity
         // Identify module name
         $path         = VSCategory::getInstance()->getPath($this->getId());
         $rootCategory = VSArray::first($path);
-        if(empty($rootCategory)) ddd($path, $this);
         $realPath     = $rootCategory->getKey() . '/category/' . $this->getId();
 
         return $realPath;

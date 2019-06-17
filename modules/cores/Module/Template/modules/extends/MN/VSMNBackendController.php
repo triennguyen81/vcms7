@@ -22,7 +22,7 @@ class VSMNBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this);
+        $this->model = VSModel::load($this);
     }
 
     public function index() {

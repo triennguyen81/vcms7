@@ -1,32 +1,23 @@
 {% set pagingURL = BASE_URL ~ REQUEST.get('vs') %}
-{% if paging %}
-<nav class="pull-right">
-    <ul class="pagination">
-        {% set currentpage = REQUEST.get('page') %}
-        {% for key,page in paging %}
-            {% if key == 'first' %}
-                <li{{ currentpage == 1 ? ' class="active"' }}>
-                    <a href="{{ pagingURL }}?page=1" title="{{ LANG.t('global_paging_first', 'Trang đầu') }}">
-                        <i class="fa fa-angle-left" aria-hidden="true"></i>
-                    </a>
-                </li>
-            {% elseif key =='last' %}
-                <li{{ currentpage == page ? ' class="active"' }}>
-                    <a href="{{ pagingURL }}?page={{ page }}" title="{{ LANG.t('global_paging_last', 'Trang cuối') }}">
-                        <i class="fa fa-angle-right" aria-hidden="true">
-                    </a>
-                </li>
-            {% elseif page == '...' %}
-                <li><a href="#">...</a></li>
-            {% else %}
-                <li{{ currentpage == page ? ' class="active"' }}>
-                    <a href="{{ pagingURL }}?page={{ page }}" title="{{ LANG.t('global_paging_no', 'Trang') }} {{ page }}">
-                        {{ page }}
-                    </a>
-                </li>
-            {% endif %}
-        {% endfor %}
-    </ul>
+{% if PAGING.hasBuilt %}
+<nav class="pagination col-md-12">
+    {% for key, page in PAGING.getElements %}
+        {% if key == 'first' %}
+            <a {{ PAGING.getCurrentPage == 1 ? ' class="active"' }} href="{{ pagingURL }}" title="{{ LANG.t('global_paging_first', 'Trang đầu') }}">
+            <i class="fa fa-angle-double-left"></i>
+            </a>
+        {% elseif key =='last' %}
+            <a {{ PAGING.getCurrentPage == page ? ' class="active"' }} href="{{ pagingURL }}?page={{ page }}" title="{{ LANG.t('global_paging_last', 'Trang cuối') }}">
+                <i class="fa fa-angle-double-right"></i>
+            </a>
+        {% elseif page == '...' %}
+            <a href="#">...</a>
+        {% else %}
+            <a {{ PAGING.getCurrentPage == page ? ' class="active"' }} href="{{ pagingURL }}{{ page==1?'':'?page='~page }}" title="{{ LANG.t('global_paging_no', 'Trang') }} {{ page }}">
+                {{ page }}
+            </a>
+        {% endif %}
+    {% endfor %}
 </nav>
 <div class="clearfix"></div>
 {% endif %}

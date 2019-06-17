@@ -4,14 +4,14 @@
  * @category Module
  * @package Product
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
 class VSProductBundleOptionEntity extends VSEntity
 {
     private static $__instance     = null;
-    private $__optionItems = array();
+    private $__optionItems = [];
 
     public function getDefaultItem() {
         return $this->__optionItems[$this->getDefaultId()];
@@ -25,7 +25,7 @@ class VSProductBundleOptionEntity extends VSEntity
         $this->__optionItems[$item->getId()] = $item;
     }
 
-    public function addItems($items = array()) {
+    public function addItems($items = []) {
         // Don't add if items isn't array
         if(!is_array($items)) return;
 

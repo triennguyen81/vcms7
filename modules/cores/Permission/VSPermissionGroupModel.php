@@ -1,6 +1,12 @@
 <?php
 /**
- * Class VSGroupModel
+ * Class VSPermissionGroupModel
+ * @category Module
+ * @package Permission
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2018 VCMS Group
+ * @version 1.1
+ * @since VCMS 7.0, Permission 1.0
  */
 
 class VSPermissionGroupModel extends VSModelBackend
@@ -8,27 +14,34 @@ class VSPermissionGroupModel extends VSModelBackend
    protected $_tableName   = TABLE_PREFIX . 'groups';
    protected $_primaryKey  = 'groups_id';
    protected $_fieldPrefix = 'groups_';
-   protected $_groups = array();
-   private $__permissionModel;
+   protected $_groups = [];
+
+   protected $_tableGroupPermission = TABLE_PREFIX.'groups_permissions';
+   protected $_groupPermissionPrefix = 'groups_permissions_';
+
+   protected $_tablePermission = TABLE_PREFIX.'permissions';
+   protected $_permissionPrefix = 'permissions_';
+
+   public $modelPermission;
 
    public function __construct()
    {
        parent::__construct();
        $this->_entity = VSEntity::getInstance()->load($this);
-       $this->__permissionModel = VSModel::getInstance()->load($this,'VSPermissionModel');
+       $this->modelPermission = VSModel::load('Permission');
    }
 
    public function removePermission($groupId, $permissionId) {
        $groupId = intval($groupId);
        $permissionId = intval($permissionId);
 
-       $sql =   "DELETE FROM ".TABLE_PREFIX."groups_permissions ".
-                "WHERE groups_permissions_groups_id = ? AND groups_permissions_permissions_id=?";
-       $result = $this->query($sql,array($groupId,$permissionId));
+       $sql =   'DELETE FROM '.$this->_tableGroupPermission.' '.
+                'WHERE '.$this->_groupPermissionPrefix.'group_id = ? AND '.$this->_groupPermissionPrefix.'permission_id=?';
+       $result = $this->query($sql,[$groupId,$permissionId]);
 
        if(empty($result)) {
            throw new VSException(
-                "Có lỗi xảy ra trong quá trình xoá quyền khỏi nhóm",
+                'Có lỗi xảy ra trong quá trình xoá quyền khỏi nhóm',
                 'permission_group_remove_permission_error'
             );
        }
@@ -40,14 +53,14 @@ class VSPermissionGroupModel extends VSModelBackend
        $groupId = intval($groupId);
        $permissionId = intval($permissionId);
 
-       $sql =   "INSERT INTO ".TABLE_PREFIX."groups_permissions ".
-                "(groups_permissions_groups_id,groups_permissions_permissions_id) ".
-                "VALUES (?,?)";
-       $gpId = $this->query($sql,array($groupId,$permissionId));
+       $sql =   'INSERT INTO '.$this->_tableGroupPermission.' '.
+                '('.$this->_groupPermissionPrefix.'group_id,'.$this->_groupPermissionPrefix.'permission_id) '.
+                'VALUES (?,?)';
+       $gpId = $this->query($sql,[$groupId,$permissionId]);
 
        if(empty($gpId)) {
            throw new VSException(
-                "Có lỗi xảy ra trong quá trình thêm quyền cho nhóm",
+                'Có lỗi xảy ra trong quá trình thêm quyền cho nhóm',
                 'permission_group_add_permission_error'
             );
        }
@@ -55,33 +68,30 @@ class VSPermissionGroupModel extends VSModelBackend
        return $gpId;
    }
 
-   public function getGroup($groupId,$loadPermission = false) {
+   public function getGroup($groupId, $loadPermission = false) {
        $group = $this->getItem($groupId);
 
        if($loadPermission) {
-           $sql =   "SELECT p.* FROM ".TABLE_PREFIX."groups_permissions gp LEFT JOIN ".TABLE_PREFIX."permissions p ".
-                    "ON gp.groups_permissions_permissions_id=p.permissions_id ".
-                    "WHERE gp.groups_permissions_groups_id=".$groupId;
+           $sql =   'SELECT p.* FROM '.$this->_tableGroupPermission.' gp LEFT JOIN '.$this->_tablePermission.' p '.
+                    'ON gp.'.$this->_groupPermissionPrefix.'permission_id=p.'.$this->_permissionPrefix.'id '.
+                    'WHERE gp.'.$this->_groupPermissionPrefix.'group_id='.$groupId;
            $permissionData = $this->query($sql);
            foreach($permissionData as $data) {
-               $permission = $this->__permissionModel->parseEntity($data);
+               $permission = $this->modelPermission->parseEntity($data);
                $group->addPermission($permission);
            }
     }
     return $group;
    }
 
-   public function getAll($active = false)
+   public function getAll($filters = [])
    {
-       $where = array();
-       if($active) $where[$this->_fieldPrefix.'status'] = 1;
-
-       $groupData = $this->get(array(), $where, "ORDER BY groups_title");
-       foreach ($groupData as $k => $v) {
-           $group = clone $this->_entity->init($v);
-           $this->_items[$group->getId()] = $group;
+       $conditions = [];
+       foreach($filters as $field => $value) {
+           $conditions[$this->_fieldPrefix.$field] = $value;
        }
 
-       return $this->_items;
+       $data = $this->get([], $conditions, 'ORDER BY '.$this->_fieldPrefix.'title');
+       return $this->parseEntities($data);
    }
 }

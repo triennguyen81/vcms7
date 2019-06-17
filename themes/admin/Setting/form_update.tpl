@@ -1,4 +1,3 @@
-<div class="col-md-6">
 <form id="frm_list_setting_{{ group.setting_groups_key }}" role="form" action="{{ MODULE_URL }}Update/{{ firstGroup.setting_groups_key }}" method="post">
     <div class="box box-info">
         <div class="box-header width-border">
@@ -32,26 +31,26 @@
                         <div class="radio" style="margin-top: 0">
                             <label class="no-padding">
                                 <input type="radio" name="{{ s.getKey }}" value="1"{{ s.getValue ? 'checked="checked"' }} class="minimal" />
-                                {% lang global_yes = "Có" %}
+                                {% lang global_yes = 'Có' %}
                             </label>
                         </div>
                         <div class="radio">
                             <label class="no-padding">
                                 <input type="radio" name="{{ s.getKey }}" value="0"{{ s.getValue ? '' : 'checked="checked"' }} class="minimal" />
-                                {% lang global_no = "Không" %}
+                                {% lang global_no = 'Không' %}
                             </label>
                         </div>
                     {% endif %}
                     {% if s.getFieldType == "image" %}
                         {% if s.getValue %}
                             <div class="thumbnail">
-                                <img src="{{ s.getValue }}" class="img-responsive">
+                                <img id="img-{{ s.getKey }}" src="{{ s.getValue }}" class="img-responsive">
                             </div>
                         {% endif %}
                         <div class="input-group">
                             <input id="{{ s.getKey }}" type="text" name="{{ s.getKey }}" value="{{ s.getValue }}" class="form-control">
                             <span class="input-group-btn">
-                                <a href="{{ REQUEST.r }}file/index/&call-from=setting&type=image&setting={{ s.getKey }}&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
+                                <a data-url="{{ BASE_URL }}file/browser&return=url&target={{ s.getKey }}&target_image={{ 'img-'~s.getKey }}" class="vs-box file-btn-select btn btn-info" data-vbtype="iframe">
                                     <i class="fa fa-image"></i>
                                 </a>
                             </span>
@@ -74,10 +73,9 @@
             {% endfor %}
         </div><!-- .box-body -->
         <div class="box-footer">
-            <button type="submit" class="btn btn-primary" title="{{ LANG.t('global_update', "Lưu") }}">
-                <i class="fa fa-save"></i> {{ LANG.t('global_update', "Lưu") }}
+            <button type="submit" class="btn btn-primary" title="{% lang global_update = 'Lưu' %}">
+                <i class="fa fa-save"></i> {% lang global_update = 'Lưu' %}
             </button>
         </div><!-- .box-footer -->
     </div><!-- .box.box-info -->
 </form>
-</div>

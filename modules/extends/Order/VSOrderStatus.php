@@ -4,68 +4,70 @@
  * @category Module
  * @package Order
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
-class VSOrderStatus {
-    const CHECKING_OUT = 0; // Checking out
-    const PENDING_COD = 1; // Pending, charge on delivery
-    const PENDING_ATM = 10; // Pending, charge by banking acount
+class VSOrderStatus
+{
+    const CHECKING_OUT   = 0; // Checking out
+    const PENDING_COD    = 1; // Pending, charge on delivery
+    const PENDING_ATM    = 10; // Pending, charge by banking acount
     const PENDING_UNPAID = 2;
-    const PENDING_PAID = 3; // Pending, paid
-    const DELIVERY = 4; // On delivery
-    const RECEIVED = 5;
-    const FINISHED = 6;
-    const CANCELED = 9;
-    const UNDEFINED = 100; // This is for developer modified to update avoid checking out status
+    const PENDING_PAID   = 3; // Pending, paid
+    const DELIVERY       = 4; // On delivery
+    const RECEIVED       = 5;
+    const FINISHED       = 6;
+    const CANCELED       = 9;
+    const UNDEFINED      = 100; // This is for developer modified to update avoid checking out status
 
     const STATUS = array(
-        self::CHECKING_OUT => "Đang đặt hàng",
-        self::PENDING_COD => "Chờ xử lý (COD)",
-        self::PENDING_ATM => "Chờ chuyển khoản ngân hàng",
+        self::CHECKING_OUT   => "Đang đặt hàng",
+        self::PENDING_COD    => "Chờ xử lý (COD)",
+        self::PENDING_ATM    => "Chờ chuyển khoản ngân hàng",
         self::PENDING_UNPAID => "Chờ xử lý (Chưa thanh toán)",
-        self::PENDING_PAID => "Chờ xử lý (Đã thanh toán)",
-        self::DELIVERY => "Đang giao hàng",
-        self::RECEIVED => "Đã nhận hàng",
-        self::FINISHED => "Hoàn tất giao dịch",
-        self::CANCELED => "Huỷ",
-        self::UNDEFINED => "Chưa xác định"
+        self::PENDING_PAID   => "Chờ xử lý (Đã thanh toán)",
+        self::DELIVERY       => "Đang giao hàng",
+        self::RECEIVED       => "Đã nhận hàng",
+        self::FINISHED       => "Hoàn tất giao dịch",
+        self::CANCELED       => "Huỷ",
+        self::UNDEFINED      => "Chưa xác định",
     );
 
     const LABEL_CLASS = array(
-        self::CHECKING_OUT => "primary",
-        self::PENDING_COD => "danger",
-        self::PENDING_ATM => "danger",
+        self::CHECKING_OUT   => "primary",
+        self::PENDING_COD    => "danger",
+        self::PENDING_ATM    => "danger",
         self::PENDING_UNPAID => "danger",
-        self::PENDING_PAID => "danger",
-        self::DELIVERY => "warning",
-        self::UNDEFINED => "warning",
-        self::RECEIVED => "info",
-        self::FINISHED => "success",
-        self::CANCELED => "gray"
+        self::PENDING_PAID   => "danger",
+        self::DELIVERY       => "warning",
+        self::UNDEFINED      => "warning",
+        self::RECEIVED       => "info",
+        self::FINISHED       => "success",
+        self::CANCELED       => "gray",
     );
 }
 
-class VSPaymentType {
-    const COD = 1;
+class VSPaymentType
+{
+    const COD          = 1;
     const ONEPAY_LOCAL = 2;
-    const ONEPAY_INTL = 3;
-    const BAOKIM = 20;
-    const ATM = 25;
+    const ONEPAY_INTL  = 3;
+    const BAOKIM       = 20;
+    const ATM          = 25;
 
     const TYPE = array(
-        self::COD => "Thanh toán khi nhận hàng",
+        self::COD          => "Thanh toán khi nhận hàng",
         self::ONEPAY_LOCAL => "Thẻ nội địa Onepay",
-        self::ONEPAY_INTL => "Thẻ quốc tế Onepay",
-        self::BAOKIM => "Thanh toán Bảo Kim",
-        self::ATM => "Thanh toán tài khoản ngân hàng",
+        self::ONEPAY_INTL  => "Thẻ quốc tế Onepay",
+        self::BAOKIM       => "Thanh toán Bảo Kim",
+        self::ATM          => "Thanh toán tài khoản ngân hàng",
     );
 
     const GATEWAY = array(
-        self::COD => 'Cod',
+        self::COD          => 'Cod',
         self::ONEPAY_LOCAL => 'Onepay',
-        self::ONEPAY_INTL => 'Onepay',
-        self::BAOKIM => 'Baokim',
-        self::ATM => 'Atm'
+        self::ONEPAY_INTL  => 'Onepay',
+        self::BAOKIM       => 'Baokim',
+        self::ATM          => 'Atm',
     );
 }

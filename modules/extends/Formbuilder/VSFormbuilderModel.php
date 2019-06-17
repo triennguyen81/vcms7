@@ -4,7 +4,7 @@
  * @category Module
  * @package Formbuilder
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  * @since VCMS 7.4.1, Formbuilder 1.0
  */
@@ -19,8 +19,8 @@ class VSFormbuilderModel extends VSModelBackend {
 
     public function getAll()
     {
-        $data     = $this->getPaging($elements);
-        $items = array();
+        $data     = $this->getPagingData($elements);
+        $items = [];
         foreach ($data as $k => $v) {
             $item                     = clone $this->_entity->init($v);
             $items[$item->getId()] = $item;

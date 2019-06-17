@@ -4,7 +4,7 @@
  * @category Module
  * @package SEO
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -39,11 +39,11 @@ class VSSeoPublicModel extends VSModelPublic {
 
     //  public function getAll($loadUsers = false)
     //  {
-    //      $elements = array();
-    //      $data     = $this->getPaging($elements);
+    //      $elements = [];
+    //      $data     = $this->getPagingData($elements);
      //
-    //      $coinAccounts = array();
-    //      $userIds = array();
+    //      $coinAccounts = [];
+    //      $userIds = [];
     //      foreach($data as $row) {
     //          $coinAccount = $this->parseEntity($row);
     //          $coinAccounts[$coinAccount->getId()] = $coinAccount;
@@ -52,7 +52,7 @@ class VSSeoPublicModel extends VSModelPublic {
      //
     //      // Load users for coin acounts
     //      if($loadUsers) {
-    //          $modelUser = VSModel::getInstance()->load("User");
+    //          $modelUser = VSModel::load("User");
     //          $users = $modelUser->getByIds($userIds);
      //
     //          foreach($userIds as $coinAccountId => $userId) {

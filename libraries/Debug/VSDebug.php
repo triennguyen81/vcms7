@@ -4,11 +4,10 @@
  * @category Library
  * @package Debug
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
-require_once 'phar://' . VS_VENDOR_PATH . 'tracy' . DS . 'tracy.phar';
 use Tracy\Debugger;
 
 class VSDebug
@@ -51,3 +50,32 @@ class VSDebug
         echo Debugger::timer($string);
     }
 }
+
+// Added for kint alias
+function ddd(...$vars)
+{
+    Kint::dump(...$vars);
+    exit;
+}
+Kint::$aliases[] = 'ddd';
+
+/**
+ * Viet Solution custom testing function from Kint.
+ * This one just make sure careless developers forget to remove the debug.
+ * Tester must input vstest value to make function running.
+ * @param  mixed $vars - List of variables
+ */
+function vt(...$vars)
+{
+    if (empty($_GET['vstest'])) {
+        return;
+    }
+
+    if (Kint::$enabled_mode !== true) {
+        Kint::$enabled_mode = true;
+    }
+
+    Kint::dump(...$vars);
+    exit;
+}
+Kint::$aliases[] = 'vt';

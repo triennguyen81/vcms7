@@ -1,6 +1,13 @@
 <?php
 /**
- * Class VSHelperModel
+ * Class VSFileType
+ * @category Module
+ * @package File
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @author asmking <nguyen.nd@vietsol.net>
+ * @copyright 2004-2018 VCMS Group
+ * @version 1.1
+ * @since VCMS 7.0, File 1.0
  */
 
 class VSFileType extends VSModelBackend
@@ -9,6 +16,8 @@ class VSFileType extends VSModelBackend
     protected $_primaryKey     = "file_types_id";
     protected $_fieldPrefix    = "file_types_";
     private static $__instance = null;
+
+    private $__extensions = [];
 
     /**
      * GetInstance
@@ -29,18 +38,6 @@ class VSFileType extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function getAll()
-    {
-        $list = $this->get(array(), array(), 'ORDER BY file_types_order');
-        $data = array();
-
-        foreach ($list as $k => $v) {
-            $data[$v[$this->_primaryKey]] = clone $this->_entity->init($v);
-        }
-
-        return $data;
-    }
-
     public function getAllIcon()
     {
         $list = $this->get(
@@ -48,7 +45,7 @@ class VSFileType extends VSModelBackend
                 $this->_primaryKey,
                 $this->_fieldPrefix . 'extension',
                 $this->_fieldPrefix . 'icon',
-            ), array(), 'ORDER BY file_types_order'
+            ), array(), 'ORDER BY '.$this->_fieldPrefix.'name'
         );
         $data = array();
 
@@ -59,18 +56,30 @@ class VSFileType extends VSModelBackend
         return $data;
     }
 
-    public function getIdByExt($ext)
+    /**
+     * Get file type by specified extension.
+     * @param  string $extension
+     * @return VSFileTypeEntity
+     * @author BabyWolf (Tony Nguyen)
+     */
+    public static function getByExtension($extension = '')
     {
-        if (empty($ext)) {
+        if (empty($extension)) {
             return false;
         }
 
-        $type = $this->first(array('file_types_id'), array('file_types_extension' => $ext));
+        $type = self::getInstance();
+        if(isset($type->__extensions[$extension])) return $type->__extensions[$extension];
 
-        if (isset($type['file_types_id']) && !empty($type['file_types_id'])) {
-            return $type['file_types_id'];
-        }
+        $data = $type->first(array(),
+            array($type->_fieldPrefix.'extension' => $extension)
+        );
 
-        return false;
+        if(empty($data)) return false;
+
+        $fileType = $type->parseEntity($data);
+        $type->__extensions[$extension] = $fileType;
+
+        return $fileType;
     }
 }

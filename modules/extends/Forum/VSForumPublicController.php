@@ -6,12 +6,12 @@ class VSForumPublicController extends VSControllerPublic
     {
         parent::__construct();
 
-        $this->model         = VSModel::getInstance()->load($this);
-        $this->modelGroup         = VSModel::getInstance()->load($this->model,'ForumGroup');
-        $this->modelCategory = VSModel::getInstance()->load('Category');
+        $this->model         = VSModel::load($this);
+        $this->modelGroup         = VSModel::load($this->model,'ForumGroup');
+        $this->modelCategory = VSModel::load('Category');
         $this->modelFile     = VSFile::getInstance();
-        $this->modelUser = VSModel::getInstance()->load('User');
-        $this->modelComment  = VSModel::getInstance()->load($this->model, 'ForumComment');
+        $this->modelUser = VSModel::load('User');
+        $this->modelComment  = VSModel::load($this->model, 'ForumComment');
     }
 
     public function myTopics(){
@@ -29,26 +29,26 @@ class VSForumPublicController extends VSControllerPublic
 
     public function newest(){
         $categoryIds = intval(VSRequest::get('id'));
-        $filters=array();
-        $filters['sort']=array('id'=>'DESC');
-        $topics=$this->model->getByCategoryIds(array($categoryIds),$filters);
-        $this->view->render('Forum/item',array('topics'=>$topics));
+        $filters=[];
+        $filters['sort']=['id'=>'DESC'];
+        $topics=$this->model->getByCategoryIds([$categoryIds],$filters);
+        $this->view->render('Forum/item',['topics'=>$topics]);
     }
 
     public function commentest(){
         $categoryIds = intval(VSRequest::get('id'));
-        $filters=array();
-        $filters['sort']=array('comment'=>'DESC');
-        $topics=$this->model->getByCategoryIds(array($categoryIds),$filters);
-        $this->view->render('Forum/item',array('topics'=>$topics));
+        $filters=[];
+        $filters['sort']=['comment'=>'DESC'];
+        $topics=$this->model->getByCategoryIds([$categoryIds],$filters);
+        $this->view->render('Forum/item',['topics'=>$topics]);
     }
 
     public function likest(){
         $categoryIds = intval(VSRequest::get('id'));
-        $filters=array();
-        $filters['sort']=array('like'=>'DESC');
-        $topics=$this->model->getByCategoryIds(array($categoryIds),$filters);
-        $this->view->render('Forum/item',array('topics'=>$topics));
+        $filters=[];
+        $filters['sort']=['like'=>'DESC'];
+        $topics=$this->model->getByCategoryIds([$categoryIds],$filters);
+        $this->view->render('Forum/item',['topics'=>$topics]);
     }
 
     public function postEditTopic(){
@@ -65,7 +65,7 @@ class VSForumPublicController extends VSControllerPublic
                 $data['slug']=VSPath::getInstance()->doSlug($data['title']);
 
                 $topic = $this->model->edit(intval($topicId),$data);
-                $this->setMessage($this->lang->t('topics_edit_success', "Sửa chủ đề mới thành công! Admin sẽ xét duyệt và hiển thị chủ đề của bạn."));
+                VSAlert::setSuccess($this->lang->t('topics_edit_success', "Sửa chủ đề mới thành công! Admin sẽ xét duyệt và hiển thị chủ đề của bạn."));
                 VSRedirect::to($data['return']);
             } catch (VSException $e) {
                 $errors[] = $e->message();
@@ -73,7 +73,7 @@ class VSForumPublicController extends VSControllerPublic
         }
 
         if (!empty($errors)) {
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             VSRedirect::to($data['return']);
         }
     }
@@ -144,7 +144,7 @@ class VSForumPublicController extends VSControllerPublic
         $topicId = $this->request->post('id');
         $return = $this->request->post('return');
         $item=$this->model->getItem(intval($topicId));
-        $this->view->render('Forum/edit',array('item'=>$item,'return'=>$return));
+        $this->view->render('Forum/edit',['item'=>$item,'return'=>$return]);
     }
 
     public function postDeleteTopic(){
@@ -168,12 +168,12 @@ class VSForumPublicController extends VSControllerPublic
 
                 $topicId = $this->model->add($data);   
 
-                $modelCategory = VSModel::getInstance()->load('Category');
-                $modelCategoryObject = VSModel::getInstance()->load($modelCategory,"Object");
+                $modelCategory = VSModel::load('Category');
+                $modelCategoryObject = VSModel::load($modelCategory,"Object");
                 $categoryIds   = $data['topics_categories'];
                 $modelCategoryObject->addToItem('Forum', $topicId, $categoryIds);
 
-                $this->setMessage($this->lang->t('topics_post_success', "Đăng chủ đề mới thành công! Admin sẽ xét duyệt và hiển thị chủ đề của bạn."));
+                VSAlert::setSuccess($this->lang->t('topics_post_success', "Đăng chủ đề mới thành công! Admin sẽ xét duyệt và hiển thị chủ đề của bạn."));
                 VSRedirect::to($data['return']);
             } catch (VSException $e) {
                 $errors[] = $e->message();
@@ -181,7 +181,7 @@ class VSForumPublicController extends VSControllerPublic
         }
 
         if (!empty($errors)) {
-            $this->setErrors($errors);
+            VSAlert::setError($errors);
             VSRedirect::to($data['return']);
         }
     }
@@ -191,9 +191,9 @@ class VSForumPublicController extends VSControllerPublic
         
         $user=$this->__checkLogin('forum');
         //get category       
-        $cates   = $this->modelCategory->getModuleCategories('Forum');
+        $cates   = $this->modelCategory->getByModule('Forum');
         array_shift($cates);
-        $categories=array();
+        $categories=[];
         foreach ($cates as $key => $value) {
             $value->count=$this->model->countCategory($value->getId());
             $categories[$value->getId()]=$value;
@@ -201,7 +201,7 @@ class VSForumPublicController extends VSControllerPublic
 
         //get last post
         $topics=$this->model->loadForCategories($categories,2);
-        $idUser=array();
+        $idUser=[];
         foreach ($topics as $key => $value) {
             $idUser[]=$value->getUserCreate();
         }
@@ -247,7 +247,7 @@ class VSForumPublicController extends VSControllerPublic
         if(empty($description)) {
             $defaultText = $this->lang->t('product_default_category_meta_description',"Sản phẩm %s cao cấp chất lượng");
             $categoryText = $titleTag;
-            $parentTitles = array();
+            $parentTitles = [];
             foreach($categoryPath as $pathItem) {
                 $parentTitles[] = $pathItem->getTitle();
             }
@@ -265,12 +265,12 @@ class VSForumPublicController extends VSControllerPublic
         // Get products
         $filters['limit'] = VSSetting::s($this->request->vs(0) . '_category_limit', 24);
         
-        $userIds=array();
-        $topics    = $this->model->getByCategoryIds(array($id), $filters);
+        $userIds=[];
+        $topics    = $this->model->getByCategoryIds([$id], $filters);
         foreach ($topics as $key => $value) {
             $userIds[]=$value->getUserCreate();
         }
-        $topicStatus=$this->model->getByDisable(array($id));
+        $topicStatus=$this->model->getByDisable([$id]);
         foreach ($topicStatus as $key => $value) {
             $userIds[]=$value->getUserCreate();
         }
@@ -293,7 +293,7 @@ class VSForumPublicController extends VSControllerPublic
        
         $itemTopic = $this->model->getItem($topicId);
         $commentTopic = $this->modelComment->getCommentTopic($topicId);
-        $idUsers=array();
+        $idUsers=[];
         foreach ($commentTopic as $key => $value) {
             $idUsers[]=$value->getUserId();
         }
@@ -304,7 +304,7 @@ class VSForumPublicController extends VSControllerPublic
         $this->view->render('Forum/detailtopic', array(
             'topic'      => $itemTopic,
             'comment'  => $commentTopic,
-            'paging' => $this->modelComment->getPagingElements(),
+            'paging' => $this->modelComment->getPaging(),
             'userCreate' => $userCreate,
             'group'      => $group,
             'users'      => $users

@@ -43,14 +43,14 @@ class VSForumPublicModel extends VSModelBackend
         return $topics;
     }
 
-    public function deleteMulti($ids=array()){
+    public function deleteMulti($ids=[]){
         if(empty($ids))
             return false;
 
         $sql='DELETE FROM '.$this->_tableName.' '.
             'WHERE '.$this->_primaryKey.' in('.VSString::implode(",", $ids).')';
 
-        $result = $this->query($sql,array($ids));
+        $result = $this->query($sql,[$ids]);
         if ($result === false) {
             $this->back();
             throw new VSException(__METHOD__ . " - Update error. Query: " . $sql);
@@ -59,7 +59,7 @@ class VSForumPublicModel extends VSModelBackend
         return true;
     }
 
-    public function setMultiStatus($ids=array()){
+    public function setMultiStatus($ids=[]){
         if(empty($ids))
             return false;
 
@@ -67,7 +67,7 @@ class VSForumPublicModel extends VSModelBackend
             'SET '.$this->_fieldPrefix.'status=1'.' '.
             'WHERE '.$this->_primaryKey.' in('.VSString::implode(",", $ids).')';
 
-        $result = $this->query($sql,array($ids));
+        $result = $this->query($sql,[$ids]);
         if ($result === false) {
             $this->back();
             throw new VSException(__METHOD__ . " - Update error. Query: " . $sql);
@@ -76,7 +76,7 @@ class VSForumPublicModel extends VSModelBackend
         return true;
     }
 
-    public function edit($itemId = 0, $data = array()){
+    public function edit($itemId = 0, $data = []){
         $itemId = intval($itemId);
 
         parent::edit($itemId, $data);
@@ -84,7 +84,7 @@ class VSForumPublicModel extends VSModelBackend
         return true;
     }
 
-    public function add($data=array()){
+    public function add($data=[]){
         $this->_noCommit = true;
         parent::setNoCommit();
 
@@ -99,19 +99,19 @@ class VSForumPublicModel extends VSModelBackend
 
     public function setSticky($itemId = 0, $sticky = 0){
         $item = $this->getItem($itemId);
-        $data = array($this->_fieldPrefix . 'sticky' => $sticky);
+        $data = [$this->_fieldPrefix . 'sticky' => $sticky];
         $item->init($data);
 
-        $result = $this->update($item->getMappingData(), array($this->_primaryKey => $item->getId()));
+        $result = $this->update($item->getMappingData(), [$this->_primaryKey => $item->getId()]);
         if ($result === false) {
             throw new VSException("Có lỗi xảy ra trong quá trình cập nhật trạng thái của đối tượng", 'global_update_item_status_error');
         }
         return true;
     }
 
-    public function getByDisable($categories=array()){
+    public function getByDisable($categories=[]){
         if (empty($categories)) {
-            return array();
+            return [];
         }
 
         $sql = "SELECT t.* FROM " . $this->_tableName . " t" .
@@ -141,13 +141,13 @@ class VSForumPublicModel extends VSModelBackend
      * @param  array  $categories - List of VSCategoryEntity.
      * @return array             - List of VSArticleEntity.
      */
-    public function loadForCategories($categories = array(), $limit = 5)
+    public function loadForCategories($categories = [], $limit = 5)
     {
         if (empty($categories)) {
-            return array();
+            return [];
         }
 
-        $sql = array();
+        $sql = [];
         foreach ($categories as $categoryId => $category) {
             $sql[] = "SELECT a.*,(" . $categoryId . ") as category_id FROM " . $this->_tableName . " a " .
             "LEFT JOIN " . $this->_tableCategory . " co " .
@@ -160,7 +160,7 @@ class VSForumPublicModel extends VSModelBackend
         $articleSQL = "SELECT l.* FROM (" . VSString::implode(" UNION ALL ", $sql, "(%s)") . ") AS l";
         $data       = $this->query($articleSQL);
 
-        $topics = array();
+        $topics = [];
         foreach ($data as $row) {
             $topic = $this->parseEntity($row);
             $categories[$row['category_id']]->addChild($topic);
@@ -169,11 +169,11 @@ class VSForumPublicModel extends VSModelBackend
         return $topics;
     }
 
-    public function getByCategoryIds($ids = array(), $filters = array())
+    public function getByCategoryIds($ids = [], $filters = [])
     {
         if (empty($ids)) {
             VSDebug::logError('Get topics by category in public error: category id is empty.');
-            return array();
+            return [];
         }
 
 
@@ -192,7 +192,7 @@ class VSForumPublicModel extends VSModelBackend
         " LEFT JOIN " . $this->_tableCategory . " co" .
         " ON co." . $this->_categoryPrefix . "item_id = t." . $this->_primaryKey;
 
-        $condition   = array();
+        $condition   = [];
         $condition[] = "t.".$this->_fieldPrefix."status=1 AND co." . $this->_categoryPrefix . "object_type = " . $this->doQuote('Forum') .
         " AND co." . $this->_categoryPrefix . "categories_id IN (" . VSString::implode(",", $ids) . ")";
 
@@ -214,9 +214,9 @@ class VSForumPublicModel extends VSModelBackend
 
         // Load categories for products
         if ($loadCategory) {
-            $categoryModel       = VSModel::getInstance()->load('Category');
-            $modelCategoryObject = VSModel::getInstance()->load($categoryModel, "Object");
-            $modelCategoryObject->mapItems($topics, $categoryModel->getModuleCategories($this));
+            $categoryModel       = VSModel::load('Category');
+            $modelCategoryObject = VSModel::load($categoryModel, "Object");
+            $modelCategoryObject->mapItems($topics, $categoryModel->getByModule($this));
         }
         return $topics;
     }

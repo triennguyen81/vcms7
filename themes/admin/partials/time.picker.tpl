@@ -4,7 +4,7 @@
 }
 </style>
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/timepicker/bootstrap-timepicker.min.js"></script>
-<script type="text/javascript">
+<script>
 jQuery(function ($) {
     $(document).ready(function() {
 		$(".timepicker").timepicker({

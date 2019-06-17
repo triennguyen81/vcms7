@@ -8,7 +8,7 @@
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{% lang forum_group_list = 'Danh sách các nhóm' %}</h3>
             <div class="pull-right">                
-                <a href="{{ MODULE_URL }}creategroup{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-info">{% lang global_btn_create = "Thêm mới" %}</a>
+                <a href="{{ MODULE_URL }}creategroup{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-info">{% lang global_btn_create = 'Thêm mới' %}</a>
             </div>
         </div>
         <!-- /.box-header -->
@@ -41,8 +41,8 @@
                             {{row.getCreatedAt | date('d/m/Y - h:m')}}
                         </td>
                        
-                        <td><a title="{% lang topics_btn_edit_hint = "Sửa chủ đề này" %}" href="{{ MODULE_URL }}editGroup/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                        <td><a title="{% lang lesson_btn_delete_hint = "Xoá chủ đề này" %}" data-objact="deleteGroup" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
+                        <td><a title="{% lang topics_btn_edit_hint = 'Sửa chủ đề này' %}" href="{{ MODULE_URL }}editGroup/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
+                        <td><a title="{% lang lesson_btn_delete_hint = 'Xoá chủ đề này' %}" data-objact="deleteGroup" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                     </tr>
                 {% endfor %}
                 </tbody>
@@ -57,9 +57,9 @@
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
-<script type="text/javascript">
+<script>
 function setStatus(itemId, status, suffix) {
-    blockPage();
+    $vsAdmin.blockPage();
 
     var url = '{{ MODULE_URL }}statusGroup/' + status;
     if(typeof suffix !== 'undefined') url += suffix;
@@ -83,12 +83,12 @@ function setStatus(itemId, status, suffix) {
         notie.alert(3, "Request failed: " + textStatus,3 );
     });
 
-    unBlockPage();
+    $vsAdmin.unblockPage();
 }
 
 </script>
 
-<script type="text/javascript">
+<script>
 $('#modal-confirm').on('show.bs.modal', function (event) {
     var button = $(event.relatedTarget) // Button that triggered the modal
     var objid = button.data('objid') // Extract info from data-* attributes

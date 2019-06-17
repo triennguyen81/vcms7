@@ -4,7 +4,7 @@
  * @category Module
  * @package Supportonline
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 class VSSupportonlinePublicModel extends VSModelPublic
@@ -39,7 +39,7 @@ class VSSupportonlinePublicModel extends VSModelPublic
     public function __construct()
     {
         parent::__construct();
-        $this->__labelModel = VSModel::getInstance()->load('Label');
+        $this->__labelModel = VSModel::load('Label');
         $this->_entity      = VSEntity::getInstance()->load($this);
     }
 
@@ -71,11 +71,11 @@ class VSSupportonlinePublicModel extends VSModelPublic
 
     public function getAll()
     {
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_fieldPrefix . 'status' => 1,
         ), "ORDER BY " . $this->_fieldPrefix . 'order');
 
-        $items = array();
+        $items = [];
         foreach ($data as $k => $v) {
             $item                  = $this->parseEntity($v);
             $items[$item->getId()] = $item;

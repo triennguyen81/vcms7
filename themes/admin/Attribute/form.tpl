@@ -34,13 +34,18 @@
                         <label for="attribute_title">{% lang attribute_title_admin = 'Tiêu đề hiển thị trong admin' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                         <input type="text" class="form-control inputSlug" name="title" placeholder="" value="{{ attribute.getTitle }}">
                     </div>
-                    {% if ADMIN.isRoot %}
+                    <div class="form-group">
+                        <label for="attribute_title">{% lang attribute_title_public = 'Tiêu đề hiển thị trên website' %}</label>
+                        <input type="text" class="form-control" name="public_title" placeholder="" value="{{ attribute.getPublicTitle }}" />
+                        <p class="help-block">{% lang attribute_title_public_help = 'Trong trường hợp tiêu đề website khác trên admin, nhập vào tiêu đề tại đây.' %}</p>
+                    </div>
+                    {% hasperm 'full' %}
                         <div class="form-group">
                             <label for="key">{% lang attribute_key = 'Khoá' %}</label>
                             <input type="text" class="form-control" id="key" name="key" value="{{ attribute.getKey }}">
-                            <p class="help-block">{% lang attribute_key_help = "Lưu ý: Tính năng này chỉ dành cho Root Admin của VCMS để thiết kế thuộc tính." %}
+                            <p class="help-block">{% lang attribute_key_help = 'Lưu ý: Tính năng này chỉ dành cho Root Admin của VCMS để thiết kế thuộc tính.' %}
                         </div>
-                    {% endif %}
+                    {% endperm %}
                     <input id="attribute-type" type="hidden" value="{{ attribute.getType }}">
                     <div class="form-group">
                         {% if not attribute.getId %}
@@ -52,9 +57,9 @@
                             </option>
                         {% endfor %}
                         </select>
-                        <p class="help-block">{% lang attribute_type_help = "Vui lòng chọn kỹ kiểu thuộc tính. Bạn không thể thay đổi sau khi đã lưu."%}</p>
+                        <p class="help-block">{% lang attribute_type_help = 'Vui lòng chọn kỹ kiểu thuộc tính. Bạn không thể thay đổi sau khi đã lưu.' %}</p>
                         {% else %}
-                        <label>{% lang attribute_type_chosen = "Kiểu thuộc tính đã chọn" %}</label>
+                        <label>{% lang attribute_type_chosen = 'Kiểu thuộc tính đã chọn' %}</label>
                         <p><b><i>{{ LANG.t('attribute_type_'~attribute.getType) }}</i></b></p>
                         {% endif %}
                     </div>
@@ -74,8 +79,9 @@
                 </div>
                 <div class="col-md-6">
                     <div class="form-group">
-                        <label for="attribute_title">{% lang attribute_title_public = 'Tiêu đề hiển thị trên website' %}</label>
-                        <input type="text" class="form-control" name="public_title" placeholder="" value="{{ attribute.getPublicTitle }}">
+                        <label for="attribute-help">{% lang attribute_help = 'Nội dung hướng dẫn' %}</label>
+                        <textarea id="attribute-help" rows="3" class="form-control" name="help">{{ attribute.getHelp }}</textarea>
+                        <p class="help-block">{% lang attribute_help_help = 'Nhập vào nội dung hướng dẫn khi người dùng nhập liệu.' %}</p>
                     </div>
                     <div class="form-group">
                         <label for="attribute_intro">{% lang attribute_intro = 'Giới thiệu tóm tắt' %}</label>
@@ -84,30 +90,30 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="form-group">
-                                <label>{% lang adminmenu_status = "Trạng thái" %}</label>
+                                <label>{% lang adminmenu_status = 'Trạng thái' %}</label>
                                 <div class="radio">
                                     <label class="no-padding">
-                                        <input type="radio" name="status" value="1"{{ attribute.getStatus or attribute.getStatus is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
+                                        <input type="radio" name="status" value="1"{{ attribute.getStatus or attribute.getStatus is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = 'Kích hoạt' %}
                                     </label>
                                 </div>
                                 <div class="radio">
                                     <label class="no-padding">
-                                        <input type="radio" name="status" value="0"{{ attribute.getStatus is defined and attribute.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
+                                        <input type="radio" name="status" value="0"{{ attribute.getStatus is defined and attribute.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = 'Vô hiệu hóa' %}
                                     </label>
                                 </div>
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="form-group">
-                                <label>{% lang attribute_apply_filter = "Đưa vào bộ lọc" %}?</label>
+                                <label>{% lang attribute_apply_filter = 'Đưa vào bộ lọc' %}?</label>
                                 <div class="radio">
                                     <label class="no-padding">
-                                        <input id="in-filter" type="radio" name="apply_filter" value="1"{{ attribute.getApplyFilter or attribute.getApplyFilter is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_yes = "Có" %}
+                                        <input id="in-filter" type="radio" name="apply_filter" value="1"{{ attribute.getApplyFilter or attribute.getApplyFilter is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_yes = 'Có' %}
                                     </label>
                                 </div>
                                 <div class="radio">
                                     <label class="no-padding">
-                                        <input id="no-filter" type="radio" name="apply_filter" value="0"{{ attribute.getApplyFilter is defined and attribute.getApplyFilter == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_no = "Không" %}
+                                        <input id="no-filter" type="radio" name="apply_filter" value="0"{{ attribute.getApplyFilter is defined and attribute.getApplyFilter == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_no = 'Không' %}
                                     </label>
                                 </div>
                             </div>
@@ -136,7 +142,7 @@
             </div>
         </div>
         <div class="box-body">
-            <p>{% lang attribute_group_add_help = "Chọn nhóm thuộc tính để thêm thuộc tính này cho nhóm." %}</p>
+            <p>{% lang attribute_group_add_help = 'Chọn nhóm thuộc tính để thêm thuộc tính này cho nhóm.' %}</p>
             <div class="row">
             {% for group in groups %}
                 <div class="col-md-3">
@@ -152,7 +158,7 @@
         <div class="box-footer"></div>
     </div>
     {% endif %}
-    <div id="box-items" class="box"{{ listType[attribute.getType] in ['text', 'textarea', 'rte', 'boolean'] or attribute is not defined ? ' style="display:none"' }}>
+    <div id="box-items" class="box"{{ attribute.getType not in constant('VSAttributeType::HAS_ITEM') or attribute is not defined ? ' style="display:none"' }}>
         <div class="box-header with-border">
             <h3 class="box-title">
                 <strong>{% lang attribute_item_header = 'Danh sách các giá trị của thuộc tính' %}</strong>
@@ -166,58 +172,52 @@
         <div class="box-body table-responsive">
             <table class="table table-hover">
                 <tr>
-                    {% if listType[attribute.getType] == 'image' %}
-                        <th style="width: 100px">{% lang attribute_item_image = 'Hình ảnh' %}</th>
-                    {% endif %}
+                    <th id="item-th-image" style="width: 100px{{ listType[attribute.getType] != 'image' ? ';display:none' }}">{% lang attribute_item_image = 'Hình ảnh' %}</th>
                     <th>{% lang attribute_item_title = 'Tiêu đề' %}</th>
-                    {% if listType[attribute.getType] in ['color', 'image'] %}
-                        <th>{% lang attribute_item_value = 'Giá trị' %}</th>
-                    {% endif %}
+                    <th id="item-th-value"{{ listType[attribute.getType] not in ['color', 'image'] ? ' style="display:none"' }}>{% lang attribute_item_value = 'Giá trị' %}</th>
                     <th>{% lang attribute_item_order = 'Thứ tự' %}</th>
                     <th></th>
                 </tr>
                 {% for row in items %}
                     <tr>
+                        <td{{ listType[attribute.getType] != 'image' ? ' style="display:none"' }}>
                         {% if listType[attribute.getType] == 'image' %}
-                            <td>
-                                <div id="frm_attr_item_{{ row.getId }}" class="item-image">
-                                    {% if row.getValue %}
-                                        <div class="thumbnail">
-                                            <img src="{{ row.getValue }}" class="img-responsive">
-                                        </div>
-                                    {% endif %}
-                                </div>
-                            </td>
+                            <div id="frm_attr_item_{{ row.getId }}" class="item-image">
+                                {% if row.getValue %}
+                                    <div class="thumbnail">
+                                        <img id="attr_img_item_{{ row.getId }}" src="{{ row.getValue }}" class="img-responsive">
+                                    </div>
+                                {% endif %}
+                            </div>
                         {% endif %}
+                        </td>
                         <td>
                             <input type="text" class="form-control item-autosave" data-field="title" data-id="{{ row.getId }}" value="{{ row.getTitle }}" />
                         </td>
-                        {% if listType[attribute.getType] in ['color', 'image'] %}
-                            <td>
-                                {% if listType[attribute.getType] == 'color' %}
-                                    <p class="input-group attribute-colorpicker">
-                                        <input type="text" class="form-control attribute_color item-autosave" data-field="value" data-id="{{ row.getId }}" value="{{ row.getValue }}">
-                                        <span class="input-group-addon"><i></i></span>
-                                    </p><!-- .input-group -->
-                                {% endif %}
-                                {% if listType[attribute.getType] == 'image' %}
-                                    <div class="input-group">
-                                        <input id="attr_item_{{ row.getId }}" type="text" value="{{ row.getValue }}" class="form-control item-autosave" data-field="value" data-id="{{ row.getId }}">
-                                        <span class="input-group-btn">
-                                            <a href="{{ REQUEST.r }}file/index/&call-from=attribute&type=image&setting=attr_item_{{ row.getId }}&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
-                                                <i class="fa fa-file"></i>
-                                            </a>
-                                        </span>
-                                    </div>
-                                {% endif %}
-                            </td>
+                        <td>
+                        {% if listType[attribute.getType] == 'color' %}
+                            <p class="input-group attribute-colorpicker">
+                                <input type="text" class="form-control attribute_color item-autosave" data-field="value" data-id="{{ row.getId }}" value="{{ row.getValue }}">
+                                <span class="input-group-addon"><i></i></span>
+                            </p><!-- .input-group -->
                         {% endif %}
+                        {% if listType[attribute.getType] == 'image' %}
+                            <div class="input-group">
+                                <input id="attr_item_{{ row.getId }}" type="text" value="{{ row.getValue }}" class="form-control item-autosave" data-field="value" data-id="{{ row.getId }}">
+                                <span class="input-group-btn">
+                                    <a data-url="{{ BASE_URL }}file/browser&return=url&target=attr_item_{{ row.getId }}&target_image=attr_img_item_{{ row.getId }}" class="vs-box file-btn-select btn btn-info" data-vbtype="iframe">
+                                        <i class="fa fa-image"></i>
+                                    </a>
+                                </span>
+                            </div>
+                        {% endif %}
+                        </td>
                         <td>
                             <input type="text" class="form-control item-autosave" data-field="order" data-id="{{ row.getId }}" value="{{ row.getOrder }}" />
                         </td>
                         <td>
-                            <button class="btn btn-danger ajax_remove_item" data-item-id="{{ row.getId }}" type="button">
-                                {% lang attribute_item_delete = "Xóa" %}
+                            <button class="btn btn-danger ajax_remove_item" data-item-id="{{ row.getId }}" data-attribute-id={{ attribute.getId }} type="button">
+                                {% lang attribute_item_delete = 'Xóa' %}
                             </button>
                         </td>
                     </div>
@@ -236,11 +236,11 @@
 </div><!-- .col-md-12 -->
 {% endblock body %}
 {% block custom_js %}
-{% include 'partials/rte.tpl' %}
-{% include 'partials/filer.tpl' %}
+
+{% include 'File/Input/container.js.tpl' %}
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/colorpicker/bootstrap-colorpicker.min.js"></script>
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
-<script type="text/javascript">
+<script>
 {# Script for editing #}
 {% if attribute.getId %}
 $('.item-autosave').change(function(){
@@ -304,16 +304,33 @@ $(document).ready(function() {
         $("#attribute-type").val(id);
         $('.attribute_item_new').remove();
 
-        if (id < 20) {
-            $('#box-items').hide();
-        } else {
+        if ($.inArray(parseInt(id), [{{ constant('VSAttributeType::HAS_ITEM')|join(',') }}]) > -1 ) {
             $('#box-items').show();
+        } else {
+            $('#box-items').hide();
+            $('#item-th-value').hide();
+            $('#item-th-image').hide();
         }
 
-        if ($.inArray(id, ['20', '25', '35']) == -1) {
+        if ($.inArray(id, ['{{ constant('VSAttributeType::DROPDOWN') }}', '{{ constant('VSAttributeType::COLOR') }}', '{{ constant('VSAttributeType::IMAGE') }}']) == -1) {
             $('#item-type').hide();
         } else {
             $('#item-type').show();
+        }
+
+        if (id == {{ constant('VSAttributeType::DROPDOWN') }}) {
+            $('#item-th-value').hide();
+            $('#item-th-image').hide();
+        }
+
+        if (id == {{ constant('VSAttributeType::COLOR') }}) {
+            $('#item-th-image').hide();
+            $('#item-th-value').show();
+        }
+
+        if (id == {{ constant('VSAttributeType::IMAGE') }}) {
+            $('#item-th-image').show();
+            $('#item-th-value').show();
         }
         /*var html='<h4><a href="#" id="addItems" onclick="addItems()">{% lang attribute_add_value = 'Thêm giá trị' %}</a></h4><div id="list_items"><div class="form-group"><div class="input-group"><span class="input-group-btn"><a href="#" class="btn btn-danger remove_item"><i class="fa fa-close"></i></a></span><input type="text" class="form-control attribute_item" name="fieldlist_item[]" value="" /></div></div></div>';
 
@@ -333,7 +350,7 @@ $(document).ready(function() {
         var color = image = showImage = '';
 
         // type color
-        if (type == 25) {
+        if (type == {{ constant('VSAttributeType::COLOR') }}) {
             color = '<td>'
                   + '   <p class="input-group attribute-colorpicker">'
                   + '       <input name="item_value[]" type="text" class="form-control attribute_color" value="">'
@@ -343,16 +360,16 @@ $(document).ready(function() {
         }
 
         // type image
-        if (type == 35) {
+        if (type == {{ constant('VSAttributeType::IMAGE') }}) {
             attributeId += 1;
 
-            showImage = '<td><div id="frm_new_attr_item_' + attributeId + '" class="item-image"></div>';
+            showImage = '<td><div class="thumbnail"><img id="frm_new_attr_item_' + attributeId + '" class="img-responsive"></div></td>';
 
             image = '<td><div class="input-group">'
                   + '   <input name="item_value[]" id="new_attr_item_' + attributeId + '" type="text" value="{{ row.getValue }}" class="form-control">'
                   + '   <span class="input-group-btn">'
-                  + '       <a href="{{ REQUEST.r }}file/index/&call-from=attribute&type=image&setting=new_attr_item_' + attributeId + '&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">'
-                  + '           <i class="fa fa-file"></i>'
+                  + '       <a data-url="{{ BASE_URL }}file/browser&return=url&target=new_attr_item_' + attributeId + '&target_image=frm_new_attr_item_' + attributeId + '" class="vs-box file-btn-select btn btn-info" data-vbtype="iframe">'
+                  + '           <i class="fa fa-image"></i>'
                   + '       </a>'
                   + '   </span>'
                   + '</div></td>';
@@ -371,18 +388,18 @@ $(document).ready(function() {
                       + '   </td>'
                       + '   <td>'
                       + '       <div class="form-group">'
-                      + '           <button class="btn btn-danger remove_item" type="button">{% lang attribute_item_delete = "Xóa" %}</button>'
+                      + '           <button class="btn btn-danger remove_item" type="button">{% lang attribute_item_delete = 'Xóa' %}</button>'
                       + '       </div>'
                       + '   </td>';
 
-        if (type >= 20) {
+        if (type >= {{ constant('VSAttributeType::DROPDOWN') }}) {
             pos.before(html_text);
 
-            if (type == 25) {
+            if (type == {{ constant('VSAttributeType::COLOR') }}) {
                 initAttributeColorPicker();
             }
 
-            if (type == 35) {
+            if (type == {{ constant('VSAttributeType::IMAGE') }}) {
                 initVSBox();
             }
         }
@@ -390,30 +407,24 @@ $(document).ready(function() {
 
     $('.ajax_remove_item').click(function(e){
         e.preventDefault();
-        blockPage();
+        $vsAdmin.blockPage();
 
         var obj = $(this);
-        var request = $.ajax({
-            url: "{{ MODULE_URL }}deleteItem",
-            method: "POST",
+
+        $vsAdmin.post('{{ MODULE_URL }}deleteItem', {
             data: {
+                attrId : obj.data('attributeId'),
                 itemId : obj.data('itemId'),
-            }
-        });
-
-        request.done(function(data) {
-            if (data['error_msg'] == '') {
+            },
+            success: function($response) {
                 obj.parents('tr').remove();
-            } else {
-                notie.alert(3, data['error_msg'], 3);
+            },
+            fail: function($response) {
+                notie.alert(3, $response.message, 3);
             }
         });
 
-        request.fail(function( jqXHR, textStatus ) {
-            notie.alert(3, "Request failed: " + textStatus, 3);
-        });
-
-        unBlockPage();
+        $vsAdmin.unblockPage();
     });
 
     /*$('#item-attribute').on('change','.attribute_item', function() {

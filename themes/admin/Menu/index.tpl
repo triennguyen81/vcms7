@@ -5,22 +5,25 @@
 #article-result, #categories {
     padding: 5px 0;
 }
+.modal-backdrop { z-index: 1020; }
+.modal { z-index: 1030; }
+
 </style>
 {% endblock %}
-{% block header %}{% lang menu_header = "Quản lý Menu" %}{% endblock %}
+{% block header %}{% lang menu_header = 'Quản lý Menu' %}{% endblock %}
 {% block body %}
 {% hasperm 'menu/add' 'menu/edit' %}
 <div class="col-md-5">
     <div class="nav-tabs-custom">
         <ul class="nav nav-tabs">
-            <li class="active"><a href="#tab_1" data-toggle="tab">{% lang menu_choose_menu = "Chọn menu để chỉnh sửa" %}</a></li>
-            <li><a href="#tab_2" data-toggle="tab">{% lang menu_or_create_new = "Hoặc tạo menu mới" %}</a></li>
+            <li class="active"><a href="#choose-menu" data-toggle="tab">{% lang menu_choose_menu = 'Chọn menu để chỉnh sửa' %}</a></li>
+            <li><a href="#create-menu" data-toggle="tab">{% lang menu_or_create_new = 'Hoặc tạo menu mới' %}</a></li>
         </ul>
         <div class="tab-content">
-            <div class="tab-pane active" id="tab_1">
+            <div class="tab-pane active" id="choose-menu">
                 <div class="row">
                     <div class="col-md-12">
-                    <form id="frmch" name="frmch" role="form" action="{{ MODULE_URL }}choose" method="post">
+                    <form id="frm-choose-menu" name="frmch" role="form" action="{{ MODULE_URL }}choose" method="post">
                         <div class="input-group">
                             <select class="form-control" name="id">
                             {% for menu in menus %}
@@ -28,21 +31,21 @@
                             {% endfor %}
                             </select>
                             <span class="input-group-btn">
-                                <button type="submit" class="btn btn-primary">{% lang menu_btn_choose = "Chọn" %}</button>
+                                <button type="submit" class="btn btn-primary">{% lang menu_btn_choose = 'Chọn' %}</button>
                             </span>
                         </div>
                     </form>
                     </div>
                 </div>
             </div>
-            <div class="tab-pane" id="tab_2">
+            <div class="tab-pane" id="create-menu">
                 <div class="row">
                     <div class="col-md-12">
                         <form role="form" class="form-horizontal" action="{{ MODULE_URL }}add" method="post">
                             <div class="input-group">
-                                <input placeholder="{% lang menu_new_placeholder = "Nhập vào tên menu" %}" class="form-control" type="text" name="title" />
+                                <input placeholder="{% lang menu_new_placeholder = 'Nhập vào tên menu' %}" class="form-control" type="text" name="title" />
                                 <span class="input-group-btn">
-                                    <button type="submit" class="btn btn-primary">{% lang menu_btn_add = "Thêm" %}</button>
+                                    <button type="submit" class="btn btn-primary">{% lang menu_btn_add = 'Thêm' %}</button>
                                 </span>
                             </div>
                         </form>
@@ -56,13 +59,13 @@
         <div class="box-header with-border">
             <i class="fa fa-plus-circle text-light-blue"></i>
             <h3 class="box-title">
-                {% lang menu_create_title = "Thêm Vào Menu" %}
+                {% lang menu_create_title = 'Thêm Vào Menu' %}
             </h3>
         </div>
         <div class="box-body">
             <div class="box-group" id="accordion">
                 {% include 'Menu/form.customlink.tpl' %}
-                {% include 'Menu/form.article.tpl' %}
+                {% include 'Menu/form.articles.tpl' %}
                 {% include 'Menu/form.categories.tpl' %}
             </div>
         </div>
@@ -75,26 +78,26 @@
     <div class="box">
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
-            <h3 class="box-title">{% lang menu_structure = "Điều Chỉnh Cấu Trúc" %}</h3>
+            <h3 class="box-title">{% lang menu_structure = 'Điều Chỉnh Cấu Trúc' %}</h3>
             <div class="pull-right btn-group">
-                {% if ADMIN.isRoot %}<button type="button" data-toggle="modal" data-target="#modal-reset" data-objurl="{{ MODULE_URL }}reset" title="{% lang noedit menu_btn_reset = "Thiết lập lại vị trí" %}" class="btn btn-default"><i class="fa fa-retweet"></i></button>{% endif %}
-                <button class="btn btn-danger btn-delete" data-objact="delete" data-objname="{{ menus[chosenid].getTitle }}" data-objid="{{ menus[chosenid].getId }}" data-toggle="modal" data-target="#modal-confirm" type="button" value="" title="{% lang noedit menu_btn_delete = "Xoá menu này" %}"><i class="fa fa-remove"></i></button>
+                {% if ADMIN.isRoot %}<button type="button" data-toggle="modal" data-target="#modal-reset" data-objurl="{{ MODULE_URL }}reset" title="{% lang noedit menu_btn_reset = 'Thiết lập lại vị trí' %}" class="btn btn-default"><i class="fa fa-retweet"></i></button>{% endif %}
+                <button class="btn btn-danger btn-delete" data-title="{{ chosenMenu.getTitle }}" data-url="{{ MODULE_URL }}delete/{{ chosenMenu.getId }}" data-toggle="modal" data-target="#modal-confirm" type="button" value="" title="{% lang noedit menu_btn_delete = 'Xoá menu này' %}"><i class="fa fa-remove"></i></button>
             </div>
-            {% if chosenid %}
+            {% if chosenMenu.getId %}
             <div class="row">
                 <div class="form-group menu-edit">
-                    <form role="form" class="form-horizontal" action="{{ MODULE_URL }}edit/{{ chosenid }}" method="post">
+                    <form role="form" class="form-horizontal" action="{{ MODULE_URL }}edit/{{ chosenMenu.getId }}" method="post">
                     <div class="col-md-8">
                         <div class="input-group">
-                            <input class="form-control" type="text" name="title" value="{{ menus[chosenid].getTitle }}" />
-                            <span class="input-group-btn"><button class="btn btn-success btn-save" type="submit" title="{% lang noedit menu_btn_save = "Lưu chỉnh sửa cho menu này" %}"><i class="fa fa-save"></i></button></span>
+                            <input class="form-control" type="text" name="title" value="{{ chosenMenu.getTitle }}" />
+                            <span class="input-group-btn"><button class="btn btn-success btn-save" type="submit" title="{% lang noedit menu_btn_save = 'Lưu chỉnh sửa cho menu này' %}"><i class="fa fa-save"></i></button></span>
                         </div>
                     </div>
-                    <div class="col-md-4"><label class="control-label">({{ menus[chosenid].getKey }})</label></div>
+                    <div class="col-md-4"><label class="control-label">({{ chosenMenu.getKey }})</label></div>
                     </form>
                 </div>
             </div>
-            {% else %}<p>{% lang menu_no_chosen = "Chưa có menu nào được chọn hay được tạo, Vui lòng chọn menu kế bên để điều chỉnh cấu trúc" %}</p>
+            {% else %}<p>{% lang menu_no_chosen = 'Chưa có menu nào được chọn hay được tạo, Vui lòng chọn menu kế bên để điều chỉnh cấu trúc' %}</p>
             {% endif %}
         </div>
         <!-- /.box-header -->
@@ -107,95 +110,5 @@
     </div>
 {% endblock %}
 {% block custom_js %}
-<script src="{{ VENDOR_THEME_URL }}jquery-sortable-lists/jquery-sortable-lists.min.js"></script>
-{% if ADMIN.isRoot %}
-{% include 'partials/binarytree.reset.tpl' %}
-{% endif %}
-{% include 'partials/confirm.tpl' %}
-{% include 'Menu/menuitem.html.js.tpl' %}
-<script type="text/javascript">
-// Drag & drop
-var options = {
-    placeholderClass: 'menu-item-placeholder',
-    hintClass: 'menu-item-hint',
-    hintWrapperClass: 'menu-hint-wrapper',
-    onChange: function( cEl )
-    {
-        var menuitems = $('#menu-items').sortableListsToArray();
-        var menuitem;
-        var url = "{{ MODULE_URL }}move";
-        menuitems.forEach(function(entry) {
-            if(entry.id==cEl.attr("id")) {
-                menuitem = entry;
-                return;
-            }
-        });
-        $.post( url, { item_id: menuitem.id, parent_id: menuitem.parentId,order: menuitem.order }, function() {
-            var successMsg = "{% lang noedit label_move_success = 'Vị trí mới đã được lưu' %}";
-            notie.alert(1,successMsg,3);
-        }).fail(function(jqXHR, textStatus) {
-            notie.alert(3, "Request failed: " + textStatus,3 );
-        });
-    },
-    opener: {
-        active: true,
-        as: 'html',  // if as is not set plugin uses background image
-        close: '<i class="fa fa-minus-circle text-red"></i>',  // or 'fa-minus c3',  // or './imgs/Remove2.png',
-        open: '<i class="fa fa-plus-circle text-light-blue"></i>',  // or 'fa-plus',  // or'./imgs/Add2.png',
-        openerClass: 'menu-opener'
-    },
-    ignoreClass: 'clickable'
-};
-$('#menu-items').sortableLists( options );
-</script>
-<script type="text/javascript">
-initCheckAll('#frm-articles', '#chkAllArt', '.chkArticle');
-initCheckAll('#frm-category','#chkAllCat','.chkIdCat');
-
-// Custom link validate
-$("#frm-customlink").validate({
-    rules: {
-        menus_title: {
-            required: true
-        },
-        menus_custom_links_url: {
-            required: true
-        }
-    }
-});
-// Get module categories
-$("#module-category").change(function() {
-    blockPage();
-
-    var key = $(this).val();
-    var url = '{{ MODULE_URL }}category';
-
-    $.get(url,{ key: key })
-    .done(function(data) {
-        $("#categories").html(data);
-    })
-    .fail(function( jqXHR, textStatus ) {
-        notie.alert(3, "Request failed: " + textStatus,3 );
-    });
-
-    unBlockPage();
-});
-// Search article
-$('#article-search').click(function() {
-    blockPage();
-
-    var keywords = $('#article-keywords').val();
-    var url = '{{ MODULE_URL }}searcharticle';
-
-    $.post(url,{ keywords: keywords })
-    .done(function(data) {
-        $("#article-result").html(data);
-    })
-    .fail(function( jqXHR, textStatus ) {
-        notie.alert(3, "Request failed: " + textStatus,3 );
-    });
-
-    unBlockPage();
-});
-</script>
+{% include 'Menu/index.js.tpl' %}
 {% endblock custom_js %}

@@ -4,7 +4,7 @@
  * @category Module
  * @package Comment
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -30,7 +30,7 @@ class VSCommentPublicController extends VSControllerPublic
     {
         parent::__construct();
 
-        $this->model   = VSModel::getInstance()->load($this);
+        $this->model   = VSModel::load($this);
         $this->captcha = VSCaptcha::getInstance();
     }
 
@@ -44,9 +44,9 @@ class VSCommentPublicController extends VSControllerPublic
 
     public function postSend()
     {
-        $commentModel = VSModel::getInstance()->load('Comment');
+        $commentModel = VSModel::load('Comment');
         $result       = array(
-            'error_msg'   => array(),
+            'error_msg'   => [],
             'success_msg' => '',
         );
         $data = $this->validate->run($this->request->post(), array(

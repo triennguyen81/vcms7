@@ -4,7 +4,7 @@
  * @category Module
  * @package Promotion
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -75,7 +75,7 @@ class VSPromotionCouponCodeModel extends VSModelBackend
     {
         $item = parent::getItem($itemId, $reload);
 
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_limitPrefix . 'code_id' => $item->getId(),
         ), '', $this->_tableLimit);
 
@@ -95,9 +95,9 @@ class VSPromotionCouponCodeModel extends VSModelBackend
      * @param  array  $promotions
      * @return array - List or loaded coupon codes.
      */
-    public function getForPromotions($promotions = array())
+    public function getForPromotions($promotions = [])
     {
-        $promotionIds = array();
+        $promotionIds = [];
         foreach ($promotions as $promotion) {
             if (!$promotion instanceof VSPromotionEntity
                 || $promotion->getType() != VSPromotionType::COUPON_CODE) {
@@ -115,7 +115,7 @@ class VSPromotionCouponCodeModel extends VSModelBackend
         " WHERE " . $this->_fieldPrefix . "promotion_id IN (" . VSString::implode(",", $promotionIds) . ")";
         $data = $this->query($sql);
 
-        $couponCodes = array();
+        $couponCodes = [];
         foreach ($data as $row) {
             $couponCode = $this->parseEntity($row);
             $promotions[$couponCode->getPromotionId()]->setTypeEntity($couponCode);
@@ -131,7 +131,7 @@ class VSPromotionCouponCodeModel extends VSModelBackend
             return;
         }
 
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_fieldPrefix . "promotion_id" => $promotion->getId(),
         ));
 
@@ -141,7 +141,7 @@ class VSPromotionCouponCodeModel extends VSModelBackend
         }
 
         // Getting limit
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_limitPrefix . 'code_id' => $couponCode->getId(),
         ), '', $this->_tableLimit);
 
@@ -167,7 +167,7 @@ class VSPromotionCouponCodeModel extends VSModelBackend
             return false;
         }
 
-        $data = $this->get(array(), array(
+        $data = $this->get([], array(
             $this->_fieldPrefix . 'promotion_id' => intval($promotionId),
         ));
 
@@ -176,7 +176,7 @@ class VSPromotionCouponCodeModel extends VSModelBackend
         }
 
         if ($returnAll) {
-            $list = array();
+            $list = [];
             foreach ($data as $row) {
                 $item = $this->parseEntity($row);
 
@@ -195,7 +195,7 @@ class VSPromotionCouponCodeModel extends VSModelBackend
      * @param  array   $data - Data to edit.
      * @return VSPromotionCouponCodeEntity
      */
-    public function edit($id = 0, $data = array())
+    public function edit($id = 0, $data = [])
     {
         if (empty($data)) {
             return;
@@ -221,7 +221,7 @@ class VSPromotionCouponCodeModel extends VSModelBackend
     /**
      * Add coupon code data.
      */
-    public function add($data = array())
+    public function add($data = [])
     {
         if (empty($data)) {
             return;
@@ -245,7 +245,7 @@ class VSPromotionCouponCodeModel extends VSModelBackend
      * @param  integer $codeId - Id of coupon code.
      * @param  array   $data   - Posted form data.
      */
-    public function addLimit($codeId = 0, $data = array())
+    public function addLimit($codeId = 0, $data = [])
     {
         if (VSSetting::s('promotion_coupon_code_public_limit_quantity', 0) == 0 || empty($codeId)
             || $data['type'] == VSPromotionCouponCodeType::PRIVATE_CODE) {
@@ -272,7 +272,7 @@ class VSPromotionCouponCodeModel extends VSModelBackend
      * @param  array           $objectIds    array of list object id
      * @return void
      */
-    public function addObjects($codeId = 0, $object = '', $objectIds = array())
+    public function addObjects($codeId = 0, $object = '', $objectIds = [])
     {
         if (empty($object)) {
             throw new VSException(__METHOD__ . " - Object is empty");
@@ -282,7 +282,7 @@ class VSPromotionCouponCodeModel extends VSModelBackend
             throw new VSException(__METHOD__ . " - Coupon code id is empty");
         }
 
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
 
         // delete linked object
         $this->massDelete(array(
@@ -306,22 +306,22 @@ class VSPromotionCouponCodeModel extends VSModelBackend
     public function getObjectIds($codeId = 0, $object = '')
     {
         if (empty($object)) {
-            return array();
+            return [];
         }
 
         if (empty($codeId)) {
-            return array();
+            return [];
         }
 
         $moduleName = VSModule::parseModuleName($object);
 
         if (is_array($codeId)) {
             $sql = 'SELECT * FROM ' . $this->_tableObject . ' ' .
-            'WHERE ' . $this->_objectPrefix . 'code_id IN (' . implode(',', $codeId) . ') ' .
+            'WHERE ' . $this->_objectPrefix . 'code_id IN (' . implode(',', VSArray::parseInt( $codeId)) . ') ' .
             'AND ' . $this->_objectPrefix . 'object_type =' . $this->doQuote($moduleName);
             $data = $this->query($sql);
         } else {
-            $data = $this->get(array(),
+            $data = $this->get([],
                 array(
                     $this->_objectPrefix . 'code_id'     => $codeId,
                     $this->_objectPrefix . 'object_type' => $moduleName,
@@ -330,7 +330,7 @@ class VSPromotionCouponCodeModel extends VSModelBackend
             );
         }
 
-        $list = array();
+        $list = [];
 
         foreach ($data as $v) {
             $list[] = $v[$this->_objectPrefix . 'object_id'];
@@ -351,7 +351,7 @@ class VSPromotionCouponCodeModel extends VSModelBackend
 
         $sql .= 'ORDER BY ' . $this->_primaryKey . ' DESC';
         $data  = $this->query($sql);
-        $codes = array();
+        $codes = [];
 
         foreach ($data as $v) {
             $item = clone $this->_entity->init($v);
@@ -363,24 +363,24 @@ class VSPromotionCouponCodeModel extends VSModelBackend
             $codeIds = VSArray::keys($codes);
 
             // Get objects linked to coupon code
-            $sql = 'SELECT * FROM ' . $this->_tableObject . ' ' .
-            'WHERE ' . $this->_objectPrefix . 'code_id IN (' . implode(',', $codeIds) . ')';
+            // $sql = 'SELECT * FROM ' . $this->_tableObject . ' ' .
+            // 'WHERE ' . $this->_objectPrefix . 'code_id IN (' . implode(',', VSArray::parseInt( $codeIds)) . ')';
 
-            $dataObject = $this->query($sql);
-            $listObject = array();
-
-            foreach ($dataObject as $v) {
-                $listObject[$v[$this->_objectPrefix . 'code_id']][$v[$this->_objectPrefix . 'object_type']][] = $v[$this->_objectPrefix . 'object_id'];
-            }
+            // $dataObject = $this->query($sql);
+            // $listObject = [];
+            //
+            // foreach ($dataObject as $v) {
+            //     $listObject[$v[$this->_objectPrefix . 'code_id']][$v[$this->_objectPrefix . 'object_type']][] = $v[$this->_objectPrefix . 'object_id'];
+            // }
 
             // Get orders linked to coupon code
-            $orderModel = VSModel::getInstance()->load('Order');
+            $orderModel = VSModel::load('Order');
             $sql        = 'SELECT ' .
             $this->_logsPrefix . 'code_id,' . $this->_logsPrefix . 'order_id ' .
             'FROM ' . $this->_tableLogs . ' ' .
-            'WHERE ' . $this->_logsPrefix . 'code_id IN (' . implode(',', $codeIds) . ')';
+            'WHERE ' . $this->_logsPrefix . 'code_id IN (' . implode(',', VSArray::parseInt( $codeIds)) . ')';
             $dataLogs = $this->query($sql);
-            $listLogs = array();
+            $listLogs = [];
 
             foreach ($dataLogs as $v) {
                 $listLogs[$v[$this->_logsPrefix . 'code_id']][] = $v[$this->_logsPrefix . 'order_id'];

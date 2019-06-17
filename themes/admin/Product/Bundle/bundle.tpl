@@ -18,11 +18,11 @@
                     <th><input id="chkAllProducts" name="chkAll" class="minimal" type="checkbox" /></th>
                     <th>ID</th>
                     <th>{% lang global_image = 'Hình ảnh' %}</th>
-                    <th>{% lang product_title = "Tên sản phẩm" %}</th>
-                    <th>{% lang product_sku = "Mã sản phẩm" %}</th>
-                    <th>{% lang product_type = "Loại" %}</th>
-                    <th>{% lang product_price = "Giá bán" %}</th>
-                    <th>{% lang product_quantity = "Số lượng" %}</th>
+                    <th>{% lang product_title = 'Tên sản phẩm' %}</th>
+                    <th>{% lang product_sku = 'Mã sản phẩm' %}</th>
+                    <th>{% lang product_type = 'Loại' %}</th>
+                    <th>{% lang product_price = 'Giá bán' %}</th>
+                    <th>{% lang product_quantity = 'Số lượng' %}</th>
                 </tr>
             </thead>
             <tbody>
@@ -59,7 +59,7 @@
     width: 80% !important;
 }
 </style>
-<script type="text/javascript">
+<script>
 // Pagination trigger
 $('.paginate_button a').on('click',function(){
     var url = $(this).attr('href');
@@ -80,7 +80,7 @@ $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
 });
 
 // Add check all function while add bundle items
-initCheckAll('#frm-add-bundle-items','#chkAllProducts','.chkProduct');
+$vsAdmin.initCheckAll('#frm-add-bundle-items','#chkAllProducts','.chkProduct');
 
 // Add selected bundle items
 $('#frm-add-bundle-items').submit(function(e){

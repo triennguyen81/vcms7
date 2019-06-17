@@ -2,10 +2,10 @@
 
 class VSEcountStock
 {
-    private $__zone    = array();
-    private $__session = array();
+    private $__zone    = [];
+    private $__session = [];
 
-    private function __postData($url = "", $data = array())
+    private function __postData($url = "", $data = [])
     {
         $jsonData = VSJson::encode($data);
 
@@ -88,14 +88,14 @@ class VSEcountStock
         return $this->__session;
     }
 
-    public function postOrder(VSOrderEntity $order, $items = array())
+    public function postOrder(VSOrderEntity $order, $items = [])
     {
         $sessionId     = $this->getSessionId();
         $ecountSaleURL = "https://oapi" . $this->getZoneName() . ".ecounterp.com/OAPI/V1/Inventory/SaveSale?SESSION_ID=" . $sessionId;
 
-        $modelPromotion     = VSModel::getInstance()->load('Promotion');
-        $modelCouponCodeLog = VSModel::getInstance()->load($modelPromotion, 'CouponCode/CouponCodeLog');
-        $modelCollaborator  = VSModel::getInstance()->load('Collaborator');
+        $modelPromotion     = VSModel::load('Promotion');
+        $modelCouponCodeLog = VSModel::load($modelPromotion, 'CouponCode/CouponCodeLog');
+        $modelCollaborator  = VSModel::load('Collaborator');
 
         $couponCode = $modelCouponCodeLog->getCodeByOrder($order->getId());
 
@@ -106,7 +106,7 @@ class VSEcountStock
         $orderDate = VSDateTime::createFromFormat("Y-m-d H:i:s", $order->getCreatedAt())->format('Ymd');
 
         // Build items parameters
-        $saleDetails = array();
+        $saleDetails = [];
         foreach ($items as $item) {
             if (!$item->hasItems()) {
                 $saleDetail = array(
@@ -171,7 +171,7 @@ class VSEcountStock
         );
 
         if (!empty($order->getUserId())) {
-            $modelUser = VSModel::getInstance()->load("User");
+            $modelUser = VSModel::load("User");
             try {
                 $user = $modelUser->getItem($order->getUserId());
 

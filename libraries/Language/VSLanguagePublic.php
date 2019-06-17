@@ -4,12 +4,16 @@
  * @category Library
  * @package Language
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 class VSLanguagePublic extends VSLanguage
 {
     private static $__instance = null;
+
+    public function getAll($isActive = true) {
+        return parent::getAll(true);
+    }
 
     /**
      * GetInstance

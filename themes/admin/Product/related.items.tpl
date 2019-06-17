@@ -5,13 +5,13 @@
     <div class="product-item-border">
         <div class="row">
             <div class="col-md-5">
-                <img src="{{ relatedFiles[item.getId].getImageThumbUrl(200,150,2) }}" class="img-thumbnail img-responsive" />
+                <img src="{{ FILE.getFeatured(item).getThumbURL(200,150,2) }}" class="img-thumbnail img-responsive" />
             </div>
             <div class="col-md-7">
                 <div class="row">
                 <label class="product-item-title">{{ item.getTitle }}</label>
-                - {% lang product_price = "Giá" %}: {{ item.getPrice|number_format('2','.',',') }}<br />
-                - {% lang product_quantity = "Số lượng" %}: {{ item.getQuantity }}<br />
+                - {% lang product_price = 'Giá' %}: {{ item.getPrice|number_format('2','.',',') }}<br />
+                - {% lang product_quantity = 'Số lượng' %}: {{ item.getQuantity }}<br />
                 <div class="pull-right">
                     {% if product.getId or addType == 'edit' %}
                     <button data-id="{{ item.getId }}" type="button" class="remove-product btn btn-xs btn-danger"><i class="fa fa-trash"></i></button>

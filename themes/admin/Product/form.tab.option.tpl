@@ -8,7 +8,7 @@
     <div class="row">
         <div class="col-md-12 form-group">
             <div class="pull-right">
-                <button type="button" class="add-product-option btn btn-info">{% lang product_add_option = "Thêm tuỳ chọn" %}</button>
+                <button type="button" class="add-product-option btn btn-info">{% lang product_add_option = 'Thêm tuỳ chọn' %}</button>
             </div>
         </div>
     </div>
@@ -24,7 +24,7 @@
     <div class="row">
         <div class="col-md-12 form-group">
             <div class="pull-right">
-                <button type="button" class="add-product-option btn btn-info">{% lang product_add_option = "Thêm tuỳ chọn" %}</button>
+                <button type="button" class="add-product-option btn btn-info">{% lang product_add_option = 'Thêm tuỳ chọn' %}</button>
             </div>
         </div>
     </div>

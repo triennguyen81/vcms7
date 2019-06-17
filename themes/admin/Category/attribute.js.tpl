@@ -1,7 +1,7 @@
-<script type="text/javascript">
+<script>
 {% if attributeSets is not empty %}
 $('#select-attribute-group').change(function() {
-    blockPage();
+    $vsAdmin.blockPage();
 
     var url = '{{ BASE_URL }}attribute/selectgroup';
     var group = $(this).val();
@@ -13,7 +13,7 @@ $('#select-attribute-group').change(function() {
     .fail(function( jqXHR, textStatus ) {
         notie.alert(3, "Request failed: " + textStatus,3 );
     });
-    unBlockPage();
+    $vsAdmin.unblockPage();
 });
 {% endif %}
 {% if attributeGroup is defined %}

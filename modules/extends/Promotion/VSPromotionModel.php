@@ -4,7 +4,7 @@
  * @category Module
  * @package Promotion
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -19,11 +19,11 @@ class VSPromotionModel extends VSModelBackend
 
     public function countObject(VSPromotionEntity $promotion, $object = null)
     {
-        $objectName = VSModule::parseModuleName($object);
+        $objectName = VSModule::parseName($object);
 
         $count = $this->count(
-            $this->_objectPrefix . 'promotion_id=' . $promotion->getId() .
-            ' AND ' . $this->_objectPrefix . 'object_type=' . $this->doQuote($objectName)
+            $this->_prefixObject . 'promotion_id=' . $promotion->getId() .
+            ' AND ' . $this->_prefixObject . 'object_type=' . $this->doQuote($objectName)
             , $this->_tableObject);
 
         return $count;
@@ -46,26 +46,26 @@ class VSPromotionModel extends VSModelBackend
         $data = $this->query($sql);
 
         if (empty($data)) {
-            return array();
+            return [];
         }
 
         $promotions = $this->parseEntities($data);
 
         // Load products for earning coin promotion
         $sqlProduct = 'SELECT * FROM ' . $this->_tableObject .
-        ' WHERE ' . $this->_objectPrefix . 'promotion_id IN(' . VSString::implode(',', VSArray::keys($promotions)) . ')';
+        ' WHERE ' . $this->_prefixObject . 'promotion_id IN (' . VSString::implode(',', VSArray::parseInt( VSArray::keys($promotions))) . ')';
         $dataProduct = $this->query($sqlProduct);
         foreach ($dataProduct as $row) {
-            $promotions[$row[$this->_objectPrefix . 'promotion_id']]->addObjectId('Product', $row[$this->_objectPrefix . 'object_id']);
+            $promotions[$row[$this->_prefixObject . 'promotion_id']]->addObjectId('Product', $row[$this->_prefixObject . 'object_id']);
         }
 
         return $promotions;
     }
 
-    public function edit($promotionId = 0, $data = array())
+    public function edit($promotionId = 0, $data = [])
     {
-        $this->start();
-        parent::setNoCommit();
+        // $this->start();
+        // parent::setNoCommit();
 
         $promotion = parent::edit($promotionId, $data);
         // Add list of products for promotion
@@ -95,18 +95,18 @@ class VSPromotionModel extends VSModelBackend
                 for ($i = 0; $i < $data['coupon_code']['amount']; $i++) {
                     $data['coupon_code']['code'] = VSString::randomText(VSSetting::s('promotion_coupon_code_length', 6));
 
-                    $this->__modelCouponCode->add($data['coupon_code']);
+                    $this->modelCouponCode->add($data['coupon_code']);
                 }
             } else {
-                $couponCode = $this->__modelCouponCode->getByPromotionId($promotionId);
+                $couponCode = $this->modelCouponCode->getByPromotionId($promotionId);
 
                 if ($couponCode instanceof VSPromotionCouponCodeEntity) {
-                    $this->__modelCouponCode->edit($couponCode->getId(), $data);
+                    $this->modelCouponCode->edit($couponCode->getId(), $data);
                 }
             }
         }
 
-        $this->end();
+        // $this->end();
 
         return $promotion;
     }
@@ -116,10 +116,8 @@ class VSPromotionModel extends VSModelBackend
      * @param  array $data - Data to add.
      * @return integer - Promotion id.
      */
-    public function add($data = array())
+    public function add($data = [])
     {
-        $this->start();
-        parent::setNoCommit();
         $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
         $promotionId  = parent::add($data);
 
@@ -145,12 +143,12 @@ class VSPromotionModel extends VSModelBackend
                 $data['coupon_code']['promotion_id'] = $promotionId;
 
                 if ($data['coupon_code']['type'] != VSPromotionCouponCodeType::MULTI_CODE) {
-                    $this->__modelCouponCode->add($data['coupon_code']);
+                    $this->modelCouponCode->add($data['coupon_code']);
                 } else {
                     for ($i = 0; $i < $data['coupon_code']['amount']; $i++) {
                         $data['coupon_code']['code'] = VSString::randomText(VSSetting::s('promotion_coupon_code_length', 6));
 
-                        $this->__modelCouponCode->add($data['coupon_code']);
+                        $this->modelCouponCode->add($data['coupon_code']);
                     }
                 }
 
@@ -161,30 +159,28 @@ class VSPromotionModel extends VSModelBackend
                 $this->__modelQuantity->add($data['quantity']);
         }
 
-        $this->end();
-
         return $promotionId;
     }
 
-    private function __addObjects($promotionId = 0, $object = null, $objectIds = array())
+    private function __addObjects($promotionId = 0, $object = null, $objectIds = [])
     {
         if (empty($object) || empty($objectIds)) {
             return;
         }
 
         if (empty($promotionId)) {
-            throw new VSException(__METHOD__ . ' - Promotion id is empty');
+            throw new VSException(__METHOD__ . " - Promotion id is empty");
         }
 
-        $moduleName = VSModule::parseModuleName($object);
+        $moduleName = VSModule::parseName($object);
 
         $data = array(
-            $this->_objectPrefix . 'promotion_id' => $promotionId,
-            $this->_objectPrefix . 'object_type'  => $moduleName,
+            $this->_prefixObject . 'promotion_id' => $promotionId,
+            $this->_prefixObject . 'object_type'  => $moduleName,
         );
 
         foreach ($objectIds as $id) {
-            $data[$this->_objectPrefix . 'object_id'] = $id;
+            $data[$this->_prefixObject . 'object_id'] = $id;
             $this->insert($data, $this->_tableObject);
         }
     }
@@ -209,11 +205,11 @@ class VSPromotionModel extends VSModelBackend
             $objectId = $object->getId();
         }
 
-        $objectName = VSModule::parseModuleName($object);
+        $objectName = VSModule::parseName($object);
         $result     = $this->massDelete(array(
-            $this->_objectPrefix . "object_type"  => $objectName,
-            $this->_objectPrefix . "object_id"    => $objectId,
-            $this->_objectPrefix . "promotion_id" => $promotionId,
+            $this->_prefixObject . "object_type"  => $objectName,
+            $this->_prefixObject . "object_id"    => $objectId,
+            $this->_prefixObject . "promotion_id" => $promotionId,
         ), $this->_tableObject);
 
         if ($result === false) {
@@ -259,7 +255,7 @@ class VSPromotionModel extends VSModelBackend
      * @param  array   $quantityProduct quantity of products
      * @return void
      */
-    private function __addProductQuantity($promotionId = 0, $quantityProduct = array())
+    private function __addProductQuantity($promotionId = 0, $quantityProduct = [])
     {
         if (empty($promotionId) || empty($quantityProduct)) {
             return;
@@ -288,11 +284,11 @@ class VSPromotionModel extends VSModelBackend
         }
     }
 
-    public function getAll($filters = array())
+    public function getAll($filters = [])
     {
         $isSearch     = false;
-        $sql          = "SELECT * FROM " . $this->_tableName . ' p ';
-        $conditions   = array();
+        $sql          = 'SELECT * FROM ' . $this->_tableName . ' p ';
+        $conditions   = [];
         $conditions[] = $this->_fieldPrefix . 'lang=' . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
 
         // Check keyword length
@@ -326,7 +322,7 @@ class VSPromotionModel extends VSModelBackend
             unset($filters['to']);
         }
 
-        $timeConditions = array();
+        $timeConditions = [];
         // Build condition if user input from
         if (null !== $from) {
             $timeConditions[] = "(p." . $this->_fieldPrefix . "start>=" . $this->doQuote($from) .
@@ -356,13 +352,13 @@ class VSPromotionModel extends VSModelBackend
          */
         $hasCouponCodeJoin = false;
         if (!empty($filters['coupon_code'])) {
-            $conditions[]      = "cc." . $this->_couponCodePrefix . "code LIKE " . $this->doQuote("%" . $filters['coupon_code'] . "%");
+            $conditions[]      = "cc." . $this->_prefixCouponCode . "code LIKE " . $this->doQuote("%" . $filters['coupon_code'] . "%");
             $hasCouponCodeJoin = true;
             unset($filters['coupon_code']);
         }
 
         if (!empty($filters['coupon_code_type'])) {
-            $conditions[]      = "cc." . $this->_couponCodePrefix . "type=" . $filters['coupon_code_type'];
+            $conditions[]      = "cc." . $this->_prefixCouponCode . "type=" . $filters['coupon_code_type'];
             $hasCouponCodeJoin = true;
             unset($filters['coupon_code_type']);
         }
@@ -370,7 +366,7 @@ class VSPromotionModel extends VSModelBackend
         $joinCouponCode = "";
         if (true === $hasCouponCodeJoin) {
             $joinCouponCode = "LEFT JOIN " . $this->_tableCouponCode . " cc " .
-            "ON cc." . $this->_couponCodePrefix . "promotion_id=p." . $this->_primaryKey . " ";
+            "ON cc." . $this->_prefixCouponCode . "promotion_id=p." . $this->_primaryKey . " ";
         }
 
         /**
@@ -405,11 +401,12 @@ class VSPromotionModel extends VSModelBackend
         unset($filters['paging']);
 
         foreach ($filters as $key => $value) {
+            if(!$this->_entity->hasField($key)) continue;
             $conditions[] = $this->_fieldPrefix . $key . "=" . $value;
         }
 
         $sql .= $joinCouponCode . " WHERE " . VSString::implode(" AND ", $conditions) . " " . $order;
-        // ddd($sql);
+
         $data       = $this->getPagingByCustomSQL($sql, $pageSize, $paging);
         $promotions = $this->parseEntities($data);
 

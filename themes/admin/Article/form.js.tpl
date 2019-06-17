@@ -1,8 +1,45 @@
+{% if article.getId %}
+<script>
+$(document).ready(function() {
+    {% if editingPerson is not empty %}
+    $vsAdmin.blockPage(
+        '<h4 class="text-yellow"><i class="fa fa-warning"></i> {% lang article_editing = '<b>%s</b> đang chỉnh sửa bài viết này' editingPerson.getFullname %}</h4>'
+        + '<h2>{% lang article_editing_question = 'Bạn muốn lấy quyền chỉnh sửa?' %}</h2>'
+        + '<div class="btn-group">'
+        + '<a href="{{ MODULE_URL }}index" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = 'Quay lại' %}</a>'
+        + '<a id="btn-take-over" href="#" class="btn btn-primary"><i class="fa fa-arrow-circle-up"></i> {% lang global_btn_accept = 'Đồng ý' %}</a>'
+        + '</div>'
+    );
+
+    $('body').on('click', '#btn-take-over', function() {
+        $vsAdmin.post('{{ MODULE_URL }}takeOverAction', {
+            data: { articleId: {{ article.getId }}},
+            success: function() {
+                $allowUpdate = true;
+                $vsAdmin.unblockPage();
+            },
+            fail: function() {}
+        });
+    });
+
+    {% endif %}
+    $vsBrowser.close(function() {
+        $vsAdmin.post('{{ MODULE_URL }}removeEditAction', {
+            data: { articleId: {{ article.getId }}},
+            success: function() {},
+            fail: function() {}
+        });
+    });
+});
+</script>
+{% endif %}
+
 {% if SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 1) %}
     {% include 'Attribute/form.input.js.tpl' %}
 {% endif %}
 
-{% set catprefix = 'articles_' %}
+{% set categoryPrefix = 'articles_' %}
+{% set data = article %}
 {% include 'Category/checklist.js.tpl' %}
 
 {% if SETTING.s(REQUEST.vs(0)~'_has_related_article',0) %}
@@ -10,25 +47,6 @@
     {# List articles javascript #}
     {% set articleContainerId = "article-list" %}
     {% include 'Article/list.articles.js.tpl' %}
-
-<script type="text/javascript">
-$('#article-list').on('click','.remove-article',function(){
-    var $articleItem = $(this).parents('.article-item');
-    {% if product.getId %}
-    var $url = "{{ BASE_URL }}article/deleterelated/{{ product.getId }}";
-    var $articleId = $(this).data('id');
-    $.get($url, { article_id: $articleId, type: 'Product' })
-    .done(function(data){
-        if(data.status == false) notie.alert(3, data.message, 3);
-        else $articleItem.remove();
-    })
-    .fail(function( jqXHR, textStatus ) {
-        notie.alert(3, "Request failed: " + textStatus,3 );
-    });
-    {% else %} $articleItem.remove();
-    {% endif %}
-});
-</script>
 {% endif %}
 
 {% if SETTING.s(REQUEST.vs(0)~'_has_related_product',0) %}
@@ -37,11 +55,12 @@ $('#article-list').on('click','.remove-article',function(){
     {% set productContainerId = "product-list" %}
     {% include 'Product/list.products.js.tpl' %}
 
-<script type="text/javascript">
+<script>
+
 $('#product-list').on('click','.remove-product',function(){
     var $productItem = $(this).parents('.product-item');
-    {% if data.getId %}
-    var $url = "{{ BASE_URL }}product/deleterelated/{{ data.getId }}";
+    {% if article.getId %}
+    var $url = "{{ BASE_URL }}product/deleterelated/{{ article.getId }}";
     var $productId = $(this).data('id');
     $.get($url, { product_id: $productId, type: 'Article' })
     .done(function(data){
@@ -57,15 +76,45 @@ $('#product-list').on('click','.remove-product',function(){
 </script>
 {% endif %}
 
-{% include 'partials/filer.tpl' %}
-{% include 'partials/rte.tpl' %}
+{% include 'File/Input/container.js.tpl' %}
+
 {% if SETTING.s(REQUEST.vs(0) ~ '_show_tags', 0) %}
     {% include 'Tag/input.js.tpl' %}
 {% endif %}
 <script src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js" type="text/javascript"></script>
 <script src="{{ VENDOR_THEME_URL }}bootstrap-number-input/bootstrap-number-input.js" type="text/javascript"></script>
-<script type="text/javascript">
+<script src="{{ GLOBAL_ASSETS_URL }}js/vs.system.js" type="text/javascript"></script>
+<script src="{{ GLOBAL_ASSETS_URL }}js/vs.browser.js" type="text/javascript"></script>
+<script>
+var $allowUpdate = {{ editingPerson is not empty?'false':'true' }};
 $(document).ready(function(){
+    var $intervalUpdate = setInterval(function() {
+        if(!$allowUpdate) return;
+
+        $('#btn-submit').prop('disabled', true).text('{% lang global_btn_auto_saving = 'Đang lưu' %}');
+        $vsAdmin.post('{{ MODULE_URL }}update', {
+            data: $('#frm').serialize(),
+            success: function($response) {
+                if($response.isTakenOver == true) {
+                    clearInterval($intervalUpdate);
+                    $vsAdmin.blockPage(
+                        '<h4 class="text-yellow"><i class="fa fa-warning"></i> <b>' + $response.takener + '</b>{% lang article_taken_over = 'đã lấy quyền chỉnh sửa và đang chỉnh sửa bài viết này' %}</h4>'
+                        + '<p>{% lang article_taken_over_message = 'Bài viết của bạn đã được lưu thành một phiên bản trong lịch sử bài viết để có thể xem và phục hồi' %}'
+                        + '<div class="btn-group">'
+                        + '<a href="{{ MODULE_URL }}index" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_back = 'Quay lại' %}</a>'
+                        + '</div>'
+                    );
+                }
+                if($('#article-id').val() == '' && $response.data.articleId > 0) {
+                    $('#article-id').val($response.data.articleId);
+                }
+
+                $('#btn-submit').prop('disabled', false).html('<i class="fa fa-save"></i> {% lang global_btn_save = 'Lưu' %}');
+            },
+            fail: function() {}
+        });
+    }, 10000);
+
     $('.ch-count').keyup(function(){
         var $id = $(this).attr('id');
         var $maxLength = $(this).data('max-length');
@@ -92,6 +141,9 @@ $(document).ready(function(){
 </script>
 {% include 'partials/date.picker.tpl' %}
 {% include 'partials/time.picker.tpl' %}
-{% if not edit %}
+{% if not article.getId %}
 {% include 'partials/slug.tpl' %}
+{% endif %}
+{% if SETTING.s('seo_enable_hreflang', 0) %}
+{% include 'Article/form.js.hreflang.tpl' %}
 {% endif %}

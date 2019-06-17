@@ -1,22 +1,28 @@
 <!-- jQuery.filer -->
 <script src="{{ VENDOR_THEME_URL }}TypeWatch/jquery.typewatch.js"></script>
-<script type="text/javascript">
-	function doSlug(){
-		var slug = $(".inputSlug").val();
-		$.get('{{ MODULE_URL }}doSlug', {slug: slug})
-			.done(function(data, textStatus, xhr) {
-			$(".returnSlug").val(data);
-			//console.log(data);
-		});
-	}
-	$(".inputSlug").on("click paste blur", function() {
-		doSlug();
-    });
-	$('.inputSlug').typeWatch({
-		wait: 1000,
-		captureLength: 2,
-		callback: function(value) {
-			doSlug();
-		}
+<script>
+function doSlug(){
+	if($isSlugModified) return;
+
+	var slug = $(".inputSlug").val();
+	$.get('{{ MODULE_URL }}doSlug', {slug: slug})
+		.done(function(data, textStatus, xhr) {
+		$(".returnSlug").val(data);
 	});
+}
+$(".inputSlug").on("click paste blur", function() {
+	doSlug();
+});
+// If user manual input, then don't trigger auto input anymore
+var $isSlugModified = false;
+$('.returnSlug').blur(function(){
+	$isSlugModified = true;
+});
+$('.inputSlug').typeWatch({
+	wait: 1000,
+	captureLength: 2,
+	callback: function(value) {
+		doSlug();
+	}
+});
 </script>

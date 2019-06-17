@@ -4,7 +4,7 @@
  * @category Module
  * @package Coin
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 class VSCoinInstall extends VSInstaller implements VSInstallerInterface
@@ -42,7 +42,7 @@ class VSCoinInstall extends VSInstaller implements VSInstallerInterface
         $this->addMenu('Điểm tín dụng', 'coin')->setIcon('bitcoin');
 
         // Table schema
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion("1.0")
             ->addTable('coins')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('user_id')->setInt(11)->unsigned()->addComment("Tài khoản người dùng")
                 ->addColumn('amount')->setInt()->unsigned()->notNull()->defaultValue(0)->addComment('Số lượng điểm')
@@ -56,7 +56,7 @@ class VSCoinInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('user_id')->setInt(11)->unsigned()->addComment("Tài khoản người dùng")
                 ->addColumn('order_id')->setInt(11)->unsigned()->addComment("Đơn hàng giao dịch")
                 ->addColumn('amount')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment("Số coin đang sử dụng trong giao dịch")
-                ->addIndex(array('user_id','order_id'))->unique()
+                ->addIndex(['user_id','order_id'])->unique()
             /**
              * User's coin account history
              */
@@ -68,13 +68,13 @@ class VSCoinInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('outcome')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment("Số điểm sử dụng")
                 ->addColumn('balance')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment("Còn lại sau giao dịch")
                 ->addCreatedAt()
-                ->addIndex(array('user_id','order_id'))->unique()
+                ->addIndex(['user_id','order_id'])->unique()
                 ->addForeignKey('user_id','id','users')->fkDelete('SET NULL')->fkUpdate('CASCADE')
             ;
         parent::_init();
 
     }
-    public function createData()
+    public function initData()
     {
         VSSetting::s('coin_value_to_coin','10000'); // 10,000 vnđ => 1 coin
         VSSetting::s('coin_min_to_earn','100000'); // Min value to start earning coin

@@ -5,25 +5,67 @@
  * @category Library
  * @package Event
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  * @since 7.4
  */
 
-class VSEvent {
+class VSEvent
+{
     /**
      * Store listened event.
      * @var array
      */
-    private static $__events = array();
-    private static $__loadedEvents = array();
+    private static $__events            = [];
+    private static $__loadedEvents      = [];
+    private static $__depreacatedEvents = [];
+
+    /**
+     * Add an old name that need to deprecated. The system will cause error with instruction message to help developer know to change name.
+     * @param  string $eventName - Name of event to dreprecated.
+     * @param  array $extra - Extra information.
+     */
+    public static function deprecated($eventName = '', $extra = [])
+    {
+        $message = 'The event [' . $eventName . '] has been deprecated.';
+        if (!empty($extra['alternate'])) {
+            $message .= ' Please use [' . $extra['alternate'] . '] instead.';
+        }
+
+        if (!empty($extra['method'])) {
+            $message .= ' Triggered in method: ' . $extra['method'] . '.';
+        }
+
+        if (!empty($extra['line'])) {
+            $message .= ' Triggered at: ' . $extra['line'];
+        }
+
+        self::$__depreacatedEvents[$eventName] = $message;
+    }
+
+    /**
+     * Initialize system event listener.
+     */
+    public static function init()
+    {
+        // For event handler, just temporary hard code and place here,
+        // later will manage from database
+        if (VSModule::checkInstall('Pos')) {
+            VSEvent::load('Pos');
+        }
+
+        if (VSModule::checkInstall('Warehouse')) {
+            VSEvent::load('Warehouse');
+        }
+    }
 
     /**
      * Listen an event and store callback method.
      * @param  string $name     - Name of event to listen.
      * @param  string $callback - Callback method for event triggering later.
      */
-    public static function listen($name, $callback) {
+    public static function listen($name, $callback)
+    {
         self::$__events[$name][] = $callback;
     }
 
@@ -31,14 +73,30 @@ class VSEvent {
      * Trigger an event.
      * @param  string $name - Name of event to trigger.
      */
-    public static function trigger($name) {
-        if(!isset(self::$__events[$name])) return;
+    public static function trigger($name)
+    {
+        if (!isset(self::$__events[$name])) {
+            return;
+        }
 
+        if (isset(self::$__depreacatedEvents[$name])) {
+            if (!DEBUG) {
+                throw new VSException(self::$__depreacatedEvents[$name]);
+            }
+
+            VSAlert::setWarning(self::$__depreacatedEvents[$name]);
+            return;
+        }
+
+        $results = [];
         foreach (self::$__events[$name] as $event => $callback) {
             $arguments = func_get_args();
+            // Shift first arguments to remove trigger key
             VSArray::shift($arguments);
-            call_user_func_array($callback, $arguments);
+            $results[$name] = call_user_func_array($callback, $arguments);
         }
+
+        return $results;
     }
 
     /**
@@ -46,14 +104,14 @@ class VSEvent {
      * @param  string $className - Class name to get its path.
      * @return string
      */
-    private static function __getPath($className = "")
+    private static function __getPath($className = '')
     {
         $modulePath = VSModule::getPath($className);
         if ($modulePath === false) {
             return false;
         }
 
-        return $modulePath . "EventHandler".DS;
+        return $modulePath . 'EventHandler' . DS;
     }
 
     /**
@@ -61,22 +119,30 @@ class VSEvent {
      * @param  string $moduleName
      * @param  string $eventClass - If empty, load all event of module.
      */
-    public static function load($moduleName, $eventClass = "") {
+    public static function load($moduleName, $eventClass = '')
+    {
         $path = self::__getPath($moduleName);
         // Load all event if empty event class specified
-        if(empty($eventClass)) {
+        if (empty($eventClass)) {
             $files = VSDir::all($path);
-            foreach($files as $file) {
+            foreach ($files as $file) {
                 // Get class
-                $className = VSString::replace($file->name(),PHP_EXT);
-                if(isset(self::$__loadedEvents[$className])) continue;
+                $className = VSString::replace($file->name(), PHP_EXT);
+                if (isset(self::$__loadedEvents[$className])) {
+                    continue;
+                }
+
                 // Load event
                 self::__loadEvent($file->path(), $className);
             }
-        }
-        else {
-            $eventClassName = VS.$moduleName.$eventClass."EventHandler";
-            $filePath = $path.$eventClassName.PHP_EXT;
+        } else {
+            $eventClassName = VS . $moduleName . $eventClass . 'EventHandler';
+
+            if (isset(self::$__loadedEvents[$eventClassName])) {
+                return;
+            }
+
+            $filePath = $path . $eventClassName . PHP_EXT;
             self::__loadEvent($filePath, $eventClassName);
         }
     }
@@ -86,13 +152,14 @@ class VSEvent {
      * @param  string $path
      * @param  string $className
      */
-    private static function __loadEvent($path, $className) {
+    private static function __loadEvent($path, $className)
+    {
         // Require file
-        require_once($path);
+        require_once $path;
         // Initialize event
         $eventHandler = new $className;
-        if(!$eventHandler instanceof VSEventHandlerInterface) {
-            throw new VSException(__METHOD__." - An event handler must be inherited from VSEventHandlerInterface");
+        if (!$eventHandler instanceof VSEventHandlerInterface) {
+            throw new VSException(__METHOD__ . ' - An event handler must be inherited from VSEventHandlerInterface');
         }
 
         $eventHandler->init();

@@ -4,8 +4,9 @@
  * @category Module
  * @package Order
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
- * @version 1.0
+ * @copyright 2004-2018 VCMS Group
+ * @version 1.6
+ * @since VCMS 7.0, Order 1.0
  */
 
 if(VSModule::checkInstall("Promotion")) {
@@ -14,9 +15,17 @@ if(VSModule::checkInstall("Promotion")) {
 
 class VSOrderEntity extends VSEntity
 {
-    private $__items = array();
+    private $__items = [];
     private $__sellPriceTotal = null;
     private $__originalTotal = null;
+
+    /**
+     * Check if order has items.
+     * @return boolean
+     */
+    public function hasItems() {
+        return !empty($this->__items);
+    }
 
     public function weight() {
         $weight = 0;
@@ -113,10 +122,12 @@ class VSOrderEntity extends VSEntity
         return $this->__items;
     }
 
-    public function addItems($items = array()) {
-        if(!is_array($items)) return;
+    public function addItems($items = []) {
+        if(is_array($items)) {
+            $this->__items += $items;
+        }
 
-        $this->__items += $items;
+        return $this;
     }
 
     public function addItem(VSEntity $item) {

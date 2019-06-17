@@ -2,10 +2,11 @@
 {% if articles %}
 {% include 'partials/paging.tpl' %}
 <form id="frm-add-articles" action="{{ MODULE_URL }}selectlist" method="post">
+<input type="hidden" name="template" value="{{ filters.template }}">
 <div class="row">
     <div class="col-md-12 form-group">
         <div class="pull-right">
-            <button class="btn btn-info" type="submit">{% lang article_add_selected_article = "Thêm bài viết đã chọn" %}</button>
+            <button class="btn btn-info" type="submit">{% lang article_add_selected_article = 'Thêm bài viết đã chọn' %}</button>
         </div>
     </div>
 </div>
@@ -18,7 +19,7 @@
             {% if modules|length > 0 %}
             <div class="col-md-2">
                 <select name="module" class="filter-input form-control select2">
-                    <option value="0">{% lang article_module_all = "Tất cả nội dung" %}</option>
+                    <option value="0">{% lang article_module_all = 'Tất cả nội dung' %}</option>
                     {% for module in modules %}
                     <option value="{{ module.getClass }}"{% if filters['module']==module.getClass %} selected{% endif %}>{{ module.getName }}</option>
                     {% endfor %}
@@ -26,7 +27,7 @@
             </div>
             {% endif %}
             <div class="col-md-1">
-                <button id="btn-filter" type="button" class="btn btn-default">{% lang article_filter_btn = "Tìm" %}</button>
+                <button id="btn-filter" type="button" class="btn btn-default">{% lang article_filter_btn = 'Tìm' %}</button>
             </div>
         </div>
         <table id="treetable" class="table table-hover table-striped">
@@ -35,7 +36,7 @@
                     <th><input id="chkAllArticles" name="chkAll" class="minimal" type="checkbox" /></th>
                     <th>ID</th>
                     <th>{% lang global_image = 'Hình ảnh' %}</th>
-                    <th>{% lang article_title = "Tên bài viết" %}</th>
+                    <th>{% lang article_title = 'Tên bài viết' %}</th>
                     <th>{% lang article_published = 'Thời gian đăng' %}</th>
                 </tr>
             </thead>
@@ -49,9 +50,9 @@
                     {% endperm %}
                     <td>{{ row.getId }}</td>
                     <td>
-                        {% if articleImgs[key].getImageUrl %}
-                            <a href="{{ articleImgs[key].getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ articleImgs[key].getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
-                                <img src="{{ articleImgs[key].getImageThumbUrl(100, 90) }}" alt="{{ articleImgs[key].getName }}" />
+                        {% if FILE.getFeatured(row) is defined %}
+                            <a href="{{ FILE.getFeatured(row).getURL }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ FILE.getFeatured(row).file.getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
+                                <img src="{{ FILE.getFeatured(row).getThumbURL(100, 90) }}" alt="{{ FILE.getFeatured(row).file.getName }}" />
                             </a>
                         {% endif %}
                     </td>
@@ -66,7 +67,7 @@
 <div class="row">
     <div class="col-md-12 form-group">
         <div class="pull-right">
-            <button class="btn btn-info" type="submit">{% lang article_add_selected_article = "Thêm bài viết đã chọn" %}</button>
+            <button class="btn btn-info" type="submit">{% lang article_add_selected_article = 'Thêm bài viết đã chọn' %}</button>
         </div>
     </div>
 </div>
@@ -81,11 +82,15 @@
     width: 80% !important;
 }
 </style>
-<script type="text/javascript">
+<script>
+{% set ignoreIds = '' %}
+{% for id in filters.ignore_ids %}
+    {% set ignoreIds = ignoreIds ~ '&ignore_article_ids[]=' ~ id %}
+{% endfor %}
 // Filter button process
 $('#btn-filter').click(function(){
     var $filterInput = $('#frm-add-articles').find('.filter-input');
-    var $url = "{{ MODULE_URL }}selectlist&containerId={{ containerId }}&"+$filterInput.serialize();
+    var $url = "{{ MODULE_URL }}selectlist{{ ignoreIds|raw }}&containerId={{ containerId }}&" + $filterInput.serialize() + "&template={{ filters.template }}";
 
     $.get($url)
     .done(function(data){
@@ -118,8 +123,8 @@ $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
 });
 
 // Add check all function while add related articles
-initCheckAll('#frm-add-articles','#chkAllArticles','.chkArticle');
-initVSSelect();
+$vsAdmin.initCheckAll('#frm-add-articles','#chkAllArticles','.chkArticle');
+// $vsAdmin.initSelect();
 
 // Add selected related articles
 $('#frm-add-articles').submit(function(e){
@@ -138,7 +143,7 @@ $('#frm-add-articles').submit(function(e){
 </script>
 {% else %}
 <div class="callout callout-info">
-    <h4>{% lang article_select_list_empty = "Không có bài viết nào để thực hiện yêu cầu của bạn" %}</h4>
-    <p>{% lang article_select_list_hint = "Có thể bạn chưa thêm bài viết nào vào hệ thống trước đó, hoặc bạn đã thêm hết toàn bộ bài viết" %}.</p>
+    <h4>{% lang article_select_list_empty = 'Không có bài viết nào để thực hiện yêu cầu của bạn' %}</h4>
+    <p>{% lang article_select_list_hint = 'Có thể bạn chưa thêm bài viết nào vào hệ thống trước đó, hoặc bạn đã thêm hết toàn bộ bài viết' %}.</p>
 </div>
 {% endif %}

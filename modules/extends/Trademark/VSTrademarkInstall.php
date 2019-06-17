@@ -28,7 +28,7 @@ class VSTrademarkInstall extends VSInstaller implements VSInstallerInterface
         $this->_setClass($this);
         $this->_setVersion("1.3"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
-        $this->_setDependencies(array('Category', 'Admin'));
+        $this->_setDependencies(['Category', 'Admin']);
         // ->_setParentClass('SampleClass');
         parent::__construct();
     }
@@ -44,7 +44,7 @@ class VSTrademarkInstall extends VSInstaller implements VSInstallerInterface
 
         // Table schema
         $this->_installerData
-            ->setVersion("1.3")->addTable('trademarks')
+            ->addVersion("1.3")->addTable('trademarks')
             ->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('title')->setVarchar(128)->addComment('Tên Thương Hiệu')
             ->addColumn('slug')->setVarchar(128)->addComment('Slug Thương Hiệu')
@@ -57,7 +57,7 @@ class VSTrademarkInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
     }
 
-    public function createData()
+    public function initData()
     {
 
     }

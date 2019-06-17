@@ -10,7 +10,7 @@
         <div class="box-header with-border">
         	{{ listFileTitle }}
 		</div><!-- .box-header -->
-		<form id="form_popup_multi_update_file_data" method="post" action="{{ MODULE_URL }}popUpMultiUpdateData/{{ dataUrl }}/folder/{{ indexFolder.getId }}" enctype="multipart/form-data">
+		<form id="form_popup_multi_update_file_data" method="post" action="{{ MODULE_URL }}popUpMultiUpdateData/{{ dataUrl }}/folder/{{ currentFolder.getId }}" enctype="multipart/form-data">
 		<div class="box-body table-responsive no-padding">
 			<table class="table table-hover">
 				<tr>
@@ -67,11 +67,11 @@
 		</div><!-- .box-body -->
 		<div class="box-footer">
 			<div class="btn-group">
-				<button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang global_btn_order_title = "Cập nhật thứ tự" %}">
-					<i class="fa fa-sort-numeric-asc"></i> {% lang global_btn_order = "Sắp xếp" %}
+				<button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang global_btn_order_title = 'Cập nhật thứ tự' %}">
+					<i class="fa fa-sort-numeric-asc"></i> {% lang global_btn_order = 'Sắp xếp' %}
 				</button>
-				<button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang global_btn_delete_title = "Xóa hết các mục đã chọn" %}">
-                	<i class="fa fa-remove"></i> {% lang global_btn_delete = "Xóa" %}
+				<button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang global_btn_delete_title = 'Xóa hết các mục đã chọn' %}">
+                	<i class="fa fa-remove"></i> {% lang global_btn_delete = 'Xóa' %}
                 </button>
             </div>
 		</div><!-- .box-footer -->
@@ -81,7 +81,7 @@
 	<div class="box box-info">
         <div class="box-header with-border">
 			<div class="pull-left">
-				<form id="form_upload_files" method="post" action="{{ url }}/folder/{{ indexFolder.getId }}" enctype="multipart/form-data">
+				<form id="form_upload_files" method="post" action="{{ url }}/folder/{{ currentFolder.getId }}" enctype="multipart/form-data">
 					{% include 'File/form_upload.tpl' %}
 				</form>
 			</div><!-- .pull-left -->
@@ -96,7 +96,7 @@
 			<ul id="list_file_input" class="list-group no-padding" style="margin: 5px 0"></ul>
 			<button id="start_upload" class="btn btn-primary" style="display: none">{{ LANG.t(REQUEST.vs(0) ~ '_start_upload',"Start upload") }}</button>
 		</div><!-- .box-header -->
-		<form id="form_popup_multi_update_file" method="post" action="{{ MODULE_URL }}popUpMultiUpdate/{{ dataUrl }}/folder/{{ indexFolder.getId }}">
+		<form id="form_popup_multi_update_file" method="post" action="{{ MODULE_URL }}popUpMultiUpdate/{{ dataUrl }}/folder/{{ currentFolder.getId }}">
 		<div class="box-body table-responsive no-padding">
 			<table class="table table-hover">
 				<tr>
@@ -112,7 +112,7 @@
 					<tr>
 						<td></td>
 						<td colspan="6">
-							<a href="{{ url }}/folder/{{ indexFolder.getParentId }}" title="{% lang global_back = 'Quay lại' %}">
+							<a href="{{ url }}/folder/{{ currentFolder.getParentId }}" title="{% lang global_back = 'Quay lại' %}">
 								<i class="fa fa-long-arrow-left fa-2x icon-folder"></i>
 							</a>
 						</td>
@@ -202,9 +202,9 @@
 {% endblock body %}
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
-<script type="text/javascript">
-initCheckAll('#form_popup_multi_update_file', '#chk_all_file', '.chk_file');
-initCheckAll('#form_popup_multi_update_file_data', '#chk_all_file_data', '.chk_file_data');
+<script>
+$vsAdmin.initCheckAll('#form_popup_multi_update_file', '#chk_all_file', '.chk_file');
+$vsAdmin.initCheckAll('#form_popup_multi_update_file_data', '#chk_all_file_data', '.chk_file_data');
 </script>
 {% include 'File/js.tpl' %}
 {% endblock custom_js %}

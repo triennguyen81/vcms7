@@ -7,14 +7,14 @@
 }
 </style>
 {% endblock %}
-{% block header %}{% lang rest_index_header = "Quản lý REST" %} {% endblock %}
+{% block header %}{% lang rest_index_header = 'Quản lý REST' %} {% endblock %}
 {% block body %}
     {% include 'Rest/form.tpl' %}
     {% include 'Rest/list.tpl' %}
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
-<script type="text/javascript">
+<script>
 /* Generate secure */
 $('#generate-btn').click(function(){
     var $url = '{{ MODULE_URL }}generatesecure';
@@ -44,5 +44,4 @@ $('#website-container').on('click','.remove-btn',function(){
     $(this).parent().remove();
 });
 </script>
-{% include 'partials/setStatus.tpl' %}
 {% endblock %}

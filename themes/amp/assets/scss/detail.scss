@@ -1,0 +1,78 @@
+@import 'partials/variables';
+
+.article-detail {
+    position: relative; margin-top: 30px; margin-bottom: 30px;
+    .content {
+        margin-top: 20px;
+        .audio {
+            margin: 0 0 20px; padding: 10px 20px; border: 1px solid #e8e8e8; background: #e3f6f6;
+            .help-block { margin: 0 0 5px; font-weight: bold; color: #666; }
+            audio { border: 1px solid #222; border-radius: 20px; width: 100%; height: 30px; }
+        }
+
+        img { max-width: 100%; height: auto; }
+        a { color: $color-sky-blue; }
+        p { text-align: justify; }
+        blockquote {
+            margin: 15px 0 ; border: solid 1px #d8d8d8; background: #FFFBF1; padding: 15px; font-size: 0.875rem; line-height: 1.5;
+            p { margin-bottom: 5px; }
+            a { color: $color-sky-blue; }
+            ul {
+                margin: 0;
+                li { padding-bottom: 5px; }
+            }
+        }
+    }
+}
+
+#article-author {
+    border: 1px solid #e8e8e8; padding: 20px;
+    img, .info { display: inline-block; }
+    img { margin-right: 15px; }
+    .info {
+        p { font-size: 0.8rem; }
+    }
+}
+
+#other-articles {
+    h5 {
+        padding-bottom: 5px; position: relative; margin: 20px 0 10px; display: block; text-transform: uppercase; color: $color-sky-blue;
+        &::after { width: 100px; content: ''; position: absolute; left: 0; bottom: 0; border-bottom: 1px solid $color-sky-blue; }
+    }
+    article img { margin-bottom: 15px; }
+}
+
+.article-toc {
+    background: #e3f6f6;
+    ol { list-style: none; }
+    &>ol {
+        font-size: 1rem; margin: 0 15px; padding: 0 0 15px;
+        &>li {
+            padding-bottom: 5px; border-bottom: 1px dashed #c8c8c8; margin-bottom: 15px;
+            &>a { font-weight: bold; }
+        }
+
+        ol {
+            padding: 0 0 0 15px; margin: 0 0 0 2px; list-style: disc;
+            li { margin-bottom: 5px; }
+        }
+    }
+
+    ol.lv3 li { font-style: italic; }
+    ol.lv4 li { font-size: 0.875rem; font-style: normal; }
+}
+
+#article-toc-m {
+    background: #e3f6f6; text-align: right; position: relative;
+    h6 {
+        position: relative; text-transform: uppercase; padding: 15px 15px 0;
+        &::after { margin-top: 5px; display: block; content: ''; width: 127px; border-bottom: 1px solid $color-sky-blue; }
+    }
+
+    .btn-close { z-index: 1; position: absolute; top: 5px; right: 5px; }
+    .article-toc { text-align: left; }
+}
+
+#btn-toc {
+    float: right; text-align: right; position: sticky; bottom: 0; right: 0;
+}

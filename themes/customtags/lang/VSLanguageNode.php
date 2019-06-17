@@ -4,7 +4,7 @@
  * @category CustomTag
  * @package Lang
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 class VSLanguageNode extends \Twig_Node
@@ -69,18 +69,16 @@ class VSLanguageNode extends \Twig_Node
         }
 
         $text  = $lang->t($key, $value);
-        $admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+        $admin = VSAdmin::getAuthenticated();
 
-        if($admin instanceof VSAdminEntity
+        if(defined('VS_ADMIN') && $admin instanceof VSAdminEntity
         && $admin->mode() == 'language') {
-            if (!$noEdit && defined('VS_ADMIN') && VSSetting::s('admin_language_mode_listing_item',0) == 0) {
+            if (!$noEdit) {
                 echo '<a href="#" id="lang_key" class="editable-text" data-type="text" data-pk="' .
                     $key . '" data-value="' . $text . '" data-url="' . BASE_URL . BASE_ADMIN . '?vs=language/quickedit">' .
                     $text . "</a>";
                 return;
             }
-
-            $lang->addPageLanguageItem($key, $text);
         }
 
         if (!empty($params)) {

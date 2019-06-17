@@ -1,11 +1,11 @@
 <div id="tier-price-container" class="form-group col-md-12">
-    <label>{% lang product_tier_price = "Giá phân tầng" %}</label>
+    <label>{% lang product_tier_price = 'Giá phân tầng' %}</label>
     <div class="row">
         <div class="col-md-5">
-            <label>{% lang product_quantity = "Số lượng" %}</label>
+            <label>{% lang product_quantity = 'Số lượng' %}</label>
         </div>
         <div class="col-md-5">
-            <label>{% lang product_price = "Giá" %}</label>
+            <label>{% lang product_price = 'Giá' %}</label>
         </div>
     </div>
     <div class="row tier-price">

@@ -4,7 +4,7 @@
  * @category Module
  * @package Crontask
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
  class VSCrontaskBackendController extends VSControllerBackend
@@ -30,7 +30,7 @@
      {
          parent::__construct();
 
-         $this->model      = VSModel::getInstance()->load($this);
+         $this->model      = VSModel::load($this);
      }
 
      public function edit() {
@@ -66,7 +66,7 @@
                      $msg = $this->lang->t('crontask_edit_success', "Chỉnh sửa tác vụ thành công!");
                  }
 
-                 $this->setMessage($msg);
+                 VSAlert::setSuccess($msg);
                  VSRedirect::to('crontask');
              } catch (VSException $e) {
                  $errors[] = $e->message();
@@ -74,7 +74,7 @@
          }
 
          if (!empty($errors)) {
-             $this->setErrors($errors);
+             VSAlert::setError($errors);
              VSRedirect::to(VSRequest::referrer());
          }
      }

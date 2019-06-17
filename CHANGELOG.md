@@ -1,0 +1,17 @@
+### 7.5.1
+1.  Change admin layout for better look.
+1.  Admin can personally choose admin skin.
+1.  Many other libraries and modules added.
+
+### 7.5
+1.  Mainly just update the File management, File browser.
+1.  File browser and render easier to integrate.
+1.  File use its own database to store folder instead of using Category.
+1.  Optimize file loading by using VSFileHandler.
+1.  Add Cache core module (basic features). Control template cache, HTML cache.
+1.  Add Event listener and trigger for easier to intergrate out of the box.
+1.  ERP branch for Model & Controller.
+1.  Binary tree drag and drop fix.
+1.  Change way to use transaction.
+1.  Optimize Attribute process and loading.
+1.  Add VCMS Javascript libraries.

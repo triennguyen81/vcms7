@@ -60,7 +60,7 @@
                         <td >
                             <a class="cost_show" href="#" data-id='{{row.getId}}'><i  class="fa fa-eye"></i></a>
                         </td>
-                        <td><a title="{% lang article_btn_edit_hint = "Sửa nội dung bài này" %}" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
+                        <td><a title="{% lang article_btn_edit_hint = 'Sửa nội dung bài này' %}" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                     </tr>
                 {% endfor %}
                 </tbody>
@@ -75,7 +75,7 @@
 {% endblock %}
 {% block custom_js %}
 
-<script type="text/javascript">
+<script>
 
 $(document).ready(function(){
     $(".cost_show").click(function(){
@@ -108,8 +108,7 @@ $(document).ready(function(){
     </div>
 </div>
 {% include 'partials/daterange.picker.tpl' %}
-{% include 'partials/filer.tpl' %}
-{% include 'partials/setStatus.tpl' %}
+{% include 'File/Input/container.js.tpl' %}
 {% include 'partials/editable.tpl' %}
 {% include 'partials/confirm.tpl' %}
 {% endblock custom_js %}

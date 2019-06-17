@@ -4,7 +4,7 @@
  * @category Module
  * @package Product
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -26,7 +26,7 @@ class VSProductTierPriceModel extends VSModelBackend {
         $sql='DELETE FROM '.$this->_tableName.' '.
             'WHERE '.$this->_primaryKey.'=?';
 
-        $result = $this->query($sql,array($id));
+        $result = $this->query($sql,[$id]);
         if ($result === false) {
             $this->back();
             throw new VSException(__METHOD__ . " - Update error. Query: " . $sql);
@@ -35,12 +35,12 @@ class VSProductTierPriceModel extends VSModelBackend {
         return true;
      }
 
-     public function addToProduct($productId = 0, $data = array()) {
+     public function addToProduct($productId = 0, $data = []) {
          if(empty($productId) || empty($data['tier_prices']) || empty($data['tier_quantities'])) return;
 
-         $tierData = array('product_id' => $productId);
+         $tierData = ['product_id' => $productId];
          foreach($data['tier_quantities'] as $key => $quantity) {
-             if(empty($quantity)) continue;
+             if(empty(intval($quantity))) continue;
 
              $tierData['quantity'] = $quantity;
              $tierData['price'] = $data['tier_prices'][$key];

@@ -4,7 +4,7 @@
  * @category Module
  * @package Product
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 class VSProductOptionInputType
@@ -74,7 +74,7 @@ class VSProductOptionInputType
         // Identify group
         $group = self::GROUP[$value];
 
-        $types = array();
+        $types = [];
         foreach (self::TYPE as $v => $name) {
             if (self::GROUP[$v] != $group) {
                 continue;
@@ -89,7 +89,7 @@ class VSProductOptionInputType
 
     public function all()
     {
-        $types = array();
+        $types = [];
         foreach (self::TYPE as $value => $name) {
             $group   = self::GROUP[$value];
             $item    = new VSProductOptionInputTypeEntity($name, $value, $group);

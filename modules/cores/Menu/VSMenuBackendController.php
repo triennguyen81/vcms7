@@ -4,15 +4,14 @@
  * @category Module
  * @package Menu
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
- * @since 7.0
+ * @since VCMS 7.0, Menu 1.0
  */
 
 class VSMenuBackendController extends VSControllerBackend
 {
     private static $__instance = null;
-    private $__menuCachePath   = VS_CACHE_PATH . "menus" . DS;
 
     /**
      * GetInstance
@@ -30,43 +29,105 @@ class VSMenuBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this);
-        $this->view->addNav($this->lang->t('menu_nav', "Quản lý menu"));
+        $this->model = VSModel::load($this);
+        $this->view->addNav($this->lang->t('menu_nav', 'Quản lý menu'));
+    }
+
+    public function postSaveImage() {
+        VSJson::process(function() {
+            $data = $this->request->post();
+            $menu = $this->model->getItem($data['id']);
+
+            $modelFile = VSModel::load('File');
+            $modelFile->addData($menu, $data['files']);
+        });
+    }
+
+    public function image() {
+        $menuId = $this->request->vs(2);
+
+        $menu = $this->model->getItem($menuId);
+        VSFileHandler::request('Menu', $menuId);
+
+        $this->view->render('Menu/menuitem.image', [
+            'menu' => $menu
+        ]);
     }
 
     public function reset()
     {
+        $result = true;
         try {
-            $menuId = $this->__getChosenMenuId();
-            $this->model->reset($menuId);
-            $msg = $this->lang->t('menu_reset_success', "Menu được thiết lập lại thành công!");
-            $this->setMessage($msg);
+            $this->model->start();
+            $processedCount = $this->model->reset();
+            $this->model->end();
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('menu_reset_success', '%d danh mục được thiết lập lại thành công!'),
+                $processedCount
+            ));
+
+            if (false === $processedCount) {
+                VSRedirect::to('menu');
+            }
+
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            $this->model->back();
+            VSAlert::setError($e->message());
+            $result = false;
         }
 
-        VSRedirect::to('menu');
+        $this->view->make([
+            'processedCount' => $processedCount,
+            'result'         => $result,
+        ]);
     }
 
     private function __deleteCache()
     {
-        if (!file_exists($this->__menuCachePath)) {
+        if (!file_exists(VSMenu::CACHE_PATH)) {
             return;
         }
 
-        VSDir::remove($this->__menuCachePath);
+        VSDir::remove(VSMenu::CACHE_PATH);
     }
 
     public function delete()
     {
-        VSCookie::destroy('chosen_menu');
+        $itemId       = $this->request->vs(2);
+        $chosenMenuId = VSCookie::get('chosen_menu');
+        if ($itemId == $chosenMenuId) {
+            VSCookie::destroy('chosen_menu');
+        }
+
         parent::delete();
     }
 
     public function __call($fname, $args)
     {
         $this->__deleteCache();
-        call_user_func_array(array($this, $fname), $args);
+        call_user_func_array([$this, $fname], $args);
+    }
+
+    private function postVisible()
+    {
+        VSJson::process(function () {
+            $menuId  = $this->request->post('menu_id');
+            $visible = $this->request->post('visible');
+
+            $menu = $this->model->getItem($menuId);
+
+            $this->model->start();
+            $this->model->updateField($menuId, 'visible', $visible);
+            $this->model->end();
+
+            $result['message'] = VSString::format(
+                $this->lang->t('menu_update_visible_success', 'Menu <b>%s</b> được chuyển sang chế độ hiển thị <b>%s</b> thành công'),
+                $menu->getTitle(), $this->lang->t('menu_visible_' . $visible, VSMenuVisible::TYPE[$visible])
+            );
+
+            return $result;
+        });
     }
 
     /**
@@ -93,7 +154,7 @@ class VSMenuBackendController extends VSControllerBackend
 
     public function menuItem()
     {
-        $result = array('status' => true);
+        $result = ['status' => true];
         $id     = $this->request->get('item_id');
 
         try {
@@ -113,46 +174,53 @@ class VSMenuBackendController extends VSControllerBackend
      */
     private function postEditItem()
     {
-        $id     = $this->request->post('id');
-        $title  = $this->request->post('title');
-        $result = array(
-            'status'  => true,
-            'message' => $this->lang->t('menu_title_save', "Tiêu đề đã được lưu"),
-        );
+        VSJson::process(function () {
+            $menuId   = $this->request->post('menu_id');
+            $title    = $this->request->post('title');
+            $objectId = $this->request->post('object_id');
 
-        try {
             if (empty($title)) {
-                throw new VSException("Tiêu đề menu không được rỗng", 'menu_edit_title_empty');
+                throw new VSException('Tiêu đề menu không được rỗng', 'menu_edit_title_empty');
             }
 
-            $this->model->updateField($id, 'title', $title);
-            // Reload the menu content html
-            $item           = $this->model->getItem($id);
-            $result['html'] = $this->view->render('Menu/menuitem.html', array(
-                'item' => $item,
-            ), false);
-        } catch (VSException $e) {
-            $result['status']  = false;
-            $result['message'] = $e->message();
-        }
+            $menu = $this->model->getItem($menuId);
 
-        VSJson::response($result);
+            $this->model->start();
+            $this->model->edit($menuId, array(
+                'title'     => $title,
+                'object_id' => $objectId,
+            ));
+
+            if ($menu->getObjectType() == 'CustomLink') {
+                $modelCustomLink = VSModel::load($this->model, 'CustomLink');
+                $url             = $this->request->post('url');
+                $modelCustomLink->updateField($menu->getObjectId(), 'Url', $url);
+            }
+            $this->model->end();
+
+            $result['message'] = VSString::format(
+                $this->lang->t('menu_item_edit_success', 'Menu <b>%s (#%d)</b> đã được chỉnh sửa thành công'),
+                $menu->getTitle(), $menu->getId()
+            );
+
+            $result['html'] = $this->view->render('Menu/menuitem.html', array(
+                'item' => $menu,
+            ), false);
+
+            return $result;
+        });
     }
 
     public function editItem()
     {
-        $result = array('status' => true);
-        $id     = $this->request->get('item_id');
+        VSJson::process(function () {
+            $menuId = $this->request->get('menu_id');
 
-        try {
-            $item           = $this->model->getItem($id);
-            $result['html'] = $this->view->render('Menu/menuitem.form', array('menuitem' => $item), false);
-        } catch (VSException $e) {
-            $result['status']  = false;
-            $result['message'] = $e->message();
-        }
+            $menu           = $this->model->getItem($menuId);
+            $result['html'] = $this->view->render('Menu/menuitem.form', ['menuItem' => $menu], false);
 
-        VSJson::response($result);
+            return $result;
+        });
     }
 
     /**
@@ -160,17 +228,21 @@ class VSMenuBackendController extends VSControllerBackend
      */
     private function postMove()
     {
-        $data = $this->request->post();
-        try {
+        VSJson::process(function () {
+            $data = $this->request->post();
+
             if (empty($data['parent_id'])) {
-                $data['parent_id'] = $this->__getChosenMenuId();
+                $data['parent_id'] = $this->__getChosenMenu()->getId();
             }
 
+            $this->model->start();
             $this->model->move($data['item_id'], $data['parent_id'], $data['order']);
-            echo 'true';
-        } catch (VSException $e) {
-            echo $e->message();
-        }
+            $this->model->end();
+
+            $result['message'] = $this->lang->t('menu_move_success', 'Vị trí mới đã được lưu');
+
+            return $result;
+        });
     }
 
     /**
@@ -184,33 +256,48 @@ class VSMenuBackendController extends VSControllerBackend
         ));
 
         if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             VSRedirect::to('menu');
         }
 
         try {
-            $menuId = $this->__getChosenMenuId();
-            $this->model->addCustomLink($menuId, $data);
-            $msg = $this->lang->t('menu_add_customlink_success', "Thêm liên kết tuỳ chỉnh thành công vào menu!");
-            $this->setMessage($msg);
+            $menu = $this->__getChosenMenu();
+            if (false === $menu) {
+                throw new VSException(
+                    'Bạn chưa chọn menu hoặc chưa menu nào được khởi tạo',
+                    'menu_chosen_not_exist'
+                );
+            }
+
+            $this->model->start();
+            $menuItem = $this->model->addCustomLink($menu->getId(), $data);
+            $this->model->end();
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('menu_add_customlink_success', 'Thêm liên kết tuỳ chỉnh <b>%s</b> thành công vào menu <b>%s</b>!'),
+                $menuItem->getTitle(), $menu->getTitle()
+            ));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
         VSRedirect::to('menu');
     }
 
     public function postSearchArticle()
     {
-        $title = $this->request->post('keywords');
-        try {
-            $articleModel = VSModel::getInstance()->load('Article');
-            $list         = $articleModel->search($title, array(), array('virtual' => ''));
-            $this->view->render("Menu/searchArticle", array(
-                'articleSearchResults' => $list,
-            ));
-        } catch (VSException $e) {
-            $this->view->render("Menu/responseFail", array('errormsg' => $e->message()));
-        }
+        VSJson::process(function () {
+            $title = $this->request->post('keywords');
+
+            $modelArticle = VSModel::load('Article');
+            $articles     = $modelArticle->search($title, [], ['virtual' => '']);
+
+            $result['html'] = $this->view->render('Menu/list.articles', array(
+                'articles'   => $articles,
+                'loadScript' => true,
+            ), false);
+
+            return $result;
+        });
     }
 
     /**
@@ -219,16 +306,28 @@ class VSMenuBackendController extends VSControllerBackend
     private function postArticle()
     {
         $articleIds = $this->request->post('chkIdArt');
-        $articleIds = empty($articleIds) ? $this->request->post('chksIdArt') : $articleIds;
 
         try {
-            $menuId = $this->__getChosenMenuId();
-            $this->model->addArticles($menuId, $articleIds);
-            $msg = $this->lang->t('menu_add_article_success', "Thêm bài viết vào menu thành công!");
-            $this->setMessage($msg);
+            $menu = $this->__getChosenMenu();
+            if (false === $menu) {
+                throw new VSException(
+                    'Bạn chưa chọn menu hoặc chưa menu nào được khởi tạo',
+                    'menu_chosen_not_exist'
+                );
+            }
+
+            $this->model->start();
+            $this->model->addArticles($menu->getId(), $articleIds);
+            $this->model->end();
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('menu_add_article_success', 'Bài viết được thêm vào menu <b>%s</b> thành công!'),
+                $menu->getTitle()
+            ));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
+
         VSRedirect::to('menu');
     }
 
@@ -239,35 +338,51 @@ class VSMenuBackendController extends VSControllerBackend
     {
         $categoryIds = $this->request->post('chkIdCat');
         try {
-            $menuId = $this->__getChosenMenuId();
-            $this->model->addCategories($menuId, $categoryIds);
+            $menu = $this->__getChosenMenu();
+            if (false === $menu) {
+                throw new VSException(
+                    'Bạn chưa chọn menu hoặc chưa menu nào được khởi tạo',
+                    'menu_chosen_not_exist'
+                );
+            }
+
+            $this->model->start();
+            $this->model->addCategories($menu->getId(), $categoryIds);
+            $this->model->end();
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('menu_add_category_success', 'Bài viết được thêm vào menu <b>%s</b> thành công!'),
+                $menu->getTitle()
+            ));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
+
         VSRedirect::to('menu');
     }
 
     public function category()
     {
-        $key = $this->request->get('key');
+        VSJson::process(function () {
+            $key = $this->request->get('key');
 
-        try {
-            $categoryModel    = VSModel::getInstance()->load("VSCategoryModel");
-            $moduleCategories = $categoryModel->getModuleCategories($key);
+            $modelCategory    = VSModel::load('Category');
+            $moduleCategories = $modelCategory->getByModule($key);
 
-            if (count($moduleCategories) < 2) {
-                throw new VSException("Module %s không có danh mục nào",
+            VSArray::shift($moduleCategories);
+            if (empty($moduleCategories)) {
+                throw new VSException('Module %s không có danh mục nào',
                     'menu_no_categories', ucfirst($key)
                 );
             }
 
-            $this->view->render('Menu/category', array(
+            $result['html'] = $this->view->render('Menu/list.categories', array(
                 'categories' => $moduleCategories,
-                'ajax'       => true,
-            ));
-        } catch (VSException $e) {
-            $this->view->render("Menu/responseFail", array("errormsg" => $e->message()));
-        }
+                'loadScript' => true,
+            ), false);
+
+            return $result;
+        });
     }
 
     public function postEdit()
@@ -278,17 +393,17 @@ class VSMenuBackendController extends VSControllerBackend
         ));
 
         if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             VSRedirect::to('menu');
         }
 
         try {
             // Auto generate key & identify parent id
             $this->model->edit($menuId, $data);
-            $msg = $this->lang->t('menu_edit_success', "Sửa tên menu thành công!");
-            $this->setMessage($msg);
+            $msg = $this->lang->t('menu_edit_success', 'Sửa tên menu thành công!');
+            VSAlert::setSuccess($msg);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
         VSRedirect::to('menu');
     }
@@ -302,20 +417,21 @@ class VSMenuBackendController extends VSControllerBackend
         ));
 
         if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             VSRedirect::to('menu');
         }
 
         try {
             // Auto generate key & identify parent id
             $data['key']       = preg_replace('~[^a-z0-9]+~i', '', $data['title']);
-            $data['parent_id'] = $this->model->getRootId();
+            $rootMenu          = $this->model->getRoot();
+            $data['parent_id'] = $rootMenu->getId();
             $menuId            = $this->model->add($data);
-            $msg               = $this->lang->t('menu_add_success', "Thêm menu mới thành công!");
-            $this->setMessage($msg);
-            $this->__chooseMenu($menuId);
+            $msg               = $this->lang->t('menu_add_success', 'Thêm menu mới thành công!');
+            VSAlert::setSuccess($msg);
+            $this->__chooseMenuId($menuId);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
         VSRedirect::to('menu');
     }
@@ -323,7 +439,7 @@ class VSMenuBackendController extends VSControllerBackend
     /**
      * Set chosen menu to cookie.
      */
-    private function __chooseMenu($menuId)
+    private function __chooseMenuId($menuId)
     {
         $mins = 24 * 60 * 30;
         VSCookie::set('chosen_menu', $menuId, $mins);
@@ -335,7 +451,7 @@ class VSMenuBackendController extends VSControllerBackend
     public function choose()
     {
         $menuId = $this->request->vs('2');
-        $this->__chooseMenu($menuId);
+        $this->__chooseMenuId($menuId);
 
         VSRedirect::to('menu');
     }
@@ -346,7 +462,7 @@ class VSMenuBackendController extends VSControllerBackend
     public function postChoose()
     {
         $menuId = $this->request->post('id');
-        $this->__chooseMenu($menuId);
+        $this->__chooseMenuId($menuId);
 
         VSRedirect::to('menu');
     }
@@ -355,12 +471,12 @@ class VSMenuBackendController extends VSControllerBackend
      * Get chosen menu id.
      * @return integer - The menu id.
      */
-    private function __getChosenMenuId()
+    private function __getChosenMenu()
     {
-        $menuId = VSCookie::get('chosen_menu');
+        $menuId     = VSCookie::get('chosen_menu');
+        $menuReload = false;
 
         try {
-            $menuReload = false;
             // Check if chosen menu is empty
             if (empty($menuId)) {
                 $menuReload = true;
@@ -372,55 +488,53 @@ class VSMenuBackendController extends VSControllerBackend
                     $menuReload = true;
                 }
             }
+        } catch (VSException $e) {
+            $menuReload = true;
+        }
 
-            if ($menuReload) {
-                $menuId = $this->model->getFirstMenuId();
-                $this->__chooseMenu($menuId);
+        if ($menuReload) {
+            $menu = $this->model->getFirstMenu();
+            if (false !== $menu) {
+                $this->__chooseMenuId($menu->getId());
             }
-        } catch (VSException $e) {}
+        }
 
-        return $menuId;
+        return $menu;
     }
 
     private function __getData()
     {
-        $menus            = array();
-        $chosenMenuId     = 0;
-        $menuItems        = array();
-        $recentArticles   = array();
-        $moduleCategories = array();
-        $categories       = array();
-
+        $vars = [];
         try {
             // Getting list of menu
-            $menus = $this->model->getMenus();
+            $vars['menus'] = $this->model->getMenus();
             // Getting chosen menu
-            $chosenMenuId = $this->__getChosenMenuId();
-            if (!empty($chosenMenuId)) {
-                $menuItems = $this->model->getMenuItems($chosenMenuId);
+            $chosenMenu = $this->__getChosenMenu();
+            if (false !== $chosenMenu) {
+                $vars['menuItems']  = $this->model->getMenuItems($chosenMenu->getId());
+                $vars['chosenMenu'] = $chosenMenu;
             }
             // Getting list of articles
-            $articleModel   = VSModel::getInstance()->load('VSArticleModel');
-            $recentArticles = $articleModel->getRecent();
+            $modelArticle     = VSModel::load('Article');
+            $modelArticle->virtualFilter = false;
+            $vars['articles'] = $modelArticle->getRecent();
             // Getting module root categories
-            $categoryModel    = VSModel::getInstance()->load('VSCategoryModel');
-            $moduleCategories = $categoryModel->getModuleRootCategories();
+            $modelCategory    = VSModel::load('Category');
+            $moduleCategories = $modelCategory->getModuleRootCategories();
+
             // Getting categories of first module root category
             if (!empty($moduleCategories)) {
                 $firstModuleCategory = VSArray::first($moduleCategories);
-                $categories          = $categoryModel->getModuleCategories($firstModuleCategory->getKey());
+                $vars['categories'] = $modelCategory->getByModule($firstModuleCategory->getKey());
             }
+
+            $vars['moduleCategories'] = $moduleCategories;
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             // Do nothing
         }
 
-        $this->view->addGlobal('menus', $menus);
-        $this->view->addGlobal('menuitems', $menuItems);
-        $this->view->addGlobal('chosenid', $chosenMenuId);
-        $this->view->addGlobal('recentarticles', $recentArticles);
-        $this->view->addGlobal('moduleCategories', $moduleCategories);
-        $this->view->addGlobal('categories', $categories);
+        return $vars;
     }
 
     /**
@@ -428,7 +542,7 @@ class VSMenuBackendController extends VSControllerBackend
      */
     public function index()
     {
-        $this->__getData();
-        $this->view->make();
+        $vars = $this->__getData();
+        $this->view->make($vars);
     }
 }

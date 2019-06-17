@@ -4,7 +4,7 @@
  * @category Module
  * @package Banner
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  * @since VCMS 7.4, Banner 1.3
  */
@@ -12,7 +12,7 @@
 class VSBannerEntity extends VSEntity
 {
     private static $__instance = null;
-    private $__images = array();
+    private $__images = [];
 
     public function hasImage($fileId = 0) {
         if(isset($this->__images[$fileId])) return true;
@@ -27,7 +27,7 @@ class VSBannerEntity extends VSEntity
         return $this->__images[$fileId];
     }
 
-    public function addImages($images = array()) {
+    public function addImages($images = []) {
         $this->__images = $images;
     }
     /**

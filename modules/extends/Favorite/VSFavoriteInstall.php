@@ -4,7 +4,7 @@
  * @category Module
  * @package Favorite
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -45,7 +45,7 @@ class VSFavoriteInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
 
         // Table schema
-        $this->_installerData->setVersion('1.0')
+        $this->_installerData->addVersion('1.0')
             ->addTable('favorites')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('user_id')->setInt(11)->unsigned()->addComment('Id thành viên')
                 ->addColumn('title')->setVarchar(128)->addComment('Tên danh mục ưa thích')
@@ -61,12 +61,12 @@ class VSFavoriteInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('quantity')->setMediumInt(8)->unsigned()->addComment('Số lượng sản phẩm')
                 ->addCreatedAt()
                 ->addForeignKey('favorite_id','id','favorites')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-                ->addIndex(array('favorite_id', 'object_type'))
+                ->addIndex(['favorite_id', 'object_type'])
         ;
         parent::_init();
     }
 
-    public function createData()
+    public function initData()
     {
 
     }

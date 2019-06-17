@@ -1,0 +1,105 @@
+{% extends 'layout.tpl' %}
+{% block custom_css %}
+{% include 'Category/category.item.css.tpl' %}
+{% endblock custom_css %}
+{% block header %}{% lang accounting_category_header = 'Hạng mục thu/chi' %}{% endblock %}
+{% block body %}
+<div class="col-md-6">
+    {% include 'Accounting/Category/form.tpl' %}
+</div>
+<div class="col-md-6">
+    <div class="box">
+        <div class="box-header">
+            <i class="fa fa-bars text-light-blue"></i>
+            <h3 class="box-title">{% lang accounting_category_list = 'Danh sách hạng mục' %}</h3>
+        </div>
+        <!-- /.box-header -->
+        <div class="box-body no-padding">
+            {% include 'Accounting/Category/categories.tpl' %}
+        </div>
+        <!-- /.box-body -->
+    </div>
+    <!-- /.box -->
+</div>
+{% endblock %}
+{% block custom_js %}
+{% if SETTING.s(REQUEST.vs(2) ~ '_allow_select_attribute', 0) %}
+<div id="product_attributes" class="tab-pane">
+    {% include 'Category/attribute.js.tpl' %}
+</div><!-- #product_attributes -->
+{% endif %}
+<script src="{{ VENDOR_THEME_URL }}jquery-sortable-lists/jquery-sortable-lists.min.js"></script>
+{% if not category.getId %}
+{% include 'partials/slug.tpl' %}
+{% endif %}
+
+{% include 'File/Input/container.js.tpl' %}
+{% include 'partials/editable.tpl' %}
+{% include 'partials/confirm.tpl' %}
+{% if ADMIN.isRoot %}
+{% include 'partials/binarytree.reset.tpl' %}
+{% include 'Category/migrate.modal.tpl' %}
+{% endif %}
+{% include 'Category/list.categories.js.tpl' %}
+<script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
+<script>
+$("#frm").validate({
+    rules: {
+        title: {
+            required: true
+        },
+        slug: {
+            required: true
+        },
+        parent_id: {
+            required: true
+        },
+        modules_class: {
+            required: true
+        }
+    }
+});
+
+$("#sticker").sticky({topSpacing: 60, zIndex: 999});
+// Drag & drop
+var options = {
+    placeholderClass: 'category-item-placeholder',
+    hintClass: 'category-item-hint',
+    hintWrapperClass: 'category-hint-wrapper',
+    onChange: function( cEl )
+    {
+        var rootId = {{ rootCategory.getId }};
+        var items = $('#category-items').sortableListsToArray();
+        var item;
+        var url = "{{ MODULE_URL }}move";
+
+        items.forEach(function(entry) {
+            if(entry.id==cEl.attr("id")) {
+                item = entry;
+                return;
+            }
+        });
+
+        if(item.parentId == undefined) {
+            item.parentId = rootId;
+        }
+
+        $.post( url, { item_id: item.id, parent_id: item.parentId, order: item.order }, function() {
+            var msg = "{% lang noedit menu_move_success = 'Vị trí mới đã được lưu' %}";
+            notie.alert(1,msg,3);
+        }).fail(function(jqXHR, textStatus) {
+            notie.alert(3, "Request failed: " + textStatus,3 );
+        });
+    },
+    opener: {
+        active: true,
+        as: 'html',  // if as is not set plugin uses background image
+        close: '<i class="fa fa-minus-circle text-red"></i>',  // or 'fa-minus c3',  // or './imgs/Remove2.png',
+        open: '<i class="fa fa-plus-circle text-light-blue"></i>',  // or 'fa-plus',  // or'./imgs/Add2.png',
+        openerClass: 'category-opener'
+    },
+    ignoreClass: 'clickable'
+};
+$('#category-items').sortableLists( options );
+</script>
+{% endblock custom_js %}

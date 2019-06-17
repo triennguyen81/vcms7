@@ -6,53 +6,41 @@
 	<title>Không tìm thấy trang yêu cầu - Lỗi 404</title>
 	<meta name="viewport" content="width=device-width">
 	<link href='http://fonts.googleapis.com/css?family=Amarante' rel='stylesheet' type='text/css'>
+	<link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap/css/bootstrap.min.css">
+	<link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/dist/css/AdminLTE.min.css">
 	<style type="text/css">
 		body{
-			background:url("{{ PUBLIC_ASSETS_URL ~ 'img/404/bg.png' }}");
+			background:url("{{ GLOBAL_ASSETS_URL }}img/404/bg.png");
 			margin:0;
 		}
-		.wrap{
-			margin:0 auto;
-			width:1000px;
+		body>img { position: absolute; top: 0; }
+		.wrap {
+			background-color: rgba(255, 255, 255, 0.6);
+			width: 600px;
+			margin: 50px auto 0 auto;
+			padding: 20px;
+			border-radius: 10px;
+			border: 1px solid #ddd;
+			font-size: 20px;
+			line-height: 1.3em;
+			text-align: center;
 		}
-		.logo{
-			text-align:center;
-		}
-		.logo p span{
-			color:lightgreen;
-		}
-		.sub a{
-			color:white;
-			background:rgba(0,0,0,0.3);
-			text-decoration:none;
-			padding:5px 10px;
-			font-size:13px;
-			font-family: arial, serif;
-			font-weight:bold;
-		}
-		.footer{
-			color:#555;
-			position:absolute;
-			right:10px;
-			bottom:10px;
-			font-weight:bold;
-			font-family:arial, serif;
-		}
-		.footer a{
-			font-size:16px;
-			color:#ff4800;
-		}
+	li { text-align: left; }
 	</style>
 </head>
 <body>
-	<img src="{{ PUBLIC_ASSETS_URL ~ 'img/404/label.png' }}"/>
-	<div class="wrap">
+	<img src="{{ GLOBAL_ASSETS_URL }}img/404/label.png"/>
+    <div class="wrap">
+	{% if ADMIN.getId is empty %}
 		<div class="logo">
-			<img src="{{ PUBLIC_ASSETS_URL ~ 'img/404/woody-404.png' }}"/>
+			<img src="{{ GLOBAL_ASSETS_URL }}img/404/woody-404.png"/>
 			<div class="sub">
 				<p><a href="{{ BASE_URL }}" title="Quay về trang chủ">Quay về trang chủ</a></p>
 			</div>
 		</div><!-- .logo -->
-	</div><!-- .wrap -->
+	{% else %}
+		{% include 'Error/admin.tpl' %}
+	{% endif %}
+	</div>
 </body>
 </html>

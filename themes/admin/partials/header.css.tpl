@@ -16,31 +16,18 @@
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}jQuery.filer/css/jquery.filer.css">
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}jQuery.filer/css/themes/jquery.filer-dragdropbox-theme.css">
 <!-- Theme style -->
-<link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/dist/css/AdminLTE.min.css">
 <!-- AdminLTE Skins. Choose a skin from the css/skins
    folder instead of downloading all of them to reduce the load. -->
-<link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/dist/css/skins/_all-skins.min.css">
+<link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/dist/css/skins/_all-skins.css">
+<link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/dist/css/AdminLTE.min.css">
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap3-lightbox/ekko-lightbox.min.css">
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}venobox/venobox.css">
 <link rel="stylesheet" href="{{ ADMIN_THEME_URL }}assets/css/styles.css">
 <style type="text/css">
-    body,
-    h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6{
-        font-family: Calibri, Arial, Candara, Segoe, 'Segoe UI', Optima, Arial, sans-serif;
-    }
-    .mce-tinymce.mce-fullscreen{
-        z-index: 9999
-    }
     .sidebar-mini.sidebar-collapse .main-header .logo > .logo-mini{
         font-size: 15px
     }
-    .file_representative{
-        background: #E6C736;
-        box-shadow: 5px 1px 10px 0 #343434
-    }
-    .rdo_representative{
-        cursor: pointer
-    }
+
     #list_files{
         margin: 10px 0 5px
     }
@@ -55,17 +42,7 @@
     .file_image img{
         margin-bottom: 5px
     }
-    .representative,.remove_data{
-        position: absolute;
-        top: -10px;
-        z-index: 10;
-    }
-    .representative{
-        left: -10px;
-    }
-    .remove_data{
-        right: -10px
-    }
+
     #sidebar-menu .treeview-menu > li > a{
         white-space: normal
     }

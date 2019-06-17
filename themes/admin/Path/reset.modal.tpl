@@ -12,10 +12,10 @@
     <div class="modal-content">
       <div class="modal-header">
         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-        <h4 class="modal-title">{% lang path_reset = "Thiết lập lại đường dẫn" %}</h4>
+        <h4 class="modal-title">{% lang path_reset = 'Thiết lập lại đường dẫn' %}</h4>
       </div>
       <div class="modal-body">
-        <p>{% lang path_reset_help = "Tác vụ này sẽ thiết lập lại đường dẫn cho toàn bộ nội dung của module này. Để bắt đầu việc thiết lập, bắt đầu bằng cách chỉnh sửa cấu trúc đường dẫn bên dưới." %}</p>
+        <p>{% lang path_reset_help = 'Tác vụ này sẽ thiết lập lại đường dẫn cho toàn bộ nội dung của module này. Để bắt đầu việc thiết lập, bắt đầu bằng cách chỉnh sửa cấu trúc đường dẫn bên dưới.' %}</p>
         <ul class="variable-hint">
             <li>%category%</li><li>: Đường dẫn danh mục</li>
             <li>%date%</li><li>: Cấu trúc ngày tháng</li>
@@ -34,8 +34,8 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-default" data-dismiss="modal"><i class="fa fa-close"></i> {% lang global_cancel = "Bỏ qua" %}</button>
-        <button type="submit" class="btn btn-primary"><i class="fa fa-check"></i> {% lang path_reset_btn = "Thiết lập" %}</a>
+        <button type="button" class="btn btn-default" data-dismiss="modal"><i class="fa fa-close"></i> {% lang global_cancel = 'Bỏ qua' %}</button>
+        <button type="submit" class="btn btn-primary"><i class="fa fa-check"></i> {% lang path_reset_btn = 'Thiết lập' %}</a>
       </div>
     </div><!-- /.modal-content -->
   </div><!-- /.modal-dialog -->

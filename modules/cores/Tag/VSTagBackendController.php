@@ -4,7 +4,7 @@
  * @category Module
  * @package Tag
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS GroupGroup
+ * @copyright 2004-2018 VCMS GroupGroup
  * @version 1.0
  */
 class VSTagBackendController extends VSControllerBackend
@@ -27,10 +27,28 @@ class VSTagBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this);
+        $this->model = VSModel::load($this);
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t('tag_index_header', 'Quản lý thẻ nội dung'), $link);
+    }
+
+    public function search() {
+        $keyword = $this->request->get('keyword');
+
+        try {
+            $tags = $this->model->getAll(array(
+                'search' => $keyword,
+                'count' => true
+            ));
+
+            $this->view->render('Tag/all', array(
+                'tags'         => $tags
+            ));
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to('tag');
+        }
     }
 
     /**
@@ -38,7 +56,7 @@ class VSTagBackendController extends VSControllerBackend
      * Called from themes/Admin/input.js.tpl
      */
     public function suggest() {
-        $result = array();
+        $result = [];
         try {
             $keyword = $this->request->get('keyword');
 
@@ -72,19 +90,24 @@ class VSTagBackendController extends VSControllerBackend
         $value = $this->request->post('value');
         try {
             $newValue = $this->model->editSlug($id, $value);
-            VSJson::response(array('value' => $newValue));
+            VSJson::response(['value' => $newValue]);
         } catch (VSException $e) {
-            VSJson::response(array('status' => 'error', 'msg' => $e->message()));
+            VSJson::response(['status' => 'error', 'msg' => $e->message()]);
         }
     }
 
-    public function index()
-    {
-        $list = $this->model->getAll();
-        $this->view->render('Tag/index', array(
-            'list'   => $list,
+    public function all() {
+        $tags = $this->model->getAll(array(
+            'paging' => true,
+            'count' => true
+        ));
+
+        $this->view->render('Tag/all', array(
+            'tags'   => $tags,
         ));
     }
+
+    public function index() {}
 
     public function postIndex()
     {
@@ -96,9 +119,9 @@ class VSTagBackendController extends VSControllerBackend
         $list = $this->model->getAll();
 
         if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
+            VSAlert::setError($this->validate->getErrors($this));
             $item = $this->model->parseEntity($this->request->post());
-            $this->view->render('Tag/index', array(
+            $this->view->render('Tag/all', array(
                 'data'   => $item,
                 'list'   => $list,
             ));
@@ -107,12 +130,12 @@ class VSTagBackendController extends VSControllerBackend
 
         try {
             $id  = $this->model->add($data);
-            $msg = sprintf($this->lang->t('add_success', "Thêm thẻ %s mới thành công!"), $data['name']);
-            $this->setMessage($msg);
+            $msg = sprintf($this->lang->t('add_success', 'Thêm thẻ %s mới thành công!'), $data['name']);
+            VSAlert::setSuccess($msg);
             VSRedirect::to('tag');
         } catch (VSException $e) {
-            $this->setErrors($e->message());
-            $this->view->render('tag/index', array(
+            VSAlert::setError($e->message());
+            $this->view->render('Tag/all', array(
                 'data' => $this->model->parseEntity($data),
                 'list' => $list,
             ));
@@ -126,13 +149,13 @@ class VSTagBackendController extends VSControllerBackend
         try {
             $data = $this->model->getItem($id);
             $list = $this->model->getAll();
-            $this->view->render('Tag/index', array(
+            $this->view->render('Tag/all', array(
                 'list'   => $list,
                 'data'   => $data,
                 'edit'   => true,
             ));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to('tag');
         }
     }
@@ -147,8 +170,8 @@ class VSTagBackendController extends VSControllerBackend
         ));
 
         if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
-            $this->view->render('Tag/index', array(
+            VSAlert::setError($this->validate->getErrors($this));
+            $this->view->render('Tag/all', array(
                 'data'   => $this->model->parseEntity($this->request->post()),
                 'list'   => $list,
                 'edit'   => true,
@@ -161,12 +184,12 @@ class VSTagBackendController extends VSControllerBackend
 
         try {
             $this->model->edit($id, $data);
-            $msg = sprintf($this->lang->t('edit_success', "Thẻ %s (#%d) được cập nhật thành công!"), $title, $id);
-            $this->setMessage($msg);
+            $msg = sprintf($this->lang->t('edit_success', 'Thẻ %s (#%d) được cập nhật thành công!'), $title, $id);
+            VSAlert::setSuccess($msg);
             VSRedirect::to('tag');
         } catch (VSException $e) {
-            $this->setErrors($e->message());
-            $this->view->render('Tag/index', array(
+            VSAlert::setError($e->message());
+            $this->view->render('Tag/all', array(
                 'data' => $data,
                 'list' => $list,
                 'edit' => true,

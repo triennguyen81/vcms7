@@ -4,7 +4,7 @@
  * @category Module
  * @package Crontask
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS Group
+ * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
@@ -46,18 +46,18 @@ class VSCrontaskInstall extends VSInstaller implements VSInstallerInterface
         /**
          * Schema.
          */
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->addVersion("1.0")
             ->addTable('crontasks')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('name')->setVarchar(128)->notNull()->addComment('Tên tác vụ')
                 ->addColumn('path')->setVarchar(255)->notNull()->addComment('Đường dẫn tác vụ')
                 ->addColumn('key')->setVarchar(255)->notNull()->addComment('Khoá bảo mật')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
-                ->addIndex(array('path'))->unique()
+                ->addIndex(['path'])->unique()
         ;
         parent::_init();
     }
 
-    public function createData()
+    public function initData()
     {
 
     }

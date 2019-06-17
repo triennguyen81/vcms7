@@ -1,4 +1,35 @@
-<script type="text/javascript">
+<script>
+$('body').on('submit', '#frm-menu-image', function($e) {
+    $e.preventDefault();
+
+    $vsAdmin.post($(this).attr('action'), {
+        data: $(this).serialize(),
+        success: function($response) {
+            $('#menu-image-message').text('').hide();
+            $('.ekko-lightbox .close').trigger('click');
+        },
+        fail: function($response) {
+            $('#menu-image-message').text($response.message).show();
+        }
+    });
+});
+
+$(document).click(function(e){
+    if($(e.target).closest('.dropdown-menu-items').length != 0
+    || $(e.target).closest('.menu-dropdown').length != 0) return;
+    if($(e.target).closest('.dropdown-menu-items').length == 0) {
+        $('.dropdown-menu-items').hide();
+        $('.dropdown-menu-items').data('show',false);
+    }
+});
+$('body').on('click', '.menu-dropdown', function() {
+    $('.dropdown-menu-items').hide();
+
+    var $target = $($(this).data('target'));
+    if($target.data('show') != true) $target.show().data('show', true);
+    else $target.data('show', false);
+});
+
 // Menu content double click action
 $('body').on('dblclick','.menu-content',function() {
     editItem($(this));
@@ -10,32 +41,33 @@ $('body').on('click','.btn-edit-menu',function() {
 // Get edit item form
 function editItem($obj) {
     var $url = "{{ MODULE_URL }}edititem";
-    var $id = $obj.data('id');
-    $.get($url,{ item_id: $id },function(result) {
-        if(result.status == true) $('#menu-content-'+$id).html(result.html);
-        else notie.alert(3, result.message, 3);
-    })
-    .fail(function( jqXHR, textStatus ) {
-        notie.alert(3, "Request failed: " + textStatus,3 );
+    var $menuId = $obj.data('id');
+    $vsAdmin.get($url, {
+        data: { menu_id: $menuId },
+        success: function($response){
+            $('#menu-content-'+$menuId).html($response.html);
+        },
+        fail: function($response) {
+            notie.alert(3, $response.message, 3);
+        }
     });
 }
 // Click event for save menu title button
 $('body').on('click','.btn-save-menu-title', function() {
-    var $id = $(this).data('id');
-    var $title = $('#input-'+$id).val();
+    var $menuId = $(this).data('id');
     var $url = "{{ MODULE_URL }}edititem";
-    $.post( $url, { id: $id, title: $title }, function(result) {
-        if(result.status == true) {
-            $('#menu-content-'+$id).html(result.html);
-            notie.alert(1,result.message,3);
+    $vsAdmin.post($url, {
+        data: $('#frm-menu-item-'+$menuId).serialize(),
+        success: function($response) {
+            $('#menu-content-'+$menuId).html($response.html);
+            notie.alert(1, $response.message, 3);
+        },
+        fail: function($response) {
+            notie.alert(3,$response.message,3);
         }
-        else {
-            notie.alert(3,result.message,3);
-        }
-    }).fail(function(jqXHR, textStatus) {
-        notie.alert(3, "Request failed: " + textStatus,3 );
     });
 });
+
 $('body').on('click','.btn-cancel-menu-title', function() {
     var $id = $(this).data('id');
     var $url = "{{ MODULE_URL }}menuitem";
@@ -45,6 +77,25 @@ $('body').on('click','.btn-cancel-menu-title', function() {
     })
     .fail(function( jqXHR, textStatus ) {
         notie.alert(3, "Request failed: " + textStatus,3 );
+    });
+});
+
+$('body').on('click', '.menu-visible', function(){
+    var $url = '{{ MODULE_URL }}visible';
+    var $menuId = $(this).data('id');
+    var $visible = $(this).data('visible');
+    var $target = $(this);
+
+    $vsAdmin.post($url, {
+        data: { menu_id: $menuId, visible: $visible },
+        success: function($response) {
+            $target.parents('.dropdown-menu-items').find('i').removeClass('text-green').addClass('text-white');
+            $target.find('i').addClass('text-green');
+            notie.alert(1, $response.message, 3);
+        },
+        fail: function($response) {
+            notie.alert(3, $response.message, 3);
+        }
     });
 });
 

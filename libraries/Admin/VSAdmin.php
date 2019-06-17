@@ -4,36 +4,107 @@
  * @category Library
  * @package Admin
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS GroupGroup
- * @version 1.0
- * @since 7.0
+ * @copyright 2004-2018 VCMS GroupGroup
+ * @version 1.2
+ * @since VCMS 7.0, Admin 1.0
  */
 class VSAdmin extends VSModelBackend
 {
+    private static $__instance = null;
+
     protected $_tableName   = TABLE_PREFIX . 'admin';
     protected $_primaryKey  = 'admin_id';
     protected $_fieldPrefix = 'admin_';
 
-    protected $_agPrefix = "admin_groups_";
-    protected $_agTable  = TABLE_PREFIX . "admin_groups";
+    protected $_tableGroup  = TABLE_PREFIX . 'groups';
+    protected $_prefixGroup = 'groups_';
 
-    protected $_pPrefix = "permissions_";
-    protected $_pTable  = TABLE_PREFIX . "permissions";
+    protected $_prefixAdminGroup = 'admin_groups_';
+    protected $_tableAdminGroup  = TABLE_PREFIX . 'admin_groups';
 
-    protected $_gpPrefix = "groups_permissions_";
-    protected $_gpTable  = TABLE_PREFIX . "groups_permissions";
+    protected $_prefixPermission = 'permissions_';
+    protected $_tablePermission  = TABLE_PREFIX . 'permissions';
 
-    protected $_gPrefix = "groups_";
-    protected $_gTable = TABLE_PREFIX . "groups";
+    protected $_prefixGroupPermission = 'groups_permissions_';
+    protected $_tableGroupPermission  = TABLE_PREFIX . 'groups_permissions';
 
-    private static $__instance   = null;
+    protected $_tableAdminRole  = TABLE_PREFIX . 'admin_roles';
+    protected $_prefixAdminRole = 'admin_roles_';
+
+    protected $_tableGroupRole  = TABLE_PREFIX . 'groups_roles';
+    protected $_prefixGroupRole = 'groups_roles_';
 
     /**
      * Authenticated admin
      * @var VSAdminEntity or null
      */
-    private $_authenticatedAdmin = null;
-    private $_login;
+    private $_authenticated = null;
+    /**
+     * Login model.
+     * @var VSAdminLogin
+     */
+    public $login;
+
+    /**
+     * Clear all cookie and session related to login.
+     * This still testing function.
+     * @return boolean
+     */
+    public static function clearSession()
+    {
+        VSSession::forget('admin_id');
+        VSSession::forget('admin_login_token');
+
+        VSCookie::destroy('admin_login_remember');
+        VSCookie::destroy('admin_id');
+        VSCookie::destroy('admin_login_token');
+
+        return true;
+    }
+
+    public function routeGroup()
+    {
+        // No need to do anything if admin is not authenticated
+        if (null === $this->_authenticated) {
+            return;
+        }
+
+        $sql = 'SELECT g.* FROM ' . $this->_tableAdminGroup . ' ag
+            LEFT JOIN ' . $this->_tableGroup . ' g
+                ON g.' . $this->_prefixGroup . 'id = ag.' . $this->_prefixAdminGroup . 'group_id
+            WHERE ag.' . $this->_prefixAdminGroup . 'admin_id = ' . $this->_authenticated->getId() . '
+            AND g.' . $this->_prefixGroup . 'default_route IS NOT NULL
+            ORDER BY ag.' . $this->_prefixAdminGroup . 'id DESC LIMIT 0,1';
+        $data = $this->query($sql);
+
+        if (!empty($data)) {
+            $modelGroup = VSModel::load('Permission', 'Group');
+            $group      = $modelGroup->parseEntity(VSArray::first($data));
+            VSRedirect::to($group->getDefaultRoute());
+        }
+
+        VSEvent::trigger('admin/route/group', $this->_authenticated);
+    }
+
+    public static function getPublicBarHTML()
+    {
+        $admin = self::getInstance();
+
+        if (null === $admin->_authenticated
+            || VSSetting::s('admin_public_bar_disable', 0)
+            || VSGoogleAmp::isValid()) {
+            return '';
+        }
+
+        return '<script>
+        var $baseURL = \'' . BASE_URL . '\';
+        var $path = \'' . VSRequest::get('vs') . '\';
+        var $langCode = \'' . VSLanguagePublic::getInstance()->getLanguage()->getCode() . '\';
+        $(document).ready(function(){
+            $vs.AdminPanel();
+        });
+        </script>';
+    }
 
     /**
      * Loading permission data for current logged in admin.
@@ -45,61 +116,64 @@ class VSAdmin extends VSModelBackend
             return;
         }
 
-        $admin   = $this->_authenticatedAdmin;
+        $admin   = $this->_authenticated;
         $adminId = $admin->getId();
         // Type when permission just loaded
         $defaultType = false;
         // Type when permission is assigned
         $setType = true;
         // First getting all defined permissions
-        $permissions = VSPermission::getInstance()->getAll(true);
+        $permissions = VSAdminPermission::getInstance()->getAll(true);
         foreach ($permissions as $permission) {
             $admin->setPermission($permission->getPath(), $defaultType);
         }
+
         // Loading permission assigned to group that this admin belong to
-        $sql = "SELECT p." . $this->_pPrefix . "path AS path, p." . $this->_pPrefix . "id AS id FROM " . $this->_agTable . " ag " .
-        "LEFT JOIN " . $this->_gpTable . " gp ON ag." . $this->_agPrefix . "groups_id=gp." . $this->_gpPrefix . "groups_id " .
-        "LEFT JOIN " . $this->_pTable . " p ON gp." . $this->_gpPrefix . "permissions_id=p." . $this->_pPrefix . "id " .
-        "WHERE ag." . $this->_agPrefix . "admin_id=" . $adminId . " AND p." . $this->_pPrefix . 'status=1';
-        $pData1 = $this->query($sql);
-        foreach ($pData1 as $data) {
+        $sql = 'SELECT p.' . $this->_prefixPermission . 'path AS path,
+                p.' . $this->_prefixPermission . 'id AS id
+            FROM ' . $this->_tableAdminGroup . ' ag
+            LEFT JOIN ' . $this->_tableGroupPermission . ' gp
+                ON ag.' . $this->_prefixAdminGroup . 'group_id = gp.' . $this->_prefixGroupPermission . 'group_id
+            LEFT JOIN ' . $this->_tablePermission . ' p
+                ON gp.' . $this->_prefixGroupPermission . 'permission_id = p.' . $this->_prefixPermission . 'id
+            WHERE ag.' . $this->_prefixAdminGroup . 'admin_id = ' . $adminId . '
+            AND p.' . $this->_prefixPermission . 'status = 1';
+        $dataPermissionGroup = $this->query($sql);
+
+        foreach ($dataPermissionGroup as $data) {
             $admin->setPermission($data['path'], $setType);
         }
+
         // Load permission assigned to role that this admin belong to
-        $arPrefix = "admin_roles_";
-        $grPrefix = "groups_roles_";
-        $sql      = "SELECT p." . $this->_pPrefix . "path AS path,p." . $this->_pPrefix . "id AS id FROM " . TABLE_PREFIX . "admin_roles ar " .
-        "LEFT JOIN " . TABLE_PREFIX . "groups_roles gr ON gr." . $grPrefix . "roles_id=ar." . $arPrefix . "roles_id " .
-        "LEFT JOIN " . $this->_gpTable . " gp ON gp." . $this->_gpPrefix . "groups_id=gr." . $grPrefix . "groups_id " .
-        "LEFT JOIN " . $this->_pTable . " p ON p." . $this->_pPrefix . "id=gp." . $this->_gpPrefix . "permissions_id " .
-        "WHERE ar." . $arPrefix . "admin_id=" . $adminId . " AND p." . $this->_pPrefix . 'status=1';
-        $pData2 = $this->query($sql);
-        foreach ($pData2 as $data) {
+        $sql = 'SELECT p.' . $this->_prefixPermission . 'path AS path,
+                p.' . $this->_prefixPermission . 'id AS id
+            FROM ' . $this->_tableAdminRole . ' ar
+            LEFT JOIN ' . $this->_tableGroupRole . ' gr
+                ON gr.' . $this->_prefixGroupRole . 'role_id = ar.' . $this->_prefixAdminRole . 'role_id
+            LEFT JOIN ' . $this->_tableGroupPermission . ' gp
+                ON gp.' . $this->_prefixGroupPermission . 'group_id = gr.' . $this->_prefixGroupRole . 'group_id
+            LEFT JOIN ' . $this->_tablePermission . ' p
+                ON p.' . $this->_prefixPermission . 'id = gp.' . $this->_prefixGroupPermission . 'permission_id
+            WHERE ar.' . $this->_prefixAdminRole . 'admin_id = ' . $adminId . '
+            AND p.' . $this->_prefixPermission . 'status=1';
+
+        $datePermissionRole = $this->query($sql);
+        foreach ($datePermissionRole as $data) {
             $admin->setPermission($data['path'], $setType);
         }
+
+        VSEvent::trigger('admin/permission/load', $admin);
     }
 
     /**
      * Load current authenticated login admin data.
-     * Loaded admin will be stored in $this->_authenticatedAdmin.
+     * Loaded admin will be stored in $this->_authenticated.
      */
-    private function __loadAdmin()
+    private function __loadAdmin($adminId)
     {
-        $adminId = intval(VSSession::get('admin_id'));
+        $this->_authenticated = $this->getItem($adminId);
+        VSFileHandler::requestFeatured('Admin', [ $adminId ]);
 
-        if ($adminId < 0) {
-            $adminData = array(
-                'admin_id'         => $adminId,
-                'admin_email'      => VSSession::get('admin_email'),
-                'admin_first_name' => VSSession::get('admin_first_name'),
-                'admin_last_name' => VSSession::get('admin_last_name'),
-                'admin_avatar' => VSSession::get('admin_avatar')
-            );
-            $this->_authenticatedAdmin = $this->parseEntity($adminData);
-            return;
-        }
-
-        $this->_authenticatedAdmin = $this->getItem($adminId);
         // If permission module is installed, load it for this logged in admin
         $this->__loadPermissions();
     }
@@ -110,21 +184,39 @@ class VSAdmin extends VSModelBackend
      */
     public function authenticate()
     {
-        $adminId = VSSession::get('admin_id');
-        $token   = VSSession::get('admin_login_token');
+        $remember = VSCookie::get('admin_login_remember');
+        if (!empty($remember)) {
+            $adminId = VSCookie::get('admin_id');
+            $token   = VSCookie::get('admin_login_token');
+        } else {
+            $adminId = VSSession::get('admin_id');
+            $token   = VSSession::get('admin_login_token');
+        }
 
-        $result = $this->_login->validate($adminId, $token);
-        if ($result === false) {
+        $result = $this->login->validate($adminId, $token);
+        if (false === $result) {
+            // $this->_clearSession();
             return false;
         }
 
-        $this->__loadAdmin();
+        try {
+            $this->__loadAdmin($adminId);
+        } catch (VSException $e) {
+            // $this->_clearSession();
+            return false;
+        }
+
         return true;
     }
 
     public function getAuthenticatedAdmin()
     {
-        return $this->_authenticatedAdmin;
+        VSException::deprecated(__METHOD__, 'VSAdmin::getAuthenticated()');
+    }
+
+    public static function getAuthenticated()
+    {
+        return self::getInstance()->_authenticated;
     }
 
     /**
@@ -147,7 +239,7 @@ class VSAdmin extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
         // Only load login if this is exactly VSAdmin
         if (get_class($this) == 'VSAdmin') {
-            $this->_login = VSModel::getInstance()->load($this, 'Login');
+            $this->login = VSModel::load($this, 'Login');
         }
 
     }

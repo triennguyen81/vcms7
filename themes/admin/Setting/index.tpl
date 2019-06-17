@@ -16,7 +16,7 @@
             </h3>
             <div class="btn-group btn-group-xs pull-right">
                 <a href="{{ MODULE_URL }}add" class="btn btn-info" title="{{ LANG.t(REQUEST.vs(0) ~ '_create', "Thêm mới cấu hình") }}"><i class="fa fa-plus"></i></a>
-                <a href="{{ MODULE_URL }}export" class="btn btn-info" title="{% lang noedit setting_export_all = "Xuất dữ liệu toàn bộ cấu hình" %}"><i class="fa fa-upload"></i></a>
+                <a href="{{ MODULE_URL }}export" class="btn btn-info" title="{% lang noedit setting_export_all = 'Xuất dữ liệu toàn bộ cấu hình' %}"><i class="fa fa-upload"></i></a>
                 <button class="btn btn-default" data-widget="collapse"><i class="fa fa-minus"></i></button>
             </div><!-- .box-tools -->
         </div>
@@ -31,8 +31,8 @@
                     </td>
                     <td style="width: 85px">
                         <div class="btn-group btn-group-xs pull-right">
-                            <a href="{{ MODULE_URL }}addGroup/{{ group.setting_groups_id }}" class="btn btn-info" title="{{ LANG.t('global_add',"Thêm mới") }}"><i class="fa fa-plus"></i></a>
-                            <a href="{{ MODULE_URL }}editGroup/{{ group.setting_groups_id }}" class="btn btn-info" title="{{ LANG.t('global_edit',"Sửa") }}"><i class="fa fa-edit"></i></a>
+                            <a href="{{ MODULE_URL }}addGroup/{{ group.setting_groups_id }}" class="btn btn-info" title="{% lang global_btn_add = 'Thêm mới' %}"><i class="fa fa-plus"></i></a>
+                            <a href="{{ MODULE_URL }}editGroup/{{ group.setting_groups_id }}" class="btn btn-info" title="{% lang global_btn_edit = 'Sửa' %}"><i class="fa fa-edit"></i></a>
                             <a href="{{ MODULE_URL }}deleteGroup/{{ group.setting_groups_id }}" class="btn btn-danger" title="{{ LANG.t('global_delete',"Xóa") }}"><i class="fa fa-remove"></i></a>
                         </div>
                     </td>
@@ -58,10 +58,10 @@
 </div><!-- .col-md-8 -->
 {% endblock body %}
 {% block custom_js %}
-<script type="text/javascript">
+<script>
 $(document).ready(function(){
     $('.quick_update_single').click(function(){
-        blockPage();
+        $vsAdmin.blockPage();
 
         var key = $(this).val();
         var value = $('#' + key).val();
@@ -86,11 +86,11 @@ $(document).ready(function(){
             notie.alert(3, "Request failed: " + textStatus, 3);
         });
 
-        unBlockPage();
+        $vsAdmin.unblockPage();
     });
 
     $('.quick_delete_single').click(function(){
-        blockPage();
+        $vsAdmin.blockPage();
 
         var key = $(this).val();
 
@@ -109,21 +109,21 @@ $(document).ready(function(){
             notie.alert(3, "Request failed: " + textStatus, 3);
         });
 
-        unBlockPage();
+        $vsAdmin.unblockPage();
     });
 });
 
 {% if firstGroup %}
     {% if firstGroup.list_settings %}
-        initCheckAll('#frm_list_setting_{{ firstGroup.setting_groups_key }}', '#pick_all_setting_{{ firstGroup.setting_groups_key }}', '.chk_setting_item');
+        $vsAdmin.initCheckAll('#frm_list_setting_{{ firstGroup.setting_groups_key }}', '#pick_all_setting_{{ firstGroup.setting_groups_key }}', '.chk_setting_item');
     {% endif %}
 
     {% for group in firstGroup.list_groups_lv2 %}
-        initCheckAll('#frm_list_setting_{{ group.setting_groups_key }}', '#pick_all_setting_{{ group.setting_groups_key }}', '.chk_setting_item');
+        $vsAdmin.initCheckAll('#frm_list_setting_{{ group.setting_groups_key }}', '#pick_all_setting_{{ group.setting_groups_key }}', '.chk_setting_item');
     {% endfor %}
 {% endif %}
 {% if listSetting %}
-initCheckAll('#frm_list_setting', '#pick_all_setting', '.chk_setting_item');
+$vsAdmin.initCheckAll('#frm_list_setting', '#pick_all_setting', '.chk_setting_item');
 {% else %}
 
 {% endif %}

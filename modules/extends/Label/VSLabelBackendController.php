@@ -1,6 +1,12 @@
 <?php
 /**
  * Class VSLabelBackendController
+ * @category Module
+ * @package Label
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2018 VCMS Group
+ * @version 1.0.1
+ * @since VCMS 1.0, Label 1.0
  */
 
 class VSLabelBackendController extends VSControllerBackend
@@ -23,8 +29,8 @@ class VSLabelBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this);
-        $moduleName  = $this->__getModuleName();
+        $this->model = VSModel::load($this);
+        $moduleName  = $this->request->vs(0);
         if (strtolower($moduleName) == 'label') {
             VSRedirect::to('permission/denied');
         }
@@ -32,13 +38,13 @@ class VSLabelBackendController extends VSControllerBackend
 
     public function reset()
     {
-        $moduleName = $this->__getModuleName();
+        $moduleName = $this->request->vs(0);
         try {
             $this->model->reset($moduleName);
             $msg = $this->lang->t('label_reset_success', "Cấu trúc các thành phần được thiết lập lại thành công!");
-            $this->setMessage($msg);
+            VSAlert::setSuccess($msg);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
         }
 
         VSRedirect::to($moduleName . '/index');
@@ -46,154 +52,101 @@ class VSLabelBackendController extends VSControllerBackend
 
     public function index()
     {
-        $moduleName = $this->__getModuleName();
-        $module     = VSVirtual::getInstance()->getByClass($moduleName);
-        $list       = $this->model->getModuleLabels($moduleName);
-        $this->view->renderWithFile('Label/index', array(
-            'list'   => $list,
+        $moduleName = $this->request->vs(0);
+        $module     = VSVirtual::getByClass($moduleName);
+
+        $labels = $this->model->getByModule($moduleName);
+
+        $this->view->render('Label/index', array(
+            'labels' => $labels,
             'module' => $module,
         ));
     }
 
-    public function postIndex()
+    public function postSave()
     {
-        $arrValidate = array('labels_title' => 'required');
+        $label = $this->_checkRequestId();
+        $moduleName = $this->request->vs(0);
+        $module     = VSVirtual::getByClass($moduleName);
 
+        $valid = ['title' => 'required'];
         if (VSSetting::s(VSRequest::vs(0) . '_show_parent', 1)) {
-            $arrValidate['labels_parent_id'] = 'required';
-        }
-        $data = $this->validate->run($this->request->post(), $arrValidate);
-
-        $moduleName = trim($this->request->vs(0), "/");
-        $module     = VSVirtual::getInstance()->getByClass($moduleName);
-        $list       = $this->model->getModuleLabels($moduleName);
-        $listErrors = $this->validate->getErrors($this);
-
-        if ($this->model->checkExistKey($this->request->post('key'))) {
-            $listErrors[] = $this->lang->t('label_key_error_duplicated', 'Khóa này đã được sử dụng.');
+            $valid['parent_id'] = 'required';
         }
 
-        if (empty($listErrors)) {
+        $data   = $this->validate->run($this->request->post(), $valid, false);
+        $errors = $this->validate->getErrors($this);
+
+        $labelId = 0;
+        if(false !== $label) $labelId = $label->getId();
+
+        if ($this->model->checkExistKey($this->request->post('key'), $labelId)) {
+            $errors[] = $this->lang->t('label_key_error_duplicated', 'Khóa này đã được sử dụng.');
+        }
+
+        if (empty($errors)) {
+            // If this module not use tree structure, the parent will be root of module.
             if (!VSSetting::s(VSRequest::vs(0) . '_show_parent', 1)) {
-                $labelRoot                = reset($list);
+                $labelRoot         = $this->model->getModuleRoot($moduleName);
                 $data['parent_id'] = $labelRoot->getId();
             }
 
             try {
-                $id = $this->model->add($data);
+                $this->model->start();
+                if (false === $label) {
+                    $label = $this->model->add($data);
+                    $message = VSString::format(
+                        $this->lang->t('label_add_success', "Thêm %s mới <b>%s (#%d)</b> thành công!"),
+                        $module->getName(), $label->getTitle()
+                    );
+                } else {
+                    $this->model->edit($label->getId(), $data);
+                    $message = VSString::format(
+                        $this->lang->t('label_edit_success', "%s %s (#%d) được cập nhật thành công!"),
+                        $module->getName(), $label->getTitle(), $label->getId()
+                    );
+                }
 
-                $fileIds = $this->request->post('hd_file_category_ids');
-                VSFile::getInstance()->addData($fileIds, 'Label', $id);;
+                $this->model->end();
+                VSAlert::setSuccess($message);
+                VSRedirect::to($moduleName . '/index');
+
             } catch (VSException $e) {
-                $listErrors[] = $e->message();
+                $errors[] = $e->message();
             }
         }
 
-        if (empty($listErrors)) {
-            $msg = sprintf($this->lang->t('label_add_success', "Thêm %s mới thành công!"), $module->getName());
-            $this->setMessage($msg);
-            VSRedirect::to($moduleName . '/index');
+        if (!empty($errors)) {
+            VSAlert::setError($errors);
+            $labels = $this->model->getByModule($moduleName);
+            $this->view->render('Label/index', array(
+                'label'  => $this->model->parseInput($this->request->post()),
+                'labels' => $labels,
+                'module' => $module,
+            ));
         }
-
-        $this->setErrors($listErrors);
-        $this->view->render($moduleName . '/index', array(
-            'data'   => $this->model->parseEntity($this->request->post()),
-            'list'   => $list,
-            'module' => $module,
-        ));
     }
 
     public function edit()
     {
-        $moduleName = $this->__getModuleName();
-        $module     = VSVirtual::getInstance()->getByClass($moduleName);
-        $id         = $this->request->vs(2);
+        $moduleName = $this->request->vs(0);
+        $module     = VSVirtual::getByClass($moduleName);
+
+
 
         try {
-            $data = $this->model->getItem($id);
-            $list = $this->model->getModuleLabels($moduleName);
+            $labels = $this->model->getByModule($moduleName);
+            $label         = $this->_checkRequestId();
 
-            $files = VSFile::getInstance()->getDataByListIds('Label', $id);
-            $this->view->renderWithFile('Label/index', array(
-                'list'   => $list,
-                'data'   => $data,
-                'module' => $module,
-                'edit'   => true,
-                'listFiles' => $files
-            ),$id);
+            $this->view->render('Label/index', array(
+                'labels'   => $labels,
+                'label'   => $label,
+                'module' => $module
+            ));
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSAlert::setError($e->message());
             VSRedirect::to($moduleName . '/index');
         }
-    }
-
-    private function __getModuleName()
-    {
-        return trim($this->request->vs(0), "/");
-    }
-
-    public function postEdit()
-    {
-        $moduleName = $this->__getModuleName();
-        $module     = VSVirtual::getInstance()->getByClass($moduleName);
-        $list       = $this->model->getModuleLabels($moduleName);
-
-        $arrValidate = array(
-            'labels_id'    => 'required',
-            'labels_title' => 'required',
-        );
-
-        if (VSSetting::s(VSRequest::vs(0) . '_show_parent', 1)) {
-            $arrValidate['labels_parent_id'] = 'required';
-        }
-
-        $data       = $this->validate->run(VSRequest::post(), $arrValidate);
-        $listErrors = $this->validate->getErrors($this);
-        if (empty($listErrors)) {
-            if (!VSSetting::s(VSRequest::vs(0) . '_show_parent', 1)) {
-                $labelRoot                = reset($list);
-                $data['labels_parent_id'] = $labelRoot->getId();
-            }
-
-            try {
-                $label = $this->model->getItem($data['labels_id']);
-            } catch (VSException $e) {
-                $listErrors[] = $e->message();
-            }
-        }
-
-        if (empty($listErrors)) {
-            if ($this->model->checkExistKey(VSRequest::post('key'), $label->getKey())) {
-                $listErrors[] = $this->lang->t('label_key_error_duplicated', 'Khóa này đã được sử dụng.');
-            }
-        }
-
-        if (empty($listErrors)) {
-            $title = $data['labels_title'];
-
-            try {
-                $this->model->edit($label->getId(), $data);
-                // Insert images categories to file data
-                $fileIds = $this->request->post('hd_file_label_ids');
-                VSFile::getInstance()->addData($fileIds, 'Label', $label->getId());
-            } catch (VSException $e) {
-                $listErrors[] = $e->message();
-            }
-        }
-
-        if (empty($listErrors)) {
-            $msg = sprintf($this->lang->t('label_edit_success', "%s %s (#%d) được cập nhật thành công!"), $module->getName(), $title, $label->getId());
-            $this->setMessage($msg);
-            VSRedirect::to($moduleName . '/index');
-        }
-
-        $this->setErrors($listErrors);
-        $this->view->render('Label/index', array(
-            'data'   => $this->model->parseEntity($this->request->post()),
-            'list'   => $list,
-            'edit'   => true,
-            'module' => $module,
-        ));
     }
 
     public function labelItem()
@@ -201,7 +154,7 @@ class VSLabelBackendController extends VSControllerBackend
         $id = $this->request->get('item_id');
         try {
             $item = $this->model->getItem($id);
-            $this->view->render('Label/itemhtml', array('item' => $item, 'ajax' => true));
+            $this->view->render('Label/label.html', ['item' => $item, 'ajax' => true]);
         } catch (VSException $e) {
 
         }
@@ -209,39 +162,46 @@ class VSLabelBackendController extends VSControllerBackend
 
     public function editItem()
     {
-        $id = $this->request->get('item_id');
-        try {
-            $item = $this->model->getItem($id);
-            $this->view->render('Label/itemform', array('item' => $item));
-        } catch (VSException $e) {
+        VSJson::process(function() {
+            $labelId = $this->request->get('label_id');
+            $label = $this->model->getItem($labelId);
 
-        }
+            $result['html'] = $this->view->render('Label/item.form', ['item' => $label], false);
+
+            return $result;
+        });
     }
 
     public function postEditItem()
     {
-        try {
-            $moduleName = $this->__getModuleName();
-            $module     = VSVirtual::getInstance()->getByClass($moduleName);
+        VSJson::process(function() {
+            $moduleName = $this->request->vs(0);
+            $module     = VSVirtual::getByClass($moduleName);
 
-            $id    = $this->request->post('item_id');
-            $value = $this->request->post('item_title');
-            if (empty($value)) {
-                throw new VSException("Tiêu đề %s không được rỗng", 'edit_title_empty', $module->getName());
+            $id    = $this->request->post('id');
+            $title = $this->request->post('title');
+
+            if (empty($title)) {
+                throw new VSException("Tiêu đề %s không được rỗng", 'label_edit_title_empty', $module->getName());
             }
 
-            $result = $this->model->updateField($id, 'title', $value);
-            $item   = $this->model->getItem($id);
-            $this->view->render('Label/itemhtml', array('item' => $item, 'ajax' => true));
-        } catch (VSException $e) {
-            echo 'false';
-        }
+            $this->model->start();
+            $this->model->updateField($id, 'title', $title);
+            $this->model->end();
+
+            $label   = $this->model->getItem($id);
+
+            $result['message'] = $this->lang->t('label_title_save', 'Tiêu đề đã được lưu');
+            $result['html'] = $this->view->render('Label/label.html', ['item' => $label], false);
+
+            return $result;
+        });
     }
 
     public function postMove()
     {
         $data       = $this->request->post();
-        $moduleName = $this->__getModuleName();
+        $moduleName = $this->request->vs(0);
         try {
             if (empty($data['parent_id'])) {
                 $data['parent_id'] = $this->model->getModuleRootLabel($moduleName)->getId();
