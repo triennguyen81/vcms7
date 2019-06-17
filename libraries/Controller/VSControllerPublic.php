@@ -143,16 +143,11 @@ class VSControllerPublic extends VSController
         // Get theme loader
         $publicLoader = VSThemeLoader::getInstance();
         $actionName   = VSRequest::getInstance()->getActionName();
-<<<<<<< HEAD
-        $moduleName   = VSModule::parseModuleName($this);
-        $methodAction = 'init' . ucfirst($actionName) . $moduleName;
-        $methodModule = 'init' . $moduleName;
 
-=======
         $moduleName   = VSModule::parseName($this);
         $methodAction = 'init' . ucfirst($actionName) . $moduleName;
         $methodModule = 'init' . $moduleName;
->>>>>>> fdb60e6bfd766da092b9dc1788b2bb1040f1cb57
+
         // Load all global processing
         $publicLoader->globalLoad($this);
         // Calling module custom hook
@@ -218,7 +213,7 @@ class VSControllerPublic extends VSController
             if(VSSystem::hasMethod($publicLoader, 'errorLoader')) {
                 $publicLoader->errorLoader($this);
             }
-            
+
             // clear breadcrumb when view page 404
             $this->view->clearNav();
             $this->view->render('Error/404', array(

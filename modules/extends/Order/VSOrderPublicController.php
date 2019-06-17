@@ -34,19 +34,11 @@ class VSOrderPublicController extends VSControllerPublic
         // create folder for order images
         VSDir::make(self::ORDER_IMG_PATH);
 
-<<<<<<< HEAD
-        $this->model         = VSModel::getInstance()->load($this);
-        $this->modelItem     = VSModel::getInstance()->load($this->model, 'Item');
-        $this->modelProduct  = VSModel::getInstance()->load('Product');
-        $this->modelCategory = VSModel::getInstance()->load('category');
-        $this->modelCart     = VSModel::getInstance()->load('cart');
-=======
         $this->model         = VSModel::load($this);
         $this->modelItem     = VSModel::load($this->model, 'Item');
         $this->modelProduct  = VSModel::load('Product');
         $this->modelCategory = VSModel::load('category');
         $this->modelCart     = VSModel::load('cart');
->>>>>>> fdb60e6bfd766da092b9dc1788b2bb1040f1cb57
 
         $this->modelUser = null;
         if (VSModule::checkInstall('User')) {
@@ -134,14 +126,7 @@ class VSOrderPublicController extends VSControllerPublic
             $items        = $this->modelItem->loadByOrder($order, true);
             $modelSubItem = VSModel::load($this->model, 'SubItem');
             $modelSubItem->loadSubItems($items);
-<<<<<<< HEAD
-            $order->addItems($items);
-
-            $vars['order']            = $order;
-            $vars['promotionHandler'] = VSPromotionHandler::getInstance();
-=======
             $vars['order'] = $order;
->>>>>>> fdb60e6bfd766da092b9dc1788b2bb1040f1cb57
 
             if (VSModule::checkInstall('Coin')) {
                 // Get coin account
@@ -880,12 +865,8 @@ class VSOrderPublicController extends VSControllerPublic
 
             // Adding promotion logs
             $cart = $this->modelCart->get();
-<<<<<<< HEAD
-            VSEvent::trigger('order/paymentreturn', $user, $order, $cart);
-=======
             VSEvent::trigger('order/paymentreturn', $order, $user, $cart);
 
->>>>>>> fdb60e6bfd766da092b9dc1788b2bb1040f1cb57
             // Clearing cart
             $this->modelCart->clear();
 

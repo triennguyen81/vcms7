@@ -157,11 +157,8 @@ class VSAttributeBackendController extends VSControllerBackend
         $groups = $this->modelGroup->getAll();
 
         $this->view->addNav($this->lang->t('attribute_create_title', 'Tạo thuộc tính mới'));
-<<<<<<< HEAD
-        $this->view->renderWithFile('Attribute/form', array(
-=======
+
         $this->view->render('Attribute/form', array(
->>>>>>> fdb60e6bfd766da092b9dc1788b2bb1040f1cb57
             'groups' => $groups,
         ));
     }
@@ -173,21 +170,12 @@ class VSAttributeBackendController extends VSControllerBackend
         $groups = $this->modelGroup->getAll();
 
         $this->view->addNav($this->lang->t('attribute_create_title', 'Sửa thuộc tính') . ' ' . $attribute->getTitle());
-<<<<<<< HEAD
-        $this->view->renderWithFile('Attribute/form', array(
-            'attribute'          => $attribute,
-            'listType'           => $this->model->getTypes(),
-            'items'              => $this->modelItem->getByAttributeId($attribute->getId()),
-            'groups'             => $groups,
-            'listFiles'          => $listFiles,
-            'showFileResponsive' => true,
-=======
+
         $this->view->render('Attribute/form', array(
             'attribute' => $attribute,
             'listType'  => $this->model->getTypes(),
             'items'     => $this->modelItem->getByAttributeId($attribute->getId()),
             'groups'    => $groups,
->>>>>>> fdb60e6bfd766da092b9dc1788b2bb1040f1cb57
         ), $attribute->getId());
     }
 
@@ -208,22 +196,6 @@ class VSAttributeBackendController extends VSControllerBackend
      */
     public function postSaveValue()
     {
-<<<<<<< HEAD
-        $objectType = $this->request->post('objectType');
-        $objectId   = $this->request->post('objectId');
-        $id         = $this->request->post('id');
-        $value      = $this->request->post('value');
-
-        try {
-            $this->model->editValue($id, $objectType, $objectId, $value);
-            VSJson::response(array('status' => true));
-        } catch (VSException $e) {
-            VSJson::response(array(
-                'status'  => false,
-                'message' => $e->message(),
-            ));
-        }
-=======
         VSJson::process(function () {
             $objectType = $this->request->post('objectType');
             $objectId   = $this->request->post('objectId');
@@ -235,7 +207,6 @@ class VSAttributeBackendController extends VSControllerBackend
             $this->model->editValue($id, $objectType, $objectId, $value);
             $this->model->end();
         });
->>>>>>> fdb60e6bfd766da092b9dc1788b2bb1040f1cb57
     }
 
     public function postSave()
@@ -354,11 +325,7 @@ class VSAttributeBackendController extends VSControllerBackend
         $this->view->render('Attribute/form.group', array(
             'group'      => $group,
             'groups'     => $group->children(),
-<<<<<<< HEAD
-            'attributes' => $this->model->getAll(array('unlimit' => true)),
-=======
             'attributes' => $this->model->getAll(['unlimit' => true]),
->>>>>>> fdb60e6bfd766da092b9dc1788b2bb1040f1cb57
             'modules'    => $modelModule->getAll(false),
             'virtuals'   => $modelVirtual->all(),
         ));
@@ -392,13 +359,8 @@ class VSAttributeBackendController extends VSControllerBackend
         $moduleClass = $this->request->post('moduleClass');
 
         try {
-<<<<<<< HEAD
-            $this->modelGroup->removeModules($groupId, array($moduleClass));
-            VSJson::response(array('status' => true));
-=======
             $this->modelGroup->removeModules($groupId, [$moduleClass]);
             VSJson::response(['status' => true]);
->>>>>>> fdb60e6bfd766da092b9dc1788b2bb1040f1cb57
         } catch (VSException $e) {
             VSJson::response(array(
                 'status'  => false,
@@ -416,13 +378,8 @@ class VSAttributeBackendController extends VSControllerBackend
         $moduleClass = $this->request->post('moduleClass');
 
         try {
-<<<<<<< HEAD
-            $this->modelGroup->addModules($groupId, array($moduleClass));
-            VSJson::response(array('status' => true));
-=======
             $this->modelGroup->addModules($groupId, [$moduleClass]);
             VSJson::response(['status' => true]);
->>>>>>> fdb60e6bfd766da092b9dc1788b2bb1040f1cb57
         } catch (VSException $e) {
             VSJson::response(array(
                 'status'  => false,
@@ -437,11 +394,7 @@ class VSAttributeBackendController extends VSControllerBackend
         $objectType = $this->request->post('objectType');
         $objectId   = $this->request->post('objectId');
 
-<<<<<<< HEAD
-        $result = array('status' => true, 'message' => '');
-=======
         $result = ['status' => true, 'message' => ''];
->>>>>>> fdb60e6bfd766da092b9dc1788b2bb1040f1cb57
 
         try {
             $this->modelGroup->unplug($groupId, $objectType, $objectId);
@@ -560,11 +513,7 @@ class VSAttributeBackendController extends VSControllerBackend
         $name  = $this->request->post('name');
         $value = $this->request->post('value');
 
-<<<<<<< HEAD
-        $result = array('status' => true, 'message' => "");
-=======
         $result = ['status' => true, 'message' => ""];
->>>>>>> fdb60e6bfd766da092b9dc1788b2bb1040f1cb57
         try {
             $newValue        = $this->modelItem->updateField($id, $name, $value);
             $result['value'] = $newValue;
