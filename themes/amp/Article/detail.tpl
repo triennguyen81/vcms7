@@ -41,8 +41,10 @@
                 {% tag article = article.getId %}
                 {% include 'partials/share.buttons.tpl' %}
                 <aside id="article-author" class="d-flex mb-5">
+                    {% if FILE.hasFeatured(article.author.profile) %}
                     <amp-img src="{{ FILE.getFeatured(article.author.profile).getThumbURL(96,96,6) }}" width="96" height="96"></amp-img>
                     <noscript><img src="{{ FILE.getFeatured(article.author.profile).getThumbURL(96,96,6) }}"></noscript>
+                    {% endif %}
                     <div class="info">
                         <strong>{{ article.author.getFullname }}</strong>
                         <p>{{ article.author.profile.getIntro }}</p>
