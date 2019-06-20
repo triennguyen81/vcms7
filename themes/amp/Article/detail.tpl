@@ -24,16 +24,19 @@
                     Đăng bởi <strong>{{ article.author.getFullname }}</strong> - <time datetime="{{ article.getPublishedAt }}">Ngày đăng: {{ article.getPublishedAt|date('d/m/Y') }}</time>
                 </div>
                 <div class="editor content">
-                {% set audioFiles = FILE.get(article,'document') %}
+                {% set audioFiles = FILE.get(article, 'document') %}
                 {% if audioFiles is not empty %}
                     <div class="audio">
                         <p class="help-block">Bạn đọc có thể bấm vào đây để nghe tin tức này</p>
-                        <audio controls>
-                            {% for audioFile in audioFiles %}
-                            <source src="{{ audioFile.getURL }}" type="{{ audioFile.file.type.getMimeType }}">
-                            {% endfor %}
-                            Trình duyệt của bạn không hỗ trợ file âm thanh.
-                        </audio>
+                        {% for audioFile in audioFiles %}
+                        <amp-audio width="320" height="30" src="{{ ROOT_URL }}{{ audioFile.getURL }}">
+                            <div fallback>
+                                <p>Trình duyệt của bạn không hỗ trợ file âm thanh.</p>
+                            </div>
+                            <source src="{{ ROOT_URL }}{{ audioFile.getURL }}" type="{{ audioFile.file.type.getMimeType }}">
+                        </amp-audio>
+                        {% endfor %}
+
                     </div>
                 {% endif %}
                     {{ article.getContent|raw }}
@@ -78,3 +81,6 @@
     </div>
 </article>
 {% endblock body %}
+{% block custom_js %}
+<script async custom-element="amp-audio" src="https://cdn.ampproject.org/v0/amp-audio-0.1.js"></script>
+{% endblock %}
