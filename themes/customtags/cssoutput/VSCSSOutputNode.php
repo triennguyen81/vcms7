@@ -56,6 +56,8 @@ class VSCSSOutputNode extends \Twig_Node
             return;
         }
 
+        if(VSCSS::isDisplayCritical() && VSSetting::s('seo_hide_css_mnify', 0)) return;
+
         echo "
 <script>var cb = function() {
 var l = document.createElement('link'); l.rel = 'stylesheet';

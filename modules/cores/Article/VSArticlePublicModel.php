@@ -378,7 +378,7 @@ class VSArticlePublicModel extends VSModelPublic
         }
 
         $vValues = [];
-        if (!is_[$values]) {
+        if (!is_array($values)) {
             $vValues[] = $values;
         } else {
             $vValues = $values;

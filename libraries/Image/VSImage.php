@@ -49,6 +49,42 @@ class VSImage
         $this->__tool->png_compression = 8;
     }
 
+    public static function getWebpURL($sourcePath) {
+        $filePath = VSString::replace(
+            VSString::replace(VSString::removeLast($sourcePath, '/'), BASE_URL), '/', DS
+        );
+
+        $fileName = VSString::getLast($sourcePath);
+        $fileExtension = VSString::getLast($fileName, '.');
+        $name = VSString::removeLast($fileName);
+        $savePath = $filePath.DS.$name.'.webp';
+        $webpURL = BASE_URL.VSString::replace($savePath, DS, '/');
+
+        if(VSFile::exists($savePath)) return $webpURL;
+
+        $resource = null;
+        switch(strtolower($fileExtension)) {
+            case 'jpg':
+            case 'jpeg':
+                $resource = imagecreatefromjpeg($sourcePath);
+                break;
+            case 'png':
+                $resource = imagecreatefrompng($sourcePath);
+                break;
+            case 'gif':
+                $resource = imagecreatefromgif($sourcePath);
+                break;
+        }
+
+        if(null === $resource) return $sourcePath;
+
+
+        imagewebp($resource, $savePath);
+        imagedestroy($resource);
+
+        return $webpURL;
+    }
+
     public static function createThumb($sourcePath, $savePath = '', $width = 0, $height = 0, $method = 0, $backgroundColor = '#fff')
     {
         if (!VSFile::isValid($sourcePath)) {

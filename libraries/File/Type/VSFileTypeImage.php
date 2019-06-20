@@ -92,6 +92,8 @@ class VSFileTypeImage implements VSFileTypeInterface
 
     public function getThumbURL(VSFileEntity $file, $width = 0, $height = 0, $cropMethod = 0, $backgroundColor = '')
     {
+        if($file->type()->getMimeType() == 'image/webp') return $file->getURL();
+
         $fileName = $file->getName() . '.' . $file->getExtension();
 
         $thumbPathName = $this->generateThumbPathName($width, $height, $cropMethod, $backgroundColor);
@@ -108,7 +110,7 @@ class VSFileTypeImage implements VSFileTypeInterface
         $imgPath = $file->getFolderPath() . DS . $fileName;
 
         VSDir::make($thumbPath);
-        $result = VSImage::getInstance()->createThumb($imgPath, $imgThumbPath, $width, $height, $cropMethod, $backgroundColor);
+        $result = VSImage::createThumb($imgPath, $imgThumbPath, $width, $height, $cropMethod, $backgroundColor);
 
         if (true === $result) {
             return $imgThumbURL;

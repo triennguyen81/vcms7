@@ -24,6 +24,9 @@ class VSFileTypeEntity extends VSEntity
     {
         if (null === $this->__class) {
             $className     = 'VSFileType' . (empty($this->getObject()) ? 'Object' : $this->getObject());
+            // Fix error when admin insert file type with control class not existed
+            if(!VSSystem::hasClass($className)) $className = 'VSFileTypeObject';
+
             $this->__class = new $className;
         }
 

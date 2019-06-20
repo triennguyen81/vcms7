@@ -49,7 +49,7 @@ class VSFileEntity extends VSEntity
             return $this->getFolderURL() . '/' . $this->getFileName();
         }
 
-        return str_replace(BASE_URL, '', $this->getFolderURL() . '/' . $this->getFileName());
+        return VSString::replace($this->getFolderURL() . '/' . $this->getFileName(), BASE_URL);
     }
 
     /**
@@ -118,7 +118,7 @@ class VSFileEntity extends VSEntity
     public function getThumbURL($width = 0, $height = 0, $cropMethod = 0, $backgroundColor = -1)
     {
         if (null === $this->__type) {
-            return VSFileTypeImage::getNoImageThumbURL($width, $height, $cropMethod, $backgroundColor);
+            return VSImageEntity::createFromURL(VSFileTypeImage::getNoImageThumbURL($width, $height, $cropMethod, $backgroundColor));
         }
 
         $fileClass = $this->__type->object();
@@ -128,7 +128,7 @@ class VSFileEntity extends VSEntity
             $thumbURL = VSFileTypeImage::getNoImageThumbURL($width, $height, $cropMethod, $backgroundColor);
         }
 
-        return $thumbURL;
+        return VSImageEntity::createFromURL($thumbURL);
     }
     /**
      * GetInstance

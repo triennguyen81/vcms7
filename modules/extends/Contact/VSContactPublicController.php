@@ -380,5 +380,4 @@ class VSContactPublicController extends VSControllerPublic
 
         return $mail->send();
     }
->>>>>>> fdb60e6bfd766da092b9dc1788b2bb1040f1cb57
 }
