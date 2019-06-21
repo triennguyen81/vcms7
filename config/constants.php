@@ -79,9 +79,5 @@ define('VS_GLOBAL_THEME_CSS_URL', VS_GLOBAL_THEME_URL . 'css/'); // Global theme
 define('VS_GLOBAL_THEME_JS_URL', VS_GLOBAL_THEME_URL . 'js/'); // Global theme assets js url
 define('VS_NO_IMG_AVAILABLE', VS_GLOBAL_THEME_IMG_URL . 'no-image-available.gif');
 define('VS_VENDOR_THEME_PATH', VS_THEME_PATH . 'vendor' . DS); // Vendor theme path constant
-define('VS_UPLOAD_PATH', VS_ROOT_PATH . 'uploads' . DS); // Upload path constant
-define('VS_UPLOAD_URL', BASE_URL . 'uploads/'); // Upload url
-define('VS_UPLOAD_FILE_PATH', VS_UPLOAD_PATH . 'files' . DS); // Upload files path constant
-define('VS_UPLOAD_FILE_URL', VS_UPLOAD_URL . 'files/'); // Upload files url
 
 require_once 'site.constants' . PHP_EXT;
