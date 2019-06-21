@@ -1,9 +1,19 @@
-### 7.5.1
+## 7.5.3
+1.  Add Schema default theme for easier to include.
+1.  Fix security issues like downloading error logs, SQL Injection. Check `.htaccess` file for content of this fixing.
+1.  Contact notify admin with multiple email.
+
+## 7.5.2
+1.  Change VSPaging style for more flexible use especially ajax and JSON call.
+1.  Enhance HTML/CSS/Javascript Minifying.
+1.  Add Twig custom tags for JS, CSS and critical css display.
+
+## 7.5.1
 1.  Change admin layout for better look.
 1.  Admin can personally choose admin skin.
 1.  Many other libraries and modules added.
 
-### 7.5
+## 7.5
 1.  Mainly just update the File management, File browser.
 1.  File browser and render easier to integrate.
 1.  File use its own database to store folder instead of using Category.

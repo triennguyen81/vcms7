@@ -352,19 +352,26 @@ class VSContactPublicController extends VSControllerPublic
         $mail = VSMail::getInstance();
         // This for make custom sender for specific module
         if(!empty(VSSetting::s(VSRequest::vs(0) . '_admin_email', ''))) {
-            $toEmail = VSSetting::s(VSRequest::vs(0) . '_admin_email', '');
+            $config = VSSetting::s(VSRequest::vs(0) . '_admin_email', '');
 
-            $toName = '';
-            if(!empty(VSSetting::s(VSRequest::vs(0) . '_admin_name', '')))  {
-                $toName = VSSetting::s(VSRequest::vs(0) . '_admin_name', '');
-            }
         }
         else {
-            $toEmail = VSSetting::s('email_admin_address', 'tech@vietsol.net');
-            $toName = VSSetting::s('email_admin_name', 'VS System Adminstrator');
+            $config = VSSetting::s('email_admin_address', 'tech@vietsol.net VS System Adminstrator');
         }
 
-        $mail->addTo($toEmail, $toName);
+        $emails = [];
+        $list = explode(PHP_EOL, $config);
+        foreach($list as $line) {
+            $emails[] = [
+                'address' => VSString::getFirst($line, ' '),
+                'name' => VSString::removeFirst($line, ' ')
+            ];
+        }
+
+        foreach($emails as $email) {
+            $mail->addTo($email['address'], $email['name']);
+        }
+
         // Just for developer debug
         if(DEBUG) {
             $toDevEmail = VSSetting::s('email_dev_address', 'tech@vietsol.net');
