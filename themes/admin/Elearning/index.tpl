@@ -7,7 +7,7 @@
     <div class="box">
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
-            <h3 class="box-title">{% lang lesson_list = 'Danh sách Bài giảng' %}</h3>
+            <h3 class="box-title">{% lang elearning_lesson_list = 'Danh sách Bài giảng' %}</h3>
             <div class="pull-right">
                 <a href="{{ MODULE_URL }}create{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-info"><i class="fa fa-plus"></i> {% lang global_btn_create = 'Thêm mới' %}</a>
             </div>
@@ -32,15 +32,15 @@
                         </th>
                         <th>ID</th>
                         <th style="width: 120px">{% lang elearning_image = 'Hình' %}</th>
-                        <th class="sorting"><a title="{% lang global_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang lesson_title = 'Tiêu đề' %}</a></th>
+                        <th class="sorting"><a title="{% lang global_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang elearning_lesson_title = 'Tiêu đề' %}</a></th>
                         <th>
                             <a title="{% lang global_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=teacher_id{{ REQUEST.get('order') == '' ? '&order=desc' }}">
-                                {% lang lesson_teacher = 'Giảng viên' %}
+                                {% lang elearning_lesson_teacher = 'Giảng viên' %}
                             </a>
                         </th>
-                        <th>{% lang lesson_category = 'Môn học' %}</th>
+                        <th>{% lang elearning_lesson_category = 'Môn học' %}</th>
                         <th style="width: 100px">Sắp xếp</th>
-                        <th style="width: 80px">{% lang lesson_status = 'Trạng thái' %}</th>
+                        <th style="width: 80px">{% lang elearning_lesson_status = 'Trạng thái' %}</th>
                         <th style="width: 100px">{% lang global_action = 'Tác vụ' %}</th>
                     </tr>
                 </thead>
@@ -56,15 +56,15 @@
                                 <img src="{{ FILE.getFeatured(row).getThumbURL(100, 90) }}" />
                             </a>
                         </td>
-                        <td><a title="{% lang lesson_edit_hint = 'Bấm vào đây để chỉnh sửa tiêu đề' %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a></td>
+                        <td><a title="{% lang elearning_lesson_edit_hint = 'Bấm vào đây để chỉnh sửa tiêu đề' %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a></td>
                         <td>
-                            <a title="{% lang lesson_view_teacher = 'Xem bài giảng bởi' %} {% if row.getTeacherId == 0 %}{% lang elearning_no_teacher = 'Chưa có' %}{% else %}{{ teachers[row.getTeacherId].getName }}{% endif %}" href="{{MODULE_URL}}&teacher={{ row.getTeacherId }}">
+                            <a title="{% lang elearning_lesson_view_teacher = 'Xem bài giảng bởi' %} {% if row.getTeacherId == 0 %}{% lang elearning_no_teacher = 'Chưa có' %}{% else %}{{ teachers[row.getTeacherId].getName }}{% endif %}" href="{{MODULE_URL}}&teacher={{ row.getTeacherId }}">
                                 {{ row.teacher.getName }}
                             </a>
                         </td>
                         <td>
                             {% for category in row.getParents %}
-                                <a title="{% lang lesson_view_category = 'Xem bài viết thuộc danh mục' %} {{ category.getTitle }}" href="{{ MODULE_URL }}&category={{ category.getId }}">
+                                <a title="{% lang elearning_lesson_view_category = 'Xem bài viết thuộc danh mục' %} {{ category.getTitle }}" href="{{ MODULE_URL }}&category={{ category.getId }}">
                                     <span class="label label-default">
                                         {{ category.getTitle }}
                                     </span>
@@ -79,8 +79,8 @@
                             <a class="vs-status" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a>
                         </td>
                         <td class="btn-group">
-                            <a class="btn btn-primary" title="{% lang lesson_btn_edit_hint = 'Sửa bài giảng này' %}" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-edit"></i></a>
-                            <a class="btn btn-danger" title="{% lang lesson_btn_delete_hint = 'Xoá bài giảng này' %}" data-url="{{ MODULE_URL }}delete/{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="fa fa-close"></i></a>
+                            <a class="btn btn-primary" title="{% lang elearning_lesson_btn_edit_hint = 'Sửa bài giảng này' %}" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-edit"></i></a>
+                            <a class="btn btn-danger" title="{% lang elearning_lesson_btn_delete_hint = 'Xoá bài giảng này' %}" data-url="{{ MODULE_URL }}delete/{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="fa fa-close"></i></a>
                         </td>
                     </tr>
                 {% endfor %}

@@ -16,8 +16,8 @@ class VSElearningModel extends VSModelBackend
     protected $_fieldPrefix    = 'lessons_';
     protected $_useCategory    = true;
 
-    protected $_categoryObjectTable  = TABLE_PREFIX . 'categories_objects';
-    protected $_categoryObjectPrefix = 'categories_objects_';
+    protected $_tableCategoryObject  = TABLE_PREFIX . 'categories_objects';
+    protected $_prefixCategoryObject = 'categories_objects_';
 
     protected $_tableClassLesson  = TABLE_PREFIX . 'classes_lessons';
     protected $_prefixClassLesson = 'classes_lessons_';
@@ -166,9 +166,9 @@ class VSElearningModel extends VSModelBackend
 
         $sql = 'SELECT l.* FROM ' . $this->_tableName . ' l ' .
         'LEFT JOIN ' . $this->_categoryObjectTable . ' co ' .
-        'ON co.' . $this->_categoryObjectPrefix . 'object_id = l.' . $this->_primaryKey .
-        ' AND co.' . $this->_categoryObjectPrefix . 'object_type = ' . $this->doQuote('Elearning') .
-        ' WHERE co.' . $this->_categoryObjectPrefix . 'category_id = ' . intval($id) .
+        'ON co.' . $this->_prefixCategoryObject . 'object_id = l.' . $this->_primaryKey .
+        ' AND co.' . $this->_prefixCategoryObject . 'object_type = ' . $this->doQuote('Elearning') .
+        ' WHERE co.' . $this->_prefixCategoryObject . 'category_id = ' . intval($id) .
         ' ORDER BY l.' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
 
         $data    = $this->getPagingByCustomSQL($sql);
@@ -194,6 +194,27 @@ class VSElearningModel extends VSModelBackend
          */
         $conditions = [];
 
+        $isSearch = false;
+        if (!empty($filters['search'])) {
+            $conditions[] = $this->buildSearchString(['title'], $filters['search']);
+            $isSearch = true;
+        }
+
+        // Category filter
+        $joinSql = '';
+        if (!empty($filters['categories'])) {
+            $categoryIds = VSArray::parseInt($filters['categories']);
+            if (!empty($categoryIds)) {
+                $joinSql .= 'LEFT JOIN ' . $this->_tableCategoryObject . ' co ' .
+                'ON co.' . $this->_prefixCategoryObject . 'object_id = l.' . $this->_primaryKey;
+                $conditions[] = 'co.' . $this->_prefixCategoryObject . 'category_id IN (' . VSString::implode(',', $categoryIds) . ')';
+            }
+        }
+
+        if(!empty($filters['teacher_id'])) {
+            $conditions[] = 'l.'.$this->_fieldPrefix.'teacher_id = '.intval($filters['teacher_id']);
+        }
+
         if (!empty($filters['ignore_ids'])) {
             $conditions[] = 'l.' . $this->_primaryKey . ' NOT IN (' . VSString::implode(',', $filters['ignore_ids']) . ')';
         }
@@ -203,11 +224,14 @@ class VSElearningModel extends VSModelBackend
         }
 
         $order = '';
-        // Default sorting
-        $order = 'ORDER BY l.' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
-        if (VSRequest::get('sort')) {
-            $order = 'ORDER BY l.' . $this->_fieldPrefix . VSRequest::get('sort') . ' ' . VSRequest::get('order');
+        if(false === $isSearch) {
+            // Default sorting
+            $order = 'ORDER BY l.' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
+            if (VSRequest::get('sort')) {
+                $order = 'ORDER BY l.' . $this->_fieldPrefix . VSRequest::get('sort') . ' ' . VSRequest::get('order');
+            }
         }
+
 
         $limit = VSSetting::s('elearning_lession_admin_limit', 15);
         if (!empty($filters['limit'])) {
@@ -219,8 +243,10 @@ class VSElearningModel extends VSModelBackend
             $paging = $filters['paging'];
         }
 
+        $sql .= $joinSql;
+
         if (!empty($conditions)) {
-            $sql .= 'WHERE ' . VSString::implode(' AND ', $conditions);
+            $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions);
         }
 
         $sql .= ' ' . $order;
@@ -244,6 +270,8 @@ class VSElearningModel extends VSModelBackend
             $modelTeacher = VSModel::load('User');
             $teachers     = $modelTeacher->getByIds($teacherIds);
             foreach ($lessons as $lesson) {
+                if(!isset($teachers[$lesson->getTeacherId()])) continue;
+
                 $lesson->addTeacher($teachers[$lesson->getTeacherId()]);
             }
         }

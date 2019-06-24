@@ -13,7 +13,7 @@
     <div class="col-md-12">
         <div class="row">
             <div class="col-md-4">
-                <input value="{{ filters['search'] }}" name="search" type="text" class="filter-input form-control" placeholder="{% lang noedit lesson_filter_title_placeholder="Nhập vào tiêu đề bài viết" %}" />
+                <input value="{{ filters['search'] }}" name="search" type="text" class="filter-input form-control" placeholder="{% lang noedit lesson_filter_title_placeholder = "Nhập vào tiêu đề bài viết" %}" />
             </div>
             <div class="col-md-1">
                 <button id="btn-filter" type="button" class="btn btn-default">{% lang lesson_filter_btn = 'Tìm' %}</button>
@@ -36,11 +36,9 @@
                     <td><input name="chkId[]" class="minimal chkLesson" type="checkbox" value="{{ row.getId }}"></td>
                     <td>{{ row.getId }}</td>
                     <td>
-                        {% if lessonImgs[key].getImageUrl %}
-                            <a href="{{ lessonImgs[key].getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ lessonImgs[key].getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
-                                <img src="{{ lessonImgs[key].getImageThumbUrl(100, 90) }}" alt="{{ lessonImgs[key].getName }}" />
-                            </a>
-                        {% endif %}
+                        <a href="{{ FILE.getFeatured(row).getURL }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ FILE.getFeatured(row).getName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
+                            <img src="{{ FILE.getFeatured(row).getThumbURL(100,90) }}" />
+                        </a>
                     </td>
                     <td><a href="#" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
                     <td>{{ row.getTeacherId ? teachers[row.getTeacherId].getName }}</td>
@@ -80,15 +78,17 @@
 <script>
 // Filter button process
 $('#btn-filter').click(function(){
-    var $filterInput = $('#frm-add-lessons').find('.filter-input');
-    var $url = "{{ MODULE_URL }}selectlist&containerId={{ containerId }}&"+$filterInput.serialize();
+    var $filterInput = $('#frm-add-lesson').find('.filter-input');
+    var $url = '{{ MODULE_URL }}selectLesson&containerId={{ containerId }}';
 
-    $.get($url)
-    .done(function(data){
-        $('#modal-ajax .modal-body').html(data);
-    })
-    .fail(function( jqXHR, textStatus ) {
-        notie.alert(3, "Request failed: " + textStatus,3 );
+    $vsAdmin.get($url, {
+        data: $filterInput.serialize(),
+        success: function($response) {
+            $('#modal-ajax .modal-body').html($response);
+        },
+        fail: function($response) {
+            notie.alert(3, $response, 3);
+        }
     });
 
     return false;

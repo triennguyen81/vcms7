@@ -44,8 +44,15 @@ class VSUserModel extends VSModelBackend
         return $this->parseEntities($data);
     }
 
+    /**
+     * Custom getByIds for user default sorting.
+     * @param  array   $ids
+     * @param  integer $pageSize
+     * @return array - List of VSUserEntity.
+     */
     public function getByIds($ids = [], $pageSize = 0)
     {
+        $ids = VSArray::parseInt($ids);
         if (empty($ids)) {
             return [];
         }

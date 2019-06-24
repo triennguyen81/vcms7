@@ -2,7 +2,7 @@
 <div class="picker-container row">
     <div class="col-md-12">
         <div class="col-md-3 form-group">
-            <input name="title" type="text" class="form-control" placeholder="Nhập tên bài giảng" value="{{ REQUEST.get('title') }}" />
+            <input name="search" type="text" class="form-control" placeholder="Nhập tên bài giảng" value="{{ REQUEST.get('title') }}" />
         </div>
         <div class="col-md-3 form-group">
             <select name="categories[]" class="select-subjects form-control" data-placeholder="Nhập môn học" multiple="multiple">
@@ -10,11 +10,11 @@
             </select>
         </div>
         <div class="col-md-2 form-group">
-            <select name="author" class="select2 form-control">
-                <option value="">Tất cả người gửi</option>
-                {% for author in users %}
-                    <option value="{{ author.getId }}"{{ REQUEST.get('author') == author.getId ? ' selected="selected"' }}>
-                        {{ author.getFirstName }}, {{ author.getLastName }}
+            <select name="teacher_id" class="select2 form-control">
+                <option value="">Tất cả giảng viên</option>
+                {% for teacher in teachers %}
+                    <option value="{{ teacher.getId }}"{{ REQUEST.get('author') == teacher.getId ? ' selected="selected"' }}>
+                        {{ teacher.getFirstName }}{{ teacher.getLastName is not empty?', '~teacher.getLastName }}
                     </option>
                 {% endfor %}
             </select>

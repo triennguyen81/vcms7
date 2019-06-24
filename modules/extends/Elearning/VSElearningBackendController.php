@@ -372,6 +372,7 @@ class VSElearningBackendController extends VSControllerBackend
 
         $filters                  = $this->request->get();
         $filters['ignore_ids']    = $this->request->get('ignore_lesson_ids');
+        $filters['paging']        = true;
         $filters['load_subjects'] = true;
         $filters['load_teachers'] = true;
 
@@ -568,26 +569,15 @@ class VSElearningBackendController extends VSControllerBackend
         // Loading subjects
         $modelSubject = VSModel::load($this->model, 'Subject');
         $subjects     = $modelSubject->getAll();
-
-        $modelAdmin = VSModel::load('Admin');
-        if (!empty($list)) {
-            // Get authors
-            $authorIds = [];
-            foreach ($list as $elearning) {
-                $authorIds[] = intval($elearning->getAuthorId());
-            }
-            $authorIds = array_unique($authorIds);
-            $authors   = $modelAdmin->getAdmins($authorIds);
-        }
-
-        $users = $modelAdmin->getAll(['paging' => false]);
+        // Load teachers
+        $modelTeacher = VSModel::load($this->model, 'Teacher');
+        $teachers = $modelTeacher->getAll();
 
         $this->view->make([
             'lessons'  => $lessons,
             'filters'  => $filters,
             'teachers' => $teachers,
-            'subjects' => $subjects,
-            'users'    => $users,
+            'subjects' => $subjects
         ]);
     }
 
