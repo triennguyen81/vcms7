@@ -13,8 +13,8 @@
                 <th>STT</th>
                 <th>Hình</th>
                 <th>Tên bài giảng</th>
-                <th>Ngày đóng</th>
                 <th>Ngày mở</th>
+                <th>Ngày đóng</th>
                 <th>Tác vụ</th>
             </tr>
         </thead>

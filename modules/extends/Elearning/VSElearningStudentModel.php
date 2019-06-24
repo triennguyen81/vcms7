@@ -42,12 +42,14 @@ class VSElearningStudentModel extends VSUserModel
         }
 
         // Start building mass insert query
-        $dataUser = array(
+        $dataUser = [
             $this->_prefixUserClass . 'class_id' => $class->getId(),
-        );
+        ];
 
         $arrValues = $arrBind = [];
         foreach ($data as $userId => $inputData) {
+            if(empty($inputData['id'])) continue;
+
             $dataUser[$this->_prefixUserClass . 'user_id']     = $userId;
             $dataUser[$this->_prefixUserClass . 'status']      = 1;
             $dataUser[$this->_prefixUserClass . 'is_enrolled'] = 0;
@@ -66,6 +68,8 @@ class VSElearningStudentModel extends VSUserModel
             $arrBind[] = '(?,?,?,?,?,?)';
         }
 
+        if(empty($arrValues)) return true;
+        
         $insertSql = 'INSERT INTO ' . $this->_tableUserClass . '
              (' . VSDatabase::getColumnString('', VSArray::keys($dataUser)) . ')
              VALUES ' . implode(',', $arrBind);
