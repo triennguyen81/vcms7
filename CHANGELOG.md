@@ -2,6 +2,7 @@
 1.  Add Schema default theme for easier to include.
 1.  Fix security issues like downloading error logs, SQL Injection. Check `.htaccess` file for content of this fixing.
 1.  Contact notify admin with multiple email.
+1.  Move upload config from `constants.php` to `site.constants.php` for easier to custom.
 
 ## 7.5.2
 1.  Change VSPaging style for more flexible use especially ajax and JSON call.

@@ -85,7 +85,7 @@
                         <td>
                         {% if FILE.getFeatured(banner) is not empty %}
                             <a href="{{ FILE.getFeatured(banner).getURL }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ FILE.getFeatured(banner).file.getName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
-                                <img src="{{ FILE.getFeatured(banner).getThumbURL(100, 90) }}" alt="{{ FILE.getFeatured(banner).file.getName }}" />
+                                <img width="100" src="{{ FILE.getFeatured(banner).getThumbURL(100, 90) }}" alt="{{ FILE.getFeatured(banner).file.getName }}" />
                             </a>
                         {% endif %}
                         </td>
