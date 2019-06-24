@@ -254,7 +254,6 @@ class VSElearningPublicController extends VSControllerPublic
             }
 
             $class = $modelClass->getItem($classLesson->getClassId());
-            $class      = $modelClass->getItem($classId);
             // Check if requested class is existed
             if ($class->isExpiredStudent($user)) {
                 throw new VSException('Thời gian học của bạn cho lớp <b>%s</b> đã hết hạn. Có thể bạn chưa đóng học phí hoặc việc đóng học phí của bạn đang chờ xử lý. Vui long liên hệ với quản trị viên để được hỗ trợ.', 'elearning_viewclass_expired_student', $class->getTitle());
