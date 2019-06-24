@@ -32,7 +32,7 @@
                     </div>
                     <div class="col-md-5 form-group">
                         <label for="search-address">{% lang user_address = 'Địa chỉ' %}</label>
-                        <input id="search-address" value="{{ filters['search'] }}" name="search" type="text" class="filter-input form-control" />
+                        <input id="search-address" value="{{ filters['address'] }}" name="address" type="text" class="filter-input form-control" />
                     </div>
                     <div class="col-md-7 form-group">
                         <label>{% lang user_birthday = 'Ngày sinh' %}</label>
