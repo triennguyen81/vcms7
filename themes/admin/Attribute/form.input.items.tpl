@@ -43,7 +43,7 @@
 						<div class="input-group-addon">
 							{% lang attribute_date = 'Ngày' %}:
 						</div>
-						<input type="text" id="datetime-date-{{ attr.getId }}" data-rel="time" data-id="{{ attr.getId }}" class="date-autosave datepicker form-control" value="{{ attributeValues[attr.getId]|date('d/m/Y') }}">
+						<input type="text" id="datetime-date-{{ attr.getId }}" data-rel="time" data-id="{{ attr.getId }}" class="date-autosave date-picker form-control" value="{{ attributeValues[attr.getId]|date('d/m/Y') }}">
 						<div class="input-group-addon">
 							<i class="fa fa-calendar"></i>
 						</div>
