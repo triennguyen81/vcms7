@@ -10,6 +10,7 @@
 define('VS_VCMS', true);
 // Load main file
 require_once 'vsmain.php';
+
 // Initialize event listener
 VSEvent::init();
 // Set sytem default timezone

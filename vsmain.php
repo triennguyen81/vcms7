@@ -9,7 +9,7 @@
 
 // Prevent access direct to this file
 if (!defined('VS_VCMS') && !defined('VS_ADMIN')) {
-    echo "Restricted access!";
+    echo 'Restricted access!';
     exit;
 }
 
@@ -34,7 +34,7 @@ spl_autoload_register(function ($className) {
     $libraryNames  = array($libraryName);
     $splittedNames = preg_split('/(?=[A-Z])/', $libraryName);
 
-    $mergedName = "";
+    $mergedName = '';
     foreach ($splittedNames as $key => $value) {
         if (empty($value)) {
             continue;
@@ -62,6 +62,10 @@ spl_autoload_register(function ($className) {
         return;
     }
 });
+
+if(VSRequest::isPost()) {
+    if(empty(VSRequest::post())) VSRedirect::to(VSRequest::referrer());
+}
 
 require_once VS_LIBS_PATH . 'System' . DS . 'VSSystem' . PHP_EXT;
 // PHP version checking
