@@ -33,49 +33,6 @@ class VSHTML
     }
 
     /**
-     * Generate content TOC from HTML Heading tags.
-     * @param  string $htmlContent - HTML content to extract heading.
-     * @return array
-     */
-    public static function createToc($htmlContent = '') {
-        $tagSlugs = [];
-        $toc = VSHTMLToc::create();
-        preg_match_all('#<h([1-6]).*?>(.+?)</h\1>#is', $htmlContent, $matches);
-        foreach($matches[0] as $i => $tag) {
-            $text = self::decode(strip_tags($tag));
-            if(empty(trim($text))) continue;
-
-            $slug = VSString::slugify($text);
-            if(empty($slug)) continue;
-
-            $tagLevel = $matches[1][$i];
-            $toc->addHeading(
-                VSHTMLTocHeading::create([
-                    'level' => $tagLevel,
-                    'text' => $text,
-                    'slug' => $slug
-                ])
-            );
-
-            // Save slug to replace id later
-            $tagSlugs[$tagLevel][] = $slug;
-        }
-
-        $dom = self::domLoad($htmlContent);
-        foreach($tagSlugs as $level => $slugs) {
-            $count = 0;
-            foreach($dom->getElementsByTag('h'.$level) as $tag) {
-                $tag->setAttribute('id', $slugs[$count]);
-                $count++;
-            }
-        }
-
-        $toc->setContent($dom->__toString());
-
-        return $toc;
-    }
-
-    /**
      * Load string with HTML format to DOM object.
      * @param  string $html
      * @return [type]       [description]

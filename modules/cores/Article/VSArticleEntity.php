@@ -35,50 +35,94 @@ class VSArticleEntity extends VSEntity
      * Store custom attributes and theirs values
      * @var [ key => value ]
      */
-    private $__attributes = [];
+    private $__attributes  = [];
     private $__publishedAt = null;
-    private $__review = null;
-    private $__logs = [];
+    private $__review      = null;
+    private $__logs        = [];
+    private $__toc         = null;
 
-    public function getLogs() {
+    public function getContentWithToc() {
+        $view = VSView::getInstance();
+        $tocContent = $view->render('Article/toc', [
+            'toc' => $this->getToc()
+        ], false);
+        
+        $content = str_replace('[vs-toc]', $tocContent, $this->getContent());
+
+        return $content;
+    }
+
+    private function __createToc()
+    {
+        $this->__toc = VSHTMLToc::createFromHTML($this->getContent());
+        $this->setContent($this->__toc->replaceContent($this->getContent()));
+
+        return $this->__toc;
+    }
+
+    public function getToc()
+    {
+        if (null === $this->__toc) {
+            $this->__createToc();
+        }
+
+        return $this->__toc;
+    }
+
+    public function getLogs()
+    {
         return $this->__logs;
     }
 
-    public function setLogs($logs) {
+    public function setLogs($logs)
+    {
         $this->__logs = $logs;
     }
 
-    public function addLog($log) {
+    public function addLog($log)
+    {
         $this->__logs[] = $log;
     }
 
-    public function review() {
+    public function review()
+    {
         return $this->__review;
     }
 
-    public function setReview(VSReview $review) {
+    public function setReview(VSReview $review)
+    {
         $this->__review = $review;
 
         return $this;
     }
 
-    public function __toString() {
+    public function __toString()
+    {
         return $this->getTitle();
     }
 
-    public function getContent($length = null, $raw = false, $substr = '...') {
+    public function getContent($length = null, $raw = false, $substr = '...')
+    {
         $content = parent::getContent();
 
-        if($raw) $content = VSString::stripTags($content);
-        if(null === $length) return $content;
+        if ($raw) {
+            $content = VSString::stripTags($content);
+        }
+
+        if (null === $length) {
+            return $content;
+        }
 
         return VSString::safeTruncate($content, $length, $substr);
     }
 
-    public function getIntro($length = null, $substr = '...') {
+    public function getIntro($length = null, $substr = '...')
+    {
         $intro = parent::getIntro();
 
-        if(null === $length) return $intro;
+        if (null === $length) {
+            return $intro;
+        }
 
         return VSString::safeTruncate($intro, $length, $substr);
     }
@@ -158,10 +202,11 @@ class VSArticleEntity extends VSEntity
         $this->__articles = $articles;
     }
 
-    public function hasProducts() {
+    public function hasProducts()
+    {
         return !empty($this->__products);
     }
-    
+
     public function products()
     {
         return $this->__products;
@@ -251,8 +296,9 @@ class VSArticleEntity extends VSEntity
     {
     }
 
-    public function publishedAt() {
-        if(null === $this->__publishedAt) {
+    public function publishedAt()
+    {
+        if (null === $this->__publishedAt) {
             $this->__publishedAt = VSDateTime::createFromFormat(
                 VSDateTime::DB_DATETIME, parent::getPublishedAt()
             );

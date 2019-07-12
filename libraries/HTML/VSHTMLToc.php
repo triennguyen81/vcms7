@@ -1,32 +1,95 @@
 <?php
-class VSHTMLToc {
+/**
+ * Class VSHTMLToc
+ * This class handle Table of Content extracting from HTML Document.
+ * @category Library
+ * @package HTML
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2018 VCMS Group
+ * @since 7.5.3
+ */
+
+class VSHTMLToc
+{
     private $__headings = [];
-    private $__content = '';
 
-    public function getContent() {
-        return $this->__content;
-    }
-
-    public function setContent($content = '') {
-        $this->__content = $content;
-    }
-
-    public function getFirstHeading() {
+    public function getFirstHeading()
+    {
         return VSArray::first($this->__headings);
     }
-    
-    public function getHeadings() {
+
+    public function getHeadings()
+    {
         return $this->__headings;
     }
 
-    public function addHeading(VSHTMLTocHeading $heading) {
+    public function addHeading(VSHTMLTocHeading $heading)
+    {
         $this->__headings[] = $heading;
     }
 
-    public static function create() {
+    /**
+     * Replace HTML content by created TOC.
+     * @param  string $htmlContent
+     * @return string - Replaced content
+     */
+    public function replaceContent($htmlContent = '') {
+        $dom = VSHTML::domLoad($htmlContent);
+        foreach ($tagSlugs as $level => $slugs) {
+            $count = 0;
+            foreach ($dom->getElementsByTag('h' . $level) as $tag) {
+                $tag->setAttribute('id', $slugs[$count]);
+                $count++;
+            }
+        }
+
+        return $dom->__toString();
+    }
+
+    /**
+     * Generate content TOC from HTML Heading tags.
+     * @param  string $htmlContent - HTML content to extract heading.
+     * @return array
+     */
+    public static function createFromHTML($htmlContent = '')
+    {
+        $tagSlugs = [];
+        $toc      = self::create();
+
+        preg_match_all('#<h([1-6]).*?>(.+?)</h\1>#is', $htmlContent, $matches);
+        foreach ($matches[0] as $i => $tag) {
+            $text = VSHTML::decode(strip_tags($tag));
+            if (empty(trim($text))) {
+                continue;
+            }
+
+            $slug = VSString::slugify($text);
+            if (empty($slug)) {
+                continue;
+            }
+
+            $tagLevel = $matches[1][$i];
+            $toc->addHeading(
+                VSHTMLTocHeading::create([
+                    'level' => $tagLevel,
+                    'text'  => $text,
+                    'slug'  => $slug,
+                ])
+            );
+
+            // Save slug to replace id later
+            $tagSlugs[$tagLevel][] = $slug;
+        }
+
+        return $toc;
+    }
+
+    public static function create()
+    {
         return new self();
     }
 
-    private function __construct() {
+    private function __construct()
+    {
     }
 }
