@@ -38,6 +38,16 @@ $color-reddit: #FF4301;
 .bgcolor-pinterest:hover { background: #fff; color: $color-pinterest; border: 1px solid $color-pinterest; }
 .bgcolor-reddit:hover { background: #fff; color: $color-reddit; border: 1px solid $color-reddit; }
 
+.color-facebook { color: $color-facebook !important; }
+.color-instagram { color: $color-instagram !important; }
+.color-google-plus { color: $color-google-plus !important; }
+.color-youtube { color: $color-youtube !important; }
+.color-twitter { color: $color-twitter !important; }
+.color-linkedin { color: $color-linkedin !important; }
+.color-skype { color: $color-skype !important; }
+.color-pinterest { color: $color-pinterest !important; }
+.color-reddit { color: $color-reddit !important; }
+
 .social-circle { border-radius: 50%; text-align: center; }
 
 .ol-nested {

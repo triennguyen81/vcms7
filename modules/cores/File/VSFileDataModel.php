@@ -15,7 +15,26 @@ class VSFileDataModel extends VSModelBackend
     protected $_tableName      = TABLE_PREFIX . 'file_data';
     protected $_primaryKey     = 'file_data_id';
     protected $_fieldPrefix    = 'file_data_';
-    //protected $_multipleCategory = true;
+
+    protected $_tableFile = TABLE_PREFIX.'files';
+    protected $_prefixFile = 'files_';
+
+    public function getRecentByGroup($group = '', $limit = 12) {
+        $sql = 'SELECT f.* FROM '.$this->_tableFile.' f
+           RIGHT JOIN '.$this->_tableName.' fd
+               ON f.'.$this->_prefixFile.'id = fd.'.$this->_fieldPrefix.'file_id
+           WHERE fd.'.$this->_fieldPrefix.'group = '.$this->doQuote($group).'
+           GROUP BY f.'.$this->_prefixFile.'id
+           ORDER BY fd.'.$this->_primaryKey.' DESC
+           LIMIT 0,'.intval($limit);
+       $data = $this->query($sql);
+
+       if(empty($data)) return [];
+
+       $modelFile = VSModel::load('File');
+
+       return $modelFile->parseEntities($data);
+    }
 
     /**
      * Get instance of object for Singleton.
