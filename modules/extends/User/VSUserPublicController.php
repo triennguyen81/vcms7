@@ -219,7 +219,8 @@ class VSUserPublicController extends VSControllerPublic
                 $errors[] = $e->message();
             }
         }
-        if (VSSetting::s('user_use_modal_forgot', 1)) {
+
+        if (VSSetting::s('user_use_modal_forgot', 0)) {
             VSSessionFlash::set('forgot_error_messages', $errors);
             VSRedirect::to(VSRequest::referrer());
         }
