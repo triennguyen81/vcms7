@@ -44,9 +44,9 @@ class VSArticleEntity extends VSEntity
     public function getContentWithToc() {
         $view = VSView::getInstance();
         $tocContent = $view->render('Article/toc', [
-            'toc' => $this->getToc()
+            'article' => $this
         ], false);
-        
+
         $content = str_replace('[vs-toc]', $tocContent, $this->getContent());
 
         return $content;
