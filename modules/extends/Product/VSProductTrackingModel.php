@@ -19,7 +19,7 @@ class VSProductTrackingModel extends VSModelBackend {
      public function increaseBought(VSProductEntity $product, $quantity = 0) {
          $tracking = $this->getTodayByProduct($product);
          $tracking->setBought($tracking->getBought()+VSNumber::parseInt($quantity));
-         $this->edit($tracking->getId(), ['bought' => $tracking->getBought(]));
+         $this->edit($tracking->getId(), ['bought' => $tracking->getBought()]);
 
          $product->setTracking($tracking);
 
@@ -59,7 +59,7 @@ class VSProductTrackingModel extends VSModelBackend {
 
          $tracking = $this->getTodayByProduct($product);
          $tracking->setViews($tracking->getViews()+1);
-         $this->edit($tracking->getId(), ['views' => $tracking->getViews(]));
+         $this->edit($tracking->getId(), ['views' => $tracking->getViews()]);
 
          $product->setTracking($tracking);
 

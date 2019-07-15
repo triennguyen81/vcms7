@@ -1,21 +1,18 @@
 {
+    "@context": "https://schema.org",
     "@type": "Organization",
     "name": "{{ SETTING.s('global_website_name', 'Viet Solution') }}",
-    "legalName": "Viet Solution E-commerce Co., Ltd",
+    "legalName": "{% lang global_legal_name  = 'Công ty TNHH Thương mại Sapa' %}",
+    "slogan": "{% lang global_slogan = 'Đẹp bếp nhà - Sang bàn ăn' %}",
+    "address": {% include 'property.address.json.tpl' %},
     "url": "{{ ROOT_URL }}",
-    "logo": "{{ PUBLIC_ASSETS_URL }}img/logo.png",
-    "foundingDate": "2014",
-    "email": "tapdoantrananhlongan@gmail.com",
-    "founder": {% include 'Schema/Person.json.tpl' %},
-    "contactPoint": [{
-        "@type": "ContactPoint",
-        "telephone": "+84-888-289-678",
-        "email": "tapdoantrananhlongan@gmail.com",
-        "contactType": "Sales"
-    }],
+    "logo": "{{ ROOT_URL }}{{ SETTING.s('global_image_logo_header')|trim('./') }}",
+    "foundingDate": "1997",
+    "email": "sapakitchen@sapa.com.vn",
+    "contactPoint": [
+        {% include 'Schema/property.contactPoint.tpl' %}
+    ],
     "sameAs": [
-        "https://www.facebook.com/tapdoantrananhgroupvn/",
-        "https://twitter.com/Trananhgroup",
-        "https://www.linkedin.com/company/tapdoantrananh"
+        {% include 'Schema/property.sameAs.json.tpl' %}
     ]
 }
