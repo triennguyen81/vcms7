@@ -12,6 +12,7 @@
 class VSHTMLToc
 {
     private $__headings = [];
+    private $__tagSlugs = [];
 
     public function getFirstHeading()
     {
@@ -35,7 +36,7 @@ class VSHTMLToc
      */
     public function replaceContent($htmlContent = '') {
         $dom = VSHTML::domLoad($htmlContent);
-        foreach ($tagSlugs as $level => $slugs) {
+        foreach ($this->__tagSlugs as $level => $slugs) {
             $count = 0;
             foreach ($dom->getElementsByTag('h' . $level) as $tag) {
                 $tag->setAttribute('id', $slugs[$count]);
@@ -53,10 +54,9 @@ class VSHTMLToc
      */
     public static function createFromHTML($htmlContent = '')
     {
-        $tagSlugs = [];
         $toc      = self::create();
-
         preg_match_all('#<h([1-6]).*?>(.+?)</h\1>#is', $htmlContent, $matches);
+
         foreach ($matches[0] as $i => $tag) {
             $text = VSHTML::decode(strip_tags($tag));
             if (empty(trim($text))) {
@@ -78,7 +78,7 @@ class VSHTMLToc
             );
 
             // Save slug to replace id later
-            $tagSlugs[$tagLevel][] = $slug;
+            $toc->__tagSlugs[$tagLevel][] = $slug;
         }
 
         return $toc;
