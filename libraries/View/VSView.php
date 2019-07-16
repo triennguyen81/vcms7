@@ -359,7 +359,8 @@ class VSView
             $controllerName = VSController::parse($requestModule);
             $controller = VSLoad::getInstance()->get($controllerName);
 
-            if ($controller instanceof VSController) {
+            // Add output condition to prevent render function keep calling finalize hooks.
+            if ($output && $controller instanceof VSController) {
                 $controller->finalize();
             }
 

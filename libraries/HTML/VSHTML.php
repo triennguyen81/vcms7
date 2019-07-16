@@ -33,10 +33,36 @@ class VSHTML
     }
 
     /**
+     * Insert content after specified tag name and its index to Dom object.
+     * @param  PHPHtmlParserDom $dom
+     * @param  string           $content - Content to insert
+     * @param  integer          $index   - Index to insert after it.
+     * @param  string           $tagName - Tag name to find to insert after.
+     * @return string - HTML content after inserted content.
+     */
+    public static function insertContentToDomAfterTagIndex(PHPHtmlParser\Dom $dom, $content = '', $index = 0, $tagName = 'p') {
+		$count = 0;
+		foreach($dom->getElementsByTag($tagName) as $tag) {
+			$html .= $tag->__toString();
+			// Render TOC after first p tag
+			if($count == $index) {
+				$html .= $content;
+			}
+
+			if($count > $index) break;
+
+			// Delete current tag from Dom tree
+			$tag->delete();
+			$count++;
+		}
+
+		return self::domLoad($html.$dom->__toString())->__toString();
+    }
+
+    /**
      * Load string with HTML format to DOM object.
      * @param  string $html
-     * @return [type]       [description]
-     * @author BabyWolf (Tony Nguyen)
+     * @return PHPHtmlParser\Dom
      */
     public static function domLoad($html = '') {
         $dom = new Dom;
