@@ -57,6 +57,8 @@ class VSHTMLToc
         $toc      = self::create();
         preg_match_all('#<h([1-6]).*?>(.+?)</h\1>#is', $htmlContent, $matches);
 
+        $tagLevel = 1;
+        $previousHeadingLevel = $matches[1][0];
         foreach ($matches[0] as $i => $tag) {
             $text = VSHTML::decode(strip_tags($tag));
             if (empty(trim($text))) {
@@ -68,7 +70,10 @@ class VSHTMLToc
                 continue;
             }
 
-            $tagLevel = $matches[1][$i];
+            $headingLevel = $matches[1][$i];
+            if($previousHeadingLevel < $headingLevel) $tagLevel++;
+            if($previousHeadingLevel > $headingLevel) $tagLevel--;
+
             $toc->addHeading(
                 VSHTMLTocHeading::create([
                     'level' => $tagLevel,
@@ -79,6 +84,7 @@ class VSHTMLToc
 
             // Save slug to replace id later
             $toc->__tagSlugs[$tagLevel][] = $slug;
+            $previousHeadingLevel = $matches[1][$i];
         }
 
         return $toc;
