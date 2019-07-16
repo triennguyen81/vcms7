@@ -43,9 +43,9 @@ class VSHTML
     public static function insertContentToDomAfterTagIndex(PHPHtmlParser\Dom $dom, $content = '', $index = 0, $tagName = 'p') {
 		$count = 0;
 		foreach($dom->getElementsByTag($tagName) as $tag) {
-			$html .= $tag->__toString();
 			// Render TOC after first p tag
 			if($count == $index) {
+                $html .= $tag->__toString();
 				$html .= $content;
 			}
 
