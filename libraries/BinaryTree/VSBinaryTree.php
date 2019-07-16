@@ -1023,6 +1023,11 @@ class VSBinaryTree extends VSModelBackend
         return $this->deleteNode($itemId);
     }
 
+    /**
+     * Delete a branch in tree
+     * @param  VSBinaryTreeEntity $node - Specified node to delete the branch.
+     * @return integer - Number of deleted nodes.
+     */
     public function deleteBranch(VSBinaryTreeEntity $node) {
         // Deleting all elements in branch include specified node
         $result = $this->massDelete([
@@ -1034,7 +1039,7 @@ class VSBinaryTree extends VSModelBackend
             throw new VSException('There were an error while deleting branch');
         }
 
-        $updateNumber = $nodeSize * 2;
+        $updateNumber = $node->size() * 2;
         // Update left & right of neccessary nodes
         $updateLeftQuery = 'UPDATE ' . $this->_tableName . '
             SET ' .$this->_fieldPrefix . 'left = ' . $this->_fieldPrefix . 'left - ' . $updateNumber . '
@@ -1106,7 +1111,7 @@ class VSBinaryTree extends VSModelBackend
         $maxRight                 = VSSession::get('reset_tree_max_right');
         $maxProcessItemInOneRound = intval(VSRequest::get('max'));
         if(empty($maxProcessItemInOneRound)) $maxProcessItemInOneRound = 30;
-        
+
         $sqlChildren = 'SELECT * FROM ' . $this->_tableName . '
             WHERE ' . $this->_fieldPrefix . 'left > ' . $maxRight . '
             ORDER BY ' . $this->_fieldPrefix . 'parent_id, ' . $this->_fieldPrefix . 'left

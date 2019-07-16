@@ -30,6 +30,10 @@ class VSBinaryTreeEntity extends VSEntity
     {
     }
 
+    /**
+     * Getting size of this node.
+     * @return integer - Node size, the total number of nodes from this node.
+     */
     public function size()
     {
         return ($this->getRight() - $this->getLeft() + 1) / 2;

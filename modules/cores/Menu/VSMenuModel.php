@@ -111,8 +111,8 @@ class VSMenuModel extends VSMenu
     public function addCustomLink($menuId = 0, $data = [])
     {
         // Insert custom link
-        $customLinkModel = VSModel::load($this, 'VSMenuCustomLinkModel');
-        $customLinkId    = $customLinkModel->add($data);
+        $modelCustomLink = VSModel::load($this, 'VSMenuCustomLinkModel');
+        $customLinkId    = $modelCustomLink->add($data);
         // Setting data
         $menuData['title']       = $data['title'];
         $menuData['object_type'] = $this->_customLinkObjectName;
@@ -189,13 +189,13 @@ class VSMenuModel extends VSMenu
             WHERE ' .$this->_fieldPrefix . 'left >= ' . $node->getLeft() . '
             AND ' .$this->_fieldPrefix . 'right <= ' . $node->getRight() . '
             AND ' .$this->_fieldPrefix . 'object_type = ' . $this->doQuote($this->_customLinkObjectName);
-        $customLinkData = $this->query($sqlCustomLink);
+        $dataCustomLink = $this->query($sqlCustomLink);
 
-        if (!empty($customLinkData)) {
-            $customLinkModel = VSModel::load($this, 'CustomLink');
-            foreach ($customLinkData as $data) {
+        if (!empty($dataCustomLink)) {
+            $modelCustomLink = VSModel::load($this, 'CustomLink');
+            foreach ($dataCustomLink as $data) {
                 $menu = $this->parseEntity($data);
-                $customLinkModel->delete($menu->getObjectId());
+                $modelCustomLink->delete($menu->getObjectId());
             }
         }
 
