@@ -54,8 +54,9 @@ class VSArticleEntity extends VSEntity
 
     private function __createToc()
     {
-        $this->__toc = VSHTMLToc::createFromHTML($this->getContent());
-        $this->setContent($this->__toc->replaceContent($this->getContent()));
+        $content = $this->getContent();
+        $this->__toc = VSHTMLToc::createFromHTML($content);
+        $this->setContent($this->__toc->replaceContent($content));
 
         return $this->__toc;
     }
