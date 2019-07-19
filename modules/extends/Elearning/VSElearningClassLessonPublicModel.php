@@ -32,6 +32,7 @@ class VSElearningClassLessonPublicModel extends VSModelPublic {
                   ON l.' . $this->_prefixLesson . 'id = cl.' . $this->_fieldPrefix . 'lesson_id
               WHERE cl.' . $this->_fieldPrefix . 'class_id = ' . $classId . '
                 AND cl.'.$this->_fieldPrefix.'end_time >= '.$this->doQuote($currentTime->format(VSDateTime::DB_DATETIME)).'
+                AND cl.'.$this->_fieldPrefix.'start_time <= '.$this->doQuote($currentTime->format(VSDateTime::DB_DATETIME)).'
               ORDER BY cl.' . $this->_fieldPrefix . 'start_time, cl.' . $this->_fieldPrefix . 'end_time';
 
          $data = $this->query($sql);
