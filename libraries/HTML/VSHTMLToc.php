@@ -83,7 +83,7 @@ class VSHTMLToc
             );
 
             // Save slug to replace id later
-            $toc->__tagSlugs[$tagLevel][] = $slug;
+            $toc->__tagSlugs[$headingLevel][] = $slug;
             $previousHeadingLevel = $matches[1][$i];
         }
 
