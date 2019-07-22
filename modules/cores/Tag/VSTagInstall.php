@@ -41,7 +41,7 @@ class VSTagInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Tag', 'tag')->setIcon('tags');
+        $this->addMenu('Tag', 'tag/all')->setIcon('tags');
         // Adding settings
 
         /**
