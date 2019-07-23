@@ -19,6 +19,6 @@
     "@type": "Person",
     "name": "{% if article.author is not empty %}{{ article.author.getFirstName }} {{ article.author.getLastName }}{% else %}Tony Nguyen{% endif %}"
   },
-   "publisher": {% include 'Schema/Article.Organization.json.tpl' %},
+   "publisher": {% include 'Schema/include/Organization.json.tpl' %},
   "description": "{{ article.getIntro }}"
 }
