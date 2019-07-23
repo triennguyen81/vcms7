@@ -186,7 +186,7 @@ class VSTagBackendController extends VSControllerBackend
             $this->model->edit($id, $data);
             $msg = sprintf($this->lang->t('edit_success', 'Thẻ %s (#%d) được cập nhật thành công!'), $title, $id);
             VSAlert::setSuccess($msg);
-            VSRedirect::to('tag');
+            VSRedirect::to('tag/all');
         } catch (VSException $e) {
             VSAlert::setError($e->message());
             $this->view->render('Tag/all', array(
