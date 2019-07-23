@@ -17,7 +17,6 @@
 /uploads/*
 /tags
 /.tags_swap
-/vendor/htmlpurifier/library/HTMLPurifier/DefinitionCache/Serializer/HTML/*
 /demo
 /demo/*
 /themes/*
@@ -27,7 +26,6 @@
 !/themes/amp*
 !/themes/vendor*
 !/themes/customtags*
-exchange-detail.php
 /modules/rest
 /modules/rest/*
 *.zip
@@ -39,6 +37,7 @@ exchange-detail.php
 /livechat
 /livechat/*
 .DS_Store
+/vendor/bin
 /vendor/.gitignore
 /vendor/autoload.php
 /customdata
