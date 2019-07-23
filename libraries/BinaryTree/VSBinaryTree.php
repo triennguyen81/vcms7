@@ -1115,7 +1115,7 @@ class VSBinaryTree extends VSModelBackend
         $sqlChildren = 'SELECT * FROM ' . $this->_tableName . '
             WHERE ' . $this->_fieldPrefix . 'left > ' . $maxRight . '
             ORDER BY ' . $this->_fieldPrefix . 'parent_id, ' . $this->_fieldPrefix . 'left
-            LIMIT 0,' . ($maxProcessItemInOneRound + 1);
+            LIMIT '.$processedCount.',' . ($maxProcessItemInOneRound + 1);
 
         $data = $this->query($sqlChildren);
         if (empty($data)) {
