@@ -305,7 +305,7 @@ class VSView
                 self::$__metaDescription .= ' - ' . VSLanguagePublic::getInstance()->t('global_page', 'Trang') . ' ' . VSRequest::get('page');
             }
 
-            if (VSSetting::s('seo_title_include_sitename', 1)) {
+            if ($output && VSSetting::s('seo_title_include_sitename', 1)) {
                 self::$__titleTag .= ' | ' . VSLanguagePublic::getInstance()->t('global_title', 'Viet Solution');
             }
 
