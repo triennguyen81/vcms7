@@ -25,8 +25,8 @@
         <ol class="lv{{ item.getLevel - 1 }}">
         {% endif %}
         <li>
-            <a href="{{ BASE_URL }}{{ article.getItemSlug }}#{{ item['slug'] }}" title="Xem: {{ item['text'] }}">
-                {{ item['text'] }}
+            <a href="{{ BASE_URL }}{{ article.getItemSlug }}#{{ item.getSlug }}" title="Xem: {{ item.getText }}">
+                {{ item.getText }}
             </a>
         {% set openLi = openLi + 1 %}
         {% set previousLevel = item.getLevel %}
