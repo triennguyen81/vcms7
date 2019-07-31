@@ -4,10 +4,10 @@
 {% block custom_css %}
     {% if SETTING.s('google_amp_in_dev', 1) != 1 %}
         {% include 'assets/css/font.CavetBrush.css' %}
-        {% include 'assets/css/home.css' %}
+        {% include 'assets/css/'~SETTING.s('global_public_style','default')~'/home.css' %}
     {% else %}
     <link href="https://fonts.googleapis.com/css?family=Caveat+Brush|Covered+By+Your+Grace&display=swap" rel="stylesheet">
-    <link href="{{ PUBLIC_ASSETS_URL }}css/home.css" rel="stylesheet"/>
+    <link href="{{ PUBLIC_ASSETS_URL }}css/{{ SETTING.s('global_public_style','default') }}/home.css" rel="stylesheet"/>
     {% endif %}
 {% endblock custom_css %}
 {% block breadcrumb %}
