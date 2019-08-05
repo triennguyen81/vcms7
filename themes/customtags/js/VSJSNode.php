@@ -50,6 +50,11 @@ class VSJSNode extends \Twig_Node
                     $jsPath = VS_THEME_PATH . 'vendor'.DS;
                 break;
 
+                case 'assets':
+                    $publicTheme = VSTheme::get();
+                    $jsPath = VS_THEME_PATH . $publicTheme . DS.'assets'.DS;
+                break;
+
                 default:
                     $publicTheme = VSTheme::get();
                     $jsPath = VS_THEME_PATH . $publicTheme . DS.'assets'.DS.'js'.DS;
@@ -69,6 +74,11 @@ class VSJSNode extends \Twig_Node
 
             case 'vendor':
                 $jsURL .= 'vendor/';
+            break;
+
+            case 'assets':
+                $publicTheme = VSTheme::get();
+                $jsURL .= $publicTheme.'/assets/';
             break;
 
             default:
