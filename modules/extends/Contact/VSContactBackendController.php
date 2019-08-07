@@ -354,7 +354,12 @@ class VSContactBackendController extends VSControllerBackend
         $info       = VSRequest::post();
         $this->mail = VSMail::getInstance();
         $this->mail->addTo($info['contact-email'], $info['name']);
-        $this->mail->setSubject($this->lang->t(VSRequest::vs(0) . '_reply_subject', '[Viet Solution] Trả lời liên hệ'));
+
+        $this->mail->setSubject($this->lang->t(
+                VSRequest::vs(0) . '_reply_subject',
+                '['.VSSetting::s('global_website_name').'] Trả lời liên hệ'
+        ));
+
         $this->mail->setMessage($info['contact_reply']);
 
         try {
