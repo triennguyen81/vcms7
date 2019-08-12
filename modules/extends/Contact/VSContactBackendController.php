@@ -83,6 +83,7 @@ class VSContactBackendController extends VSControllerBackend
 
     public function index()
     {
+
         $this->view->make(array(
             'items'          => $this->model->getAll(),
             'category'       => $this->request->get('category'),
@@ -92,12 +93,13 @@ class VSContactBackendController extends VSControllerBackend
         ));
     }
 
-    public function editDepartment() {
+    public function editDepartment()
+    {
         $modelInformation = VSModel::load($this->model, 'Information');
-        $information = $this->_checkRequestId($modelInformation);
+        $information      = $this->_checkRequestId($modelInformation);
 
         $this->view->render('Contact/department.form', [
-            'information' => $information
+            'information' => $information,
         ]);
     }
 
@@ -110,7 +112,7 @@ class VSContactBackendController extends VSControllerBackend
         );
 
         $modelInformation = VSModel::load($this->model, 'Information');
-        $informations = $modelInformation->getAll($filters);
+        $informations     = $modelInformation->getAll($filters);
 
         VSFileHandler::requestFeatured('contact_information', VSArray::keys($informations));
 
@@ -124,21 +126,23 @@ class VSContactBackendController extends VSControllerBackend
         $this->view->render('Contact/department.form');
     }
 
-    public function postUpdateStringField() {
-        VSJson::process(function() {
+    public function postUpdateStringField()
+    {
+        VSJson::process(function () {
             $fieldId = $this->request->post('id');
-            $value = $this->request->post('value');
+            $value   = $this->request->post('value');
 
             $modelInformationField = VSModel::load($this->model, 'InformationField');
             $modelInformationField->updateStringField($fieldId, $value);
         });
     }
 
-    public function postUpdateLocationField() {
-        VSJson::process(function() {
+    public function postUpdateLocationField()
+    {
+        VSJson::process(function () {
             $fieldId = $this->request->post('id');
-            $type = $this->request->post('type');
-            $value = $this->request->post('value');
+            $type    = $this->request->post('type');
+            $value   = $this->request->post('value');
 
             $modelInformationField = VSModel::load($this->model, 'InformationField');
             $modelInformationField->updateLocationField($fieldId, $type, $value);
@@ -152,26 +156,28 @@ class VSContactBackendController extends VSControllerBackend
     public function postSaveInformation()
     {
         $modelInformation = VSModel::load($this->model, 'Information');
-        $information = $this->_checkRequestId($modelInformation);
+        $information      = $this->_checkRequestId($modelInformation);
 
         $postData = $this->request->post();
 
         $errors = [];
-        $data = $this->validate->run($this->request->post(), array(
+        $data   = $this->validate->run($this->request->post(), array(
             'title' => 'required',
         ), false);
 
-        if(false === $data) $errors = $this->validate->getErrors($this);
+        if (false === $data) {
+            $errors = $this->validate->getErrors($this);
+        }
 
-        $isRequireAddress = empty(VSSetting::s('contact_information_require_address',0))?false:true;
-        $isRequireLatLng = empty(VSSetting::s('contact_information_require_latlng',0))?false:true;
-        if($isRequireAddress || $isRequireLatLng) {
-            foreach($postData['field']['location'] as $location) {
-                if($isRequireAddress) {
+        $isRequireAddress = empty(VSSetting::s('contact_information_require_address', 0)) ? false : true;
+        $isRequireLatLng  = empty(VSSetting::s('contact_information_require_latlng', 0)) ? false : true;
+        if ($isRequireAddress || $isRequireLatLng) {
+            foreach ($postData['field']['location'] as $location) {
+                if ($isRequireAddress) {
                     $errors[] = $this->lang->t('contact_information_require_address', 'Bạn chưa nhập vào địa chỉ');
                 }
 
-                if($isRequireLatLng) {
+                if ($isRequireLatLng) {
                     $errors[] = $this->lang->t('contact_information_require_latlng', 'Bạn chưa nhập vào tọa độ');
                 }
             }
@@ -205,7 +211,7 @@ class VSContactBackendController extends VSControllerBackend
 
         VSAlert::setError($errors);
         $this->view->render('Contact/department.form', [
-            'information' => $modelInformation->parseInput($this->request->post())
+            'information' => $modelInformation->parseInput($this->request->post()),
         ]);
     }
 
@@ -356,8 +362,8 @@ class VSContactBackendController extends VSControllerBackend
         $this->mail->addTo($info['contact-email'], $info['name']);
 
         $this->mail->setSubject($this->lang->t(
-                VSRequest::vs(0) . '_reply_subject',
-                '['.VSSetting::s('global_website_name').'] Trả lời liên hệ'
+            VSRequest::vs(0) . '_reply_subject',
+            '[' . VSSetting::s('global_website_name') . '] Trả lời liên hệ'
         ));
 
         $this->mail->setMessage($info['contact_reply']);
