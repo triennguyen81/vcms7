@@ -142,6 +142,7 @@ var $vs = {
             $vs.activateMenu('.vs-menu', $activatePath);
             return;
         }
+
         $vs.activateMenu('.vs-menu');
     },
     /**
@@ -151,6 +152,8 @@ var $vs = {
     activateMenu: function($container, $path) {
         if(!$vs.isDefined($path) && $path !== false) $path = window.location.pathname;
 
+        // Make sure specified path don't have slash at the begining
+        $path = $path.trimLeft('/');
         var $item = $($container+' a').filter(function() {
             return this.pathname == '/'+$path;
         }).parent();
