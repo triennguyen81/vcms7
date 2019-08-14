@@ -18,7 +18,9 @@
                  	<p>{% lang contact_view_address = 'Địa chỉ: ' %}{{ data.getAddress }}</p>
                     {% endif %}
                  	<p>{% lang contact_view_Email = 'Email: ' %}{{ data.getEmail }}</p>
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_view_show_title', 1) %}
                  	<p>{% lang contact_view_title = 'Tiêu đề' %}: {{ data.getTitle }} </p>
+                    {% endif %}
                     {% if SETTING.s(REQUEST.vs(0) ~ '_view_show_content', 1) %}
                         <p> {% lang contact_view_content = 'Nội dung: ' %}</p>
                     {% endif %}
