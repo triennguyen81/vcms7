@@ -83,16 +83,26 @@ class VSContactBackendController extends VSControllerBackend
 
     public function index()
     {
-
-        $this->view->make(array(
-            'items'          => $this->model->getAll(),
+        $this->view->render('Contact/index', array(
+            'items'          => $this->model->getAll(array('is_spam' => 0)),
             'category'       => $this->request->get('category'),
             'companyName'    => $this->publicLang->t('global_company_name'),
-            'contactContent' => VSString::htmlDecode($this->publicLang->t('contact_content', 'Nội dung trang liên hệ')),
+            'contactContent' => VSString::htmlDecode($this->publicLang->t('contact_content', 'Noi dung lien he')),
             'gmapAddress'    => $this->publicLang->t('contact_gmap_address'),
         ));
+        //$items=$this->model->getAll(array('is_spam' => 0 ));
     }
-
+    public function spamBox()
+    {
+        $this->view->render('Contact/index', array(
+            'items'          => $this->model->getAll(array('is_spam' => 1)),
+            'category'       => $this->request->get('category'),
+            'companyName'    => $this->publicLang->t('global_company_name'),
+            'contactContent' => VSString::htmlDecode($this->publicLang->t('contact_content', 'Noi dung lien he')),
+            'gmapAddress'    => $this->publicLang->t('contact_gmap_address'),
+        ));
+        //$items=$this->model->getAll(array('is_spam' => 0 ));
+    }
     public function editDepartment()
     {
         $modelInformation = VSModel::load($this->model, 'Information');
@@ -324,10 +334,9 @@ class VSContactBackendController extends VSControllerBackend
             VSAlert::setError($e->message());
             VSRedirect::to(VSRequest::vs(0));
         }
-
         $this->view->render('Contact/index', array(
             'data'           => $data,
-            'items'          => $this->model->getAll(),
+            'items'          => $this->model->getAll(array('is_spam' => 0)),
             'view'           => true,
             'companyName'    => $this->publicLang->t('global_company_name'),
             'contactContent' => VSString::htmlDecode($this->publicLang->t('contact_content', 'Noi dung lien he')),
@@ -338,7 +347,35 @@ class VSContactBackendController extends VSControllerBackend
             $this->model->updateField($id, 'view', VSContactModel::VIEWED);
         }
     }
+    public function viewSpam()
+    {
+        $id = $this->request->vs(2);
 
+        try {
+            $data = $this->model->getItem($id);
+
+            if (VSModule::checkInstall('Attribute') && VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 0)) {
+                VSModel::load('Attribute')->loadByObjects([$data->getId() => $data]);
+            }
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to(VSRequest::vs(0));
+        }
+
+        $this->view->render('Contact/index', array(
+            'data'           => $data,
+            'back_url'       => 'spambox',
+            'items'          => $this->model->getAll(array('is_spam' => 1)),
+            'view'           => true,
+            'companyName'    => $this->publicLang->t('global_company_name'),
+            'contactContent' => VSString::htmlDecode($this->publicLang->t('contact_content', 'Noi dung lien he')),
+            'gmapAddress'    => $this->publicLang->t('contact_gmap_address'),
+        ));
+
+        if ($data->getView() != 3) {
+            $this->model->updateField($id, 'view', VSContactModel::VIEWED);
+        }
+    }
     public function postSave()
     {
         $info = VSRequest::post();
@@ -360,7 +397,7 @@ class VSContactBackendController extends VSControllerBackend
         $info       = VSRequest::post();
         $this->mail = VSMail::getInstance();
         $this->mail->addTo($info['contact-email'], $info['name']);
-
+        $back_url=$info['back_url'];
         $this->mail->setSubject($this->lang->t(
             VSRequest::vs(0) . '_reply_subject',
             '[' . VSSetting::s('global_website_name') . '] Trả lời liên hệ'
@@ -372,12 +409,47 @@ class VSContactBackendController extends VSControllerBackend
             $this->mail->send();
         } catch (VSException $e) {
             VSAlert::setError($e->message());
-            VSRedirect::to('contact');
+            VSRedirect::to($back_url);
         }
 
         $this->model->updateField($info['id'], 'reply', $info['contact_reply']);
         $this->model->updateField($info['id'], 'view', VSContactModel::REPLIED);
 
-        VSRedirect::to(VSRequest::vs(0));
+        VSRedirect::to($back_url);
+    }
+    public function reportSpam()
+    {
+        $id = $this->request->vs(2);
+
+        try {
+            $data  = $this->model->getItem($id);
+            $email = $data->getEmail();
+            $name  = $data->getName();
+            $this->model->updateField($id, 'is_spam', 1);
+            VSAskimet::submitSpam($email, $name);
+            VSAlert::setSuccess(VSString::format($this->lang->t('contact_edit_success', 'Đã cập nhật thành công'), $name, $id));
+
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to(VSRequest::vs(0));
+        }
+        VSRedirect::to(VSRequest::referrer());
+    }
+    public function unSpam()
+    {
+        $id = $this->request->vs(2);
+        try {
+            $data  = $this->model->getItem($id);
+            $email = $data->getEmail();
+            $name  = $data->getName();
+            $this->model->updateField($id, 'is_spam', 0);
+            VSAskimet::submitHam($email, $name);
+            VSAlert::setSuccess(VSString::format($this->lang->t('contact_edit_success', 'Đã cập nhật thành công'), $name, $id));
+
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to(VSRequest::vs(0));
+        }
+        VSRedirect::to(VSRequest::referrer());
     }
 }

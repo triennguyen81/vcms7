@@ -23,22 +23,73 @@ class VSContactModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function getForDownload() {
-        $data = $this->get();
+    public function getForDownload()
+    {
+        $data     = $this->get();
         $contacts = $this->parseEntities($data);
 
         return $contacts;
     }
 
-    public function getAll()
+    /*public function getAll($filters = [])
     {
-        $elements = array(
-            'paging' => true,
-            'pagesize' => VSSetting::s('contact_admin_pagesize', 20),
-            'order'    => $this->_primaryKey . ' DESC',
-        );
+    $elements = array(
+    'paging'   => true,
+    'pagesize' => VSSetting::s('contact_admin_pagesize', 20),
+    'order'    => $this->_primaryKey . ' DESC',
+    );
 
-        $data = $this->getPagingData($elements);
+    $data     = $this->getPagingData($elements);
+    $contacts = $this->parseEntities($data);
+    return $contacts;
+    }*/
+    public function getAll($filters = [])
+    {
+        $sql = 'SELECT * FROM ' . $this->_tableName;
+
+        $conditions = [];
+
+        if (!empty($filters['name'])) {
+            $conditions[] = 'MATCH(' . $this->_fieldPrefix . 'name)
+                AGAINST(' . $this->doQuote($filters['name']) . ' IN NATURAL LANGUAGE MODE)';
+            $isSearch = true;
+        }
+
+        if (!empty($filters['email'])) {
+            $conditions[] = $this->_fieldPrefix . 'email LIKE ' . $this->doQuote('%' . $filters['email'] . '%');
+            $isSearch     = true;
+        }
+
+        if (!empty($filters['phone'])) {
+            $conditions[] = $this->_fieldPrefix . 'phone LIKE ' . $this->doQuote('%' . $filters['phone'] . '%');
+            $isSearch     = true;
+        }
+        if (is_null($filters) === false) {
+            $conditions[] = $this->_fieldPrefix . 'is_spam = '. $this->doQuote($filters['is_spam']) ;
+            $isSearch     = true;
+        }
+        $paging = true;
+        if (isset($filters['paging']) && false === $filters['paging']) {
+            $paging = false;
+        }
+
+        $limit = 30;
+        if (!empty($filters['limit'])) {
+            $limit = $filters['limit'];
+        }
+
+        if (!empty($conditions)) {
+            $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions);
+        }
+        // Default order
+        $order = ' ORDER BY ' . $this->_primaryKey . ' DESC';
+        $sql .= $order;
+        if (false === $paging) {
+            $data = $this->query($sql);
+        } else {
+            $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
+        }
+
         $contacts = $this->parseEntities($data);
 
         return $contacts;
@@ -46,25 +97,27 @@ class VSContactModel extends VSModelBackend
 
     public function countByStatus($status = self::NOT_VIEW)
     {
-        $status = intval($status);
-        $select = 'COUNT(' . $this->_primaryKey . ') as total';
-        $groupBy = '';
+        $status     = intval($status);
+        $select     = 'COUNT(' . $this->_primaryKey . ') as total';
+        $groupBy    = '';
         $hasVirtual = false;
-        if($this->_entity->hasField('virtual')) {
-            $select .= ', '.$this->_fieldPrefix.'virtual';
-            $groupBy = ' GROUP BY '.$this->_fieldPrefix.'virtual';
+        if ($this->_entity->hasField('virtual')) {
+            $select .= ', ' . $this->_fieldPrefix . 'virtual';
+            $groupBy    = ' GROUP BY ' . $this->_fieldPrefix . 'virtual';
             $hasVirtual = true;
         }
 
-        $sql    = 'SELECT '.$select.' FROM ' . $this->_tableName . '
-            WHERE ' . $this->_fieldPrefix . 'view = '.$status.$groupBy;
+        $sql = 'SELECT ' . $select . ' FROM ' . $this->_tableName . '
+            WHERE ' . $this->_fieldPrefix . 'view = ' . $status . $groupBy;
 
         $data = $this->query($sql);
 
         $result = [];
-        foreach($data as $row) {
+        foreach ($data as $row) {
             $virtualModule = 'contact';
-            if($hasVirtual) $virtualModule = $row[$this->_fieldPrefix.'virtual'];
+            if ($hasVirtual) {
+                $virtualModule = $row[$this->_fieldPrefix . 'virtual'];
+            }
 
             $result[$virtualModule] = $row['total'];
         }
