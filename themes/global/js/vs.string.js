@@ -5,12 +5,26 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
 */
 $vsString = {
-    trim: function($string, $char) {
-        if(!$char) $char = ' '; //space by default
-        $char = $char.replace(/([()[{*+.$^\\|?])/g, '\\$1'); //escape char parameter if needed for regex syntax.
-        var regex_1 = new RegExp("^" + $char + "+", "g");
-        var regex_2 = new RegExp($char + "+$", "g");
-        return $string.replace(regex_1, '').replace(regex_2, '');
+    trimRight: function($string, $charlist) {
+        if ($charlist === undefined)
+        $charlist = "\s";
+
+        return $string.replace(new RegExp("[" + $charlist + "]+$"), "");
+    },
+    trimLeft: function($string, $charList) {
+        if ($charList === undefined)
+        $charList = "\s";
+
+        return $string.replace(new RegExp("^[" + $charList + "]+"), "");
+    },
+    /**
+     * Trim a string from on both Left & Right.
+     * @param  {String} $string - String to trim.
+     * @param  {String} $char   - List of character to trim.
+     * @return {String}
+     */
+    trim: function($string, $charList) {
+        return $string.trimLeft($charList).trimRight($charList);
     },
     /**
      * Replace matched elements of string by another.
@@ -77,4 +91,15 @@ $vsString = {
 
         return $array;
     }
+}
+
+/**
+ * Custom function for Javascript String type.
+ */
+String.prototype.trimLeft = function($charList) {
+    return $vsString.trimLeft(this, $charList);
+}
+
+String.prototype.trimRight = function($charList) {
+    return $vsString.trimRight(this, $charList);
 }

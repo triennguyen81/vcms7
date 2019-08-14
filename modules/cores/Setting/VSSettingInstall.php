@@ -41,8 +41,8 @@ class VSSettingInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Cấu hình hệ thống', 'setting/dev')->setIcon('cogs')
-        ->addMenu('Tất cả', 'setting/dev')->setIcon('cog')
+        $this->addMenu('Cấu hình hệ thống', 'setting')->setIcon('cogs')
+        ->addMenu('Developers', 'setting/dev')->setIcon('cog')
         ->addMenu('Cấu hình chung', 'setting/global')->setIcon('cog')
         ->addMenu('Cấu hình trang chủ', 'setting/home')->setIcon('cog')
         ;
