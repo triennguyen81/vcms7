@@ -20,7 +20,7 @@
 	{% endif %}
 	{% if SETTING.s(settingKey ~ '_show_dimension', 0) %}
 		<p class="help-block">
-			{% lang file_data_dimension = 'Kích thước tiêu biểu:' %} <small class="label label-info">{{ SETTING.s(settingKey ~ '_dimension', '100x100') }}</small>
+			{% lang file_data_dimension = 'Kích thước:' %} <small class="label label-info">{{ SETTING.s(settingKey ~ '_dimension', '100x100') }}</small>
 		</p>
 	{% endif %}
 </div>
