@@ -58,7 +58,9 @@
                         </ul>
                     </div>
                 {% endif %}
+                {% if SETTING.s('email_import_excel') %}
                 <a class="btn btn-info" title="{% lang email_import_excel = 'Nhập email qua file Excel' %}" data-toggle="modal" data-target="#modal-import" href="#"><i class="fa fa-upload"></i></a>
+                {% endif %}
                 <a href="{{ MODULE_URL }}export" class="btn btn-info" title="{% lang email_export = 'Xuất danh sách ra file excel' %}">
                     <i class="fa fa-download"></i>
                 </a>
