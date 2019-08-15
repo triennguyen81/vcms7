@@ -88,7 +88,7 @@
         </div>
     </div>
 </div>
-{% if groups is not empty %}
+{% if groups is not empty and ADMIN.hasPermission('permission/group') %}
 <div class="form-group">
     <label for="group_ids[]">{% lang admin_group = 'Nhóm' %}</label>
     <p class="help-block">{% lang admin_group_help = 'Bấm chọn nhóm cho quản trị viên.' %}</p>
