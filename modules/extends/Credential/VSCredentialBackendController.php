@@ -231,8 +231,9 @@ class VSCredentialBackendController extends VSControllerERP
     /**
      * Delete a shared record.
      */
-    public function postDeleteShare() {
-        VSJson::process(function(){
+    public function postDeleteShare()
+    {
+        VSJson::process(function () {
             $shareId = $this->request->post('shareId');
 
             $this->modelShare->start();
@@ -241,10 +242,11 @@ class VSCredentialBackendController extends VSControllerERP
         });
     }
 
-    public function postChangePermission() {
+    public function postChangePermission()
+    {
         VSJson::process(function () {
             $shareId = $this->request->post('shareId');
-            $share = $this->modelShare->getItem($shareId);
+            $share   = $this->modelShare->getItem($shareId);
 
             $permission = $this->request->post('permission');
 
@@ -270,7 +272,6 @@ class VSCredentialBackendController extends VSControllerERP
             $this->modelShare->end();
 
             $result['message'] = $this->lang->t('credential_share_success', 'Thông tin đăng nhập đã được chia sẻ thành công!');
-
             return $result;
         });
     }
@@ -443,9 +444,19 @@ class VSCredentialBackendController extends VSControllerERP
     public function index()
     {
         $credentials = $this->model->getAll();
-
         $this->view->make(array(
             'credentials' => $credentials,
         ));
+    }
+    public function ChangeOwner()
+    {
+        $id = VSRequest::vs(2);
+        if($this->model->updateField($id, 'owner_id', $this->admin->getId())){
+            VSAlert::setSuccess($this->lang->t(VSRequest::vs(0) . '_update_success', 'Thay đổi sở hữu thành công'));
+        } 
+        else{
+            VSAlert::setError($this->lang->t(VSRequest::vs(0) . '_update_error', 'Thay đổi sở hữu  thất bại'));
+        }
+        VSRedirect::to(VSRequest::vs(0));
     }
 }
