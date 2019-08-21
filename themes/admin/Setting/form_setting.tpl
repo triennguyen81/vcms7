@@ -112,7 +112,7 @@
 	            </div><!-- .box-body -->
 	            <div class="box-footer">
 	                <button class="btn btn-primary" type="submit"><i class="fa fa-save"></i> {% lang global_save = 'Lưu' %}</button>
-	                <a href="{{ MODULE_URL }}" class="btn btn-default"><i class="fa fa-close"></i> {% lang global_cancel = 'Hủy' %}</a>
+	                <a href="{{ MODULE_URL }}" class="btn btn-default"><i class="fa fa-close"></i> {% lang global_cancel = 'Bỏ qua' %}</a>
 	            </div><!-- .box-footer -->
 	        </div><!-- .box-info -->
 	    </div><!-- .col-md-12 -->

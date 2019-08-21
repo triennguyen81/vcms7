@@ -10,7 +10,6 @@
 
 $color-facebook: #3B5998;
 $color-instagram: #C13584;
-$color-google-plus: #d34836;
 $color-twitter: #1da1f2;
 $color-youtube: #c4302b;
 $color-linkedin: #0077B5;
@@ -20,7 +19,6 @@ $color-reddit: #FF4301;
 
 .bgcolor-facebook, .bgcolor-hover-facebook:hover { background: $color-facebook; color: #fff; }
 .bgcolor-instagram, .bgcolor-hover-instagram:hover { background: $color-instagram; color: #fff; }
-.bgcolor-google-plus, .bgcolor-hover-google-plus:hover { background: $color-google-plus; color: #fff; }
 .bgcolor-youtube, .bgcolor-hover-youtube:hover { background: $color-youtube; color: #fff; }
 .bgcolor-twitter, .bgcolor-hover-twitter:hover { background: $color-twitter; color: #fff; }
 .bgcolor-linkedin, .bgcolor-hover-linkedin:hover { background: $color-linkedin; color: #fff; }
@@ -30,7 +28,6 @@ $color-reddit: #FF4301;
 
 .bgcolor-facebook:hover { background: #fff; color: $color-facebook; border: 1px solid $color-facebook; }
 .bgcolor-instagram:hover { background: #fff; color: $color-instagram; border: 1px solid $color-instagram; }
-.bgcolor-google-plus:hover { background: #fff; color: $color-google-plus; border: 1px solid $color-google-plus;}
 .bgcolor-youtube:hover { background: #fff; color: $color-youtube; border: 1px solid $color-youtube; }
 .bgcolor-twitter:hover { background: #fff; color: $color-twitter; border: 1px solid $color-twitter; }
 .bgcolor-linkedin:hover { background: #fff; color: $color-linkedin; border: 1px solid $color-linkedin; }
@@ -38,15 +35,14 @@ $color-reddit: #FF4301;
 .bgcolor-pinterest:hover { background: #fff; color: $color-pinterest; border: 1px solid $color-pinterest; }
 .bgcolor-reddit:hover { background: #fff; color: $color-reddit; border: 1px solid $color-reddit; }
 
-.color-facebook { color: $color-facebook !important; }
-.color-instagram { color: $color-instagram !important; }
-.color-google-plus { color: $color-google-plus !important; }
-.color-youtube { color: $color-youtube !important; }
-.color-twitter { color: $color-twitter !important; }
-.color-linkedin { color: $color-linkedin !important; }
-.color-skype { color: $color-skype !important; }
-.color-pinterest { color: $color-pinterest !important; }
-.color-reddit { color: $color-reddit !important; }
+.color-facebook, .color-hover-facebook:hover { color: $color-facebook !important; }
+.color-instagram, .color-hover-instagram:hover { color: $color-instagram !important; }
+.color-youtube, .color-hover-youtube:hover { color: $color-youtube !important; }
+.color-twitter, .color-hover-twitter:hover { color: $color-twitter !important; }
+.color-linkedin, .color-hover-facebook:hover { color: $color-linkedin !important; }
+.color-skype, .color-hover-skype:hover { color: $color-skype !important; }
+.color-pinterest, .color-hover-pinterest:hover { color: $color-pinterest !important; }
+.color-reddit, .color-hover-reddit:hover { color: $color-reddit !important; }
 
 .social-circle { border-radius: 50%; text-align: center; }
 

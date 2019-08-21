@@ -13,7 +13,7 @@
 	            </h3>
 	            <div class="pull-right btn-group">
 	                <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_save = 'Lưu' %}</button>
-                    <button type="button" name="cancel" class="btn btn-default" onclick="javascript:location.href='{{ MODULE_URL }}'"><i class="fa fa-close"></i> {% lang global_cancel = 'Hủy' %}</button>
+                    <button type="button" name="cancel" class="btn btn-default" onclick="javascript:location.href='{{ MODULE_URL }}'"><i class="fa fa-close"></i> {% lang global_cancel = 'Bỏ qua' %}</button>
                 </div>
 	        </div><!-- .box-header -->
 	        <div class="box-body">

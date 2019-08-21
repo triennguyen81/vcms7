@@ -521,6 +521,12 @@ class VSProductPublicModel extends VSModelPublic
             unset($filters['areas']);
         }
 
+        $paging = false;
+        if (isset($filters['paging'])) {
+            $paging = $filters['paging'];
+            unset($filters['paging']);
+        }
+
         // Attribute filters
         $subSql       = [];
         $subSqlString = '';
@@ -584,11 +590,6 @@ class VSProductPublicModel extends VSModelPublic
             } else {
                 $sql .= ' ' . $this->_buildSortQuery($sort);
             }
-        }
-
-        $paging = false;
-        if (isset($filters['paging'])) {
-            $paging = $filters['paging'];
         }
 
         $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
