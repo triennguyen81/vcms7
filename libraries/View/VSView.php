@@ -71,7 +71,7 @@ class VSView
 
     public function setMetaDescription($desc = '')
     {
-        self::$__metaDescription = $desc;
+        self::$__metaDescription = strip_tags($desc);
     }
 
     public function getMetaKeyword()

@@ -37,7 +37,10 @@ class VSEmailPublicController extends VSControllerPublic
         ));
 
         $errors = $this->validate->getErrors($this);
-
+        $email      = $this->model->getByEmail(VSRequest::post('email'));
+        if (VSAskimet::check($email) === true) {
+            $errors[] = $this->lang->t('email_error_spam', 'Email này bị cảnh báo spam.');
+        }
         if ($this->model->checkExistEmail(VSRequest::post('email'))) {
             $groupId = intval(VSRequest::post('group'));
 
@@ -54,7 +57,7 @@ class VSEmailPublicController extends VSControllerPublic
             $errors[] = $this->lang->t('email_error_duplicated', 'Email này đã được đăng ký.');
         }
 
-        if (empty($errors)) {
+        if (empty($errors)){
             try {
                 $this->model->add($data);
 

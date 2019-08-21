@@ -2,18 +2,21 @@
 {% block header %}{{ LANG.t(REQUEST.vs(0) ~ '_index_header',"Quản lý thông tin liên Hệ") }} {% endblock %}
 {% block body %}
 <div class="col-md-12">
-    <form id="form_multi_update_contacts" action="{{ MODULE_URL }}MultiUpdate" method="post">
+	<form id="form_multi_update_contacts" action="{{ MODULE_URL }}MultiUpdate" method="post">
     <div class="box box-info">
         <div class="box-header with-border">
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{{ LANG.t(REQUEST.vs(0) ~ '_title_header',"Danh sách thông tin liên hệ") }}</h3>
-            {% if SETTING.s(REQUEST.vs(0) ~ '_show_company_info_button', 1) %}
-                <div class="pull-right btn-group">
-                    {% if SETTING.s('contact_download', 0) %}
-                    {% hasperm 'contact/download' %}<a href="{{ MODULE_URL }}download" class="btn btn-info"><i class="fa fa-download"></i> {% lang contact_btn_export = 'Download' %}</a>{% endperm %}
-                    {% endif %}
-                </div>
-            {% endif %}
+            <div class="box-body">
+            	<div class="btn-group">
+              	<button type="button" class="btn btn-success" id="inbox">
+                Inbox
+              	</button>
+              	<button type="button" class="btn btn-success"id="spambox">
+                Spambox
+              	</button>
+              	</div>
+            </div>
         </div><!-- .box-header -->
         <div class="box-body table-responsive no-padding">
             <table class="table table-responsive table-hover table-striped">
@@ -27,6 +30,7 @@
                     <th>{% lang contact_status = 'Trạng thái' %}</th>
                     <th>{% lang contact_receive = 'Ngày nhận' %}</th>
                     <th>{% lang global_view = 'Xem' %}</th>
+                    <th>{% lang global_spam = 'Spam Box' %}</th>
                     <th style="width: 40px">{% lang global_delete = 'Xoá' %}</th>
                 </tr>
                 {% for item in items %}
@@ -52,7 +56,18 @@
                             {{ item.getCreatedAt }}
                         </td>
                         <td>
-                            <a href="{{ MODULE_URL }}view/{{ item.getId }}"><i class="fa fa-eye"></i></a>
+                        	{% if item.getIsSpam == 1 %}
+                            	<a href="{{ MODULE_URL }}viewspam/{{ item.getId }}"><i class="fa fa-eye"></i></a>
+                        	{% else %}
+                        		<a href="{{ MODULE_URL }}view/{{ item.getId }}"><i class="fa fa-eye"></i></a>
+                        	{% endif %}
+                        </td>
+                        <td>
+                            {% if item.getIsSpam == 1 %}
+                                <a href="{{ MODULE_URL }}unspam/{{ item.getId }}"><i class="fa fa-filter"> Bỏ Spam</i></a>
+                            {% else %}
+                                <a href="{{ MODULE_URL }}reportspam/{{ item.getId }}" data-title="{{ item.getName }}" ><i class="text-light-blue fa fa-close"> Báo Spam</i></a>
+                            {% endif %}
                         </td>
                         <td>
                             <a data-url="{{ MODULE_URL }}delete/{{ item.getId }}" data-title="{{ item.getName }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
@@ -87,6 +102,14 @@ $('#frm-project').modal('show');
 <script>
     $( "#edit_info" ).click(function() {
        $('#frm-contact').modal('show');
+    });
+    $( "#inbox" ).click(function() {
+    	//alert(" {{ MODULE_URL }}index#spambox ");
+       window.location.href = " {{ MODULE_URL }}index ";
+    });
+    $( "#spambox" ).click(function() {
+    	//alert(" {{ MODULE_URL }}index#spambox ");
+       window.location.href = " {{ MODULE_URL }}spambox ";
     });
 </script>
 {% endblock custom_js %}

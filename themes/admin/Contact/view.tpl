@@ -18,7 +18,9 @@
                  	<p>{% lang contact_view_address = 'Địa chỉ: ' %}{{ data.getAddress }}</p>
                     {% endif %}
                  	<p>{% lang contact_view_Email = 'Email: ' %}{{ data.getEmail }}</p>
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_view_show_title', 1) %}
                  	<p>{% lang contact_view_title = 'Tiêu đề' %}: {{ data.getTitle }} </p>
+                    {% endif %}
                     {% if SETTING.s(REQUEST.vs(0) ~ '_view_show_content', 1) %}
                         <p> {% lang contact_view_content = 'Nội dung: ' %}</p>
                     {% endif %}
@@ -42,11 +44,12 @@
                     <form method="post" name="view" action="{{ MODULE_URL }}view/">
                         <input type="hidden" name="id" value="{{ data.getId }}"></input>
                         <input type="hidden" name="name" value="{{ data.getName }}"></input>
+                        <input type="hidden" name="back_url" value="{{ MODULE_URL }}{{ back_url }}"></input>
                         <input type="hidden" name="contact-email" value="{{data.getEmail}}"></input>
                         <textarea rows="3" class="form-control vcms-rte" id="reply_content" name="contact_reply" placeholder=""></textarea>
                         <div class="box-footer">
                             <button type="submit" class="btn btn-primary">{% lang contact_send = 'Gửi' %}</button>
-                            <button type="button" name="cancel" class="btn btn-default" onclick="location.href='{{ MODULE_URL }}'">{% lang contact_cancel = 'Bỏ qua' %}</button>
+                            <button type="button" name="cancel" class="btn btn-default" onclick="location.href='{{ MODULE_URL }}{{ back_url }}'">{% lang contact_cancel = 'Bỏ qua' %}</button>
                         </div>
                     </form>
                     {% endif %}

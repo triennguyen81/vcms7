@@ -1157,6 +1157,7 @@ class VSFileBackendController extends VSControllerBackend
                 'size'       => intval($inputFiles['size'][$k]),
                 'created_at' => $time->format(VSDateTime::DB_DATETIME),
                 'folder_id'  => $folderId,
+                'real_folder'=> $time->format('Y-m-d'),
             );
 
             $directory = VS_UPLOAD_FILE_PATH . VSString::replace($time->format('Y-m-d'), '-', DS) . DS;

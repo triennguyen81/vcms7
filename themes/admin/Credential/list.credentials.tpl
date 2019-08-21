@@ -2,7 +2,7 @@
     <table class="table table-responsive table-hover table-striped">
         <thead>
             <tr>
-                <th style="width: 20px"><input id="chkAllCres" class="minimal" type="checkbox"></th>
+                
                 <th>{% lang credential_name = 'Tên' %}</th>
                 <th>{% lang credential_username = 'Tài khoản' %}</th>
                 <th>{% lang credential_owner = 'Sở hữu' %}</th>
@@ -13,9 +13,7 @@
         <tbody>
         {% for item in credentials %}
             <tr>
-                <td>
-                    <input name="chkId[]" class="minimal chkCre" type="checkbox" value="{{ item.getId }}">
-                </td>
+                
                 <td style="max-width: 250px; word-wrap: break-word;">
                     <b>{{ item.getName }}</a></b>
                     <p><a target="_blank" href="{{ item.getLocation }}">{{ item.getLocation }}</a></p>
@@ -41,23 +39,37 @@
     - Tài khoản phụ: {{ item.getAlternative }}
     </textarea>
     {% endif %}
-                    <div class="btn-group">
-                        {% if not item.isSharedToMe and not item.isOwner(ADMIN) %}
-                            {% if item.isRequested %}
-                            <button type="button" title="{% lang credential_btn_requested_title = 'Yêu cầu chia sẻ đã được gửi' %}" class="btn btn-default"><i class="fa fa-check"></i></button>
-                            {% else %}<button data-id="{{ item.getId }}" type="button" title="{% lang credetial_btn_request_title = 'Gửi yêu cầu chia sẻ' %}" class="btn-share-request btn btn-default"><i class="fa fa-user-plus"></i></button>{% endif %}
-                        {% else %}
-                            <button aria-label="Copied!" data-target="#information-{{ item.getId }}" title="{% lang credential_btn_copy_title = 'Copy thông tin đăng nhập' %}" type="button" data-id="{{ item.getId }}" class="btn btn-default btn-copy"><i class="fa fa-copy"></i></button>
-                            {% if not item.isSharedToMe or item.sharingMe.canEdit %}<button data-url="{{ MODULE_URL }}share/{{ item.getId }}" data-toggle="modal" data-target="#modal-ajax" data-title="{% lang credential_share_title = 'Chia sẻ thông tin đăng nhập' %}" title="{% lang credential_btn_share_title = 'Chia sẻ đến người dùng khác' %}" class="btn btn-default" type="button"><i class="fa fa-users"></i></button>
-                            <a title="{% lang credential_btn_edit_title = 'Chỉnh sửa thông tin đăng nhập này' %}" class="btn btn-primary" href="{{ MODULE_URL }}edit/{{ item.getId }}"><i class="fa fa-edit"></i></a>
-                            {% endif %}
-                            {% if not item.isSharedToMe and item.isOwner(ADMIN)  %}
-                            <a title="{% lang credential_btn_delete_title = 'Xoá thông tin đăng nhập này' %}" class="btn btn-danger" data-url="{{ MODULE_URL }}delete/{{ item.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="fa fa-close"></i></a>
-                            {% endif %}
-                        {% endif %}
-                    </div>
-                </td>
-            </tr>
+
+    <div class="btn-group">
+    {% if ADMIN.isRoot and item.owner.getStatus == 0 %}
+            
+            <a class="btn btn-default" href ="{{ MODULE_URL }}changeOwner/{{ item.getId  }}" title = "{% lang credetial_btn_update_title = 'Thay đổi sở hữu thông tin đăng nhập này' %}"><i class="fa fa-user-times"></i></a>
+            <a title="{% lang credential_btn_delete_title = 'Xoá thông tin đăng nhập này' %}" class="btn btn-danger" data-url="{{ MODULE_URL }}delete/{{ item.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="fa fa-close"></i></a>
+        {% else %}
+    {% if not item.isSharedToMe and not item.isOwner(ADMIN) %}
+        {% if item.isRequested %}
+        <button type="button" title="{% lang credential_btn_requested_title = 'Yêu cầu chia sẻ đã được gửi' %}" class="btn btn-default"><i class="fa fa-check"></i></button>
+               
+        {% else %}
+        <button data-id="{{ item.getId }}" type="button" title="{% lang credetial_btn_request_title = 'Gửi yêu cầu chia sẻ' %}" class="btn-share-request btn btn-default"><i class="fa fa-user-plus"></i></button>
+        {% if ADMIN.isRoot and item.owner.getStatus == 0 %}
+            <a title="{% lang credential_btn_delete_title = 'Xoá thông tin đăng nhập này' %}" class="btn btn-danger" data-url="{{ MODULE_URL }}delete/{{ item.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="fa fa-close"></i></a>
+            <button data-id="{{ item.getId }}" type="button" title="{% lang credetial_btn_request_title = 'Gửi yêu cầu chia sẻ' %}" class="btn-share-request btn btn-default"><i class="fa fa-user-times"></i></button>
+        {% endif %}
+        {% endif %}
+    {% else %}
+        <button aria-label="Copied!" data-target="#information-{{ item.getId }}" title="{% lang credential_btn_copy_title = 'Copy thông tin đăng nhập' %}" type="button" data-id="{{ item.getId }}" class="btn btn-default btn-copy"><i class="fa fa-copy"></i></button>
+        {% if not item.isSharedToMe or item.sharingMe.canEdit %}<button data-url="{{ MODULE_URL }}share/{{ item.getId }}" data-toggle="modal" data-target="#modal-ajax" data-title="{% lang credential_share_title = 'Chia sẻ thông tin đăng nhập' %}" title="{% lang credential_btn_share_title = 'Chia sẻ đến người dùng khác' %}" class="btn btn-default" type="button"><i class="fa fa-users"></i></button>
+        <a title="{% lang credential_btn_edit_title = 'Chỉnh sửa thông tin đăng nhập này' %}" class="btn btn-primary" href="{{ MODULE_URL }}edit/{{ item.getId }}"><i class="fa fa-edit"></i></a>
+        {% endif %}
+        {% if not item.isSharedToMe and item.isOwner(ADMIN)  %}
+        <a title="{% lang credential_btn_delete_title = 'Xoá thông tin đăng nhập này' %}" class="btn btn-danger" data-url="{{ MODULE_URL }}delete/{{ item.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="fa fa-close"></i></a>
+        {% endif %}
+    {% endif %}
+    {% endif %}
+    </div>
+    </td>
+    </tr>
         {% endfor %}
         </tbody>
     </table>

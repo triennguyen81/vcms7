@@ -46,7 +46,7 @@ class VSAdminEntity extends VSEntity
     public function profile() {
         return $this->__profile;
     }
-    
+
     public function setProfile(VSProfileEntity $profile) {
         $this->__profile = $profile;
 
@@ -217,7 +217,7 @@ class VSAdminEntity extends VSEntity
             return $this->getId() == 1;
         }
 
-        return in_array($this->getRestId(),[1,55,19]);
+        return in_array($this->getRestId(),[1,98]);
     }
 
     /**

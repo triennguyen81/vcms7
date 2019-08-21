@@ -28,14 +28,15 @@ class VSContactPublicController extends VSControllerPublic
         $this->__initAttribute();
     }
 
-    public function route() {
+    public function route()
+    {
         $modelInformation = VSModel::load($this->model, 'Information');
-        $informations = $modelInformation->getAll([
-            'status' => 1
+        $informations     = $modelInformation->getAll([
+            'status' => 1,
         ]);
 
         $this->view->make([
-            'informations' => $informations
+            'informations' => $informations,
         ]);
     }
 
@@ -112,7 +113,7 @@ class VSContactPublicController extends VSControllerPublic
         $this->view->setMetaDescription($this->lang->t($moduleName . '_public_meta_description', 'Liên hệ'));
         $this->view->setMetaKeyword($this->lang->t($moduleName . '_public_meta_keyword', 'liên hệ, lien he'));
         // Set canonical URL
-        $this->view->setCanonical(VSURL::base() . VSPath::getInstance()->getAlias($moduleName,1));
+        $this->view->setCanonical(VSURL::base() . VSPath::getInstance()->getAlias($moduleName, 1));
 
         $captchaImg = null;
         if (VSSetting::s(VSRequest::vs(0) . '_require_captcha', 1)) {
@@ -122,16 +123,16 @@ class VSContactPublicController extends VSControllerPublic
 
         // Get contact informations
         $modelInformation = VSModel::load($this->model, 'Information');
-        $informations = $modelInformation->getAll(
+        $informations     = $modelInformation->getAll(
             ['status' => 1]
         );
 
-        VSFileHandler::requestFeatured(VSRequest::vs(0).'_information', VSArray::keys($informations));
+        VSFileHandler::requestFeatured(VSRequest::vs(0) . '_information', VSArray::keys($informations));
 
         $this->view->make(array(
             'contactContent' => VSString::htmlDecode(VSLanguagePublic::getInstance()->t('contact_content')),
             'captcha'        => $captchaImg,
-            'informations' => $informations
+            'informations'   => $informations,
         ));
     }
 
@@ -154,10 +155,10 @@ class VSContactPublicController extends VSControllerPublic
 
         $errors = [];
         $valid  = array(
-            'name'  => 'required'
+            'name' => 'required',
         );
 
-        if(VSSetting::s(VSRequest::vs(0).'_require_title', 1)) {
+        if (VSSetting::s(VSRequest::vs(0) . '_require_title', 1)) {
             $valid['title'] = 'required';
         }
 
@@ -176,32 +177,35 @@ class VSContactPublicController extends VSControllerPublic
         }
 
         if (VSSetting::s(VSRequest::vs(0) . '_require_captcha', 1)) {
-            if(!VSCaptcha::verify($data['captcha'])) {
+            if (!VSCaptcha::verify($data['captcha'])) {
                 $errors[] = $this->lang->t('error_wrong_captcha', 'Mã bảo mật bạn nhập không đúng');
             }
         }
 
         $spamText = '';
         if (VSSetting::s(VSRequest::vs(0) . '_require_captcha', 1) == 0
-        && VSSetting::s(VSRequest::vs(0).'_enable_spamcheck_captcha_input', 1)) {
+            && VSSetting::s(VSRequest::vs(0) . '_enable_spamcheck_captcha_input', 1)) {
             if (!empty($data['captcha'])) {
                 $spamText = $this->lang->t('error_spamcheck', 'Hệ thống nhận diện dữ liệu bạn gửi là spam');
             }
         }
 
-        if(VSSetting::s(VSRequest::vs(0).'_enable_spamcheck_time', 1)) {
-            if(!VSSession::isLaterThanStart(8)) {
-               $spamText = $this->lang->t('error_spamcheck', 'Hệ thống nhận diện dữ liệu bạn gửi là spam');
-           }
-        }
-
-        if(VSSetting::s(VSRequest::vs(0).'_enable_spamcheck_askimet', 0) && !empty($postData['email'])) {
-            if(VSAskimet::check($postData['email'], $postData['name'])) {
+        if (VSSetting::s(VSRequest::vs(0) . '_enable_spamcheck_time', 1)) {
+            if (!VSSession::isLaterThanStart(8)) {
                 $spamText = $this->lang->t('error_spamcheck', 'Hệ thống nhận diện dữ liệu bạn gửi là spam');
             }
         }
+        $isSpam = 0;
+        if (VSSetting::s(VSRequest::vs(0) . '_enable_spamcheck_askimet', 0) && !empty($postData['email'])) {
+            if (VSAskimet::check($postData['email'], $postData['name'])) {
+                $isSpam = 1;
+            }
 
-        if(!empty($spamText)) $errors[] = $spamText;
+        }
+        $postData['is_spam'] = $isSpam;
+        if (!empty($spamText)) {
+            $errors[] = $spamText;
+        }
 
         if (empty($errors)) {
             try {
@@ -215,28 +219,36 @@ class VSContactPublicController extends VSControllerPublic
                     // ];
 
                     $title = VSSetting::s('gitlab_issue_prefix', '[KH]');
-                    $title .= ' '.$postData['name'];
-                    if(!empty($postData['phone'])) $title .= ' - '.$postData['phone'];
-                    if(!empty($postData['email']) && empty($postData['phone'])) $title .= ' - '.$postData['email'];
+                    $title .= ' ' . $postData['name'];
+                    if (!empty($postData['phone'])) {
+                        $title .= ' - ' . $postData['phone'];
+                    }
+
+                    if (!empty($postData['email']) && empty($postData['phone'])) {
+                        $title .= ' - ' . $postData['email'];
+                    }
 
                     $data = [
-                        'due_date' => VSDateTime::create()->addDay(1)->format(VSDateTime::DB_DATE),
-                        'description' => $this->view->render('Contact/gitlab.issue', [
-                                            'contact' => $this->model->parseInput($postData)
-                                        ], false),
-                        'assignee_ids' => 39 // Doan Cong Hau
+                        'due_date'     => VSDateTime::create()->addDay(1)->format(VSDateTime::DB_DATE),
+                        'description'  => $this->view->render('Contact/gitlab.issue', [
+                            'contact' => $this->model->parseInput($postData),
+                        ], false),
+                        'assignee_ids' => 39, // Doan Cong Hau
                     ];
 
                     try {
                         VSGitlab::newIssue(VSSetting::s('gitlab_api_project_id', ''), $title, $data);
-                    }
-                    catch(VSException $e) {
+                    } catch (VSException $e) {
                         $this->_notifyGitlabError($contactId);
                     }
                 }
+                if (!$isSpam) {
 
-                if (VSSetting::s(VSRequest::vs(0) . '_notify_admin_by_email', 1)) {
-                    $this->_notifyAdmin($contactId);
+                    if (VSSetting::s(VSRequest::vs(0) . '_notify_admin_by_email', 1)) {
+
+                        $this->_notifyAdmin($contactId);
+                    }
+
                 }
 
                 $message = $this->lang->t(VSRequest::vs(0) . '_success_content', 'Chúc mừng bạn đã gửi thông tin liên hệ thành công! Chúng tôi sẽ liên lạc với bạn trong thời gian sớm nhất, xin chân thành cảm ơn!');
@@ -248,7 +260,7 @@ class VSContactPublicController extends VSControllerPublic
                 VSAlert::setSuccess($message, $this->lang->t(VSRequest::vs(0) . '_success_title', 'Gửi thông tin thành công'));
 
                 $return = $this->request->post('return');
-                if(!empty($return)) {
+                if (!empty($return)) {
                     VSRedirect::to($return);
                 }
 
@@ -266,14 +278,14 @@ class VSContactPublicController extends VSControllerPublic
                 $message = VSArray::first($errors);
             }
 
-            if(DEBUG) {
-                foreach($errors as $message) {
+            if (DEBUG) {
+                foreach ($errors as $message) {
                     VSDebug::logError($message);
                 }
             }
 
             $result['errors'] = $errors;
-            $result['status']  = false;
+            $result['status'] = false;
             VSJson::response($result);
         }
 
@@ -281,10 +293,10 @@ class VSContactPublicController extends VSControllerPublic
             VSAlert::setError($errors);
 
             $modelInformation = VSModel::load($this->model, 'Information');
-            $informations = $modelInformation->getAll(
+            $informations     = $modelInformation->getAll(
                 ['status' => 1]
             );
-            VSFileHandler::requestFeatured(VSRequest::vs(0).'_information', VSArray::keys($informations));
+            VSFileHandler::requestFeatured(VSRequest::vs(0) . '_information', VSArray::keys($informations));
 
             $captcha = VSCaptcha::create();
 
@@ -292,13 +304,16 @@ class VSContactPublicController extends VSControllerPublic
                 'contactContent' => VSString::htmlDecode(VSLanguagePublic::getInstance()->t('contact_content')),
                 'contact'        => $this->model->parseEntity($this->request->post(), $this->model->getFieldPrefix()),
                 'captcha'        => $captcha->imageURL(),
-                'informations' => $informations
+                'informations'   => $informations,
             ));
         }
     }
 
-    public function _notifyGitlabError($contactId) {
-        if(empty($contactId)) return;
+    public function _notifyGitlabError($contactId)
+    {
+        if (empty($contactId)) {
+            return;
+        }
 
         $contact = $this->model->getItem($contactId);
 
@@ -309,28 +324,27 @@ class VSContactPublicController extends VSControllerPublic
         // Send notification to admin email
         $mail = VSMail::getInstance();
         // This for make custom sender for specific module
-        if(!empty(VSSetting::s(VSRequest::vs(0) . '_admin_email', ''))) {
+        if (!empty(VSSetting::s(VSRequest::vs(0) . '_admin_email', ''))) {
             $toEmail = VSSetting::s(VSRequest::vs(0) . '_admin_email', '');
 
             $toName = '';
-            if(!empty(VSSetting::s(VSRequest::vs(0) . '_admin_name', '')))  {
+            if (!empty(VSSetting::s(VSRequest::vs(0) . '_admin_name', ''))) {
                 $toName = VSSetting::s(VSRequest::vs(0) . '_admin_name', '');
             }
-        }
-        else {
+        } else {
             $toEmail = VSSetting::s('email_admin_address', 'tech@vietsol.net');
-            $toName = VSSetting::s('email_admin_name', 'VS System Adminstrator');
+            $toName  = VSSetting::s('email_admin_name', 'VS System Adminstrator');
         }
 
         $mail->addTo($toEmail, $toName);
         // Just for developer debug
-        if(DEBUG) {
+        if (DEBUG) {
             $toDevEmail = VSSetting::s('email_dev_address', 'tech@vietsol.net');
-            $toDevName = VSSetting::s('email_dev_name', 'VS System Adminstrator');
+            $toDevName  = VSSetting::s('email_dev_name', 'VS System Adminstrator');
             $mail->addCc($toDevEmail, $toDevName);
         }
 
-        $subject = $this->lang->t(VSRequest::vs(0).'_email_notify_gitlab_error_subject', 'Gửi thông tin đến Gitlab thất bại').' '.VSSetting::s('global_website_name', 'Viet Solution');
+        $subject = $this->lang->t(VSRequest::vs(0) . '_email_notify_gitlab_error_subject', 'Gửi thông tin đến Gitlab thất bại') . ' ' . VSSetting::s('global_website_name', 'Viet Solution');
         $mail->setSubject($subject);
         $mail->setMessage($this->view->render('Contact/gitlab.issue.error', [
             'contact' => $contact,
@@ -339,8 +353,11 @@ class VSContactPublicController extends VSControllerPublic
         return $mail->send();
     }
 
-    public function _notifyAdmin($contactId) {
-        if(empty($contactId)) return;
+    public function _notifyAdmin($contactId)
+    {
+        if (empty($contactId)) {
+            return;
+        }
 
         $contact = $this->model->getItem($contactId);
 
@@ -351,35 +368,34 @@ class VSContactPublicController extends VSControllerPublic
         // Send notification to admin email
         $mail = VSMail::getInstance();
         // This for make custom sender for specific module
-        if(!empty(VSSetting::s(VSRequest::vs(0) . '_admin_email', ''))) {
+        if (!empty(VSSetting::s(VSRequest::vs(0) . '_admin_email', ''))) {
             $config = VSSetting::s(VSRequest::vs(0) . '_admin_email', '');
 
-        }
-        else {
+        } else {
             $config = VSSetting::s('email_admin_address', 'tech@vietsol.net VS System Adminstrator');
         }
 
         $emails = [];
-        $list = explode(PHP_EOL, $config);
-        foreach($list as $line) {
+        $list   = explode(PHP_EOL, $config);
+        foreach ($list as $line) {
             $emails[] = [
                 'address' => VSString::getFirst($line, ' '),
-                'name' => VSString::removeFirst($line, ' ')
+                'name'    => VSString::removeFirst($line, ' '),
             ];
         }
 
-        foreach($emails as $email) {
+        foreach ($emails as $email) {
             $mail->addTo($email['address'], $email['name']);
         }
 
         // Just for developer debug
-        if(DEBUG) {
+        if (DEBUG) {
             $toDevEmail = VSSetting::s('email_dev_address', 'tech@vietsol.net');
-            $toDevName = VSSetting::s('email_dev_name', 'VS System Adminstrator');
+            $toDevName  = VSSetting::s('email_dev_name', 'VS System Adminstrator');
             $mail->addCc($toDevEmail, $toDevName);
         }
 
-        $subject = $this->lang->t(VSRequest::vs(0).'_email_notify_subject', 'Liên hệ từ website').' '.VSSetting::s('global_website_name', 'Viet Solution');
+        $subject = $this->lang->t(VSRequest::vs(0) . '_email_notify_subject', 'Liên hệ từ website') . ' ' . VSSetting::s('global_website_name', 'Viet Solution');
         $mail->setSubject($subject);
         $mail->setMessage($this->view->render('Contact/email.notify.admin', [
             'contact' => $contact,
