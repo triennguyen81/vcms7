@@ -638,18 +638,30 @@ class VSProductPublicModel extends VSModelPublic
      * @param  array  $categories - List of VSCategoryEntity.
      * @return array - List of VSProductEntity.
      */
-    public function loadByCategories($categories = [], $limit = 10)
+    public function loadByCategories($categories = [], $filters = [])
     {
         if (empty($categories)) {
             return [];
         }
 
+        if(empty($filters['limit'])) $limit = 10;
+        else $limit = intval($filters['limit']);
+
+        $conditions = [];
+        if(isset($filters['status'])) {
+            $status = intval($filters['status']);
+            if($status < 1) $status = 1;
+        } else $status = 1;
+
+        $conditions[] = $this->_fieldPrefix.'status = '.$status;
+        $sqlCondition = ' WHERE '.VSString::implode(' AND ', $conditions);
+
         $sql = [];
         foreach ($categories as $categoryId => $category) {
             $sql[] = 'SELECT p.*,(' . $categoryId . ') as category_id FROM ' . $this->_tableName . ' p
                 LEFT JOIN ' . $this->_tableCategory . ' co
-                ON co.' . $this->_prefixCategory . 'object_id = p.' . $this->_primaryKey . '
-                WHERE p.' . $this->_fieldPrefix . 'status = 1 AND co.' . $this->_prefixCategory . 'category_id = ' . $categoryId . '
+                ON co.' . $this->_prefixCategory . 'object_id = p.' . $this->_primaryKey.
+                $sqlCondition.' AND co.' . $this->_prefixCategory . 'category_id = ' . $categoryId . '
                 GROUP BY p.' . $this->_primaryKey . '
                 ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_fieldPrefix . 'updated_at DESC,' . $this->_primaryKey . ' DESC
                 LIMIT 0,' . intval($limit);
