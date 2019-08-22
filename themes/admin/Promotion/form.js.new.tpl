@@ -89,6 +89,19 @@ function initPromotionType(obj) {
             $('.buying-quantity').toggle(false);
             $('#product-list .select,#product-list .quantity').toggle(false);
             $("#promotion-value-type").children("option[value^=" + {{ constant("VSPromotionValueType::FIXED") }} + "]").toggle(true);
+
+        break;
+
+        case '{{ constant("VSPromotionType::ONEPAY") }}':
+            $('#coupon-code-type').toggle(false);
+            $('#coupon-code').toggle(false);
+            $('#members-products').toggle(true);
+            $('#members').toggle(false);
+            $('#products').toggle(true);
+            $('#coupon-code-limit-container').toggle(false);
+            $('.buying-quantity').toggle(false);
+            $('#product-list .select,#product-list .quantity').toggle(false);
+            $("#promotion-value-type").children("option[value^=" + {{ constant("VSPromotionValueType::FIXED") }} + "]").toggle(true);
         break;
 
         default:
