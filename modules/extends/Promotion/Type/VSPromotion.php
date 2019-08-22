@@ -15,6 +15,7 @@ class VSPromotionType
     const QUANTITY      = 10; // Quantity promotion like buy one get discount
     const COUPON_CODE   = 15; // Promotion by coupon code
     const PRODUCT_GROUP = 20; // Promotion by product group
+    const ONEPAY        = 30; // Promotion by onepay
 
     const TYPE = array(
         self::COUPON_CODE   => 'Mã khuyến mãi',
@@ -23,5 +24,6 @@ class VSPromotionType
         self::DISCOUNT      => 'Giảm giá trực tiếp',
         self::QUANTITY      => 'Số lượng',
         self::PRODUCT_GROUP => 'Nhóm sản phẩm',
+        self::ONEPAY        => 'Thanh Toám ONEPAY',
     );
-}
+}   
