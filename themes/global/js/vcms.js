@@ -155,7 +155,7 @@ var $vs = {
         // Make sure specified path don't have slash at the begining
         $path = $path.trimLeft('/');
         var $item = $($container+' a').filter(function() {
-            return this.pathname == '/'+$path;
+            return this.pathname == '/'+$path && $(this).attr('href') != '#';
         }).parent();
 
         $item.addClass('active');
