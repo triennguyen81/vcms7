@@ -430,9 +430,6 @@ class VSProductPublicController extends VSControllerPublic
                 VSFileHandler::requestFeatured('Product', VSArray::keys($products));
             }
 
-            if(!empty($product->articles())) {
-                VSFileHandler::requestFeatured('Article', VSArray::keys($product->articles()));
-            }
         } catch (VSException $e) {
             $this->error404();
         }
