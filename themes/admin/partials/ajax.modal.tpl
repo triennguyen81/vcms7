@@ -24,7 +24,12 @@ $('#modal-ajax').on('show.bs.modal', function (event) {
     if(typeof $paramsString !== 'undefined') {
         $url += $paramsString;
     }
-
+    var $type_list = $('input[name=product_list_type]:checked').val();
+    if(typeof $type_list !== 'undefined') {
+        var $para = '&type_list=';
+        $para +=$type_list;
+        $url += $para;
+    }
     // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
     // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
     var $modal = $(this);

@@ -172,7 +172,12 @@
                     <label>{% lang promotion_applying_products = 'Sản phẩm áp dụng chương trình' %}</label>
                 </div>
                 <div class="col-md-9">
-                    <button id="add-products" data-url="{{ BASE_URL }}product/selectList&containerId=product-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="btn btn-info">{% lang promotion_choose_product_btn = 'Chọn sản phẩm' %}</button>
+                    <button id="add-products" data-url="{{ BASE_URL }}product/selectList&containerId=product-list" data-toggle="modal" data-target="#modal-ajax"  type="button" class="btn btn-info">{% lang promotion_choose_product_btn = 'Chọn sản phẩm' %}</button>
+                    <div class="form-group">
+                    <label> Loại Danh Sách</label>
+                        <input checked type="radio"  name="product_list_type" class="form-group" value="0">Bao gồm <br />
+                        <input type="radio"  name="product_list_type" class="form-group" value="1">Loại trừ
+                    </div>
                 </div>
                 <div class="col-md-12" id="product-list">
                     {# {% set productQuantity = 0 %}

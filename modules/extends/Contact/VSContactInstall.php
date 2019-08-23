@@ -82,7 +82,7 @@ class VSContactInstall extends VSInstaller implements VSInstallerInterface
             ->addForeignKey('information_id', 'id', 'contact_informations')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             ->addVersion('1.2.1')
             ->addTable('contacts')
-            ->addColumn('is_spam')->setTinyInt()->addComment()
+            ->addColumn('is_spam')->setTinyInt()->defaultValue(0)->addComment()
         ;
     }
 

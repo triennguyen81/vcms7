@@ -170,7 +170,7 @@ class VSProductBackendController extends VSControllerBackend
 
     public function postUpdateQuantity()
     {
-        VSJson::process(function(){
+        VSJson::process(function () {
             $id       = $this->request->post('id');
             $quantity = $this->request->post('quantity');
             $this->model->updateField($id, 'quantity', $quantity);
@@ -184,7 +184,7 @@ class VSProductBackendController extends VSControllerBackend
 
         try {
             if (!empty($filters['sort'])) {
-                $filters['sort'] = [ $filters['sort'] => empty($filters['order'])? 'asc' : $filters['order'] ];
+                $filters['sort'] = [$filters['sort'] => empty($filters['order']) ? 'asc' : $filters['order']];
             } else {
                 $filters['sort'] = ['quantity' => 'ASC'];
             }
@@ -330,7 +330,6 @@ class VSProductBackendController extends VSControllerBackend
     {
         $itemIds = $this->request->post('chkId');
         $items   = $this->model->getByIds($itemIds);
-
         $customTemplate = $this->request->post('template');
         if (empty($customTemplate)) {
             $template = 'Product/list.products';
@@ -352,7 +351,7 @@ class VSProductBackendController extends VSControllerBackend
     public function selectList()
     {
         $containerId = $this->request->get('containerId');
-
+        $type_list = $this->request->get('type_list');
         $dataFilter               = $this->request->get();
         $dataFilter['ignore_ids'] = $this->request->get('i_ids');
 
@@ -370,6 +369,7 @@ class VSProductBackendController extends VSControllerBackend
             'containerId' => $containerId,
             'categories'  => $categories,
             'filters'     => $dataFilter,
+            'type_list'   => $type_list,
         ));
     }
 
@@ -1133,8 +1133,8 @@ class VSProductBackendController extends VSControllerBackend
         } else {
             // Check if user input too long SKU
             $data['sku'] = trim($data['sku']);
-            $skuLength = 50;
-            if(strlen($data['sku'] > $skuLength)) {
+            $skuLength   = 50;
+            if (strlen($data['sku'] > $skuLength)) {
                 $data['sku'] = substr($data['sku'], 0, $skuLength);
                 VSAlert::setWarning(VSString::format(
                     $this->lang->t('product_long_sku_warning', 'Mã sản phẩm bạn nhập dài hơn %d ký tự, hệ thống tự động cắt bớt thành %s'),
