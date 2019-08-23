@@ -550,7 +550,7 @@ class VSProductPublicController extends VSControllerPublic
             }
 
             if (empty($params)) {
-                $products = $this->model->searchTitle($title);
+                $products = $this->model->searchTitle($title, true);
             } else {
                 if (empty($params['title'])) {
                     $params['title'] = $title;
