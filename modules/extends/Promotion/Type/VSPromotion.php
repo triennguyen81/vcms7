@@ -24,6 +24,6 @@ class VSPromotionType
         self::DISCOUNT      => 'Giảm giá trực tiếp',
         self::QUANTITY      => 'Số lượng',
         self::PRODUCT_GROUP => 'Nhóm sản phẩm',
-        self::ONEPAY        => 'Thanh Toám ONEPAY',
+        self::ONEPAY        => 'Thanh toán ONEPAY',
     );
-}   
+}
