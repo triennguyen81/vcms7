@@ -26,7 +26,8 @@
                 <td>{{ item.getParentClass }}</td>
                 <td><a class="vs-status" data-id="{{ item.getId }}" data-status={{ item.getStatus?'true':'false' }} href="#" title="{% if item.getStatus %}{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ item.getStatus?'on':'off' }}"></i></a></td>
                 <td><a title="{% lang noedit virtual_edit_item = 'Chỉnh sửa module này' %}" href="{{ MODULE_URL }}edit/{{ item.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                <td><a title="{% lang noedit virtual_delete_item = 'Xoá module này' %}" href="{{ MODULE_URL }}delete/{{ item.getId }}"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
+                <td>
+                    <a data-url="{{ MODULE_URL }}delete/{{ item.getId }}" data-title="{{ item.getName }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
                 </tr>
             {% endfor %}
             </table>

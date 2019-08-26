@@ -6,6 +6,7 @@
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/editable.tpl' %}
+{% include 'partials/confirm.tpl' %}
 <script>
 $('#frm-import').submit(function(){
     if($('#import-file').val()=='') {
