@@ -26,17 +26,19 @@ class VSPromotionCouponCodeType
      *      - User does not need to login to use this.
      * @var integer
      */
-    const PUBLIC_MCODE  = 11;
+    const PUBLIC_MCODE = 11;
     /**
      * Multiple time coupon code are codes that can be used by any user
      * and multiple but only once per order.
      * @var integer
      */
-    const MULTI_CODE   = 3;
+    const MULTI_CODE  = 3;
+    const ONEPAY_CODE = 30;
 
     const TYPE = array(
         self::PRIVATE_CODE => 'Mã riêng',
-        self::PUBLIC_MCODE  => 'Mã chung',
+        self::PUBLIC_MCODE => 'Mã chung',
         self::MULTI_CODE   => 'Mã nhiều lần',
+        self::ONEPAY_CODE  => 'Thanh toán Onepay',
     );
 }
