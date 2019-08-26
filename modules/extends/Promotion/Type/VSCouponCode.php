@@ -33,12 +33,10 @@ class VSPromotionCouponCodeType
      * @var integer
      */
     const MULTI_CODE  = 3;
-    const ONEPAY_CODE = 30;
 
     const TYPE = array(
         self::PRIVATE_CODE => 'Mã riêng',
         self::PUBLIC_MCODE => 'Mã chung',
-        self::MULTI_CODE   => 'Mã nhiều lần',
-        self::ONEPAY_CODE  => 'Thanh toán Onepay',
+        self::MULTI_CODE   => 'Mã nhiều lần'
     );
 }
