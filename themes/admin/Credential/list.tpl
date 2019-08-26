@@ -13,7 +13,6 @@
             </form>
         </div>
     </div>
-    <form id="form_multi_update_tags" action="{{ MODULE_URL }}MultiUpdate" method="post">
     <div class="box-body table-responsive">
         <div id="credential-tab" class="nav-tabs-custom">
             <ul class="nav nav-tabs">
@@ -34,8 +33,5 @@
             </div><!-- .tab-content -->
         </div><!-- .nav-tabs-custom -->
     </div><!-- .box-body -->
-    <div class="box-footer">
-        <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i> {% lang global_btn_delete = 'Xóa' %}</button>
-    </div>
-    </form>
+    
 </div><!-- .box-info -->

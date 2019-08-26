@@ -59,3 +59,4 @@
     </div><!-- .box-footer -->
 </div>
 </form>
+{% include 'Credential/share.js.tpl' %}

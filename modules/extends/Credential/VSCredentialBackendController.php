@@ -350,12 +350,20 @@ class VSCredentialBackendController extends VSControllerERP
                 if (false === $credential) {
                     $credentialId = $this->model->add($data);
                     $credential   = $this->model->getItem($credentialId);
+                    $dataShare    = $this->request->post('shares');
+                    $this->modelShare->start();
+                    $this->modelShare->addUsersToCredential($credential, $dataShare);
+                    $this->modelShare->end();
                     VSAlert::setSuccess(VSString::format(
                         $this->lang->t('credential_add_success', "Thêm thông tin đăng nhập mới <b>%s (#%d)</b> thành công!"),
                         $credential->getName(), $credential->getId()
                     ));
                 } else {
                     $this->model->edit($credential->getId(), $data);
+                    $dataShare    = $this->request->post('shares');
+                    $this->modelShare->start();
+                    $this->modelShare->addUsersToCredential($credential, $dataShare);
+                    $this->modelShare->end();
                     VSAlert::setSuccess(VSString::format(
                         $this->lang->t('credential_edit_success', "Sửa thông tin đăng nhập <b>%s (#%d)</b> thành công!"),
                         $credential->getName(), $credential->getId()
