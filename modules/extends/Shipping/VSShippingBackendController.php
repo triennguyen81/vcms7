@@ -126,7 +126,9 @@ class VSShippingBackendController extends VSProductBackendController
 
         try {
             if (!empty($filters['sort'])) {
-                $filters['sort'] = [$filters['sort'] => empty($filters['order']] ? 'asc' : $filters['order']);
+                $filters['sort'] = [
+                    $filters['sort'] => empty($filters['order'])?'asc':$filters['order']
+                ];
             }
 
             $shippings = $this->model->getAll($filters);
