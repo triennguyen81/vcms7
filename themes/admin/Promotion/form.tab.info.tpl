@@ -176,8 +176,8 @@
                     <div class="btn-group">
                     <label> &nbsp&nbsp Loại Danh Sách &nbsp &nbsp</label>
 
-                        <input checked type="radio"  name="product_list_type" class="form-group" value="0">Bao gồm &nbsp &nbsp
-                        <input type="radio"  name="product_list_type" class="form-group" value="1">Loại trừ
+                        <input checked type="radio"  name="type_list" class="form-group" value="0">Bao gồm &nbsp &nbsp
+                        <input type="radio"  name="type_list" class="form-group" value="1">Loại trừ
                     </div>
                 </div>
                 <div class="col-md-12" id="product-list">

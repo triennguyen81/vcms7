@@ -139,7 +139,7 @@ function initPromotionType(obj) {
             $('.buying-quantity').toggle(false);
             $('#product-list .select,#product-list .quantity').toggle(false);
             $("#promotion-value-type").children("option[value^=" + {{ constant("VSPromotionValueType::FIXED") }} + "]").toggle(true);
-            $('select').children('option[value="30"]').remove();
+            $('#promotion-coupon-code-type').children('option[value="30"]').remove();
 
             if($("#promotion-coupon-code-type").val()=={{ constant("VSPromotionCouponCodeType::PRIVATE_CODE") }}) {
                 $('#members,#products,#promotion-coupon-code,#generate-btn,#generate-code-hb').toggle(true);

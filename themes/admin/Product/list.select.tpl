@@ -102,7 +102,7 @@ $('#btn-filter').click(function(){
 
     var $filterInput = $('#frm-add-products').find('.filter-input');
     var $url = "{{ MODULE_URL }}selectlist&containerId={{ containerId }}&"+$filterInput.serialize();
-    var $type_list = $('input[name=type_list]').val();
+    var $type_list = $('#type_list').val();
     if(typeof $type_list !== 'undefined') {
         var $para = '&type_list=';
         $para +=$type_list;
@@ -122,7 +122,7 @@ $('#btn-filter').click(function(){
 // Pagination trigger
 $('.paginate_button a').on('click',function(){
     var url = $(this).attr('href');
-    var $type_list = $('input[name=type_list]').val();
+    var $type_list = $('#type_list').val();
     if(typeof $type_list !== 'undefined') {
         var $para = '&type_list=';
         $para +=$type_list;
@@ -150,7 +150,7 @@ $vsAdmin.initSelect();
 // Add selected related products
 $('#frm-add-products').submit(function(e){
     var url = $(this).attr('action');
-    if ($('#type_list').val()==1) {
+    /*if ($('#type_list').val()==1) {
         $("input.chkProduct:checkbox").each(function () {
             if($(this).is(':checked')){
                 $(this).prop('checked', false);
@@ -160,7 +160,7 @@ $('#frm-add-products').submit(function(e){
             }
             
         });
-    }
+    }*/
     
     $.post(url, $(this).serialize())
     .done(function(data) {

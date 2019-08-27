@@ -226,6 +226,7 @@ class VSPromotionBackendController extends VSControllerBackend
 
         try {
             $promotion = $this->model->getItem($id);
+
             // ddd($promotion);
             // Get product images if type is coupon codes
             VSFileHandler::requestFeatured('Product', VSArray::keys($promotion->products()));
@@ -251,7 +252,7 @@ class VSPromotionBackendController extends VSControllerBackend
     {
         $data      = $this->request->post();
         $promotion = $this->_checkRequestId();
-
+        
         // Parse and validate time
         if (!empty($data['start_date'])) {
             $startTime = VSDateTime::createFromFormat('d/m/Y H:i:s',
@@ -316,21 +317,6 @@ class VSPromotionBackendController extends VSControllerBackend
             }
         }
 
-        // if editing promotion and coupon code type is multi code
-        /*if ($promotion !== false && $promotion->typeEntity()->getType() == VSPromotionCouponCodeType::MULTI_CODE) {
-        $isValidCouponCode = $this->validate->isValid($data['coupon_code'], array(
-        'code' => 'alpha_numeric',
-        ));
-
-        if (true !== $isValidCouponCode) {
-        $errors[] = $this->lang->t('promotion_coupon_code_invalid', 'Định dạng mã coupon không đúng. Mã coupon chỉ được phép sử dụng ký tự 0-9, A-Z, a-z');
-        }
-
-        if (empty($data['coupon_code']['code'])) {
-        $errors[] = $this->lang->t('promotion_coupon_code_empty', 'Bạn chưa tạo mã khuyến mãi');
-        }
-        }*/
-
         if (empty($errors)) {
             try {
                 $data['start'] = $startTime->toDateTimeString();
@@ -339,14 +325,14 @@ class VSPromotionBackendController extends VSControllerBackend
 
                 if (false === $promotion) {
                     $promotionId = $this->model->add($data);
-                    $promotion = $this->model->getItem($promotionId);
+                    $promotion   = $this->model->getItem($promotionId);
                     // Add article path
                     if (VSSetting::s('path_auto_add', 1)) {
                         $modelPath = VSModel::load('Path');
                         $modelPath->addPath($promotion);
                     }
                 } else {
-                    $promotionId = $promotion->getId();
+                    $promotionId        = $promotion->getId();
                     $updatetedPromotion = $this->model->edit($promotionId, $data);
 
                     if (VSSetting::s('path_auto_add', 1)) {

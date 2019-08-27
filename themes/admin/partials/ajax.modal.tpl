@@ -24,7 +24,7 @@ $('#modal-ajax').on('show.bs.modal', function (event) {
     if(typeof $paramsString !== 'undefined') {
         $url += $paramsString;
     }
-    var $type_list = $('input[name=product_list_type]:checked').val();
+    var $type_list = $('input[name=type_list]:checked').val();
     if(typeof $type_list !== 'undefined') {
         var $para = '&type_list=';
         $para +=$type_list;

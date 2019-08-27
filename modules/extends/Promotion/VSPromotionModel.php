@@ -53,7 +53,7 @@ class VSPromotionModel extends VSModelBackend
 
         // Load products for earning coin promotion
         $sqlProduct = 'SELECT * FROM ' . $this->_tableObject .
-        ' WHERE ' . $this->_prefixObject . 'promotion_id IN (' . VSString::implode(',', VSArray::parseInt( VSArray::keys($promotions))) . ')';
+        ' WHERE ' . $this->_prefixObject . 'promotion_id IN (' . VSString::implode(',', VSArray::parseInt(VSArray::keys($promotions))) . ')';
         $dataProduct = $this->query($sqlProduct);
         foreach ($dataProduct as $row) {
             $promotions[$row[$this->_prefixObject . 'promotion_id']]->addObjectId('Product', $row[$this->_prefixObject . 'object_id']);
@@ -70,7 +70,7 @@ class VSPromotionModel extends VSModelBackend
         $promotion = parent::edit($promotionId, $data);
         // Add list of products for promotion
         if (!empty($data['product_ids'])) {
-            $this->__addObjects($promotionId, 'Product', $data['product_ids']);
+            $this->__addObjects($promotionId, 'Product', $data['product_ids'],$data['type_list']);
         }
         // Add discount product for promotion
         if (!empty($data['product_id_selected'])) {
@@ -123,7 +123,7 @@ class VSPromotionModel extends VSModelBackend
 
         // Add list of products for promotion
         if (!empty($data['product_ids'])) {
-            $this->__addObjects($promotionId, 'Product', $data['product_ids']);
+            $this->__addObjects($promotionId, 'Product', $data['product_ids'], $data['type_list']);
         }
         // Add discount product for promotion
         if (!empty($data['product_id_selected'])) {
@@ -162,7 +162,7 @@ class VSPromotionModel extends VSModelBackend
         return $promotionId;
     }
 
-    private function __addObjects($promotionId = 0, $object = null, $objectIds = [])
+    private function __addObjects($promotionId = 0, $object = null, $objectIds = [], $typeList = 0)
     {
         if (empty($object) || empty($objectIds)) {
             return;
@@ -177,6 +177,7 @@ class VSPromotionModel extends VSModelBackend
         $data = array(
             $this->_prefixObject . 'promotion_id' => $promotionId,
             $this->_prefixObject . 'object_type'  => $moduleName,
+            $this->_prefixObject . 'type_list'  => $typeList,
         );
 
         foreach ($objectIds as $id) {
@@ -401,7 +402,10 @@ class VSPromotionModel extends VSModelBackend
         unset($filters['paging']);
 
         foreach ($filters as $key => $value) {
-            if(!$this->_entity->hasField($key)) continue;
+            if (!$this->_entity->hasField($key)) {
+                continue;
+            }
+
             $conditions[] = $this->_fieldPrefix . $key . "=" . $value;
         }
 
