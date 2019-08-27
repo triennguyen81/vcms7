@@ -168,16 +168,17 @@
             </div>
             {% if (promotion.typeEntity.getType is not empty and promotion.typeEntity.getType != constant("VSPromotionCouponCodeType::MULTI_CODE")) or promotion is not defined or promotion.typeEntity is empty %}
             <div class="row" id="products">
-                <div class="col-md-3 form-group">
+                <div class="col-md-12 form-group">
                     <label>{% lang promotion_applying_products = 'Sản phẩm áp dụng chương trình' %}</label>
                 </div>
-                <div class="btn-group col-md-9">
-                    <button id="add-products" data-url="{{ BASE_URL }}product/selectList&containerId=product-list" data-toggle="modal" data-target="#modal-ajax"  type="button" class="btn btn-info">{% lang promotion_choose_product_btn = 'Chọn sản phẩm' %}</button>
-                    <div class="btn-group">
-                    <label> &nbsp&nbsp Loại Danh Sách &nbsp &nbsp</label>
-
-                        <input checked type="radio"  name="type_list" class="form-group" value="0">Bao gồm &nbsp &nbsp
-                        <input type="radio"  name="type_list" class="form-group" value="1">Loại trừ
+                <div class="col-md-12">
+                    <div class="col-md-3 col-lg-2">
+                        <button id="add-products" data-url="{{ BASE_URL }}product/selectList&containerId=product-list" data-toggle="modal" data-target="#modal-ajax"  type="button" class="btn btn-info">{% lang promotion_choose_product_btn = 'Chọn sản phẩm' %}</button>
+                    </div>
+                    <div class="col-md-9 form-group form-horizontal">
+                        <label class="col-md-2">Loại danh sách</label>
+                        <div class="col-md-2"><input{{ promotion is not defined or promotion.getProductListType == 0?' checked' }} type="radio"  name="product_list_type" class="minimal" value="0"> Bao gồm</div>
+                        <div class="col-md-2"><input{{ promotion.getProductListType == 1?' checked' }} type="radio"  name="product_list_type" class="minimal" value="1"> Loại trừ</div>
                     </div>
                 </div>
                 <div class="col-md-12" id="product-list">

@@ -70,7 +70,7 @@ class VSPromotionModel extends VSModelBackend
         $promotion = parent::edit($promotionId, $data);
         // Add list of products for promotion
         if (!empty($data['product_ids'])) {
-            $this->__addObjects($promotionId, 'Product', $data['product_ids'],$data['type_list']);
+            $this->__addObjects($promotionId, 'Product', $data['product_ids']);
         }
         // Add discount product for promotion
         if (!empty($data['product_id_selected'])) {
@@ -123,7 +123,7 @@ class VSPromotionModel extends VSModelBackend
 
         // Add list of products for promotion
         if (!empty($data['product_ids'])) {
-            $this->__addObjects($promotionId, 'Product', $data['product_ids'], $data['type_list']);
+            $this->__addObjects($promotionId, 'Product', $data['product_ids']);
         }
         // Add discount product for promotion
         if (!empty($data['product_id_selected'])) {
@@ -162,7 +162,7 @@ class VSPromotionModel extends VSModelBackend
         return $promotionId;
     }
 
-    private function __addObjects($promotionId = 0, $object = null, $objectIds = [], $typeList = 0)
+    private function __addObjects($promotionId = 0, $object = null, $objectIds = [])
     {
         if (empty($object) || empty($objectIds)) {
             return;
@@ -174,11 +174,10 @@ class VSPromotionModel extends VSModelBackend
 
         $moduleName = VSModule::parseName($object);
 
-        $data = array(
+        $data = [
             $this->_prefixObject . 'promotion_id' => $promotionId,
-            $this->_prefixObject . 'object_type'  => $moduleName,
-            $this->_prefixObject . 'type_list'  => $typeList,
-        );
+            $this->_prefixObject . 'object_type'  => $moduleName
+        ];
 
         foreach ($objectIds as $id) {
             $data[$this->_prefixObject . 'object_id'] = $id;

@@ -20,16 +20,11 @@
 $('#modal-ajax').on('show.bs.modal', function (event) {
     var $button = $(event.relatedTarget); // Button that triggered the modal
     var $url = $button.data('url');
-    var $paramsString = $button.data('params');
-    if(typeof $paramsString !== 'undefined') {
-        $url += $paramsString;
+    var $stringParams = $button.data('params');
+    if(typeof $stringParams !== 'undefined') {
+        $url += $stringParams;
     }
-    var $type_list = $('input[name=type_list]:checked').val();
-    if(typeof $type_list !== 'undefined') {
-        var $para = '&type_list=';
-        $para +=$type_list;
-        $url += $para;
-    }
+
     // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
     // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
     var $modal = $(this);

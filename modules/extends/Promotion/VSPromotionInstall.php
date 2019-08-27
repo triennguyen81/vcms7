@@ -32,7 +32,7 @@ class VSPromotionInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Chương trình khuyến mãi');
         $this->_setDescription('Module quản lý sự kiện khuyến mãi, giảm giá sản phẩm...');
         $this->_setClass($this);
-        $this->_setVersion('1.4.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.3.1'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
         $this->_setDependencies('Product', 'Order', 'User');
@@ -150,9 +150,9 @@ class VSPromotionInstall extends VSInstaller implements VSInstallerInterface
             ->addForeignKey('promotion_id', 'id', 'promotions')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             ->addForeignKey('product_id', 'id', 'products')->fkDelete('CASCADE')->fkUpdate('CASCADE')
 
-            ->addVersion('1.4.1')
-            ->addTable('promotions_objects')
-            ->addColumn('type_list')->setTinyInt()->defaultValue(0)
+            ->addVersion('1.3.1')
+                ->addTable('promotions')
+                    ->addColumn('product_list_type')->setTinyInt()->defaultValue(0)->addComment('Loại danh sách sản phẩm')
         ;
         parent::_init();
 

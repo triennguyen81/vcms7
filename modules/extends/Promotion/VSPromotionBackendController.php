@@ -252,7 +252,7 @@ class VSPromotionBackendController extends VSControllerBackend
     {
         $data      = $this->request->post();
         $promotion = $this->_checkRequestId();
-        
+
         // Parse and validate time
         if (!empty($data['start_date'])) {
             $startTime = VSDateTime::createFromFormat('d/m/Y H:i:s',
