@@ -19,18 +19,42 @@ class VSPromotionHandler
      * Store all promotions and group by types
      * @var array
      */
-    private $__types                  = [];
-    private $__inputCouponCode        = null;
-    private $__inputMultiCouponCodes  = [];
-    private $__discountedByQuantity   = [];
+    private $__types = [];
+    /**
+     * Store applied private coupon code
+     * @var VSPromotionCouponCodeEntity
+     */
+    private $__inputCouponCode = null;
+
+    /**
+     * Store all applied coupon codes that can use multiple times.
+     * @var array - List of VSPromotionCouponCodeEntity
+     */
+    private $__inputMultiCouponCodes = [];
+
+    private $__onepay = null;
+    /**
+     * Store number of value discounted by quantity promotion type
+     * @var float
+     */
+    private $__discountedByQuantity = [];
+
+    /**
+     * Store number of value discounted by coupon code promotion type
+     * @var float
+     */
     private $__discountedByCouponCode = [];
 
+    /**
+     * Total discount value by promotion
+     * @var float
+     */
     private $__totalDiscount = null;
 
     // const PROMOTION_SAVING_KEY   = 'promotion_id';
 
     const PROMOTION_LOG_KEY = 'promotion_logs';
-
+    const ONEPAY_KEY        = 'promotion_onepay_promotion_id';
     /**
      * Key of session to store user inputed coupon code
      * that does not stack with any other coupon code types.
@@ -44,30 +68,85 @@ class VSPromotionHandler
      */
     const COUPON_CODE_MULTI_KEY = 'promotion_multi_coupon_code_ids';
 
-    public function getApplyingCouponCodeByProduct(VSProductEntity $product) {
-        if (null !== $this->__inputCouponCode
-            && $this->__inputCouponCode->hasProduct($product)) {
-            return $this->__inputCouponCode;
-        }
-
-        $promotions = $product->getPromotions(VSPromotionType::COUPON_CODE);
-        foreach($promotions as $promotion) {
-            if(isset($this->__inputMultiCouponCodes[$promotion->getId()])) return $promotion;
+    public function getApplyingOnepayByProduct(VSProductEntity $product) {
+        /**
+         * If private coupon code is not NULL, priority to retrieve from it.
+         */
+        if (null !== $this->__onepay) {
+            $promotion = $this->__onepay;
+            if ($promotion->hasProduct($product)) {
+                return $promotion;
+            }
         }
 
         return null;
     }
 
-    public function isProductApplyingCouponCode(VSProductEntity $product)
+    /**
+     * Get coupon code promotion by specifed product.
+     * @param  VSProductEntity $product
+     * @return VSPromotionEntity
+     */
+    public function getApplyingCouponCodeByProduct(VSProductEntity $product)
     {
-        if (null !== $this->__inputCouponCode
-            && $this->__inputCouponCode->hasProduct($product)) {
-            return true;
+        /**
+         * If private coupon code is not NULL, priority to retrieve from it.
+         */
+        if (null !== $this->__inputCouponCode) {
+            $promotion = $this->__inputCouponCode;
+            if (!$promotion->hasProduct($product)) {
+                return $promotion;
+            }
         }
 
+        /**
+         * For multiple coupon code just retrive it from products and check if it's applied to shopping cart.
+         */
         $promotions = $product->getPromotions(VSPromotionType::COUPON_CODE);
-        foreach($promotions as $promotion) {
-            if(isset($this->__inputMultiCouponCodes[$promotion->getId()])) return true;
+        foreach ($promotions as $promotion) {
+            if (isset($this->__inputMultiCouponCodes[$promotion->getId()])) {
+                return $promotion;
+            }
+
+        }
+
+        return null;
+    }
+
+    public function isProductApplyingOnepay(VSProductEntity $product)
+    {
+        /**
+         * If private coupon code is not NULL, priority to retrieve from it.
+         */
+        if (null !== $this->__onepay) {
+            $promotion = $this->__onepay;
+            return $promotion->hasProduct($product);
+        }
+
+        return false;
+    }
+
+    public function isProductApplyingCouponCode(VSProductEntity $product)
+    {
+        /**
+         * If private coupon code is not NULL, priority to retrieve from it.
+         */
+        if (null !== $this->__inputCouponCode) {
+            $promotion = $this->__inputCouponCode;
+            if ($promotion->hasProduct($product)) {
+                return true;
+            }
+        }
+
+        /**
+         * For multiple coupon code just retrive it from products and check if it's applied to shopping cart.
+         */
+        $promotions = $product->getPromotions(VSPromotionType::COUPON_CODE);
+        foreach ($promotions as $promotion) {
+            if (isset($this->__inputMultiCouponCodes[$promotion->getId()])) {
+                return true;
+            }
+
         }
 
         return false;
@@ -78,6 +157,10 @@ class VSPromotionHandler
      */
     public function save()
     {
+        if (null !== $this->__onepay) {
+            VSSession::set(self::ONEPAY_KEY, $this->__onepay->getId());
+        }
+
         if (null !== $this->__inputCouponCode) {
             VSSession::set(self::COUPON_CODE_KEY, $this->__inputCouponCode->getId());
         } else {
@@ -104,10 +187,35 @@ class VSPromotionHandler
 
     public function applyMultiCouponCode(VSPromotionEntity $promotion)
     {
-        $this->__inputCouponCode = null;
+        $this->__inputCouponCode                            = null;
         $this->__inputMultiCouponCodes[$promotion->getId()] = $promotion;
 
         return $this;
+    }
+
+    public function getOnepay()
+    {
+        return $this->__onepay;
+    }
+
+    public function hasOnePay()
+    {
+        return null !== $this->__onepay;
+    }
+
+    public function setOnepay(VSPromotionEntity $promotion)
+    {
+        $this->__onepay = $promotion;
+        return $this;
+    }
+
+    public function applyOnepay($promotionId)
+    {
+        $promotion      = $this->modelPromotion->validateOnepay($promotionId);
+        $this->__onepay = $promotion;
+        $this->save();
+
+        return $couponCode;
     }
 
     /**
@@ -150,7 +258,26 @@ class VSPromotionHandler
     }
 
     /**
-     * Load all active promotions and group by promotion type.
+     * Load all Onepay promotion that's currently active.
+     * @return self
+     */
+    public function loadActiveOnepay()
+    {
+        // Currently just hard code for Wednesday
+        if (date('N') != 4) {
+            return $this;
+        }
+
+        $promotions = $this->modelPromotion->getActiveOnepay(VSDateTime::create());
+        foreach ($promotions as $promotion) {
+            $this->add($promotion);
+        }
+
+        return $this;
+    }
+
+    /**
+     * Load all active coupon code promotions
      */
     public function loadActivePublicCouponCodes()
     {
@@ -162,16 +289,27 @@ class VSPromotionHandler
         return $this;
     }
 
+    public function clearOnepay()
+    {
+        // Clear session
+        VSSession::forget(self::ONEPAY_KEY);
+        // Clear stored variables
+        $this->__onepay = null;
+
+        $this;
+    }
+
     /**
      * Clear all input coupon codes.
      * @return self
      */
-    public function clearInputCouponCodes() {
+    public function clearInputCouponCodes()
+    {
         // Clear session
         VSSession::forget(self::COUPON_CODE_KEY);
         VSSession::forget(self::COUPON_CODE_MULTI_KEY);
         // Clear stored variables
-        $this->__inputCouponCode = null;
+        $this->__inputCouponCode       = null;
         $this->__inputMultiCouponCodes = [];
 
         $this;
@@ -213,6 +351,52 @@ class VSPromotionHandler
         $savedPromotionIds = VSArray::add([$promotionId => true], $savedPromotionIds);
         VSSession::set(self::PROMOTION_LOG_KEY, $savedPromotionIds);
     }
+
+    public function discountByOnepay(VSCartItemEntity $item) {
+        $quantity = $item->quantity();
+        $product  = $item->product();
+        // No need to calculate anything in this case
+        if (empty($quantity) || !$product instanceof VSProductEntity) {
+            return 0;
+        }
+
+        // Loading from cache
+        if (isset($this->__discountedByOnepay[$product->getId()])) {
+            return $this->__discountedByOnepay[$product->getId()];
+        }
+
+        $promotion = $this->getApplyingOnepayByProduct($product);
+        if (empty($promotion)) {
+            return 0;
+        }
+
+        $total = $item->total();
+        if (empty($total)) {
+            return 0;
+        }
+
+        // If price is fixed, just return the value
+        if ($promotion->getValueType() == VSPromotionValueType::FIXED) {
+            $discount = $promotion->getValue();
+
+            $this->savePromotionId($promotion->getId());
+            if ($discount > $total) {
+                $discount = $total;
+            }
+
+            $this->__discountedByCouponCode[$product->getId()] = $discount;
+            return $discount;
+        }
+
+        $discount                                          = $total * $promotion->getValue() / 100;
+        $discount                                          = VSNumber::roundDown($discount);
+        $this->__discountedByOnepay[$product->getId()] = $discount;
+
+        $this->savePromotionId($promotion->getId());
+
+        return $discount;
+    }
+
     /**
      * Get discounted price by coupon code promotion.
      * @param  VSCartItemEntity $item
@@ -221,7 +405,9 @@ class VSPromotionHandler
     public function discountByCouponCode(VSCartItemEntity $item)
     {
         $product = $item->product();
-        if (!$product instanceof VSProductEntity) {
+        $quantity  = $item->quantity();
+        // No need to calculate anything in this case
+        if (empty($quantity) || !$product instanceof VSProductEntity) {
             return 0;
         }
 
@@ -230,10 +416,9 @@ class VSPromotionHandler
             return $this->__discountedByCouponCode[$product->getId()];
         }
 
-        $quantity  = $item->quantity();
-        $promotion = $this->getApplyingCouponCodeByProduct($product);
 
-        if (empty($quantity) || empty($promotion)) {
+        $promotion = $this->getApplyingCouponCodeByProduct($product);
+        if (empty($promotion)) {
             return 0;
         }
 
@@ -297,8 +482,9 @@ class VSPromotionHandler
         return $totalDiscount;
     }
 
-    public function removeInputMultiCouponCode(VSPromotionEntity $promotion) {
-        if(isset($this->__inputMultiCouponCodes[$promotion->getId()])) {
+    public function removeInputMultiCouponCode(VSPromotionEntity $promotion)
+    {
+        if (isset($this->__inputMultiCouponCodes[$promotion->getId()])) {
             unset($this->__inputMultiCouponCodes[$promotion->getId()]);
         }
 
@@ -307,7 +493,8 @@ class VSPromotionHandler
         return $this;
     }
 
-    public function removeInputPrivateCouponCode() {
+    public function removeInputPrivateCouponCode()
+    {
         $this->__inputCouponCode = null;
         VSSession::forget(self::COUPON_CODE_KEY);
 
@@ -418,6 +605,15 @@ class VSPromotionHandler
         return $totalCoinEarning;
     }
 
+    public function totalDiscountByOnepay(VSCartEntity $cart) {
+        $total = 0;
+        foreach ($cart->items() as $id => $item) {
+            $total += $this->discountByOnepay($item);
+        }
+
+        return $total;
+    }
+
     /**
      * Calculate total for cart item with promotion.
      * @param  VSCartItemEntity $cartItem
@@ -425,10 +621,11 @@ class VSPromotionHandler
      */
     public function calculateCartItemTotal(VSCartItemEntity $cartItem)
     {
+        // $discountByOnepay     = $this->discountByOnepay($cartItem);
         $discountByQuantity   = $this->discountByQuantity($cartItem);
         $discountByCouponCode = $this->discountByCouponCode($cartItem);
 
-        $total                = $cartItem->total() - $discountByQuantity - $discountByCouponCode;
+        $total = $cartItem->total() - $discountByQuantity - $discountByCouponCode;
 
         return $total;
     }
@@ -602,6 +799,15 @@ class VSPromotionHandler
         return $result;
     }
 
+    public function getOnepayPromotions()
+    {
+        if (isset($this->__types[VSPromotionType::ONEPAY])) {
+            return $this->__types[VSPromotionType::ONEPAY];
+        }
+
+        return [];
+    }
+
     /**
      * Get all promotions with earning coin type.
      * @return array - array of VSPromotionEntity or empty array.
@@ -668,6 +874,14 @@ class VSPromotionHandler
         $this->__valueToCoin  = intval(VSSetting::s('coin_value_to_coin', '10000'));
         $this->__coinToValue  = intval(VSSetting::s('coin_to_value', '5'));
 
+        // Loading applied Onepay Promotion
+        $onepayPromotionId = VSSession::get(self::ONEPAY_KEY);
+        if (!empty($onepayPromotionId)) {
+            $this->setOnepay(
+                $this->modelPromotion->getItem($onepayPromotionId)
+            );
+        }
+
         // Loading applied promotion coupon code
         $multiCouponCodePromotionIds = VSSession::get(self::COUPON_CODE_MULTI_KEY);
         if (!empty($multiCouponCodePromotionIds)) {
@@ -678,7 +892,7 @@ class VSPromotionHandler
         }
 
         $couponCodePromotionId = VSSession::get(self::COUPON_CODE_KEY);
-        if(!empty($couponCodePromotionId)) {
+        if (!empty($couponCodePromotionId)) {
             try {
                 $promotion = $this->modelPromotion->getItem($couponCodePromotionId);
                 $this->applyPrivateCouponCode($promotion);

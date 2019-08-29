@@ -66,6 +66,11 @@ class VSPromotionEntity extends VSEntity
 
     public function hasProduct(VSProductEntity $product)
     {
+        // Excluding type
+        if ($this->getProductListType()) {
+            return !isset($this->__products[$product->getId()]);
+        }
+
         return isset($this->__products[$product->getId()]);
     }
 

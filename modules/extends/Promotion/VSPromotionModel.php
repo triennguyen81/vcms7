@@ -34,7 +34,7 @@ class VSPromotionModel extends VSModelBackend
      * @param  string $timestamp
      * @return VSPromotionEntity - Coin promotion
      */
-    public function getActiveCoinPromotionsByTime($timestamp = "")
+    public function getActiveCoinPromotionsByTime($timestamp = '')
     {
         $sql = 'SELECT * FROM ' . $this->_tableName .
         ' WHERE ' . $this->_fieldPrefix . 'start <= ' . $this->doQuote($timestamp) .
@@ -169,7 +169,7 @@ class VSPromotionModel extends VSModelBackend
         }
 
         if (empty($promotionId)) {
-            throw new VSException(__METHOD__ . " - Promotion id is empty");
+            throw new VSException(__METHOD__ . ' - Promotion id is empty');
         }
 
         $moduleName = VSModule::parseName($object);
@@ -194,11 +194,11 @@ class VSPromotionModel extends VSModelBackend
     public function removeObject($promotionId = 0, $object = null, $objectId = 0)
     {
         if (empty($promotionId) || empty($object)) {
-            throw new VSException(__METHOD__ . " - Coupon code id or object is empty");
+            throw new VSException(__METHOD__ . ' - Coupon code id or object is empty');
         }
 
         if (!is_object($object) && empty($objectId)) {
-            throw new VSException(__METHOD__ . " - Object id is empty");
+            throw new VSException(__METHOD__ . ' - Object id is empty');
         }
 
         if (is_object($object) && empty($objectId)) {
@@ -207,13 +207,13 @@ class VSPromotionModel extends VSModelBackend
 
         $objectName = VSModule::parseName($object);
         $result     = $this->massDelete(array(
-            $this->_prefixObject . "object_type"  => $objectName,
-            $this->_prefixObject . "object_id"    => $objectId,
-            $this->_prefixObject . "promotion_id" => $promotionId,
+            $this->_prefixObject . 'object_type'  => $objectName,
+            $this->_prefixObject . 'object_id'    => $objectId,
+            $this->_prefixObject . 'promotion_id' => $promotionId,
         ), $this->_tableObject);
 
         if ($result === false) {
-            throw new VSException(__METHOD__ . " - There was an error while deleting object");
+            throw new VSException(__METHOD__ . ' - There was an error while deleting object');
         }
     }
 
@@ -237,7 +237,7 @@ class VSPromotionModel extends VSModelBackend
         );
 
         if ($result === false) {
-            throw new VSException(__METHOD__ . " - There was an error while updating discount product for promotion");
+            throw new VSException(__METHOD__ . ' - There was an error while updating discount product for promotion');
         }
 
         $this->insert(
@@ -269,7 +269,7 @@ class VSPromotionModel extends VSModelBackend
         );
 
         if ($result === false) {
-            throw new VSException(__METHOD__ . " - There was an error while updating product quantity for promotion");
+            throw new VSException(__METHOD__ . ' - There was an error while updating product quantity for promotion');
         }
 
         $data = array(
@@ -294,7 +294,7 @@ class VSPromotionModel extends VSModelBackend
         // Check keyword length
         if (isset($filters['title'])) {
             $cleanKeyword = VSString::unicodeAlphaNumeric($filters['title']);
-            $noSpace      = VSString::replace($cleanKeyword, " ");
+            $noSpace      = VSString::replace($cleanKeyword, ' ');
             if (strlen($noSpace) < 3) {
                 throw new VSException(
                     'Từ khoá tìm kiếm phải có ít nhất 3 ký tự không bao gồm khoảng trắng và các ký tự đặc biệt',
@@ -302,7 +302,7 @@ class VSPromotionModel extends VSModelBackend
                 );
             }
 
-            $conditions[] = "(MATCH(p." . $this->_fieldPrefix . "title) AGAINST(" . $this->doQuote($cleanKeyword) . " IN NATURAL LANGUAGE MODE))";
+            $conditions[] = '(MATCH(p.' . $this->_fieldPrefix . 'title) AGAINST(' . $this->doQuote($cleanKeyword) . ' IN NATURAL LANGUAGE MODE))';
 
             unset($filters['title']);
             $isSearch = true;
@@ -325,26 +325,26 @@ class VSPromotionModel extends VSModelBackend
         $timeConditions = [];
         // Build condition if user input from
         if (null !== $from) {
-            $timeConditions[] = "(p." . $this->_fieldPrefix . "start>=" . $this->doQuote($from) .
-            " OR p." . $this->_fieldPrefix . "end>=" . $this->doQuote($from) .
-            " OR p." . $this->_fieldPrefix . "end='0000-00-00 00:00:00')";
+            $timeConditions[] = '(p.' . $this->_fieldPrefix . 'start>=' . $this->doQuote($from) .
+            ' OR p.' . $this->_fieldPrefix . 'end >= ' . $this->doQuote($from) .
+            ' OR p.' . $this->_fieldPrefix . 'end = '.$this->doQuote('0000-00-00 00:00:00');
         }
         // Build condition if user input to
         if (null !== $to) {
-            $timeConditions[] = "p." . $this->_fieldPrefix . "start<=" . $this->doQuote($to);
+            $timeConditions[] = 'p.' . $this->_fieldPrefix . 'start<=' . $this->doQuote($to);
         }
 
         // And if user input both
         if (null !== $from && null !== $to) {
-            $timeConditions[] = "((p." . $this->_fieldPrefix . "start>=" . $this->doQuote($from) .
-            " AND p." . $this->_fieldPrefix . "start<=" . $this->doQuote($to) .
-            ") OR (p." . $this->_fieldPrefix . "start<=" . $this->doQuote($from) .
-            " AND (p." . $this->_fieldPrefix . "end>=" . $this->doQuote($from) .
-            " OR p." . $this->_fieldPrefix . "end='0000-00-00 00:00:00')))";
+            $timeConditions[] = '((p.' . $this->_fieldPrefix . 'start >= ' . $this->doQuote($from) .'
+            AND p.' . $this->_fieldPrefix . 'start <= ' . $this->doQuote($to) .')
+            OR (p.' . $this->_fieldPrefix . 'start <= ' . $this->doQuote($from) .'
+            AND (p.' . $this->_fieldPrefix . 'end >= ' . $this->doQuote($from) .'
+            OR p.' . $this->_fieldPrefix . 'end = '.$this->doQuote('0000-00-00 00:00:00').'))';
         }
 
         if (!empty($timeConditions)) {
-            $conditions[] = "(" . VSString::implode(" AND ", $timeConditions) . ")";
+            $conditions[] = '(' . VSString::implode(' AND ', $timeConditions) . ')';
         }
 
         /**
@@ -352,36 +352,36 @@ class VSPromotionModel extends VSModelBackend
          */
         $hasCouponCodeJoin = false;
         if (!empty($filters['coupon_code'])) {
-            $conditions[]      = "cc." . $this->_prefixCouponCode . "code LIKE " . $this->doQuote("%" . $filters['coupon_code'] . "%");
+            $conditions[]      = 'cc.' . $this->_prefixCouponCode . 'code LIKE ' . $this->doQuote('%' . $filters['coupon_code'] . '%');
             $hasCouponCodeJoin = true;
             unset($filters['coupon_code']);
         }
 
         if (!empty($filters['coupon_code_type'])) {
-            $conditions[]      = "cc." . $this->_prefixCouponCode . "type=" . $filters['coupon_code_type'];
+            $conditions[]      = 'cc.' . $this->_prefixCouponCode . 'type=' . $filters['coupon_code_type'];
             $hasCouponCodeJoin = true;
             unset($filters['coupon_code_type']);
         }
 
-        $joinCouponCode = "";
+        $joinCouponCode = '';
         if (true === $hasCouponCodeJoin) {
-            $joinCouponCode = "LEFT JOIN " . $this->_tableCouponCode . " cc " .
-            "ON cc." . $this->_prefixCouponCode . "promotion_id=p." . $this->_primaryKey . " ";
+            $joinCouponCode = 'LEFT JOIN ' . $this->_tableCouponCode . ' cc ' .
+            'ON cc.' . $this->_prefixCouponCode . 'promotion_id=p.' . $this->_primaryKey . ' ';
         }
 
         /**
          * For sorting
          */
-        $order = "";
+        $order = '';
         if ($isSearch === false) {
             // Default sorting
-            $order = "ORDER BY " . $this->_primaryKey . " DESC";
+            $order = 'ORDER BY '.$this->_primaryKey . ' DESC';
             if (isset($filters['sort'])) {
                 $filters['sort'] = VSArray::removeNull($filters['sort']);
             }
 
             if (!empty($filters['sort'])) {
-                $order = "ORDER BY " . $this->_buildSortQuery($filters['sort']);
+                $order = $this->_buildSortQuery($filters['sort']);
             }
         }
         unset($filters['sort']);
@@ -405,10 +405,10 @@ class VSPromotionModel extends VSModelBackend
                 continue;
             }
 
-            $conditions[] = $this->_fieldPrefix . $key . "=" . $value;
+            $conditions[] = $this->_fieldPrefix . $key . '=' . $value;
         }
 
-        $sql .= $joinCouponCode . " WHERE " . VSString::implode(" AND ", $conditions) . " " . $order;
+        $sql .= $joinCouponCode . ' WHERE ' . VSString::implode(' AND ', $conditions) . ' ' . $order;
 
         $data       = $this->getPagingByCustomSQL($sql, $pageSize, $paging);
         $promotions = $this->parseEntities($data);

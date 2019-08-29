@@ -153,6 +153,7 @@ class VSPromotionInstall extends VSInstaller implements VSInstallerInterface
             ->addVersion('1.3.1')
                 ->addTable('promotions')
                     ->addColumn('product_list_type')->setTinyInt()->defaultValue(0)->addComment('Loại danh sách sản phẩm')
+                    ->addColumn('onepay_promotion_id')->setVarchar(64)->addComment('Mã khuyến mãi Onepay')
         ;
         parent::_init();
 

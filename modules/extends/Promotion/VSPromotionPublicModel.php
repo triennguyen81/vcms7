@@ -12,6 +12,7 @@ require_once __DIR__ . DS . 'Trait' . DS . 'VSModel.php';
 require_once __DIR__ . DS . 'Type' . DS . 'VSLoader' . PHP_EXT;
 require_once __DIR__ . DS . 'VSPromotionHandler' . PHP_EXT;
 require_once __DIR__ . DS . 'Exception' . DS . 'VSInvalidCouponCodeException' . PHP_EXT;
+require_once __DIR__ . DS . 'Exception' . DS . 'VSInvalidOnepayException' . PHP_EXT;
 
 class VSPromotionPublicModel extends VSModelPublic
 {
@@ -41,12 +42,15 @@ class VSPromotionPublicModel extends VSModelPublic
             throw new VSException('Bạn phải nhập vào mã khuyến mãi', 'promotion_coupon_code_emtpy');
         }
 
-        $sql = 'SELECT p.*, cc.* FROM ' . $this->_tableName . ' p ' .
-        'LEFT JOIN ' . $this->_tableCouponCode . ' cc ' .
-        'ON cc.' . $this->_prefixCouponCode . 'promotion_id = p.' . $this->_primaryKey . ' ' .
-        'WHERE p.' . $this->_fieldPrefix . 'status > 0 ' .
-        'AND BINARY cc.' . $this->_prefixCouponCode . 'code=' . $this->doQuote($code) . ' ' .
-        'ORDER BY ' . $this->_fieldPrefix . 'start DESC';
+        $sql = 'SELECT p.*, cc.* FROM ' . $this->_tableName . ' p
+            LEFT JOIN ' . $this->_tableCouponCode . ' cc
+            ON cc.' . $this->_prefixCouponCode . 'promotion_id = p.' . $this->_primaryKey . '
+            WHERE p.' . $this->_fieldPrefix . 'status > 0
+            AND cc.' . $this->_prefixCouponCode . 'code=' . $this->doQuote($code) . '
+            ORDER BY ' . $this->_fieldPrefix . 'start DESC';
+        // Save this later reference, don't know why it's case sensitive select
+        // 'AND BINARY cc.' . $this->_prefixCouponCode . 'code=' . $this->doQuote($code) . ' ' .
+
         $data = $this->query($sql);
 
         if (empty($data)) {
@@ -65,21 +69,7 @@ class VSPromotionPublicModel extends VSModelPublic
         return $promotion;
     }
 
-    public function validateCouponCode($code = '') {
-        // Empty coupon code
-        if (empty(VSString::trim($code))) {
-            throw new VSInvalidCouponCodeException('Bạn phải nhập vào mã khuyến mãi', 'promotion_coupon_code_empty');
-        }
-
-        // Get promotion by coupon code
-        $promotion = $this->getByCouponCode($code);
-        if (false === $promotion) {
-            throw new VSInvalidCouponCodeException(
-                'Mã khuyến mãi mà bạn sử dụng không hoạt động',
-                'promotion_coupon_code_disabled'
-            );
-        }
-
+    private function __validatePromotion(VSPromotionEntity $promotion) {
         // Check valid time
         $isValid = $promotion->isValidNow();
         if ($isValid !== true) {
@@ -114,6 +104,35 @@ class VSPromotionPublicModel extends VSModelPublic
                 'promotion_min_value_not_meet', $code, $minValueText
             );
         }
+    }
+
+    public function validateOnepay($promotionId = 0) {
+        if(empty($promotionId)) {
+            throw new VSInvalidOnepayException('Chương trình mà bạn áp dụng không tồn tại', 'promotion_onepay_not_existed');
+        }
+
+        $promotion = $this->getItem($promotionId);
+        $this->__validatePromotion($promotion);
+
+        return $promotion;
+    }
+
+    public function validateCouponCode($code = '') {
+        // Empty coupon code
+        if (empty(VSString::trim($code))) {
+            throw new VSInvalidCouponCodeException('Bạn phải nhập vào mã khuyến mãi', 'promotion_coupon_code_empty');
+        }
+
+        // Get promotion by coupon code
+        $promotion = $this->getByCouponCode($code);
+        if (false === $promotion) {
+            throw new VSInvalidCouponCodeException(
+                'Mã khuyến mãi mà bạn sử dụng không hoạt động',
+                'promotion_coupon_code_disabled'
+            );
+        }
+
+        $this->__validatePromotion($promotion);
 
         // Get coupon code
         $couponCode = $promotion->typeEntity();
@@ -242,8 +261,16 @@ class VSPromotionPublicModel extends VSModelPublic
         if(empty($promotions)) return;
 
         $sql = 'SELECT po.* FROM '. $this->_tableObject . ' po
+            RIGHT JOIN '.$this->_tableName.' pr
+                ON po.'.$this->_prefixObject.'promotion_id = pr.'.$this->_primaryKey.'
+            RIGHT JOIN '.$this->_tableProduct.' p
+                ON p.'.$this->_productPrefix.'id = po.'.$this->_prefixObject.'object_id
             WHERE po.' . $this->_prefixObject . 'promotion_id IN (' . VSString::implode(', ', VSArray::keys($promotions)) . ')' . '
-                AND po.' . $this->_prefixObject . 'object_type = ' . $this->doQuote('Product');
+                AND po.' . $this->_prefixObject . 'object_type = ' . $this->doQuote('Product').'
+                AND (
+                    (pr.'.$this->_fieldPrefix.'product_list_type = 0 AND '.$this->_prefixObject.'object_id IN('.VSString::implode(', ', VSArray::keys($products)).'))
+                    OR (pr.'.$this->_fieldPrefix.'product_list_type = 1 AND '.$this->_prefixObject.'object_id NOT IN('.VSString::implode(', ', VSArray::keys($products)).'))
+                    )';
         $data = $this->query($sql);
 
         if(empty($data)) return;
@@ -254,7 +281,28 @@ class VSPromotionPublicModel extends VSModelPublic
             $products[$row[$this->_prefixObject.'object_id']]
                 ->addPromotion($promotions[$row[$this->_prefixObject.'promotion_id']]);
         }
+    }
 
+    public function getActiveOnepay(VSDateTime $dt = null) {
+        if (null === $dt) {
+            return;
+        }
+
+        $sql = 'SELECT * FROM ' . $this->_tableName . ' pr
+            WHERE pr.' . $this->_fieldPrefix . 'start <= ' . $this->doQuote($dt->format(VSDateTime::DB_DATETIME)) . '
+                AND pr.' . $this->_fieldPrefix . 'end >= ' . $this->doQuote($dt->format(VSDateTime::DB_DATETIME)) . '
+                AND pr.' . $this->_fieldPrefix . 'status > 0
+                AND pr.'.$this->_fieldPrefix.'type = '.VSPromotionType::ONEPAY.'
+            ORDER BY ' . $this->_fieldPrefix . 'start DESC';
+        $data = $this->query($sql);
+
+        if (empty($data)) {
+            return false;
+        }
+
+        $promotions = $this->parseEntities($data);
+
+        return $promotions;
     }
 
     public function getActivePublicCouponCodes(VSDateTime $dt = null)
@@ -297,12 +345,15 @@ class VSPromotionPublicModel extends VSModelPublic
 
         $sql = 'SELECT po.*, pr.* FROM ' . $this->_tableName . ' pr
             RIGHT JOIN ' . $this->_tableObject . ' po
-                ON ' . $this->_prefixObject . 'promotion_id=' . $this->_primaryKey . '
+                ON ' . $this->_prefixObject . 'promotion_id = ' . $this->_primaryKey . '
             WHERE pr.' . $this->_fieldPrefix . 'start <= ' . $this->doQuote($timestamp) . '
                 AND pr.' . $this->_fieldPrefix . 'end >= ' . $this->doQuote($timestamp) . '
                 AND pr.' . $this->_fieldPrefix . 'status > 0
-                AND po.' . $this->_prefixObject . 'object_id IN (' . VSString::implode(', ', VSArray::keys($products)) . ')' . '
                 AND po.' . $this->_prefixObject . 'object_type = ' . $this->doQuote('Product') . '
+                AND (
+                    (pr.'.$this->_fieldPrefix.'product_list_type = 0 AND po.' . $this->_prefixObject . 'object_id IN (' . VSString::implode(', ', VSArray::keys($products)) . ')' . ')
+                    OR (pr.'.$this->_fieldPrefix.'product_list_type = 1 AND po.' . $this->_prefixObject . 'object_id NOT IN (' . VSString::implode(', ', VSArray::keys($products)) . ')' . ')
+                )
             ORDER BY ' . $this->_fieldPrefix . 'start DESC';
         $data = $this->query($sql);
 

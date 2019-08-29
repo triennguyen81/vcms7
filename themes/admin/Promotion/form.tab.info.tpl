@@ -16,7 +16,7 @@
                         <div class="input-group-addon">
                             <i class="fa fa-calendar"></i>
                         </div>
-                        <input {% if promotion is defined %}value="{{ promotion.getStart|date('d/m/Y') }}" {% endif %}type="text" name="start_date" class="daterange-picker form-control" placeholder="{{ SETTING.s('datetime_date_format'," dd/mm/yyyy ") }}" />
+                        <input autocomplete="off" {% if promotion is defined %}value="{{ promotion.getStart|date('d/m/Y') }}" {% endif %}type="text" name="start_date" class="daterange-picker form-control" placeholder="{{ SETTING.s('datetime_date_format'," dd/mm/yyyy ") }}" />
                     </div>
                 </div>
                 <div class="form-group col-md-6">
@@ -25,7 +25,7 @@
                         <div class="input-group-addon">
                             <i class="fa fa-calendar"></i>
                         </div>
-                        <input {% if promotion is defined %}value="{{ promotion.getEnd|date('d/m/Y') }}" {% endif %}type="text" name="end_date" class="daterange-picker form-control" placeholder="{{ SETTING.s('datetime_date_format'," dd/mm/yyyy ") }}" />
+                        <input autocomplete="off" {% if promotion is defined %}value="{{ promotion.getEnd|date('d/m/Y') }}" {% endif %}type="text" name="end_date" class="daterange-picker form-control" placeholder="{{ SETTING.s('datetime_date_format'," dd/mm/yyyy ") }}" />
                     </div>
                 </div>
             </div>
@@ -35,7 +35,7 @@
                         <div class="input-group-addon">
                             <i class="fa fa-clock-o"></i>
                         </div>
-                        <input {% if promotion.getId %}value="{{ promotion.getStart|date('H:i') }}" {% endif %}type="text" name="start_time" class="timepicker form-control" />
+                        <input autocomplete="off" {% if promotion.getId %}value="{{ promotion.getStart|date('H:i') }}" {% endif %}type="text" name="start_time" class="timepicker form-control" />
                     </div>
                 </div>
                 <div class="form-group col-md-6">
@@ -43,7 +43,7 @@
                         <div class="input-group-addon">
                             <i class="fa fa-clock-o"></i>
                         </div>
-                        <input {% if promotion.getId %}value="{{ promotion.getEnd|date('H:i') }}" {% endif %}type="text" name="end_time" class="timepicker form-control" />
+                        <input autocomplete="off" {% if promotion.getId %}value="{{ promotion.getEnd|date('H:i') }}" {% endif %}type="text" name="end_time" class="timepicker form-control" />
                     </div>
                 </div>
             </div>
@@ -94,6 +94,11 @@
                 {% endif %}
                 {% endfor %}
             </select>
+        </div>
+        <div class="form-group col-md-3" id="onepay-promotion-id">
+            <label>Mã Onepay Promotion</label>
+            <input value="{{ promotion.getOnepayPromotionId }}" name="onepay_promotion_id" type="text" class="form-control">
+            <p class="help-block">Cung cấp bởi ONEPAY</p>
         </div>
         <div class="form-group col-md-3" id="coupon-code-type"{% if promotion.getType != constant("VSPromotionType::COUPON_CODE") and promotion is defined %} style="display:none;"{% endif %}>
             <label>{% lang promotion_coupon_code_type = 'Loại mã khuyến mãi' %}</label>
@@ -154,7 +159,7 @@
                     <label>{% lang promotion_applying_users = 'Thành viên nhận ưu đãi' %}</label>
                 </div>
                 <div class="col-md-9">
-                    <button id="add-users" data-url="{{ BASE_URL }}user/selectList&containerId=user-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="btn btn-info">{% lang promotion_choose_user_btn = 'Chọn thành viên' %}</button>
+                    <button id="add-users" data-url="{{ BASE_URL }}user/selectList&userContainerId=user-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="btn btn-info">{% lang promotion_choose_user_btn = 'Chọn thành viên' %}</button>
                 </div>
                 <div class="col-md-12" id="user-list">
                     {% if promotion.getId %}

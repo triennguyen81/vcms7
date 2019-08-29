@@ -231,8 +231,8 @@ class VSPromotionCouponCodeModel extends VSModelBackend
             throw new VSException(__METHOD__ . " - Promotion id is empty to add coupon code");
         }
 
-        // $data['code'] = VSString::toUpper($data['code']);
-
+        // Coupon code is alway display as upper case
+        $data['code'] = VSString::toUpper($data['code']);
         $codeId = parent::add($data);
         // Add limit for coupon code
         $this->addLimit($codeId, $data);

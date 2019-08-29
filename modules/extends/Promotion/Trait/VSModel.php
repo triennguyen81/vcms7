@@ -40,8 +40,8 @@ trait VSPromotionModelTrait
     {
         parent::__construct();
         $this->_entity           = VSEntity::getInstance()->load($this, 'VSPromotionEntity');
-        $this->modelCouponCode = VSModel::load($this, "CouponCode/");
-        $this->modelQuantity   = VSModel::load($this, "Quantity/");
+        $this->modelCouponCode = VSModel::load($this, 'CouponCode/');
+        $this->modelQuantity   = VSModel::load($this, 'Quantity/');
     }
 
     /**
@@ -190,7 +190,7 @@ trait VSPromotionModelTrait
 
         $data = $this->query($sql, [$promotion->getId(), 'User']);
 
-        $modelUser = VSModel::load("User");
+        $modelUser = VSModel::load('User');
         foreach ($data as $row) {
             $user = $modelUser->parseEntity($row);
             $promotion->addUser($user);

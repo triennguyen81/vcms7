@@ -34,6 +34,34 @@ class VSPromotionPublicController extends VSControllerPublic
         $this->modelProduct    = VSModel::load('Product');
     }
 
+    public function removeOnepay() {
+        VSPromotionHandler::getInstance()->clearOnepay();
+        VSAlert::setSuccess(
+            $this->lang->t('promotion_clear_onepay_success', 'Khuyến mãi Onepay đã được bỏ áp dụng cho đơn hàng của bạn')
+        );
+        VSRedirect::to($this->request->referrer());
+    }
+
+    public function applyOnepay() {
+        $promotionId = $this->request->vs(2);
+
+        try {
+            VSPromotionHandler::getInstance()->applyOnepay($promotionId);
+            VSAlert::setSuccess(
+                $this->lang->t('promotion_apply_onepay_success', 'Giỏ hàng của bạn áp dụng chương trình khuyến mãi Onepay thành công')
+            );
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+        }
+        catch(VSInvalidOnepayException $e) {
+            VSAlert::setError($e->message());
+        }
+
+
+        VSRedirect::to($this->request->referrer());
+    }
+
     /**
      * Action process coupon code using.
      */
@@ -45,15 +73,15 @@ class VSPromotionPublicController extends VSControllerPublic
             $couponCode = VSPromotionHandler::getInstance()->applyCouponCode($code);
 
             VSAlert::setSuccess(sprintf($this->lang->t('promotion_use_private_coupon_code', 'Bạn đã sử dụng mã %s cho giỏ hàng'), $couponCode->getCode()));
-            VSRedirect::to($this->request->referrer());
         } catch (VSUnauthenticatedUserException $e) {
             VSAlert::setError($e->message());
             VSSession::set('login_return', $this->request->referrer());
             VSRedirect::to('user/login');
         } catch (VSInvalidCouponCodeException $e) {
             VSAlert::setError($e->message());
-            VSRedirect::to($this->request->referrer());
         }
+
+        VSRedirect::to($this->request->referrer());
     }
 
     private function __checkLogin($return = '')

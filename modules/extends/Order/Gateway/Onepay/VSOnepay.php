@@ -154,9 +154,23 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
         $amount = intval($amount * 100); // Convert for onepay
 
         $responseAmount = intval($this->null2unknown($responseData['vpc_Amount']));
-        if ($amount != $responseAmount
-            && empty(VSSetting::s('payment_gateway_onepay_enable_promotion', 0))) {
-            throw new VSException('Số tiền bạn đã thanh toán không trùng khớp với hoá đơn', 'order_paid_amount_not_match');
+        if (empty(VSSetting::s('payment_gateway_onepay_enable_promotion', 0))) {
+            if ($amount != $responseAmount) {
+                throw new VSException('Số tiền bạn đã thanh toán không trùng khớp với hoá đơn', 'order_paid_amount_not_match');
+            }
+        } else {
+            $responseAmount = intval($this->null2unknown($responseData['vpc_OrderAmount']));
+            $promotionHandler = VSPromotionHandler::getInstance();
+            if($promotionHandler->hasOnePay()) {
+                $cart     = VSModel::load('Cart')->get();
+                $products = VSModel::load('Product')->getByIds($cart->productIds());
+                $cart->addProducts($products);
+                $cart->calculateTotal();
+                $onepayDiscountAmount = $promotionHandler->totalDiscountByOnepay($cart) * 100;
+                if($responseAmount != $amount && $responseAmount != ($amount - $onepayDiscountAmount)) {
+                    throw new VSException('Số tiền bạn đã thanh toán không trùng khớp với hoá đơn', 'order_paid_amount_not_match');
+                }
+            }
         }
 
         // $receiptNo = $this->null2unknown($responseData['vpc_ReceiptNo']);
@@ -381,8 +395,17 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
 
         $md5HashData = '';
 
-        if (VSSetting::s('payment_gateway_onepay_enable_promotion', 0)) {
+        $promotionHandler = VSPromotionHandler::getInstance();
+        if ($promotionHandler->hasOnePay()) {
             $postData['vpc_Promotion_List'] = VSSetting::s('payment_gateway_onepay_pr_default_promotion_pids', 'A57A96B7390309AD9FC02D4824C43B56');
+            // $postData['vpc_Promotion_List'] = $promotionHandler->getOnepay()->getOnepayPromotionId();
+
+            $cart     = VSModel::load('Cart')->get();
+            $products = VSModel::load('Product')->getByIds($cart->productIds());
+            $cart->addProducts($products);
+            $cart->calculateTotal();
+            $postData['vpc_Promotion_Amount_List'] = $amount - ($promotionHandler->totalDiscountByOnepay($cart) * 100);
+            // ddd($postData);
         }
 
         ksort($postData);
@@ -454,7 +477,8 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
     {
         switch ($type) {
             case 'intl':
-                if (VSSetting::s('payment_gateway_onepay_enable_promotion', 0)) {
+                $promotionHandler = VSPromotionHandler::getInstance();
+                if ($promotionHandler->hasOnePay()) {
                     // When enable Onepay promotion
                     $URL = VSSetting::s('payment_gateway_onepay_intl_pr_url', 'https://mtf.onepay.vn/promotion/vpcpr.op') . '?';
                 } else {

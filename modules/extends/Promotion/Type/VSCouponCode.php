@@ -13,11 +13,12 @@
 class VSPromotionCouponCodeType
 {
     /**
-     * Private coupon code type are codes that go together with selected users.
+     * Private coupon codes can just be used by selected users.
      * Only users selected can use it and use once time.
      * @var integer
      */
     const PRIVATE_CODE = 1;
+
     /**
      * Public multi code type are codes that can be used by any user. This type has some
      * followings criterias:

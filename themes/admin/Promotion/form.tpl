@@ -16,6 +16,7 @@
     text-align: center;
     font-size: 20px;
     font-weight: bold;
+    text-transform: uppercase;
 }
 
 </style>

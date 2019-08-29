@@ -1,7 +1,7 @@
 <?php
 /**
  * Class VSInvalidCouponCodeException
- * @category Library
+ * @category Module
  * @package Promotion
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
