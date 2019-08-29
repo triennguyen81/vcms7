@@ -123,6 +123,9 @@ class VSHospitalPublicController extends VSControllerPublic
             $examReports     = $modalExamReport->getByPatient($patient, [
                 'paging' => true,
             ]);
+            if (empty($patient)) {
+                $patient['user'] = $user;
+            }
         } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
@@ -153,7 +156,7 @@ class VSHospitalPublicController extends VSControllerPublic
     public function postBooking()
     {
         $postData = $this->request->post();
-        $valids = [
+        $valids   = [
             'first_name' => 'required',
             'birthday'   => 'required',
             'gender'     => 'required',
@@ -163,11 +166,11 @@ class VSHospitalPublicController extends VSControllerPublic
             'auth_code'  => 'required',
         ];
 
-        if(VSSetting::s('hospital_booking_require_lastname', 0)) {
-            $valid['last_name']  = 'required';
+        if (VSSetting::s('hospital_booking_require_lastname', 0)) {
+            $valid['last_name'] = 'required';
         }
 
-        $data     = $this->validate->run($this->request->post(), $valids);
+        $data = $this->validate->run($this->request->post(), $valids);
 
         $errors = $this->validate->getErrors($this);
 
@@ -202,7 +205,7 @@ class VSHospitalPublicController extends VSControllerPublic
 
                 $modelBooking->start();
                 $data['status'] = VSBookingStatus::NOT_VIEWED;
-                $bookingId = $modelBooking->add($data);
+                $bookingId      = $modelBooking->add($data);
                 $modelBooking->end();
 
                 if (VSSetting::s('hospital_booking_notify_admin_by_email', 1)) {
@@ -225,37 +228,39 @@ class VSHospitalPublicController extends VSControllerPublic
         }
     }
 
-    public function _notifyAdmin($bookingId) {
-        if(empty($bookingId)) return;
+    public function _notifyAdmin($bookingId)
+    {
+        if (empty($bookingId)) {
+            return;
+        }
 
         $modelBooking = VSModel::load($this->model, 'Booking');
-        $booking = $modelBooking->getItem($bookingId);
+        $booking      = $modelBooking->getItem($bookingId);
 
         // Send notification to admin email
         $mail = VSMail::getInstance();
         // This for make custom sender for specific module
-        if(!empty(VSSetting::s('hospital_booking_admin_email', ''))) {
+        if (!empty(VSSetting::s('hospital_booking_admin_email', ''))) {
             $toEmail = VSSetting::s('hospital_booking_admin_email', '');
 
             $toName = '';
-            if(!empty(VSSetting::s('hospital_booking_admin_name', '')))  {
+            if (!empty(VSSetting::s('hospital_booking_admin_name', ''))) {
                 $toName = VSSetting::s('hospital_booking_admin_name', '');
             }
-        }
-        else {
+        } else {
             $toEmail = VSSetting::s('email_admin_address', 'tech@vietsol.net');
-            $toName = VSSetting::s('email_admin_name', 'VS System Adminstrator');
+            $toName  = VSSetting::s('email_admin_name', 'VS System Adminstrator');
         }
 
         $mail->addTo($toEmail, $toName);
         // Just for developer debug
-        if(DEBUG) {
+        if (DEBUG) {
             $toDevEmail = VSSetting::s('email_dev_address', 'tech@vietsol.net');
-            $toDevName = VSSetting::s('email_dev_name', 'VS System Adminstrator');
+            $toDevName  = VSSetting::s('email_dev_name', 'VS System Adminstrator');
             $mail->addCc($toDevEmail, $toDevName);
         }
 
-        $subject = $this->lang->t('hospital_booking_email_notify_subject', 'Đặt lịch khám từ website').' '.VSSetting::s('global_website_name', 'Viet Solution');
+        $subject = $this->lang->t('hospital_booking_email_notify_subject', 'Đặt lịch khám từ website') . ' ' . VSSetting::s('global_website_name', 'Viet Solution');
         $mail->setSubject($subject);
         $mail->setMessage($this->view->render('Hospital/booking.email.notify.admin', [
             'booking' => $booking,
@@ -329,6 +334,7 @@ class VSHospitalPublicController extends VSControllerPublic
 
         $doctors = $this->modelDoctor->getAll([
             'name' => $name,
+            'paging' => true,
         ]);
 
         VSFileHandler::requestFeatured('Hospital_doctor', VSarray::keys($doctors));
@@ -394,7 +400,7 @@ class VSHospitalPublicController extends VSControllerPublic
         $rootCategory = VSArray::shift($categories);
 
         $filters['paging'] = true;
-        $doctors = $this->modelDoctor->getAll($filters);
+        $doctors           = $this->modelDoctor->getAll($filters);
 
         VSFileHandler::requestFeatured('Hospital_doctor', VSarray::keys($doctors));
 
