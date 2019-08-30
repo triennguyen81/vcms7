@@ -333,7 +333,7 @@ class VSHospitalPublicController extends VSControllerPublic
         $rootCategory = VSArray::shift($categories);
 
         $doctors = $this->modelDoctor->getAll([
-            'name' => $name,
+            'name'   => $name,
             'paging' => true,
         ]);
 
@@ -342,6 +342,7 @@ class VSHospitalPublicController extends VSControllerPublic
         $this->view->render('Hospital/doctors', [
             'categories' => $categories,
             'doctors'    => $doctors,
+            'name'       => $name,
         ]);
     }
 
