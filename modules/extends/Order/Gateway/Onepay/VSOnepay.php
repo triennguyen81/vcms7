@@ -159,7 +159,6 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
                 throw new VSException('Số tiền bạn đã thanh toán không trùng khớp với hoá đơn', 'order_paid_amount_not_match');
             }
         } else {
-            $responseAmount = intval($this->null2unknown($responseData['vpc_OrderAmount']));
             $promotionHandler = VSPromotionHandler::getInstance();
             if($promotionHandler->hasOnePay()) {
                 $cart     = VSModel::load('Cart')->get();
@@ -203,7 +202,9 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
                 }
 
                 $order->setNote(VSString::implode($notes, '<br />'));
-                $order->setTotal($responseAmount / 100);
+
+                $orderTotal = $responseAmount/100 - $order->getShippingFee();
+                $order->setTotal($orderTotal);
             }
 
         }
@@ -397,8 +398,8 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
 
         $promotionHandler = VSPromotionHandler::getInstance();
         if ($promotionHandler->hasOnePay()) {
-            $postData['vpc_Promotion_List'] = VSSetting::s('payment_gateway_onepay_pr_default_promotion_pids', 'A57A96B7390309AD9FC02D4824C43B56');
-            // $postData['vpc_Promotion_List'] = $promotionHandler->getOnepay()->getOnepayPromotionId();
+            // $postData['vpc_Promotion_List'] = VSSetting::s('payment_gateway_onepay_pr_default_promotion_pids', 'A57A96B7390309AD9FC02D4824C43B56');
+            $postData['vpc_Promotion_List'] = $promotionHandler->getOnepay()->getOnepayPromotionId();
 
             $cart     = VSModel::load('Cart')->get();
             $products = VSModel::load('Product')->getByIds($cart->productIds());

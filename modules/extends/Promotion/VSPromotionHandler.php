@@ -264,9 +264,9 @@ class VSPromotionHandler
     public function loadActiveOnepay()
     {
         // Currently just hard code for Wednesday
-        if (date('N') != 4) {
-            return $this;
-        }
+        // if (date('N') != 5) {
+        //     return $this;
+        // }
 
         $promotions = $this->modelPromotion->getActiveOnepay(VSDateTime::create());
         foreach ($promotions as $promotion) {
@@ -321,6 +321,7 @@ class VSPromotionHandler
     public function clear()
     {
         $this->clearInputCouponCodes();
+        $this->clearOnepay();
         VSSession::forget(self::PROMOTION_LOG_KEY);
     }
 
