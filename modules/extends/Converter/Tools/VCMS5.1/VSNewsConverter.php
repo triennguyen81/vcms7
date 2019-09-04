@@ -226,7 +226,7 @@ class VSNewsConverter extends VSModelBackend
             }
 
             if (!empty($categoryId)) {
-                $modelCategoryObject->addToItem([$categoryId], $article);
+                $modelCategoryObject->addItems([$categoryId], $article);
             }
         }
 

@@ -171,7 +171,7 @@ class VSForumPublicController extends VSControllerPublic
                 $modelCategory = VSModel::load('Category');
                 $modelCategoryObject = VSModel::load($modelCategory,"Object");
                 $categoryIds   = $data['topics_categories'];
-                $modelCategoryObject->addToItem('Forum', $topicId, $categoryIds);
+                $modelCategoryObject->addItems('Forum', $topicId, $categoryIds);
 
                 VSAlert::setSuccess($this->lang->t('topics_post_success', "Đăng chủ đề mới thành công! Admin sẽ xét duyệt và hiển thị chủ đề của bạn."));
                 VSRedirect::to($data['return']);

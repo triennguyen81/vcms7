@@ -460,7 +460,7 @@ class VSControllerBackend extends VSController
                             $modelCategoryObject->removeFromItem($obj, $obj->getId(), $cateId);
                         }
 
-                        $modelCategoryObject->addToItem($postData['categories'], $obj);
+                        $modelCategoryObject->addItems($postData['categories'], $obj);
                     }
 
                     VSAlert::setSuccess($this->lang->t('global_multi_add_cates_success', 'Thêm danh mục vào các đối tượng thành công.'));
@@ -481,7 +481,7 @@ class VSControllerBackend extends VSController
 
                     if ($modelCategoryObject->removeObjects($objects)) {
                         foreach ($objects as $obj) {
-                            $modelCategoryObject->addToItem($postData['categories'], $obj);
+                            $modelCategoryObject->addItems($postData['categories'], $obj);
                         }
 
                         VSAlert::setSuccess($this->lang->t('global_multi_edit_cates_success', 'Thay đổi danh mục của các đối tượng đã chọn thành công.'));
