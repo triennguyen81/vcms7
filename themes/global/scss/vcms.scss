@@ -8,6 +8,7 @@
 
 .menu-message { margin: 20px 0; }
 
+$color-google: #ea4335;
 $color-facebook: #3B5998;
 $color-instagram: #C13584;
 $color-twitter: #1da1f2;
@@ -17,15 +18,17 @@ $color-skype: #00AFF0;
 $color-pinterest: #c8232c;
 $color-reddit: #FF4301;
 
-.bgcolor-facebook, .bgcolor-hover-facebook:hover { background: $color-facebook; color: #fff; }
-.bgcolor-instagram, .bgcolor-hover-instagram:hover { background: $color-instagram; color: #fff; }
-.bgcolor-youtube, .bgcolor-hover-youtube:hover { background: $color-youtube; color: #fff; }
-.bgcolor-twitter, .bgcolor-hover-twitter:hover { background: $color-twitter; color: #fff; }
-.bgcolor-linkedin, .bgcolor-hover-linkedin:hover { background: $color-linkedin; color: #fff; }
-.bgcolor-skype, .bgcolor-hover-skype:hover { background: $color-skype; color: #fff; }
-.bgcolor-pinterest, .bgcolor-hover-pinterest:hover { background: $color-pinterest; color: #fff; }
-.bgcolor-reddit, .bgcolor-hover-reddit:hover { background: $color-reddit; color: #fff; }
+.bgcolor-google, .bgcolor-hover-google:hover { background: $color-google; color: #fff; border: 1px solid transparent; }
+.bgcolor-facebook, .bgcolor-hover-facebook:hover { background: $color-facebook; color: #fff; border: 1px solid transparent; }
+.bgcolor-instagram, .bgcolor-hover-instagram:hover { background: $color-instagram; color: #fff; border: 1px solid transparent; }
+.bgcolor-youtube, .bgcolor-hover-youtube:hover { background: $color-youtube; color: #fff; border: 1px solid transparent; }
+.bgcolor-twitter, .bgcolor-hover-twitter:hover { background: $color-twitter; color: #fff; border: 1px solid transparent; }
+.bgcolor-linkedin, .bgcolor-hover-linkedin:hover { background: $color-linkedin; color: #fff; border: 1px solid transparent; }
+.bgcolor-skype, .bgcolor-hover-skype:hover { background: $color-skype; color: #fff; border: 1px solid transparent; }
+.bgcolor-pinterest, .bgcolor-hover-pinterest:hover { background: $color-pinterest; color: #fff; border: 1px solid transparent; }
+.bgcolor-reddit, .bgcolor-hover-reddit:hover { background: $color-reddit; color: #fff; border: 1px solid transparent; }
 
+.bgcolor-google:hover { background: #fff; color: $color-google; border: 1px solid $color-google; }
 .bgcolor-facebook:hover { background: #fff; color: $color-facebook; border: 1px solid $color-facebook; }
 .bgcolor-instagram:hover { background: #fff; color: $color-instagram; border: 1px solid $color-instagram; }
 .bgcolor-youtube:hover { background: #fff; color: $color-youtube; border: 1px solid $color-youtube; }
@@ -35,6 +38,7 @@ $color-reddit: #FF4301;
 .bgcolor-pinterest:hover { background: #fff; color: $color-pinterest; border: 1px solid $color-pinterest; }
 .bgcolor-reddit:hover { background: #fff; color: $color-reddit; border: 1px solid $color-reddit; }
 
+.color-google, .color-hover-google:hover { color: $color-google !important; }
 .color-facebook, .color-hover-facebook:hover { color: $color-facebook !important; }
 .color-instagram, .color-hover-instagram:hover { color: $color-instagram !important; }
 .color-youtube, .color-hover-youtube:hover { color: $color-youtube !important; }

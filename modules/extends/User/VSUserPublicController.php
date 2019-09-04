@@ -46,7 +46,7 @@ class VSUserPublicController extends VSControllerPublic
     {
         if (!$user = $this->model->getLoggedIn()) {
             // Login return URL
-            VSSession::set('login_return', $this->request->vs());
+            VSUserLoginHandler::set('return', $this->request->vs());
             VSAlert::setError($this->lang->t('user_must_login', 'Bạn phải đăng nhập để thực hiện chức năng yêu cầu'));
             VSRedirect::to('user/login');
         }

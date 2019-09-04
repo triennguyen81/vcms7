@@ -41,8 +41,7 @@ class VSCartPublicController extends VSControllerPublic
     public function index()
     {
         $cart     = $this->model->get();
-        $products = $this->modelProduct->getByIds($cart->productIds());
-        $cart->addProducts($products);
+        $products = $cart->loadProducts();
         //add max value for quantity can edit in admin mode, default 20
         $maxQuantity = VSSetting::s('cart_quantity_product_limit', 20);
         $vars        = array(
@@ -53,7 +52,6 @@ class VSCartPublicController extends VSControllerPublic
         if (empty($cart->items())) {
             VSAlert::setSuccess($this->lang->t('cart_empty_message', 'Giỏ hàng của bạn hiện tại đang rỗng, vui lòng mua hàng trước khi quay lại trang này'));
             VSRedirect::to($this->request->vs(2));
-
         }
 
         try {
@@ -194,8 +192,8 @@ class VSCartPublicController extends VSControllerPublic
             // Add to cart
             $cartItem   = $this->model->add($product, $quantity, $productItems);
             $successMsg = VSString::format(
-                $this->lang->t('cart_add_product_success', 'Thêm sản phẩm <b>%s</b> vào giỏ hàng thành công.'),
-                $product->getTitle()
+                $this->lang->t('cart_add_product_success', 'Thêm <b>%d x %s</b> vào giỏ hàng thành công.'),
+                $quantity, $product->getTitle()
             );
             // Trigger post add to cart
             VSEvent::deprecated('cart/postAdd', [
@@ -302,7 +300,7 @@ class VSCartPublicController extends VSControllerPublic
                 'method' => __METHOD__,
                 'line' => __FILE__.','.__LINE__
             ]);
-            
+
             VSEvent::trigger('cart/removeItem');
 
             // Clear all cart data if there is no item
