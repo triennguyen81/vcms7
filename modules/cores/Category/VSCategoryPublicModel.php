@@ -11,7 +11,7 @@
 
 require_once 'Trait/VSModel.php';
 
-class VSCategoryPublicModel extends VSCategory
+class VSCategoryPublicModel extends VSBinaryTree
 {
     private static $__instance = null;
 
