@@ -255,7 +255,7 @@ class VSProductConverter extends VSModelBackend
             }
 
             if (!empty($categoryId)) {
-                $modelCategoryObject->addToItem([$categoryId], $product);
+                $modelCategoryObject->addItems([$categoryId], $product);
             }
 
             $modelProduct->end();

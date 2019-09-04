@@ -70,7 +70,7 @@ class VSCategoryObjectModel extends VSModelBackend
      * @param $categoryIds (array) - array of categories' id.
      * @return boolean.
      */
-    public function addToItem($categoryIds = [], $object = null, $objectId = 0)
+    public function addItems($categoryIds = [], $object = null, $objectId = 0)
     {
         // If categories' ids is empty, nothing to do next
         if (empty($categoryIds)) {

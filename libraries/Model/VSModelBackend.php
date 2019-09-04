@@ -131,7 +131,7 @@ class VSModelBackend extends VSModel
 
             $categoryIds = $data[$this->_fieldPrefix . 'categories'];
             $this->_entity->addParentIds($categoryIds);
-            $modelCategoryObject->addToItem($categoryIds, $this->_entity);
+            $modelCategoryObject->addItems($categoryIds, $this->_entity);
         }
 
         if ($options['add_file'] && !empty($data['files'])) {
@@ -248,7 +248,7 @@ class VSModelBackend extends VSModel
 
             $categoryIds = $data[$this->_fieldPrefix . 'categories'];
             $this->_entity->addParentIds($categoryIds);
-            $modelCategoryObject->addToItem($categoryIds, $this->_entity);
+            $modelCategoryObject->addItems($categoryIds, $this->_entity);
         }
 
         if ($options['add_file'] && !empty($data['files'])) {

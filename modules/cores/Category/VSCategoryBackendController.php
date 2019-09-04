@@ -120,7 +120,7 @@ class VSCategoryBackendController extends VSControllerBackend
             $objectId   = $this->request->post('id');
 
             $modelCategoryObject = VSModel::load($this->model, 'Object');
-            $modelCategoryObject->addToItem([$categoryId], $object, $objectId);
+            $modelCategoryObject->addItems([$categoryId], $object, $objectId);
         });
     }
 
