@@ -76,6 +76,7 @@ trait VSCategoryModelTrait
         }
 
         $moduleName = VSString::replace(VSModule::parseName($arg), '@');
+
         if (isset($this->_moduleCategories[$moduleName])) {
             return $this->_moduleCategories[$moduleName];
         }
