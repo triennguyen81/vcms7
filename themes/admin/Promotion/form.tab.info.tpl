@@ -163,10 +163,10 @@
                 </div>
                 <div class="col-md-12" id="user-list">
                     {% if promotion.getId %}
-                        {% set items = promotion.users %}
+                        {% set listUsers = promotion.users %}
                         {% set objectId = promotion.getId %}
                     {% else %}
-                        {% set items = users %}
+                        {% set listUsers = users %}
                     {% endif %}
                     {% include 'User/list.users.tpl' %}
                 </div>
