@@ -9,7 +9,6 @@
  * @since VCMS 7.5, Mail 1.0
  */
 
-
 use PHPMailer\PHPMailer\Exception as PHPMailerException;
 use PHPMailer\PHPMailer\PHPMailer;
 
@@ -53,7 +52,7 @@ class VSMail
     protected $_bcc = [];
 
     protected $_subject = '';
-    protected $_body = '';
+    protected $_body    = '';
     protected $_altBody = '';
 
     /**
@@ -106,6 +105,7 @@ class VSMail
         $this->_mailer->Password   = VSSetting::s('email_smtp_password', 'password'); // SMTP password
         $this->_mailer->SMTPSecure = VSSetting::s('email_smtp_encryption', 'tls'); // Enable TLS encryption, `ssl` also accepted
         $this->_mailer->Port       = VSSetting::s('email_smtp_port', '587'); // TCP port to connect to
+
         // Set default sender information
         $this->setFrom(VSSetting::s('email_admin_address', 'tech@vietsol.net'), VSSetting::s('email_admin_name', 'VS System Adminstrator'));
         // Set default content
@@ -146,11 +146,11 @@ class VSMail
         $this->_to          = [];
         $this->_cc          = [];
         $this->_bcc         = [];
-        $this->_replyTo = [];
+        $this->_replyTo     = [];
         $this->_headers     = [];
         $this->_subject     = '';
-        $this->_body     = '';
-        $this->_altBody = '';
+        $this->_body        = '';
+        $this->_altBody     = '';
         $this->_attachments = [];
         // $this->_uid         = $this->getUniqueId();
 
@@ -444,7 +444,8 @@ class VSMail
     /**
      * Deprecated.
      */
-    public function setCc($email = '', $name = '') {
+    public function setCc($email = '', $name = '')
+    {
         VSException::deprecated(__METHOD__, 'VSMail::addCc()');
     }
 
@@ -454,8 +455,11 @@ class VSMail
      * @param  string $name
      * @return VSMail
      */
-    public function addCc($email = '', $name = '') {
-        if (empty($email) || false === self::filterAddress()) return;
+    public function addCc($email = '', $name = '')
+    {
+        if (empty($email) || false === self::filterAddress()) {
+            return;
+        }
 
         $this->_cc[] = [
             'email' => $this->filterAddress($email),
@@ -471,8 +475,11 @@ class VSMail
      * @param  string $name
      * @return VSMail
      */
-    public function addReplyTo($email = '', $name = '') {
-        if (empty($email) || false === $this->filterAddress($email)) return;
+    public function addReplyTo($email = '', $name = '')
+    {
+        if (empty($email) || false === $this->filterAddress($email)) {
+            return;
+        }
 
         $this->_replyTo[] = [
             'email' => $this->filterAddress($email),
@@ -485,7 +492,8 @@ class VSMail
     /**
      * Deprecated from version 7.5, VSMail 1.1
      */
-    public function setTo($email = '', $name = '') {
+    public function setTo($email = '', $name = '')
+    {
         VSException::deprecated(__METHOD__, 'VSMail::addTo');
     }
 
@@ -495,8 +503,11 @@ class VSMail
      * @param  string $name
      * @return VSMail
      */
-    public function addTo($email = '', $name = '') {
-        if (empty($email) || false === $this->filterAddress($email)) return;
+    public function addTo($email = '', $name = '')
+    {
+        if (empty($email) || false === $this->filterAddress($email)) {
+            return;
+        }
 
         $this->_to[] = [
             'email' => $this->filterAddress($email),
@@ -536,18 +547,22 @@ class VSMail
         }
 
         try {
+            //echo "string";exit();
             // Add to address from array to
             foreach ($this->_to as $to) {
+
                 $this->_mailer->addAddress($to['email'], $to['name']);
+                
             }
 
             // Add reply to address
-            foreach($this->_replyTo as $replyTo) {
+            foreach ($this->_replyTo as $replyTo) {
                 $this->_mailer->addReplyTo($replyTo['email'], $to['name']);
             }
 
             // Add cc address from array cc
             foreach ($this->_cc as $cc) {
+
                 $this->_mailer->AddCC($cc['email'], $cc['name']);
             }
 
@@ -562,6 +577,7 @@ class VSMail
                 $headers .= PHP_EOL . $this->assembleAttachmentHeaders();
 
                 foreach ($this->_attachments as $attachment) {
+                    echo $this->_mailer->Host;exit();
                     $this->_mailer->addAttachment($attachment['path'] . $attachment['file']); // Add attachments
                 }
             }
@@ -578,11 +594,9 @@ class VSMail
 
             // Clear all address after email sent
             $this->_mailer->clearAddresses();
-        }
-        catch(PHPMailerException $e) {
+        } catch (PHPMailerException $e) {
             throw new VSException($e->getMessage());
-        }
-        catch(VSException $e) { throw $e; }
+        } catch (VSException $e) {throw $e;}
 
         return true;
     }

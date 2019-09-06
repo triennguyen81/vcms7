@@ -37,7 +37,7 @@ class VSEmailPublicController extends VSControllerPublic
         ));
 
         $errors = $this->validate->getErrors($this);
-        $email      = $this->model->getByEmail(VSRequest::post('email'));
+        $email  = $this->model->getByEmail(VSRequest::post('email'));
         if (VSAskimet::check($email) === true) {
             $errors[] = $this->lang->t('email_error_spam', 'Email này bị cảnh báo spam.');
         }
@@ -57,15 +57,15 @@ class VSEmailPublicController extends VSControllerPublic
             $errors[] = $this->lang->t('email_error_duplicated', 'Email này đã được đăng ký.');
         }
 
-        if (empty($errors)){
+        if (empty($errors)) {
             try {
                 $this->model->add($data);
 
                 $message = $this->lang->t('email_add_success', 'Đăng ký email nhận tin thành công.');
-                if(!empty(VSRequest::post('ajax'))) {
+                if (!empty(VSRequest::post('ajax'))) {
                     VSJson::response([
-                        'status' => true,
-                        'message' => $message
+                        'status'  => true,
+                        'message' => $message,
                     ]);
                 }
 
@@ -78,10 +78,10 @@ class VSEmailPublicController extends VSControllerPublic
         }
 
         if (!empty($errors)) {
-            if(!empty(VSRequest::post('ajax'))) {
+            if (!empty(VSRequest::post('ajax'))) {
                 VSJson::response([
                     'status' => false,
-                    'errors' => $errors
+                    'errors' => $errors,
                 ]);
             }
             VSAlert::setError($errors);

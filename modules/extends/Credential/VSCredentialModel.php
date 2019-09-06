@@ -37,7 +37,8 @@ class VSCredentialModel extends VSModelERP
      * @param  VSCredentialEntity $credential
      * @return boolean
      */
-    public function checkCurrentUserEditPermission(VSCredentialEntity $credential) {
+    public function checkCurrentUserEditPermission(VSCredentialEntity $credential)
+    {
         // Owner of course can edit
         if ($credential->isOwner($this->user)) {
             return true;
@@ -79,7 +80,7 @@ class VSCredentialModel extends VSModelERP
         $owner = $this->modelUser->getItem($credential->getOwnerId());
         $credential->setOwner($owner);
         // Load privilege of current user
-        if($owner->getId() != $this->user->getId()) {
+        if ($owner->getId() != $this->user->getId()) {
             $this->modelShare->loadPrevilege($this->user, $credential);
         }
 
@@ -273,13 +274,13 @@ class VSCredentialModel extends VSModelERP
         $sql = 'SELECT * FROM ' . $this->_tableName . ' c
             LEFT JOIN ' . $this->_tableUser . ' u
                 ON u.' . $this->_prefixUser . 'id = c.' . $this->_fieldPrefix . 'owner_id
-            LEFT JOIN '.$this->_tableShare.' cs
-                ON (cs.'.$this->_prefixShare.'credential_id = c.'.$this->_primaryKey.'
-                AND cs.'.$this->_prefixShare.'object_type = '.$this->doQuote('User').'
-                AND cs.'.$this->_prefixShare.'object_id = '.$currentUserId.')';
+            LEFT JOIN ' . $this->_tableShare . ' cs
+                ON (cs.' . $this->_prefixShare . 'credential_id = c.' . $this->_primaryKey . '
+                AND cs.' . $this->_prefixShare . 'object_type = ' . $this->doQuote('User') . '
+                AND cs.' . $this->_prefixShare . 'object_id = ' . $currentUserId . ')';
 
-        $conditions    = [];
-        $isSearch = false;
+        $conditions = [];
+        $isSearch   = false;
         if (!empty($filters['search'])) {
             $cleanKeyword = VSString::unicodeAlphaNumeric($filters['search']);
             $noSpace      = str_replace(' ', '', $cleanKeyword);
@@ -314,7 +315,9 @@ class VSCredentialModel extends VSModelERP
         }
 
         $order = '';
-        if(!$isSearch) $order = ' ORDER BY c.' . $this->_fieldPrefix . 'name';
+        if (!$isSearch) {
+            $order = ' ORDER BY c.' . $this->_fieldPrefix . 'name';
+        }
 
         $sql .= $order;
         $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
@@ -337,13 +340,15 @@ class VSCredentialModel extends VSModelERP
             $credential->setSharingMe($share);
         }
 
-        if($isSearch && !empty($credentials)) {
-            $sqlRequest = 'SELECT DISTINCT '.$this->_prefixRequest.'credential_id AS id
-                FROM '.$this->_tableRequest.' WHERE '.$this->_prefixRequest.'user_id = '.$currentUserId.'
-                    AND '.$this->_prefixRequest.'credential_id IN ('.VSString::implode(',', VSArray::parseInt( VSArray::keys($credentials))).')';
+        if ($isSearch && !empty($credentials)) {
+            $sqlRequest = 'SELECT DISTINCT ' . $this->_prefixRequest . 'credential_id AS id
+                FROM ' . $this->_tableRequest . ' WHERE ' . $this->_prefixRequest . 'user_id = ' . $currentUserId . '
+                    AND ' . $this->_prefixRequest . 'credential_id IN (' . VSString::implode(',', VSArray::parseInt(VSArray::keys($credentials))) . ')';
             $dataRequest = $this->query($sqlRequest);
-            foreach($dataRequest as $row) {
-                if(!isset($credentials[$row['id']])) continue;
+            foreach ($dataRequest as $row) {
+                if (!isset($credentials[$row['id']])) {
+                    continue;
+                }
 
                 $credentials[$row['id']]->setRequested();
             }

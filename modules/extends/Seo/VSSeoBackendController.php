@@ -52,8 +52,9 @@ class VSSeoBackendController extends VSControllerBackend
         ]);
     }
 
-    public function sendRemovalRequest() {
-        $urlId = $this->request->vs(2);
+    public function sendRemovalRequest()
+    {
+        $urlId           = $this->request->vs(2);
         $modelURLRemoval = VSModel::load($this->model, 'URLRemoval');
 
         try {
@@ -100,7 +101,7 @@ class VSSeoBackendController extends VSControllerBackend
                 $status = 1;
             }
 
-            if(false === $result) {
+            if (false === $result) {
                 VSAlert::setWarning('Có lỗi xảy ra trong quá trình gửi yêu cầu đến Google');
             }
 
@@ -206,5 +207,41 @@ class VSSeoBackendController extends VSControllerBackend
         }
 
         VSJson::response($result);
+    }
+
+    public function manageRobots()
+    {
+        $id = $this->request->vs(2);
+
+        $file = VS_ROOT_PATH . "robots.txt";
+        //$fp   = fopen($file, "r");
+        $data = VSFile::read($file);
+        $data = str_replace("\n", "<br>", $data);
+        $this->view->render('seo/index', array(
+            'data' => VSString::htmlDecode($data),
+            'view' => true,
+
+        ));
+
+    }
+    public function postManageRobots()
+    {
+        $data = $this->request->post('robots_content');
+        //$data = VSString::html($data);
+        //echo $data;exit();
+        //$data = str_replace("<br>", "\n", $data);
+        $data = strip_tags($data, "<br>");
+        $data = str_replace("<br />", "\n", $data);
+        $file = VS_ROOT_PATH . "robots.txt";
+        try {
+            $fp = fopen($file, "w");
+            fwrite($fp, $data);
+            fclose($fp);
+
+            VSAlert::setSuccess('Chỉnh sửa nội dung thành công.');
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+        }
+        VSRedirect::to('seo');
     }
 }

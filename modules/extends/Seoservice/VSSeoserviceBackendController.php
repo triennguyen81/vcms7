@@ -38,35 +38,36 @@ class VSSeoserviceBackendController extends VSControllerBackend
         $this->admin             = VSAdmin::getAuthenticated();
     }
 
-    public function rankingCheck() {
-        $google = 'com.vn';
+    public function rankingCheck()
+    {
+        $google   = 'com.vn';
         $language = 'vi';
-        $domain = 'cattuongcorp.com';
-        $keyword = 'tấm cách nhiệt mái tôn';
+        $domain   = 'cattuongcorp.com';
+        $keyword  = 'tấm cách nhiệt mái tôn';
 
-        require_once __DIR__.DS.'Library'.DS.'VSRankChecker.php';
+        require_once __DIR__ . DS . 'Library' . DS . 'VSRankChecker.php';
         $position = VSRankChecker::doChecking($keyword, $domain, $google, $language);
         ddd($position);
     }
 
-    public function postRankingCheck() {
-        VSJson::process(function() {
+    public function postRankingCheck()
+    {
+        VSJson::process(function () {
             $priceId = $this->request->post('id');
-            $price = $this->modelKeywordPrice->getItem($priceId);
+            $price   = $this->modelKeywordPrice->getItem($priceId);
 
-            if(!empty($price->getPosition())) {
+            if (!empty($price->getPosition())) {
                 return $price->toArray();
             }
 
-            require_once __DIR__.DS.'Library'.DS.'VSRankChecker.php';
+            require_once __DIR__ . DS . 'Library' . DS . 'VSRankChecker.php';
 
-            $data = $price->toArray();
-            $google = $this->request->post('google');
-            $language = $this->request->post('language');
+            $data             = $price->toArray();
+            $google           = $this->request->post('google');
+            $language         = $this->request->post('language');
             $data['position'] = VSRankChecker::doChecking(
                 $price->keyword()->getKeyword(), $price->website()->getDomain(), $google, $language
             );
-
 
             $data['price']          = VSSeoQuotation::calculatePrice($data);
             $data['position_price'] = VSSeoQuotation::calculatePositionPrice($data['price'], $data['position']);
@@ -341,6 +342,12 @@ class VSSeoserviceBackendController extends VSControllerBackend
         $vars = $this->__getAchieveData();
 
         $this->view->render('Seoservice/Achieve/index', $vars);
+    }
+
+    public function postSearch()
+    {
+        $filters = VSArray::removeEmpty($this->request->post());
+        VSRedirect::to('seoservice&' . VSURL::serialize($filters));
     }
 
     public function index()
@@ -672,7 +679,7 @@ class VSSeoserviceBackendController extends VSControllerBackend
                 );
             }
 
-            VSRedirect::to('seoservice/viewquotation/' . $websiteId . '/' . $quotationTime.$paramString);
+            VSRedirect::to('seoservice/viewquotation/' . $websiteId . '/' . $quotationTime . $paramString);
         } catch (VSException $e) {
             $clients = $this->model->getAll();
             VSAlert::setError($e->message());

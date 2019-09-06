@@ -1,8 +1,9 @@
-User-agent: *
-Allow: /
-Disallow: /*/search*
-Disallow: /product/filter*
-Disallow: /favorite*
-Disallow: /cart*
-Disallow: /order*
-Disallow: /user*
+User-agent: * 
+Allow: / 
+Disallow: /*/search* 
+Disallow: /product/filter* 
+Disallow: /favorite* 
+Disallow: /cart* 
+Disallow: /order* 
+Disallow: /user* 
+

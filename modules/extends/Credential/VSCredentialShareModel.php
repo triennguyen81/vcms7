@@ -110,7 +110,7 @@ class VSCredentialShareModel extends VSModelBackend
                 'object_id'     => $userId,
                 'permission'    => $permission,
             );
-
+            
             parent::add($dataShare);
         }
     }

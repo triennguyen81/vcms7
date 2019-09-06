@@ -24,6 +24,13 @@ tr:hover .btn-check { display: block }
 <div class="col-md-12">
     <div class="box">
         <div class="box-header">
+            <a href="{{ MODULE_URL }}manageRobots" class="btn btn-default">{% lang seo_manage_robots_title = 'Quản lý file robots' %}</a>
+        </div>
+    </div>
+</div>
+<div class="col-md-12">
+    <div class="box">
+        <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">Danh sách đường dẫn</h3>
             <div class="col-md-6 pull-right">
@@ -93,6 +100,7 @@ tr:hover .btn-check { display: block }
             </form>
         </div><!-- .box-body -->
         <div class="box-footer">
+            {% include 'Seo/robots.tpl' %}
             {% include 'partials/paging.tpl' %}
         </div>
     </div><!-- .box -->
@@ -100,4 +108,10 @@ tr:hover .btn-check { display: block }
 {% endblock %}
 {% block custom_js %}
     {% include 'partials/confirm.tpl' %}
+    {% if view %}
+<script>
+$('#frm-project').modal('show');
+</script>
+{% endif %}
+
 {% endblock %}
