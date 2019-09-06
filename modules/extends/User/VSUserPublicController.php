@@ -547,10 +547,19 @@ class VSUserPublicController extends VSControllerPublic
         // Custom validate
         if (false !== $postData) {
             try {
-                $this->model->login($postData);
-                VSAlert::setSuccess($this->lang->t('user_login_success', 'Đăng nhập thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
+                $user = $this->model->login($postData);
                 // Flush all error data
+                VSUserLoginHandler::setUser($user);
                 VSUserLoginHandler::flush();
+                VSUserLoginHandler::flagSuccess();
+                
+                VSAlert::setSuccess(
+                    VSString::format(
+                        $this->lang->t('user_login_success', 'Bạn đã đăng nhập thành công tài khoản <b>%s</b>.'),
+                        $user->name()
+                    ),
+                    $this->lang->t('global_congratulation', 'Xin chúc mừng!')
+                );
 
                 if (!empty($data['return'])) {
                     VSRedirect::to($data['return']);

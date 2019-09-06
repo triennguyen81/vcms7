@@ -483,6 +483,8 @@ class VSUserModel extends VSModelBackend
         }
 
         $this->createLoggedInSession($user->getId());
+
+        return $user;
     }
 
     public function createLoggedInSession($userId = 0)

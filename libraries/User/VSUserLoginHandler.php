@@ -8,14 +8,52 @@
  * @since VCMS 7.5.2
  */
 
-class VSUserLoginHandler {
-    const SESSION_KEY = 'user_login';
+class VSUserLoginHandler
+{
+    const SESSION_KEY       = 'user_login';
+    const LOGIN_SUCCESS_KEY = 'user_login_success';
 
     private static $__instance = null;
-    private $__data = ['is_error' => false];
 
-    public static function flush() {
+    private $__data      = ['is_error' => false];
+    private $__isSuccess = false;
+    private $__user      = null;
+
+    public static function getUser()
+    {
         $instance = self::getInstance();
+
+        if (null === $instance->__user) {
+            $modelUser        = VSModel::load('User');
+            $instance->__user = $modelUser->getLoggedIn();
+        }
+
+        return $instance->__user;
+    }
+
+    public static function isLoggedIn()
+    {
+        $instance = self::getInstance();
+
+        if (null === $instance->__user) {
+            $modelUser        = VSModel::load('User');
+            $instance->__user = $modelUser->getLoggedIn();
+        }
+
+        return null !== $instance->__user;
+    }
+
+    public static function setUser(VSUserEntity $user)
+    {
+        $instance         = self::getInstance();
+        $instance->__user = $user;
+
+        return $instance;
+    }
+
+    public static function flush()
+    {
+        $instance         = self::getInstance();
         $instance->__data = [];
 
         VSSession::forget(self::SESSION_KEY);
@@ -23,9 +61,10 @@ class VSUserLoginHandler {
         return $instance;
     }
 
-    public static function check($errorMessage = '') {
+    public static function check($errorMessage = '')
+    {
         $modelUser = VSModel::load('User');
-        $user = $modelUser->getLoggedIn();
+        $user      = $modelUser->getLoggedIn();
         if (null !== $user) {
             return $user;
         }
@@ -44,7 +83,8 @@ class VSUserLoginHandler {
         VSRedirect::to('user/login');
     }
 
-    public static function save() {
+    public static function save()
+    {
         $instance = self::getInstance();
 
         VSSession::set(self::SESSION_KEY, $instance->__data);
@@ -52,14 +92,36 @@ class VSUserLoginHandler {
         return $instance;
     }
 
-    public static function hasError() {
+    public static function hasError()
+    {
         $instance = self::getInstance();
 
         return $instance->__data['is_error'];
     }
 
-    public static function flagError() {
+    public static function removeSuccessState()
+    {
+        VSSession::forget(self::LOGIN_SUCCESS_KEY);
+    }
+
+    public static function isSuccess()
+    {
         $instance = self::getInstance();
+        return true === $instance->__isSuccess;
+    }
+
+    public static function flagSuccess()
+    {
+        $instance              = self::getInstance();
+        $instance->__isSuccess = true;
+        VSSession::set(self::LOGIN_SUCCESS_KEY, true);
+
+        return $instance;
+    }
+
+    public static function flagError()
+    {
+        $instance                     = self::getInstance();
         $instance->__data['is_error'] = true;
 
         self::save();
@@ -67,20 +129,25 @@ class VSUserLoginHandler {
         return $instance;
     }
 
-    public static function getData() {
+    public static function getData()
+    {
         return $instance->__data;
     }
 
-    public static function get($key = '') {
+    public static function get($key = '')
+    {
         $instance = self::getInstance();
 
         return $instance->__data[$key];
     }
 
-    public static function set($key = '', $value = '') {
+    public static function set($key = '', $value = '')
+    {
         $instance = self::getInstance();
 
-        if(empty($key)) return $instance;
+        if (empty($key)) {
+            return $instance;
+        }
 
         $instance->__data[$key] = $value;
         self::save();
@@ -101,11 +168,14 @@ class VSUserLoginHandler {
         return self::$__instance;
     }
 
-    public function loadData() {
-        $this->__data = $_SESSION[self::SESSION_KEY];
+    public function loadData()
+    {
+        $this->__data      = VSSession::get(self::SESSION_KEY);
+        $this->__isSuccess = VSSession::get(self::LOGIN_SUCCESS_KEY);
     }
 
-    public static function __toString() {
+    public static function __toString()
+    {
         return '';
     }
 
