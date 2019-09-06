@@ -21,53 +21,56 @@ class VSOrderStatus
     const UNDEFINED      = 100; // This is for developer modified to update avoid checking out status
 
     const STATUS = array(
-        self::CHECKING_OUT   => "Đang đặt hàng",
-        self::PENDING_COD    => "Chờ xử lý (COD)",
-        self::PENDING_ATM    => "Chờ chuyển khoản ngân hàng",
-        self::PENDING_UNPAID => "Chờ xử lý (Chưa thanh toán)",
-        self::PENDING_PAID   => "Chờ xử lý (Đã thanh toán)",
-        self::DELIVERY       => "Đang giao hàng",
-        self::RECEIVED       => "Đã nhận hàng",
-        self::FINISHED       => "Hoàn tất giao dịch",
-        self::CANCELED       => "Huỷ",
-        self::UNDEFINED      => "Chưa xác định",
+        self::CHECKING_OUT   => 'Đang đặt hàng',
+        self::PENDING_COD    => 'Chờ xử lý (COD)',
+        self::PENDING_ATM    => 'Chờ chuyển khoản ngân hàng',
+        self::PENDING_UNPAID => 'Chờ xử lý (Chưa thanh toán)',
+        self::PENDING_PAID   => 'Chờ xử lý (Đã thanh toán)',
+        self::DELIVERY       => 'Đang giao hàng',
+        self::RECEIVED       => 'Đã nhận hàng',
+        self::FINISHED       => 'Hoàn tất giao dịch',
+        self::CANCELED       => 'Huỷ',
+        self::UNDEFINED      => 'Chưa xác định',
     );
 
     const LABEL_CLASS = array(
-        self::CHECKING_OUT   => "primary",
-        self::PENDING_COD    => "danger",
-        self::PENDING_ATM    => "danger",
-        self::PENDING_UNPAID => "danger",
-        self::PENDING_PAID   => "danger",
-        self::DELIVERY       => "warning",
-        self::UNDEFINED      => "warning",
-        self::RECEIVED       => "info",
-        self::FINISHED       => "success",
-        self::CANCELED       => "gray",
+        self::CHECKING_OUT   => 'primary',
+        self::PENDING_COD    => 'danger',
+        self::PENDING_ATM    => 'danger',
+        self::PENDING_UNPAID => 'danger',
+        self::PENDING_PAID   => 'danger',
+        self::DELIVERY       => 'warning',
+        self::UNDEFINED      => 'warning',
+        self::RECEIVED       => 'info',
+        self::FINISHED       => 'success',
+        self::CANCELED       => 'gray',
     );
 }
 
 class VSPaymentType
 {
-    const COD          = 1;
-    const ONEPAY_LOCAL = 2;
-    const ONEPAY_INTL  = 3;
-    const BAOKIM       = 20;
-    const ATM          = 25;
+    const COD             = 1;
+    const ONEPAY_LOCAL    = 2;
+    const ONEPAY_INTL     = 3;
+    const BAOKIM          = 20;
+    const ATM             = 25;
+    const TRANSFER = 26;
 
-    const TYPE = array(
-        self::COD          => "Thanh toán khi nhận hàng",
-        self::ONEPAY_LOCAL => "Thẻ nội địa Onepay",
-        self::ONEPAY_INTL  => "Thẻ quốc tế Onepay",
-        self::BAOKIM       => "Thanh toán Bảo Kim",
-        self::ATM          => "Thanh toán tài khoản ngân hàng",
-    );
+    const TYPE = [
+        self::COD             => 'Thanh toán khi nhận hàng',
+        self::ONEPAY_LOCAL    => 'Thẻ nội địa Onepay',
+        self::ONEPAY_INTL     => 'Thẻ quốc tế Onepay',
+        self::BAOKIM          => 'Thanh toán Bảo Kim',
+        self::ATM             => 'Thanh toán tài khoản ngân hàng',
+        self::TRANSFER => 'Thanh toán chuyển khoản',
+    ];
 
-    const GATEWAY = array(
-        self::COD          => 'Cod',
-        self::ONEPAY_LOCAL => 'Onepay',
-        self::ONEPAY_INTL  => 'Onepay',
-        self::BAOKIM       => 'Baokim',
-        self::ATM          => 'Atm',
-    );
+    const GATEWAY = [
+        self::COD             => 'Cod',
+        self::ONEPAY_LOCAL    => 'Onepay',
+        self::ONEPAY_INTL     => 'Onepay',
+        self::BAOKIM          => 'Baokim',
+        self::ATM             => 'Atm',
+        self::TRANSFER => 'Transfer',
+    ];
 }

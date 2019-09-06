@@ -364,6 +364,16 @@ class VSProductPublicModel extends VSModelPublic
             }
         }
 
+        if (!empty($filters['load_category'])) {
+            $categories = [];
+            // Get categories
+            $modelCategory       = VSModel::load('Category');
+            $modelCategoryObject = VSModel::load($modelCategory, 'Object');
+
+            $categories = $modelCategory->getByModule('Product');
+            $modelCategoryObject->mapItems($products, $categories);
+        }
+
         return $products;
     }
 
@@ -779,7 +789,7 @@ class VSProductPublicModel extends VSModelPublic
         ' ON co.' . $this->_prefixCategory . 'object_id = p.' . $this->_primaryKey;
 
         $condition   = [];
-        $condition[] = 'p.' . $this->_fieldPrefix . 'status = 1
+        $condition[] = 'p.' . $this->_fieldPrefix . 'status > 1
             AND p.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) . '
             AND co.' . $this->_prefixCategory . 'object_type = ' . $this->doQuote('Product') . '
             AND co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', VSArray::parseInt($ids)) . ')' . '

@@ -351,7 +351,7 @@ class VSProductConverter extends VSModelBackend
             }
 
             if (isset($dataMapCategories['product'][$row['category_id']]) && !empty($dataMapCategories['product'][$row['category_id']])) {
-                $modelCategoryObject->addToItem([$dataMapCategories['product'][$row['category_id']]], 'Product', $productId);
+                $modelCategoryObject->addItems([$dataMapCategories['product'][$row['category_id']]], 'Product', $productId);
             }
 
             $modelProduct->end();

@@ -217,6 +217,19 @@ class VSCartEntity
         return count($this->__items);
     }
 
+    /**
+     * Load all products' data by product ids saved on cart.
+     * @return array - Loaded products.
+     */
+    public function loadProducts() {
+        $products = VSModel::load('Product')->getByIds($this->productIds(),[
+            'load_category' => VSSetting::s('cart_load_products_load_categories', 0)?true:false
+        ]);
+        $this->addProducts($products);
+
+        return $products;
+    }
+
     public function getProducts()
     {
         $products = [];

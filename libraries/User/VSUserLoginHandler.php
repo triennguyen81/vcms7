@@ -12,7 +12,7 @@ class VSUserLoginHandler {
     const SESSION_KEY = 'user_login';
 
     private static $__instance = null;
-    private $__data = [];
+    private $__data = ['is_error' => false];
 
     public static function flush() {
         $instance = self::getInstance();
@@ -55,7 +55,7 @@ class VSUserLoginHandler {
     public static function hasError() {
         $instance = self::getInstance();
 
-        return $instance->__data;
+        return $instance->__data['is_error'];
     }
 
     public static function flagError() {
@@ -65,6 +65,10 @@ class VSUserLoginHandler {
         self::save();
 
         return $instance;
+    }
+
+    public static function getData() {
+        return $instance->__data;
     }
 
     public static function get($key = '') {
