@@ -537,7 +537,9 @@ class VSProductBackendController extends VSControllerBackend
 
         // Add related products to saved product
         if ($addType == 'edit') {
+            $this->model->start();
             $this->model->addToObject($this, $productId, $itemIds);
+            $this->model->end();
         }
 
         VSFileHandler::requestFeatured('Product', VSArray::keys($items));
