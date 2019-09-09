@@ -22,8 +22,8 @@ class VSProductModel extends VSModelBackend
     protected $_tableCategoryObject  = TABLE_PREFIX . 'categories_objects';
     protected $_categoryObjectPrefix = 'categories_objects_';
 
-    private $__tableObject  = TABLE_PREFIX . 'products_objects';
-    private $__objectPrefix = 'products_objects_';
+    private $_tableObject  = TABLE_PREFIX . 'products_objects';
+    private $_prefixObject = 'products_objects_';
 
     public function countByKeyword($keyword = '')
     {
@@ -749,12 +749,12 @@ class VSProductModel extends VSModelBackend
         $moduleName = VSModule::parseName($object);
         $objectId   = intval($objectId);
 
-        $sql = 'DELETE FROM ' . $this->__tableObject . ' ' .
-        'WHERE ' . $this->__objectPrefix . 'object_type=? ' .
-        'AND ' . $this->__objectPrefix . 'object_id=? ';
+        $sql = 'DELETE FROM ' . $this->_tableObject . ' ' .
+        'WHERE ' . $this->_prefixObject . 'object_type=? ' .
+        'AND ' . $this->_prefixObject . 'object_id=? ';
 
         if (!empty($productIds)) {
-            $sql .= 'AND ' . $this->__objectPrefix . 'product_id IN (' . VSString::implode(',', VSArray::parseInt( $productIds)) . ')';
+            $sql .= 'AND ' . $this->_prefixObject . 'product_id IN (' . VSString::implode(',', VSArray::parseInt( $productIds)) . ')';
         }
 
         $result = $this->query($sql, [$moduleName, $objectId]);
@@ -798,35 +798,27 @@ class VSProductModel extends VSModelBackend
         $moduleName = VSModule::parseName($object);
         $objectId   = intval($objectId);
 
-        // Beginning transaction
-        $this->start();
-
         // Start building mass insert query
-        $data = array(
-            $this->__objectPrefix . 'object_id'   => $objectId,
-            $this->__objectPrefix . 'object_type' => $moduleName,
-        );
+        $data = [
+            $this->_prefixObject . 'object_id'   => $objectId,
+            $this->_prefixObject . 'object_type' => $moduleName,
+        ];
 
         $arrValues = $arrBind = [];
         foreach ($productIds as $productId) {
-            $data[$this->__objectPrefix . 'product_id'] = intval($productId);
+            $data[$this->_prefixObject . 'product_id'] = intval($productId);
 
             $arrValues = array_merge(array_values($data), $arrValues);
             $arrBind[] = '(?,?,?)';
         }
 
-        $insertSql = 'INSERT INTO `' . $this->__tableObject . '` ' .
+        $insertSql = 'INSERT INTO ' . $this->_tableObject . ' ' .
         '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
         ' VALUES ' . implode(',', $arrBind);
 
         $result = $this->query($insertSql, $arrValues);
-        if ($result === false) {
-            $this->back();
+        if (false === $result) {
             throw new VSException(__METHOD__ . ' - Add object to product error. SQL: ' . $insertSql);
-        }
-
-        if ($this->_noCommit === false) {
-            $this->end();
         }
 
         return true;
@@ -847,10 +839,10 @@ class VSProductModel extends VSModelBackend
         $objectId   = intval($objectId);
 
         $sql = 'SELECT p.* FROM ' . $this->_tableName . ' p ' .
-        'LEFT JOIN ' . $this->__tableObject . ' o ' .
-        'ON p.' . $this->_primaryKey . '=o.' . $this->__objectPrefix . 'product_id ' .
-        'WHERE ' . $this->__objectPrefix . 'object_type=? ' .
-        'AND ' . $this->__objectPrefix . 'object_id=? ' .
+        'LEFT JOIN ' . $this->_tableObject . ' o ' .
+        'ON p.' . $this->_primaryKey . '=o.' . $this->_prefixObject . 'product_id ' .
+        'WHERE ' . $this->_prefixObject . 'object_type=? ' .
+        'AND ' . $this->_prefixObject . 'object_id=? ' .
         'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
 
         $data = $this->query($sql, [$moduleName, $objectId]);
