@@ -18,7 +18,9 @@
                 <th style="width: 80px">{% lang adminmenu_status = 'Trạng thái' %}</th>
                 <th style="width: 100px">{% lang adminmenu_action = 'Tác vụ' %}</th>
             </tr>
+            {% set count = 10 %}
             {% for menu in items %}
+                {% set count = count + 1 %}
             <tr>
                 <td>
                     <input name="chkId[]" class="minimal chk_file_types_item" type="checkbox" value="{{ menu.getId }}">
@@ -28,7 +30,7 @@
                     <b><a title="{% lang noedit article_edit_hint = 'Bấm vào đây để chỉnh sửa tiêu đề' %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ menu.getId }}" data-value="{{ menu.getTitle }}" data-url="{{ MODULE_URL }}editTitle" href="javascript:void(0);">{{ menu.getTitle }}</a></b>
                 </td>
                 <td>
-                    <input name="chkOrder[]" type="text" class="form-control" value="{{ menu.getOrder }}" />
+                    <input tabindex="{{ count }}" name="chkOrder[]" type="text" class="form-control" value="{{ menu.getOrder }}" />
                     <input name="hdId[]" type="hidden" class="form-control" value="{{ menu.getId }}" />
                 </td>
                 <td><a class="vs-status" data-id="{{ menu.getId }}" data-status={{ menu.getStatus?'true':'false' }} href="#" title="{% if menu.getStatus %}{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ menu.getStatus?'on':'off' }}"></i></a></td>
@@ -37,8 +39,9 @@
                     <a data-url="{{ MODULE_URL }}delete/{{ menu.getId }}" data-title="{{ menu.getTitle }}" data-toggle="modal" data-target="#modal-confirm" href="#" class="btn btn-danger"><i class="fa fa-close"></i></a>
                 </td>
             </tr>
-                {% if menu.hasChild() %}
+                {% if menu.hasChild %}
                     {% for childMenu in menu.getChildren %}
+                        {% set count = count + 1 %}
                     <tr>
                         <td>
                             <input name="chkId[]" class="minimal chk_file_types_item" type="checkbox" value="{{ childMenu.getId }}">
@@ -48,7 +51,7 @@
                             <i class="fa fa-angle-double-right">&nbsp;</i> <a title="{% lang noedit article_edit_hint = 'Bấm vào đây để chỉnh sửa tiêu đề' %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ childMenu.getId }}" data-value="{{ childMenu.getTitle }}" data-url="{{ MODULE_URL }}editTitle" href="javascript:void(0);">{{ childMenu.getTitle }}</a>
                         </td>
                         <td>
-                            <input name="chkOrder[]" type="text" class="form-control" value="{{ childMenu.getOrder }}" />
+                            <input tabindex="{{ count }}" name="chkOrder[]" type="text" class="form-control" value="{{ childMenu.getOrder }}" />
                             <input name="hdId[]" type="hidden" class="form-control" value="{{ childMenu.getId }}" />
                         </td>
                         <td><a class="vs-status" data-id="{{ childMenu.getId }}" data-status={{ childMenu.getStatus?'true':'false' }} href="#" title="{% if childMenu.getStatus %}{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ childMenu.getStatus?'on':'off' }}"></i></a></td>
