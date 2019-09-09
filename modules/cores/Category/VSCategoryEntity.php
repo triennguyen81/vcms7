@@ -106,8 +106,7 @@ class VSCategoryEntity extends VSBinaryTreeEntity
     public function getRealPath()
     {
         // Identify module name
-        $path         = VSModel::load('Category')->getPath($this->getId());
-        $rootCategory = VSArray::first($path);
+        $rootCategory = VSModel::load('Category')->getRootOfPath($this->getId());
         $realPath     = $rootCategory->getKey() . '/category/' . $this->getId();
 
         return $realPath;

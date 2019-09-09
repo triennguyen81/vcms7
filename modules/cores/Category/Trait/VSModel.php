@@ -11,6 +11,10 @@
 
 trait VSCategoryModelTrait
 {
+    public function getRootOfPath($categoryId = 0) {
+        return VSArray::first(parent::getPath($categoryId));
+    }
+
     public function getPath($categoryId = 0) {
         $items = parent::getPath($categoryId);
         foreach($items as $item) {
