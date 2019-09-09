@@ -73,11 +73,11 @@ class VSHospitalDoctorPublicModel extends VSModelPublic
 
     public function getAll($filters = [])
     {
-        $sql = 'SELECT d.* FROM ' . $this->_tableName . ' d ';
-
-        $conditions = [];
-        $conditions[] = $this->_fieldPrefix.'status > 0';
+        $sql          = 'SELECT d.* FROM ' . $this->_tableName . ' d ';
+        $conditions   = [];
+        $conditions[] = $this->_fieldPrefix . 'status > 0';
         // Sku & title search
+
         $isSearch = false;
         if (!empty($filters['name'])) {
             $profiles = $this->modelProfile->getAll([
@@ -85,7 +85,9 @@ class VSHospitalDoctorPublicModel extends VSModelPublic
             ]);
 
             if (!empty($profiles)) {
-                $conditions[] = $this->_fieldPrefix . 'profile_id IN (' . VSString::implode(',', VSArray::parseInt( VSArray::keys($profiles))) . ')';
+                $conditions[] = $this->_fieldPrefix . 'profile_id IN (' . VSString::implode(',', VSArray::parseInt(VSArray::keys($profiles))) . ')';
+            } else {
+                $conditions[1] = "doctors_profile_id IN (0)";
             }
 
         }
@@ -96,7 +98,7 @@ class VSHospitalDoctorPublicModel extends VSModelPublic
             if (!empty($categoryIds)) {
                 $sql .= 'LEFT JOIN ' . $this->_tableCategory . ' co ' .
                 'ON co.' . $this->_prefixCategory . 'object_id = d.' . $this->_primaryKey . ' ';
-                $conditions[] = 'co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', VSArray::parseInt( $categoryIds)) . ') ';
+                $conditions[] = 'co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', VSArray::parseInt($categoryIds)) . ') ';
             }
 
             unset($filters['categories']);
@@ -111,8 +113,9 @@ class VSHospitalDoctorPublicModel extends VSModelPublic
             // if (!empty(VSRequest::vs(0))) {
             //     $orderSetting = VSSetting::s(VSRequest::vs(0) . '_order_by', 'published_at');
             // }
+            //echo "string";exit();
 
-            $order = ' ORDER BY d.' . $this->_fieldPrefix. 'order DESC, d.'.$this->_primaryKey.' DESC';
+            $order = ' ORDER BY d.' . $this->_fieldPrefix . 'order DESC, d.' . $this->_primaryKey . ' DESC';
             if (isset($filters['sort'])) {
                 $filters['sort'] = VSArray::removeNull($filters['sort']);
             }
@@ -128,7 +131,6 @@ class VSHospitalDoctorPublicModel extends VSModelPublic
         }
 
         $sql .= $where . $order;
-
         $paging = false;
         if (!empty($filters['paging'])) {
             $paging = $filters['paging'];
