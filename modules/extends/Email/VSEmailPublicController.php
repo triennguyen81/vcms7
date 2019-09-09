@@ -38,7 +38,7 @@ class VSEmailPublicController extends VSControllerPublic
 
         $errors = $this->validate->getErrors($this);
         $email  = $this->model->getByEmail(VSRequest::post('email'));
-        if (VSAskimet::check($email) === true) {
+        if (VSAskimet::check(VSRequest::post('email')) === true) {
             $errors[] = $this->lang->t('email_error_spam', 'Email này bị cảnh báo spam.');
         }
         if ($this->model->checkExistEmail(VSRequest::post('email'))) {
