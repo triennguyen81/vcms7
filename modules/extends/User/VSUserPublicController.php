@@ -552,7 +552,7 @@ class VSUserPublicController extends VSControllerPublic
                 VSUserLoginHandler::setUser($user);
                 VSUserLoginHandler::flush();
                 VSUserLoginHandler::flagSuccess();
-                
+
                 VSAlert::setSuccess(
                     VSString::format(
                         $this->lang->t('user_login_success', 'Bạn đã đăng nhập thành công tài khoản <b>%s</b>.'),

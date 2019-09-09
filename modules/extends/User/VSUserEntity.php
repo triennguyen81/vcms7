@@ -96,7 +96,7 @@ class VSUserEntity extends VSEntity
                 return $lang->t('user_gender_male', 'Nam');
             case 2:
                 return $lang->t('user_gender_female', 'Nữ');
-            case 3:
+            default:
                 return $lang->t('user_gender_other', 'Khác');
         }
     }
