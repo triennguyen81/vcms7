@@ -38,12 +38,12 @@
                 <label>{% lang virtual_status = 'Trạng thái' %}</label>
                 <div class="radio">
                     <label class="no-padding">
-                        <input type="radio" name="status" value="1" {{ data.getStatus == 1 or not group.getId ? ' checked' }} class="minimal" /> {% lang global_enable = 'Kích hoạt' %}
+                        <input type="radio" name="status" value="1" {{ data is not empty or data.getStatus == 1 ? ' checked' }} class="minimal" /> {% lang global_enable = 'Kích hoạt' %}
                     </label>
                 </div>
                 <div class="radio">
                     <label class="no-padding">
-                        <input type="radio" name="status" value="0" {{ data.getStatus == 0 and group.getId ? ' checked' }} class="minimal" /> {% lang global_disable = 'Vô hiệu hóa' %}
+                        <input type="radio" name="status" value="0" {{ data.getStatus == 0 ? ' checked' }} class="minimal" /> {% lang global_disable = 'Vô hiệu hóa' %}
                     </label>
                 </div>
             </div>
