@@ -52,16 +52,15 @@ class VSVirtualBackendController extends VSControllerBackend
             $this->model->start();
             // Migrating content to main module
             $modelModule = VSModel::load($module->getParentClass());
-            if(VSSystem::hasMethod($modelModule, 'migrateAll')) {
+            if (VSSystem::hasMethod($modelModule, 'migrateAll')) {
                 $resultMigrate = $modelModule->migrateAll($module->getClass(), $module->getParentClass());
-                if($resultMigrate > 0) {
+                if ($resultMigrate > 0) {
                     VSAlert::setInfo(VSString::format(
                         '<b>%d</b> bộ nội dung của module <b>%s</b> đã được chuyển về module gốc <b>%s</b>',
                         $resultMigrate, $module->getClass(), $module->getParentClass()
                     ));
                 }
-            }
-            else {
+            } else {
                 VSAlert::setWarning(VSString::format(
                     'Module <b>%s</b> chưa được thiết lập chức năng để chuyển nội dung về module gốc. Cần xem cơ sở dữ liệu nếu bạn muốn cập nhật lại cho các nội dung này.',
                     $module->getParentClass()
@@ -69,9 +68,9 @@ class VSVirtualBackendController extends VSControllerBackend
             }
 
             // Remove paths
-            $modelPath = VSModel::load('Path');
-            $resultPath = $modelPath->removeByRealBeginWith($module->getClass().'/');
-            if($resultPath > 0) {
+            $modelPath  = VSModel::load('Path');
+            $resultPath = $modelPath->removeByRealBeginWith($module->getClass() . '/');
+            if ($resultPath > 0) {
                 VSAlert::setInfo(VSString::format(
                     '<b>%d</b> đường dẫn liên quan đến module <b>%s</b> đã được xóa. Các nội dung di chuyển cần được thiết lập lại đường dẫn.',
                     $resultPath, $module->getClass()
@@ -79,16 +78,16 @@ class VSVirtualBackendController extends VSControllerBackend
             }
 
             // Delete category
-            $modelCategory = VSModel::load('Category');
-            $rootCategories  = $modelCategory->getByKey($module->getClass(), false);
-            foreach($rootCategories as $rootCategory) {
+            $modelCategory  = VSModel::load('Category');
+            $rootCategories = $modelCategory->getByKey($module->getClass(), false);
+            foreach ($rootCategories as $rootCategory) {
                 $modelCategory->deleteBranch($rootCategory);
             }
 
             // Deleting Admin menu
             $modelAdminMenu = VSModel::load('Adminmenu');
-            $menus           = $modelAdminMenu->getByPath($module->getClass());
-            foreach($menus as $menu) {
+            $menus          = $modelAdminMenu->getByPath($module->getClass());
+            foreach ($menus as $menu) {
                 $modelAdminMenu->remove($menu->getId());
             }
 
@@ -250,7 +249,6 @@ class VSVirtualBackendController extends VSControllerBackend
 
         $aliasModules = VSModule::getAlias();
         $list         = $this->model->getAll();
-
         if ($data === false) {
             VSAlert::setError($this->validate->getErrors($this));
             $this->view->make(array(
