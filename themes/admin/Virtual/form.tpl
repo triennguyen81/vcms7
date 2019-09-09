@@ -38,7 +38,7 @@
                 <label>{% lang virtual_status = 'Trạng thái' %}</label>
                 <div class="radio">
                     <label class="no-padding">
-                        <input type="radio" name="status" value="1" {{ data is not empty or data.getStatus == 1 ? ' checked' }} class="minimal" /> {% lang global_enable = 'Kích hoạt' %}
+                        <input type="radio" name="status" value="1" {{ data is empty or data.getStatus == 1 ? ' checked' }} class="minimal" /> {% lang global_enable = 'Kích hoạt' %}
                     </label>
                 </div>
                 <div class="radio">
