@@ -259,7 +259,7 @@ class VSProductPublicModel extends VSModelPublic
         $sql = 'SELECT p.*,o.' . $this->__objectPrefix . 'object_id AS id FROM ' . $this->_tableName . ' p' .
         ' LEFT JOIN ' . $this->__tableObject . ' o' .
         ' ON p.' . $this->_primaryKey . '=o.' . $this->__objectPrefix . 'product_id' .
-        ' WHERE p.' . $this->_fieldPrefix . 'status=1 AND o.' . $this->__objectPrefix . 'object_type=' . $this->doQuote($moduleName) .
+        ' WHERE p.' . $this->_fieldPrefix . 'status > 1 AND o.' . $this->__objectPrefix . 'object_type=' . $this->doQuote($moduleName) .
         ' AND o.' . $this->__objectPrefix . 'object_id IN (' . VSString::implode(',', VSArray::parseInt(VSArray::keys($objects))) . ')' .
         ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_fieldPrefix . 'updated_at DESC,' . $this->_primaryKey . ' DESC';
 

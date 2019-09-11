@@ -16,9 +16,9 @@ class VSProductVisibility
     const CATALOG_SEARCH   = 3;
 
     const TYPE = array(
-        self::CATALOG_SEARCH   => "Danh mục, Tìm kiếm",
-        self::CATALOG          => "Danh mục",
-        self::SEARCH           => "Tìm kiếm",
-        self::NOT_INDIVIDUALLY => "Không hiển thị một mình",
+        self::CATALOG_SEARCH   => 'Danh mục, Tìm kiếm',
+        self::CATALOG          => 'Danh mục',
+        self::SEARCH           => 'Tìm kiếm',
+        self::NOT_INDIVIDUALLY => 'Không hiển thị một mình',
     );
 }
