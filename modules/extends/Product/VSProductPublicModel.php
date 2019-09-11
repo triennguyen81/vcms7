@@ -22,7 +22,7 @@ class VSProductPublicModel extends VSModelPublic
     protected $_prefixCategory = 'categories_objects_';
 
     private $__tableObject  = TABLE_PREFIX . 'products_objects';
-    private $__objectPrefix = 'products_objects_';
+    private $_prefixObject = 'products_objects_';
 
     protected $_tableAttributeObject       = TABLE_PREFIX . 'attributes_objects';
     protected $_prefixAttributeObject      = 'attributes_objects_';
@@ -256,12 +256,12 @@ class VSProductPublicModel extends VSModelPublic
 
         $moduleName = VSModule::parseName(current($objects));
 
-        $sql = 'SELECT p.*,o.' . $this->__objectPrefix . 'object_id AS id FROM ' . $this->_tableName . ' p' .
-        ' LEFT JOIN ' . $this->__tableObject . ' o' .
-        ' ON p.' . $this->_primaryKey . '=o.' . $this->__objectPrefix . 'product_id' .
-        ' WHERE p.' . $this->_fieldPrefix . 'status > 1 AND o.' . $this->__objectPrefix . 'object_type=' . $this->doQuote($moduleName) .
-        ' AND o.' . $this->__objectPrefix . 'object_id IN (' . VSString::implode(',', VSArray::parseInt(VSArray::keys($objects))) . ')' .
-        ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_fieldPrefix . 'updated_at DESC,' . $this->_primaryKey . ' DESC';
+        $sql = 'SELECT p.*, o.' . $this->_prefixObject . 'object_id AS id FROM ' . $this->_tableName . ' p
+            LEFT JOIN ' . $this->__tableObject . ' o
+                ON p.' . $this->_primaryKey . ' = o.' . $this->_prefixObject . 'product_id
+            WHERE p.' . $this->_fieldPrefix . 'status > 0 AND o.' . $this->_prefixObject . 'object_type = ' . $this->doQuote($moduleName) .'
+                AND o.' . $this->_prefixObject . 'object_id IN (' . VSString::implode(',', VSArray::parseInt(VSArray::keys($objects))) . ')
+            ORDER BY ' . $this->_fieldPrefix . 'order DESC, ' . $this->_fieldPrefix . 'updated_at DESC, ' . $this->_primaryKey . ' DESC';
 
         $data = $this->query($sql);
 
@@ -905,15 +905,15 @@ class VSProductPublicModel extends VSModelPublic
 
         $productId = intval($productId);
 
-        $sql = 'SELECT ' . $this->__objectPrefix . 'object_id FROM ' . $this->__tableObject .
-        ' WHERE ' . $this->__objectPrefix . 'product_id=?' .
-        ' AND ' . $this->__objectPrefix . 'object_type=?';
+        $sql = 'SELECT ' . $this->_prefixObject . 'object_id FROM ' . $this->__tableObject .
+        ' WHERE ' . $this->_prefixObject . 'product_id=?' .
+        ' AND ' . $this->_prefixObject . 'object_type=?';
 
         $data = $this->query($sql, [$productId, 'Article']);
         $ids  = [];
 
         foreach ($data as $v) {
-            $ids[] = $v[$this->__objectPrefix . 'object_id'];
+            $ids[] = $v[$this->_prefixObject . 'object_id'];
         }
 
         $modelArticle = VSModel::load('Article');
