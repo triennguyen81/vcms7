@@ -631,7 +631,7 @@ class VSArticlePublicController extends VSControllerPublic
                             continue;
                         }
 
-                        $this->view->addNav($category->getTitle(), $category->getItemSlug());
+                        $this->view->addNav($category->getTitle(), $category->getPath());
                     }
                 }
             }
