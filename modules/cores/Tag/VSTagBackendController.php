@@ -179,7 +179,7 @@ class VSTagBackendController extends VSControllerBackend
             return;
         }
 
-        $id    = $data['id'];
+        $id    = $this->request->vs(2);
         $title = $data['name'];
 
         try {

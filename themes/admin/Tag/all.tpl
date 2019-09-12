@@ -3,7 +3,7 @@
 {% block body %}
 {% if ADMIN.hasPermission('tag/index') %}
 <div class="col-md-4">
-    <form action="{{ MODULE_URL }}{% if not edit %}index{% else %}edit{% endif %}" method="post">
+    <form action="{{ MODULE_URL }}{% if not edit %}index{% else %}edit/{{ data.getId }}{% endif %}" method="post">
     <div class="box box-info">
         <div class="box-header with-border">
             {% if not edit %}<i class="fa fa-plus-circle text-light-blue"></i>
@@ -13,7 +13,6 @@
             </h3>
         </div>
         <div class="box-body">
-            {% if data.getId %}<input type="hidden" name="id" value="{{ data.getId }}" />{% endif %}
             <div class="form-group">
                 <label>{% lang tag_name = "Tên thẻ" %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                 <input type="text" class="form-control inputSlug" name="name" value="{{ data.getName }}" />
@@ -28,6 +27,9 @@
                 <textarea rows="3" class="vcms-rte form-control" id="tags_description" name="description">{{ data.getDescription }}</textarea>
                 <p class="help-block">{% lang tag_description_help = "Nội dung mô tả trên web, xuất hiện trên web cho người dùng." %}</p>
             </div>
+            {% if SETTING.s('tag_allow_select_attribute', 0) %}
+                {% include 'Tag/attribute.tpl' %}
+            {% endif %}
             <div class="form-group">
                 <label>{% lang tag_meta_title = "Thẻ HTML title" %}</label>
                 <input type="text" class="form-control" name="title_tag" value="{{ data.getMetaTitle }}" />
@@ -40,12 +42,13 @@
             </div>
         </div><!-- .box-body -->
         <div class="box-footer">
-            <button type="submit" name="submit" class="btn btn-primary">
-                {% if not edit %}{% lang tag_add_btn = "Thêm mới" %}
-                {% else %}{% lang tag_edit_btn = "Sửa" %}{% endif %}
-            </button>
-            {% if not edit %}<button type="reset" class="btn btn-default pull-right">{% lang global_btn_cancel = "Bỏ qua" %}</button>
-            {% else %}<a href="{{ MODULE_URL }}" class="btn btn-default pull-right" title="{% lang noedit global_btn_cancel = "Bỏ qua" %}">{% lang global_btn_cancel = "Bỏ qua" %}</a>{% endif %}
+            <div class="pull-right btn-group">
+                {% if not data.getId %}<button type="reset" class="btn btn-default"><i class="fa fa-reply"></i> {% lang global_btn_cancel = "Bỏ qua" %}</button>
+                {% else %}<a href="{{ MODULE_URL }}all" class="btn btn-default" title="{% lang noedit global_btn_cancel = "Bỏ qua" %}"><i class="fa fa-reply"></i> {% lang global_btn_cancel = "Bỏ qua" %}</a>{% endif %}
+                <button type="submit" name="submit" class="btn btn-primary">
+                    <i class="fa fa-save"></i> {% lang global_btn_save = 'Lưu' %}
+                </button>
+            </div>
         </div><!-- .box-footer -->
     </div>
     </form>
@@ -56,6 +59,11 @@
 </div>
 {% endblock %}
 {% block custom_js %}
+
+{% if SETTING.s('tag_allow_select_attribute', 0) %}
+    {% include 'Tag/attribute.js.tpl' %}
+{% endif %}
+
 {% include 'partials/confirm.tpl' %}
 {% include 'partials/editable.tpl' %}
 {% if not edit %}

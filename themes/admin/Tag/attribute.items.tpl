@@ -1,0 +1,245 @@
+<style type="text/css">
+.item-image, .item-doc, .item-video {
+	margin-bottom: 15px
+}
+.item-image .thumbnail, .item-video iframe, .item-video video {
+	margin-bottom: 5px;
+}
+.item-image .thumbnail img{
+	max-height: 200px
+}
+</style>
+<div class="row">
+{% if attributeGroup is defined %}
+	{% for attr in attributes %}
+	<div class="form-group col-md-12">
+		<label>{{ attr.getTitle }}</label>
+
+		{% if types[attr.getType] == 'text' %}
+			<input type="text" data-id="{{ attr.getId }}" class="attribute-autosave form-control" value="{{ attributeValues[attr.getId] }}">
+		{% endif %}
+
+		{% if types[attr.getType] == 'textarea' %}
+			<textarea data-id="{{ attr.getId }}" class="attribute-autosave form-control">{{ attributeValues[attr.getId] }}</textarea>
+		{% endif %}
+
+		{% if types[attr.getType] == 'rte' %}
+			<textarea id="rte-{{ attr.getId }}" data-id="{{ attr.getId }}" class="attribute-autosave form-control attribute-rte vcms-rte">{{ attributeValues[attr.getId] }}</textarea>
+		{% endif %}
+
+		{% if types[attr.getType] == 'boolean' %}
+			<select data-id="{{ attr.getId }}" class="attribute-autosave form-control">
+				<option value="0">{% lang global_no = 'Không' %}</option>
+				<option value="1"{{ attributeValues[attr.getId] ? ' selected="selected"' }}>
+					{% lang global_yes = 'Có' %}
+				</option>
+			</select>
+		{% endif %}
+
+		{% if types[attr.getType] in ['list', 'image', 'color'] %}
+			<select data-id="{{ attr.getId }}" class="attribute-autosave form-control vs-select" style="width: 100%"{{ attr.getItemType ? ' multiple' }}>
+			{% for item in attr.getItems %}
+				<option value="{{ item.getId }}"{{  attributeValues[attr.getId]==item.getId? ' selected="selected"' }} data-id="{{ item.getValue }}">
+					{{ item.getTitle }}
+				</option>
+			{% endfor %}
+			</select>
+		{% endif %}
+
+		{% if types[attr.getType] == 'image_label' %}
+			{% for item in attr.getItems %}
+				<div class="item-image">
+					{% if listAttributeItemValues[item.getId] %}
+						<div class="thumbnail">
+							<img src="{{ listAttributeItemValues[item.getId] }}" class="img-responsive">
+						</div>
+					{% endif %}
+					<div class="input-group">
+						<span class="input-group-addon">{{ item.getTitle }}</span>
+						<input id="attr_item_{{ item.getId }}" type="text" name="attribute_item_{{ item.getId }}" value="{{ listAttributeItemValues[item.getId] }}" class="form-control">
+						<span class="input-group-btn">
+							<a href="{{ REQUEST.r }}file/index/&call-from=setting&type=image&setting=attr_item_{{ item.getId }}&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
+								<i class="fa fa-file"></i>
+							</a>
+						</span>
+					</div>
+				</div>
+				<input type="hidden" name="attribute_{{ attr.getId }}[]" value="{{ item.getId }}">
+			{% endfor %}
+		{% endif %}
+
+		{% if types[attr.getType] == 'doc' %}
+			{% for item in attr.getItems %}
+				<div class="item-doc">
+					<div class="input-group">
+						<span class="input-group-addon">{{ item.getTitle }}</span>
+						<input id="attr_item_{{ item.getId }}" type="text" name="attribute_item_{{ item.getId }}" value="{{ listAttributeItemValues[item.getId] }}" class="form-control">
+						<span class="input-group-btn">
+							<a href="{{ REQUEST.r }}file/index/&call-from=setting&type=doc&setting=attr_item_{{ item.getId }}&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
+								<i class="fa fa-file"></i>
+							</a>
+						</span>
+					</div>
+				</div>
+				<input type="hidden" name="attribute_{{ attr.getId }}[]" value="{{ item.getId }}">
+			{% endfor %}
+		{% endif %}
+
+		{% if types[attr.getType] == 'video' %}
+			{% for item in attr.getItems %}
+				<div class="item-video">
+					{% if listAttributeItemValues[item.getId] %}
+						{% if 'youtube' in listAttributeItemValues[item.getId] %}
+							<iframe src="https://www.youtube.com/embed/{{ STRING.getLast(listAttributeItemValues[item.getId], '=') }}" frameborder="0" allowfullscreen></iframe>
+						{% else %}
+							<video controls>
+								<source src="{{ listAttributeItemValues[item.getId] }}" type="video/{{ STRING.getLast(listAttributeItemValues[item.getId], '.') }}">
+								{% lang banner_browser_not_support = 'Trình duyệt của bạn không hỗ trợ HTML video.' %}
+							</video>
+						{% endif %}
+					{% endif %}
+					<div class="input-group">
+						<span class="input-group-addon">{{ item.getTitle }}</span>
+						<input id="attr_item_{{ item.getId }}" type="text" name="attribute_item_{{ item.getId }}" value="{{ listAttributeItemValues[item.getId] }}" class="form-control">
+						<span class="input-group-btn">
+							<a href="{{ REQUEST.r }}file/index/&call-from=setting&type=video&setting=attr_item_{{ item.getId }}&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
+								<i class="fa fa-file"></i>
+							</a>
+						</span>
+					</div>
+				</div>
+				<input type="hidden" name="attribute_{{ attr.getId }}[]" value="{{ item.getId }}">
+			{% endfor %}
+		{% endif %}
+	</div>
+	{{ loop.index % 2 ? '' : '<div class="clearfix"></div>' }}
+	{% endfor %}
+{% else %}
+	{% for attr in attributes %}
+	<div class="form-group col-md-12">
+		<label>{{ attr.getTitle }}</label>
+		{% if types[attr.getType] == 'text' %}
+			<input type="text" name="attribute_{{ attr.getId }}" class="form-control" value="{{ attributeValues[attr.getId] }}">
+		{% endif %}
+
+		{% if types[attr.getType] == 'textarea' %}
+			<textarea name="attribute_{{ attr.getId }}" class="form-control">{{ attributeValues[attr.getId] }}</textarea>
+		{% endif %}
+
+		{% if types[attr.getType] == 'rte' %}
+			<textarea name="attribute_{{ attr.getId }}" class="form-control vcms-rte">{{ attributeValues[attr.getId] }}</textarea>
+		{% endif %}
+
+		{% if types[attr.getType] == 'boolean' %}
+			<select name="attribute_{{ attr.getId }}" class="form-control">
+				<option value="0">{% lang global_no = 'Không' %}</option>
+				<option value="1"{{ attributeValues[attr.getId] ? ' selected="selected"' }}>
+					{% lang global_yes = 'Có' %}
+				</option>
+			</select>
+		{% endif %}
+
+		{% if types[attr.getType] in ['list', 'image', 'color'] %}
+			<select name="attribute_{{ attr.getId }}{{ attr.getItemType?'[]':'' }}" class="form-control vs-select" style="width: 100%"{{ attr.getItemType ? ' multiple' }}>
+			{% for item in attr.getItems %}
+				<option value="{{ item.getId }}"{{ item.getId in listAttributeItems ? ' selected="selected"' }} data-id="{{ item.getValue }}">
+					{{ item.getTitle }}
+				</option>
+			{% endfor %}
+			</select>
+		{% endif %}
+
+		{# if types[attr.getType] == 'color' %}
+			{% set type = attr.getItemType ? 'checkbox' : 'radio' %}
+			{% for item in attr.getItems %}
+				<div class="{{ type }}"{{ loop.first ? ' style="margin-top:0"' }}>
+		            <label class="no-padding">
+		                <input type="{{ type }}" name="attribute_{{ attr.getId }}[]" value="{{ item.getId }}" class="minimal"{{ item.getId in listAttributeItems ? ' checked="checked"' }} />
+		                <span class="badge" style="background:{{ item.getValue }}">&nbsp;</span>
+		                {{ item.getTitle }}
+		            </label>
+		        </div>
+		    {% endfor %}
+		{% endif #}
+
+		{% if types[attr.getType] == 'image_label' %}
+			{% for item in attr.getItems %}
+				<div class="item-image">
+					{% if listAttributeItemValues[item.getId] %}
+		                <div class="thumbnail">
+		                    <img src="{{ listAttributeItemValues[item.getId] }}" class="img-responsive">
+		                </div>
+		            {% endif %}
+			        <div class="input-group">
+			        	<span class="input-group-addon">{{ item.getTitle }}</span>
+		                <input id="attr_item_{{ item.getId }}" type="text" name="attribute_item_{{ item.getId }}" value="{{ listAttributeItemValues[item.getId] }}" class="form-control">
+		                <span class="input-group-btn">
+		                    <a href="{{ REQUEST.r }}file/index/&call-from=setting&type=image&setting=attr_item_{{ item.getId }}&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
+		                        <i class="fa fa-file"></i>
+		                    </a>
+		                </span>
+		            </div>
+		        </div>
+		        <input type="hidden" name="attribute_{{ attr.getId }}[]" value="{{ item.getId }}">
+	        {% endfor %}
+		{% endif %}
+
+		{% if types[attr.getType] == 'doc' %}
+			{% for item in attr.getItems %}
+				<div class="item-doc">
+			        <div class="input-group">
+			        	<span class="input-group-addon">{{ item.getTitle }}</span>
+		                <input id="attr_item_{{ item.getId }}" type="text" name="attribute_item_{{ item.getId }}" value="{{ listAttributeItemValues[item.getId] }}" class="form-control">
+		                <span class="input-group-btn">
+		                    <a href="{{ REQUEST.r }}file/index/&call-from=setting&type=doc&setting=attr_item_{{ item.getId }}&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
+		                        <i class="fa fa-file"></i>
+		                    </a>
+		                </span>
+		            </div>
+		        </div>
+		        <input type="hidden" name="attribute_{{ attr.getId }}[]" value="{{ item.getId }}">
+	        {% endfor %}
+		{% endif %}
+
+		{% if types[attr.getType] == 'video' %}
+			{% for item in attr.getItems %}
+				<div class="item-video">
+					{% if listAttributeItemValues[item.getId] %}
+		                {% if 'youtube' in listAttributeItemValues[item.getId] %}
+	                        <iframe src="https://www.youtube.com/embed/{{ STRING.getLast(listAttributeItemValues[item.getId], '=') }}" frameborder="0" allowfullscreen></iframe>
+	                    {% else %}
+	                        <video controls>
+	                            <source src="{{ listAttributeItemValues[item.getId] }}" type="video/{{ STRING.getLast(listAttributeItemValues[item.getId], '.') }}">
+	                            {% lang banner_browser_not_support = 'Trình duyệt của bạn không hỗ trợ HTML video.' %}
+	                        </video>
+	                    {% endif %}
+		            {% endif %}
+			        <div class="input-group">
+			        	<span class="input-group-addon">{{ item.getTitle }}</span>
+		                <input id="attr_item_{{ item.getId }}" type="text" name="attribute_item_{{ item.getId }}" value="{{ listAttributeItemValues[item.getId] }}" class="form-control">
+		                <span class="input-group-btn">
+		                    <a href="{{ REQUEST.r }}file/index/&call-from=setting&type=video&setting=attr_item_{{ item.getId }}&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
+		                        <i class="fa fa-file"></i>
+		                    </a>
+		                </span>
+		            </div>
+		        </div>
+		        <input type="hidden" name="attribute_{{ attr.getId }}[]" value="{{ item.getId }}">
+	        {% endfor %}
+		{% endif %}
+	</div>
+	{{ loop.index % 2 ? '' : '<div class="clearfix"></div>' }}
+	{% endfor %}
+{% endif %}
+</div>
+
+{% if callByAjax is defined %}
+<script>
+$(document).ready(function() {
+	initVSBox();
+	$vsAdmin.initCheck();
+	$vsAdmin.initSelect();
+});
+</script>
+
+{% endif %}
