@@ -50,6 +50,12 @@ class VSTagPublicController extends VSControllerPublic
         try {
             $tag = $this->model->getBySlug($tagSlug);
 
+            // Load attribute for this category
+            if (VSSetting::s('tag_allow_select_attribute', 0)) {
+                $modelAttribute = VSModel::load('Attribute');
+                $modelAttribute->loadByObjects([$tag->getId() => $tag]);
+            }
+
             $titleTag = $tag->getTitleTag();
             if (empty($titleTag)) {
                 $titleTag = $this->lang->t(VSRequest::vs(2) . '_tag_title_tag_prefix', 'Chủ đề: ')

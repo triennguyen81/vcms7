@@ -12,6 +12,51 @@ class VSTagEntity extends VSEntity {
     protected $_quantity = 0;
     protected $_size = 0;
 
+    /**
+     * Store custom attributes and theirs values
+     * @var array( key => value )
+     */
+    private $__attributes = array();
+
+    public function addAttributes($attributes = array())
+    {
+        $this->__attributes = $attributes;
+    }
+
+    public function attributes()
+    {
+        return $this->__attributes;
+    }
+
+    public function attribute($key = "")
+    {
+        if (empty($key) || !isset($this->__attributes[$key])) {
+            return null;
+        }
+
+        return $this->__attributes[$key];
+    }
+
+    public function addAttribute(VSAttribute $attribute)
+    {
+        $this->__attributes[$attribute->key()] = $attribute;
+    }
+
+    public function addAttributeItem($key = "", $item)
+    {
+        $this->__attributes[$key][$item->getId()] = $item;
+    }
+
+    public function attributeGroup()
+    {
+        return $this->__attributeGroup;
+    }
+
+    public function setAttributeGroup(VSAttributeGroupEntity $group)
+    {
+        $this->__attributeGroup = $group;
+    }
+    
     public function size() {
         return $this->_size;
     }
