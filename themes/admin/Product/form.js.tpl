@@ -84,7 +84,7 @@ $('#frm-product').submit(function(){
 <script>
 $(document).ready(function() {
     // Initialize for special price start and end date
-    initDateRangePicker($(".special-container"),$('.special-picker'));
+    initDateRangePicker($('.special-container'));
     // For numeric
     $('#frm-product').submit(function(){
         $('.vsnumber').each(function(){

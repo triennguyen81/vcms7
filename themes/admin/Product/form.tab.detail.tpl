@@ -35,7 +35,7 @@
                 <div class="input-group-addon">
                     <i class="fa fa-calendar"></i>
                 </div>
-                <input id="product-special_from" type="text" value="{{ product.specialFrom }}" name="special_from" readonly class="form-control special-picker" />
+                <input id="product-special_from" type="text" value="{{ product.specialFrom }}" name="special_from" readonly class="form-control daterange-picker" />
             </div>
         </div>
         <div class="form-group col-md-3">
@@ -44,7 +44,7 @@
                 <div class="input-group-addon">
                     <i class="fa fa-calendar"></i>
                 </div>
-                <input id="product-special_to" type="text" value="{{ product.specialTo }}" name="special_to" readonly class="form-control special-picker" />
+                <input id="product-special_to" type="text" value="{{ product.specialTo }}" name="special_to" readonly class="form-control daterange-picker" />
             </div>
         </div>
     {% endif %}
