@@ -30,7 +30,7 @@ class VSLanguageBackendController extends VSControllerBackend
         $this->model = VSModel::load($this);
 
         $title = $this->lang->t('language_nav', 'Quản lý ngôn ngữ');
-        $this->view->addNav($title, 'language');
+        $this->view->addNav($title, 'language/all');
     }
 
     private function __importItem($node, $type, $language, $languageType, $importType)
