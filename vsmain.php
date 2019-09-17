@@ -70,11 +70,13 @@ if(VSRequest::isPost()) {
 require_once VS_LIBS_PATH . 'System' . DS . 'VSSystem' . PHP_EXT;
 // PHP version checking
 $currentPHPVersion = VSVersion::create(PHP_VERSION);
-$comparePHPVersion = VSVersion::create('5.6.0');
+
+$requiredVersion = '7.1';
+$comparePHPVersion = VSVersion::create('');
 if ($currentPHPVersion->isEarlier($comparePHPVersion)) {
     header('Content-Type: text/html; charset=utf-8');
-    echo 'Host đang sử dụng phiên bản PHP không tương thích, vui lòng nâng cấp lên phiên bản PHP từ 5.6.0 trở lên.</br>';
-    echo 'Please update PHP version 5.6.0 or later.';
+    echo 'Host đang sử dụng phiên bản PHP không tương thích, vui lòng nâng cấp lên phiên bản PHP từ '.$requiredVersion.' trở lên.</br>';
+    echo 'Please update PHP version '.$requiredVersion.' or later to run VCMS.';
     exit;
 }
 
