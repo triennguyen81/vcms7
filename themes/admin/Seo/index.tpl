@@ -7,6 +7,13 @@ tr:hover .btn-check { display: block }
 {% endblock %}
 {% block header %}{% lang seo_index_header = 'SEO' %} {% endblock %}
 {% block body %}
+    <div class="col-md-12">
+    <div class="box">
+        <div class="box-header">
+            <a href="{{ MODULE_URL }}manageRobots" class="btn btn-default"><h4>{% lang seo_manage_robots_title = 'Quản lý file robots' %}</h4></a>
+        </div>
+    </div>
+</div>
 <div class="col-md-12">
     <div class="box box-danger">
         <div class="box-header">
@@ -21,13 +28,7 @@ tr:hover .btn-check { display: block }
         </div>
     </div>
 </div>
-<div class="col-md-12">
-    <div class="box">
-        <div class="box-header">
-            <a href="{{ MODULE_URL }}manageRobots" class="btn btn-default">{% lang seo_manage_robots_title = 'Quản lý file robots' %}</a>
-        </div>
-    </div>
-</div>
+
 <div class="col-md-12">
     <div class="box">
         <div class="box-header">
