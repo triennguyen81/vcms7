@@ -653,7 +653,7 @@ class VSArticlePublicController extends VSControllerPublic
                     ->setDescription($article->getDescription());
                 $featuredImage = VSFileHandler::getFeaturedImageByObject('Article', $article->getId());
                 if (false !== $featuredImage) {
-                    $og->setImage($featuredImage->getThumbURL(1200, 630, 2));
+                    $og->setImage($featuredImage->getThumbURL(1200, 628, 2));
                 }
 
             }
