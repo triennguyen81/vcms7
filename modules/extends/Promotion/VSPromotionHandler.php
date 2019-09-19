@@ -264,9 +264,9 @@ class VSPromotionHandler
     public function loadActiveOnepay()
     {
         // Currently just hard code for Wednesday
-        // if (date('N') != 5) {
-        //     return $this;
-        // }
+        if (date('N') != 3) {
+            return $this;
+        }
 
         $promotions = $this->modelPromotion->getActiveOnepay(VSDateTime::create());
         foreach ($promotions as $promotion) {

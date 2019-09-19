@@ -22,8 +22,8 @@ var $vsLocation = {
         	}
         	else $child.prop('disabled',false);
 
-            var $url = $baseURL+"location/children/"+$select.val();
-        	$.post($url,{ type: $data.type})
+            var $url = $baseURL + 'location/children/';
+        	$.post($url,{ parent_id: $select.val(), type: $data.type })
             .done(function(data){
         		if(data.status === true) {
         			var $first = $child.children(':first').clone();

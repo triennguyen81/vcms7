@@ -32,7 +32,7 @@ class VSLocationPublicController extends VSControllerPublic {
     }
 
     public function postChildren() {
-        $parentId = $this->request->vs(2);
+        $parentId = $this->request->post('parent_id');
         $type = $this->request->post('type');
         $result = ['status' => true, 'message' => ''];
 
