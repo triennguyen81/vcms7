@@ -167,11 +167,10 @@ class VSPathModel extends VSPath
                 $slug .= $category->getSlug() . '/';
             }
         } elseif (VSSetting::s($moduleName . '_seo_slug_use_last_category', 1)) {
-            $lastCategory = end($path);
+            $lastCategory = VSArray::last($path);
             $slug         = $lastCategory->getSlug();
         } else {
-            VSArray::shift($path);
-            $firstCategory = current($path);
+            $firstCategory = VSArray::first($path);
             $slug          = empty($firstCategory) ? '' : $firstCategory->getSlug();
         }
 
