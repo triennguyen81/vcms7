@@ -89,7 +89,7 @@
             <label>{% lang promotion_type = 'Loại khuyến mãi' %}</label>
             <select id="promotion-type" class="form-control" name="type"{{ promotion.getId ? ' disabled' }}>
                 {% for value,text in constant("VSPromotionType::TYPE") %}
-                {% if SETTING.s('promotion_enable_type_'~value, 1) %}
+                {% if SETTING.s('promotion_enable_type_'~value, 0) %}
                 <option value="{{ value }}"{% if promotion.getType==value %} selected{% endif %}>{{ LANG.t('promotion_type_'~value,text) }}</option>
                 {% endif %}
                 {% endfor %}

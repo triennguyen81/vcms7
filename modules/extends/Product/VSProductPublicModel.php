@@ -396,19 +396,21 @@ class VSProductPublicModel extends VSModelPublic
         // Sku & title search
         $isSearch = false;
         if (!empty($filters['title'])) {
-            $title = VSString::implode(' ', $filters['title']);
+            $title = $filters['title'];
             unset($filters['title']);
         }
+        
         if (!empty($filters['sku'])) {
-            $sku = VSString::implode(' ', $filters['sku']);
+            $sku = $filters['sku'];
             unset($filters['sku']);
         }
+
         if (!empty($title) && $title == $sku) {
-            $condition[] = 'MATCH(p.' . $this->_fieldPrefix . 'title,p.' . $this->_fieldPrefix . 'sku) AGAINST(' .
+            $condition[] = 'MATCH(p.' . $this->_fieldPrefix . 'title, p.' . $this->_fieldPrefix . 'sku) AGAINST(' .
             $this->doQuote($title) . ' IN NATURAL LANGUAGE MODE)';
             $isSearch = true;
         } elseif (!empty($title) && !empty($filter['sku'])) {
-            $condition[] = 'MATCH(p.' . $this->_fieldPrefix . 'title,p.' . $this->_fieldPrefix . 'sku) AGAINST(' .
+            $condition[] = 'MATCH(p.' . $this->_fieldPrefix . 'title, p.' . $this->_fieldPrefix . 'sku) AGAINST(' .
             $this->doQuote($title . ' ' . $sku) . ' IN NATURAL LANGUAGE MODE)';
             $isSearch = true;
         } elseif (!empty($title)) {
