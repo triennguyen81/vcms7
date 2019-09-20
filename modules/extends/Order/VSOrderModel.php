@@ -253,7 +253,7 @@ class VSOrderModel extends VSModelBackend
         $order = '';
         if (!$isSearch) {
             // Default sorting
-            $order = ' ORDER BY ' . $this->_fieldPrefix . 'status DESC, ' . $this->_fieldPrefix . 'created_at DESC';
+            $order = ' ORDER BY ' . $this->_fieldPrefix . 'status, ' . $this->_fieldPrefix . 'created_at DESC';
             if (!empty($filters['sort'])) {
                 $orderString = '';
                 foreach ($filters['sort'] as $field => $type) {

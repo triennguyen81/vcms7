@@ -133,6 +133,9 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
                     'phone', 'billing_phone', 'receiver_phone',
                     'address', 'billing_address', 'receiver_address'
                 ], 'ft_search')->fullText()
+        ->addVersion('1.6.2')
+            ->addTable('orders')
+                ->addColumn('cost')->setDecimal()->unsigned()->addComment('Giá gốc')
         ;
         parent::_init();
     }

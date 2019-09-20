@@ -324,6 +324,7 @@ class VSOrderPublicController extends VSControllerPublic
                     'sell_price'  => $subSellPrice,
                     'total'       => $subItem->total(),
                     'quantity'    => $subItem->quantity(),
+                    'cost'        => $subItem->product()->getCost(),
                 );
             }
 
@@ -340,6 +341,7 @@ class VSOrderPublicController extends VSControllerPublic
                 'quantity'    => $item->quantity(),
                 'type'        => $item->product()->getType(),
                 'subItems'    => $subItems,
+                'cost'        => $item->product()->getCost(),
             );
         }
 
@@ -660,7 +662,7 @@ class VSOrderPublicController extends VSControllerPublic
                 // Build order code
                 $data['code']   = $this->__buildCode($data);
                 $data['status'] = VSOrderStatus::CHECKING_OUT;
-                $data['total'] = $cart->total();
+                $data['total']  = $cart->total();
 
                 if (empty($data['receiver'])) {
                     $data['receiver'] = $this->request->post('receiver');
@@ -668,7 +670,7 @@ class VSOrderPublicController extends VSControllerPublic
 
                 $data['token'] = VSCookie::system();
                 // Calculate shipping fee
-                if(VSModule::checkInstall('Shipping')) {
+                if (VSModule::checkInstall('Shipping')) {
                     $modelShipping        = VSModel::load('Shipping');
                     $data['shipping_fee'] = $modelShipping->calculate([
                         'province' => $data['receiver_province'],
@@ -734,7 +736,7 @@ class VSOrderPublicController extends VSControllerPublic
             $modelSubItem->loadSubItems($items);
 
             // Calculate shipping fee
-            if(VSModule::checkInstall('Shipping')) {
+            if (VSModule::checkInstall('Shipping')) {
                 $modelShipping = VSModel::load('Shipping');
                 $shippingData  = array(
                     'wardId'     => $order->getReceiverWard(),

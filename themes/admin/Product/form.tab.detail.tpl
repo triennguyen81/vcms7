@@ -118,6 +118,16 @@
                     </div>
                     {% endfor %}
                 </div>
+                {% if SETTING.s('product_has_cost', 0) == 1 and ADMIN.hasPermission('product/view/cost') %}
+                <div class="form-group col-md-6">
+                    <label for="product-cost">{% lang product_cost = 'Giá gốc' %}</label>
+                    <div class="input-group">
+                        <input type="text" class="vsnumber vsprice form-control" id="product-cost" name="cost" placeholder="" value="{{ product.getCost }}" />
+                        <span class="input-group-addon">{% lang product_currency_default = 'đ' %}</span>
+                    </div>
+                    <p class="help-block">{% lang product_cost_help = 'Giá nhập hoặc giá mua' %}.</p>
+                </div>
+                {% endif %}
                 {% if SETTING.s('product_quantity_tracking',0) == 1 %}
                 <div class="form-group col-md-6">
                     <label for="product-quantity">{% lang product_quantity = 'Số lượng' %}</label>
