@@ -94,7 +94,7 @@ class VSPromotionHandler
          */
         if (null !== $this->__inputCouponCode) {
             $promotion = $this->__inputCouponCode;
-            if (!$promotion->hasProduct($product)) {
+            if ($promotion->hasProduct($product)) {
                 return $promotion;
             }
         }
