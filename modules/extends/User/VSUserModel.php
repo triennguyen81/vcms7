@@ -467,7 +467,7 @@ class VSUserModel extends VSModelBackend
                 'user_login_error_email_not_exist'
             );
         }
-
+        //echo "<pre>";print_r($data);echo"</pre>";exit();
         if (!$user->getStatus()) {
             throw new VSException(
                 'Tài khoản của bạn đang bị vô hiệu hóa, vui lòng liên hệ với quản trị website để kích hoạt lại.',
@@ -481,25 +481,41 @@ class VSUserModel extends VSModelBackend
                 'user_login_wrong_password'
             );
         }
-
-        $this->createLoggedInSession($user->getId());
+        $remember = false;
+        if (!empty($data['remember'])) {
+            $remember = true;
+        }
+        $this->createLoggedInSession($user->getId(),$remember);
 
         return $user;
     }
 
-    public function createLoggedInSession($userId = 0)
+    public function createLoggedInSession($userId = 0,$remember=false)
     {
         if (empty($userId)) {
             throw new VSException('Không xác định được id tài khoản', 'user_id_empty');
         }
+        //VSSession::set('users_id', $userId);
+        if (false === $remember) {
+            VSSession::set($this->_primaryKey, $userId);
+            VSCookie::destroy('user_login_remember');
 
-        VSSession::set($this->_primaryKey, $userId);
+            return true;
+        }
+
+        VSCookie::set('users_id', $userId, 60 * 24 * 30); // One month
+        VSCookie::set('users_login_remember', true, 60 * 24 * 30); // One month
+
+        return true;
     }
 
     public function getLoggedIn()
     {
         $userId = VSSession::get($this->_primaryKey);
 
+        if (empty($userId)) {
+            $userId = VSCookie::get($this->_primaryKey);
+        }
         if (empty($userId)) {
             return null;
         }
@@ -516,6 +532,9 @@ class VSUserModel extends VSModelBackend
     {
         if (VSSession::get($this->_primaryKey)) {
             VSSession::forget($this->_primaryKey);
+        }
+        if (VSCookie::get($this->_primaryKey)) {
+            VSCookie::destroy($this->_primaryKey);
         }
     }
 

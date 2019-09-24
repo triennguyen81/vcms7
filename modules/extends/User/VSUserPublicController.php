@@ -537,7 +537,6 @@ class VSUserPublicController extends VSControllerPublic
     public function postLogin()
     {
         $data = $this->request->post();
-
         $postData = $this->validate->run($data, [
                 'email'    => 'required|valid_email',
                 'password' => 'required|min_len,6',
