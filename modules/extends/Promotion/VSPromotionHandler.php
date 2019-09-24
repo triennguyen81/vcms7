@@ -68,7 +68,8 @@ class VSPromotionHandler
      */
     const COUPON_CODE_MULTI_KEY = 'promotion_multi_coupon_code_ids';
 
-    public function getApplyingOnepayByProduct(VSProductEntity $product) {
+    public function getApplyingOnepayByProduct(VSProductEntity $product)
+    {
         /**
          * If private coupon code is not NULL, priority to retrieve from it.
          */
@@ -353,7 +354,8 @@ class VSPromotionHandler
         VSSession::set(self::PROMOTION_LOG_KEY, $savedPromotionIds);
     }
 
-    public function discountByOnepay(VSCartItemEntity $item) {
+    public function discountByOnepay(VSCartItemEntity $item)
+    {
         $quantity = $item->quantity();
         $product  = $item->product();
         // No need to calculate anything in this case
@@ -389,8 +391,8 @@ class VSPromotionHandler
             return $discount;
         }
 
-        $discount                                          = $total * $promotion->getValue() / 100;
-        $discount                                          = VSNumber::roundDown($discount);
+        $discount                                      = $total * $promotion->getValue() / 100;
+        $discount                                      = VSNumber::roundDown($discount);
         $this->__discountedByOnepay[$product->getId()] = $discount;
 
         $this->savePromotionId($promotion->getId());
@@ -405,8 +407,8 @@ class VSPromotionHandler
      */
     public function discountByCouponCode(VSCartItemEntity $item)
     {
-        $product = $item->product();
-        $quantity  = $item->quantity();
+        $product  = $item->product();
+        $quantity = $item->quantity();
         // No need to calculate anything in this case
         if (empty($quantity) || !$product instanceof VSProductEntity) {
             return 0;
@@ -416,7 +418,6 @@ class VSPromotionHandler
         if (isset($this->__discountedByCouponCode[$product->getId()])) {
             return $this->__discountedByCouponCode[$product->getId()];
         }
-
 
         $promotion = $this->getApplyingCouponCodeByProduct($product);
         if (empty($promotion)) {
@@ -555,16 +556,22 @@ class VSPromotionHandler
     //     }
     // }
 
-    public function calculateOrderItemCoinEarning(VSPromotionEntity $promotion, VSOrderItemEntity $orderItem)
+    public function calculateOrderItemCoinEarning(VSOrderItemEntity $orderItem, VSPromotionEntity $promotion)
     {
-        $total = $orderItem->getTotal();
-        // For fixed value type
-        if ($promotion->getValueType() == VSPromotionValueType::FIXED) {
-            return VSNumber::roundMiddle($total / $this->__valueToCoin + $promotion->getValue());
+        $total          = $orderItem->getTotal();
+        $promotionValue = 0;
+        if (null !== $promotion) {
+            // For fixed value type
+            if ($promotion->getValueType() == VSPromotionValueType::FIXED) {
+                return VSNumber::roundMiddle($total / $this->__valueToCoin + $promotion->getValue());
+            }
+
+            $promotionValue = $promotion->getValue();
         }
+
         // For percent value type
         $coinEarning = $total / $this->__valueToCoin;
-        return VSNumber::roundMiddle($coinEarning + ($coinEarning * $promotion->getValue() / 100));
+        return VSNumber::roundMiddle($coinEarning + ($coinEarning * $promotionValue / 100));
     }
 
     /**
@@ -594,7 +601,7 @@ class VSPromotionHandler
             $coinEarning = 0;
             foreach ($promotions as $promotion) {
                 if ($promotion->hasProductId($item->getProductId()) && $order->getTotal() >= $promotion->getMinValue()) {
-                    $coinEarning += $this->calculateOrderItemCoinEarning($promotion, $item);
+                    $coinEarning += $this->calculateOrderItemCoinEarning($item, $promotion);
                 } else {
                     $coinEarning += VSNumber::roundMiddle($item->getTotal() / $this->__valueToCoin);
                 }
@@ -606,7 +613,8 @@ class VSPromotionHandler
         return $totalCoinEarning;
     }
 
-    public function totalDiscountByOnepay(VSCartEntity $cart) {
+    public function totalDiscountByOnepay(VSCartEntity $cart)
+    {
         $total = 0;
         foreach ($cart->items() as $id => $item) {
             $total += $this->discountByOnepay($item);
