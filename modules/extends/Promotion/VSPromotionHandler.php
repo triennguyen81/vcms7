@@ -556,7 +556,7 @@ class VSPromotionHandler
     //     }
     // }
 
-    public function calculateOrderItemCoinEarning(VSOrderItemEntity $orderItem, VSPromotionEntity $promotion)
+    public function calculateOrderItemCoinEarning(VSOrderItemEntity $orderItem, VSPromotionEntity $promotion = null)
     {
         $total          = $orderItem->getTotal();
         $promotionValue = 0;
