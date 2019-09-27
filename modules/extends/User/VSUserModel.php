@@ -503,8 +503,8 @@ class VSUserModel extends VSModelBackend
             return true;
         }
 
-        VSCookie::set('users_id', $userId, 60 * 24 * 30); // One month
-        VSCookie::set('users_login_remember', true, 60 * 24 * 30); // One month
+        VSCookie::set('user_id', $userId, 60 * 24 * 30); // One month
+        VSCookie::set('user_login_remember', true, 60 * 24 * 30); // One month
 
         return true;
     }
