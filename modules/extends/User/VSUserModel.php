@@ -516,6 +516,7 @@ class VSUserModel extends VSModelBackend
         if (empty($userId)) {
             $userId = VSCookie::get($this->_primaryKey);
         }
+        
         if (empty($userId)) {
             return null;
         }
