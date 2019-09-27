@@ -498,13 +498,13 @@ class VSUserModel extends VSModelBackend
         //VSSession::set('users_id', $userId);
         if (false === $remember) {
             VSSession::set($this->_primaryKey, $userId);
-            VSCookie::destroy('user_login_remember');
+            VSCookie::destroy('users_login_remember');
 
             return true;
         }
 
-        VSCookie::set('user_id', $userId, 60 * 24 * 30); // One month
-        VSCookie::set('user_login_remember', true, 60 * 24 * 30); // One month
+        VSCookie::set('users_id', $userId, 60 * 24 * 30); // One month
+        VSCookie::set('users_login_remember', true, 60 * 24 * 30); // One month
 
         return true;
     }
