@@ -35,7 +35,7 @@
                         <input name="chkId[]" class="minimal chkTag" type="checkbox" value="{{ item.getId }}">
                     </td>
                     <td><b><a data-name="name" data-value="{{ item.getName }}" data-url="{{ MODULE_URL }}updateField" data-type="text" data-pk="{{ item.getId }}" class="editable-text" title="{% lang tag_description %}: {{ item.getDescription }}" href="#">{{ item.getName }}</a></b></td>
-                    <td><a data-name="title" data-value="{{ item.getMetaTitle }}" data-url="{{ MODULE_URL }}updateField" data-type="text" data-pk="{{ item.getId }}" class="editable-text" title="{% lang tag_meta_description %}: {{ item.getMetaDescription }}" href="#">{{ item.getMetaTitle }}</a></td>
+                    <td><a data-name="title" data-value="{{ item.getMetaTitle }}" data-url="{{ MODULE_URL }}updateField" data-type="text" data-pk="{{ item.getId }}" class="editable-text" title="{% lang tag_meta_description %}: {{ item.getMetaDescription }}" href="#">{{ item.getTitleTag }}</a></td>
                     <td>{% if tagModule is not empty %}
                         <a href="{{ ROOT_URL }}tag/detail/{{ tagModule }}/{{ item.getSlug }}" target="_blank" title="{% lang noedit article_view_public_title = 'Xem nội dung ngoài website' %}"><i class="fa fa-external-link"></i></a>
                         {% endif %}

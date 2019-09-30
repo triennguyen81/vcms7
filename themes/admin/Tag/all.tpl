@@ -3,7 +3,9 @@
 {% block body %}
 {% if ADMIN.hasPermission('tag/index') %}
 <div class="col-md-4">
-    <form action="{{ MODULE_URL }}{% if not edit %}index{% else %}edit/{{ data.getId }}{% endif %}" method="post">
+    <form action="{{ MODULE_URL }}Save" method="post">
+    <input type="hidden" name="id" value={{ data.getId }}>
+    
     <div class="box box-info">
         <div class="box-header with-border">
             {% if not edit %}<i class="fa fa-plus-circle text-light-blue"></i>
@@ -32,7 +34,7 @@
             {% endif %}
             <div class="form-group">
                 <label>{% lang tag_meta_title = "Thẻ HTML title" %}</label>
-                <input type="text" class="form-control" name="title_tag" value="{{ data.getMetaTitle }}" />
+                <input type="text" class="form-control" name="title_tag" value="{{ data.getTitleTag }}" />
                 <p class="help-block">{% lang tag_title_help = "Thẻ tiêu đề (HTML title tag) hiển thị trên trình duyệt." %}</p>
             </div>
             <div class="form-group">
