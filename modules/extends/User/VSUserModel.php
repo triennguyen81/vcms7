@@ -497,14 +497,14 @@ class VSUserModel extends VSModelBackend
         }
         //VSSession::set('users_id', $userId);
         if (false === $remember) {
-            VSSession::set($this->_primaryKey, $userId);
-            VSCookie::destroy('users_login_remember');
+            VSSession::set('user_id', $userId);
+            VSCookie::destroy('user_login_remember');
 
             return true;
         }
 
-        VSCookie::set('users_id', $userId, 60 * 24 * 30); // One month
-        VSCookie::set('users_login_remember', true, 60 * 24 * 30); // One month
+        VSCookie::set('user_id', $userId, 60 * 24 * 30); // One month
+        VSCookie::set('user_login_remember', true, 60 * 24 * 30); // One month
 
         return true;
     }
@@ -516,7 +516,7 @@ class VSUserModel extends VSModelBackend
         if (empty($userId)) {
             $userId = VSCookie::get($this->_primaryKey);
         }
-        
+
         if (empty($userId)) {
             return null;
         }
@@ -524,19 +524,17 @@ class VSUserModel extends VSModelBackend
         try {
             return $this->getItem($userId);
         } catch (VSException $e) {
-            VSSession::forget($this->_primaryKey);
+            $this->removeLoggedIn();
             return null;
         }
     }
 
     public function removeLoggedIn()
     {
-        if (VSSession::get($this->_primaryKey)) {
-            VSSession::forget($this->_primaryKey);
-        }
-        if (VSCookie::get($this->_primaryKey)) {
-            VSCookie::destroy($this->_primaryKey);
-        }
+        VSSession::forget('user_id');
+
+        VSCookie::destroy('user_id');
+        VSCookie::destroy('user_login_remember');
     }
 
 }

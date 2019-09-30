@@ -195,14 +195,14 @@ class VSAdmin extends VSModelBackend
 
         $result = $this->login->validate($adminId, $token);
         if (false === $result) {
-            // $this->_clearSession();
+            $this->clearSession();
             return false;
         }
 
         try {
             $this->__loadAdmin($adminId);
         } catch (VSException $e) {
-            // $this->_clearSession();
+            $this->clearSession();
             return false;
         }
 
