@@ -838,6 +838,7 @@ class VSOrderPublicController extends VSControllerPublic
 
         $order = null;
         try {
+            $this->model->start();
             // Payment gateway
             $gatewayName = $this->request->vs(2);
             $gateway     = $this->__getGateway($gatewayName);
@@ -855,6 +856,7 @@ class VSOrderPublicController extends VSControllerPublic
             // Clearing cart
             $this->modelCart->clear();
 
+            $this->model->end();
             // Update shipping fee & create order shipping service
             // This can be reference shipchung api
             // if (VSSetting::s('order_shipping_tracking', 0)) {
@@ -903,6 +905,7 @@ class VSOrderPublicController extends VSControllerPublic
             $mail->send();
 
         } catch (VSException $e) {
+            $this->model->back();
             VSAlert::setError($e->message());
         }
 

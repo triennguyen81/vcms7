@@ -84,6 +84,17 @@ class VSPromotionHandler
     }
 
     /**
+     * Get all coupon code user using.
+     * @return array
+     */
+    public function getAllApplyingCouponCodes() {
+        $couponCodePromotions = $this->__inputMultiCouponCodes;
+        $couponCodePromotions[$this->__inputCouponCode->getId()] = $this->__inputCouponCode;
+
+        return $couponCodePromotions;
+    }
+
+    /**
      * Get coupon code promotion by specifed product.
      * @param  VSProductEntity $product
      * @return VSPromotionEntity
