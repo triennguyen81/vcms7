@@ -399,13 +399,15 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
         $promotionHandler = VSPromotionHandler::getInstance();
         if ($promotionHandler->hasOnePay()) {
             // $postData['vpc_Promotion_List'] = VSSetting::s('payment_gateway_onepay_pr_default_promotion_pids', 'A57A96B7390309AD9FC02D4824C43B56');
-            $postData['vpc_Promotion_List'] = $promotionHandler->getOnepay()->getOnepayPromotionId();
+            $strPromotionIds = trim($promotionHandler->getOnepay()->getOnepayPromotionId(),',');
+            $postData['vpc_Promotion_List'] = $strPromotionIds;
 
             $cart     = VSModel::load('Cart')->get();
             $products = VSModel::load('Product')->getByIds($cart->productIds());
             $cart->addProducts($products);
             $cart->calculateTotal();
-            $postData['vpc_Promotion_Amount_List'] = $amount - ($promotionHandler->totalDiscountByOnepay($cart) * 100);
+            $amountPromotion = $amount - ($promotionHandler->totalDiscountByOnepay($cart) * 100);
+            $postData['vpc_Promotion_Amount_List'] = trim(str_repeat(','.$amountPromotion, count(explode(',', $strPromotionIds))),',');
             // ddd($postData);
         }
 

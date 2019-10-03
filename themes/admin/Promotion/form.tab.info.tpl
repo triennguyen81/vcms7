@@ -95,9 +95,9 @@
                 {% endfor %}
             </select>
         </div>
-        <div class="form-group col-md-3" id="onepay-promotion-id">
+        <div class="form-group col-md-9" id="onepay-promotion-id">
             <label>Mã Onepay Promotion</label>
-            <input value="{{ promotion.getOnepayPromotionId }}" name="onepay_promotion_id" type="text" class="form-control">
+            <textarea name="onepay_promotion_id" class="form-control">{{ promotion.getOnepayPromotionId }}</textarea>
             <p class="help-block">Cung cấp bởi ONEPAY</p>
         </div>
         <div class="form-group col-md-3" id="coupon-code-type"{% if promotion.getType != constant("VSPromotionType::COUPON_CODE") and promotion is defined %} style="display:none;"{% endif %}>
