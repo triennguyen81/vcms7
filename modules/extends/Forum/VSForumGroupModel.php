@@ -240,7 +240,7 @@ class VSForumGroupModel extends VSModelBackend
 
     }
 
-    public function getAll($filters) {
+    public function getAll($filters = null) {
         
          $elements = [];
          $where    = [];
