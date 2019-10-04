@@ -22,7 +22,7 @@
         <div class="col-md-3 form-group">
             <div class="btn-group">
                 {% if filters is not empty %}
-                <a href="{{ MODULE_URL }}" class="btn btn-default">{% lang global_btn_view_full = 'Xem đầy đủ' %}</a>
+                <a href="{{ MODULE_URL }}" class="btn btn-warning"><i class="fa fa-close"></i> {% lang order_search_cancel = 'Bỏ lọc' %}</a>
                 {% endif %}
                 <button type="submit" class="btn btn-primary btn-search">{% lang article_search = 'Lọc' %}</button>
                 <button type="button" class="btn btn-primary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="position: absolute;">
