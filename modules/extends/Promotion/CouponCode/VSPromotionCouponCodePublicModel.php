@@ -129,7 +129,7 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
      * @param  VSOrderEntity $order
      * @return boolen - true if success.
      */
-    public function log(VSUserEntity $user, VSOrderEntity $order)
+    public function log(VSUserEntity $user = null, VSOrderEntity $order)
     {
         $modelCouponCodeLog  = VSModel::load($this, 'CouponCodeLog');
         $couponCodeLogPrefix = $modelCouponCodeLog->getFieldPrefix();
@@ -147,7 +147,7 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
             }
 
             $data = [
-                'user_id'  => $user->getId(),
+                'user_id'  => null === $user?0:$user->getId(),
                 'order_id' => $order->getId(),
             ];
 
