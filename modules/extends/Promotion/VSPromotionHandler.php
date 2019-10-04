@@ -89,7 +89,7 @@ class VSPromotionHandler
      */
     public function getAllApplyingCouponCodes() {
         $couponCodePromotions = $this->__inputMultiCouponCodes;
-        $couponCodePromotions[$this->__inputCouponCode->getId()] = $this->__inputCouponCode;
+        if(null !== $this->__inputCouponCode) $couponCodePromotions[$this->__inputCouponCode->getId()] = $this->__inputCouponCode;
 
         return $couponCodePromotions;
     }
