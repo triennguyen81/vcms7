@@ -490,14 +490,14 @@ class VSUserModel extends VSModelBackend
         return $user;
     }
 
-    public function createLoggedInSession($userId = 0,$remember=false)
+    public function createLoggedInSession($userId = 0, $remember=false)
     {
         if (empty($userId)) {
             throw new VSException('Không xác định được id tài khoản', 'user_id_empty');
         }
-        //VSSession::set('users_id', $userId);
+
         if (false === $remember) {
-            VSSession::set('user_id', $userId);
+            VSUser::saveSession('id', $userId);
             VSCookie::destroy('user_login_remember');
 
             return true;
@@ -511,7 +511,7 @@ class VSUserModel extends VSModelBackend
 
     public function getLoggedIn()
     {
-        $userId = VSSession::get($this->_primaryKey);
+        $userId = VSUser::getSession('id');
 
         if (empty($userId)) {
             $userId = VSCookie::get($this->_primaryKey);
@@ -531,7 +531,7 @@ class VSUserModel extends VSModelBackend
 
     public function removeLoggedIn()
     {
-        VSSession::forget('user_id');
+        VSUser::destroySession();
 
         VSCookie::destroy('user_id');
         VSCookie::destroy('user_login_remember');
