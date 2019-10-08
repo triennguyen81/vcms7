@@ -98,6 +98,8 @@ class VSThemeLoader
         }
 
         foreach($dom->getElementsByTag('img') as $tag) {
+            if(!empty($tag->getAttribute('width')) && !empty($tag->getAttribute('height'))) continue;
+            
             $tag->removeAttribute('width');
             $tag->removeAttribute('height');
         }
