@@ -138,7 +138,7 @@ class VSHospitalPublicController extends VSControllerPublic
 
     public function bookingSuccess()
     {
-        $bookingId = $this->request->vs(2);
+        $bookingId = VSSession::get(VSHospital::SESSION_KEY.'booked_id');
 
         $booking = null;
         try {
@@ -212,8 +212,10 @@ class VSHospitalPublicController extends VSControllerPublic
                     $this->_notifyAdmin($bookingId);
                 }
 
+                // Store booking id to session
+                VSSession::set(VSHospital::SESSION_KEY.'booked_id', $bookingId);
                 VSAlert::setSuccess($this->lang->t('hospital_booking_success', 'Đặt lịch khám thành công'));
-                VSRedirect::to('hospital/bookingsuccess/' . $bookingId);
+                VSRedirect::to('hospital/bookingsuccess');
             } catch (VSException $e) {
                 $errors[] = $e->message();
             }

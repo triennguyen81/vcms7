@@ -7,6 +7,7 @@
  * @copyright 2004-2018 VCMS Group
  * @since VCMS 7.5, Hospital 1.1
  */
+
 class VSBookingStatus {
     const NOT_VIEWED = 0;
     const VIEWED = 1;
