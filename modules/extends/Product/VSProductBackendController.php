@@ -1152,10 +1152,10 @@ class VSProductBackendController extends VSControllerBackend
                 $data['tier_prices']     = $this->request->post('tier_prices');
 
                 // Converting date
-                $data['new_from']     = empty($data['new_from']) ? date('Y-m-d', time()); : VSDateTime::parseInputDate($data['new_from']);
-                $data['new_to']       = empty($data['new_to']) ? date('Y-m-d', time()); : VSDateTime::parseInputDate($data['new_to']);
-                $data['special_from'] = empty($data['special_from']) ? date('Y-m-d h:i:s', time()); : VSDateTime::parseInputDate($data['special_from']);
-                $data['special_to']   = empty($data['special_to']) ? date('Y-m-d h:i:s a', time()); : VSDateTime::parseInputDate($data['special_to']);
+                $data['new_from']     = empty($data['new_from']) ? date('Y-m-d', time()) : VSDateTime::parseInputDate($data['new_from']);
+                $data['new_to']       = empty($data['new_to']) ? date('Y-m-d', time()) : VSDateTime::parseInputDate($data['new_to']);
+                $data['special_from'] = empty($data['special_from']) ? date('Y-m-d h:i:s', time()) : VSDateTime::parseInputDate($data['special_from']);
+                $data['special_to']   = empty($data['special_to']) ? date('Y-m-d h:i:s a', time()) : VSDateTime::parseInputDate($data['special_to']);
 
                 $this->model->start();
                 if (false !== $product) {
