@@ -277,15 +277,13 @@ class VSOrderPublicController extends VSControllerPublic
 
         $orderItems = [];
         foreach ($cart->items() as $productId => $item) {
-            // Prevent null errors
-            if (!$item instanceof VSCartItemEntity) {
-                continue;
-            }
-            // If item has no product
-            if (!$item->product() instanceof VSProductEntity) {
+            // Prevent null errors & item has no product
+            if (!$item instanceof VSCartItemEntity
+                || !$item->product() instanceof VSProductEntity) {
                 continue;
             }
 
+            // Build item image
             $orderImgName = '';
             if ($fileHandler->getFeatured('Product', 'image', $productId)) {
                 $productImgPath = $fileHandler->getFeatured('Product', 'image', $productId)->file()->getPath();
@@ -297,7 +295,8 @@ class VSOrderPublicController extends VSControllerPublic
                     if (!copy($productImgPath, $orderImgPath)) {
                         VSDebug::logError('Lỗi copy file ' . $productImg . ' của sản phẩm [' . $item->product()->getName() . '] khi lưu đơn hàng.');
                         VSAlert::setError($this->lang->t('order_add_fail', 'Lưu đơn hàng thất bại.'));
-                        VSRedirect::to(VSRequest::vs(0));
+                        // No need to break order process just by copying files fail
+                        // VSRedirect::to(VSRequest::vs(0));
                     }
                 }
             }
@@ -329,20 +328,21 @@ class VSOrderPublicController extends VSControllerPublic
             }
 
             $total        = $this->__calculateCartItemTotal($item);
-            $orderItems[] = array(
-                'product_id'  => $productId,
-                'title'       => $item->product()->getTitle(),
-                'description' => $item->product()->getIntro(),
-                'sku'         => $item->product()->getSku(),
-                'image'       => $orderImgName,
-                'price'       => $item->product()->getPrice(),
-                'sell_price'  => $sellPrice,
-                'total'       => $total,
-                'quantity'    => $item->quantity(),
-                'type'        => $item->product()->getType(),
-                'subItems'    => $subItems,
-                'cost'        => $item->product()->getCost(),
-            );
+            $orderItems[] = [
+                'product_id'    => $productId,
+                'title'         => $item->product()->getTitle(),
+                'description'   => $item->product()->getIntro(),
+                'sku'           => $item->product()->getSku(),
+                'image'         => $orderImgName,
+                'price'         => $item->product()->getPrice(),
+                'sell_price'    => $sellPrice,
+                'total'         => $total,
+                'quantity'      => $item->quantity(),
+                'type'          => $item->product()->getType(),
+                'subItems'      => $subItems,
+                'cost'          => $item->product()->getCost(),
+                'discount_note' => $item->getDiscountNote()->toDBDataType(),
+            ];
         }
 
         return $orderItems;

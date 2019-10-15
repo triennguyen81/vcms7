@@ -166,8 +166,54 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
                 $cart->addProducts($products);
                 $cart->calculateTotal();
                 $onepayDiscountAmount = $promotionHandler->totalDiscountByOnepay($cart) * 100;
-                if($responseAmount != $amount && $responseAmount != ($amount - $onepayDiscountAmount)) {
-                    throw new VSException('Số tiền bạn đã thanh toán không trùng khớp với hoá đơn', 'order_paid_amount_not_match');
+                if($responseAmount != $amount) {
+                    if($responseAmount != ($amount - $onepayDiscountAmount)) {
+                        throw new VSException('Số tiền bạn đã thanh toán không trùng khớp với hoá đơn', 'order_paid_amount_not_match');
+                    }
+
+                    // In case with onepay promotion apply
+                    $promotionHandler = VSPromotionHandler::getInstance();
+                    if ($promotionHandler->hasOnePay()) {
+                        $cart     = VSModel::load('Cart')->get();
+                        $products = VSModel::load('Product')->getByIds($cart->productIds());
+                        $cart->addProducts($products);
+                        $cart->calculateTotal();
+                        $onepayDiscountAmount = $promotionHandler->totalDiscountByOnepay($cart) * 100;
+                        if ($responseAmount != $amount) {
+                            if ($responseAmount != ($amount - $onepayDiscountAmount)) {
+                                throw new VSException('Số tiền bạn đã thanh toán không trùng khớp với hoá đơn', 'order_paid_amount_not_match');
+                            }
+                        }
+
+                        // Reupdate order item notes ;(
+                        $promotionHandler = VSPromotionHandler::getInstance();
+                        $modelOrder       = VSModel::load('Order');
+                        $modelOrderItem   = VSModel::load($modelOrder, 'Item');
+                        $orderItems       = $modelOrderItem->loadByOrder($order, true);
+                        $cartItems        = $cart->items();
+                        foreach ($orderItems as $orderItemId => $orderItem) {
+                            $cartItem = $cartItems[$orderItem->getProductId()];
+                            // Prevent null errors && item has no product
+                            if (null === $cartItem
+                                || !$cartItem instanceof VSCartItemEntity
+                                || !$cartItem->product() instanceof VSProductEntity) {
+                                continue;
+                            }
+
+                            // Onepay promotion need to wait after finish payment to decide if it's really applied ;(
+                            if ($promotionHandler->isProductApplyingOnepay($cartItem->product())) {
+                                $onepayPromotion = $promotionHandler->getOnepay();
+                                $discountNote    = $cartItem->getDiscountNote()->add(
+                                    'onepay',
+                                    $onepayPromotion->discount($cartItem->product())
+                                )->toDBDataType();
+
+                                $modelOrderItem->edit($orderItemId, [
+                                    'discount_note' => $discountNote
+                                ]);
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -412,6 +458,7 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
         }
 
         ksort($postData);
+        // ddd($promotionHandler->hasOnePay(),$postData);
 
         // set a parameter to show the first pair in the URL
         $appendAmp = 0;

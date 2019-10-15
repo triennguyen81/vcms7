@@ -79,7 +79,8 @@
 				<th>{% lang global_name = 'Tên/Mã SP' %}</th>
 				<th>{% lang global_image = 'Hình ảnh' %}</th>
 				<th>{% lang global_description = 'Mô tả sản phẩm' %}</th>
-				<th>{% lang global_price = 'Giá' %}</th>
+				<th>{% lang global_price = 'Giá bán' %}</th>
+				<th>{% lang global_sell_price = 'Giảm còn' %}</th>
 				<th style="width: 100px">{% lang global_amount = 'Số lượng' %}</th>
 				<th>{% lang global_sum = 'Tổng' %}</th>
 			</tr>
@@ -117,12 +118,16 @@
 				</td>
 				<td>{{ item.getDescription | raw }}</td>
 				<td style="text-align:right;">
-				{% if item.getSellPrice %}
-					{{ item.getSellPrice | number_format }}
-				{% else %}
-					{{ item.getPrice | number_format }}
-				{% endif %}
-				{% lang global_currency = 'VNĐ' %}</td>
+					{{ item.getPrice|number_format }} {% lang global_currency = 'VNĐ' %}
+					<p class="text-blue">
+					{% for discountNote in item.discountNote.items %}
+						{{ discountNote }}{{ not loop.last?'<br>' }}
+					{% endfor %}
+					</p>
+				</td>
+				<td style="text-align:right;">
+					{{ item.getSellPrice|number_format }} {% lang global_currency = 'VNĐ' %}
+				</td>
 				<td>{{ item.getQuantity }}</td>
 				<td style="text-align:right;">
 					<strong>

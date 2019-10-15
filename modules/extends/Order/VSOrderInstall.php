@@ -5,7 +5,7 @@
  * @package Order
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.7
+ * @version 1.6.2
  * @since VCMS 7.0, Order 1.0
  */
 
@@ -32,7 +32,7 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Đơn hàng');
         $this->_setDescription('Module quản lý Đơn đặt hàng');
         $this->_setClass($this);
-        $this->_setVersion('1.6.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.6.2'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         $this->_setDependencies('Product','File');
 
@@ -134,8 +134,9 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
                     'address', 'billing_address', 'receiver_address'
                 ], 'ft_search')->fullText()
         ->addVersion('1.6.2')
-            ->addTable('orders')
+            ->addTable('orders_products')
                 ->addColumn('cost')->setDecimal()->unsigned()->addComment('Giá gốc')
+                ->addColumn('discount_note')->setText()->addComment('Ghi chú')
         ;
         parent::_init();
     }
