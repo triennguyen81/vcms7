@@ -28,9 +28,8 @@ class VSArticlePublicModel extends VSModelPublic
     protected $_attributeObjectPrefix      = 'attributes_objects_';
     protected $_tableAttributeGroupObject  = TABLE_PREFIX . 'attribute_groups_objects';
     protected $_attributeGroupObjectPrefix = 'attribute_groups_objects_';
-
     private $__virtualFilters = [];
-
+    
     public function getRandomByCategory(VSCategoryEntity $category, $limit = 0) {
         // Get list of random article id
         $sql = 'SELECT '.$this->_prefixCategory.'object_id AS id FROM '.$this->_tableCategory.'
@@ -139,7 +138,7 @@ class VSArticlePublicModel extends VSModelPublic
         if (empty($object)) {
             throw new VSExeption(__METHOD__ . ' - Object is empty');
         }
-
+        
         $moduleName = VSModule::parseName($object);
         if (!is_object($object)) {
             if (empty($filters['object_id'])) {
@@ -156,10 +155,13 @@ class VSArticlePublicModel extends VSModelPublic
         $sql = 'SELECT a.* FROM ' . $this->_tableName . ' a
             LEFT JOIN ' . $this->_tableObject . ' o
                 ON a.' . $this->_primaryKey . ' = o.' . $this->_objectPrefix . 'article_id';
-
+        $status = '';
+        if (is_null($this->admin)) {
+            $status = ' a.' . $this->_fieldPrefix . 'status > 0 AND ';
+        }
         $conditions   = [];
-        $conditions[] = 'a.' . $this->_fieldPrefix . 'status > 0
-            AND o.' . $this->_objectPrefix . 'object_type = ' . $this->doQuote($moduleName) . '
+        $conditions[] = $status .
+            'o.' . $this->_objectPrefix . 'object_type = ' . $this->doQuote($moduleName) . '
             AND o.' . $this->_objectPrefix . 'object_id = ' . $objectId;
 
         if (!empty($filters['modules']) && $this->_entity->hasField('virtual')) {
@@ -235,6 +237,7 @@ class VSArticlePublicModel extends VSModelPublic
     public function __construct()
     {
         parent::__construct();
+        $this->admin = VSAdmin::getAuthenticated(); 
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
@@ -361,7 +364,7 @@ class VSArticlePublicModel extends VSModelPublic
             throw new VSException('Nội dung mà bạn đang muốn xem chưa đến thời gian xuất bản', 'article_earlier');
         }
 
-        if ($item->getStatus() == 0) {
+        if ($item->getStatus() == 0 && is_null($this->admin)) {
             throw new VSException('Nội dung này đang được ẩn bởi quản trị viên', 'article_disabled');
         }
 
@@ -516,7 +519,10 @@ class VSArticlePublicModel extends VSModelPublic
         if (empty($ids)) {
             throw new VSException(__METHOD__ . ' - No specified categories to get articles');
         }
-
+        $status = '';
+        if (is_null($this->admin)) {
+            $status = 'AND a.' . $this->_fieldPrefix . 'status > 0';
+        }
         $objectType = empty($filters['object'])?'Article':$filters['object'];
         $sql = 'SELECT a.* FROM ' . $this->_tableName . ' a ' .
         'LEFT JOIN ' . $this->_tableCategory . ' co ' .
@@ -524,7 +530,7 @@ class VSArticlePublicModel extends VSModelPublic
         'AND co.' . $this->_prefixCategory . 'object_type = ' . $this->doQuote($objectType) . ' ' .
         'WHERE co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', VSArray::parseInt( $ids)) . ') ' .
         'AND ' . $this->_fieldPrefix . 'published_at <= ' . $this->doQuote(date('Y-m-d H:i:s')) . ' ' .
-        'AND ' . $this->_fieldPrefix . 'status > 0';
+         $status;
 
         if (!empty($filters['ignore_id'])) {
             $sql .= ' AND a.' . $this->_primaryKey . ' != ' . intval($filters['ignore_id']);
@@ -633,7 +639,12 @@ class VSArticlePublicModel extends VSModelPublic
     {
         $isSearch = false;
         $sql      = 'SELECT a.* FROM ' . $this->_tableName . ' a ';
-
+        
+        $status = '';
+        if (is_null($this->admin)) {
+            $status = 'AND a.' . $this->_fieldPrefix . 'status > 0';
+        }
+        
         /**
          * Determine condition
          */
@@ -665,8 +676,7 @@ class VSArticlePublicModel extends VSModelPublic
         }
 
         $langCode     = VSLanguagePublic::getInstance()->getLanguage()->getCode();
-        $conditions[] = 'a.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote($langCode) . '
-            AND a.' . $this->_fieldPrefix . 'status > 0
+        $conditions[] = 'a.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote($langCode) . $status . '
             AND a.' . $this->_fieldPrefix . 'published_at <= ' . $this->doQuote(VSDateTime::create()->format(VSDateTime::DB_DATETIME));
 
         if(!empty($filters['date'])) {
@@ -751,13 +761,17 @@ class VSArticlePublicModel extends VSModelPublic
     public function getForSiteMap()
     {
         $sql        = 'SELECT * FROM ' . $this->_tableName;
+        $status = '';
+        if (is_null($this->admin)) {
+            $status = $this->_fieldPrefix . 'status > 0  AND ';
+        }
         $conditions = [];
         if (!empty(VSSetting::s('article_sitemap_ignore_modules', ''))) {
             $ignoreModules = explode(',', VSSetting::s('article_sitemap_ignore_modules', ''));
             $conditions[] .= $this->_fieldPrefix . 'virtual NOT IN (' . VSString::implode(',', $ignoreModules, '\'%s\'') . ')';
         }
 
-        $conditions[] = $this->_fieldPrefix . 'status > 0 AND ' . $this->_fieldPrefix . 'published_at <= NOW()' .
+        $conditions[] = $status . $this->_fieldPrefix . 'published_at <= NOW()' .
         ' AND ' . $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode());
 
         $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions);

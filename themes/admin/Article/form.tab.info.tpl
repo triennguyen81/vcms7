@@ -143,6 +143,7 @@
                         <input type="radio" id="status" name="status" class="minimal" value="3" {% if article.getStatus == constant('VSArticleStatus::HIGHLIGHT') %} checked {% endif %}> {% lang article_status_highlight = 'Nổi bật' %}
                     {% endif %}
                 </div>
+                <button  type="button" class="btn btn-primary"><i class="fa fa-eye"></i> {% lang global_preview = 'Preview' %}</button>
             </div>
         </div>
     </div>

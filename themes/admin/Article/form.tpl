@@ -29,8 +29,9 @@
             </h3>
             <div id="sticker" class="pull-right">
                 <div class="pull-right btn-group">
+                    {% hasperm REQUEST.vs(0)~'/all' %}<button type="button" name="cancel" class="btn btn-default" onclick="location.href='{{ paramsReturn is defined ? STRING.replace(MODULE_URL, REQUEST.vs(0) ~ '/', '') ~ STRING.replace(paramsReturn, 'return=', '') : MODULE_URL ~ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) }}'"><i class="fa fa-reply"></i> {% lang global_cancel = 'Bỏ qua' %}</button>{% endperm %}
                     <button id="btn-submit" type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_save = 'Lưu' %}</button>
-                    {% hasperm REQUEST.vs(0)~'/all' %}<button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ paramsReturn is defined ? STRING.replace(MODULE_URL, REQUEST.vs(0) ~ '/', '') ~ STRING.replace(paramsReturn, 'return=', '') : MODULE_URL ~ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) }}'"><i class="fa fa-reply"></i> {% lang global_cancel = 'Bỏ qua' %}</button>{% endperm %}
+                    
                 </div>
             </div>
         </div><!-- .box-header -->
@@ -93,10 +94,12 @@
                     {% endif %}
                 </div>
             </div>
+            
         </div><!-- /.box-body -->
         {% if article.getId %}<input type="hidden" id="id" name="id" value="{{ article.getId }}" />{% endif %}
         {% if categoryarticle.getId %}<input type="hidden" id="category_data_id" name="category_data_id" value="{{ categoryarticle.getId }}" />{% endif %}
     </div><!-- /.box -->
+    
     </form>
 </div>
 {% endblock body %}
@@ -104,4 +107,22 @@
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
 {% include 'Article/form.js.tpl' %}
-{% endblock %}
+{% if preview %}
+<script>
+$('#frm-project').modal('show');
+</script>
+{% endif %}
+<script>
+    $( "#edit_info" ).click(function() {
+       $('#frm-contact').modal('show');
+    });
+    $( "#inbox" ).click(function() {
+    	//alert(" {{ MODULE_URL }}index#spambox ");
+       window.location.href = " {{ MODULE_URL }}index ";
+    });
+    $( "#spambox" ).click(function() {
+    	//alert(" {{ MODULE_URL }}index#spambox ");
+       window.location.href = " {{ MODULE_URL }}spambox ";
+    });
+</script>
+{% endblock custom_js %}
