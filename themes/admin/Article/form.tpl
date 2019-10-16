@@ -99,7 +99,7 @@
         {% if article.getId %}<input type="hidden" id="id" name="id" value="{{ article.getId }}" />{% endif %}
         {% if categoryarticle.getId %}<input type="hidden" id="category_data_id" name="category_data_id" value="{{ categoryarticle.getId }}" />{% endif %}
     </div><!-- /.box -->
-    
+    {% include 'Article/preview.tpl' %}
     </form>
 </div>
 {% endblock body %}
@@ -107,12 +107,15 @@
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
 {% include 'Article/form.js.tpl' %}
-{% if preview %}
+
 <script>
-$('#frm-project').modal('show');
-</script>
-{% endif %}
-<script>
+    $('#preview').click(function() {
+        var title = $('#title').val();
+        var content=$('#content').val();
+        $('#preview-content').html(content).text();
+        $('#preview-title').text(title);
+        $('#frm-project').modal('show');
+    });  
     $( "#edit_info" ).click(function() {
        $('#frm-contact').modal('show');
     });
