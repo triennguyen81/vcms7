@@ -63,7 +63,7 @@ spl_autoload_register(function ($className) {
     }
 });
 
-if(VSRequest::isPost()) {
+if(!defined('VS_INSTALL') && VSRequest::isPost()) {
     if(empty(VSRequest::post())) VSRedirect::to(VSRequest::referrer());
 }
 

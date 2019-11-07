@@ -17,7 +17,7 @@ class VSRedirect
      */
     public static function home()
     {
-        header("location: " . VSURL::base());
+        header('location: ' . VSURL::base());
     }
 
     /**
@@ -25,7 +25,7 @@ class VSRedirect
      */
     public static function admin()
     {
-        header("location: " . BASE_ADMIN);
+        header('location: ' . BASE_ADMIN);
     }
 
     /**
@@ -34,7 +34,7 @@ class VSRedirect
      */
     public static function r301($path)
     {
-        header("HTTP/1.1 301 Moved Permanently");
+        header('HTTP/1.1 301 Moved Permanently');
         self::to($path);
     }
 
@@ -45,7 +45,7 @@ class VSRedirect
     public static function to($path)
     {
         // Checking for virtual module
-        $path = VSVirtual::getInstance()->translatePath($path);
+        if(!defined('VS_INSTALL')) $path = VSVirtual::getInstance()->translatePath($path);
 
         // Inject final process
         if(defined('VS_VCMS')) {
@@ -55,16 +55,16 @@ class VSRedirect
         }
 
         if (strpos($path, VSRequest::scheme(), 0) !== false) {
-            header("location: " . $path);
+            header('location: ' . $path);
             exit();
         }
         if (defined('VS_ADMIN')) {
-            header("location: " . VSURL::base()  . $path);
+            header('location: ' . VSURL::base()  . $path);
         } else {
             if ($path == '/') {
-                header("location: " . VSURL::base());
+                header('location: ' . VSURL::base());
             } else {
-                header("location: ". VSURL::base().$path);
+                header('location: '. VSURL::base().$path);
             }
         }
         exit();
