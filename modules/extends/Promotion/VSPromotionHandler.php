@@ -631,6 +631,8 @@ class VSPromotionHandler
             $total += $this->discountByOnepay($item);
         }
 
+        if($total > 1000000) $total = 1000000;
+        
         return $total;
     }
 
