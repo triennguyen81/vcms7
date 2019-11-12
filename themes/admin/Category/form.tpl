@@ -31,7 +31,7 @@
             <label>{% lang category_parent_id = 'Danh mục cha' %} <small class="label bg-red">{% lang category_required = 'Bắt buộc' %}</small></label>
             <select class="form-control select2" id="parent_id" name="parent_id">
                 {% for key, row in categories %}
-                <option value="{{ row.getId }}"{% if row.getId == category.getParentId %} selected{% endif %}>{{ row.getCategoryTitle() }}</option>
+                <option value="{{ row.getId }}"{% if row.getId == category.getParentId or row.getId == selectedCategoryId %} selected{% endif %}>{{ row.getCategoryTitle() }}</option>
                 {% endfor %}
             </select>
         </div>

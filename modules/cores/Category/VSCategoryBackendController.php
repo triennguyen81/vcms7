@@ -275,11 +275,14 @@ class VSCategoryBackendController extends VSControllerBackend
         $this->__addInitAttribute();
 
         $categories = $this->model->getByModule($moduleName, true);
-        $this->view->render('Category/index', array(
+        $selectedCategoryId = VSSession::get('category_selected_id');
+
+        $this->view->render('Category/index', [
+            'selectedCategoryId' => $selectedCategoryId,
             'categories'   => $categories,
             'rootCategory' => VSArray::first($categories),
             'module'       => $moduleName,
-        ));
+        ]);
     }
 
     public function postIndex()
@@ -287,11 +290,14 @@ class VSCategoryBackendController extends VSControllerBackend
         $moduleName = $this->request->vs(2);
         $this->__validateModule($moduleName);
 
-        $data = $this->validate->run($this->request->post(), array(
+        // Save selected category id
+        VSSession::set('category_selected_id', $this->request->post('parent_id'));
+
+        $data = $this->validate->run($this->request->post(), [
             'title'     => 'required',
             'slug'      => 'required',
             'parent_id' => 'required',
-        ), false);
+        ], false);
 
         $list = $this->model->getByModule($moduleName, true);
 
