@@ -227,7 +227,7 @@ class VSCategoryPublicModel extends VSCategory
     public function getModuleRootCategories()
     {
         $rootId      = $this->getRoot();
-        $childrenIds = $this->_getChildren($rootId);
+        $childrenIds = $this->getChildren($rootId);
 
         $categories = [];
         foreach ($childrenIds as $id) {

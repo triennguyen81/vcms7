@@ -32,19 +32,19 @@ class VSEmailPublicController extends VSControllerPublic
 
     public function postSubscribe()
     {
-        $data = $this->validate->run(VSRequest::post(), array(
+        $data = $this->validate->run(VSRequest::post(), [
             'email' => 'required|valid_email',
-        ));
+        ]);
 
         $errors = $this->validate->getErrors($this);
-        $email  = $this->model->getByEmail(VSRequest::post('email'));
-        if (VSAskimet::check(VSRequest::post('email')) === true) {
+        if (VSSetting::s('email_subcribe_use_askimet_check',0) && true === VSAskimet::check(VSRequest::post('email'))) {
             $errors[] = $this->lang->t('email_error_spam', 'Email này bị cảnh báo spam.');
         }
+
         if ($this->model->checkExistEmail(VSRequest::post('email'))) {
             $groupId = intval(VSRequest::post('group'));
 
-            if (!empty(VSRequest::post('group'))) {
+            if (!empty($groupId)) {
                 $email      = $this->model->getByEmail(VSRequest::post('email'));
                 $groupModel = VSModel::load($this->model, 'Group');
                 $groupModel->addEmailsGroups($groupId, [$email->getId()]);
@@ -59,17 +59,21 @@ class VSEmailPublicController extends VSControllerPublic
 
         if (empty($errors)) {
             try {
+                $this->model->start();
                 $this->model->add($data);
+                $this->model->end();
 
+                $title   = $this->lang->t('email_success_title', 'Xin cảm ơn');
                 $message = $this->lang->t('email_add_success', 'Đăng ký email nhận tin thành công.');
                 if (!empty(VSRequest::post('ajax'))) {
                     VSJson::response([
                         'status'  => true,
+                        'title'   => $title,
                         'message' => $message,
                     ]);
                 }
 
-                VSAlert::setSuccess($message, $this->lang->t('email_success_title', 'Xin cảm ơn'));
+                VSAlert::setSuccess($message, $title);
                 VSSessionFlash::set('email_subscribe_success_message', $message);
             } catch (VSException $e) {
                 VSDebug::logError($e->message());
@@ -81,6 +85,7 @@ class VSEmailPublicController extends VSControllerPublic
             if (!empty(VSRequest::post('ajax'))) {
                 VSJson::response([
                     'status' => false,
+                    'title' => $this->lang->t('email_subscribe_error_title', 'Có lỗi xảy ra'),
                     'errors' => $errors,
                 ]);
             }
