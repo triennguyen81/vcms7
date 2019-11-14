@@ -344,6 +344,8 @@ class VSUserPublicController extends VSControllerPublic
         // Make captcha, just in case login form combined with register
         $captcha = VSCaptcha::getInstance()->create();
 
+        $this->view->addNav($this->lang->t('user_login_nav', 'Đăng nhập'), 'login');
+
         $this->view->make(array(
             'returnURL' => $loginReturnURL,
             'captcha'   => $captcha->imageURL(),
