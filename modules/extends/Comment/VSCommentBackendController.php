@@ -49,7 +49,7 @@ class VSCommentBackendController extends VSControllerBackend
 
             $id = $this->model->add($posts);
             $item = $this->model->getItem($id);
-            $this->view->render('Comment/response',['list' => [$item]);
+            $this->view->render('Comment/response',['list' => [$item]]);
         }
         catch(VSException $e) {
             VSResponse::headerCode(400);

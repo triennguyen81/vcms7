@@ -72,7 +72,7 @@ class VSProductBundleOptionItemModel extends VSModelBackend {
                 "WHERE ".$this->_fieldPrefix."order >= ? AND ".$this->_fieldPrefix."order <= ? ".
                 "AND ".$this->_fieldPrefix."option_id = ?";
 
-        $result = $this->query($sql,[$lesser,$greater,$item->getOptionId(]));
+        $result = $this->query($sql,[$lesser,$greater,$item->getOptionId()]);
         if($result === false) {
             throw new VSException(__METHOD__." - There was an error while sorting items");
         }

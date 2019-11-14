@@ -718,7 +718,7 @@ class VSPosBackendController extends VSControllerERP
         }
 
         if (isset($filters['sort'])) {
-            $filters['sort'] = [$filters['sort'] => $this->request->get('order']);
+            $filters['sort'] = [$filters['sort'] => $this->request->get('order')];
             unset($filters['order']);
         }
 

@@ -70,7 +70,8 @@ class VSUserLoginHandler
         }
 
         if (empty($errorMessage)) {
-            $errorMessage = $this->lang->t('elearning_require_login', 'Bạn cần phải đăng nhập để xem trang này');
+            $lang = VSLanguagePublic::getInstance();
+            $errorMessage = $lang->t('elearning_require_login', 'Bạn cần phải đăng nhập để xem trang này');
         }
 
         VSAlert::setError($errorMessage);

@@ -365,7 +365,7 @@ class VSRateModel extends VSModelBackend
 
         $this->update(
             [$this->_prefixPoint . 'value' => $point],
-            [$this->_prefixPoint . 'rate_id' => intval($rateId]),
+            [$this->_prefixPoint . 'rate_id' => intval($rateId)],
             '', $this->_pointTable
         );
     }

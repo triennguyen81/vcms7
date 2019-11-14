@@ -52,7 +52,7 @@ class VSCommentModel extends VSModelBackend
     {
         $item       = parent::getItem($itemId);
         $adminModel = VSModel::load("Admin");
-        $userIds    = [$item->getAuthorId(]);
+        $userIds    = [$item->getAuthorId()];
         $users      = $adminModel->getAdmins($userIds);
         $item->setAuthor($users[$item->getAuthorId()]);
 

@@ -47,7 +47,7 @@ class VSWarehouseTrackingModel extends VSModelERP
         // Then need to delete all tracking times that have no tracking items
         $sql = 'DELETE FROM ' . $this->_tableTrackingTime . '
             WHERE ' . $this->_prefixTrackingTime . 'id IN (?)';
-        $result = $this->query($sql, [VSString::implode(',', $trackingTimeIds]));
+        $result = $this->query($sql, [VSString::implode(',', $trackingTimeIds)]);
 
         if (false === $result) {
             throw new VSException(
