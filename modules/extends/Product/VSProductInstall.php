@@ -32,7 +32,7 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface {
         $this->_setTitle('Sản phẩm');
         $this->_setDescription('Module quản lý Sản phẩm dành cho quản trị viên VCMS');
         $this->_setClass($this);
-        $this->_setVersion('1.4.4'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.4.5'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         $this->_setDependencies('Category');
         // ->_setParentClass('SampleClass');
@@ -205,7 +205,13 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface {
                 ->dropIndex('slug')
 		->addVersion('1.4.4')
 			->addTable('products')
-				->addColumn('views')->setInt()->unsigned()->notNull()->defaultValue(0)->addComment('Tổng lượt xem')
+                ->addColumn('views')->setInt()->unsigned()->notNull()->defaultValue(0)->addComment('Tổng lượt xem')
+        ->addVersion('1.4.5')
+            ->addTable('products_create_by')
+                ->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('product_id')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment('Id Sản phẩm')
+                ->addColumn('create_by_type')->setVarchar(20)->notNull()->defaultValue('admin')->addComment('loại acc tạo sản phẩm')
+                ->addColumn('create_by_id')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment('Id người tạo sản phẩm')
         ;
         parent::_init();
     }

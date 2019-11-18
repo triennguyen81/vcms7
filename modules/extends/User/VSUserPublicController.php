@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Class VSUserPublicController
  * @category Module
@@ -184,7 +185,7 @@ class VSUserPublicController extends VSControllerPublic
             $errors[] = $this->lang->t('error_wrong_captcha', 'Mã bảo mật bạn nhập không đúng');
         }
 
-        if(empty($errors)) {
+        if (empty($errors)) {
             try {
                 // Create token
                 $token = VSString::random(64);
@@ -202,8 +203,8 @@ class VSUserPublicController extends VSControllerPublic
                 $mail = VSMail::getInstance();
                 $mail->addTo($user->getEmail(), $user->getName());
                 $mail->setSubject(
-                    '['.VSSetting::s('global_website_name', 'Viet Solution').'] '.
-                    $this->lang->t('user_forgot_password_email_title', 'Phục hồi mật khẩu')
+                    '[' . VSSetting::s('global_website_name', 'Viet Solution') . '] ' .
+                        $this->lang->t('user_forgot_password_email_title', 'Phục hồi mật khẩu')
                 );
 
                 $mail->setMessage($this->view->render('user/password.forgot.email', array(
@@ -282,7 +283,6 @@ class VSUserPublicController extends VSControllerPublic
                 VSRedirect::to('user');
             } catch (VSException $e) {
                 $errors[] = $e->message();
-
             }
         }
 
@@ -370,23 +370,27 @@ class VSUserPublicController extends VSControllerPublic
         if (!empty($postData['day']) && !empty($postData['month']) && !empty($postData['year'])) {
             $day = intval($postData['day']);
             if ($day < 10) {
-                $postData['day'] = '0'.$day;
+                $postData['day'] = '0' . $day;
             }
             $month = intval($postData['month']);
             if ($month < 10) {
-                $postData['month'] = '0'.$month;
+                $postData['month'] = '0' . $month;
             }
 
             $postData['birthday'] = $postData['year'] . '-' . $postData['month'] . '-' . $postData['day'];
         }
 
         // Custom validation
-        if (isset($postData['day'])
-            && (intval($postData['day']) < 1 || intval($postData['day']) > 31)) {
+        if (
+            isset($postData['day'])
+            && (intval($postData['day']) < 1 || intval($postData['day']) > 31)
+        ) {
             $errors[] = $this->lang->t('user_register_invalid_day', 'Ngày bạn nhập vào không hợp lệ');
         }
-        if (isset($postData['month'])
-            && (intval($postData['month']) < 1 || intval($postData['month']) > 12)) {
+        if (
+            isset($postData['month'])
+            && (intval($postData['month']) < 1 || intval($postData['month']) > 12)
+        ) {
             $errors[] = $this->lang->t('user_register_invalid_month', 'Tháng bạn nhập vào không hợp lệ');
         }
         if (isset($postData['year'])) {
@@ -412,10 +416,9 @@ class VSUserPublicController extends VSControllerPublic
         );
 
         // Other custom validation rules
-        if(VSSetting::s('user_birthday_required', 0)) {
+        if (VSSetting::s('user_birthday_required', 0)) {
             $valid['birthday'] = 'required|date';
-        }
-        elseif(isset($postData['birthday'])) {
+        } elseif (isset($postData['birthday'])) {
             $valid['birthday'] = 'date';
         }
 
@@ -431,7 +434,7 @@ class VSUserPublicController extends VSControllerPublic
             $valid['last_name'] = 'required';
         }
 
-        if(VSSetting::s('user_phone_required', 0)) {
+        if (VSSetting::s('user_phone_required', 0)) {
             $valid['phone'] = 'required';
         }
 
@@ -540,8 +543,8 @@ class VSUserPublicController extends VSControllerPublic
     {
         $data = $this->request->post();
         $postData = $this->validate->run($data, [
-                'email'    => 'required|valid_email',
-                'password' => 'required|min_len,6',
+            'email'    => 'required|valid_email',
+            'password' => 'required|min_len,6',
         ]);
 
         $errors = $this->validate->getErrors($this);
@@ -828,12 +831,16 @@ class VSUserPublicController extends VSControllerPublic
         }
 
         // Custom validation
-        if (isset($postData['day'])
-            && (intval($postData['day']) < 1 || intval($postData['day']) > 31)) {
+        if (
+            isset($postData['day'])
+            && (intval($postData['day']) < 1 || intval($postData['day']) > 31)
+        ) {
             $errors[] = $this->lang->t('user_info_invalid_day', 'Ngày bạn nhập vào không hợp lệ.');
         }
-        if (isset($postData['month'])
-            && (intval($postData['month']) < 1 || intval($postData['month']) > 12)) {
+        if (
+            isset($postData['month'])
+            && (intval($postData['month']) < 1 || intval($postData['month']) > 12)
+        ) {
             $errors[] = $this->lang->t('user_info_invalid_month', 'Tháng bạn nhập vào không hợp lệ');
         }
         if (isset($postData['year'])) {
@@ -899,7 +906,6 @@ class VSUserPublicController extends VSControllerPublic
 
                 VSAlert::setSuccess($this->lang->t('user_update_account_success', 'Cập nhật thông tin tài khoản thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
                 VSRedirect::to('User/receiver');
-
             } catch (VSException $e) {
                 $errors[] = $e->message();
             }
@@ -956,7 +962,7 @@ class VSUserPublicController extends VSControllerPublic
     {
         $user = $this->__checkLogin();
 
-        $vars = [ 'user' => $user ];
+        $vars = ['user' => $user];
         if (VSSetting::s('user_use_location_module', 0) == 1) {
             try {
                 $modelLocation     = VSModel::load('Location');
@@ -971,24 +977,33 @@ class VSUserPublicController extends VSControllerPublic
 
         $this->view->addNav($this->lang->t('user_account_nav', 'Thông tin tài khoản'));
         $this->view->make($vars);
-}
-
-public function logout()
-    {
-    $to = $this->request->get('to');
-    $this->model->removeLoggedIn();
-
-    // Logout event triggering
-    VSEvent::trigger('user/logout');
-
-    if (!empty($to)) {
-        if ($to == 'home') {
-            VSRedirect::to('');
-        }
-
-        VSRedirect::to($to);
     }
 
-    VSRedirect::to(VSRequest::referrer());
-}
+    public function logout()
+    {
+        $to = $this->request->get('to');
+        $this->model->removeLoggedIn();
+
+        // Logout event triggering
+        VSEvent::trigger('user/logout');
+
+        if (!empty($to)) {
+            if ($to == 'home') {
+                VSRedirect::to('');
+            }
+
+            VSRedirect::to($to);
+        }
+
+        VSRedirect::to(VSRequest::referrer());
+    }
+    public function createAddress($user_id = 0){
+        $user = $this->__checkLogin();
+        $userId = $user->getId();
+        $country['US']='United State';
+        $country['VN']='Vietnam';
+        $this->view->render('User/form.createaddress',array(
+                            'country' => $country));
+    }
+    
 }

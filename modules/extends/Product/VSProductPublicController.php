@@ -51,7 +51,7 @@ class VSProductPublicController extends VSControllerPublic
     public function printPreview()
     {
         $productId = $this->request->vs(2);
-
+        exit;
         try {
             $product = $this->model->getItem($productId);
             VSFileHandler::request('Product', $productId);
@@ -159,6 +159,7 @@ class VSProductPublicController extends VSControllerPublic
 
     public function index()
     {
+        echo('dfdf');exit;
         $vars       = [];
         $categories = [];
         if (VSSetting::s(VSRequest::vs(0) . '_public_index_load_categories', 0)) {
@@ -524,6 +525,8 @@ class VSProductPublicController extends VSControllerPublic
 
     public function search()
     {
+        exit;
+
         $params = VSArray::removeKeys($this->request->get(), ['vs', 'page']);
         $title  = '';
 
@@ -895,7 +898,173 @@ class VSProductPublicController extends VSControllerPublic
             VSRedirect::to('product');
         }
     }
+    public function add(){
+        // Identify product typeẽit
+            
+        //ddd($this->request->vs(2));
+        //$productType = VSRequest::vs(2);
+        $modelCategory = VSModel::load('Category','',true);
+        //ddd($modelCategory);
+        // Simple is default type
+        if (empty($productType)) {
+            $productType = VSProductType::KEY[VSProductType::SIMPLE];
+        }
 
+        $productTypeValue = constant('VSProductType::' . VSString::toUpper($productType));
+
+        $hasWeight = 0;
+        if ($productType == VSProductType::KEY[VSProductType::SIMPLE] || $productType == VSProductType::KEY[VSProductType::CONFIGURABLE]) {
+            $hasWeight = 1;
+        }
+
+        // $this->__addInitAttribute();
+
+        $rootCategory = $modelCategory->getModuleRoot($this->request->vs(0));
+        if ($rootCategory->size() > 100) {
+            $categories = $modelCategory->getChildren($rootCategory->getId());
+        } else {
+            $categories = $modelCategory->getByModule($this->request->vs(0));
+        }
+        //ddd($categories);
+        $this->view->addNav($this->lang->t('product_create_title', 'Tạo Sản phẩm mới'));
+        // $this->view->addGlobal('showFileResponsive', 1);
+        $this->view->render('Product/dashboard/form', array(
+            'categories'      => $categories,
+            'categorySize'    => $rootCategory->size(),
+            'productType'     => $productTypeValue,
+            'hasWeight'       => $hasWeight,
+            'optionInputType' => VSProductOptionInputType::getInstance(),
+        ));
+    }
+    public function postSave()
+    {
+        //$product   = $this->_checkRequestId();
+        $product=false;
+        $backendModel = VSModel::load('Product','',true);
+        $rootCategory = $this->modelCategory->getModuleRoot($this->request->vs(0));
+        if ($rootCategory->size() > 100) {
+            $categories = $this->modelCategory->getChildren($rootCategory->getId());
+        } else {
+            $categories = $this->modelCategory->getByModule($this->request->vs(0));
+        }
+        
+        $this->validate->filterRules(array(
+            'title'            => 'sanitize_string',
+            'sku'              => 'sanitize_string',
+            'slug'             => 'sanitize_string',
+            'title_tag'        => 'sanitize_string',
+            'meta_keyword'     => 'sanitize_string',
+            'meta_description' => 'sanitize_string',
+            'status'           => 'sanitize_numbers',
+        ));
+
+        $valid = array(
+            'title' => 'required',
+            'sku'   => 'required',
+        );
+
+        if (VSSetting::s(VSRequest::vs(0) . '_seo_use_slug', 1)) {
+            $valid['slug'] = 'required';
+        }
+
+        $data = $this->request->post();
+        //ddd($data);
+        //$errors = $this->validate->getErrors($this);
+        // Check duplicated sku
+        if (VSSetting::s('product_check_duplicate_sku', 0) && $this->model->hasSKU($data['sku'], $productId)) {
+            $errors['sku'] = $this->lang->t('product_duplicated_sku', 'Mã sản phẩm đã tồn tại, vui lòng nhập lại mã khác');
+        } else {
+            // Check if user input too long SKU
+            $data['sku'] = trim($data['sku']);
+            $skuLength   = 50;
+            if (strlen($data['sku'] > $skuLength)) {
+                $data['sku'] = substr($data['sku'], 0, $skuLength);
+                VSAlert::setWarning(VSString::format(
+                    $this->lang->t('product_long_sku_warning', 'Mã sản phẩm bạn nhập dài hơn %d ký tự, hệ thống tự động cắt bớt thành %s'),
+                    $skuLength, $data['sku']
+                ));
+            }
+        }
+        //ddd($this->request->post());
+        $errors=[];
+        if (empty($errors)) {
+            try {
+                // Get back some lost data after validated
+                $data['tier_quantities'] = $this->request->post('tier_quantities');
+                $data['tier_prices']     = $this->request->post('tier_prices');
+
+                // Converting date
+                $data['new_from']     = empty($data['new_from']) ? date('Y-m-d', time()) : VSDateTime::parseInputDate($data['new_from']);
+                $data['new_to']       = empty($data['new_to']) ? date('Y-m-d', time()) : VSDateTime::parseInputDate($data['new_to']);
+                $data['special_from'] = empty($data['special_from']) ? date('Y-m-d h:i:s', time()) : VSDateTime::parseInputDate($data['special_from']);
+                $data['special_to']   = empty($data['special_to']) ? date('Y-m-d h:i:s', time()) : VSDateTime::parseInputDate($data['special_to']);
+
+                $this->model->start();
+                if (false !== $product) {
+                    $updatedProduct = $this->model->edit($productId, $data);
+                    // Set real path of product
+                    $realPath = $this->request->vs(0) . '/detail/' . $product->getId();
+                    // Deleting cache
+                    VSCache::delete($realPath);
+                    // Get public URL
+                    $publicURL = VSPath::getAlias($realPath, VSPath::NON_REDIRECT);
+                    VSAlert::setSuccess(VSString::format(
+                        $this->lang->t('product_edit_success', 'Sản phẩm <b>%s (#%d)</b> được cập nhật thành công! <a href=\'%s\' target=\'_blank\'>Xem nội dung ngoài website</a>.'),
+                        $product->getTitle(), $product->getId(), $publicURL
+                    ));
+
+                    if (VSSetting::s(VSRequest::vs(0) . '_seo_use_slug', 1)) {
+                        $modelPath = VSModel::load('Path');
+                        $modelPath->editPath($product, $updatedProduct);
+                    }
+                } else {
+                    $productId = $backendModel->add($data,5);
+                    $product   = $backendModel->getItem($productId);
+
+                    $publicURL = VSPath::getAlias($this->request->vs(0) . '/detail/' . $productId, VSPath::NON_REDIRECT);
+                    VSAlert::setSuccess(VSString::format(
+                        $this->lang->t('product_add_success', 'Thêm sản phẩm mới <b>%s (#%d)</b> thành công! <a href=\'%s\' target=\'_blank\'>Xem nội dung ngoài website</a>.'),
+                        $product->getTitle(), $product->getId(), $publicURL
+                    ));
+
+                    // Add article path
+                    if (VSSetting::s(VSRequest::vs(0) . '_seo_use_slug', 1)) {
+                        $modelPath = VSModel::load('Path');
+                        $modelPath->addPath($product);
+                    }
+                }
+
+                if ($product->isConfigurable() && VSSetting::s($this->request->vs(0) . '_configuration_price', 0) == 0) {
+                    $this->model->syncConfigurablePrice($product);
+                }
+
+               
+
+                $this->model->end();
+            } catch (VSException $e) {
+                ddd($e->message());
+                $this->model->back();
+                $errors[] = $e->message();
+            }
+        }
+
+        if (!empty($errors)) {
+            
+            if ($product) {
+                $this->view->addNav($this->lang->t('product_edit_title', 'Cập nhật sản phẩm'));
+            } else {
+                $this->view->addNav($this->lang->t('product_create_title', 'Tạo sản phẩm mới'));
+            }
+
+            VSAlert::setError($errors);
+            $this->view->render('Product/admin/form', array(
+                'product'      => $this->model->parseInput($this->request->post()),
+                'categories'   => $categories,
+                'categorySize' => $rootCategory->size(),
+            ));
+            return;
+        }
+    }
     public function wishlist()
     {
         $products = [];
@@ -924,4 +1093,5 @@ class VSProductPublicController extends VSControllerPublic
             'products' => $products,
         ]);
     }
+    
 }
