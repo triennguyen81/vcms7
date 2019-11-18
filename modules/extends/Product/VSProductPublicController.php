@@ -48,6 +48,13 @@ class VSProductPublicController extends VSControllerPublic
         }
     }
 
+    public function mine() {
+        $user = VSUserLoginHandler::check();
+
+        $products = $this->model->getByUser($user);
+        ddd($products);
+    }
+
     public function printPreview()
     {
         $productId = $this->request->vs(2);
@@ -900,7 +907,7 @@ class VSProductPublicController extends VSControllerPublic
     }
     public function add(){
         // Identify product typeẽit
-            
+
         //ddd($this->request->vs(2));
         //$productType = VSRequest::vs(2);
         $modelCategory = VSModel::load('Category','',true);
@@ -947,7 +954,7 @@ class VSProductPublicController extends VSControllerPublic
         } else {
             $categories = $this->modelCategory->getByModule($this->request->vs(0));
         }
-        
+
         $this->validate->filterRules(array(
             'title'            => 'sanitize_string',
             'sku'              => 'sanitize_string',
@@ -1038,7 +1045,7 @@ class VSProductPublicController extends VSControllerPublic
                     $this->model->syncConfigurablePrice($product);
                 }
 
-               
+
 
                 $this->model->end();
             } catch (VSException $e) {
@@ -1049,7 +1056,7 @@ class VSProductPublicController extends VSControllerPublic
         }
 
         if (!empty($errors)) {
-            
+
             if ($product) {
                 $this->view->addNav($this->lang->t('product_edit_title', 'Cập nhật sản phẩm'));
             } else {
@@ -1093,5 +1100,5 @@ class VSProductPublicController extends VSControllerPublic
             'products' => $products,
         ]);
     }
-    
+
 }

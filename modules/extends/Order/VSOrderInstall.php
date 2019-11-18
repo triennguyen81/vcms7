@@ -137,18 +137,6 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('orders_products')
                 ->addColumn('cost')->setDecimal()->unsigned()->addComment('Giá gốc')
                 ->addColumn('discount_note')->setText()->addComment('Ghi chú')
-        ->addVersion('1.7')
-            /** Store user addresses so that user can pick up when order **/
-            ->addTable('order_user_addresses')
-                ->addColumn('user_id')->setVarchar
-                ->addColumn('name')->setVarchar(64)->addColumn('Tên')
-                ->addColumn('street_address1')->setVarchar(64)->addComment('Địa chỉ dòng 1')
-                ->addColumn('street_address2')->setVarchar(64)->addComment('Địa chỉ dòng 1')
-                ->addColumn('city')->setVarchar(64)->addComment('Thành phố')
-                ->addColumn('province')->setVarchar(64)->addComment('State/Province/Region')
-                ->addColumn('zip_code')->setVarchar(20)->addComment('Zip code')
-                ->addColumn('phone')->setVarchar(20)->addComment('Điện thoại')
-                ->addColumn('is_default')->setTinyInt(1)->addComment('Mặc định')
         ;
         parent::_init();
     }
