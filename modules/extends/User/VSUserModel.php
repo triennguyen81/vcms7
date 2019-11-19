@@ -21,6 +21,9 @@ class VSUserModel extends VSModelBackend
     protected $_tableGroup  = TABLE_PREFIX . 'users_groups';
     protected $_groupPrefix = 'users_groups_';
     protected $users        = [];
+    
+    protected $_tableAddress  = TABLE_PREFIX . 'users_address';
+    protected $_addressPrefix = 'users_address_';
 
     public function __construct()
     {
@@ -536,5 +539,6 @@ class VSUserModel extends VSModelBackend
         VSCookie::destroy('user_id');
         VSCookie::destroy('user_login_remember');
     }
+    
 
 }

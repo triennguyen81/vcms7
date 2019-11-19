@@ -997,13 +997,38 @@ class VSUserPublicController extends VSControllerPublic
 
         VSRedirect::to(VSRequest::referrer());
     }
-    public function createAddress($user_id = 0){
+    public function addAddress()
+    {
         $user = $this->__checkLogin();
         $userId = $user->getId();
-        $country['US']='United State';
-        $country['VN']='Vietnam';
-        $this->view->render('User/form.createaddress',array(
-                            'country' => $country));
+        $countries[] = 'United State';
+        $countries[] = 'Vietnam';
+        $this->view->render('User/form.addaddress', array(
+            'countries' => $countries,
+            'user_id' => $userId,
+        ));
     }
-    
+    public function postAddAddress()
+    {
+        $user = $this->__checkLogin();
+        $modelAddress = VSModel::load($this->model, 'Address');
+        $userId = $user->getId();
+
+        $postData = $this->request->post();
+
+        $modelAddress->add($postData);
+        VSRedirect::to('user/address');
+    }
+    public function address()
+    {
+        $user = $this->__checkLogin();
+        $userId = $user->getId();
+        $modelAddress = VSModel::load($this->model, 'Address');
+        $address = $modelAddress->getByUserId($userId);
+        $addressList=$address;
+        //ddd($address);
+        $this->view->render('User/address', array(
+            'addressList' => $addressList
+        ));
+    }
 }
