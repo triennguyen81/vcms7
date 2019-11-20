@@ -66,8 +66,7 @@ class VSUserPublicController extends VSControllerPublic
 
         try {
             // Get user
-            $userId = VSSession::get('change_password_user_id');
-            $user   = $this->model->getItem($userId);
+            $user=$this->__checkLogin();
         } catch (VSException $e) {
             $errors[] = $e->message();
         }
@@ -102,7 +101,7 @@ class VSUserPublicController extends VSControllerPublic
 
         if (!empty($errors)) {
             VSAlert::setError($errors);
-            $this->view->render('user/password.change', ['user' => $user]);
+            $this->view->render('user/changepass', ['user' => $user]);
         }
     }
 
@@ -112,17 +111,15 @@ class VSUserPublicController extends VSControllerPublic
     public function changePassword()
     {
         // Get user id
-        $userId = VSSession::get('change_password_user_id');
-        $user   = null;
-
+        
         try {
             // Get user
-            $user = $this->model->getItem($userId);
+            $user = $this->__checkLogin();
         } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
         // Render change password form
-        $this->view->render('user/password.change', array(
+        $this->view->render('user/changepass', array(
             'user' => $user,
         ));
     }
@@ -1008,15 +1005,22 @@ class VSUserPublicController extends VSControllerPublic
             'user_id' => $userId,
         ));
     }
-    public function postAddAddress()
+    public function postAddress()
     {
         $user = $this->__checkLogin();
         $modelAddress = VSModel::load($this->model, 'Address');
         $userId = $user->getId();
-
         $postData = $this->request->post();
-
-        $modelAddress->add($postData);
+        $id=$postData['id'];
+        $address=$modelAddress->getItem($id);
+        if ($address === false) {
+            $modelAddress->add($postData);
+        }
+        else{
+            //echo $id
+            $modelAddress->edit($id,$postData);
+        }
+        
         VSRedirect::to('user/address');
     }
     public function address()
@@ -1030,5 +1034,28 @@ class VSUserPublicController extends VSControllerPublic
         $this->view->render('User/address', array(
             'addressList' => $addressList
         ));
+    }
+    public function editAddress()
+    {
+        $user = $this->__checkLogin();
+        $userId = $user->getId();
+        $id=$this->request->vs(2);
+        $modelAddress = VSModel::load($this->model, 'Address');
+        $address=$modelAddress->getItem($id);
+        
+        
+        //ddd($address);
+        $this->view->render('User/form.editaddress', array(
+            'address' => $address
+        ));
+    }
+    public function deleteAddress()
+    {
+        $user = $this->__checkLogin();
+        $id = $this->request->vs(2);
+        
+        $modelAddress = VSModel::load($this->model, 'Address');
+        $modelAddress->delete($id);
+        VSRedirect::to('user/address');
     }
 }

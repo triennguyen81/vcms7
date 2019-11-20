@@ -35,7 +35,7 @@ class VSUserInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Thành Viên');
         $this->_setDescription('Module quản trị thành viên public');
         $this->_setClass($this);
-        $this->_setVersion('1.3.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.3.2'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.3'); // Compatible version of CMS
         parent::__construct();
     }
@@ -132,6 +132,9 @@ class VSUserInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('receive_sun')->setInt(1)->defaultValue(0)->addComment('Nhận hàng vào chủ nhật')
                 ->addForeignKey('user_id', 'id', 'users')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addIndex('user_id')
+        ->addVersion('1.3.2')
+            ->addTable('user_address')
+                ->addColumn('default')->setInt(1)->defaultValue(0)->addComment('set as default')
         ;
 
         parent::_init();

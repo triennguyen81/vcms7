@@ -51,4 +51,8 @@ class VSUserAddressModel extends VSModelBackend
         $this->end();
         return $addressId;
     }
+    public function delete($id = 0)
+    {
+        parent::delete($id);
+    }
 }
