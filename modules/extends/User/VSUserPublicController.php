@@ -543,7 +543,7 @@ class VSUserPublicController extends VSControllerPublic
             'email'    => 'required|valid_email',
             'password' => 'required|min_len,6',
         ]);
-
+            
         $errors = $this->validate->getErrors($this);
         // Custom validate
         if (false !== $postData) {
@@ -1012,12 +1012,12 @@ class VSUserPublicController extends VSControllerPublic
         $userId = $user->getId();
         $postData = $this->request->post();
         $id=$postData['id'];
-        $address=$modelAddress->getItem($id);
-        if ($address === false) {
+        
+        //ddd($address);
+        if ($id == '') {
             $modelAddress->add($postData);
         }
         else{
-            //echo $id
             $modelAddress->edit($id,$postData);
         }
         
