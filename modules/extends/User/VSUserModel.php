@@ -463,6 +463,7 @@ class VSUserModel extends VSModelBackend
     public function login($data = [])
     {
         // Get user by email
+        //ddd($data);
         $user = $this->getByEmail($data['email']);
         if (null === $user) {
             throw new VSException(
@@ -500,21 +501,21 @@ class VSUserModel extends VSModelBackend
         }
 
         if (false === $remember) {
-            VSUser::saveSession('id', $userId);
-            VSCookie::destroy('user_login_remember');
+            VSUser::saveSession('users_id', $userId);
+            VSCookie::destroy('users_login_remember');
 
             return true;
         }
 
-        VSCookie::set('user_id', $userId, 60 * 24 * 30); // One month
-        VSCookie::set('user_login_remember', true, 60 * 24 * 30); // One month
-
+        VSCookie::set('users_id', $userId, 60 * 24 * 30); // One month
+        VSCookie::set('users_login_remember', true, 60 * 24 * 30); // One month
+        //echo ($userId = VSCookie::get($this->_primaryKey));exit;
         return true;
     }
 
     public function getLoggedIn()
     {
-        $userId = VSUser::getSession('id');
+        $userId = VSUser::getSession('users_id');
 
         if (empty($userId)) {
             $userId = VSCookie::get($this->_primaryKey);
@@ -535,9 +536,8 @@ class VSUserModel extends VSModelBackend
     public function removeLoggedIn()
     {
         VSUser::destroySession();
-
-        VSCookie::destroy('user_id');
-        VSCookie::destroy('user_login_remember');
+        VSCookie::destroy('users_id');
+        VSCookie::destroy('users_login_remember');
     }
     
 
