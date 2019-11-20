@@ -13,6 +13,7 @@
 /config/*.conf
 /config/site.*
 /config/setting/*.ini
+/config/site/*
 /uploads
 /uploads/*
 /tags

@@ -33,7 +33,7 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('File');
         $this->_setDescription('Chức năng quản lý file & folder trong VCMS');
         $this->_setClass($this);
-        $this->_setVersion('2.0.7'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('2.1'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         $this->_setDependencies(['Admin', 'Category']);
         parent::__construct();
@@ -96,7 +96,7 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
          * In this version, folder won't use categories table anymore to avoid language root
          * Add sharing folder and file data schema
          */
-        ->addVersion('2.0')
+            ->addVersion('2.0')
         /**
          * File types
          */
@@ -193,29 +193,32 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
          * Version 2.0.1
          * Change file data url to link to avoid magic method of getURL
          */
-        ->addVersion('2.0.1')
+            ->addVersion('2.0.1')
             ->addTable('file_data')
             ->renameColumn('url', 'link')->setVarchar(255)->addComment('Url khi click vào file')
-        ->addVersion('2.0.2')
+            ->addVersion('2.0.2')
             ->addTable('file_data')->setPrimaryKey('id')->setBigInt(0)->unsigned()
-            ->addIndex(['file_id','object_type','object_id','group'])->unique()
-        ->addVersion('2.0.3')
+            ->addIndex(['file_id', 'object_type', 'object_id', 'group'])->unique()
+            ->addVersion('2.0.3')
             ->addTable('files')
-                ->addColumn('downloaded')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment('Số lượt tải')
+            ->addColumn('downloaded')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment('Số lượt tải')
             ->addTable('file_data')
-                ->addColumn('downloaded')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment('Số lượt tải')
-        ->addVersion('2.0.4')
+            ->addColumn('downloaded')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment('Số lượt tải')
+            ->addVersion('2.0.4')
             ->addTable('file_data')
-                ->addIndex(['object_type','object_id','featured'])
-        ->addVersion('2.0.5')
+            ->addIndex(['object_type', 'object_id', 'featured'])
+            ->addVersion('2.0.5')
             ->addTable('file_data')
-                ->dropIndex(['files_id', 'object_type', 'item_id'])
-        ->addVersion('2.0.6')
+            ->dropIndex(['files_id', 'object_type', 'item_id'])
+            ->addVersion('2.0.6')
             ->addTable('file_data')
-                ->addColumn('is_approved')->setTinyInt(1)->unsigned()->defaultValue(1)->addComment('Trạng thái chờ duyệt')
-        ->addVersion('2.0.7')
-        ->addTable('file_data')
+            ->addColumn('is_approved')->setTinyInt(1)->unsigned()->defaultValue(1)->addComment('Trạng thái chờ duyệt')
+            ->addVersion('2.0.7')
+            ->addTable('file_data')
             ->addColumn('visible')->setTinyInt(1)->unsigned()->defaultValue(1)->addComment('Hiển thị')
+            ->addVersion('2.1')
+                ->addTable('files')
+                    ->addColumn('storage_type')->setTinyInt()->unsigned()->defaultValue(0)->addComment('Loại lưu trữ: 0-Local|1-Google Cloud')
         ;
         parent::_init();
     }
@@ -228,43 +231,43 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
 
         $modelFile->add(
             array(
-                'name'      => 'Image jpeg',
-                'icon'      => 'fa-file-image-o',
+                'name' => 'Image jpeg',
+                'icon' => 'fa-file-image-o',
                 'extension' => 'jpeg',
                 'mime_type' => 'image/jpeg',
-                'object'    => 'Image',
-                'order'     => 1,
+                'object' => 'Image',
+                'order' => 1,
             )
         );
 
         $modelFile->add(
             array(
-                'name'      => 'Image jpg',
-                'icon'      => 'fa-file-image-o',
+                'name' => 'Image jpg',
+                'icon' => 'fa-file-image-o',
                 'extension' => 'jpg',
                 'mime_type' => 'image/jpeg',
-                'object'    => 'Image',
-                'order'     => 1,
+                'object' => 'Image',
+                'order' => 1,
             )
         );
         $modelFile->add(
             array(
-                'name'      => 'Image png',
-                'icon'      => 'fa-file-image-o',
+                'name' => 'Image png',
+                'icon' => 'fa-file-image-o',
                 'extension' => 'png',
                 'mime_type' => 'image/png',
-                'object'    => 'Image',
-                'order'     => 2,
+                'object' => 'Image',
+                'order' => 2,
             )
         );
         $modelFile->add(
             array(
-                'name'      => 'Image gif',
-                'icon'      => 'fa-file-image-o',
+                'name' => 'Image gif',
+                'icon' => 'fa-file-image-o',
                 'extension' => 'gif',
                 'mime_type' => 'image/gif',
-                'object'    => 'Image',
-                'order'     => 3,
+                'object' => 'Image',
+                'order' => 3,
             )
         );
     }

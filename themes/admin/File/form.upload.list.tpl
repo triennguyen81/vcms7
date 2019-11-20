@@ -1,4 +1,15 @@
 <div id="file-upload-container" style="display: none">
+    {% if SETTING.s('file_allow_multiple_storage') %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group storage-type">
+                <label class="control-label text-left" style="margin-right: 1rem">{% lang file_storage_type = 'Nơi lưu trữ' %}: </label>
+                <div class="s-radio"><input type="radio" name="storage_type" value="{{ constant('VSFileStorageType::LOCAL') }}" checked class="minimal" /> {% lang file_storage_local = 'Tại máy chủ' %}</div>
+                <div class="s-radio"><input type="radio" name="storage_type" value="{{ constant('VSFileStorageType::GOOGLE_CLOUD_BUCKET') }}" class="minimal" /> {% lang file_storage_google_cloud_bucket = 'Google Cloud Bucket' %}</div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
     <table class="table table-hover table-striped" style="max-width: 600px">
         <thead>
             <tr>

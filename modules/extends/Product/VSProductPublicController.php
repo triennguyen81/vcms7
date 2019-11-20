@@ -48,11 +48,17 @@ class VSProductPublicController extends VSControllerPublic
         }
     }
 
+    public function add() {
+        $this->view->render('product/form');
+    }
+
     public function mine() {
         $user = VSUserLoginHandler::check();
 
         $products = $this->model->getByUser($user);
-        ddd($products);
+        $this->view->make([
+            'products' => $products
+        ]);
     }
 
     public function printPreview()
@@ -905,44 +911,7 @@ class VSProductPublicController extends VSControllerPublic
             VSRedirect::to('product');
         }
     }
-    public function add(){
-        // Identify product typeẽit
-
-        //ddd($this->request->vs(2));
-        //$productType = VSRequest::vs(2);
-        $modelCategory = VSModel::load('Category','',true);
-        //ddd($modelCategory);
-        // Simple is default type
-        if (empty($productType)) {
-            $productType = VSProductType::KEY[VSProductType::SIMPLE];
-        }
-
-        $productTypeValue = constant('VSProductType::' . VSString::toUpper($productType));
-
-        $hasWeight = 0;
-        if ($productType == VSProductType::KEY[VSProductType::SIMPLE] || $productType == VSProductType::KEY[VSProductType::CONFIGURABLE]) {
-            $hasWeight = 1;
-        }
-
-        // $this->__addInitAttribute();
-
-        $rootCategory = $modelCategory->getModuleRoot($this->request->vs(0));
-        if ($rootCategory->size() > 100) {
-            $categories = $modelCategory->getChildren($rootCategory->getId());
-        } else {
-            $categories = $modelCategory->getByModule($this->request->vs(0));
-        }
-        //ddd($categories);
-        $this->view->addNav($this->lang->t('product_create_title', 'Tạo Sản phẩm mới'));
-        // $this->view->addGlobal('showFileResponsive', 1);
-        $this->view->render('Product/dashboard/form', array(
-            'categories'      => $categories,
-            'categorySize'    => $rootCategory->size(),
-            'productType'     => $productTypeValue,
-            'hasWeight'       => $hasWeight,
-            'optionInputType' => VSProductOptionInputType::getInstance(),
-        ));
-    }
+    
     public function postSave()
     {
         //$product   = $this->_checkRequestId();

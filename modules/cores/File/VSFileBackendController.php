@@ -15,7 +15,7 @@ require_once __DIR__ . DS . 'Type' . DS . 'VSFileSearch' . PHP_EXT;
 class VSFileBackendController extends VSControllerBackend
 {
     private static $__instance = null;
-    private $__returnURL       = '';
+    private $__returnURL = '';
 
     /**
      * getInstance
@@ -34,9 +34,9 @@ class VSFileBackendController extends VSControllerBackend
     {
         parent::__construct();
 
-        $this->model       = VSModel::load($this);
-        $this->modelData   = VSModel::load($this->model, 'Data');
-        $this->modelType   = VSModel::load($this->model, 'Type');
+        $this->model = VSModel::load($this);
+        $this->modelData = VSModel::load($this->model, 'Data');
+        $this->modelType = VSModel::load($this->model, 'Type');
         $this->modelFolder = VSModel::load($this->model, 'Folder');
 
         $link = VSRequest::vs(0);
@@ -76,16 +76,16 @@ class VSFileBackendController extends VSControllerBackend
     private function __setFeaturedFile()
     {
         VSJson::process(function () {
-            $fileId     = $this->request->post('file_id');
-            $group      = $this->request->post('group');
+            $fileId = $this->request->post('file_id');
+            $group = $this->request->post('group');
             $objectType = $this->request->post('object_type');
-            $objectId   = $this->request->post('object_id');
+            $objectId = $this->request->post('object_id');
 
             $this->model->start();
             $this->model->setFeatured($fileId, $group, $objectType, $objectId);
             $this->model->end();
 
-            $result['model']   = $this->model;
+            $result['model'] = $this->model;
             $result['message'] = $this->lang->t('file_data_change_featured_success', 'Thay đổi file đại diện thành công');
 
             return $result;
@@ -95,15 +95,15 @@ class VSFileBackendController extends VSControllerBackend
     private function __removeFeaturedFile()
     {
         VSJson::process(function () {
-            $group      = $this->request->post('group');
+            $group = $this->request->post('group');
             $objectType = $this->request->post('object_type');
-            $objectId   = $this->request->post('object_id');
+            $objectId = $this->request->post('object_id');
 
             $this->model->start();
             $this->model->removeFeatured($group, $objectType, $objectId);
             $this->model->end();
 
-            $result['model']   = $this->model;
+            $result['model'] = $this->model;
             $result['message'] = $this->lang->t('file_data_remove_featured_success', 'Gỡ bỏ file đại diện thành công');
 
             return $result;
@@ -114,8 +114,8 @@ class VSFileBackendController extends VSControllerBackend
     {
         VSJson::process(function () {
             $fileDataId = $this->request->post('file_data_id');
-            $fileData   = $this->modelData->getItem($fileDataId);
-            $value      = 1;
+            $fileData = $this->modelData->getItem($fileDataId);
+            $value = 1;
             if ($fileData->getVisible()) {
                 $value = 0;
             }
@@ -162,8 +162,8 @@ class VSFileBackendController extends VSControllerBackend
     private function __saveFolder()
     {
         VSJson::process(function () {
-            $folderId   = $this->request->post('id');
-            $parentId   = $this->request->post('parent_id');
+            $folderId = $this->request->post('id');
+            $parentId = $this->request->post('parent_id');
             $folderName = $this->request->post('name');
 
             if (empty($folderName)) {
@@ -188,8 +188,8 @@ class VSFileBackendController extends VSControllerBackend
             }
 
             $parentFolder = $this->modelFolder->getNode($parentId);
-            $folder       = $this->modelFolder->add(array(
-                'title'     => $folderName,
+            $folder = $this->modelFolder->add(array(
+                'title' => $folderName,
                 'parent_id' => $parentFolder->getId(),
             ));
 
@@ -206,7 +206,7 @@ class VSFileBackendController extends VSControllerBackend
 
     private function __postConfirmDeleteFolder()
     {
-        $folderId      = $this->request->post('folder_id');
+        $folderId = $this->request->post('folder_id');
         $destinationId = $this->request->post('destination');
 
         $currentFolder = $this->__getCurrentFolder();
@@ -234,7 +234,7 @@ class VSFileBackendController extends VSControllerBackend
             ));
             // Moving children
             $children = $this->modelFolder->getChildren($folder->getId());
-            $index    = 0;
+            $index = 0;
             foreach ($children as $childId => $child) {
                 $this->modelFolder->moveNodeAtIndex($child, $destinationFolder, $index);
 
@@ -288,7 +288,7 @@ class VSFileBackendController extends VSControllerBackend
     public function postMultiMove()
     {
         $destinationId = $this->request->post('destination');
-        $folderIds     = $this->request->post('chk_folder_ids');
+        $folderIds = $this->request->post('chk_folder_ids');
 
         try {
             $parentFolder = $this->modelFolder->getNode($destinationId);
@@ -391,7 +391,7 @@ class VSFileBackendController extends VSControllerBackend
 
     private function __postResetFolderStructure()
     {
-        $max     = $this->request->post('max');
+        $max = $this->request->post('max');
         $refresh = ceil($max / 50);
 
         $this->__redirect('file/folder/reset&max=' . $max . '&refresh=' . $refresh);
@@ -427,7 +427,7 @@ class VSFileBackendController extends VSControllerBackend
      */
     private function __deleteFolder()
     {
-        $folderId      = $this->request->vs(3);
+        $folderId = $this->request->vs(3);
         $currentFolder = $this->__getCurrentFolder();
 
         try {
@@ -469,7 +469,7 @@ class VSFileBackendController extends VSControllerBackend
 
     private function __confirmDeleteFolder()
     {
-        $folderId      = $this->request->vs(3);
+        $folderId = $this->request->vs(3);
         $currentFolder = $this->__getCurrentFolder();
 
         try {
@@ -491,23 +491,23 @@ class VSFileBackendController extends VSControllerBackend
     private function __suggestFolder()
     {
         $keyword = $this->request->get('keyword');
-        $page    = $this->request->get('page');
+        $page = $this->request->get('page');
 
         if (strlen($keyword) < 3) {
             return VSJson::response([]);
         }
 
         $rootFolder = $this->modelFolder->getNode();
-        $folders    = $this->modelFolder->suggest($keyword);
+        $folders = $this->modelFolder->suggest($keyword);
 
         $result = [];
 
         foreach ($folders as $folder) {
-            $a['id']   = $folder->getId();
+            $a['id'] = $folder->getId();
             $a['text'] = $folder->getTitle();
             if ($folder->getParentId() != $rootFolder->getId()) {
                 $paths = $this->modelFolder->getPath($folder->getId());
-                $path  = '';
+                $path = '';
                 $count = 1;
                 foreach ($paths as $item) {
                     if ($item->getId() == $folder->getId()
@@ -530,7 +530,7 @@ class VSFileBackendController extends VSControllerBackend
         }
 
         $result[] = array(
-            'id'   => $rootFolder->getId(),
+            'id' => $rootFolder->getId(),
             'text' => $this->lang->t('file_folder_root', 'Thư mục gốc'),
         );
 
@@ -558,7 +558,7 @@ class VSFileBackendController extends VSControllerBackend
 
         $this->view->render('File/Folder/reset', array(
             'processedCount' => $processedCount,
-            'result'         => $result,
+            'result' => $result,
         ));
     }
 
@@ -602,15 +602,15 @@ class VSFileBackendController extends VSControllerBackend
 
         $this->validate->filterRules(array(
             'mime_type' => 'sanitize_string',
-            'status'    => 'intval',
+            'status' => 'intval',
         ));
 
         $postData = $this->validate->run($this->request->post(),
             array(
-                'name'      => 'required',
+                'name' => 'required',
                 'extension' => 'required|alpha_numeric',
                 'mime_type' => 'required',
-                'icon'      => 'required',
+                'icon' => 'required',
             )
         );
 
@@ -640,7 +640,7 @@ class VSFileBackendController extends VSControllerBackend
 
             $this->view->render('File/Type/index', array(
                 'types' => $types,
-                'type'  => $this->modelType->parseInput($this->request->post()),
+                'type' => $this->modelType->parseInput($this->request->post()),
             ));
         }
     }
@@ -664,14 +664,14 @@ class VSFileBackendController extends VSControllerBackend
         $typeId = $this->request->vs(3);
 
         $types = $this->modelType->getAll();
-        $type  = null;
+        $type = null;
         if (!empty($typeId)) {
             $type = $this->modelType->getItem($typeId);
         }
 
         $this->view->render('File/Type/index', array(
             'types' => $types,
-            'type'  => $type,
+            'type' => $type,
         ));
     }
 
@@ -714,16 +714,16 @@ class VSFileBackendController extends VSControllerBackend
 
     private function __importFile($folderId = 0, VSFileObject $object)
     {
-        $time     = VSDateTime::create();
+        $time = VSDateTime::create();
         $fileName = VSString::removeLast($object->name(), '.');
         $dataFile = array(
-            'name'       => $fileName,
-            'extension'  => $object->extension(),
-            'title'      => $fileName,
-            'type_id'    => $this->modelType->getByExtension($object->extension()),
-            'size'       => filesize($object->path()),
+            'name' => $fileName,
+            'extension' => $object->extension(),
+            'title' => $fileName,
+            'type_id' => $this->modelType->getByExtension($object->extension()),
+            'size' => filesize($object->path()),
             'created_at' => $time->format(VSDateTime::DB_DATETIME),
-            'folder_id'  => $folderId,
+            'folder_id' => $folderId,
         );
 
         $directory = VS_UPLOAD_FILE_PATH . VSString::replace($time->format('Y-m-d'), '-', DS) . DS;
@@ -742,7 +742,7 @@ class VSFileBackendController extends VSControllerBackend
         if (VSFile::exists($filePath)) {
             $dataFile['name'] .= '-' . time();
             $safeFileName = $dataFile['name'] . '.' . $dataFile['extension'];
-            $filePath     = $directory . $safeFileName;
+            $filePath = $directory . $safeFileName;
         }
 
         if (VSFile::move($object->path(), $filePath)) {
@@ -769,7 +769,7 @@ class VSFileBackendController extends VSControllerBackend
         }
 
         $folder = $this->modelFolder->add(array(
-            'title'     => $object->name(),
+            'title' => $object->name(),
             'parent_id' => $parentFolder->getId(),
         ));
 
@@ -796,9 +796,9 @@ class VSFileBackendController extends VSControllerBackend
 
     public function postImport()
     {
-        $result              = ['status' => true, 'message' => ''];
-        $path                = $this->request->post('directory');
-        $folderId            = VSSession::get('file_folder_id');
+        $result = ['status' => true, 'message' => ''];
+        $path = $this->request->post('directory');
+        $folderId = VSSession::get('file_folder_id');
         $createSameStructure = empty($this->request->post('create_sub_directory')) ? false : true;
 
         try {
@@ -807,7 +807,7 @@ class VSFileBackendController extends VSControllerBackend
 
             VSAlert::setSuccess($this->lang->t('file_import_success', 'Đồng bộ thư mục thành công'));
         } catch (VSException $e) {
-            $result['status']  = false;
+            $result['status'] = false;
             $result['message'] = $e->message();
         }
 
@@ -816,7 +816,7 @@ class VSFileBackendController extends VSControllerBackend
 
     public function import()
     {
-        $uploadPath  = VSString::rightTrim(VS_UPLOAD_PATH, '/');
+        $uploadPath = VSString::rightTrim(VS_UPLOAD_PATH, '/');
         $directories = VSDir::allDir($uploadPath);
         foreach ($directories as $key => $directory) {
             if ($directory->name() == 'files') {
@@ -852,7 +852,7 @@ class VSFileBackendController extends VSControllerBackend
     private function __getCurrentFolder()
     {
         $currentFolderId = VSSession::get('file_folder_id');
-        $currentFolder   = $this->modelFolder->getNode($currentFolderId);
+        $currentFolder = $this->modelFolder->getNode($currentFolderId);
 
         if (false === $currentFolder) {
             // If false, get root folder
@@ -865,12 +865,12 @@ class VSFileBackendController extends VSControllerBackend
 
     public function postSearch()
     {
-        $keyword   = $this->request->post('keyword');
-        $type      = $this->request->post('type');
+        $keyword = $this->request->post('keyword');
+        $type = $this->request->post('type');
         $container = $this->request->post('container');
-        $browser   = $this->request->get('browser');
-        $return    = $this->request->post('return');
-        $callback  = $this->request->post('callback');
+        $browser = $this->request->get('browser');
+        $return = $this->request->post('return');
+        $callback = $this->request->post('callback');
 
         VSRedirect::to('file/search&keyword=' . $keyword . '&type=' . $type . '&container=' . $container .
             '&' . VSURL::serialize($browser) . '&return=' . $return . '&callback=' . $callback
@@ -879,19 +879,19 @@ class VSFileBackendController extends VSControllerBackend
 
     public function search()
     {
-        $keyword   = $this->request->get('keyword');
-        $type      = $this->request->get('type');
+        $keyword = $this->request->get('keyword');
+        $type = $this->request->get('type');
         $container = $this->request->get('container');
 
         $theme = 'File/index';
-        $data  = [];
+        $data = [];
         if ($container == 'browser') {
-            $theme  = 'File/Browser/index';
+            $theme = 'File/Browser/index';
             $return = $this->request->get('return');
 
             $options = array(
-                'object'     => $this->request->get('object'),
-                'group'      => $this->request->get('group'),
+                'object' => $this->request->get('object'),
+                'group' => $this->request->get('group'),
                 'responsive' => $this->request->has('responsive') ? $this->request->get('responsive') : false,
             );
             if ($return == 'url') {
@@ -901,9 +901,9 @@ class VSFileBackendController extends VSControllerBackend
             $browserSetting = new VSFileBrowserSetting($options);
 
             $data['browserSetting'] = $browserSetting;
-            $data['action']         = 'browser';
-            $data['callback']       = $this->request->get('callback');
-            $data['return']         = $return;
+            $data['action'] = 'browser';
+            $data['callback'] = $this->request->get('callback');
+            $data['return'] = $return;
         }
 
         // Folder searching
@@ -923,7 +923,7 @@ class VSFileBackendController extends VSControllerBackend
             'title' => $this->lang->t('file_folder_search_path', 'Tìm kiếm'),
         ));
 
-        $data['keyword']    = $keyword;
+        $data['keyword'] = $keyword;
         $data['searchType'] = $type;
         $this->view->render($theme, $data);
     }
@@ -932,9 +932,9 @@ class VSFileBackendController extends VSControllerBackend
     {
         VSJson::process(function () {
             $folderId = $this->request->post('folder_id');
-            $folder   = $this->modelFolder->getItem($folderId);
+            $folder = $this->modelFolder->getItem($folderId);
 
-            $page  = $this->request->post('page');
+            $page = $this->request->post('page');
             $start = $page * 30;
 
             $files = $this->model->getByFolder($folder, array(
@@ -942,7 +942,7 @@ class VSFileBackendController extends VSControllerBackend
             ));
 
             $selectType = $this->request->post('select_type');
-            $template   = 'File/index.files';
+            $template = 'File/index.files';
             if (!empty($selectType)) {
                 $template = 'File/Browser/index.files';
             }
@@ -952,7 +952,7 @@ class VSFileBackendController extends VSControllerBackend
             }
 
             $result['html'] = $this->view->render($template, array(
-                'files'      => $files,
+                'files' => $files,
                 'selectType' => $selectType,
             ), false);
 
@@ -985,16 +985,16 @@ class VSFileBackendController extends VSControllerBackend
         $folders = $this->modelFolder->getChildren($currentFolder->getId());
 
         $filters = VSArray::removeKeys($this->request->get(), ['vs', 'page']);
-        $files   = $this->model->getByFolder($currentFolder, $filters);
+        $files = $this->model->getByFolder($currentFolder, $filters);
         /*foreach ($files as $v) {
         $v->getThumbURL(100, 90);
         }*/
 
         return array(
-            'path'          => $path,
+            'path' => $path,
             'currentFolder' => $currentFolder,
-            'folders'       => $folders,
-            'files'         => $files,
+            'folders' => $folders,
+            'files' => $files,
         );
     }
 
@@ -1002,12 +1002,12 @@ class VSFileBackendController extends VSControllerBackend
     {
         VSJson::process(function () {
             $fileIds = $this->request->post('chk_file_ids');
-            $files   = $this->model->getByIds($fileIds);
-            $types   = $this->modelType->getAll(['paging' => false]);
+            $files = $this->model->getByIds($fileIds);
+            $types = $this->modelType->getAll(['paging' => false]);
 
             $listFileData = [];
             foreach ($files as $file) {
-                $fileData       = new VSFileData($file);
+                $fileData = new VSFileData($file);
                 $listFileData[] = $fileData;
 
                 if (isset($types[$file->getTypeId()])) {
@@ -1016,9 +1016,9 @@ class VSFileBackendController extends VSControllerBackend
             }
 
             $options = [
-                'object'     => $this->request->get('object'),
-                'group'      => $this->request->get('group'),
-                'alternate'  => $this->request->get('alternate'),
+                'object' => $this->request->get('object'),
+                'group' => $this->request->get('group'),
+                'alternate' => $this->request->get('alternate'),
                 'responsive' => $this->request->get('responsive') ? $this->request->get('responsive') : false,
             ];
 
@@ -1026,8 +1026,8 @@ class VSFileBackendController extends VSControllerBackend
 
             $result['html'] = $this->view->render('File/Browser/return.list', array(
                 'browserSetting' => $browserSetting,
-                'listFileData'   => $listFileData,
-                'isReload'       => true,
+                'listFileData' => $listFileData,
+                'isReload' => true,
             ), false);
 
             return $result;
@@ -1039,9 +1039,9 @@ class VSFileBackendController extends VSControllerBackend
         $return = $this->request->get('return');
 
         $options = array(
-            'object'     => $this->request->get('object'),
-            'group'      => $this->request->get('group'),
-            'alternate'  => $this->request->get('alternate'),
+            'object' => $this->request->get('object'),
+            'group' => $this->request->get('group'),
+            'alternate' => $this->request->get('alternate'),
             'responsive' => $this->request->get('responsive') ? $this->request->get('responsive') : false,
         );
         if ($return == 'url') {
@@ -1050,11 +1050,11 @@ class VSFileBackendController extends VSControllerBackend
 
         $browserSetting = new VSFileBrowserSetting($options);
 
-        $data                   = $this->__getFolderData();
+        $data = $this->__getFolderData();
         $data['browserSetting'] = $browserSetting;
-        $data['action']         = 'browser';
-        $data['callback']       = $this->request->get('callback');
-        $data['return']         = $return;
+        $data['action'] = 'browser';
+        $data['callback'] = $this->request->get('callback');
+        $data['return'] = $return;
 
         $this->view->render('File/Browser/index', $data);
     }
@@ -1064,7 +1064,7 @@ class VSFileBackendController extends VSControllerBackend
      */
     public function index()
     {
-        $data           = $this->__getFolderData();
+        $data = $this->__getFolderData();
         $data['action'] = 'index';
 
         $this->view->make($data);
@@ -1112,6 +1112,80 @@ class VSFileBackendController extends VSControllerBackend
         return $message;
     }
 
+    private function __localUpload($time = null, $tmpPath = '', $data = [])
+    {
+        if(empty($time)) {
+            VSAlert::setError(__METHOD__ . 'Time is empty');
+            return false;
+        }
+
+        if (empty($tmpPath)) {
+            VSAlert::setError(__METHOD__ . 'Temporary path is empty');
+            return false;
+        }
+
+        if (empty($data)) {
+            VSAlert::setError(__METHOD__ . ' - File data is empty');
+            return false;
+        }
+
+        $directory = VS_UPLOAD_FILE_PATH . VSString::replace($time->format('Y-m-d'), '-', DS) . DS;
+
+        // If file folders not exists then create it
+        if (!is_dir($directory) || !file_exists($directory)) {
+            mkdir($directory, 0777, true); // create files folders
+        }
+
+        $filePath = $directory . $data['name'] . '.' . $data['extension'];
+
+        // If file name has exists then rename file name with timestamp suffix
+        if (is_file($filePath) && file_exists($filePath)) {
+            $data['name'] .= '-' . time();
+            $safeFileName = $data['name'] . '.' . $data['extension'];
+            $filePath = $directory . $safeFileName;
+        }
+
+        if (!move_uploaded_file($tmpPath, $filePath)) {
+            VSAlert::setError(
+                $fileName . ': ' . $this->lang->t('file_upload_move_error', 'Chuyển file từ thư mục tạm thất bại')
+            );
+
+            return false;
+        }
+
+        return $data;
+    }
+
+    private function __googleBucketUpload($time = null, $tmpPath = '', $data = [])
+    {
+        if(empty($time)) {
+            VSAlert::setError(__METHOD__ . 'Time is empty');
+            return false;
+        }
+
+        if (empty($tmpPath)) {
+            VSAlert::setError(__METHOD__ . 'Temporary path is empty');
+            return false;
+        }
+
+        if (empty($data)) {
+            VSAlert::setError(__METHOD__ . ' - File data is empty');
+            return false;
+        }
+
+        $directory = VSString::replace($time->format('Y-m-d'), '-', '/') . '/';
+        // Check if name already exist, change name
+        if ($this->model->hasName($data['name'])) {
+            $data['name'] .= '-' . time();
+            $safeFileName = $data['name'] . '.' . $data['extension'];
+            $filePath = $directory . $safeFileName;
+        }
+
+        VSGoogleCloudStorage::upload($tmpPath, $filePath);
+
+        return $data;
+    }
+
     private function __processUpload($folderId)
     {
         if (empty($folderId)) {
@@ -1119,12 +1193,12 @@ class VSFileBackendController extends VSControllerBackend
         }
 
         $inputFiles = $this->request->files('files');
-        if (!is_[$inputFiles] || empty($inputFiles)) {
+        if (!is_array($inputFiles) || empty($inputFiles)) {
             throw new VSException('Không có file nào được chọn để tải lên', 'file_upload_empty');
         }
 
         $fileNames = $this->request->post('name');
-        $hasError  = false;
+        $hasError = false;
         foreach ($inputFiles['error'] as $k => $error) {
             $fileName = $inputFiles['name'][$k];
             // If file upload error, get message
@@ -1136,9 +1210,9 @@ class VSFileBackendController extends VSControllerBackend
                 continue;
             }
 
-            $safeFileName  = VSFile::filterName($fileName);
+            $safeFileName = VSFile::filterName($fileName);
             $fileExtension = VSFile::getExtension($safeFileName);
-            $fileType      = $this->modelType->getByExtension($fileExtension);
+            $fileType = $this->modelType->getByExtension($fileExtension);
             if (false === $fileType) {
                 VSAlert::setError(
                     $fileName . ': ' . $this->lang->t('file_upload_error_type', 'Loại file không được phép upload. Vui lòng kiểm tra trong mục quản lý loại file.')
@@ -1148,39 +1222,32 @@ class VSFileBackendController extends VSControllerBackend
                 continue;
             }
 
-            $time     = VSDateTime::create();
-            $dataFile = array(
-                'name'       => VSFile::getName($safeFileName),
-                'extension'  => $fileExtension,
-                'title'      => $fileNames[$k],
-                'type_id'    => $fileType->getId(),
-                'size'       => intval($inputFiles['size'][$k]),
+            $time = VSDateTime::create();
+            $storageType = $this->request->post('storage_type');
+            $dataFile = [
+                'name' => VSFile::getName($safeFileName),
+                'extension' => $fileExtension,
+                'title' => $fileNames[$k],
+                'type_id' => $fileType->getId(),
+                'size' => intval($inputFiles['size'][$k]),
                 'created_at' => $time->format(VSDateTime::DB_DATETIME),
-                'folder_id'  => $folderId,
-                'real_folder'=> $time->format('Y-m-d'),
-            );
+                'folder_id' => $folderId,
+                'real_folder' => $time->format('Y-m-d'),
+                'storage_type' => $storageType
+            ];
 
-            $directory = VS_UPLOAD_FILE_PATH . VSString::replace($time->format('Y-m-d'), '-', DS) . DS;
+            $tmpPath = $inputFiles['tmp_name'][$k];
+            switch ($storageType) {
+                case VSFileStorageType::GOOGLE_CLOUD_BUCKET:
+                    $dataFile = $this->__googleBucketUpload($time, $tmpPath, $dataFile);
+                    break;
 
-            // If file folders not exists then create it
-            if (!is_dir($directory) || !file_exists($directory)) {
-                mkdir($directory, 0777, true); // create files folders
+                default:
+                    $dataFile = $this->__localUpload($time, $tmpPath, $dataFile);
+                    break;
             }
 
-            $filePath = $directory . $dataFile['name'] . '.' . $dataFile['extension'];
-
-            // If file name has exists then rename file name with timestamp suffix
-            if (is_file($filePath) && file_exists($filePath)) {
-                $dataFile['name'] .= '-' . time();
-                $safeFileName = $dataFile['name'] . '.' . $dataFile['extension'];
-                $filePath     = $directory . $safeFileName;
-            }
-
-            if (!move_uploaded_file($inputFiles['tmp_name'][$k], $filePath)) {
-                VSAlert::setError(
-                    $fileName . ': ' . $this->lang->t('file_upload_move_error', 'Chuyển file từ thư mục tạm thất bại')
-                );
-                $hasError = true;
+            if (false === $dataFile) {
                 continue;
             }
 
@@ -1246,7 +1313,7 @@ class VSFileBackendController extends VSControllerBackend
     private function __updateFileData()
     {
         VSJson::process(function () {
-            $id    = $this->request->post('id');
+            $id = $this->request->post('id');
             $field = $this->request->post('field');
             $value = $this->request->post('value');
 

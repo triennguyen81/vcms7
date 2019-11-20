@@ -9,14 +9,16 @@
  * @since VCMS 7.4.2, File 1.1
  */
 
+require __DIR__ . DS . 'Type' . DS . 'VSFileStorageType' . PHP_EXT;
+
 class VSFileModel extends VSFile
 {
     private static $__instance = null;
-    protected $_tableName      = TABLE_PREFIX . 'files';
-    protected $_primaryKey     = 'files_id';
-    protected $_fieldPrefix    = 'files_';
+    protected $_tableName = TABLE_PREFIX . 'files';
+    protected $_primaryKey = 'files_id';
+    protected $_fieldPrefix = 'files_';
 
-    protected $_tableType  = TABLE_PREFIX . 'file_types';
+    protected $_tableType = TABLE_PREFIX . 'file_types';
     protected $_prefixType = 'file_types_';
 
     public $modelType = null;
@@ -68,10 +70,10 @@ class VSFileModel extends VSFile
         $this->update(
             $updateData,
             array(
-                $this->_prefixData . 'file_id'     => $file->getId(),
+                $this->_prefixData . 'file_id' => $file->getId(),
                 $this->_prefixData . 'object_type' => $objectType,
-                $this->_prefixData . 'object_id'   => $itemId,
-                $this->_prefixData . 'group'       => $group,
+                $this->_prefixData . 'object_id' => $itemId,
+                $this->_prefixData . 'group' => $group,
             ),
             '', $this->_tableData
         );
@@ -107,7 +109,7 @@ class VSFileModel extends VSFile
             LEFT JOIN ' . $this->_tableData . ' fd
                 ON fd.' . $this->_prefixData . 'file_id = f.' . $this->_primaryKey . '
             WHERE fd.' . $this->_prefixData . 'object_type = ' . $this->doQuote($object) . '
-            AND fd.' . $this->_prefixData . 'object_id IN (' . VSString::implode(',', VSArray::parseInt( $objectIds)) . ')
+            AND fd.' . $this->_prefixData . 'object_id IN (' . VSString::implode(',', VSArray::parseInt($objectIds)) . ')
             AND fd.' . $this->_prefixData . 'featured = 1';
         $data = $this->query($sql);
 
@@ -118,7 +120,7 @@ class VSFileModel extends VSFile
                 $file->setType($types[$file->getTypeId()]);
             }
 
-            $fileData                                                = new VSFileData($file, $row);
+            $fileData = new VSFileData($file, $row);
             $listFileData[$fileData->group()][$fileData->objectId()] = $fileData;
         }
 
@@ -145,7 +147,7 @@ class VSFileModel extends VSFile
 
         $sql = 'SELECT * FROM ' . $this->_tableData . '
             WHERE ' . $this->_prefixData . 'object_type = ' . $this->doQuote($objectType) . '
-            AND ' . $this->_prefixData . 'object_id IN (' . VSString::implode(',', VSArray::parseInt( $objectIds)) . ')';
+            AND ' . $this->_prefixData . 'object_id IN (' . VSString::implode(',', VSArray::parseInt($objectIds)) . ')';
         $list = $this->query($sql);
 
         $listFileData = [];
@@ -172,11 +174,11 @@ class VSFileModel extends VSFile
             LEFT JOIN ' . $this->_tableData . ' fd
                 ON fd.' . $this->_prefixData . 'file_id = f.' . $this->_primaryKey . '
             WHERE fd.' . $this->_prefixData . 'object_type = ' . $this->doQuote($object) . '
-            AND fd.' . $this->_prefixData . 'object_id IN (' . VSString::implode(',', VSArray::parseInt( $objectIds)) . ')';
+            AND fd.' . $this->_prefixData . 'object_id IN (' . VSString::implode(',', VSArray::parseInt($objectIds)) . ')';
 
         if (!defined('VS_ADMIN')) {
             $sql .= ' AND fd.' . $this->_prefixData . 'is_approved = 1';
-            $sql .= ' AND fd.'.$this->_prefixData.'visible = 1';
+            $sql .= ' AND fd.' . $this->_prefixData . 'visible = 1';
         }
 
         $sql .= ' ORDER BY fd.' . $this->_prefixData . 'order DESC';
@@ -189,7 +191,7 @@ class VSFileModel extends VSFile
                 $file->setType($types[$file->getTypeId()]);
             }
 
-            $fileData                                                                 = new VSFileData($file, $row);
+            $fileData = new VSFileData($file, $row);
             $listFileData[$fileData->group()][$fileData->objectId()][$fileData->id()] = $fileData;
         }
 
@@ -296,7 +298,7 @@ class VSFileModel extends VSFile
                 $initDataRow[$this->_prefixData . $key] = $columnData;
             }
 
-            $fileData                     = new VSFileData($file, $initDataRow);
+            $fileData = new VSFileData($file, $initDataRow);
             $listFileData[$file->getId()] = $fileData;
         }
 
@@ -312,7 +314,7 @@ class VSFileModel extends VSFile
     {
         $types = $this->modelType->getAll(['paging' => false]);
 
-        $conditions   = [];
+        $conditions = [];
         $conditions[] = 'fd.' . $this->_prefixData . 'object_type = ' . $this->doQuote($objectType) . '
         AND fd.' . $this->_prefixData . 'object_id = ' . intval($objectId);
 
@@ -334,8 +336,8 @@ class VSFileModel extends VSFile
 
         $listFileData = [];
         foreach ($data as $row) {
-            $file                          = $this->parseEntity($row);
-            $fileData                      = new VSFileData($file, $row);
+            $file = $this->parseEntity($row);
+            $fileData = new VSFileData($file, $row);
             $listFileData[$fileData->id()] = $fileData;
 
             if (isset($types[$file->getTypeId()])) {
@@ -352,7 +354,7 @@ class VSFileModel extends VSFile
             return;
         }
 
-        $user       = VSAdmin::getAuthenticated();
+        $user = VSAdmin::getAuthenticated();
         $isApproved = 1;
         if (!$user->hasPermission(VSRequest::vs(0) . '/file/approve')) {
             $isApproved = 0;
@@ -360,19 +362,19 @@ class VSFileModel extends VSFile
 
         foreach ($dataFiles['object'] as $object => $dataObject) {
             $virtualObject = $object;
-            $object        = VSVirtual::translateModule($object);
+            $object = VSVirtual::translateModule($object);
             foreach ($dataObject as $group => $data) {
                 // Load existing data to ignore adding
                 $listFileData = $this->loadData($object, $item->getId(), $group);
-                $existedIds   = VSArray::keys($listFileData);
+                $existedIds = VSArray::keys($listFileData);
                 foreach ($data as $dataFile) {
                     if (empty($dataFile['file_id']) || in_array($dataFile['file_id'], $existedIds)) {
                         continue;
                     }
 
                     $dataFile['object_type'] = $object;
-                    $dataFile['object_id']   = $item->getId();
-                    $dataFile['group']       = $group;
+                    $dataFile['object_id'] = $item->getId();
+                    $dataFile['group'] = $group;
                     $dataFile['is_approved'] = $isApproved;
 
                     try {
@@ -445,15 +447,13 @@ class VSFileModel extends VSFile
     }
 
     /**
-     * Remove file. Overwrite method of VSModelBackend::remove().
-     * @param  integer $fileId
-     * @return VSFileEntity - Removed file.
-     * @throws VSException
+     * Delete physical file with file stored on local web server.
+     *
+     * @param VSFileEntity $file
+     * @return void
      */
-    public function remove($fileId = 0)
+    private function __deleteLocal(VSFileEntity $file)
     {
-        $file = parent::remove($fileId);
-
         $filePath = $file->getPath();
         if (!empty($filePath)) {
             $result = VSFile::unlink($filePath);
@@ -462,9 +462,10 @@ class VSFileModel extends VSFile
             }
         }
 
-        $fileName   = $file->getFileName();
+        // Clean all generated thumbnails
+        $fileName = $file->getFileName();
         $folderPath = $file->getFolderPath();
-        $thumbPath  = $folderPath . DS . IMAGE_THUMBS;
+        $thumbPath = $folderPath . DS . IMAGE_THUMBS;
 
         $thumbDirs = array_slice(scandir($thumbPath), 2);
         foreach ($thumbDirs as $dirName) {
@@ -480,6 +481,34 @@ class VSFileModel extends VSFile
                     $dirName . DS . $fileName
                 ));
             }
+        }
+    }
+
+    private function __deleteCloudBucket(VSFileEntity $file) {
+        $filePath = $file->getPath();
+        VSGoogleCloudStorage::deleteFile($filePath);
+        // Clean all generated thumbnails
+    }
+
+    /**
+     * Remove file. Overwrite method of VSModelBackend::remove().
+     * @param  integer $fileId
+     * @return VSFileEntity - Removed file.
+     * @throws VSException
+     */
+    public function remove($fileId = 0)
+    {
+        $file = parent::remove($fileId);
+
+        // Delete physical file
+        switch ($file->getStorageType()) {
+            case VSFileStorageType::GOOGLE_CLOUD_BUCKET:
+                $this->__deleteCloudBucket($file);
+                break;
+
+            default:
+                $this->__deleteLocal($file);
+                break;
         }
 
         return $file;
@@ -516,7 +545,7 @@ class VSFileModel extends VSFile
             LEFT JOIN ' . $this->_tableType . ' t
             ON t.' . $this->_prefixType . 'id = f.' . $this->_fieldPrefix . 'type_id';
 
-        $conditions   = [];
+        $conditions = [];
         $conditions[] = 'f.' . $this->_fieldPrefix . 'folder_id = ' . $folder->getId();
 
         if (!empty($filters['ignore_ids'])) {
@@ -571,7 +600,7 @@ class VSFileModel extends VSFile
     public function __construct()
     {
         parent::__construct();
-        $this->_entity   = VSEntity::getInstance()->load($this);
+        $this->_entity = VSEntity::getInstance()->load($this);
         $this->modelType = VSModel::load($this, 'Type');
         $this->modelData = VSModel::load($this, 'Data');
     }
@@ -589,10 +618,10 @@ class VSFileModel extends VSFile
             ON t.' . $this->_prefixType . 'id = f.' . $this->_fieldPrefix . 'type_id';
 
         $conditions = [];
-        $isSearch   = false;
+        $isSearch = false;
         if (!empty($filters['search'])) {
             $cleanKeyword = VSString::unicodeAlphaNumeric($filters['search']);
-            $noSpace      = str_replace(' ', '', $cleanKeyword);
+            $noSpace = str_replace(' ', '', $cleanKeyword);
 
             if (strlen($noSpace) < 3) {
                 VSAlert::setWarning(VSString::format(
