@@ -94,7 +94,7 @@ class VSFilePublicController extends VSControllerPublic
                 // Root folder of user may not been created
                 if(null === $currentFolder) {
                     $modelUserFolder->start();
-                    $modelUserFolder->addRoot();
+                    $currentFolder = $modelUserFolder->addRoot();
                     $modelUserFolder->end();
                 }
             } else {
