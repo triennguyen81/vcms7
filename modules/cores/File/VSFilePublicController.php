@@ -11,7 +11,7 @@
 class VSFilePublicController extends VSControllerPublic
 {
     private static $__instance = null;
-    private $__paramUrl        = '';
+    private $__paramUrl = '';
 
     /**
      * getInstance
@@ -33,6 +33,95 @@ class VSFilePublicController extends VSControllerPublic
         $this->model = VSModel::load($this);
     }
 
+    public function postSaveFolder()
+    {
+        // Check if user have logged in
+        $user = VSUserLoginHandler::check();
+
+        $data = $this->request->post();
+
+        try {
+            if (empty($data['title'])) {
+                throw new VSException('Tên thư mục không được để trống', 'file_folder_name_required');
+            }
+
+            $modelUserFolder = VSModel::load($this->model, 'UserFolder');
+            $modelUserFolder->start();
+            if (!empty($data['id'])) {
+                $folder = $modelUserFolder->edit($data['id'], [
+                    'title' => $data['title'],
+                ]);
+
+                VSAlert::setSuccess(VSString::format(
+                    $this->lang->t('file_folder_edit_success', 'Thư mục <b>%s</b> (#%d) đã được chỉnh sửa thành công'),
+                    $folder->getTitle(), $folder->getId()
+                ));
+
+                $modelUserFolder->end();
+
+                return;
+            }
+
+            $folder = $modelUserFolder->add($data);
+            $modelUserFolder->end();
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('file_folder_add_success', 'Thêm thư mục <b>%s (#%d)</b> đã được thêm thành công'),
+                $folder->getTitle(), $folder->getId()
+            ));
+
+            VSRedirect::to('file/mine/' . $folder->getParentId());
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
+        $this->view->render('File/folder.form', [
+            'folder' => $modelUserFolder->parseInput($data),
+        ]);
+    }
+
+    public function mine()
+    {
+        // Check if user have logged in
+        $user = VSUserLoginHandler::check();
+
+        try {
+            // Check if public folder exist, if not create it
+            $modelUserFolder = VSModel::load($this->model, 'UserFolder');
+            $folderId = $this->request->vs(2);
+            if (empty($folderId)) {
+                $currentFolder = $modelUserFolder->getRootOfUser($user);
+            } else {
+                $currentFolder = $modelUserFolder->getByFolderId($folderId);
+                if (null === $currentFolder) {
+                    throw new VSException(
+                        'Folder mà bạn truy xuất không tồn tại',
+                        'file_access_folder_not_exist'
+                    );
+                }
+            }
+
+            // Getting folders
+            $modelFolder = VSModel::load($this->model, 'Folder');
+            $path = $modelFolder->getPath($currentFolder->getId());
+            VSArray::shift($path);
+
+            $folders = $modelFolder->getChildren($currentFolder->getId());
+
+            $filters = VSArray::removeKeys($this->request->get(), ['vs', 'page']);
+            $files = $this->model->getByFolder($currentFolder, $filters);
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
+        $this->view->make([
+            'currentFolder' => $currentFolder,
+            'path' => $path,
+            'folders' => $folders,
+            'files' => $files
+        ]);
+    }
+
     public function download()
     {
         $fileId = $this->request->vs(2);
@@ -52,100 +141,13 @@ class VSFilePublicController extends VSControllerPublic
         }
     }
 
-    private function __processUpload($folderId)
-    {
-        $inputFiles = $this->request->files('files');
-        $isError    = true;
-
-        if (!is_[$inputFiles] && empty($inputFiles)) {
-            throw new VSException('Bạn chưa chọn file để upload', 'file_upload_empty');
-        }
-
-        foreach ($inputFiles['error'] as $k => $error) {
-            if ($error == UPLOAD_ERR_OK) {
-                $fileNameSafe = VSFile::filterName($inputFiles['name'][$k]);
-                $fileExt      = VSFile::getExtension($fileNameSafe);
-                $dataFiles    = array(
-                    'name'          => VSFile::getName($fileNameSafe),
-                    'extension'     => $fileExt,
-                    'types_id'      => $this->modelTypes->getIdByExt($fileExt),
-                    'size'          => intval($inputFiles['size'][$k]),
-                    'real_folder'   => date('Y-m-d'),
-                    'categories_id' => $folderId,
-                );
-
-                $filesDir = VS_UPLOAD_FILE_PATH . str_replace('-', DS, $dataFiles['real_folder']) . DS;
-
-                // If file type not exists
-                if (!$dataFiles['types_id']) {
-                    throw new VSException('Loại file %s không tồn tại', 'file_type_not_exist', $fileExt);
-                }
-
-                // if file folders not exists then create it
-                if (!is_dir($filesDir) || !file_exists($filesDir)) {
-                    mkdir($filesDir, 0777, true); // create files folders
-                }
-
-                $filesPath = $filesDir . $dataFiles['name'] . '.' . $dataFiles['extension'];
-
-                // if file name has exists then rename file name with timestamp suffix
-                if (is_file($filesPath) && file_exists($filesPath)) {
-                    $dataFiles['name'] .= '-' . time();
-                    $fileNameSafe = $dataFiles['name'] . '.' . $dataFiles['extension'];
-                    $filesPath    = $filesDir . $fileNameSafe;
-                }
-
-                if (move_uploaded_file($inputFiles['tmp_name'][$k], $filesPath)) {
-                    if ($this->model->add($dataFiles, true)) {
-                        $isError = false;
-                    } else {
-                        @unlink($filesPath);
-                        VSDebug::logError(sprintf('Lỗi thêm dữ liệu file [%s] vào database.'), $inputFiles['name'][$k]);
-                    }
-                } else {
-                    VSDebug::logError(sprintf('Lỗi di chuyển file [%s] từ thư mục tạm đến thư mục upload.'), $inputFiles['name'][$k]);
-                }
-            } else {
-                switch ($error) {
-                    case UPLOAD_ERR_INI_SIZE:
-                        VSDebug::logError(sprintf('Upload file [%s] error: The uploaded file exceeds the upload_max_filesize directive in php.ini', $inputFiles['name'][$k]));
-                        break;
-                    case UPLOAD_ERR_FORM_SIZE:
-                        VSDebug::logError(sprintf('Upload file [%s] error: The uploaded file exceeds the MAX_FILE_SIZE directive that was specified in the HTML form', $inputFiles['name'][$k]));
-                        break;
-                    case UPLOAD_ERR_PARTIAL:
-                        VSDebug::logError(sprintf('Upload file [%s] error: The uploaded file was only partially uploaded', $inputFiles['name'][$k]));
-                        break;
-                    case UPLOAD_ERR_NO_FILE:
-                        VSDebug::logError(sprintf('Upload file [%s] error: No file was uploaded', $inputFiles['name'][$k]));
-                        break;
-                    case UPLOAD_ERR_NO_TMP_DIR:
-                        VSDebug::logError(sprintf('Upload file [%s] error: Missing a temporary folder', $inputFiles['name'][$k]));
-                        break;
-                    case UPLOAD_ERR_CANT_WRITE:
-                        VSDebug::logError(sprintf('Upload file [%s] error: Failed to write file to disk', $inputFiles['name'][$k]));
-                        break;
-                    case UPLOAD_ERR_EXTENSION:
-                        VSDebug::logError(sprintf('Upload file [%s] error: File upload stopped by extension', $inputFiles['name'][$k]));
-                        break;
-
-                    default:
-                        VSDebug::logError(sprintf('Upload file [%s] error: Unknown upload error', $inputFiles['name'][$k]));
-                        break;
-                }
-            }
-        } // end foreach
-
-        if (true === $isError) {
-            throw new VSException('Tải file thất bại', 'file_upload_fail');
-        }
-    }
-
     public function postUpload()
     {
-        $uploadFolerId = VSSetting::s(VSRequest::vs(0) . '_public_upload_folder_id', 0);
+        $uploadFolderId = $this->request->vs(2);
+
         // Check if current request is from ajax
-        $isAjax = empty($this->request->post('ajax')) ? false : true;
+        $isAjax = !empty($this->request->post('ajax')) || !empty($this->request->get('ajax')) ? true : false;
+        // Set ajax default status is success
         if ($isAjax) {
             $result = ['status' => true, 'message' => ''];
         }
@@ -155,22 +157,33 @@ class VSFilePublicController extends VSControllerPublic
                 throw new VSException('Không xác định được thư mục để upload file', 'file_upload_unidentify_folder');
             }
 
-            try {
-                $indexFolder = $this->modelCategory->getItem($uploadFolderId);
-            } catch (VSException $e) {
+            // Check user login
+            $user = VSUserLoginHandler::check('', true);
+            $modelUserFolder = VSModel::load($this->model, 'UserFolder');
+            $indexFolder = $modelUserFolder->getByFolderId($uploadFolderId);
+            if (null === $indexFolder) {
                 throw new VSException('Không tìm thấy thư mục chứa file tải lên.', 'file_upload_folder_not_found');
             }
-            $this->__processUpload($indexFolder->getId());
 
-            $result['message'] = $this->lang->t('Tải file thành công', 'file_upload_success');
+            // Just temporariy use cloud bucket for marketplace project, later need options that administrator can switch
+            $uploadResults = VSFileHandler::processUpload($indexFolder->getId(), VSFileStorageType::GOOGLE_CLOUD_BUCKET);
+
+            if($uploadResults['has_error']) {
+               throw new VSException($this->lang->t('file_upload_fail', 'Tải file thất bại'));
+            }
+
+            $result['message'] = $this->lang->t('file_upload_success', 'Tải file thành công');
             if ($isAjax) {
                 VSJson::response($result);
             }
         } catch (VSException $e) {
             VSDebug::logError($e->message());
             if ($isAjax) {
-                $result['status']  = false;
+                $result['status'] = false;
                 $result['message'] = $e->message();
+                
+                if(!empty($uploadResults['errorMessages'])) $result['uploadMessages'] = $uploadResults['errorMessages'];
+
                 VSJson::response($result);
             }
         }

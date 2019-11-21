@@ -23,16 +23,28 @@ class VSFileFolderModel extends VSBinaryTree {
 	/**
      * Check if a folder name existed.
      * @param  string  $name
+	 * @param  integer $parentId - Just check in a specified parent id.
      * @return boolean
      */
-	public function hasName($name) {
-		return $this->count($this->_fieldPrefix.'title = '.$this->doQuote($name)) > 0;
+	public function hasName($name, $parentId = 0) {
+		$sqlCheck = $this->_fieldPrefix.'title = '.$this->doQuote($name);
+		if(!empty($parentId)) {
+			$sqlCheck .= ' AND '.$this->_fieldPrefix.'parent_id = '.intval($parentId);
+		}
+
+		return $this->count($sqlCheck) > 0;
 	}
 
-	public function getByName($name = '') {
-		$data = $this->first([],array(
-            $this->_fieldPrefix.'title' => $name
-        ));
+	public function getByName($name = '', $parentId = 0) {
+		$conditions = [
+			$this->_fieldPrefix.'title' => $name
+		];
+
+		if(!empty($parentId)) {
+			$conditions[$this->_fieldPrefix.'parent_id'] = intval($parentId);
+		}
+		
+		$data = $this->first([], $conditions);
 
         if(empty($data)) return false;
 

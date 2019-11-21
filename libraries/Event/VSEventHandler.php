@@ -13,6 +13,6 @@ class VSEventHandler {
     public static $lang = null;
 
     public function __construct() {
-        self::$lang = VSLanguage::loadLanguage();
+        self::$lang = VSLanguage::currentApp();
     }
 }

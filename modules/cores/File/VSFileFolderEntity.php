@@ -34,7 +34,7 @@ class VSFileFolderEntity extends VSBinaryTreeEntity {
 
     public function title() {
         if($this->isRoot()) {
-            $language = VSLanguage::loadLanguage();
+            $language = VSLanguage::currentApp();
             return $language->t('file_folder_root','Thư mục gốc');
         }
 

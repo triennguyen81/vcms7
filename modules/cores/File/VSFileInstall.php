@@ -217,8 +217,13 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('file_data')
             ->addColumn('visible')->setTinyInt(1)->unsigned()->defaultValue(1)->addComment('Hiển thị')
             ->addVersion('2.1')
-                ->addTable('files')
-                    ->addColumn('storage_type')->setTinyInt()->unsigned()->defaultValue(0)->addComment('Loại lưu trữ: 0-Local|1-Google Cloud')
+                // ->addTable('files')
+                    // ->addColumn('storage_type')->setTinyInt()->unsigned()->defaultValue(0)->addComment('Loại lưu trữ: 0-Local|1-Google Cloud')
+                ->addTable('user_folders')->setPrimaryKey('id')->setInt()->unsigned()
+                    ->addColumn('user_id')->setInt()->unsigned()->notNull()->addComment('Id user')
+                    ->addColumn('folder_id')->setInt()->unsigned()->notNull()->addComment('Id folder')
+                    ->addForeignKey('folder_id', 'id', 'file_folders')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+
         ;
         parent::_init();
     }

@@ -89,7 +89,7 @@ class VSUserEntity extends VSEntity
 
     public function getGenderText()
     {
-        $lang = VSLanguage::loadLanguage();
+        $lang = VSLanguage::currentApp();
 
         switch ($this->getGender()) {
             case 1:

@@ -55,7 +55,7 @@ class VSLanguage extends VSModelBackend
      * Load current application language.
      * @return object - instance of public or admin language.
      */
-    public static function loadLanguage() {
+    public static function currentApp() {
         // Make sure language type is public for public application
         if (!defined('VS_ADMIN')) {
             return VSLanguagePublic::getInstance();

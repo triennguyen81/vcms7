@@ -49,12 +49,200 @@ class VSFileHandler
      */
     private $__requestedNotApprovedFiles = [];
 
+    private static function __getUploadErrorMessage($fileName, $error)
+    {
+        $message = '';
+        $lang = VSLanguage::currentApp();
+        switch ($error) {
+            case UPLOAD_ERR_INI_SIZE:
+                // The uploaded file exceeds the upload_max_filesize directive in php.ini
+                $message = $lang->t('file_upload_error_ini_size', 'Dung lượng vượt quá giới hạn cho phép.');
+                break;
+            case UPLOAD_ERR_FORM_SIZE:
+                // The uploaded file exceeds the MAX_FILE_SIZE directive that was specified in the HTML form
+                $message = $lang->t('file_upload_error_form_size', 'Dung lượng vượt quá giới hạn cho phép của form này');
+                break;
+            case UPLOAD_ERR_PARTIAL:
+                // The uploaded file was only partially uploaded
+                $message = $lang->t('file_upload_error_partial', 'Quá trình tải bị ngắt quãng');
+                break;
+            case UPLOAD_ERR_NO_FILE:
+                // No file was uploaded
+                $message = $lang->t('file_upload_error_no_file', ' Quá trình tải file thất bại');
+                break;
+            case UPLOAD_ERR_NO_TMP_DIR:
+                // Missing a temporary folder
+                $message = $lang->t('file_upload_error_no_tmp_dir', 'Folder tạm không tồn tại');
+                break;
+            case UPLOAD_ERR_CANT_WRITE:
+                // Failed to write file to disk
+                $message = $lang->t('file_upload_error_cant_write', 'Quá trình ghi file bị lỗi');
+                break;
+            case UPLOAD_ERR_EXTENSION:
+                // File upload stopped by extension
+                $message = $lang->t('file_upload_error_extendsion', 'Không thể upload được đuôi file này');
+                break;
+
+            default:
+                // Unknown error
+                $message = $lang->t('file_upload_error_unkown', 'Lỗi không xác định');
+                break;
+        }
+
+        return $message;
+    }
+
+    private static function __localUpload($time = null, $tmpPath = '', $data = [])
+    {
+        if (empty($time)) {
+            throw new VSException(__METHOD__ . 'Time is empty');
+        }
+
+        if (empty($tmpPath)) {
+            throw new VSException(__METHOD__ . 'Temporary path is empty');
+        }
+
+        if (empty($data)) {
+            throw new VSException(__METHOD__ . ' - File data is empty');
+        }
+
+        $directory = VS_UPLOAD_FILE_PATH . VSString::replace($time->format('Y-m-d'), '-', DS) . DS;
+
+        // If file folders not exists then create it
+        if (!is_dir($directory) || !file_exists($directory)) {
+            mkdir($directory, 0777, true); // create files folders
+        }
+
+        $filePath = $directory . $data['name'] . '.' . $data['extension'];
+
+        // If file name has exists then rename file name with timestamp suffix
+        if (is_file($filePath) && file_exists($filePath)) {
+            $data['name'] .= '-' . time();
+            $safeFileName = $data['name'] . '.' . $data['extension'];
+            $filePath = $directory . $safeFileName;
+        }
+
+        if (!move_uploaded_file($tmpPath, $filePath)) {
+            $lang = VSLanguage::currentApp();
+            throw new VSException(
+                $fileName . ': ' . $lang->t('file_upload_move_error', 'Chuyển file từ thư mục tạm thất bại')
+            );
+
+            return false;
+        }
+
+        return $data;
+    }
+
+    private static function __googleBucketUpload($time = null, $tmpPath = '', $data = [])
+    {
+        if (empty($time)) {
+            throw new VSException(__METHOD__ . 'Time is empty');
+        }
+
+        if (empty($tmpPath)) {
+            throw new VSException(__METHOD__ . 'Temporary path is empty');
+        }
+
+        if (empty($data)) {
+            throw new VSException(__METHOD__ . ' - File data is empty');
+        }
+
+        $directory = VSString::replace($time->format('Y-m-d'), '-', '/') . '/';
+        $modelFile = VSModel::load('File');
+        $filePath = $directory . $data['name'] . '.' . $data['extension'];
+        // Check if name already exist, change name
+        if ($modelFile->hasName($data['name'])) {
+            $data['name'] .= '-' . time();
+            $safeFileName = $data['name'] . '.' . $data['extension'];
+            $filePath = $directory . $safeFileName;
+        }
+
+        VSGoogleCloudStorage::upload($tmpPath, $filePath);
+
+        return $data;
+    }
+
+    public static function processUpload($folderId, $storageType = null)
+    {
+        if (empty($folderId)) {
+            throw new VSException('Không xác định được thư mục để upload', 'file_add_empty_folder');
+        }
+
+        $inputFiles = VSRequest::files('files');
+        if (!is_array($inputFiles) || empty($inputFiles)) {
+            throw new VSException('Không có file nào được chọn để tải lên', 'file_upload_empty');
+        }
+
+        $results = ['has_error' => false];
+        $lang = VSLanguage::currentApp();
+        $fileNames = VSRequest::post('name');
+        $modelFile = VSModel::load('File');
+        foreach ($inputFiles['error'] as $k => $error) {
+            $fileName = $inputFiles['name'][$k];
+            // If file upload error, get message
+            if ($error != UPLOAD_ERR_OK) {
+                $results['has_error'] = true;
+                $results['errorMessages'][] = self::__getUploadErrorMessage($fileName, $error);
+                continue;
+            }
+
+            $safeFileName = VSFile::filterName($fileName);
+            $fileExtension = VSFile::getExtension($safeFileName);
+            $fileType = VSFileType::getByExtension($fileExtension);
+            if (false === $fileType) {
+                $results['has_error'] = true;
+                $results['errorMessages'][] = $fileName . ': ' . $lang->t('file_upload_error_type', 'Loại file không được phép upload. Vui lòng kiểm tra trong mục quản lý loại file.');
+                continue;
+            }
+
+            $time = VSDateTime::create();
+            if (null === $storageType) {
+                $storageType = VSRequest::post('storage_type');
+            }
+
+            $dataFile = [
+                'name' => VSFile::getName($safeFileName),
+                'extension' => $fileExtension,
+                'title' => $fileNames[$k],
+                'type_id' => $fileType->getId(),
+                'size' => intval($inputFiles['size'][$k]),
+                'created_at' => $time->format(VSDateTime::DB_DATETIME),
+                'folder_id' => $folderId,
+                'real_folder' => $time->format('Y-m-d'),
+                'storage_type' => $storageType,
+            ];
+
+            $tmpPath = $inputFiles['tmp_name'][$k];
+
+            try {
+                switch ($storageType) {
+                    case VSFileStorageType::GOOGLE_CLOUD_BUCKET:
+                        $dataFile = self::__googleBucketUpload($time, $tmpPath, $dataFile);
+                        break;
+
+                    default:
+                        $dataFile = self::__localUpload($time, $tmpPath, $dataFile);
+                        break;
+                }
+
+                $modelFile->add($dataFile);
+            } catch (VSException $e) {
+                $results['has_error'] = true;
+                $results['errorMessages'][] = $e->message();
+            }
+        } // end foreach
+
+        return $results;
+    }
+
     /**
      * Get thumbnail URL by specified file path.
      * If file does not exist, it will be auto generated from specified file.
      * @see VSFileTypeImage::getThumbURLFromFilePath()
      */
-    public static function getThumbURLFromFilePath($filePath = '', $width = 0, $height = 0, $cropMethod = 0, $backgroundColor = '') {
+    public static function getThumbURLFromFilePath($filePath = '', $width = 0, $height = 0, $cropMethod = 0, $backgroundColor = '')
+    {
         return VSFileTypeImage::getThumbURLFromFilePath($filePath, $width, $height, $cropMethod, $backgroundColor);
     }
 
@@ -69,7 +257,7 @@ class VSFileHandler
         $fileHandler = self::getInstance();
 
         $modelFile = VSModel::load('File');
-        $types     = $modelFile->modelType->getAll(array('paging' => false));
+        $types = $modelFile->modelType->getAll(array('paging' => false));
 
         $dataFiles = $modelFile->getFeatured($types, $object, array($objectId));
 
@@ -109,7 +297,7 @@ class VSFileHandler
 
         if ($item instanceof VSEntity) {
             $objectType = VSString::toLower($item->getModuleName());
-            $itemId     = $item->getId();
+            $itemId = $item->getId();
         } else {
             if (empty($itemId)) {
                 return true;
@@ -132,7 +320,7 @@ class VSFileHandler
     {
         if ($item instanceof VSEntity) {
             $objectType = VSString::toLower($item->getModuleName());
-            $itemId     = $item->getId();
+            $itemId = $item->getId();
         } else {
             $objectType = VSString::toLower($item);
         }
@@ -143,7 +331,7 @@ class VSFileHandler
             || !isset($this->__files[$objectType][$group][$itemId])) {
 
             // Create no available file
-            $file     = VSFileEntity::getInstance();
+            $file = VSFileEntity::getInstance();
             $fileData = VSFileData::getInstance($file, array(
                 'file_data_object_type' => $objectType,
             ));
@@ -285,10 +473,11 @@ class VSFileHandler
         return $this;
     }
 
-    public function has($item = null, $group = 'image', $itemId = 0) {
+    public function has($item = null, $group = 'image', $itemId = 0)
+    {
         if ($item instanceof VSEntity) {
             $objectType = VSString::toLower($item->getModuleName());
-            $itemId     = $item->getId();
+            $itemId = $item->getId();
         } else {
             $objectType = VSString::toLower($item);
         }
@@ -313,7 +502,7 @@ class VSFileHandler
     {
         if ($item instanceof VSEntity) {
             $objectType = VSString::toLower($item->getModuleName());
-            $itemId     = $item->getId();
+            $itemId = $item->getId();
         } else {
             $objectType = VSString::toLower($item);
         }
@@ -326,7 +515,9 @@ class VSFileHandler
             return false;
         }
 
-        if(!isset($this->__featuredFiles[$objectType][$group][$itemId])) return false;
+        if (!isset($this->__featuredFiles[$objectType][$group][$itemId])) {
+            return false;
+        }
 
         return $this->__featuredFiles[$objectType][$group][$itemId]->id() > 0;
     }
@@ -340,7 +531,7 @@ class VSFileHandler
     {
         if ($item instanceof VSEntity) {
             $objectType = VSString::toLower($item->getModuleName());
-            $itemId     = $item->getId();
+            $itemId = $item->getId();
         } else {
             $objectType = VSString::toLower($item);
         }
@@ -379,7 +570,7 @@ class VSFileHandler
     {
         if ($item instanceof VSEntity) {
             $objectType = VSString::toLower($item->getModuleName());
-            $itemId     = $item->getId();
+            $itemId = $item->getId();
         } else {
             $objectType = VSString::toLower($item);
         }
@@ -389,10 +580,10 @@ class VSFileHandler
             || !isset($this->__featuredFiles[$objectType][$group][$itemId]))
             && $group == 'image') {
             // Create no available file
-            $file     = VSFileEntity::getInstance();
+            $file = VSFileEntity::getInstance();
             $fileData = VSFileData::getInstance($file, array(
                 'file_data_object_type' => $objectType,
-                'file_data_group'       => $group,
+                'file_data_group' => $group,
             ));
             $this->addFeatured($itemId, $fileData);
             // For singleton of No image

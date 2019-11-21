@@ -206,7 +206,7 @@ class VSJson
     }
 
     /**
-     * HTTP response a jason data.
+     * HTTP response a jason data. This function will exit application.
      * @param  array $data - Array of data to return to jason type.
      */
     public static function response($data)

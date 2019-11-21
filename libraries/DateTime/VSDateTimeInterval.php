@@ -12,7 +12,7 @@ class VSDateTimeInterval extends DateInterval {
     private $__dti = null;
 
     public function humanDiff() {
-        $lang = VSLanguage::loadLanguage();
+        $lang = VSLanguage::currentApp();
         if ($this->__dti->y > 1) {
             return $this->__dti->format(
                 '%Y ' . $lang->t('datetime_year', 'năm') . ' ' .

@@ -12,7 +12,7 @@ class VSHospitalBookingEntity extends VSEntity {
     private $__department = null;
 
     public function getGenderText() {
-        $lang = VSLanguage::loadLanguage();
+        $lang = VSLanguage::currentApp();
 
         switch ($this->getGender()) {
             case 1:
@@ -34,7 +34,7 @@ class VSHospitalBookingEntity extends VSEntity {
     }
 
     public function getName() {
-        $lang = VSLanguage::loadLanguage();
+        $lang = VSLanguage::currentApp();
         $fullnameString = $lang->t('profile_fullname_var', '{last_name} {first_name}');
 
         return strtr($fullnameString, [

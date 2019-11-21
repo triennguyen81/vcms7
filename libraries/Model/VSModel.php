@@ -87,7 +87,7 @@ class VSModel
     {
         if ($name === 'lang') {
             if (null === $this->lang) {
-                $this->lang = VSLanguage::loadLanguage();
+                $this->lang = VSLanguage::currentApp();
             }
             return $this->lang;
         }

@@ -986,16 +986,13 @@ class VSFileBackendController extends VSControllerBackend
 
         $filters = VSArray::removeKeys($this->request->get(), ['vs', 'page']);
         $files = $this->model->getByFolder($currentFolder, $filters);
-        /*foreach ($files as $v) {
-        $v->getThumbURL(100, 90);
-        }*/
 
-        return array(
+        return [
             'path' => $path,
             'currentFolder' => $currentFolder,
             'folders' => $folders,
             'files' => $files,
-        );
+        ];
     }
 
     public function postBrowser()
@@ -1070,204 +1067,6 @@ class VSFileBackendController extends VSControllerBackend
         $this->view->make($data);
     }
 
-    private function __getUploadErrorMessage($fileName, $error)
-    {
-        $message = '';
-        switch ($error) {
-            case UPLOAD_ERR_INI_SIZE:
-                // The uploaded file exceeds the upload_max_filesize directive in php.ini
-                $message = $this->lang->t('file_upload_error_ini_size', 'Dung lượng vượt quá giới hạn cho phép.');
-                break;
-            case UPLOAD_ERR_FORM_SIZE:
-                // The uploaded file exceeds the MAX_FILE_SIZE directive that was specified in the HTML form
-                $message = $this->lang->t('file_upload_error_form_size', 'Dung lượng vượt quá giới hạn cho phép của form này');
-                break;
-            case UPLOAD_ERR_PARTIAL:
-                // The uploaded file was only partially uploaded
-                $message = $this->lang->t('file_upload_error_partial', 'Quá trình tải bị ngắt quãng');
-                break;
-            case UPLOAD_ERR_NO_FILE:
-                // No file was uploaded
-                $message = $this->lang->t('file_upload_error_no_file', ' Quá trình tải file thất bại');
-                break;
-            case UPLOAD_ERR_NO_TMP_DIR:
-                // Missing a temporary folder
-                $message = $this->lang->t('file_upload_error_no_tmp_dir', 'Folder tạm không tồn tại');
-                break;
-            case UPLOAD_ERR_CANT_WRITE:
-                // Failed to write file to disk
-                $message = $this->lang->t('file_upload_error_cant_write', 'Quá trình ghi file bị lỗi');
-                break;
-            case UPLOAD_ERR_EXTENSION:
-                // File upload stopped by extension
-                $message = $this->lang->t('file_upload_error_extendsion', 'Không thể upload được đuôi file này');
-                break;
-
-            default:
-                // Unknown error
-                $message = $this->lang->t('file_upload_error_unkown', 'Lỗi không xác định');
-                break;
-        }
-
-        return $message;
-    }
-
-    private function __localUpload($time = null, $tmpPath = '', $data = [])
-    {
-        if(empty($time)) {
-            VSAlert::setError(__METHOD__ . 'Time is empty');
-            return false;
-        }
-
-        if (empty($tmpPath)) {
-            VSAlert::setError(__METHOD__ . 'Temporary path is empty');
-            return false;
-        }
-
-        if (empty($data)) {
-            VSAlert::setError(__METHOD__ . ' - File data is empty');
-            return false;
-        }
-
-        $directory = VS_UPLOAD_FILE_PATH . VSString::replace($time->format('Y-m-d'), '-', DS) . DS;
-
-        // If file folders not exists then create it
-        if (!is_dir($directory) || !file_exists($directory)) {
-            mkdir($directory, 0777, true); // create files folders
-        }
-
-        $filePath = $directory . $data['name'] . '.' . $data['extension'];
-
-        // If file name has exists then rename file name with timestamp suffix
-        if (is_file($filePath) && file_exists($filePath)) {
-            $data['name'] .= '-' . time();
-            $safeFileName = $data['name'] . '.' . $data['extension'];
-            $filePath = $directory . $safeFileName;
-        }
-
-        if (!move_uploaded_file($tmpPath, $filePath)) {
-            VSAlert::setError(
-                $fileName . ': ' . $this->lang->t('file_upload_move_error', 'Chuyển file từ thư mục tạm thất bại')
-            );
-
-            return false;
-        }
-
-        return $data;
-    }
-
-    private function __googleBucketUpload($time = null, $tmpPath = '', $data = [])
-    {
-        if(empty($time)) {
-            VSAlert::setError(__METHOD__ . 'Time is empty');
-            return false;
-        }
-
-        if (empty($tmpPath)) {
-            VSAlert::setError(__METHOD__ . 'Temporary path is empty');
-            return false;
-        }
-
-        if (empty($data)) {
-            VSAlert::setError(__METHOD__ . ' - File data is empty');
-            return false;
-        }
-
-        $directory = VSString::replace($time->format('Y-m-d'), '-', '/') . '/';
-        // Check if name already exist, change name
-        if ($this->model->hasName($data['name'])) {
-            $data['name'] .= '-' . time();
-            $safeFileName = $data['name'] . '.' . $data['extension'];
-            $filePath = $directory . $safeFileName;
-        }
-
-        VSGoogleCloudStorage::upload($tmpPath, $filePath);
-
-        return $data;
-    }
-
-    private function __processUpload($folderId)
-    {
-        if (empty($folderId)) {
-            throw new VSException('Không xác định được thư mục để upload', 'file_add_empty_folder');
-        }
-
-        $inputFiles = $this->request->files('files');
-        if (!is_array($inputFiles) || empty($inputFiles)) {
-            throw new VSException('Không có file nào được chọn để tải lên', 'file_upload_empty');
-        }
-
-        $fileNames = $this->request->post('name');
-        $hasError = false;
-        foreach ($inputFiles['error'] as $k => $error) {
-            $fileName = $inputFiles['name'][$k];
-            // If file upload error, get message
-            if ($error != UPLOAD_ERR_OK) {
-                $message = $this->__getUploadErrorMessage($fileName, $error);
-                VSAlert::setError($fileName . ': ' . $message);
-
-                $hasError = true;
-                continue;
-            }
-
-            $safeFileName = VSFile::filterName($fileName);
-            $fileExtension = VSFile::getExtension($safeFileName);
-            $fileType = $this->modelType->getByExtension($fileExtension);
-            if (false === $fileType) {
-                VSAlert::setError(
-                    $fileName . ': ' . $this->lang->t('file_upload_error_type', 'Loại file không được phép upload. Vui lòng kiểm tra trong mục quản lý loại file.')
-                );
-
-                $hasError = true;
-                continue;
-            }
-
-            $time = VSDateTime::create();
-            $storageType = $this->request->post('storage_type');
-            $dataFile = [
-                'name' => VSFile::getName($safeFileName),
-                'extension' => $fileExtension,
-                'title' => $fileNames[$k],
-                'type_id' => $fileType->getId(),
-                'size' => intval($inputFiles['size'][$k]),
-                'created_at' => $time->format(VSDateTime::DB_DATETIME),
-                'folder_id' => $folderId,
-                'real_folder' => $time->format('Y-m-d'),
-                'storage_type' => $storageType
-            ];
-
-            $tmpPath = $inputFiles['tmp_name'][$k];
-            switch ($storageType) {
-                case VSFileStorageType::GOOGLE_CLOUD_BUCKET:
-                    $dataFile = $this->__googleBucketUpload($time, $tmpPath, $dataFile);
-                    break;
-
-                default:
-                    $dataFile = $this->__localUpload($time, $tmpPath, $dataFile);
-                    break;
-            }
-
-            if (false === $dataFile) {
-                continue;
-            }
-
-            try {
-                $this->model->add($dataFile);
-            } catch (VSException $e) {
-                VSAlert::setError($fileName . ': ' . $e->message());
-                $hasError = true;
-            }
-        } // end foreach
-
-        if ($hasError) {
-            // Set error title
-            VSAlert::setError(null, $this->lang->t('file_upload_fail', 'Tải file thất bại'));
-            return false;
-        }
-
-        VSAlert::setSuccess($this->lang->t('file_upload_success', 'Tải file lên thành công.'));
-    }
-
     /**
      * File upload processing.
      */
@@ -1275,9 +1074,21 @@ class VSFileBackendController extends VSControllerBackend
     {
         try {
             $currentFolder = $this->__getCurrentFolder();
-            $this->__processUpload($currentFolder->getId());
+            $uploadResults = VSFileHandler::processUpload($currentFolder->getId());
+            if($uploadResults['has_error']) {
+                throw new VSException('Tải file thất bại', 'file_upload_fail');
+            }
+
+            VSAlert::setSuccess($this->lang->t('file_upload_success', 'Tải file lên thành công.'));
         } catch (VSException $e) {
-            VSAlert::setError($e->message());
+            $errorTitle = '';
+            $errorMessages = $e->message();
+            if($uploadResults['has_error'])  {
+                $errorTitle = $e->message();
+                $errorMessages = $uploadResults['errorMessages'];
+            }
+
+            VSAlert::setError($errorMessages, $errorTitle);
         }
 
         $return = empty($this->request->vs(2)) ? 'index' : $this->request->vs(2);

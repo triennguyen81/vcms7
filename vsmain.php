@@ -64,7 +64,7 @@ spl_autoload_register(function ($className) {
 });
 
 if(!defined('VS_INSTALL') && VSRequest::isPost()) {
-    if(empty(VSRequest::post())) VSRedirect::to(VSRequest::referrer());
+    if(empty(VSRequest::post()) && empty(VSRequest::files())) VSRedirect::to(VSRequest::referrer());
 }
 
 require_once VS_LIBS_PATH . 'System' . DS . 'VSSystem' . PHP_EXT;

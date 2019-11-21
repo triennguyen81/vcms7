@@ -105,8 +105,12 @@ class VSGoogleCloudStorage
      */
     public static function upload($sourcePath = '', $destinationPath = '')
     {
-        if (empty($sourcePath) || empty($destinationPath)) {
-            throw new VSException(__METHOD__ . ' - Either destination or source path are empty');
+        if (empty($sourcePath)) {
+            throw new VSException(__METHOD__ . ' - Source path is empty');
+        }
+
+        if(empty($destinationPath)) {
+            throw new VSException(__METHOD__ . ' - Destination path is empty');
         }
 
         $instance = self::getInstance();

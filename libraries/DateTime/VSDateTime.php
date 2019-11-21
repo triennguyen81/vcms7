@@ -223,7 +223,7 @@ class VSDateTime extends DateTime
     public function __construct($time = 'now', $timeZone = null)
     {
         parent::__construct($time, $timeZone);
-        $this->lang = VSLanguage::loadLanguage();
+        $this->lang = VSLanguage::currentApp();
     }
 
     public static function getYearNow()

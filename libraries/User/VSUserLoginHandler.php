@@ -61,7 +61,7 @@ class VSUserLoginHandler
         return $instance;
     }
 
-    public static function check($errorMessage = '')
+    public static function check($errorMessage = '', $throwError = false)
     {
         $modelUser = VSModel::load('User');
         $user      = $modelUser->getLoggedIn();
@@ -72,6 +72,10 @@ class VSUserLoginHandler
         if (empty($errorMessage)) {
             $lang = VSLanguagePublic::getInstance();
             $errorMessage = $lang->t('elearning_require_login', 'Bạn cần phải đăng nhập để xem trang này');
+        }
+
+        if(true === $throwError) {
+            throw new VSException($errorMessage);
         }
 
         VSAlert::setError($errorMessage);
