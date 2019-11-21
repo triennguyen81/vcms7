@@ -22,6 +22,39 @@ class VSFileUserFolderModel extends VSModelBackend {
     public $modelFile = null;
     public $modelFolder = null;
 
+    public function remove($folderId = 0) {
+        if(empty($folderId)) {
+            throw new VSException(__METHOD__.' - Folder id is empty');
+        }
+
+        $folder = $this->modelFolder->getItem($folderId);
+        // Check if user is trying to delete folder of other user
+        if(!$this->isOwner($this->user, $folder->getId())) {
+            throw new VSException(
+                'Folder <b>%s</b> (#%d) không thuộc quyền sở hữu của bạn.',
+                'file_folder_not_owner', $folder->getTitle(), $folder->getId()
+            );
+        }
+
+        if(!$folder->isEmpty()) {
+            throw new VSException(
+                'Folder <b>%s</b> (#%d) đang chứa file hoặc folder con. Hệ thống chỉ có thể xóa folder rỗng.',
+                'file_folder_delete_not_empty', $folder->getTitle(), $folder->getId()
+            );
+        }
+
+        return $this->modelFolder->deleteNode($folderId);
+    }
+
+    public function isOwner(VSUserEntity $user, $folderId = 0) {
+        if(empty($folderId)) return false;
+
+        return $this->count(
+            $this->_fieldPrefix.'user_id = '.$user->getId().
+            ' AND '.$this->_fieldPrefix.'folder_id = '.intval($folderId)
+        ) > 0;
+    }
+
     public function getByFolderId($folderId = 0) {
         $sql = 'SELECT fd.* FROM '.$this->_tableFolder.' fd
             RIGHT JOIN '.$this->_tableName.' uf
@@ -81,7 +114,7 @@ class VSFileUserFolderModel extends VSModelBackend {
             $data['parent_id'] = $rootOfUser->getId();
         }
 
-        $folder = $modelFolder->add($data);
+        $folder = $this->modelFolder->add($data);
         // Adding relationship
         parent::add([
             'user_id' => $this->user->getId(),
@@ -95,7 +128,16 @@ class VSFileUserFolderModel extends VSModelBackend {
 
     }
     public function edit($folderId = 0, $data = []) {
-
+        $folder = $this->modelFolder->getItem($folderId);
+        // Check if user is trying to delete folder of other user
+        if(!$this->isOwner($this->user, $folder->getId())) {
+            throw new VSException(
+                'Folder <b>%s</b> (#%d) không thuộc quyền sở hữu của bạn.',
+                'file_folder_not_owner', $folder->getTitle(), $folder->getId()
+            );
+        }
+        
+        return $this->modelFolder->edit($folder->getId(), $data);
     }
 
 	public function getRootOfUser(VSUserEntity $user) {

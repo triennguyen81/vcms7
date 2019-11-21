@@ -514,6 +514,23 @@ class VSFileModel extends VSFile
         return $file;
     }
 
+    public function deleteByUser(VSUserEntity $user, $fileId = 0) {
+        if(empty($fileId)) {
+            throw new VSException(__METHOD__.' - No specified id to delete file');
+        }
+
+        // Check if file is belong to this current user
+        $file = $this->getItem($fileId);
+        $modelUserFolder = VSModel::load($this, 'UserFolder');
+        if(!$modelUserFolder->isOwner($user, $file->getFolderId())) {
+            throw new VSException('Bạn đang xóa file không thuộc quyền sở hữu của mình', 'file_delete_not_owner');
+        }
+
+        $this->remove($file->getId());
+
+        return $file;
+    }
+
     /**
      * Overwrite method of VSModelBackend::add().
      * @param  array $data

@@ -173,7 +173,8 @@ class VSFileHandler
         if (!is_array($inputFiles) || empty($inputFiles)) {
             throw new VSException('Không có file nào được chọn để tải lên', 'file_upload_empty');
         }
-
+        
+        // Make single upload to multiple
         $results = ['has_error' => false];
         $lang = VSLanguage::currentApp();
         $fileNames = VSRequest::post('name');
@@ -226,7 +227,7 @@ class VSFileHandler
                         break;
                 }
 
-                $modelFile->add($dataFile);
+                $results['file_ids'][] = $modelFile->add($dataFile);
             } catch (VSException $e) {
                 $results['has_error'] = true;
                 $results['errorMessages'][] = $e->message();

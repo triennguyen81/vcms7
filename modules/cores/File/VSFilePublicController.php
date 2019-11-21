@@ -33,6 +33,49 @@ class VSFilePublicController extends VSControllerPublic
         $this->model = VSModel::load($this);
     }
 
+    /**
+     * View file detail page.
+     *
+     * @return void
+     */
+    public function detail() {
+        try {
+            $user = VSUserLoginHandler::check();
+            $fileId = $this->request->vs(2);
+            $file = $this->model->getItem($fileId);
+            
+            $modelUserFolder = VSModel::load($this->model, 'UserFolder');
+            if(!$modelUserFolder->isOwner($user, $file->getFolderId())) {
+                throw new VSException(
+                    'Bạn đang xem file không thuộc quyền sở hữu của mình',
+                    'file_view_not_owner'
+                );
+            }
+
+            // Getting folders
+            $modelFolder = VSModel::load($this->model, 'Folder');
+            $currentFolder = $modelFolder->getItem($file->getFolderId());
+            $path = $modelFolder->getPath($currentFolder->getId());
+            VSArray::shift($path);
+
+            $folders = $modelFolder->getChildren($currentFolder->getId());
+
+            $filters = VSArray::removeKeys($this->request->get(), ['vs', 'page']);
+            $files = $this->model->getByFolder($currentFolder, $filters);
+            $this->view->render('File/detail', [
+                'currentFolder' => $currentFolder,
+                'path' => $path,
+                'folders' => $folders,
+                'files' => $files,
+                'currentFile' => $file
+            ]);
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to($this->request->referrer());
+        }
+    }
+
     public function postSaveFolder()
     {
         // Check if user have logged in
@@ -50,6 +93,7 @@ class VSFilePublicController extends VSControllerPublic
             if (!empty($data['id'])) {
                 $folder = $modelUserFolder->edit($data['id'], [
                     'title' => $data['title'],
+                    'description' => $data['description']
                 ]);
 
                 VSAlert::setSuccess(VSString::format(
@@ -59,7 +103,7 @@ class VSFilePublicController extends VSControllerPublic
 
                 $modelUserFolder->end();
 
-                return;
+                VSRedirect::to('file/mine/' . $folder->getParentId());
             }
 
             $folder = $modelUserFolder->add($data);
@@ -148,6 +192,113 @@ class VSFilePublicController extends VSControllerPublic
         }
     }
 
+    public function deleteFolder() {
+        try {
+            $user = VSUserLoginHandler::check();
+            $folderId = $this->request->vs(2);
+            
+            $modelUserFolder = VSModel::load($this->model, 'UserFolder');
+            $modelUserFolder->start();
+            $folder = $modelUserFolder->remove($folderId);
+            $modelUserFolder->end();
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('file_folder_delete_success', 'Folder <b>%s</b> (#%d) đã được xóa thành công!'),
+                $folder->getTitle(), $folder->getId()
+            ));
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
+        if(!empty($returnURL = $this->request->get('back'))) {
+            VSRedirect::to($returnURL);
+        }
+
+        VSRedirect::to($this->request->referrer());
+    }
+
+    public function postMassDelete() {
+        try {
+            $user = VSUserLoginHandler::check();
+
+            // First delete selected folders
+            $modelUserFolder = VSModel::load($this->model, 'UserFolder');
+            $folderSuccessMessage = $this->lang->t('file_folder_mass_delete_success', 'Folder xóa thành công: ');
+            $hasSuccessFolder = false;
+            foreach($this->request->post('folder_ids') as $folderId) {
+                try {
+                    $folder = $modelUserFolder->remove($folderId);
+                    $folderSuccessMessage .= $folder->getTitle().', ';
+                    $hasSuccessFolder = true;
+                }
+                catch(VSException $e) {
+                    VSAlert::setError($e->message());
+                }
+            }
+
+            if($hasSuccessFolder) {
+                VSAlert::setSuccess(trim($folderSuccessMessage, ', '));
+            }
+
+            // Delete files
+            $fileSuccessMessage = $this->lang->t('file_mass_delete_success', 'File xóa thành công: ');
+            $hasSuccessFile = false;
+            foreach($this->request->post('file_ids') as $fileId) {
+                try {
+                    $file = $this->model->deleteByUser($user, $fileId);
+                    $fileSuccessMessage .= $file->getFileName().', ';
+                    $hasSuccessFile = true;
+                }
+                catch(VSException $e) {
+                    VSAlert::setError($e->message());
+                }
+            }
+
+            if($hasSuccessFile) {
+                VSAlert::setSuccess(trim($fileSuccessMessage, ', '));
+            }
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
+        VSRedirect::to(VSRequest::referrer());
+    }
+
+    public function delete() {
+        try {
+            $user = VSUserLoginHandler::check();
+
+            $fileId = $this->request->vs(2);
+            $this->model->start();
+            $file = $this->model->deleteByUser($user, $fileId);
+            $this->model->end();
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('file_delete_success', 'File <b>%s</b> (#%d) đã được xóa thành công!'),
+                $file->getFileName(), $file->getId()
+            ));
+
+            VSRedirect::to('file/mine/'.$file->getFolderId());
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to('file/detail/'.$fileId);
+        }
+    }
+
+    public function postDelete() {
+        VSJson::process(function(){
+            $user = VSUserLoginHandler::check();
+
+            $fileId = $this->request->post('fileId');
+            $this->model->start();
+            $this->model->deleteByUser($user, $fileId);
+            $this->model->end();
+        });
+    }
+
     public function postUpload()
     {
         $uploadFolderId = $this->request->vs(2);
@@ -180,6 +331,7 @@ class VSFilePublicController extends VSControllerPublic
             }
 
             $result['message'] = $this->lang->t('file_upload_success', 'Tải file thành công');
+            $result['fileIds'] = $uploadResults['file_ids'];
             if ($isAjax) {
                 VSJson::response($result);
             }
