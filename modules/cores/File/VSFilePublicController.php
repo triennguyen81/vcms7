@@ -91,14 +91,21 @@ class VSFilePublicController extends VSControllerPublic
             $folderId = $this->request->vs(2);
             if (empty($folderId)) {
                 $currentFolder = $modelUserFolder->getRootOfUser($user);
+                // Root folder of user may not been created
+                if(null === $currentFolder) {
+                    $modelUserFolder->start();
+                    $modelUserFolder->addRoot();
+                    $modelUserFolder->end();
+                }
             } else {
                 $currentFolder = $modelUserFolder->getByFolderId($folderId);
-                if (null === $currentFolder) {
-                    throw new VSException(
-                        'Folder mà bạn truy xuất không tồn tại',
-                        'file_access_folder_not_exist'
-                    );
-                }
+            }
+
+            if (null === $currentFolder) {
+                throw new VSException(
+                    'Folder mà bạn truy xuất không tồn tại',
+                    'file_access_folder_not_exist'
+                );
             }
 
             // Getting folders

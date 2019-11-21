@@ -37,12 +37,29 @@ class VSFileUserFolderModel extends VSModelBackend {
         return $this->modelFolder->parseEntity(VSArray::first($data));
     }
 
-    public function add($data = []) {
+    public function addRoot() {
         // First check if public folder is enabled
-        $modelFile = VSModel::load('File');
-        $modelFolder = VSModel::load($modelFile, 'Folder');
-        $rootFolder = $modelFolder->getNode();
-        $publicRootFolder = $modelFolder->getByName('users', $rootFolder->getId());
+        $publicRootFolder = $this->getPublicRoot();
+
+        // Creating root folder of user
+        $rootOfUser = $this->modelFolder->add([
+            'title' => $this->user->getId(),
+            'parent_id' => $publicRootFolder->getId(),
+            'description' => 'Root folder of user '.$this->user->name()
+        ]);
+        
+        // Adding relationship
+        parent::add([
+            'user_id' => $this->user->getId(),
+            'folder_id' => $rootOfUser->getId()
+        ]);
+
+        return $rootOfUser;
+    }
+
+    public function getPublicRoot() {
+        $rootFolder = $this->modelFolder->getNode();
+        $publicRootFolder = $this->modelFolder->getByName('users', $rootFolder->getId());
         if(false === $publicRootFolder) {
             throw new VSException(
                 'Không tìm thấy public folder. Có thể quản trị viên chưa kích hoạt tính năng này. Vui lòng liên hệ với Quản trị website.',
@@ -50,22 +67,15 @@ class VSFileUserFolderModel extends VSModelBackend {
             );
         }
 
+        return $publicRootFolder;
+    }
+
+    public function add($data = []) {
         // If parent id is empty add folder to root of user
         if(empty($data['parent_id'])) {
             $rootOfUser = $this->getRootOfUser($this->user);
             if(null === $rootOfUser) {
-                // Creating root folder of user
-                $rootOfUser = $modelFolder->add([
-                    'title' => $this->user->getId(),
-                    'parent_id' => $publicRootFolder->getId(),
-                    'description' => 'Root folder of user '.$this->user->name()
-                ]);
-                
-                // Adding relationship
-                parent::add([
-                    'user_id' => $this->user->getId(),
-                    'folder_id' => $rootOfUser->getId()
-                ]);
+                $rootOfUser = $this->addRoot();
             }
 
             $data['parent_id'] = $rootOfUser->getId();
