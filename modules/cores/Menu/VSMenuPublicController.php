@@ -38,6 +38,10 @@ class VSMenuPublicController extends VSControllerPublic
      */
     public function index()
     {
+        $this->view->setTitle($this->lang->t('menu_public_title', 'Sơ đồ website'));
+        $this->view->setTitleTag($this->lang->t('menu_public_title_tag', 'Sơ đồ website'));
+        $this->view->setMetaDescription($this->lang->t('menu_public_meta_description', 'Sơ đồ website'));
+        $this->view->setMetaKeyword($this->lang->t('menu_public_meta_keyword', 'Sơ đồ website'));
         $this->view->make();
     }
 }
