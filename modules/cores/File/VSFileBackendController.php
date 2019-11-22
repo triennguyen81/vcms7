@@ -859,7 +859,7 @@ class VSFileBackendController extends VSControllerBackend
             $currentFolder = $this->modelFolder->getNode();
             VSSession::set('file_folder_id', $currentFolder->getId());
         }
-
+        
         return $currentFolder;
     }
 
@@ -908,21 +908,26 @@ class VSFileBackendController extends VSControllerBackend
 
         // Folder searching
         if ($type == VSFileSearch::FOLDER || $type == VSFileSearch::ALL) {
-            $data['folders'] = $this->modelFolder->getAll(array(
+            $data['folders'] = $this->modelFolder->getAll([
                 'search' => $keyword,
-            ));
+            ]);
         }
         // File searching
         if ($type == VSFileSearch::FILE || $type == VSFileSearch::ALL) {
-            $data['files'] = $this->model->getAll(array(
+            $data['files'] = $this->model->getAll([
                 'search' => $keyword,
-            ));
+            ]);
         }
 
-        $data['path'][] = $this->modelFolder->parseInput(array(
-            'title' => $this->lang->t('file_folder_search_path', 'Tìm kiếm'),
-        ));
-
+        // Making custom breadcrumb
+        $data['path'][] = $this->modelFolder->getNode();
+        $data['path'][] = $this->modelFolder->parseInput([
+            'title' => $this->lang->t('file_folder_search_path', 'Tìm kiếm')
+        ]);
+        // Get current folder for the back button
+        $currentFolder = $this->__getCurrentFolder();
+        $data['currentFolder'] = $currentFolder->setParentId($currentFolder->getId());
+        
         $data['keyword'] = $keyword;
         $data['searchType'] = $type;
         $this->view->render($theme, $data);

@@ -490,26 +490,26 @@ class VSEntity
             if (isset($this->$propertyName)) {
                 if ($this->__properties[$property] == 'number') {
                     $this->$propertyName = intval($args[0]);
-                    return;
+                    return $this;
                 }
 
                 $this->$propertyName = strval($args[0]);
-                return;
+                return $this;
             }
 
             if (isset($this->__properties[$property])
                 && $this->__properties[$property] == 'number') {
                 $this->__vars[$property] = intval($args[0]);
-                return;
+                return $this;
             }
 
             if (!is_object($args[0])) {
                 $this->__vars[$property] = strval($args[0]);
-                return;
+                return $this;
             }
 
             $this->__vars[$property] = $args[0];
-            return;
+            return $this;
         }
     }
 
