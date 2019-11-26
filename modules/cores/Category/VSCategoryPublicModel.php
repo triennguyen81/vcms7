@@ -13,20 +13,6 @@ require_once 'Trait/VSModel.php';
 
 class VSCategoryPublicModel extends VSCategory
 {
-    private static $__instance = null;
-
-    // Schema config
-    protected $_tableName   = TABLE_PREFIX . 'categories';
-    protected $_primaryKey  = 'categories_id';
-    protected $_fieldPrefix = 'categories_';
-    protected $_keyField    = 'key';
-    protected $_coTable     = TABLE_PREFIX . 'categories_objects';
-    protected $_coPrefix    = 'categories_objects_';
-
-    protected $_menuTree;
-    protected $_rootModules      = [];
-    protected $_moduleCategories = [];
-
     use VSCategoryModelTrait;
 
     public function getForSitemap() {
@@ -123,32 +109,6 @@ class VSCategoryPublicModel extends VSCategory
         $data = $this->query($sql);
 
         return $this->parseEntities($data);
-    }
-
-    /**
-     * Load categories for an item.
-     * @param  mixed  $object - Object to identify module name load categories.
-     * @param  integer $itemId - Object id.
-     * @return array - Loaded categories.
-     */
-    public function getByItem($object, $itemId = 0)
-    {
-        if (empty($object)) {
-            return [];
-        }
-        // Identify module name
-        $moduleName = VSModule::parseName($object);
-        // Build the query
-        $sqlString = 'SELECT c.* FROM ' . $this->_coTable . ' AS co ' .
-        'LEFT JOIN ' . $this->_tableName . ' AS c ON co.' . $this->_coPrefix . 'category_id=c.' . $this->_fieldPrefix . 'id ' .
-        'WHERE co.' . $this->_coPrefix . 'object_type=? AND co.' . $this->_coPrefix . 'object_id=? ' .
-        'ORDER BY c.' . $this->_fieldPrefix . 'left';
-
-        $data = $this->query($sqlString, [$moduleName, $itemId]);
-
-        $categories = $this->parseEntities($data);
-
-        return $categories;
     }
 
     public function getItemCategories($object, $itemId = 0)

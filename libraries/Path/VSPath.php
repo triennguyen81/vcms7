@@ -395,7 +395,7 @@ class VSPath extends VSModelBackend
      * @param  string $slug - Built slug to check.
      * @return string       - Original slug.
      */
-    protected function _getOriginalSlug($slug = '')
+    protected static function _getOriginalSlug($slug = '')
     {
         if (empty($slug)) {
             return;
@@ -419,19 +419,20 @@ class VSPath extends VSModelBackend
      * @param  string $text - Text to make slug.
      * @return string       - Slugified string.
      */
-    public function doSlug($text = '')
+    public static function doSlug($text = '')
     {
         if (empty($text)) {
             return '';
         }
 
         $itemSlug = VSString::slugify($text);
-        $itemSlug = $this->_getOriginalSlug($itemSlug);
+        $itemSlug = self::_getOriginalSlug($itemSlug);
         if (empty($itemSlug)) {
             $itemSlug = $text;
         }
 
-        $duplicatedNumber = $this->_getDuplicatedCount($itemSlug);
+        $instance = self::getInstance();
+        $duplicatedNumber = $instance->_getDuplicatedCount($itemSlug);
         if ($duplicatedNumber > 0) {
             $itemSlug .= '-' . $duplicatedNumber;
         }

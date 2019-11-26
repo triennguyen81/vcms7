@@ -150,7 +150,7 @@ var $vs = {
      * @param  {selector} $container - The jQuery selector that hold the menu.
      */
     activateMenu: function($container, $path) {
-        if(!$vs.isDefined($path) && $path !== false) $path = window.location.pathname;
+        if(typeof $path === 'undefined' && $path !== false) $path = window.location.pathname;
 
         // Make sure specified path don't have slash at the begining
         $path = $path.trimLeft('/');
@@ -160,14 +160,6 @@ var $vs = {
 
         $item.addClass('active');
         $item.parentsUntil($container,$item.prop('tagName')).addClass('active')
-    },
-    /**
-     * Check if a variable is defined
-     * @param  {mixed} $variable
-     * @return {boolean}
-     */
-    isDefined: function($variable) {
-        return typeof $variable !== 'undefined';
     },
     /**
      * Render admin panel.

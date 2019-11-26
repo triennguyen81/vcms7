@@ -13,20 +13,6 @@ require_once 'Trait/VSModel.php';
 
 class VSCategoryModel extends VSCategory
 {
-    private static $__instance = null;
-
-    // Schema config
-    protected $_tableName            = TABLE_PREFIX . 'categories';
-    protected $_primaryKey           = 'categories_id';
-    protected $_fieldPrefix          = 'categories_';
-    protected $_keyField             = 'key';
-    protected $_tableCategoryObject  = TABLE_PREFIX . 'categories_objects';
-    protected $_prefixCategoryObject = 'categories_objects_';
-
-    protected $_menuTree;
-    protected $_rootModules      = [];
-    protected $_moduleCategories = [];
-
     use VSCategoryModelTrait;
 
     /**
@@ -56,30 +42,6 @@ class VSCategoryModel extends VSCategory
         $result = $modelObject->count($this->_prefixCategoryObject . 'category_id=' . $category->getId());
 
         return $result > 0;
-    }
-
-    /**
-     * Load categories for an item.
-     * @param  mixed  $object - Object to identify module name load categories.
-     * @param  integer $itemId - Object id.
-     * @return array - Loaded categories.
-     */
-    public function getByItem(VSEntity $object)
-    {
-        // Identify module name
-        $moduleName = $object->getModuleName();
-        // Build the query
-        $sql = 'SELECT c.* FROM ' . $this->_tableCategoryObject . ' co
-            LEFT JOIN ' . $this->_tableName . ' c
-                ON co.' . $this->_prefixCategoryObject . 'category_id = c.' . $this->_fieldPrefix . 'id
-            WHERE co.' . $this->_prefixCategoryObject . 'object_type = ' . $this->doQuote($moduleName) . '
-                AND co.' . $this->_prefixCategoryObject . 'object_id = ' . $object->getId() . '
-            ORDER BY c.' . $this->_fieldPrefix . 'left';
-        $data = $this->query($sql);
-
-        $categories = $this->parseEntities($data);
-
-        return $categories;
     }
 
     /**

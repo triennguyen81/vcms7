@@ -210,9 +210,11 @@ class VSProductModel extends VSModelBackend
             $this->__removeConfigurationProducts($product);
         }
 
-        parent::remove($id);
+        $product = parent::remove($id);
         // Delete related products
         $this->removeObject('Product', $id);
+
+        return $product;
     }
 
     public function __construct()
@@ -582,7 +584,7 @@ class VSProductModel extends VSModelBackend
      * Add a product.
      * @param  array $data - Product data.
      */
-    public function add($data = [],$createBy = 0)
+    public function add($data = [])
     {
         // Auto set language with admin's current content language selection
         $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
@@ -661,20 +663,7 @@ class VSProductModel extends VSModelBackend
             $product       = $this->getItem($productId);
             $modelLocation->addObject($product, $data['location']);
         }
-        $createByData = [];
-        if ($createBy == 0) {
-            $admin = VSAdmin::getAuthenticated();
-            $createBy = $admin->getId();
-            $createByType = 'admin';
-        }
-        else{
-            $createByType = 'user';
-        }
-        $createByData['products_create_by_product_id'] = $productId;
-        $createByData['products_create_by_create_by_type'] = $createByType;
-        $createByData['products_create_by_create_by_id'] = $createBy;
-        $this->__addCreateBy($createByData,TABLE_PREFIX . 'products_create_by');
-        //$createBy = VSAdmin::getAuthenticated();
+        
         return $productId;
     }
 
@@ -1238,8 +1227,5 @@ class VSProductModel extends VSModelBackend
         return $data;
     }
 
-    private function __addCreateBy($data = [],$tableName = ''){
-        return $this->insert($data,$tableName);
-    }
     use VSProductModelTrait;
 }

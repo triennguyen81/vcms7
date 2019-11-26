@@ -70,6 +70,8 @@ class VSModelBackend extends VSModel
         if (null === $this->admin) {
             $this->admin = VSAdmin::getAuthenticated();
         }
+        // Fix null error on public
+        if(null === $this->admin) return 0;
 
         return $this->admin->getId() > 0 ? $this->admin->getId() : 1;
     }

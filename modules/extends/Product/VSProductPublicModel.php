@@ -32,9 +32,6 @@ class VSProductPublicModel extends VSModelPublic
     protected $_tableUserGroupPrice  = TABLE_PREFIX . 'product_user_group_price';
     protected $_userGroupPricePrefix = 'product_user_group_price_';
 
-    protected $_tableOwner = TABLE_PREFIX.'product_owners';
-    protected $_prefixOwner = 'product_owners_';
-
     const VIEWED = 'viewed_products';
 
     /**
@@ -56,23 +53,6 @@ class VSProductPublicModel extends VSModelPublic
         parent::__construct();
 
         $this->_entity = VSEntity::getInstance()->load($this);
-    }
-
-    public function getByUser(VSUserEntity $user, $filters = []) {
-        $sql = 'SELECT p.* FROM '.$this->_tableName.' p
-            RIGHT JOIN '.$this->_tableOwner.' o
-                ON o.'.$this->_prefixOwner.'product_id = p.'.$this->_primaryKey.'
-            WHERE o.'.$this->_prefixOwner.'owner_id = '.$user->getId().'
-            ORDER BY p.'.$this->_primaryKey.' DESC';
-
-        $limit = !empty(intval($filters['limit']))?$filters['limit']:VSSetting::s('product_public_pagesize', 12);
-        $paging = !empty(boolval($filters['paging']))?$filters['paging']:true;
-
-        $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
-
-        if(empty($data)) return [];
-
-        return $this->parseEntities($data);
     }
 
     /**

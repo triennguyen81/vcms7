@@ -1044,7 +1044,9 @@ class VSPathModel extends VSPath
         $data['duplicated_count'] = $duplicatedCount + 1;
         $data['redirect']         = self::NON_REDIRECT;
 
-        parent::add($data);
+        $pathId = parent::add($data);
+
+        return $this->getItem($pathId);
     }
 
     /**

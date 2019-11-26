@@ -22,6 +22,9 @@ window.onload = function() {
 }
 
 $vsURL = {
+    goto: function($url) {
+        window.location.href = $url;
+    },
     hash: function() {
         return window.location.hash;
     },
