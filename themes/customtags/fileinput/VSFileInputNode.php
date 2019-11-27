@@ -97,8 +97,10 @@ class VSFileInputNode extends \Twig_Node
         $view           = VSView::getInstance();
         $browserSetting = new VSFileBrowserSetting($dataBrowserSettings);
 
-        $view->render('File/Input/container', array(
+        $output = $view->render('File/Input/container', [
             'browserSetting' => $browserSetting,
-        ));
+        ], false);
+
+        echo $output;
     }
 }

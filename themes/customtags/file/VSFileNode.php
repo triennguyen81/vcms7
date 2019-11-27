@@ -104,11 +104,12 @@ class VSFileNode extends \Twig_Node
             }
         }
 
-// ddd(VSRequest::isPost(),$listFileData, $object, $objectId,$browserSetting, $filters, VSRequest::post());
         $view = VSView::getInstance();
-        $view->render($template, array(
+        $output = $view->render($template, [
             'browserSetting' => $browserSetting,
             'listFileData'   => $listFileData,
-        ));
+        ], false);
+        
+        echo $output;
     }
 }
