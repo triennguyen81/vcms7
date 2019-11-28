@@ -27,7 +27,7 @@ class VSProductUserModel extends VSProductModel
         if(!$this->modelOwner->hasProductId($this->user, $productId)) {
             throw new VSException(
                 'Bạn đang xóa sản phẩm không thuộc quyền sở hữu của bạn',
-                'product_delete_not_owned'
+                'product_deaddlete_not_owned'
             );
         }
 
@@ -57,6 +57,18 @@ class VSProductUserModel extends VSProductModel
         return $products;
     }
 
+    public function edit($productId = 0, $data = []) {
+        // First check if this user is the owner
+        if(!$this->modelOwner->hasProductId($this->user, $productId)) {
+            throw new VSException(
+                'Không tìm thấy sản phẩm để thực hiện chỉnh sửa',
+                'product_edit_not_owned'
+            );
+        }
+
+        return parent::edit($productId, $data, ['add_file' => true]);
+    }
+
     /**
      * Add product of logged in user
      *
@@ -80,6 +92,9 @@ class VSProductUserModel extends VSProductModel
     public function __construct()
     {
         parent::__construct();
+
+        $this->_entity->setModuleName('Product');
+        
         $this->modelProduct = VSModel::load('Product');
         $this->modelOwner = VSModel::load($this->modelProduct, 'Owner');
 

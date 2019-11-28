@@ -90,6 +90,9 @@ class VSProductPublicController extends VSControllerPublic
     }
 
     public function add() {
+        $this->view->removeNavByIndex(1);
+        $this->view->addNav($this->lang->t('product_nav_mine', 'Sản phẩm của tôi'), 'product/mine');
+
         $this->view->render('Product/form');
     }
 
@@ -99,7 +102,8 @@ class VSProductPublicController extends VSControllerPublic
 
         $products = $modelUserProduct->getByUser($user);
         VSFileHandler::requestFeatured('Product', VSArray::keys($products));
-        
+
+        $this->view->removeNavByIndex(1);
         $this->view->make([
             'products' => $products
         ]);
@@ -1014,10 +1018,25 @@ class VSProductPublicController extends VSControllerPublic
                 $data['special_from'] = empty($data['special_from']) ? date('Y-m-d h:i:s', time()) : VSDateTime::parseInputDate($data['special_from']);
                 $data['special_to']   = empty($data['special_to']) ? date('Y-m-d h:i:s', time()) : VSDateTime::parseInputDate($data['special_to']);
                 
+                // Parse image data to file data for file auto add data
+                if(!empty($data['images'])) {
+                    foreach($data['images'] as $fileId) {
+                        if(empty(intval($fileId))) continue;
+                        $data['files']['object']['product']['image'][$fileId]['file_id'] = $fileId;
+                    }
+
+                     // If user don't choose featured, set the first one
+                    if(empty($data['files']['featured']['product']['image'])) {
+                        $data['files']['featured']['product']['image'] = VSArray::first($data['images']);
+                    }
+
+                    unset($data['images']);
+                }
+
                 $modelUserProduct->start();
                 if (null === $product) {
                     $data['slug'] = VSPath::doSlug($data['title']);
-                    $product = $modelUserProduct->add($data);
+                    $product = $modelUserProduct->add($data, ['add_file' => true]);
                     // Add product path
                     $modelPath = VSModel::load('Path');
                     $modelPath->addPath($product);
@@ -1028,7 +1047,7 @@ class VSProductPublicController extends VSControllerPublic
                     ));
                 } else {
                     
-                    $updatedProduct = $this->model->edit($productId, $data);
+                    $updatedProduct = $modelUserProduct->edit($productId, $data);
                     // Set real path of product
                     $realPath = $this->request->vs(0) . '/detail/' . $product->getId();
                     // Deleting cache
@@ -1036,8 +1055,8 @@ class VSProductPublicController extends VSControllerPublic
                     // Get public URL
                     $publicURL = VSPath::getAlias($realPath, VSPath::NON_REDIRECT);
                     VSAlert::setSuccess(VSString::format(
-                        $this->lang->t('product_edit_success', 'Sản phẩm <b>%s (#%d)</b> được cập nhật thành công! <a href=\'%s\' target=\'_blank\'>Xem nội dung ngoài website</a>.'),
-                        $product->getTitle(), $product->getId(), $publicURL
+                        $this->lang->t('product_edit_success', 'Sản phẩm <b>%s (#%d)</b> được cập nhật thành công!'),
+                        $product->getTitle(), $product->getId()
                     ));
 
                     if (VSSetting::s(VSRequest::vs(0) . '_seo_use_slug', 1)) {
@@ -1074,6 +1093,7 @@ class VSProductPublicController extends VSControllerPublic
             ]);
         }
     }
+    
     public function wishlist()
     {
         $products = [];
