@@ -21,7 +21,7 @@ class VSView
     private static $__templateEngine;
     public static $loadPath           = '';
     public static $hasCache           = 'no';
-    private static $__breadcrumb      = array();
+    private static $__breadcrumb      = [];
     private static $__titleTag        = '';
     private static $__title           = '';
     private static $__metaDescription = '';
@@ -147,7 +147,7 @@ class VSView
      * @param  int    $position   - Position of nav (start from 1| -1: last)
      * @param  bool   $hasReplace - Replace or not
      */
-    public static function addNav($title, $path = null, $icon = '', $position = 0, $hasReplace = false)
+    public static function addNav($title, $path = null, $icon = '', $position = null)
     {
         // Convert to alias
         if (!defined('VS_ADMIN') && !empty($path)) {
@@ -171,30 +171,15 @@ class VSView
             $nav['icon'] = $icon;
         }
 
-        /**
-         * These code seem not finished yet. It look like for custom the Breadcrumb function.
-         * Commented by Tony Nguyen
-         */
-        // if (VSArray::valid(self::$__breadcrumb) && !empty(self::$__breadcrumb) && count(self::$__breadcrumb) > 1 && $position > 0) {
-        //     $arrTmp = array();
-        //     foreach (self::$__breadcrumb as $k => $v) {
-        //         if ($position == $k) {
-        //             $arrTmp[] = $nav;
-        //
-        //             if ($hasReplace) {
-        //                 continue;
-        //             }
-        //         }
-        //
-        //         $arrTmp[] = $v;
-        //     }
-        //
-        //     self::$__breadcrumb = $arrTmp;
-        //
-        //     return;
-        // }
-
+        if(null !== $position) {
+            self::$__breadcrumb[$position] = $nav;
+        }
+        
         self::$__breadcrumb[] = $nav;
+    }
+
+    public static function removeNavByIndex($index = 0) {
+        unset(self::$__breadcrumb[$index]);
     }
 
     /**
@@ -204,7 +189,7 @@ class VSView
      */
     public static function clearNav()
     {
-        self::$__breadcrumb = array();
+        self::$__breadcrumb = [];
     }
 
     public function addGlobal($key, $value)
@@ -212,7 +197,7 @@ class VSView
         self::$__templateEngine->addGlobal($key, $value);
     }
 
-    public function renderFile($viewFile, $viewData = array(), $output = true)
+    public function renderFile($viewFile, $viewData = [], $output = true)
     {
         $views = explode('/', $viewFile);
 
@@ -233,7 +218,7 @@ class VSView
      * @param  array  $viewData - View variable.
      * @return string   - Output result. @see VSView::__doOutput().
      */
-    public function make($viewData = array(), $output = true)
+    public function make($viewData = [], $output = true)
     {
         $trace     = debug_backtrace();
         $className = $trace[1]['class'];
@@ -255,7 +240,7 @@ class VSView
      * @param  array  $viewData - View variables.
      * @return string   - Output result. @see VSView::__doOutput().
      */
-    public function render($viewFile, $viewData = array(), $output = true)
+    public function render($viewFile, $viewData = [], $output = true)
     {
         $path     = VSString::removeLast($viewFile, '/');
         $fileName = VSString::getLast($viewFile);
@@ -275,7 +260,7 @@ class VSView
      * @return string|void           return string(echo = false) or void (echo = true)
      * @author asmking <nguyen.nd@vietsol.net>
      */
-    public function renderWithFile($viewFile, $viewData = array(), $objectItemId = '', $objectType = '', $fileType = 'image', $settingGroup = '', $echo = true)
+    public function renderWithFile($viewFile, $viewData = [], $objectItemId = '', $objectType = '', $fileType = 'image', $settingGroup = '', $echo = true)
     {
         VSException::deprecated(__METHOD__, 'VSView::render()');
     }
@@ -401,7 +386,7 @@ class VSView
      * @param  array  $viewData - View variables.
      * @return string   - Output result. @see VSView::__doOutput().
      */
-    public function pureRender($viewFile, $viewData = array(), $output = true)
+    public function pureRender($viewFile, $viewData = [], $output = true)
     {
         $moduleName   = VSString::removeLast($viewFile, '/');
         $functionName = VSString::getLast($viewFile);
