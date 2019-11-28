@@ -105,9 +105,10 @@ class VSFileNode extends \Twig_Node
         }
 
         $view = VSView::getInstance();
+        $view->addGlobal('listFileData', $listFileData);
+        
         $output = $view->render($template, [
-            'browserSetting' => $browserSetting,
-            'listFileData'   => $listFileData,
+            'browserSetting' => $browserSetting
         ], false);
         
         echo $output;
