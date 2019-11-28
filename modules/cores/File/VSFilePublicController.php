@@ -13,6 +13,8 @@ class VSFilePublicController extends VSControllerPublic
     private static $__instance = null;
     private $__paramUrl = '';
 
+    const SKEY_FOLDER_ID = 'public_current_folder_id';
+
     /**
      * getInstance
      * @return $instance
@@ -31,6 +33,135 @@ class VSFilePublicController extends VSControllerPublic
         parent::__construct();
 
         $this->model = VSModel::load($this);
+        $this->modelFolder = VSModel::load($this->model, 'Folder');
+    }
+
+    public function postFeaturedCheck() {
+        VSJson::process(function() {
+            $user = VSUserLoginHandler::check('', true);
+
+            $fileId = $this->request->post('file_id');
+            $group = $this->request->post('group');
+            $objectType = $this->request->post('object_type');
+            $objectId = $this->request->post('object_id');
+
+            $this->model->start();
+            $this->model->setFeatured($fileId, $group, $objectType, $objectId);
+            $this->model->end();
+
+            $result['model'] = $this->model;
+            $result['message'] = $this->lang->t('file_data_change_featured_success', 'Thay đổi file đại diện thành công');
+
+            return $result;
+        });
+    }
+
+    public function postDeleteData() {
+        VSJson::process(function() {
+            $user = VSUserLoginHandler::check('', true);
+
+            $dataId = $this->request->post('id');
+            $modelFileData = VSModel::load($this->model, 'Data');
+            $fileData = $modelFileData->getItem($dataId);
+            $file = $this->model->getItem($fileData->getFileId());
+            $modelUserFolder = VSModel::load($this->model, 'UserFolder');
+            if(!$modelUserFolder->isOwner($user, $file->getFolderId())) {
+                throw new VSException(
+                    'Bạn đang xóa file không thuộc sở hữu của mình',
+                    'file_data_delete_not_owned'
+                );
+            }
+
+            $modelFileData->remove($dataId);
+        });
+    }
+
+    /**
+     * Get current folder, the current folder is last time acess folder.
+     * @return VSFileFolderEntity
+     */
+    private function __getCurrentFolder()
+    {
+        $user = VSUserLoginHandler::check();
+        // Get saved current folder id
+        $currentFolderId = VSSession::get(self::SKEY_FOLDER_ID);
+        // Check if public folder exist, if not create it
+        $modelUserFolder = VSModel::load($this->model, 'UserFolder');
+        if (empty($currentFolderId)) {
+            $currentFolder = $modelUserFolder->getUserRoot($user);
+            // Root folder of user may not been created
+            if(null === $currentFolder) {
+                $modelUserFolder->start();
+                $currentFolder = $modelUserFolder->addUserRoot();
+                $modelUserFolder->end();
+            }
+
+            VSSession::set(self::SKEY_FOLDER_ID, $currentFolder->getId());
+        } else {
+            $currentFolder = $modelUserFolder->getByFolderId($currentFolderId);
+        }
+
+        if (null === $currentFolder) {
+            VSSession::forget(self::SKEY_FOLDER_ID);
+            throw new VSException(
+                'Folder mà bạn truy xuất không tồn tại',
+                'file_access_folder_not_exist'
+            );
+        }
+        
+        return $currentFolder;
+    }
+
+    private function __getFolderData() {
+        $requestFolderId = $this->request->vs(2);
+        if($requestFolderId == 'root') {
+            $requestFolderId = null;
+            VSSession::forget(self::SKEY_FOLDER_ID);
+        }
+
+        // Identify folder for index
+        if (!empty($requestFolderId)) {
+            // Request folder id is not empty
+            // Save folder position for later pop up
+            VSSession::set(self::SKEY_FOLDER_ID, $requestFolderId);
+        }
+
+        $currentFolder = $this->__getCurrentFolder();
+        // Get root folder for breadcrumb
+        if (!$currentFolder->isRoot()) {
+            $modelUserFolder = VSModel::load($this->model,'UserFolder');
+            $rootFolder = $modelUserFolder->getUserRoot();
+        } else {
+            $rootFolder = $currentFolder;
+        }
+
+        // Get path of current folder for breadcrumb
+        $path = $this->modelFolder->getPath($currentFolder->getId());
+        // Remove the first one, its public root
+        VSArray::shift($path);
+        VSArray::unshift($path, $rootFolder);
+
+        $folders = $this->modelFolder->getChildren($currentFolder->getId());
+
+        $filters = VSArray::removeKeys($this->request->get(), ['vs', 'page']);
+        $files = $this->model->getByFolder($currentFolder, $filters);
+
+        return [
+            'path' => $path,
+            'currentFolder' => $currentFolder,
+            'folders' => $folders,
+            'files' => $files,
+        ];
+    }
+
+    public function browser() {
+        try {
+            $data = $this->__getFolderData();
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
+        $this->view->render('File/Browser/index', $data);
     }
 
     /**
@@ -126,51 +257,14 @@ class VSFilePublicController extends VSControllerPublic
 
     public function mine()
     {
-        // Check if user have logged in
-        $user = VSUserLoginHandler::check();
-
         try {
-            // Check if public folder exist, if not create it
-            $modelUserFolder = VSModel::load($this->model, 'UserFolder');
-            $folderId = $this->request->vs(2);
-            if (empty($folderId)) {
-                $currentFolder = $modelUserFolder->getRootOfUser($user);
-                // Root folder of user may not been created
-                if(null === $currentFolder) {
-                    $modelUserFolder->start();
-                    $currentFolder = $modelUserFolder->addRoot();
-                    $modelUserFolder->end();
-                }
-            } else {
-                $currentFolder = $modelUserFolder->getByFolderId($folderId);
-            }
-
-            if (null === $currentFolder) {
-                throw new VSException(
-                    'Folder mà bạn truy xuất không tồn tại',
-                    'file_access_folder_not_exist'
-                );
-            }
-
-            // Getting folders
-            $modelFolder = VSModel::load($this->model, 'Folder');
-            $path = $modelFolder->getPath($currentFolder->getId());
-            VSArray::shift($path);
-
-            $folders = $modelFolder->getChildren($currentFolder->getId());
-
-            $filters = VSArray::removeKeys($this->request->get(), ['vs', 'page']);
-            $files = $this->model->getByFolder($currentFolder, $filters);
+            $data = $this->__getFolderData();
         } catch (VSException $e) {
             VSAlert::setError($e->message());
+            VSRedirect::to('file/mine');
         }
 
-        $this->view->make([
-            'currentFolder' => $currentFolder,
-            'path' => $path,
-            'folders' => $folders,
-            'files' => $files
-        ]);
+        $this->view->make($data);
     }
 
     public function download()

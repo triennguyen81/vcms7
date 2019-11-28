@@ -31,7 +31,7 @@ class VSFileUserFolderModel extends VSModelBackend {
         // Check if user is trying to delete folder of other user
         if(!$this->isOwner($this->user, $folder->getId())) {
             throw new VSException(
-                'Folder <b>%s</b> (#%d) không thuộc quyền sở hữu của bạn.',
+                'Bạn không sở hữu folder mà bạn cần thao tác.',
                 'file_folder_not_owner', $folder->getTitle(), $folder->getId()
             );
         }
@@ -70,12 +70,17 @@ class VSFileUserFolderModel extends VSModelBackend {
         return $this->modelFolder->parseEntity(VSArray::first($data));
     }
 
-    public function addRoot() {
+    /**
+     * Add root folder for user, each user have their own root folder.
+     * @return VSFileFolderEntity
+     */
+    public function addUserRoot() {
         // First check if public folder is enabled
         $publicRootFolder = $this->getPublicRoot();
 
         // Creating root folder of user
         $rootOfUser = $this->modelFolder->add([
+            'key' => '@user'.$this->user->getId(), // Flag key to make this folder is root of user
             'title' => $this->user->getId(),
             'parent_id' => $publicRootFolder->getId(),
             'description' => 'Root folder of user '.$this->user->name()
@@ -103,12 +108,18 @@ class VSFileUserFolderModel extends VSModelBackend {
         return $publicRootFolder;
     }
 
+    /**
+     * Add folder for a user. This auto get logged in user as parameter.
+     * If no parent id specified, folder will be created as child of user root folder.
+     * @param array $data
+     * @return VSFileFolderEntity
+     */
     public function add($data = []) {
         // If parent id is empty add folder to root of user
         if(empty($data['parent_id'])) {
-            $rootOfUser = $this->getRootOfUser($this->user);
+            $rootOfUser = $this->getUserRoot($this->user);
             if(null === $rootOfUser) {
-                $rootOfUser = $this->addRoot();
+                $rootOfUser = $this->addUserRoot();
             }
 
             $data['parent_id'] = $rootOfUser->getId();
@@ -124,23 +135,29 @@ class VSFileUserFolderModel extends VSModelBackend {
         return $folder;
     }
 
-    public function hasFolder($userId = 0) {
-
-    }
     public function edit($folderId = 0, $data = []) {
         $folder = $this->modelFolder->getItem($folderId);
         // Check if user is trying to delete folder of other user
         if(!$this->isOwner($this->user, $folder->getId())) {
             throw new VSException(
-                'Folder <b>%s</b> (#%d) không thuộc quyền sở hữu của bạn.',
-                'file_folder_not_owner', $folder->getTitle(), $folder->getId()
+                'Không tìm thấy folder của bạn để chỉnh sửa.',
+                'file_folder_not_owner'
             );
         }
         
         return $this->modelFolder->edit($folder->getId(), $data);
     }
 
-	public function getRootOfUser(VSUserEntity $user) {
+    /**
+     * Get root folder of specified user. If user is not specified, use current logged in user.
+     * @param VSUserEntity $user
+     * @return VSFileFolderEntity
+     */
+    public function getUserRoot(VSUserEntity $user = null) {
+        if(!$user instanceof VSUserEntity) {
+            $user = $this->user;
+        }
+
         $sql = 'SELECT fd.* FROM '.$this->_tableFolder.' fd
             RIGHT JOIN '.$this->_tableName.' uf
                 ON uf.'.$this->_fieldPrefix.'folder_id = fd.'.$this->_prefixFolder.'id
