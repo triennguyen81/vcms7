@@ -404,15 +404,38 @@ class VSFilePublicController extends VSControllerPublic
             $result = ['status' => true, 'message' => ''];
         }
 
-        try {
-            if (empty($uploadFolderId)) {
-                throw new VSException('Không xác định được thư mục để upload file', 'file_upload_unidentify_folder');
-            }
+        // Check user login
+        $user = VSUserLoginHandler::check('', true);
+        $modelUserFolder = VSModel::load($this->model, 'UserFolder');
 
-            // Check user login
-            $user = VSUserLoginHandler::check('', true);
-            $modelUserFolder = VSModel::load($this->model, 'UserFolder');
-            $indexFolder = $modelUserFolder->getByFolderId($uploadFolderId);
+        try {
+            $uploadFolderName = $this->request->get('folder');
+            if (empty($uploadFolderId)) {
+                // If there is folder name specified
+                if(!empty($uploadFolderName)) {
+                    $userRootFolder = $modelUserFolder->getUserRoot();
+                    // If specified folder name does not exist in user root folder
+                    if(!$this->modelFolder->hasName($uploadFolderName, $userRootFolder->getId())) {
+                        // Create it
+                        $modelUserFolder->start();
+                        $indexFolder = $modelUserFolder->add([
+                            'title' => $uploadFolderName,
+                            'description' => 'Files uploaded by '.$uploadFolderName
+                        ]);
+                        $modelUserFolder->end();
+                    }
+                    else {
+                        $indexFolder = $this->modelFolder->getByName($uploadFolderName, $userRootFolder->getId());
+                    }
+                }
+                else {
+                    throw new VSException('Không xác định được thư mục để upload file', 'file_upload_unidentify_folder');
+                }
+            }
+            else {
+                $indexFolder = $modelUserFolder->getByFolderId($uploadFolderId);
+            }
+            
             if (null === $indexFolder) {
                 throw new VSException('Không tìm thấy thư mục chứa file tải lên.', 'file_upload_folder_not_found');
             }
