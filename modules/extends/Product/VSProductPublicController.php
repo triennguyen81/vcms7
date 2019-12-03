@@ -48,6 +48,26 @@ class VSProductPublicController extends VSControllerPublic
         }
     }
 
+    public function postDeleteOption() {
+        VSJson::process(function() {
+            // Check login user but throw exception to return to json response 
+            $user = VSUserLoginHandler::check('', true);
+            $modelOption = VSModel::load($this->model,'Option/');
+            $option = $modelOption->getItem($this->request->post('option_id'));
+
+            // Onwer checking
+            $modelOwner = VSModel::load($this->model, 'Owner');
+            if(!$modelOwner->hasProductId($user, $option->getProductId())) {
+                throw new VSException(
+                    'Bạn đang xóa tùy chọn của sản phẩm không thuộc quyền sở hữu của bạn',
+                    'product_delete_option_not_owned'
+                );
+            }
+
+            $modelOption->remove($option->getId());
+        });
+    }
+
     public function postDelete() {
         VSJson::process(function() {
             // Check login user but throw exception to return to json response 

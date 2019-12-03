@@ -29,28 +29,6 @@ class VSProductOptionItemModel extends VSModelBackend
         ) > 0;
     }
 
-    public function updateValue($itemId = 0, $type = '', $field = '', $value = '')
-    {
-        $item = $this->getItem($itemId);
-        $data = [$field => $value];
-
-        if ($this->hasValue($itemId)) {
-            $result = $this->update($data,
-                [$this->_fieldPrefix . $type . '_item_id' => $item->getId()], '',
-                $this->_tableName . '_' . $type
-            );
-        } else {
-            $data[$this->_fieldPrefix . $type . '_item_id'] = $itemId;
-            $result = $this->insert($data, $this->_tableName . '_' . $type);
-        }
-
-        if ($result === false) {
-            throw new VSException('Có lỗi xảy ra trong quá trình cập nhật đối tượng', 'global_update_item_error');
-        }
-
-        return $value;
-    }
-
     /**
      * Load values to items by field type
      *
@@ -99,12 +77,6 @@ class VSProductOptionItemModel extends VSModelBackend
         $this->__loadByFieldType($items, 'text');
         $this->__loadByFieldType($items, 'file');
         $this->__loadByFieldType($items, 'select');
-    }
-
-    public function addItemWithoutValue($data = [])
-    {
-        $itemId = parent::add($data);
-        return $itemId;
     }
 
     public function edit($itemId = 0, $data = []) {
