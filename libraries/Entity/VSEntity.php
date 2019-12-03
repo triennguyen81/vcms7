@@ -590,7 +590,7 @@ class VSEntity
      * @param $entityPath (string) - path to entity.
      * @return string - name of entity.
      */
-    public function getEntityName($entityPath = '')
+    public static function getEntityName($entityPath = '')
     {
         $parts      = explode(DS, $entityPath);
         $fileName   = end($parts);
@@ -625,11 +625,10 @@ class VSEntity
         $entityName = self::parse($className);
 
         $reflector = new ReflectionClass($className);
-
+        
         // First check if entity is in same folder with model called it
         $callerPath = VSDir::getPath($reflector->getFileName());
         $entityPath = $callerPath . DS . $entityName . PHP_EXT;
-
         if (file_exists($entityPath)) {
             return $entityPath;
         }
@@ -646,7 +645,7 @@ class VSEntity
         return VS_LIBS_PATH . ENTITY . DS . VS . ENTITY . PHP_EXT;
     }
 
-    public function mapFields($fieldMeta = [], $fieldPrefix = '', $entity = null)
+    public static function mapFields($fieldMeta = [], $fieldPrefix = '', $entity = null)
     {
         if (null === $entity) {
             $entity = $this;
@@ -656,7 +655,7 @@ class VSEntity
             return $entity;
         }
 
-        if(empty($fieldPrefix)) $fieldPrefix = $this->__fieldPrefix;
+        if(empty($fieldPrefix)) $fieldPrefix = self::$__fieldPrefix;
 
         $columns    = [];
         $properties = [];
@@ -689,28 +688,23 @@ class VSEntity
      * @param $object - Object inherit VSModel.
      * @return object - entity object.
      */
-    public function load($object)
+    public static function load($object)
     {
         // Object must be passed to load entity
-        if (!is_object($object)) {
-            throw new VSException(__METHOD__ . ' - Object must be specifed to load entity');
-        }
-
         if (!$object instanceof VSModel) {
             throw new VSException(__METHOD__ . ' - Object must be instance of VSModel to load entity');
         }
 
         // Getting entity path
         $callerClass = get_class($object);
-        $entityPath  = $this->getEntityPath($callerClass);
-        $entityClass = $this->getEntityName($entityPath);
-
+        $entityPath  = self::getEntityPath($callerClass);
+        $entityClass = self::getEntityName($entityPath);
         $entity = clone VSLoad::getInstance()->load($entityClass, $entityPath);
 
         $fieldMeta   = $object->getColumns();
         $fieldPrefix = str_replace(TABLE_PREFIX, '', $object->getTableName());
 
-        $this->mapFields($fieldMeta, $fieldPrefix, $entity);
+        self::mapFields($fieldMeta, $fieldPrefix, $entity);
         $entity->__setFieldPrefix($fieldPrefix);
 
         $moduleName = VSModule::parse($callerClass);

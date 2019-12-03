@@ -92,7 +92,6 @@ class VSProductUserModel extends VSProductModel
     public function __construct()
     {
         parent::__construct();
-
         $this->_entity->setModuleName('Product');
         
         $this->modelProduct = VSModel::load('Product');

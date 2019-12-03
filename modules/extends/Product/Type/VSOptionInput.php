@@ -34,7 +34,7 @@ class VSProductOptionInputType
         self::TIME      => 'Time',
     );
 
-    const GROUP = array(
+    const GROUP = [
         self::TEXTFIELD => 'text',
         self::TEXTAREA  => 'text',
         self::FILE      => 'file',
@@ -45,7 +45,7 @@ class VSProductOptionInputType
         self::DATE      => 'date-time',
         self::DATETIME  => 'date-time',
         self::TIME      => 'date-time',
-    );
+    ];
 
     /**
      * GetInstance
@@ -64,7 +64,7 @@ class VSProductOptionInputType
     {
     }
 
-    public function getGroup($value = 0)
+    public static function getGroup($value = 0)
     {
         return self::GROUP[$value];
     }
@@ -102,9 +102,9 @@ class VSProductOptionInputType
 
 class VSProductOptionInputTypeEntity
 {
-    private $__name  = "";
+    private $__name  = '';
     private $__value = 0;
-    private $__group = "";
+    private $__group = '';
 
     public function group()
     {
@@ -121,7 +121,7 @@ class VSProductOptionInputTypeEntity
         return $this->__name;
     }
 
-    public function __construct($name = "", $value = "", $group = "")
+    public function __construct($name = '', $value = '', $group = '')
     {
         $this->__name  = $name;
         $this->__value = $value;

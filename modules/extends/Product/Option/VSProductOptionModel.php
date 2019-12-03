@@ -5,37 +5,77 @@
  * @package Prouduct
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.0
+ * @version 2.0
+ * @since VCMS 7.1
  */
 
 class VSProductOptionModel extends VSModelBackend
 {
     private static $__instance = null;
-    protected $_tableName      = TABLE_PREFIX . 'product_options';
-    protected $_primaryKey     = 'product_options_id';
-    protected $_fieldPrefix    = 'product_options_';
+    protected $_tableName = TABLE_PREFIX . 'product_options';
+    protected $_primaryKey = 'product_options_id';
+    protected $_fieldPrefix = 'product_options_';
 
-    public $_itemModel = null;
+    public $modelItem = null;
     //protected $_multipleCategory = true;
+
+    /**
+     * Add options to product or edit options of a product by specified product id.
+     *
+     * @param integer $productId
+     * @param array $data
+     * @return void
+     */
+    public function updateByProductId($productId = 0, $data = [])
+    {
+        if (empty($data) || empty($productId)) {
+            return;
+        }
+
+        foreach ($data as $dataOption) {
+            // Ignore adding option if title is empty
+            if (empty($dataOption['title']) || empty($dataOption['type']) || empty($dataOption['items'])) {
+                continue;
+            }
+
+            $dataOption['product_id'] = $productId;
+            if(empty($dataOption['id'])) {
+                $optionId = $this->add($dataOption);
+            }
+            else {
+                $this->edit($dataOption['id'], $dataOption);
+            }
+
+            // Add items to option
+            $itemOrder = 0;
+            foreach ($dataOption['items'] as $dataOptionItem) {
+                // Ignore duplicate product in option items
+                $dataOptionItem['option_id'] = $optionId;
+                $dataOptionItem['type'] = $dataOption['type'];
+                $dataOptionItem['order'] = $itemOrder;
+
+                if(empty($dataOptionItem['item_id'])) $this->modelItem->add($dataOptionItem);
+                else $this->modelItem->edit($dataOptionItem['item_id'], $dataOptionItem);
+
+                $itemOrder++;
+            }
+        }
+    }
 
     /**
      * Get product options by product id.
      * @param  string $productId - Product id.
      * @return array            - List of VSProductOptionEntity
      */
-    public function getByProductId($productId = "")
+    public function getByProductId($productId = '')
     {
-        $data = $this->get([], array(
+        $data = $this->get([], [
             $this->_fieldPrefix . 'product_id' => intval($productId),
-        ));
+        ]);
 
-        $options = [];
-        foreach ($data as $v) {
-            $option                    = clone $this->_entity->init($v);
-            $options[$option->getId()] = $option;
-        }
+        $options = $this->parseEntities($data);
         // Add items to options
-        $this->_itemModel->addToOptions($options);
+        $this->modelItem->loadByOptions($options);
 
         return $options;
     }
@@ -55,7 +95,7 @@ class VSProductOptionModel extends VSModelBackend
 
     public function getItemModel()
     {
-        return $this->_itemModel;
+        return $this->modelItem;
     }
 
     /**
@@ -64,8 +104,8 @@ class VSProductOptionModel extends VSModelBackend
     public function __construct()
     {
         parent::__construct();
-        $this->_entity    = VSEntity::getInstance()->load($this);
-        $this->_itemModel = VSModel::load($this, 'OptionItem');
+        $this->_entity = VSEntity::getInstance()->load($this);
+        $this->modelItem = VSModel::load($this, 'OptionItem');
     }
 
     public function getAll($active = false)

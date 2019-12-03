@@ -8,11 +8,11 @@
  * @version 1.0
  */
 
-require_once __DIR__ . DS . "VSProductOptionItemProperty" . PHP_EXT;
+require_once __DIR__ . DS . 'VSProductOptionItemProperty' . PHP_EXT;
 
 class VSProductOptionItemEntity extends VSEntity {
     private static $__instance = null;
-    private $__property = "";
+    private $__property = '';
 
     public function property() {
         return $this->__property;

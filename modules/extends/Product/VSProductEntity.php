@@ -290,7 +290,7 @@ class VSProductEntity extends VSEntity
         return $this->__attributes;
     }
 
-    public function attribute($key = "")
+    public function attribute($key = '')
     {
         if (empty($key) || !isset($this->__attributes[$key])) {
             return null;
@@ -304,7 +304,7 @@ class VSProductEntity extends VSEntity
         $this->__attributes[$attribute->key()] = $attribute;
     }
 
-    public function addAttributeItem($key = "", $item)
+    public function addAttributeItem($key = '', $item)
     {
         $this->__attributes[$key][$item->getId()] = $item;
     }
@@ -339,7 +339,7 @@ class VSProductEntity extends VSEntity
         $this->__attributes = $attributes;
     }
 
-    public function getOptions()
+    public function options()
     {
         if ($this->getType() == VSProductType::GROUPED) {
             return;
@@ -350,7 +350,7 @@ class VSProductEntity extends VSEntity
     public function addOptions($options = [])
     {
         if ($this->getType() == VSProductType::GROUPED) {
-            throw new VSException(__METHOD__ . " - Grouped product can't add options");
+            throw new VSException(__METHOD__ . ' - Grouped product can\'t add options');
         }
 
         // Don't add if options is not array
@@ -366,7 +366,7 @@ class VSProductEntity extends VSEntity
      * @param  string $key - Key to get bundle option.
      * @return VSProductBundleOptionEntity
      */
-    public function getBundleOption($key = "")
+    public function getBundleOption($key = '')
     {
         if ($this->getType() != VSProductType::BUNDLE
             || empty($key)) {
@@ -400,7 +400,7 @@ class VSProductEntity extends VSEntity
     public function addBundleOptions($options = [])
     {
         if ($this->getType() != VSProductType::BUNDLE) {
-            throw new VSException(__METHOD__ . " - Only bundle product can add bundle options");
+            throw new VSException(__METHOD__ . ' - Only bundle product can add bundle options');
         }
 
         // Don't add if options is not array
@@ -454,7 +454,7 @@ class VSProductEntity extends VSEntity
 
         $currentTime = VSDateTime::create();
         // Special from is later than now
-        if (VSDateTime::createFromFormat("Y-m-d H:i:s", self::getSpecialFrom())->isLater($currentTime)) {
+        if (VSDateTime::createFromFormat('Y-m-d H:i:s', self::getSpecialFrom())->isLater($currentTime)) {
             return false;
         }
 
@@ -464,7 +464,7 @@ class VSProductEntity extends VSEntity
         }
 
         // But if it is earlier, mean special price expired
-        if (VSDateTime::createFromFormat("Y-m-d H:i:s", self::getSpecialTo())->isEarlier($currentTime)) {
+        if (VSDateTime::createFromFormat('Y-m-d H:i:s', self::getSpecialTo())->isEarlier($currentTime)) {
             return false;
         }
 
@@ -479,8 +479,8 @@ class VSProductEntity extends VSEntity
     {
         try {
             $currentTime = VSDateTime::create();
-            $dtFrom      = VSDateTime::createFromFormat("Y-m-d", $this->getNewFrom());
-            $dtTo        = VSDateTime::createFromFormat("Y-m-d", $this->getNewTo());
+            $dtFrom      = VSDateTime::createFromFormat('Y-m-d', $this->getNewFrom());
+            $dtTo        = VSDateTime::createFromFormat('Y-m-d', $this->getNewTo());
             // New from is earlier than now
             if ($dtFrom->isLater($currentTime)) {
                 return false;
@@ -513,7 +513,7 @@ class VSProductEntity extends VSEntity
     public function newTo()
     {
         try {
-            $dtTo = VSDateTime::createFromFormat("Y-m-d", $this->getNewTo());
+            $dtTo = VSDateTime::createFromFormat('Y-m-d', $this->getNewTo());
             if ($dtTo->isEmpty()) {
                 return '';
             }
@@ -528,7 +528,7 @@ class VSProductEntity extends VSEntity
     public function newFrom()
     {
         try {
-            $dtFrom = VSDateTime::createFromFormat("Y-m-d", $this->getNewFrom());
+            $dtFrom = VSDateTime::createFromFormat('Y-m-d', $this->getNewFrom());
             if ($dtFrom->isEmpty()) {
                 return '';
             }

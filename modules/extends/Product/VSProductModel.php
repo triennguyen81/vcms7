@@ -220,84 +220,12 @@ class VSProductModel extends VSModelBackend
     public function __construct()
     {
         parent::__construct();
-        $this->_entity = VSEntity::getInstance()->load($this);
-    }
-
-    private function __addOptions($itemId = 0, $data = [])
-    {
-        if (empty($data['product_option_new']) || empty($itemId)) {
-            return;
-        }
-
-        // Loading bundle models
-        $optionModel = VSModel::load($this, 'Option/');
-        $optionModel->setNoCommit();
-        $optionItemModel = $optionModel->getItemModel();
-        $optionItemModel->setNoCommit();
-
-        $optionPrefix     = 'product_options_';
-        $optionItemPrefix = 'product_option_items_';
-
-        foreach ($data['product_option_new'] as $optionNewId) {
-            $optionData['product_id'] = $itemId;
-
-            // Ignore adding option if title is empty
-            if (empty($data['product_option_new_title_' . $optionNewId])) {
-                continue;
-            }
-
-            // Ignore adding option if bundle items is empty
-            if (empty($data['product_option_new_item_' . $optionNewId])) {
-                continue;
-            }
-
-            $optionData['title'] = $data['product_option_new_title_' . $optionNewId];
-            $optionData['type']  = $data['product_option_new_input_type_' . $optionNewId];
-
-            if (isset($data['product_option_new_require_' . $optionNewId])
-                && $data['product_option_new_require_' . $optionNewId] == 'on') {
-                $optionData['required'] = 1;
-            } else {
-                $optionData['required'] = 0;
-            }
-
-            $optionId = $optionModel->add($optionData);
-
-            // Add bundle items to option
-            $productIds = [];
-            $itemOrder  = 0;
-            foreach ($data['product_option_new_item_' . $optionNewId] as $optionItemId) {
-                // Ignore duplicate product in option items
-                $itemData['option_id']  = $optionId;
-                $itemData['price']      = $data['product_option_new_item_price_' . $optionNewId . '_' . $optionItemId];
-                $itemData['price_type'] = $data['product_option_new_item_price_type_' . $optionNewId . '_' . $optionItemId];
-                $itemData['sku']        = $data['product_option_new_item_sku_' . $optionNewId . '_' . $optionItemId];
-                $itemData['order']      = $itemOrder;
-
-                $itemData['group'] = VSProductOptionInputType::GROUP[$optionData['type']];
-                switch ($itemData['group']) {
-                    case 'text':
-                        $itemData['max_characters'] = $data['product_option_new_item_max_characters_' . $optionNewId . '_' . $optionItemId];
-                        break;
-                    case 'file':
-                        $itemData['allowed_extensions'] = $data['product_option_new_item_extensions_' . $optionNewId . '_' . $optionItemId];
-                        $itemData['max_width']          = $data['product_option_new_item_width_' . $optionNewId . '_' . $optionItemId];
-                        $itemData['max_height']         = $data['product_option_new_item_height_' . $optionNewId . '_' . $optionItemId];
-                        break;
-                    case 'select':
-                        $itemData['title'] = $data['product_option_new_item_title_' . $optionNewId . '_' . $optionItemId];
-                        break;
-                }
-
-                $optionItemModel->add($itemData);
-                $itemOrder++;
-            }
-        }
+        $this->_entity = VSEntity::load($this);
     }
 
     /**
      * Add new bundle options.
-     * @param  integer $itemId - Bundle product id.
+     * @param  integer $itemId - Bundaddtole product id.
      * @param  array  $data   - Data with bundle product options.
      */
     private function __addNewBundleOptions($itemId, $data = [])
@@ -309,10 +237,10 @@ class VSProductModel extends VSModelBackend
         }
 
         // Loading bundle models
-        $bundleOptionModel = VSModel::load($this, 'Bundle/BundleOption');
-        $bundleOptionModel->setNoCommit();
-        $bundleOptionItemModel = $bundleOptionModel->getItemModel();
-        $bundleOptionItemModel->setNoCommit();
+        $bundlemodelOption = VSModel::load($this, 'Bundle/BundleOption');
+        $bundlemodelOption->setNoCommit();
+        $bundlemodelOptionItem = $bundlemodelOption->getItemModel();
+        $bundlemodelOptionItem->setNoCommit();
 
         $bundleOptionPrefix     = 'product_bundle_options_';
         $bundleOptionItemPrefix = 'product_bundle_items_';
@@ -344,7 +272,7 @@ class VSProductModel extends VSModelBackend
                 $optionData['default_id'] = $data['option_new_' . $optionNewId . '_default_item_id'];
             }
 
-            $optionId = $bundleOptionModel->add($optionData);
+            $optionId = $bundlemodelOption->add($optionData);
 
             // Add bundle items to option
             $productIds = [];
@@ -368,7 +296,7 @@ class VSProductModel extends VSModelBackend
 
                 $itemData['order'] = $itemOrder;
 
-                $bundleOptionItemModel->add($itemData);
+                $bundlemodelOptionItem->add($itemData);
                 $productIds[] = $optionItemId;
                 $itemOrder++;
             }
@@ -622,7 +550,11 @@ class VSProductModel extends VSModelBackend
         }
 
         // Product option processing
-        $this->__addOptions($productId, $data);
+        if(!empty($data['options'])) {
+            $modelOption = VSModel::load($this, 'Option/');
+            $modelOption->updateByProductId($productId, $data['options']);
+        }
+
         // Configurable product processing
         $this->__addConfigurableProducts($productId, $data);
         // Bundle product processing
@@ -690,7 +622,11 @@ class VSProductModel extends VSModelBackend
         }
 
         // Product option processing
-        $this->__addOptions($productId, $data);
+        if(!empty($data['options'])) {
+            $modelOption = VSModel::load($this, 'Option/');
+            $modelOption->updateByProductId($productId, $data['options']);
+        }
+
         // Configurable product processing
         $this->__addConfigurableProducts($productId, $data);
         // Bundle product processing
@@ -916,14 +852,14 @@ class VSProductModel extends VSModelBackend
         // Add bundle options
         if ($item->getType() == VSProductType::BUNDLE) {
             // Loading bundle models
-            $bundleOptionModel = VSModel::load($this, 'Bundle/BundleOption');
-            $item->addBundleOptions($bundleOptionModel->getByProductId($item->getId()));
+            $bundlemodelOption = VSModel::load($this, 'Bundle/BundleOption');
+            $item->addBundleOptions($bundlemodelOption->getByProductId($item->getId()));
         }
         // Add product options
         if ($item->getType() != VSProductType::GROUPED
         && VSSetting::s('product_use_option',0)) {
-            $optionModel = VSModel::load('Product', 'Option/');
-            $item->addOptions($optionModel->getByProductId($item->getId()));
+            $modelOption = VSModel::load('Product', 'Option/');
+            $item->addOptions($modelOption->getByProductId($item->getId()));
         }
 
         if (VSSetting::s('product_has_related_product', 0)) {

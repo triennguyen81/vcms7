@@ -9,7 +9,7 @@
  */
 class VSProductOptionItemTextEntity extends VSProductOptionItemProperty {
     private $__maxCharacters = 0;
-    private $__fieldPrefix = "product_option_items_text_";
+    private $__fieldPrefix = 'product_option_items_text_';
 
     public function maxCharacters() {
         return $this->__maxCharacters;
