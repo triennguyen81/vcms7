@@ -100,6 +100,7 @@ class VSProductPublicController extends VSControllerPublic
             $modelUserProduct = VSModel::load($this->model, 'User');
             $product = $modelUserProduct->getItem($productId);
             $this->view->render('Product/form', [
+                'productType' => $product->getType(),
                 'product' => $product
             ]);
         }
@@ -110,10 +111,50 @@ class VSProductPublicController extends VSControllerPublic
     }
 
     public function add() {
+        VSUserLoginHandler::check();
+
+        // Identify product type
+        $productType = VSRequest::vs(2);
+        // Simple is default type
+        if (empty($productType)) {
+            $productType = VSProductType::KEY[VSProductType::SIMPLE];
+        }
+
+        $productTypeValue = constant('VSProductType::' . VSString::toUpper($productType));
+
+        // Breadcrumb
         $this->view->removeNavByIndex(1);
         $this->view->addNav($this->lang->t('product_nav_mine', 'Sản phẩm của tôi'), 'product/mine');
 
-        $this->view->render('Product/form');
+        $this->view->render('Product/form', [
+            'productType' => $productTypeValue,
+        ]);
+    }
+
+    public function postUpdateField() {
+        VSJson::process(function() {
+            $id           = $this->request->post('pk');
+            $field         = $this->request->post('field');
+            $value        = $this->request->post('value');
+
+            $modelUserProduct = VSModel::load($this->model, 'User');
+            $modelUserProduct->updateField($id, $field, $value);
+        });
+    }
+
+    public function configuration() {
+        require_once __DIR__.DS.'Configurable'.DS.'VSProductConfigurable'.PHP_EXT;
+        
+        $modelUserProduct = VSModel::load($this->model, 'User');
+        return VSProductConfigurable::getInstance($this, $modelUserProduct)->process();
+    }
+
+    public function postConfiguration() {
+        VSJson::process(function() {
+            $result['html'] = $this->configuration();
+            
+            return $result;
+        });
     }
 
     public function mine() {
@@ -1014,14 +1055,15 @@ class VSProductPublicController extends VSControllerPublic
             'sku'   => 'required',
         ];
 
-        $data = $this->request->post();
+        $data = $this->validate->run($this->request->post(), $valid, false);
         $errors = $this->validate->getErrors($this);
         // Check duplicated sku
-        if (VSSetting::s('product_check_duplicate_sku', 0) && $this->model->hasSKU($data['sku'], $productId)) {
+        $sku = $this->request->post('sku');
+        if (VSSetting::s('product_check_duplicate_sku', 0) && $this->model->hasSKU($sku, $productId)) {
             $errors['sku'] = $this->lang->t('product_duplicated_sku', 'Mã sản phẩm đã tồn tại, vui lòng nhập lại mã khác');
         } else {
             // Check if user input too long SKU
-            $data['sku'] = trim($data['sku']);
+            $data['sku'] = trim($sku);
             $skuLength   = 50;
             if (strlen($data['sku'] > $skuLength)) {
                 $data['sku'] = substr($data['sku'], 0, $skuLength);
@@ -1072,8 +1114,7 @@ class VSProductPublicController extends VSControllerPublic
                     $realPath = $this->request->vs(0) . '/detail/' . $product->getId();
                     // Deleting cache
                     VSCache::delete($realPath);
-                    // Get public URL
-                    $publicURL = VSPath::getAlias($realPath, VSPath::NON_REDIRECT);
+                    // Set success message
                     VSAlert::setSuccess(VSString::format(
                         $this->lang->t('product_edit_success', 'Sản phẩm <b>%s (#%d)</b> được cập nhật thành công!'),
                         $product->getTitle(), $product->getId()
@@ -1085,9 +1126,9 @@ class VSProductPublicController extends VSControllerPublic
                     }
                 }
 
-                if ($product->isConfigurable() && VSSetting::s($this->request->vs(0) . '_configuration_price', 0) == 0) {
-                    $this->model->syncConfigurablePrice($product);
-                }
+                // if ($product->isConfigurable() && VSSetting::s('product_configuration_price', 0) == 0) {
+                //     $this->model->syncConfigurablePrice($product);
+                // }
 
                 // Add successfully, commit transaction
                 $modelUserProduct->end();

@@ -70,6 +70,27 @@ class VSProductUserModel extends VSProductModel
     }
 
     /**
+     * Override function to add owner relation ship of products as configuration.
+     *
+     * @param int $productId
+     * @param array $data
+     * @return array
+     */
+    protected function _addConfiguration($productId, $data = []) {
+        $productIds = parent::_addConfiguration($productId, $data);
+        foreach($productIds as $productId) {
+            // Add owner relation ship
+            $this->modelOwner->add([
+                'product_id' => $productId,
+                'type' => 1,
+                'owner_id' => $this->user->getId()
+            ]);
+        }
+
+        return $productIds;
+    }
+
+    /**
      * Add product of logged in user
      *
      * @param array $data

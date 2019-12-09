@@ -30,7 +30,7 @@ class VSProductBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model         = VSModel::load($this);
-        $this->modelCategory = VSModel::load('VSCategoryModel');
+        $this->modelCategory = VSModel::load('Category');
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý Sản phẩm'), $link);

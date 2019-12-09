@@ -6,6 +6,8 @@
     width: 300px
 }
 .more-categories { display: none; }
+
+table img { max-width: 100px; }
 </style>
 {% endblock custom_css %}
 {% block header %}

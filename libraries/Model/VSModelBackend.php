@@ -159,7 +159,7 @@ class VSModelBackend extends VSModel
         $attributeGroupId    = $data['attribute_group_select'];
         $modelAttribute      = VSModel::load('Attribute', '', true);
         $attributeGroupModel = VSModel::load($modelAttribute, 'AttributeGroup', true);
-        $attributeItemModel  = VSModel::load($modelAttribute, 'AttributeItem');
+        $modelAttributeItem  = VSModel::load($modelAttribute, 'AttributeItem');
 
         // Link product to group
         $attributeGroupModel->addObject($attributeGroupId, $item);
@@ -177,15 +177,15 @@ class VSModelBackend extends VSModel
                 if (VSArray::has($attribute->getType(), VSAttributeType::HAS_ITEM)) {
                     try {
                         foreach ($data['attribute_' . $attribute->getId()] as $itemId) {
-                            $attrItem = $attributeItemModel->getItem($itemId);
+                            $attrItem = $modelAttributeItem->getItem($itemId);
 
                             $attributeValues[$attribute->getId()][] = $attrItem->getId();
                         }
                     } catch (VSException $e) {
-                        $data['attribute_' . $attribute->getId()] = $attributeItemModel->addOne(array(
+                        $data['attribute_' . $attribute->getId()] = $modelAttributeItem->addOne([
                             'attribute_id' => $attribute->getId(),
                             'title'        => $data['attribute_' . $attribute->getId()],
-                        ));
+                        ]);
                     }
                 }
 

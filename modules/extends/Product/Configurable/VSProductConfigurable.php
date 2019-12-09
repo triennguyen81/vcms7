@@ -20,20 +20,20 @@ class VSProductConfigurable {
      * GetInstance
      * @return $__instance
      */
-    public static function getInstance($controller)
+    public static function getInstance($controller, $model)
     {
         if (null === self::$__instance) {
-            self::$__instance = new self($controller);
+            self::$__instance = new self($controller, $model);
         }
 
         return self::$__instance;
     }
 
-    public function __construct($controller)
+    public function __construct($controller, $model)
     {
         $this->view = $controller->view;
         $this->request = $controller->request;
-        $this->model = $controller->model;
+        $this->model = $model;
         $this->lang = $controller->lang;
     }
 
@@ -45,9 +45,9 @@ class VSProductConfigurable {
         // Attribute installed flag. Attribute must be install to add configurable options
         $isAttributeInstalled = false;
         // Get current products'id as configurable options
-        $productIds = $this->request->get('configurable_product_ids');
+        $productIds = $this->request->get('c_pids');
         // Get current attribute items' id that added
-        $attributeItemIds = $this->request->get('configurable_attribute_item_ids');
+        $attributeItemIds = $this->request->get('c_a_iids');
 
         // Initialize the title and sku
         $product = null;
@@ -62,13 +62,13 @@ class VSProductConfigurable {
             $sku = $product->getSku();
         }
         // Get current configurable attributes' id
-        $attributeIds = $this->request->get('configurable_attributes');
-        $attributeGroupId = $this->request->get('configurable_attribute_group');
+        $attributeIds = $this->request->get('c_as');
+        $attributeGroupId = $this->request->get('c_a_gr');
 
         $attributeGroups = [];
         $attributeGroup = null;
         $attributes = [];
-        if (VSModule::checkInstall("Attribute")) {
+        if (VSModule::checkInstall('Attribute')) {
             $isAttributeInstalled = true;
 
             $modelAttribute      = VSModel::load('Attribute');
@@ -86,13 +86,13 @@ class VSProductConfigurable {
             }
 
             if(empty($attributes) && !empty($attributeGroupId)) {
-                $attributes = $modelAttribute->getByGroupId($attributeGroupId, array(
+                $attributes = $modelAttribute->getByGroupId($attributeGroupId, [
                     'types' => VSAttributeType::HAS_ITEM
-                ));
+                ]);
             }
         }
 
-        $this->view->render('Product/Configurable/create', array(
+        $this->view->render('Product/Configurable/create', [
             'isAttributeInstalled' => $isAttributeInstalled,
             'productTitle'         => $title,
             'productSku'           => $sku,
@@ -100,7 +100,7 @@ class VSProductConfigurable {
             'attributeGroupId' => $attributeGroupId,
             'attributes' => $attributes,
             'attributeItemIds' => $attributeItemIds
-        ));
+        ]);
     }
 
     /**
@@ -108,28 +108,28 @@ class VSProductConfigurable {
      */
     private function __getAttribute()
     {
-        $groupId = $this->request->get('groupId');
+        $groupId = $this->request->post('groupId');
 
         $modelAttribute = VSModel::load('Attribute');
         // Just get attributes that has item type
-        $filters = array(
+        $filters = [
             'load_item' => false,
             'types'     => VSAttributeType::HAS_ITEM,
-        );
+        ];
 
         $attributes = $modelAttribute->getByGroupId($groupId, $filters);
-        $this->view->render('Product/Configurable/attributes', array(
+        return $this->view->render('Product/Configurable/attributes', [
             'attributes' => $attributes,
-            'allowMultiple' => VSSetting::s('product_configurable_allow_multiple',0)
-        ));
+            'allowMultiple' => VSSetting::s('product_configurable_allow_multiple', 0)
+        ], false);
     }
 
     private function __getAttributeItem()
     {
-        $attributeId        = $this->request->vs('3');
-        $attributeItemIds = $this->request->get('attribute_item_ids');
+        $attributeId        = $this->request->post('attribute_id');
+        $attributeItemIds = $this->request->post('attribute_item_ids');
         $modelAttribute     = VSModel::load('Attribute');
-        $modelAttributeItem = VSModel::load($modelAttribute, "Item");
+        $modelAttributeItem = VSModel::load($modelAttribute, 'Item');
 
         try {
             $attribute      = $modelAttribute->getItem($attributeId);
@@ -144,10 +144,10 @@ class VSProductConfigurable {
             $attributeItems = [];
         }
 
-        $this->view->render('Product/Configurable/attribute.items', array(
+        return $this->view->render('Product/Configurable/attribute.items', [
             'attribute'      => $attribute,
             'attributeItems' => $attributeItems,
-        ));
+        ], false);
     }
 
     /**
@@ -162,8 +162,8 @@ class VSProductConfigurable {
     {
         $attributeId = VSArray::shift($postData['attributes']);
 
-        $title      = "";
-        $sku        = "";
+        $title      = '';
+        $sku        = '';
         $data       = [];
         $returnData = [];
         // Deepest processing
@@ -172,11 +172,11 @@ class VSProductConfigurable {
             $sku   = $postData['product_sku'];
 
             foreach ($postData['attribute_' . $attributeId] as $attributeItemId) {
-                $returnData[] = array(
-                    'title'                     => $title . ": " . $attributeItems[$attributeItemId]->getTitle(),
-                    'sku'                       => $sku . "-" . $attributeItems[$attributeItemId]->getId(),
+                $returnData[] = [
+                    'title'                     => $title . ': ' . $attributeItems[$attributeItemId]->getTitle(),
+                    'sku'                       => $sku . '-' . $attributeItems[$attributeItemId]->getId(),
                     'attribute_' . $attributeId => $attributeItemId,
-                );
+                ];
             }
 
             return $returnData;
@@ -195,7 +195,7 @@ class VSProductConfigurable {
                 }
 
                 $loopData                              = [];
-                $loopData['title']                     = $title . "-" . $attributeItems[$attributeItemId]->getTitle();
+                $loopData['title']                     = $title . '-' . $attributeItems[$attributeItemId]->getTitle();
                 $loopData['sku']                       = $sku . $attributeItems[$attributeItemId]->getId();
                 $loopData['attribute_' . $attributeId] = $attributeItemId;
                 $loopData                              = VSArray::merge($loopData, $row);
@@ -207,17 +207,12 @@ class VSProductConfigurable {
         return $returnData;
     }
 
-    /**
-     * Review configurable products from selected attributes.
-     * These will be created after confirm.
-     */
-    private function __review()
-    {
+    private function __processData() {
         $postData = $this->request->post();
         // Get attribute models
-        $modelAttribute      = VSModel::load("Attribute");
-        $modelAttributeGroup = VSModel::load($modelAttribute, "Group");
-        $modelAttributeItem  = VSModel::load($modelAttribute, "Item");
+        $modelAttribute      = VSModel::load('Attribute');
+        $modelAttributeGroup = VSModel::load($modelAttribute, 'Group');
+        $modelAttributeItem  = VSModel::load($modelAttribute, 'Item');
         // Get attribute group id
         $attributeGroup = $modelAttributeGroup->getItem($postData['attribute_group']);
         // List of selected attributes
@@ -236,59 +231,59 @@ class VSProductConfigurable {
         $attributeItems = $modelAttributeItem->getByIds($attributeItemIds);
         // Build products recursively
         $productData = $this->__buildProducts($postData, $attributeItems);
-
-        $this->view->render('Product/Configurable/review', array(
+        
+        return [
+            'productTitle' => $postData['product_title'],
+            'productSku' => $postData['product_sku'],
             'productData'    => $productData,
             'attributeGroup' => $attributeGroup,
             'attributes'     => $attributes,
             'attributeItems' => $attributeItems,
-        ));
+        ];
+    }
+
+    /**
+     * Review configurable products from selected attributes.
+     * These will be created after confirm.
+     */
+    private function __preview()
+    {
+        $data = $this->__processData();
+        return $this->view->render('Product/Configurable/preview', $data, false);
     }
 
     /**
      * Creating products for configurable options.
      * This action called when review submitted.
      */
-    private function __createProducts()
+    private function __addProducts()
     {
-        $data = $this->request->post();
-        $attributeGroupId = $data['attribute_group_id'];
-        $result = ['status' => true];
+        // $data = $this->request->post();
+        // $attributeGroupId = $data['attribute_group'];
 
-        try {
-            $productIds = [];
-            foreach($data['products'] as $productData) {
-                $productData['slug'] = VSPath::getInstance()->doSlug($productData['title']);
-                $productData['attribute_group_select'] = $attributeGroupId;
-                $productData['type'] = VSProductType::SIMPLE;
-                $productData['visibility'] = VSProductVisibility::NOT_INDIVIDUALLY;
-                $productData['status'] = 1;
-                $productData['has_weight'] = 1;
-                $productData['is_configuration'] = 1;
-                
-                $productIds[] = $this->model->add($productData);
-            }
+        // $productIds = [];
+        // foreach($data['products'] as $productData) {
+        //     $productData['slug'] = VSPath::getInstance()->doSlug($productData['title']);
+        //     $productData['attribute_group_select'] = $attributeGroupId;
+        //     $productData['type'] = VSProductType::SIMPLE;
+        //     $productData['visibility'] = VSProductVisibility::NOT_INDIVIDUALLY;
+        //     $productData['status'] = 1;
+        //     $productData['has_weight'] = 1;
+        //     $productData['is_configuration'] = 1;
+            
+        //     $productIds[] = $this->model->add($productData);
+        // }
 
-            $modelAttribute = VSModel::load("Attribute");
-            $attributes = $modelAttribute->getByIds($data['attributes']);
+        // $modelAttribute = VSModel::load('Attribute');
+        // $attributes = $modelAttribute->getByIds($data['attributes']);
 
-            $products = $this->model->getByIds($productIds);
-            if(!empty($products)) {
-                $modelAttribute->loadByObjects($products);
-            }
-
-            $result['html'] = $this->view->render('Product/Configurable/products',array(
-                'configurableProducts' => $products,
-                'configurableAttributes' => $attributes,
-                'attributeGroupId' => $attributeGroupId
-            ),false);
-        }
-        catch(VSException $e) {
-            $result['status'] = false;
-            $result['message'] = $e->message();
-        }
-
-        VSJson::response($result);
+        // $products = $this->model->getByIds($productIds);
+        // if(!empty($products)) {
+        //     $modelAttribute->loadByObjects($products);
+        // }
+        
+        $data = $this->__processData();
+        return $this->view->render('Product/Configurable/products', $data,false);
     }
 
     private function __remove() {
@@ -297,7 +292,7 @@ class VSProductConfigurable {
 
         try {
             $this->model->remove($productId);
-            $result['message'] = $this->lang->t('product_configurale_remove_success',"Xoá sản phẩm thành công");
+            $result['message'] = $this->lang->t('product_configurale_remove_success','Xoá sản phẩm thành công');
         }
         catch(VSException $e) {
             $result['status'] = false;
@@ -316,26 +311,28 @@ class VSProductConfigurable {
 
         switch ($action) {
             case 'remove':
-                $this->__remove();
+                $output = $this->__remove();
                 break;
             case 'add':
-                $this->__add();
+                $output = $this->__add();
                 break;
-            case 'createproduct':
-                $this->__createProducts();
+            case 'addproducts':
+                $output = $this->__addProducts();
                 break;
-            case 'review':
-                $this->__review();
+            case 'preview':
+                $output = $this->__preview();
                 break;
             case 'attribute':
-                $this->__getAttributeItem();
+                $output = $this->__getAttributeItem();
                 break;
             case 'attributegroup':
-                $this->__getAttribute();
+                $output = $this->__getAttribute();
                 break;
             default:
-                $this->__create();
+                $output = $this->__create();
                 break;
         }
+
+        return $output;
     }
 }

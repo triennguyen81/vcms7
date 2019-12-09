@@ -18,27 +18,29 @@ trait VSProductModelTrait {
         if($product->getType() != VSProductType::CONFIGURABLE) return;
 
         // Load attributes
-        $caPrefix = "product_configurable_attributes_";
-        $sql = "SELECT * FROM ".TABLE_PREFIX."product_configurable_attributes ca ".
-            "WHERE ".$caPrefix."product_id=".$product->getId();
+        $caPrefix = 'product_configurable_attributes_';
+        $sql = 'SELECT * FROM '.TABLE_PREFIX.'product_configurable_attributes ca '.
+            'WHERE '.$caPrefix.'product_id = '.$product->getId();
         $data = $this->query($sql);
         $attributeIds = [];
         foreach($data as $row) {
-            $attributeIds[] = $row[$caPrefix."attribute_id"];
+            $attributeIds[] = $row[$caPrefix.'attribute_id'];
         }
+
         if(empty($attributeIds)) return;
 
-        $modelAttribute = VSModel::load("Attribute");
+        $modelAttribute = VSModel::load('Attribute');
         $attributes = $modelAttribute->getByIds($attributeIds);
         if(empty($attributes)) return;
 
         $product->addConfigurableAttributes($attributes);
+
         // Load configurable products
-        $cpPrefix = "product_configurable_products_";
-        $sql = "SELECT p.* FROM ".TABLE_PREFIX."product_configurable_products cp ".
-            "LEFT JOIN ".$this->_tableName." p ".
-            "ON cp.".$cpPrefix."item_id=p.".$this->_primaryKey.
-            " WHERE cp.".$cpPrefix."product_id=".$product->getId();
+        $cpPrefix = 'product_configurable_products_';
+        $sql = 'SELECT p.* FROM '.TABLE_PREFIX.'product_configurable_products cp
+            LEFT JOIN '.$this->_tableName.' p
+            ON cp.'.$cpPrefix.'item_id = p.'.$this->_primaryKey.'
+            WHERE cp.'.$cpPrefix.'product_id = '.$product->getId();
         $data = $this->query($sql);
         $products = $this->parseEntities($data);
         $product->addConfigurableProducts($products);

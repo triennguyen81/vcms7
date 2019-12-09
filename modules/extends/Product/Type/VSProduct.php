@@ -20,18 +20,18 @@ class VSProductType
      * @var array
      */
     const TYPE         = array(
-        self::SIMPLE       => "Simple Product",
-        self::VIRTUAL      => "Virtual Product",
-        self::CONFIGURABLE => "Configurable Product",
-        self::GROUPED      => "Grouped Product",
-        self::BUNDLE       => "Bundle Product"
+        self::SIMPLE       => 'Simple Product',
+        self::VIRTUAL      => 'Virtual Product',
+        self::CONFIGURABLE => 'Configurable Product',
+        self::GROUPED      => 'Grouped Product',
+        self::BUNDLE       => 'Bundle Product'
     );
 
     const KEY = array(
-        self::SIMPLE       => "simple",
-        self::VIRTUAL      => "virtual",
-        self::CONFIGURABLE => "configurable",
-        self::GROUPED      => "grouped",
-        self::BUNDLE       => "bundle"
+        self::SIMPLE       => 'simple',
+        self::VIRTUAL      => 'virtual',
+        self::CONFIGURABLE => 'configurable',
+        self::GROUPED      => 'grouped',
+        self::BUNDLE       => 'bundle'
     );
 }

@@ -71,57 +71,6 @@ class VSAttributePublicModel extends VSModelPublic
         return $attributes;
     }
 
-    /**
-     * Load attributes and theirs value for list of objects.
-     * @param  array  $objects - List of VSEntity objects.
-     * @return array          - VSEntity objects with loaded attributes and their values.
-     */
-    public function loadByObjects($objects = [])
-    {
-        if (empty($objects)) {
-            return;
-        }
-
-        $moduleName = VSModule::parseName(current($objects));
-        $objectIds  = VSArray::keys($objects);
-
-        // If attributes of object type not loaded. Load it.
-        $attributes = $this->getByObjectType($moduleName);
-
-        $sql = 'SELECT * FROM ' . $this->_tableObject . '
-            WHERE ' . $this->_objectPrefix . 'object_type = ?
-            AND ' . $this->_objectPrefix . 'object_id IN (' . implode(',', VSArray::parseInt( $objectIds)) . ')';
-
-        $data = $this->query($sql, [$moduleName]);
-
-        $attributeItemIds = [];
-        foreach ($data as $row) {
-            $attribute       = $attributes[$row[$this->_objectPrefix . 'attribute_id']];
-            $objectAttribute = new VSAttribute();
-            $objectAttribute->setEntity($attribute);
-
-            $object = $objects[$row[$this->_objectPrefix . 'object_id']];
-            $object->addAttribute($objectAttribute);
-
-            // If attribute type is having item type, save item ids
-            if (in_array($attribute->getType(), VSAttributeType::HAS_ITEM)) {
-                $attributeItemIds[] = intval($row[$this->_objectPrefix . 'value']);
-            }
-
-            $value = $row[$this->_objectPrefix . 'value'];
-            if ($attribute->getType() == VSAttributeType::NUMBER) {
-                $value = floatval($value);
-            }
-
-            $objectAttribute->setValue($value);
-        }
-
-        // Load attribute items
-        if (!empty($attributeItemIds)) {
-            $this->_modelItem->loadByIds($attributeItemIds, $attributes);
-        }
-    }
-
     // /**
     //  * Get object ids by group id.
     //  * @param  integer $groupId - Group id.
