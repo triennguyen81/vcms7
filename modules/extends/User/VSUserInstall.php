@@ -126,15 +126,15 @@ class VSUserInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('province')->setVarchar(100)->addComment('Tên Tỉnh thành')
                 ->addColumn('city')->setVarchar(100)->addComment('Tên Tp/Quận/Huyện')
                 ->addColumn('zip_code')->setVarchar(11)->addComment('Mã bưu điện')
-                ->addColumn('address_instruction')->setVarchar(250)->addComment('chỉ dẫn tìm địa chỉ')
+                ->addColumn('instruction')->setVarchar(250)->addComment('chỉ dẫn tìm địa chỉ')
                 ->addColumn('security_code')->setVarchar(11)->addComment('mã bảo mật tòa nhà')
-                ->addColumn('receive_sat')->setInt(1)->defaultValue(0)->addComment('Nhận hàng vào thứ 7')
-                ->addColumn('receive_sun')->setInt(1)->defaultValue(0)->addComment('Nhận hàng vào chủ nhật')
+                ->addColumn('receive_sat')->setTinyInt(1)->defaultValue(0)->addComment('Nhận hàng vào thứ 7')
+                ->addColumn('receive_sun')->setTinyInt(1)->defaultValue(0)->addComment('Nhận hàng vào chủ nhật')
                 ->addForeignKey('user_id', 'id', 'users')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addIndex('user_id')
         ->addVersion('1.3.2')
             ->addTable('user_address')
-                ->addColumn('default')->setInt(1)->defaultValue(0)->addComment('set as default')
+                ->addColumn('default')->setTinyInt(1)->defaultValue(0)->addComment('set as default')
         ;
 
         parent::_init();
