@@ -9,6 +9,12 @@
  */
 
 trait VSProductModelTrait {
+    protected $_tableConfigurableAttribute = TABLE_PREFIX.'product_configurable_attributes';
+    protected $_prefixConfigurableAttribute = 'product_configurable_attributes_';
+
+    protected $_tableConfigurableProduct = TABLE_PREFIX.'product_configurable_products';
+    protected $_prefixConfigurableProduct = 'product_configurable_products_';
+
     /**
      * Load configurable data to a configurable product.
      * @param  VSProductEntity $product
@@ -18,13 +24,12 @@ trait VSProductModelTrait {
         if($product->getType() != VSProductType::CONFIGURABLE) return;
 
         // Load attributes
-        $caPrefix = 'product_configurable_attributes_';
-        $sql = 'SELECT * FROM '.TABLE_PREFIX.'product_configurable_attributes ca '.
-            'WHERE '.$caPrefix.'product_id = '.$product->getId();
+        $sql = 'SELECT * FROM '.$this->_tableConfigurableAttribute.' ca
+            WHERE '.$this->_prefixConfigurableAttribute.'product_id = '.$product->getId();
         $data = $this->query($sql);
         $attributeIds = [];
         foreach($data as $row) {
-            $attributeIds[] = $row[$caPrefix.'attribute_id'];
+            $attributeIds[] = $row[$this->_prefixConfigurableAttribute.'attribute_id'];
         }
 
         if(empty($attributeIds)) return;
@@ -37,10 +42,11 @@ trait VSProductModelTrait {
 
         // Load configurable products
         $cpPrefix = 'product_configurable_products_';
-        $sql = 'SELECT p.* FROM '.TABLE_PREFIX.'product_configurable_products cp
+        $sql = 'SELECT p.* FROM '.$this->_tableConfigurableProduct.' cp
             LEFT JOIN '.$this->_tableName.' p
-            ON cp.'.$cpPrefix.'item_id = p.'.$this->_primaryKey.'
-            WHERE cp.'.$cpPrefix.'product_id = '.$product->getId();
+            ON cp.'.$this->_prefixConfigurableProduct.'item_id = p.'.$this->_primaryKey.'
+            WHERE cp.'.$this->_prefixConfigurableProduct.'product_id = '.$product->getId();
+        
         $data = $this->query($sql);
         $products = $this->parseEntities($data);
         $product->addConfigurableProducts($products);

@@ -25,6 +25,35 @@ class VSProductModel extends VSModelBackend
     private $_tableObject = TABLE_PREFIX . 'products_objects';
     private $_prefixObject = 'products_objects_';
 
+    /**
+     * Get list of products by specified configuration of attributes and not added to parent product.
+     *
+     * @param int $productId
+     * @param array $attributeIds
+     * @return void
+     */
+    public function getByConfiguration($productId, $attributeIds = []) {
+        if(empty($attributeIds)) return [];
+
+        $tableAttributeObject = TABLE_PREFIX.'attributes_objects';
+        $prefixAttributeObject = 'attributes_objects_';
+
+        $sql = 'SELECT p.* FROM '.$this->_tableName.' p
+            RIGHT JOIN '.$tableAttributeObject.' ao
+                ON ao.'.$prefixAttributeObject.'object_id = p.'.$this->_primaryKey.'
+            WHERE ao.'.$prefixAttributeObject.'attribute_id IN ('.VSString::implode(',', $attributeIds).')
+                AND ao.'.$prefixAttributeObject.'object_type = '.$this->doQuote('Product').'
+                AND p.'.$this->_fieldPrefix.'type IN ('.VSProductType::VIRTUAL.','.VSProductType::SIMPLE.')
+                AND p.'.$this->_primaryKey.' NOT IN (
+                    SELECT '.$this->_prefixConfigurableProduct.'item_id FROM '.$this->_tableConfigurableProduct.'
+                    WHERE '.$this->_prefixConfigurableProduct.'product_id = '.intval($productId).'
+                )
+            GROUP BY ao.'.$prefixAttributeObject.'object_id';
+        $data = $this->query($sql);
+        
+        return $this->parseEntities($data);
+    }
+
     public function countByKeyword($keyword = '')
     {
         return $this->count(
@@ -404,6 +433,37 @@ class VSProductModel extends VSModelBackend
     }
 
     /**
+     * Add a list of product as configuration to parent product
+     *
+     * @param int $productId - Id of parent product.
+     * @param array $productIds - List id of chilren product.
+     * @return void
+     */
+    public function addToConfiguration($productId, $productIds = []) {
+        // Start building mass insert query for configurable product & its items
+        $prefixItem = 'product_configurable_products_';
+        $dataProduct = [$prefixItem . 'product_id' => $productId];
+
+        $arrValues = $arrBind = [];
+        foreach ($productIds as $itemId) {
+            $dataProduct[$prefixItem . 'item_id'] = intval($itemId);
+
+            $arrValues = VSArray::merge(VSArray::values($dataProduct), $arrValues);
+            $arrBind[] = '(?,?)';
+        }
+
+        $insertSql = 'INSERT INTO ' . TABLE_PREFIX . 'product_configurable_products
+            (' . VSDatabase::getColumnString('', VSArray::keys($dataProduct)) . ')
+            VALUES ' . VSString::implode(',', $arrBind);
+
+        $result = $this->query($insertSql, $arrValues);
+
+        if (false === $result) {
+            throw new VSException(__METHOD__ . ' - Add products linked to configurable product error. SQL: ' . $insertSql);
+        }
+    }
+
+    /**
      * Add virtual products to configurable product.
      * @param  integer $productId - Configurable product id.
      * @param  array  $data      - List of products as configurable attributes.
@@ -448,31 +508,11 @@ class VSProductModel extends VSModelBackend
 
         $result = $this->query($insertSql, $arrValues);
 
-        if ($result === false) {
+        if (false === $result) {
             throw new VSException(__METHOD__ . ' - Add attribute linked to configurable product error. SQL: ' . $insertSql);
         }
 
-        // Start building mass insert query for configurable product & its items
-        $prefixItem = 'product_configurable_products_';
-        $dataProduct = [$prefixItem . 'product_id' => $productId];
-
-        $arrValues = $arrBind = [];
-        foreach ($productIds as $itemId) {
-            $dataProduct[$prefixItem . 'item_id'] = intval($itemId);
-
-            $arrValues = VSArray::merge(VSArray::values($dataProduct), $arrValues);
-            $arrBind[] = '(?,?)';
-        }
-
-        $insertSql = 'INSERT INTO ' . TABLE_PREFIX . 'product_configurable_products
-            (' . VSDatabase::getColumnString('', VSArray::keys($dataProduct)) . ')
-            VALUES ' . VSString::implode(',', $arrBind);
-
-        $result = $this->query($insertSql, $arrValues);
-
-        if ($result === false) {
-            throw new VSException(__METHOD__ . ' - Add products linked to configurable product error. SQL: ' . $insertSql);
-        }
+        $this->addToConfiguration($productId, $productIds);
 
         return $productIds;
     }
@@ -711,7 +751,7 @@ class VSProductModel extends VSModelBackend
         }
 
         $result = $this->query($sql, [$moduleName, $objectId]);
-        if ($result === false) {
+        if (false === $result) {
             $this->back();
             throw new VSException(__METHOD__ . ' - Deleting related products error. Query: ' . $sql);
         }

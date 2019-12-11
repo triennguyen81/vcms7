@@ -99,6 +99,8 @@ class VSProductPublicController extends VSControllerPublic
 
             $modelUserProduct = VSModel::load($this->model, 'User');
             $product = $modelUserProduct->getItem($productId);
+
+            $this->view->removeNavByIndex(1);
             $this->view->render('Product/form', [
                 'productType' => $product->getType(),
                 'product' => $product

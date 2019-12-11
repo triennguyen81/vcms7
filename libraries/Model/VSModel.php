@@ -455,7 +455,6 @@ class VSModel
             $select = VSString::removeFirst(VSString::getFirst($sql, 'FROM '), ' ');
             $altSql = VSString::replace($sql, $select, 'COUNT(*) as numrows ');
             $altSql = VSString::removeLast($altSql, ' ORDER BY');
-            // $altSql = VSString::removeLast($altSql, ' GROUP BY');
 
             $result = $this->query($altSql);
             if (count($result) > 1) {

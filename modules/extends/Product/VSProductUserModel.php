@@ -23,6 +23,43 @@ class VSProductUserModel extends VSProductModel
 
     public $user = null;
 
+    /**
+     * Get list of products by specified configuration of attributes and not added to parent product.
+     *
+     * @param int $productId
+     * @param array $attributeIds
+     * @return void
+     */
+    public function getByConfiguration($productId, $attributeIds = [], $filters = []) {
+        if(empty($attributeIds)) return [];
+
+        $tableAttributeObject = TABLE_PREFIX.'attributes_objects';
+        $prefixAttributeObject = 'attributes_objects_';
+
+        $sql = 'SELECT p.* FROM '.$this->_tableName.' p
+            RIGHT JOIN '.$tableAttributeObject.' ao
+                ON ao.'.$prefixAttributeObject.'object_id = p.'.$this->_primaryKey.'
+            RIGHT JOIN '.$this->_tableOwner.' po
+                ON po.'.$this->_prefixOwner.'product_id = p.'.$this->_primaryKey.'
+            WHERE po.'.$this->_prefixOwner.'owner_id = '.$this->user->getId().'
+                AND po.'.$this->_prefixOwner.'type = 1
+                AND ao.'.$prefixAttributeObject.'attribute_id IN ('.VSString::implode(',', $attributeIds).')
+                AND ao.'.$prefixAttributeObject.'object_type = '.$this->doQuote('ProductUser').'
+                AND p.'.$this->_fieldPrefix.'type IN ('.VSProductType::VIRTUAL.','.VSProductType::SIMPLE.')
+                AND p.'.$this->_primaryKey.' NOT IN (
+                    SELECT '.$this->_prefixConfigurableProduct.'item_id FROM '.$this->_tableConfigurableProduct.'
+                    WHERE '.$this->_prefixConfigurableProduct.'product_id = '.intval($productId).'
+                )
+            GROUP BY ao.'.$prefixAttributeObject.'object_id';
+        
+        $limit = !empty(intval($filters['limit']))?$filters['limit']:VSSetting::s('product_public_pagesize', 12);
+        $paging = !empty(boolval($filters['paging']))?boolval($filters['paging']):true;
+
+        $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
+        
+        return $this->parseEntities($data);
+    }
+
     public function remove($productId = 0) {
         if(!$this->modelOwner->hasProductId($this->user, $productId)) {
             throw new VSException(

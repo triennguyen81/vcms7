@@ -258,50 +258,52 @@ class VSProductConfigurable {
      */
     private function __addProducts()
     {
-        // $data = $this->request->post();
-        // $attributeGroupId = $data['attribute_group'];
-
-        // $productIds = [];
-        // foreach($data['products'] as $productData) {
-        //     $productData['slug'] = VSPath::getInstance()->doSlug($productData['title']);
-        //     $productData['attribute_group_select'] = $attributeGroupId;
-        //     $productData['type'] = VSProductType::SIMPLE;
-        //     $productData['visibility'] = VSProductVisibility::NOT_INDIVIDUALLY;
-        //     $productData['status'] = 1;
-        //     $productData['has_weight'] = 1;
-        //     $productData['is_configuration'] = 1;
-            
-        //     $productIds[] = $this->model->add($productData);
-        // }
-
-        // $modelAttribute = VSModel::load('Attribute');
-        // $attributes = $modelAttribute->getByIds($data['attributes']);
-
-        // $products = $this->model->getByIds($productIds);
-        // if(!empty($products)) {
-        //     $modelAttribute->loadByObjects($products);
-        // }
-        
         $data = $this->__processData();
         return $this->view->render('Product/Configurable/products', $data,false);
     }
 
-    private function __remove() {
-        $result = ['status' => true, 'message' => ''];
-        $productId = $this->request->post('id');
+    // private function __remove() {
+    //     $result = ['status' => true, 'message' => ''];
+    //     $productId = $this->request->post('id');
 
-        try {
-            $this->model->remove($productId);
-            $result['message'] = $this->lang->t('product_configurale_remove_success','Xoá sản phẩm thành công');
-        }
-        catch(VSException $e) {
-            $result['status'] = false;
-            $result['message'] = $e->message();
-        }
+    //     try {
+    //         $this->model->remove($productId);
+    //         $result['message'] = $this->lang->t('product_configurale_remove_success','Xoá sản phẩm thành công');
+    //     }
+    //     catch(VSException $e) {
+    //         $result['status'] = false;
+    //         $result['message'] = $e->message();
+    //     }
 
-        VSJson::response($result);
+    //     VSJson::response($result);
+    // }
+    
+    private function __displayProducts() {
+        $data = $this->request->get();
+        
+        $parentProduct = $this->model->getItem($data['product_id']);
+        $products = $this->model->getByConfiguration($data['product_id'], $data['configuration']['attributes']);
+        
+        $this->view->render('Product/List/index', [
+            'parentProduct' => $parentProduct,
+            'products' => $products
+        ]);
     }
 
+    private function __manualAdd() {
+        $parentProductId = $this->request->post('parent_product_id');
+        $productIds = $this->request->post('product_ids');
+        
+        $this->model->start();
+        $this->model->addToConfiguration($parentProductId, $productIds);
+        $this->model->end();
+
+        $parentProduct = $this->model->getItem($parentProductId);
+
+        return $this->view->render('Product/Configurable/products.saved', [
+            'product' => $parentProduct
+        ], false);
+    }
     /**
      * Configurable routing function.
      */
@@ -310,11 +312,14 @@ class VSProductConfigurable {
         $action = $this->request->vs(2);
 
         switch ($action) {
-            case 'remove':
-                $output = $this->__remove();
+            // case 'remove':
+            //     $output = $this->__remove();
+            //     break;
+            case 'manualadd':
+                $output = $this->__manualAdd();
                 break;
-            case 'add':
-                $output = $this->__add();
+            case 'products':
+                $output = $this->__displayProducts();
                 break;
             case 'addproducts':
                 $output = $this->__addProducts();

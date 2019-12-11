@@ -5,8 +5,7 @@
 /cache
 /cache/*
 /logs
-/logs/*.log
-/logs/*.html
+/logs/*
 /languages
 /languages/*
 /config/*.ini
