@@ -290,7 +290,7 @@ class VSModel
             return $this->_items[$itemId];
         }
 
-        $data = $this->get([], array($this->_primaryKey => $itemId));
+        $data = $this->get([], [ $this->_primaryKey => $itemId ]);
         if (empty($data)) {
             $key     = $this->_entity->getModuleName() . '_item_not_exist';
             $message = 'Không tìm thấy đối tượng ' . $this->_entity->getModuleName() . ' với id được cung cấp';

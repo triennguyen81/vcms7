@@ -57,6 +57,8 @@ class VSUserPublicController extends VSControllerPublic
 
     /**
      * Process password change. For forgot password.
+     * Attention: This is not for logged in user change password.
+     * For logged in user, @see VSUserPublicController::postPassword() 
      */
     public function postChangePassword()
     {
@@ -66,16 +68,22 @@ class VSUserPublicController extends VSControllerPublic
 
         try {
             // Get user
-            $user=$this->__checkLogin();
+            $userId = VSSession::get('change_password_user_id');
+            $user   = $this->model->getItem($userId);
         } catch (VSException $e) {
-            $errors[] = $e->message();
+            VSAlert::setError($this->lang->t( 
+                'user_change_password_not_found',
+                'Không tìm thấy người tài khoản để thực hiện đổi mật khẩu'
+            ));
+            
+            VSRedirect::to('user/register');
         }
 
         // Compile validation rules
-        $valid = array(
+        $valid = [
             'password'         => 'required|min_len,6',
             'confirm_password' => 'equalsfield,password',
-        );
+        ];
 
         $postData = $this->validate->run($postData, $valid);
         $errors   = $this->validate->getErrors($this);
@@ -101,27 +109,38 @@ class VSUserPublicController extends VSControllerPublic
 
         if (!empty($errors)) {
             VSAlert::setError($errors);
-            $this->view->render('user/changepass', ['user' => $user]);
+            $this->view->render('user/password.change', ['user' => $user]);
         }
     }
 
     /**
-     * Change password form.
+     * Change password form. This form is different than logged in user change password.
+     * This form is after validate token successfully in forgot password process,
+     * @see VSUserPublicController::resetPassword() - In this controller.
+     * For changing password form of logged in user @see VSUserPublicController::password().
      */
     public function changePassword()
     {
-        // Get user id
-        
+        // Get user id from session
+        $userId = VSSession::get('change_password_user_id');
+        $user   = null;
+
         try {
             // Get user
-            $user = $this->__checkLogin();
+            $user = $this->model->getItem($userId);
         } catch (VSException $e) {
-            VSAlert::setError($e->message());
+            VSAlert::setError($this->lang->t( 
+                'user_change_password_not_found',
+                'Không tìm thấy người tài khoản để thực hiện đổi mật khẩu'
+            ));
+            
+            VSRedirect::to('user/register');
         }
+
         // Render change password form
-        $this->view->render('user/changepass', array(
+        $this->view->render('user/password.change', [
             'user' => $user,
-        ));
+        ]);
     }
 
     public function postResetPassword()
@@ -172,9 +191,9 @@ class VSUserPublicController extends VSControllerPublic
         $data = $this->request->post();
 
         // Validate email
-        $this->validate->run($this->request->post(), array(
+        $this->validate->run($this->request->post(), [
             'email' => 'required|valid_email',
-        ));
+        ]);
 
         $errors = $this->validate->getErrors($this);
         // Verify captcha
@@ -232,11 +251,11 @@ class VSUserPublicController extends VSControllerPublic
      */
     public function forgotPassword()
     {
-        $captcha = VSCaptcha::getInstance()->create();
+        $captcha = VSCaptcha::create();
 
-        $this->view->render('user/password.forgot', array(
+        $this->view->render('user/password.forgot', [
             'captcha' => $captcha->imageURL(),
-        ));
+        ]);
     }
 
     /**
@@ -292,7 +311,8 @@ class VSUserPublicController extends VSControllerPublic
      */
     public function password()
     {
-        $userLoggedIn = $this->__checkLogin();
+        VSUserLoginHandler::check();
+
         $this->view->make();
     }
 
