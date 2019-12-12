@@ -344,26 +344,20 @@ class VSAttributePublicModel extends VSModelPublic
     public function getByKey($key = '')
     {
         if (empty($key)) {
-            return false;
+            return null;
         }
 
         if (isset($this->__keys[$key])) {
             return $this->__keys[$key];
         }
 
-        $result = $this->first([],
-            array(
+        $data = $this->first([],[
                 $this->_fieldPrefix . 'key'    => $key,
                 $this->_fieldPrefix . 'status' => 1,
-            )
-        );
+        ]);
 
-        if (!empty($result)) {
-            $item                          = $this->parseEntity($result);
-            $this->__keys[$item->getKey()] = $item;
-            return $item;
-        }
+        if(empty($data)) return null;
 
-        return false;
+        return $this->parseEntity($data);
     }
 }

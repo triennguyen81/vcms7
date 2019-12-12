@@ -283,7 +283,6 @@ class VSProductPublicController extends VSControllerPublic
 
     public function index()
     {
-        echo('dfdf');exit;
         $vars       = [];
         $categories = [];
         if (VSSetting::s(VSRequest::vs(0) . '_public_index_load_categories', 0)) {
