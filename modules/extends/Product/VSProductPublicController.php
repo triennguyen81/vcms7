@@ -48,6 +48,30 @@ class VSProductPublicController extends VSControllerPublic
         }
     }
 
+    /**
+     * View detail of a product by it's owner.
+     * This is different than detail action for end-users.
+     */
+    public function view() {
+        $user = VSUserLoginHandler::check();
+        $productId = $this->request->vs(2);
+
+        try {
+            $modelUserProduct = VSModel::load($this->model, 'User');
+            $product = $modelUserProduct->getItem($productId);
+            
+            VSFileHandler::request('Product', [ $product->getId() ]);
+            
+            $this->view->render('Product/view', [
+                'product' => $product
+            ]);
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->messge());
+            VSRedirect::to('product/mine');
+        }
+    }
+
     public function postDeleteOption() {
         VSJson::process(function() {
             // Check login user but throw exception to return to json response 
@@ -84,6 +108,34 @@ class VSProductPublicController extends VSControllerPublic
         });
     }
 
+    public function duplicate() {
+        $user = VSUserLoginHandler::check();
+
+        try {
+            $productId      = $this->request->vs(2);
+            $modelUserProduct = VSModel::load($this->model, 'User');
+            $product = $this->model->getItem($productId);
+
+            // $this->__duplicateInitAttribute($product);
+
+            // Reset some data
+            $product->setId('');
+            $product->setSlug(VSPath::getInstance()->doSlug($product->getSlug()));
+            
+            $this->view->render('Product/form', array(
+                'product'         => $product,
+                // 'hasWeight'       => $product->hasWeight(),
+                'productType'     => $product->getType(),
+                // 'optionInputType' => VSProductOptionInputType::getInstance(),
+                // 'addType'         => 'new',
+            ));
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to('product/mine');
+        }
+    }
+
     public function edit() {
         try {
             $user = VSUserLoginHandler::check();
@@ -102,6 +154,7 @@ class VSProductPublicController extends VSControllerPublic
 
             $this->view->removeNavByIndex(1);
             $this->view->render('Product/form', [
+                'returnURL' => VSString::replace($this->request->referrer(), VSURL::base()),
                 'productType' => $product->getType(),
                 'product' => $product
             ]);
@@ -1135,7 +1188,10 @@ class VSProductPublicController extends VSControllerPublic
                 // Add successfully, commit transaction
                 $modelUserProduct->end();
                 // Redirect to user product main page
-                VSRedirect::to('product/mine');
+                $returnURL = $this->request->post('return');
+                if(empty($returnURL)) $returnURL = 'product/mine';
+                
+                VSRedirect::to($returnURL);
             } catch (VSException $e) {
                 // Rollback transaction if there is error
                 $modelUserProduct->back();
@@ -1152,6 +1208,7 @@ class VSProductPublicController extends VSControllerPublic
 
             VSAlert::setError($errors);
             $this->view->render('Product/form', [
+                'returnURL' => $this->request->post('return'),
                 'product'      => $modelUserProduct->parseInput($this->request->post())
             ]);
         }

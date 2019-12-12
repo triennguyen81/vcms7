@@ -731,10 +731,6 @@ class VSProductBackendController extends VSControllerBackend
 
         $this->__duplicateInitAttribute($product);
 
-        if (VSSetting::s(VSRequest::vs(0) . '_link_to_product', 0)) {
-            $this->view->addGlobal('listProductsLink', $this->model->getProductsLink($product->getId()));
-        }
-
         $this->view->addNav($this->lang->t('product_create_title', 'Tạo Sản phẩm mới'));
         // Reset some data
         $product->setId('');

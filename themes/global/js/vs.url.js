@@ -62,6 +62,9 @@ $vsURL = {
     queryString: function() {
         return window.location.search.substring(1);
     },
+    path: function() {
+        return window.location.pathname.substr(1);
+    },
     current: function() {
         return window.location.href;
     }

@@ -24,7 +24,7 @@ class VSLanguage extends VSModelBackend
      * Store cache language items of a page for editing on language edit mode.
      * @var array
      */
-    private $__pageLanguageItems = array();
+    private $__pageLanguageItems = [];
 
     /**
      * Application current language.
@@ -85,7 +85,7 @@ class VSLanguage extends VSModelBackend
     {
         if(empty($languageCode)) return false;
 
-        $languageData = $this->get(array(), array($this->_fieldPrefix . 'code' => $languageCode));
+        $languageData = $this->get([], array($this->_fieldPrefix . 'code' => $languageCode));
 
         if (empty($languageData)) {
             return false;
@@ -236,12 +236,12 @@ class VSLanguage extends VSModelBackend
      */
     public function getAll($active = false)
     {
-        $condition = array();
+        $condition = [];
         if ($active) {
-            $condition = array($this->_fieldPrefix . 'status' => 1);
+            $condition = [$this->_fieldPrefix . 'status' => 1];
         }
 
-        $data = $this->get(array(), $condition, 'ORDER BY ' . $this->_primaryKey);
+        $data = $this->get([], $condition, 'ORDER BY ' . $this->_primaryKey);
         $languages = $this->parseEntities($data);
 
         return $languages;
