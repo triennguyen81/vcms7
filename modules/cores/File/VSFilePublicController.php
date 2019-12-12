@@ -261,6 +261,7 @@ class VSFilePublicController extends VSControllerPublic
             $data = $this->__getFolderData();
         } catch (VSException $e) {
             VSAlert::setError($e->message());
+            $data = [];
         }
 
         $this->view->make($data);
