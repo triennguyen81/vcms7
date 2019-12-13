@@ -16,15 +16,75 @@ class VSUserAddressModel extends VSModelBackend
     protected $_primaryKey  = 'user_address_id';
     protected $_fieldPrefix = 'user_address_';
 
-    public function getByUserId($userId = 0) {
-        $data = $this->get([],array(
-            $this->_fieldPrefix.'user_id' => $userId
-        ));
+    public function setDefault(VSUserEntity $user, $addressId = 0) {
+        if(empty($addressId)) {
+            throw new VSException(__METHOD__.' - Address id is empty');
+        }
 
-        if(empty($data)) return false;
-        //$address = $this->parseEntity($data);
-        //ddd($data);
-        return $data;
+        $this->checkOwner($user->getId(), $addressId);
+
+        // First update all other address to not default
+        $sqlUpdate = 'UPDATE '.$this->_tableName.' SET '.$this->_fieldPrefix.'default = ?
+            WHERE '.$this->_fieldPrefix.'user_id = ?';
+
+        $result = $this->query($sqlUpdate, [0, $user->getId()]);
+        if(empty($result)) {
+            throw new VSException(
+                'Có lỗi xảy ra trong quá trình thiết lập mặc định',
+                'user_set_default_address_error'
+            );
+        }
+        // Set specified address to default
+        $this->updateField($addressId, 'default', 1);
+
+        return $this->getItem($addressId);
+    }
+
+    public function checkOwner($userId = 0, $addressId = 0) {
+        if(!$this->isBelongTo($userId, $addressId)) {
+            throw new VSException(
+                'Bạn đang sửa địa chỉ không thuộc quyền sở hữu của bạn',
+                'user_edit_address_not_owned'
+            );
+        }
+    }
+
+    public function isBelongTo($userId = 0, $addressId = 0) {
+        return $this->count(
+            $this->_primaryKey.' = '.intval($addressId).' AND '.
+            $this->_fieldPrefix.'user_id = '.intval($userId)
+        ) > 0;
+    }
+
+    public function edit($addressId = 0, $data = [], $options = []) {
+        if(empty($data['user_id']) || empty($addressId)) {
+            throw new VSException(__METHOD__.' - Address id or user id is empty');
+        }
+
+        $this->checkOwner($data['user_id'], $addressId);
+
+        return parent::edit($addressId, $data, $options);
+    }
+
+    public function add($data = [], $options = []) {
+        // There must be user id to add address
+        if(empty($data['user_id'])) {
+            throw new VSException(__METHOD__.' - User id is empty');
+        }
+
+        return parent::add($data);
+    }
+
+    public function getByUser(VSUserEntity $user, $filters = []) {
+        $sql = 'SELECT * FROM '.$this->_tableName.'
+            WHERE '.$this->_fieldPrefix.'user_id = '.$user->getId();
+        
+        $limit = !empty(intval($filters['limit']))?$filters['limit']:VSSetting::s('user_public_address_pagesize', 20);
+        $paging = !empty(boolval($filters['paging']))?$filters['paging']:true;
+
+        $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
+
+        return $this->parseEntities($data);
     }
 
     /**
@@ -43,16 +103,6 @@ class VSUserAddressModel extends VSModelBackend
     public function __construct()
     {
         parent::__construct();
-        $this->_entity = VSEntity::getInstance()->load($this);
-    }
-    public function add($data=[]){
-        $this->start();
-        $addressId = parent::add($data);
-        $this->end();
-        return $addressId;
-    }
-    public function delete($id = 0)
-    {
-        parent::delete($id);
+        $this->_entity = VSEntity::load($this);
     }
 }

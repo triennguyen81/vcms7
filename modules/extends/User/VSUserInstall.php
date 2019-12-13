@@ -117,7 +117,7 @@ class VSUserInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex('user_id')
         ->addVersion('1.3.1')
             ->addTable('user_address')->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addColumn('user_id')->setInt(11)->unsigned()->addComment('Id thành viên')
+                ->addColumn('user_id')->setInt(11)->unsigned()->notNull()->addComment('Id thành viên')
                 ->addColumn('full_name')->setVarchar(100)->addComment('Tên thành viên')
                 ->addColumn('country')->setVarchar(128)->addComment('Quốc gia')
                 ->addColumn('phone')->setVarchar(30)->addComment('Số điện thoại')

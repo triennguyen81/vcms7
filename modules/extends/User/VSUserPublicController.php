@@ -29,7 +29,7 @@ class VSUserPublicController extends VSControllerPublic
     public function __construct()
     {
         parent::__construct();
-        $this->model         = VSModel::load($this);
+        $this->model = VSModel::load($this);
         $this->modelCategory = VSModel::load('Category');
 
         // Module breadcrumb
@@ -58,35 +58,35 @@ class VSUserPublicController extends VSControllerPublic
     /**
      * Process password change. For forgot password.
      * Attention: This is not for logged in user change password.
-     * For logged in user, @see VSUserPublicController::postPassword() 
+     * For logged in user, @see VSUserPublicController::postPassword()
      */
     public function postChangePassword()
     {
         $postData = $this->request->post();
-        $user     = null;
-        $errors   = [];
+        $user = null;
+        $errors = [];
 
         try {
             // Get user
             $userId = VSSession::get('change_password_user_id');
-            $user   = $this->model->getItem($userId);
+            $user = $this->model->getItem($userId);
         } catch (VSException $e) {
-            VSAlert::setError($this->lang->t( 
+            VSAlert::setError($this->lang->t(
                 'user_change_password_not_found',
                 'Không tìm thấy người tài khoản để thực hiện đổi mật khẩu'
             ));
-            
+
             VSRedirect::to('user/register');
         }
 
         // Compile validation rules
         $valid = [
-            'password'         => 'required|min_len,6',
+            'password' => 'required|min_len,6',
             'confirm_password' => 'equalsfield,password',
         ];
 
         $postData = $this->validate->run($postData, $valid);
-        $errors   = $this->validate->getErrors($this);
+        $errors = $this->validate->getErrors($this);
 
         $password = $this->request->post('password');
         if (!VSPassword::validate($password)) {
@@ -123,17 +123,17 @@ class VSUserPublicController extends VSControllerPublic
     {
         // Get user id from session
         $userId = VSSession::get('change_password_user_id');
-        $user   = null;
+        $user = null;
 
         try {
             // Get user
             $user = $this->model->getItem($userId);
         } catch (VSException $e) {
-            VSAlert::setError($this->lang->t( 
+            VSAlert::setError($this->lang->t(
                 'user_change_password_not_found',
                 'Không tìm thấy người tài khoản để thực hiện đổi mật khẩu'
             ));
-            
+
             VSRedirect::to('user/register');
         }
 
@@ -167,9 +167,9 @@ class VSUserPublicController extends VSControllerPublic
         }
 
         try {
-            $email              = $this->request->vs(3);
+            $email = $this->request->vs(3);
             $modelPasswordReset = VSModel::load($this->model, 'PasswordReset');
-            $resetEntity        = $modelPasswordReset->getByEmail($email);
+            $resetEntity = $modelPasswordReset->getByEmail($email);
 
             if (!VSPassword::verify($token, $resetEntity->getToken())) {
                 throw new VSException('Mã xác thực không đúng', 'user_reset_password_wrong_token');
@@ -205,12 +205,12 @@ class VSUserPublicController extends VSControllerPublic
             try {
                 // Create token
                 $token = VSString::random(64);
-                $user  = $this->model->getByEmail($data['email']);
+                $user = $this->model->getByEmail($data['email']);
 
                 $resetData = array(
                     'user_id' => $user->getId(),
-                    'email'   => $user->getEmail(),
-                    'token'   => VSPassword::hash($token),
+                    'email' => $user->getEmail(),
+                    'token' => VSPassword::hash($token),
                 );
 
                 $modelPasswordReset = VSModel::load($this->model, 'PasswordReset');
@@ -220,11 +220,11 @@ class VSUserPublicController extends VSControllerPublic
                 $mail->addTo($user->getEmail(), $user->getName());
                 $mail->setSubject(
                     '[' . VSSetting::s('global_website_name', 'Viet Solution') . '] ' .
-                        $this->lang->t('user_forgot_password_email_title', 'Phục hồi mật khẩu')
+                    $this->lang->t('user_forgot_password_email_title', 'Phục hồi mật khẩu')
                 );
 
                 $mail->setMessage($this->view->render('user/password.forgot.email', array(
-                    'user'  => $user,
+                    'user' => $user,
                     'token' => $token,
                 ), false));
                 $mail->send();
@@ -266,15 +266,15 @@ class VSUserPublicController extends VSControllerPublic
     {
         $user = VSUserLoginHandler::check();
 
-        $postData     = $this->request->post();
+        $postData = $this->request->post();
 
         $condValid = [
-            'password'         => 'min_len,6',
+            'password' => 'min_len,6',
             'confirm_password' => 'equalsfield,password',
         ];
 
         $postData = $this->validate->run($postData, $condValid);
-        $errors   = $this->validate->getErrors($this);
+        $errors = $this->validate->getErrors($this);
 
         // Just check when old password is not null (register by 3rd-party)
         if ($user->getPassword() !== null) {
@@ -364,7 +364,7 @@ class VSUserPublicController extends VSControllerPublic
 
         $this->view->make(array(
             'returnURL' => $loginReturnURL,
-            'captcha'   => $captcha->imageURL(),
+            'captcha' => $captcha->imageURL(),
         ));
     }
 
@@ -421,15 +421,15 @@ class VSUserPublicController extends VSControllerPublic
             $postData['gender'] = 2;
         }
 
-        $this->validate->filterRules(array(
+        $this->validate->filterRules([
             'gender' => 'sanitize_numbers',
-        ));
+        ]);
         // Compile validation rules
-        $valid = array(
-            'email'            => 'required|valid_email',
-            'password'         => 'required|min_len,6',
+        $valid = [
+            'email' => 'required|valid_email',
+            'password' => 'required|min_len,6',
             'confirm_password' => 'equalsfield,password',
-        );
+        ];
 
         // Other custom validation rules
         if (VSSetting::s('user_birthday_required', 0)) {
@@ -471,7 +471,7 @@ class VSUserPublicController extends VSControllerPublic
         }
 
         $postData = $this->validate->run($postData, $valid);
-        $errors   = $this->validate->getErrors($this);
+        $errors = $this->validate->getErrors($this);
 
         if (VSSetting::s('user_register_require_captcha', 1) && !VSCaptcha::verify($this->request->post('captcha'))) {
             $errors[] = $this->lang->t('error_wrong_captcha', 'Mã bảo mật bạn nhập không đúng');
@@ -496,11 +496,11 @@ class VSUserPublicController extends VSControllerPublic
         // For version  >= 1.1
         if (!isset($postData['first_name']) && !isset($postData['last_name'])) {
             $postData['first_name'] = VSString::getLast($postData['name'], ' ');
-            $postData['last_name']  = VSString::removeLast($postData['name'], ' ');
+            $postData['last_name'] = VSString::removeLast($postData['name'], ' ');
         }
 
         $postData['password'] = VSPassword::hash($postData['password']);
-        $postData['status']   = 1;
+        $postData['status'] = 1;
 
         try {
             $userId = $this->model->add($postData);
@@ -559,10 +559,10 @@ class VSUserPublicController extends VSControllerPublic
     {
         $data = $this->request->post();
         $postData = $this->validate->run($data, [
-            'email'    => 'required|valid_email',
+            'email' => 'required|valid_email',
             'password' => 'required|min_len,6',
         ]);
-            
+
         $errors = $this->validate->getErrors($this);
         // Custom validate
         if (false !== $postData) {
@@ -618,15 +618,15 @@ class VSUserPublicController extends VSControllerPublic
                 $gender = 3;
 
                 $data = array(
-                    'email'      => $profile['email'],
+                    'email' => $profile['email'],
                     'first_name' => $profile['given_name'],
-                    'last_name'  => $profile['family_name'],
-                    'gender'     => $gender,
-                    'status'     => 1,
+                    'last_name' => $profile['family_name'],
+                    'gender' => $gender,
+                    'status' => 1,
                 );
                 $userId = $this->model->add($data);
             } else {
-                $user   = $this->model->getByEmail($profile['email']);
+                $user = $this->model->getByEmail($profile['email']);
                 $userId = $user->getId();
             }
 
@@ -666,16 +666,16 @@ class VSUserPublicController extends VSControllerPublic
                 }
 
                 $data = array(
-                    'email'      => $profile['email'],
+                    'email' => $profile['email'],
                     'first_name' => $profile['first_name'],
-                    'last_name'  => $profile['last_name'],
-                    'gender'     => $gender,
-                    'status'     => 1,
+                    'last_name' => $profile['last_name'],
+                    'gender' => $gender,
+                    'status' => 1,
                 );
 
                 $userId = $this->model->add($data);
             } else {
-                $user   = $this->model->getByEmail($profile['email']);
+                $user = $this->model->getByEmail($profile['email']);
                 $userId = $user->getId();
             }
 
@@ -696,7 +696,7 @@ class VSUserPublicController extends VSControllerPublic
     public function postAccount()
     {
         $this->__checkLogin();
-        $postData     = $this->request->post();
+        $postData = $this->request->post();
         $userLoggedIn = $this->model->getLoggedIn();
 
         if (!empty($postData['day']) && !empty($postData['month']) && !empty($postData['year'])) {
@@ -711,7 +711,7 @@ class VSUserPublicController extends VSControllerPublic
 
             $postData['birthday'] = $postData['year'] . '-' . $postData['month'] . '-' . $postData['day'];
         } elseif (!empty($postData['birthday'])) {
-            $dt                   = VSDateTime::createFromFormat('d/m/Y', $postData['birthday']);
+            $dt = VSDateTime::createFromFormat('d/m/Y', $postData['birthday']);
             $postData['birthday'] = $dt->format('Y-m-d');
         }
 
@@ -720,20 +720,20 @@ class VSUserPublicController extends VSControllerPublic
         ));
 
         $condValid = array(
-            'name'     => 'required',
+            'name' => 'required',
             'birthday' => 'date',
         );
 
         // Ignore if change password is not set
         if (isset($postData['change_password'])) {
             if (!empty($postData['password'])) {
-                $condValid['password']         = 'min_len,6';
+                $condValid['password'] = 'min_len,6';
                 $condValid['confirm_password'] = 'equalsfield,password';
             }
         }
 
         $postData = $this->validate->run($postData, $condValid);
-        $errors   = $this->validate->getErrors($this);
+        $errors = $this->validate->getErrors($this);
 
         // Ignore if change password is not set
         if (isset($postData['change_password']) && $postData['change_password'] != '') {
@@ -765,7 +765,7 @@ class VSUserPublicController extends VSControllerPublic
         // For version >= 1.1
         if (!isset($postData['first_name']) && !isset($postData['last_name'])) {
             $postData['first_name'] = VSString::getLast($postData['name'], ' ');
-            $postData['last_name']  = VSString::removeLast($postData['name'], ' ');
+            $postData['last_name'] = VSString::removeLast($postData['name'], ' ');
         }
 
         /*$this->modelTypes = VSFileType::getInstance();
@@ -827,10 +827,10 @@ class VSUserPublicController extends VSControllerPublic
      */
     public function postReceiver()
     {
-        $user         = $this->__checkLogin();
-        $postData     = $this->request->post();
+        $user = $this->__checkLogin();
+        $postData = $this->request->post();
         $userLoggedIn = $this->model->getLoggedIn();
-        $errors       = [];
+        $errors = [];
 
         // Compile birthday info
         if (!empty($postData['day']) && !empty($postData['month']) && !empty($postData['year'])) {
@@ -877,7 +877,7 @@ class VSUserPublicController extends VSControllerPublic
 
         $valid = array(
             'address' => 'required',
-            'phone'   => 'required',
+            'phone' => 'required',
         );
 
         // Other custom validation rules
@@ -889,29 +889,29 @@ class VSUserPublicController extends VSControllerPublic
             $valid['name'] = 'required';
         } else {
             $valid['first_name'] = 'required';
-            $valid['last_name']  = 'required';
+            $valid['last_name'] = 'required';
         }
 
         // Location validate
         if (VSSetting::s('user_receiver_force_input_area', 0) == 1) {
             $valid['province'] = 'required';
             $valid['district'] = 'required';
-            $valid['ward']     = 'required';
+            $valid['ward'] = 'required';
         }
 
         $postData = $this->validate->run($postData, $valid);
-        $errors   = $this->validate->getErrors($this);
+        $errors = $this->validate->getErrors($this);
 
         if (empty($errors)) {
             try {
                 // Compile first and last name from name
                 if (!isset($postData['first_name']) && !isset($postData['last_name'])) {
                     $postData['first_name'] = VSString::getLast($postData['name'], ' ');
-                    $postData['last_name']  = VSString::removeLast($postData['name'], ' ');
+                    $postData['last_name'] = VSString::removeLast($postData['name'], ' ');
                 }
 
                 $modelReceiver = VSModel::load($this->model, 'Receiver');
-                $receiver      = $modelReceiver->getByUser($user);
+                $receiver = $modelReceiver->getByUser($user);
 
                 $postData['user_id'] = $user->getId();
                 if (false === $receiver) {
@@ -939,7 +939,7 @@ class VSUserPublicController extends VSControllerPublic
         $user = $this->__checkLogin();
 
         $modelReceiver = VSModel::load($this->model, 'Receiver');
-        $receiver      = $modelReceiver->getByUser($user);
+        $receiver = $modelReceiver->getByUser($user);
 
         // Make receiver default info is user info
         if (false === $receiver) {
@@ -947,15 +947,15 @@ class VSUserPublicController extends VSControllerPublic
         }
 
         $provinces = [];
-        $district  = [];
-        $wards     = [];
+        $district = [];
+        $wards = [];
         if (VSSetting::s('user_use_location_module', 0) == 1) {
             try {
                 $modelLocation = VSModel::load('Location');
                 $locController = $modelLocation->getAPIController();
-                $provinces     = $locController->getProvinces();
-                $districts     = $locController->getAreas($receiver->getProvince(), 'district');
-                $wards         = $locController->getAreas($receiver->getDistrict(), 'ward');
+                $provinces = $locController->getProvinces();
+                $districts = $locController->getAreas($receiver->getProvince(), 'district');
+                $wards = $locController->getAreas($receiver->getDistrict(), 'ward');
             } catch (VSException $e) {
                 VSAlert::setError($e->message());
             }
@@ -964,10 +964,10 @@ class VSUserPublicController extends VSControllerPublic
         $this->view->addNav($this->lang->t('user_receiver_nav', 'Thông tin giao hàng'));
 
         $this->view->render('User/receiver', array(
-            'receiver'           => $receiver,
+            'receiver' => $receiver,
             'receiver_provinces' => $provinces,
             'receiver_districts' => $districts,
-            'receiver_wards'     => $wards,
+            'receiver_wards' => $wards,
         ));
     }
 
@@ -981,11 +981,11 @@ class VSUserPublicController extends VSControllerPublic
         $vars = ['user' => $user];
         if (VSSetting::s('user_use_location_module', 0) == 1) {
             try {
-                $modelLocation     = VSModel::load('Location');
-                $apiController     = $modelLocation->getAPIController();
+                $modelLocation = VSModel::load('Location');
+                $apiController = $modelLocation->getAPIController();
                 $vars['provinces'] = $locController->getProvinces();
                 $vars['districts'] = $locController->getAreas($user->getProvince(), 'district');
-                $vars['wards']     = $locController->getAreas($user->getDistrict(), 'ward');
+                $vars['wards'] = $locController->getAreas($user->getDistrict(), 'ward');
             } catch (VSException $e) {
                 VSAlert::setError($e->message());
             }
@@ -1013,73 +1013,153 @@ class VSUserPublicController extends VSControllerPublic
 
         VSRedirect::to(VSRequest::referrer());
     }
-    
+
     public function addAddress()
     {
         VSUserLoginHandler::check();
 
-        $countries[] = 'United State';
-        $countries[] = 'Vietnam';
-        
         $this->view->render('User/address.form', [
-            'countries' => $countries,
-            'user' => $user,
+            'user' => $user
         ]);
     }
 
-    public function postAddress()
+    public function postSaveAddress()
     {
-        $user = $this->__checkLogin();
+        $user = VSUserLoginHandler::check();
+        
+        $addressId = $this->request->vs(2);
+        
         $modelAddress = VSModel::load($this->model, 'Address');
-        $userId = $user->getId();
-        $postData = $this->request->post();
-        $id=$postData['id'];
-        
-        //ddd($address);
-        if ($id == '') {
-            $modelAddress->add($postData);
+        if (!empty($addressId)) {
+            try {
+                $address = $modelAddress->getItem($addressId);
+            }
+            catch(VSException $e) {
+                $address = null;
+            }
         }
-        else{
-            $modelAddress->edit($id,$postData);
-        }
+
+        $this->validate->filterRules([
+            'zip_code' => 'sanitize_numbers',
+        ]);
         
-        VSRedirect::to('user/address');
+        // Compile validation rules
+        $valid = [
+            'country' => 'required',
+            'full_name' => 'required',
+            'address' => 'required',
+            'province' => 'required',
+            'zip_code' => 'required',
+            'phone' => 'required',
+        ];
+
+        $postData = $this->validate->run($this->request->post(), $valid);
+        $errors = $this->validate->getErrors($this);
+
+        if(empty($errors)) {
+            try {
+                $postData['user_id'] = $user->getId();
+
+                $modelAddress->start();
+                if(null === $address) {
+                    $modelAddress->add($postData);
+                    $message = $this->lang->t('user_address_add_success', 'Thêm địa chỉ mới thành công!');
+                }
+                else {
+                    $modelAddress->edit($address->getId(), $postData);
+                    $message = $this->lang->t('user_address_edit_success', 'Cập nhật địa chỉ thành công');
+                }
+                $modelAddress->end();
+
+                VSAlert::setSuccess($message);
+                VSRedirect::to('user/address');
+            }
+            catch(VSException $e) {
+                $errors[] = $e->message();
+            }
+        }
+
+        VSAlert::setError($errors);
+        $this->view->render('User/address.form', [
+            'user' => $user,
+            'address' => $modelAddress->parseInput($this->request->post()),
+        ]);
     }
-    
+
     public function address()
     {
-        $user = $this->__checkLogin();
-        $userId = $user->getId();
+        $user = VSUserLoginHandler::check();
+        
         $modelAddress = VSModel::load($this->model, 'Address');
-        $address = $modelAddress->getByUserId($userId);
-        $addressList=$address;
-        //ddd($address);
-        $this->view->render('User/address', array(
-            'addressList' => $addressList
-        ));
+        $addresses = $modelAddress->getByUser($user);
+        // ddd($addresses);
+        $this->view->render('User/address', [
+            'addresses' => $addresses,
+        ]);
     }
 
     public function editAddress()
     {
-        $user = $this->__checkLogin();
-        $userId = $user->getId();
-        $id=$this->request->vs(2);
-        $modelAddress = VSModel::load($this->model, 'Address');
-        $address=$modelAddress->getItem($id);
-        
-        
-        //ddd($address);
-        $this->view->render('User/form.editaddress', array(
-            'address' => $address
-        ));
+        $user = VSUserLoginHandler::check();
+        $addressId = $this->request->vs(2);
+
+        try {
+            $modelAddress = VSModel::load($this->model, 'Address');
+            $address = $modelAddress->getItem($addressId);
+            
+            $this->view->render('User/address.form', [
+                'address' => $address,
+            ]);
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to(VSRequest::referrer());
+        }
     }
+    
     public function deleteAddress()
     {
-        $user = $this->__checkLogin();
-        $id = $this->request->vs(2);
+        try {
+            $user = VSUserLoginHandler::check();
+            $addressId = $this->request->vs(2);
+            $modelAddress = VSModel::load($this->model, 'Address');
+
+            $modelAddress->start();
+            $address = $modelAddress->remove($addressId);
+            $modelAddress->end();
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('user_delete_address_success', 'Xóa địa chỉ <b>%s</b> thành công!'),
+                $address->getFullName()
+            ));
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
+        VSRedirect::to('user/address');
+    }
+
+    public function setDefaultAddress() {
+        $user = VSUserLoginHandler::check();
+        $addressId = $this->request->vs(2);
         
-        $modelAddress = VSModel::load($this->model, 'Address');
-        $modelAddress->delete($id);
+        try {
+            $modelAddress = VSModel::load($this->model, 'Address');
+            $modelAddress->start();
+            $address = $modelAddress->setDefault($user, $addressId);
+            $modelAddress->end();
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('user_address_set_default_success', 'Địa chỉ <b>%s</b>  đã được thiết lập mặc định!'),
+                $address->getFullName()
+            ));
+        }
+        catch(VSException $e) {
+            $modelAddress->back();
+            VSAlert::setError($e->message());
+        }
+
         VSRedirect::to('user/address');
     }
 }
