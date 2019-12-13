@@ -109,7 +109,7 @@ class VSUserPublicController extends VSControllerPublic
 
         if (!empty($errors)) {
             VSAlert::setError($errors);
-            $this->view->render('user/password.change', ['user' => $user]);
+            $this->view->render('user/password.forgot.change', ['user' => $user]);
         }
     }
 
@@ -264,36 +264,35 @@ class VSUserPublicController extends VSControllerPublic
      */
     public function postPassword()
     {
-        $this->__checkLogin();
+        $user = VSUserLoginHandler::check();
 
         $postData     = $this->request->post();
-        $userLoggedIn = $this->model->getLoggedIn();
 
-        $condValid = array(
+        $condValid = [
             'password'         => 'min_len,6',
             'confirm_password' => 'equalsfield,password',
-        );
+        ];
 
         $postData = $this->validate->run($postData, $condValid);
         $errors   = $this->validate->getErrors($this);
 
         // Just check when old password is not null (register by 3rd-party)
-        if ($userLoggedIn->getPassword() !== null) {
-            if (!VSPassword::verify($postData['current_password'], $userLoggedIn->getPassword())) {
-                $errors[] = $this->lang->t('user_wrong_current_password', 'Mật khẩu hiện tại không đúng.');
+        if ($user->getPassword() !== null) {
+            if (!VSPassword::verify($postData['current_password'], $user->getPassword())) {
+                $errors[] = $this->lang->t('user_wrong_current_password', 'Mật khẩu hiện tại không đúng. <a href="user/forgotpassword">Quên mật khẩu?</a>.');
             }
         }
 
         $password = $this->request->post('password');
         if (!VSPassword::validate($password)) {
-            $errors[] = $this->lang->t('error_invalid_password', 'Mật khẩu phải bao gồm ký tự chữ Hoa, chữ thường và số');
+            $errors[] = $this->lang->t('user_invalid_password', 'Mật khẩu phải bao gồm ký tự chữ Hoa, chữ thường và số');
         }
 
         if (empty($errors)) {
             try {
                 $data['password'] = VSPassword::hash($password);
 
-                $userId = $this->model->edit($userLoggedIn->getId(), $data);
+                $userId = $this->model->edit($user->getId(), $data);
                 VSAlert::setSuccess($this->lang->t('user_change_password_success', 'Thay đổi mật khẩu thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
 
                 VSRedirect::to('user');
@@ -1014,17 +1013,20 @@ class VSUserPublicController extends VSControllerPublic
 
         VSRedirect::to(VSRequest::referrer());
     }
+    
     public function addAddress()
     {
-        $user = $this->__checkLogin();
-        $userId = $user->getId();
+        VSUserLoginHandler::check();
+
         $countries[] = 'United State';
         $countries[] = 'Vietnam';
-        $this->view->render('User/form.addaddress', array(
+        
+        $this->view->render('User/address.form', [
             'countries' => $countries,
-            'user_id' => $userId,
-        ));
+            'user' => $user,
+        ]);
     }
+
     public function postAddress()
     {
         $user = $this->__checkLogin();
@@ -1043,6 +1045,7 @@ class VSUserPublicController extends VSControllerPublic
         
         VSRedirect::to('user/address');
     }
+    
     public function address()
     {
         $user = $this->__checkLogin();
@@ -1055,6 +1058,7 @@ class VSUserPublicController extends VSControllerPublic
             'addressList' => $addressList
         ));
     }
+
     public function editAddress()
     {
         $user = $this->__checkLogin();

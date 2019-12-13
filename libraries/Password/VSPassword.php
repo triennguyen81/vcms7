@@ -43,7 +43,7 @@ class VSPassword implements VSInterfaceLibrary
      * @param  string $password
      * @return boolean
      */
-    public static function validate($password = "") {
+    public static function validate($password = '') {
         return preg_match('~[A-Z]~', $password)
         && preg_match('~[a-z]~', $password)
         && preg_match('~\d~', $password);
