@@ -1,13 +1,13 @@
 <?php
 /**
- * Class VSFavoriteEntity
+ * Class VSBookmarkEntity
  * @category Module
- * @package Favorite
+ * @package Bookmark
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
 
-class VSFavoriteEntity extends VSEntity {
+class VSBookmarkEntity extends VSEntity {
     
 }
