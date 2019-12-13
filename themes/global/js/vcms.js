@@ -112,16 +112,17 @@ var $vs = {
 
         $.post($url, $options.data)
         .done(function($response) {
-            if(false == $response.status) {
-                if($vsSystem.isFunction($options.fail)) {
-                    $options.fail($response);
-                }
-            }
-            else {
+            if(true == $response.status) {
                 if($vsSystem.isFunction($options.success)) {
                     $options.success($response);
                 }
+
                 return true;
+            }
+            else {
+                if($vsSystem.isFunction($options.fail)) {
+                    $options.fail($response);
+                }                
             }
         })
         .fail(function( $jqXHR, $textStatus ) {

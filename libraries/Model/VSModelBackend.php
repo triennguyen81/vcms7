@@ -292,7 +292,7 @@ class VSModelBackend extends VSModel
         $item = self::getItem($itemId);
 
         // Begin transaction
-        if ($this->delete($itemId) === false) {
+        if (false === $this->delete($itemId)) {
             // $this->back();
             throw new VSException('Có lỗi xảy ra trong quá trình xoá đối tượng', 'global_item_delete_error');
         }

@@ -233,15 +233,20 @@ class VSProductModel extends VSModelBackend
      * Remove a product. Override method of parent.
      * @param  integer $id - Product id.
      */
-    public function remove($id = 0)
+    public function remove($productId = 0)
     {
-        if (empty($id)) {
+        if (empty($productId)) {
             throw new VSException(__METHOD__ . ' - Id is empty to remove product');
         }
 
-        $product = parent::remove($id);
-        // Delete related products
-        $this->removeObject('Product', $id);
+        $product = parent::remove($productId);
+        // Delete links of related products
+        $this->removeObject('Product', $productId);
+
+        // Delete category links
+        $modelCategory = VSModel::load('Category');
+        $modelCategoryObject = VSModel::load($modelCategory, 'Object');
+        $modelCategoryObject->removeObjects([ $product->getId() => $product ], 'Product');
 
         return $product;
     }

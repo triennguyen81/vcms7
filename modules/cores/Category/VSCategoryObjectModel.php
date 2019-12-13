@@ -16,6 +16,14 @@ class VSCategoryObjectModel extends VSModelBackend
     protected $_primaryKey     = 'categories_objects_id';
     protected $_fieldPrefix    = 'categories_objects_';
 
+    /**
+     * Remove a specified category from an object.
+     *
+     * @param VSEntity|string $object
+     * @param integer $objectId
+     * @param integer $categoryId
+     * @return void
+     */
     public function removeFromItem($object, $objectId = 0, $categoryId = 0)
     {
         if (empty($object) || empty($objectId) || empty($categoryId)) {
@@ -24,11 +32,11 @@ class VSCategoryObjectModel extends VSModelBackend
 
         $moduleName = VSModule::parseName($object);
 
-        $result = $this->massDelete(array(
+        $result = $this->massDelete([
             $this->_fieldPrefix . 'object_type' => $moduleName,
             $this->_fieldPrefix . 'object_id'   => $objectId,
             $this->_fieldPrefix . 'category_id' => $categoryId,
-        ));
+        ]);
 
         if (false === $result) {
             throw new VSException(__METHOD__ . ' - Remove category from item error');
@@ -38,11 +46,11 @@ class VSCategoryObjectModel extends VSModelBackend
     }
 
     /**
-     * Remove all objects has linked category
+     * Remove all category links by specified objects
      * @param  array  $objects List objects
-     * @return boolean         Return true if success, otherwise false
+     * @return boolean         Return TRUE if success, otherwise FALSE
      */
-    public function removeObjects($objects = [])
+    public function removeObjects($objects = [], $objectName = '')
     {
         if (empty($objects)) {
             return false;
@@ -50,17 +58,17 @@ class VSCategoryObjectModel extends VSModelBackend
 
         $object = VSArray::current($objects);
 
-        if (!($object instanceof VSEntity)) {
+        if (!$object instanceof VSEntity) {
             return false;
         }
 
-        $moduleName = VSModule::parseName($object);
+        if(empty($objectName)) $objectName = $object->getModuleName();
 
-        $sql = 'DELETE FROM ' . $this->_tableName . ' WHERE ' .
-        $this->_fieldPrefix . 'object_type=? ' .
-        'AND ' . $this->_fieldPrefix . 'object_id IN (' . VSString::implode(',', VSArray::parseInt( VSArray::keys($objects))) . ')';
+        $sql = 'DELETE FROM ' . $this->_tableName . '
+            WHERE '.$this->_fieldPrefix . 'object_type = ?
+            AND ' . $this->_fieldPrefix . 'object_id IN (' . VSString::implode(',', VSArray::parseInt( VSArray::keys($objects))) . ')';
 
-        return $this->query($sql, [$moduleName]);
+        return $this->query($sql, [$objectName]);
     }
 
     /**

@@ -13,7 +13,7 @@ class VSPaging
 {
     private static $__instance        = null;
     private static $__defaultPageSize = 20;
-    private static $__pagingStyle     = "number";
+    private static $__pagingStyle     = 'number';
     private static $__elements  = [];
     private static $__maxDisplayPage  = 5;
     private static $__checkPage       = true;
@@ -24,6 +24,16 @@ class VSPaging
     private static $__totalPage = 1;
     private static $__totalRows = 0;
     private static $__pageSize = 0;
+
+    public function getEnd() {
+        $end = self::$__currentPage*self::$__pageSize;
+
+        return self::$__totalRows < $end?self::$__totalRows:$end;
+    }
+
+    public function getStart() {
+        return self::$__totalRows > 0?(((self::$__currentPage-1)*self::$__pageSize)+1):0;
+    }
 
     /**
      * Get number of rows in current page
@@ -111,7 +121,7 @@ class VSPaging
         }
 
         self::$__elements['first'] = 1;
-        self::$__elements['dot0']  = "...";
+        self::$__elements['dot0']  = '...';
 
         $pageAfter  = $totalPage - $currentPage;
         $pageBefore = 0;
@@ -124,7 +134,7 @@ class VSPaging
         for ($i = $pageBefore; $i >= 0; $i--) {
             $page = $currentPage - $i;
             if ($page == 0) {
-                echo $currentPage . " - " . $i;
+                echo $currentPage . ' - ' . $i;
             }
 
             self::$__elements[$page] = $page;
@@ -135,7 +145,7 @@ class VSPaging
                 $page                          = $currentPage + $i;
                 self::$__elements[$page] = $page;
             }
-            self::$__elements['dot1'] = "...";
+            self::$__elements['dot1'] = '...';
             self::$__elements['last'] = $totalPage;
             return self::getInstance();;
         }
@@ -201,7 +211,7 @@ class VSPaging
         self::$__totalPage = $totalPage  = intval(floor(($totalRow - 1) / $pageSize) + 1);
         // 301 Redirect to last page if input page larger than total page
         if (self::$__checkPage && $totalPage < $currentPage) {
-            VSRedirect::r301(ltrim($_GET['vs'] . "?page=" . $totalPage,'/'));
+            VSRedirect::r301(ltrim($_GET['vs'] . '?page=' . $totalPage,'/'));
         }
 
         if ($totalPage < 2) {

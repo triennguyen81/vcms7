@@ -35,7 +35,6 @@ class VSProductPublicController extends VSControllerPublic
 
         $this->model         = VSModel::load($this);
         $this->modelCategory = VSModel::load('Category');
-        $this->modelFile     = VSFile::getInstance();
 
         // Load attribute model
         if (VSModule::checkInstall('Attribute') && VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 0)) {
@@ -46,6 +45,36 @@ class VSProductPublicController extends VSControllerPublic
         if (VSSetting::s(VSRequest::vs(0) . '_show_module_breadcrumb', 1)) {
             $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav', ucfirst(VSRequest::vs(0))), VSRequest::vs(0));
         }
+    }
+
+    public function postRemoveCategory() {
+        VSJson::process(function() {
+            $productId = $this->request->post('product_id');
+            $categoryId = $this->request->post('category_id');
+
+            // Owner checking
+            $user = VSUserLoginHandler::check('', true);
+            $modelOwner = VSModel::load($this->model, 'Owner');
+            $modelOwner->check($user, $productId);
+
+            $modelCategoryObject = VSModel::load($this->modelCategory, 'Object');
+            $modelCategoryObject->removeFromItem('Product', $productId, $categoryId);
+        });
+    }
+
+    public function postAddCategory() {
+        VSJson::process(function() {
+            $productId = $this->request->post('product_id');
+            $categoryId = $this->request->post('category_id');
+
+            // Owner checking
+            $user = VSUserLoginHandler::check('', true);
+            $modelOwner = VSModel::load($this->model, 'Owner');
+            $modelOwner->check($user, $productId);
+
+            $modelCategoryObject = VSModel::load($this->modelCategory, 'Object');
+            $modelCategoryObject->addItems([$categoryId], 'Product', $productId);
+        });
     }
 
     /**
@@ -92,13 +121,23 @@ class VSProductPublicController extends VSControllerPublic
         });
     }
 
+    /**
+     * Delete a product
+     *
+     * @return void
+     */
     public function postDelete() {
         VSJson::process(function() {
             // Check login user but throw exception to return to json response 
             VSUserLoginHandler::check('', true);
+            
             $productId = $this->request->post('product_id');
+
             $modelUserProduct = VSModel::load($this->model, 'User');
+            $modelUserProduct->start();
             $product = $modelUserProduct->remove($productId);
+            $modelUserProduct->end();
+            
             $result['message'] = VSString::format(
                 $this->lang->t('product_delete_success', 'Sản phẩm <b>%s</b> (#%d) đã được xóa thành công!'),
                 $product->getTitle(), $product->getId()
@@ -177,7 +216,8 @@ class VSProductPublicController extends VSControllerPublic
 
         $productTypeValue = constant('VSProductType::' . VSString::toUpper($productType));
 
-        // Breadcrumb
+        // View setting
+        $this->view->setTitle($this->lang->t('product_add_title', 'Thêm sản phẩm'));
         $this->view->removeNavByIndex(1);
         $this->view->addNav($this->lang->t('product_nav_mine', 'Sản phẩm của tôi'), 'product/mine');
 
@@ -216,12 +256,21 @@ class VSProductPublicController extends VSControllerPublic
         $user = VSUserLoginHandler::check();
         $modelUserProduct = VSModel::load($this->model, 'User');
 
-        $products = $modelUserProduct->getByUser($user);
+        $limit = $this->request->get('limit');
+        if(empty(intval($limit))) $limit = VSSetting::s('product_mine_limit', 20);
+
+        $products = $modelUserProduct->getByUser($user, [
+            'limit' => $limit
+        ]);
+
         VSFileHandler::requestFeatured('Product', VSArray::keys($products));
 
+        $this->view->setTitle($this->lang->t('product_mime_title', 'Sản phẩm'));
         $this->view->removeNavByIndex(1);
+        
         $this->view->make([
-            'products' => $products
+            'products' => $products,
+            'limit' => $limit
         ]);
     }
 
@@ -260,7 +309,7 @@ class VSProductPublicController extends VSControllerPublic
             $filters['limit']      = VSSetting::s(VSRequest::vs(0) . '_pricerange_limit', 12);
 
             $products    = $this->model->getByPriceRange($range, $filters);
-            $productImgs = $this->modelFile->getRepresentative('Product', array_keys($products));
+            // $productImgs = $this->modelFile->getRepresentative('Product', array_keys($products));
 
             if (VSModule::checkInstall('Attribute')) {
                 $modelAttribute = VSModel::load('Attribute');
@@ -966,7 +1015,7 @@ class VSProductPublicController extends VSControllerPublic
 
             $productIds  = $modelAttributeGroup->getObjectIdsById($attributeSetId, $this);
             $products    = $this->model->getByIds($productIds);
-            $productImgs = $this->modelFile->getRepresentative('Product', VSArray::keys($products));
+            // $productImgs = $this->modelFile->getRepresentative('Product', VSArray::keys($products));
 
             $this->view->render('Product/attribute.group', array(
                 'products'    => $products,
