@@ -8,20 +8,20 @@
  * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
-require_once VS_LIBS_PATH . "BinaryTree/VSBinaryTreeEntity.php";
+require_once VS_LIBS_PATH . 'BinaryTree/VSBinaryTreeEntity.php';
 
 class VSCategoryEntity extends VSBinaryTreeEntity
 {
     private static $__instance = null;
-    private $__children        = array();
+    private $__children        = [];
 
     /**
      * Store custom attributes and theirs values
      * @var array( key => value )
      */
-    private $__attributes = array();
+    private $__attributes = [];
 
-    public function addAttributes($attributes = array())
+    public function addAttributes($attributes = [])
     {
         $this->__attributes = $attributes;
     }
@@ -31,7 +31,7 @@ class VSCategoryEntity extends VSBinaryTreeEntity
         return $this->__attributes;
     }
 
-    public function attribute($key = "")
+    public function attribute($key = '')
     {
         if (empty($key) || !isset($this->__attributes[$key])) {
             return null;
@@ -45,7 +45,7 @@ class VSCategoryEntity extends VSBinaryTreeEntity
         $this->__attributes[$attribute->key()] = $attribute;
     }
 
-    public function addAttributeItem($key = "", $item)
+    public function addAttributeItem($key = '', $item)
     {
         $this->__attributes[$key][$item->getId()] = $item;
     }
@@ -70,7 +70,7 @@ class VSCategoryEntity extends VSBinaryTreeEntity
         $this->__children[$child->getId()] = $child;
     }
 
-    public function setChildren($children = array())
+    public function setChildren($children = [])
     {
         if (VSArray::valid($children) && VSArray::current($children) instanceof VSEntity) {
             $this->__children = $children;
@@ -122,15 +122,15 @@ class VSCategoryEntity extends VSBinaryTreeEntity
         }
     }
 
-    public function setUrl($url = "#")
+    public function setUrl($url = '#')
     {
         if (!$url) {
-            $url = "#";
+            $url = '#';
         }
         $this->__url = $url;
     }
 
-    public function getCategoryTitle($shiftLevel = 0, $levelShiftChar = "---")
+    public function getCategoryTitle($shiftLevel = 0, $levelShiftChar = '---')
     {
         if (empty($this->getTitle()) || $this->isRoot()) {
             return 'Root';
