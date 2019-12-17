@@ -153,7 +153,7 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
 
             $data['code_id'] = $couponCode->getId();
             $data['message'] = VSString::format($logFormat,
-                $user->getName(),
+                null === $user?'Unregistered user':$user->getName(),
                 $lang->t('promotion_coupon_code_type_' . $couponCode->getType(), VSPromotionCouponCodeType::TYPE[$couponCode->getType()]),
                 $couponCode->getCode(),
                 $order->getId()
