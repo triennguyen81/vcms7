@@ -136,10 +136,10 @@ class VSCartEntity
      * Get cart total (not include shipping fee).
      * @return float
      */
-    public function total()
+    public function total($loadCache = false)
     {
         // Calculate total if total is null
-        if ($this->__total == null) {
+        if (!$loadCache || $this->__total == null) {
             $this->calculateTotal();
         }
 
