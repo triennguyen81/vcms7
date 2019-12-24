@@ -481,7 +481,7 @@ class VSOrderModel extends VSModelBackend
     {
         $data = $this->get([], [$this->_fieldPrefix . 'code' => $code]);
         if (empty($data)) {
-            return false;
+            return null;
         }
 
         $order = $this->parseEntity(current($data));

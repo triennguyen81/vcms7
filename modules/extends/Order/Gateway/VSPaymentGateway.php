@@ -13,6 +13,13 @@ class VSPaymentGateway
     public function checkOrder(VSOrderPublicController $controller, $orderCode = '')
     {
         $order = $controller->model->getByCode($orderCode);
+        if(null === $order) {
+            throw new VSException(
+                'Không tìm thấy đơn hàng với mã giao dịch yêu cầu <b>%s</b>',
+                'order_code_not_found'
+            );
+        }
+        
         if ($order->getStatus() != VSOrderStatus::CHECKING_OUT) {
             throw new VSException(
                 'Đơn hàng mà bạn cần truy xuất đã được xử lý',
