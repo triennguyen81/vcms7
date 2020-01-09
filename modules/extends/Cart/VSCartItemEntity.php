@@ -44,19 +44,19 @@ class VSCartItemEntity {
             $this->__discountNote->add('direct', $discount);
         }
 
-        $promotionHandler = VSPromotionHandler::getInstance();
+        //$promotionHandler = VSPromotionHandler::getInstance();
         // Onepay promotion need to wait after finish payment to decide if it's really applied ;(
         // if($promotionHandler->isProductApplyingOnepay($this->__product)) {
         //     $onepayPromotion = $promotionHandler->getOnepay();
         //     $this->__discountNote->add('order_item_discount_onepay', $onepayPromotion->discount($this->__product));
         // }
 
-        if($promotionHandler->isProductApplyingCouponCode($this->__product)) {
+        /*if($promotionHandler->isProductApplyingCouponCode($this->__product)) {
             $promotion = $promotionHandler->getApplyingCouponCodeByProduct($this->__product);
             $this->__discountNote->add('coupon',
                 $promotion->discount($this->__product), $promotion->typeEntity()->getCode()
             );
-        }
+        }*/
 
         return $this->__discountNote;
     }

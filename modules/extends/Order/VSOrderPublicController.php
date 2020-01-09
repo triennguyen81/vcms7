@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Class VSOrderPublicController
  * @category Module
@@ -67,17 +68,27 @@ class VSOrderPublicController extends VSControllerPublic
     public function info()
     {
         // Check user login
+        $user = false;
         $user = $this->checkLogin();
+        $userId = $user->getId();
+
+        //ddd($address);
         // Just in case system not required login to checkout, there will be a previous form submit email
-        $email = $this->request->vs(2);
+        if ($user === false) {
+            $email = $this->request->vs(2);
 
-        if (VSSetting::s('order_info_require_email', 0) == 1
-            && empty($email) && null === $user) {
-            VSAlert::setError($this->lang->t('order_require_email_message', 'Bạn phải nhập vào địa chỉ email trước khi tiến hành thanh toán.'));
-            VSUserLoginHandler::set('return', 'order/info');
-            VSRedirect::to('user/login');
+            if (
+                VSSetting::s('order_info_require_email', 0) == 1
+                && empty($email) && null === $user
+            ) {
+                VSAlert::setError($this->lang->t('order_require_email_message', 'Bạn phải nhập vào địa chỉ email trước khi tiến hành thanh toán.'));
+                VSUserLoginHandler::set('return', 'order/info');
+                VSRedirect::to('user/login');
+            }
+        } else {
+            $modelAddress = VSModel::load('User', 'Address');
+            $addressList = $modelAddress->getByUser($user);
         }
-
         $cart = $this->__loadCart($user);
 
         // Make captcha
@@ -99,6 +110,9 @@ class VSOrderPublicController extends VSControllerPublic
         $this->view->make(array(
             'cart'    => $cart,
             'captcha' => $captchaImg,
+            'addressList' => $addressList,
+            'user' => $user,
+
         ));
     }
 
@@ -278,8 +292,10 @@ class VSOrderPublicController extends VSControllerPublic
         $orderItems = [];
         foreach ($cart->items() as $productId => $item) {
             // Prevent null errors & item has no product
-            if (!$item instanceof VSCartItemEntity
-                || !$item->product() instanceof VSProductEntity) {
+            if (
+                !$item instanceof VSCartItemEntity
+                || !$item->product() instanceof VSProductEntity
+            ) {
                 continue;
             }
 
@@ -395,7 +411,6 @@ class VSOrderPublicController extends VSControllerPublic
             if (null !== $district) {
                 $areas[] = $district->getTitle();
             }
-
         }
 
         if (isset($data['ward'])) {
@@ -403,7 +418,6 @@ class VSOrderPublicController extends VSControllerPublic
             if (null !== $ward) {
                 $areas[] = $ward->getTitle();
             }
-
         }
 
         $areas[] = $data['address'];
@@ -473,9 +487,11 @@ class VSOrderPublicController extends VSControllerPublic
     public function postInfo()
     {
         // Check user login
+
         $user = $this->checkLogin();
         // Get data from post
         $data   = $this->request->post();
+        //ddd($data);
         $errors = [];
         $valid  = [
             'name'  => 'required',
@@ -509,7 +525,7 @@ class VSOrderPublicController extends VSControllerPublic
             if (empty($data['user']['address'])) {
                 $data['user']['address'] = $user->getAddress();
             }
-
+            //ddd($userInfo);
             // Coin using
             $coinUsingAmount = 0;
             if (VSModule::checkInstall('Coin')) {
@@ -903,7 +919,6 @@ class VSOrderPublicController extends VSControllerPublic
             $mail->setSubject($subject);
             $mail->setMessage($message);
             $mail->send();
-
         } catch (VSException $e) {
             $this->model->back();
             VSAlert::setError($e->message());
@@ -974,7 +989,7 @@ class VSOrderPublicController extends VSControllerPublic
     {
 
         $user = $this->checkLogin();
-
+        //ddd($this->request->post());
         try {
             // Payment gateway
             $gatewayName = $this->request->post('gateway');
@@ -985,5 +1000,148 @@ class VSOrderPublicController extends VSControllerPublic
             VSAlert::setError($e->message());
             VSRedirect::to('order/payment');
         }
+    }
+    public function addressSelect()
+    {
+        // Check user login
+        $user = false;
+        $user = $this->checkLogin();
+        //$userId = $user->getId();
+        if ($user === false) {
+            $email = $this->request->vs(2);
+
+            if (
+                VSSetting::s('order_info_require_email', 0) == 1
+                && empty($email) && null === $user
+            ) {
+                VSAlert::setError($this->lang->t('order_require_email_message', 'Bạn phải nhập vào địa chỉ email trước khi tiến hành thanh toán.'));
+                VSUserLoginHandler::set('return', 'order/addressselect');
+                VSRedirect::to('user/login');
+            }
+        } else {
+            $modelAddress = VSModel::load('User', 'Address');
+            $addressList = $modelAddress->getByUser($user);
+        }
+        $cart = $this->__loadCart($user);
+
+        // Make captcha
+        $captchaImg = '';
+        if (empty($user) && VSSetting::s('order_use_captcha', 1)) {
+            $captchaImg = VSCaptcha::create()->imageURL();
+        }
+
+        
+        $this->view->render('Order/address.select', array(
+            'cart'    => $cart,
+            'captcha' => $captchaImg,
+            'addressList' => $addressList,
+            'user' => $user,
+
+        ));
+    }
+    public function postAddressSelect()
+    {
+        $user = $this->checkLogin();
+        $data = $this->request->post();
+        $modelAddress = VSModel::load('User', 'Address');
+        $address = VSUserAddressEntity::getInstance();
+        $addressId = $data['address_id'];
+        if (empty($addressId)) {
+            $data['user_id'] = $user->getId();
+            $addressId = $modelAddress->add($data);
+        }
+        $order['recive_id']=$addressId;
+        VSSession::set('order',$order);
+        VSRedirect::to('order/shipoptionselect');
+    }
+    public function shipOptionSelect(){
+        $user = $this->checkLogin();
+        $modelAddress = VSModel::load('User', 'Address');
+        $order=VSSession::get('order');
+        $recive_id=$order['recive_id'];
+        $cart = $this->__loadCart($user);
+        $billing_id=empty($order['billing_id']) ? $order['recive_id']:$order['billing_id'];
+        //ddd($addressId);
+        $recive = $modelAddress->getItem($recive_id);
+        $billing = $modelAddress->getItem($billing_id);
+        $modelAddress = VSModel::load('User', 'Address');
+        $addressList = $modelAddress->getByUser($user);
+        //ddd($cart);
+        $this->view->render('Order/billing.select', array(
+            'recive' => $recive,
+            'billing' => $billing,
+            'addressList' => $addressList,
+            'cart'=>$cart,
+        ));
+    }
+    public function postChangeAddress(){
+        $order=VSSession::get('order');
+        $data=$this->request->post();
+        if ($data['address_type']=='billing') {
+            $order['billing_id']=$data['address_id'];
+        }
+        if ($data['address_type']=='recive') {
+            $order['recive_id']=$data['address_id'];
+        }
+        
+        VSSession::set('order',$order);
+        VSRedirect::to('order/shipoptionselect');
+    }
+    public function postShipOptionSelect(){
+        $user = $this->checkLogin();
+        $modelAddress = VSModel::load('User', 'Address');
+        $modelOrderAddress=VSModel::load($this->model, 'Address');
+        $orderInfo=VSSession::get('order');
+        //ddd($orderInfo);
+        $billing_id=empty($orderInfo['billing_id']) ? $orderInfo['recive_id']:$orderInfo['billing_id'];
+        $billingAddress= $modelAddress->getItem($billing_id);
+        $reciveAddress=$modelAddress->getItem($orderInfo['recive_id']);
+        $dataBilling=[];
+        foreach ($billingAddress->toArray(true) as $key => $value) {
+            if($key=='fullName') $key='full_name';
+            if($key=='zipCode') $key='zip_code';
+            if($key=='addressInstruction') $key='address_instruction';
+            $dataBilling[$key]=$value;
+        }
+        $dataRecive=[];
+        foreach ($reciveAddress->toArray(true) as $key => $value) {
+            if($key=='fullName') $key='full_name';
+            if($key=='zipCode') $key='zip_code';
+            if($key=='addressInstruction') $key='address_instruction';
+            $dataRecive[$key]=$value;
+        }
+        $data=[];
+        $data['user_id']=$user->getId();
+        $data['name']=$user->getName();
+        $data['email']=$user->getEmail();
+        $data['address']=$user->getAddress();
+        $cart = $this->__loadCart($user);
+        // Build order items' data
+        $data['items'] = $this->__buildOrderItems($cart);
+        // Build order code
+        $data['code']   = $this->__buildCode($data);
+        $data['status'] = VSOrderStatus::CHECKING_OUT;
+        $data['total']  = $cart->total();
+        $data['token'] = VSCookie::system();
+        $this->model->start();
+        $orderId = $this->model->add($data);
+        $dataRecive['order_id']=$orderId;
+        $dataRecive['type']='1';
+        $dataBilling['order_id']=$orderId;
+        $dataBilling['type']='2';
+        $modelOrderAddress->add($dataRecive);
+        $modelOrderAddress->add($dataBilling);
+        $this->modelCart->clear();
+        VSSession::forget('order');
+        $this->model->end();
+        VSRedirect::to('order/paymentselect/'.$orderId);
+    }
+    public function paymentSelect(){
+        $orderId=$this->request->vs(2);
+        $this->view->render('Order/payment.select', array(
+            'recive' => $recive,
+            'billing' => $billing,
+            'addressList' => $addressList,
+        ));
     }
 }

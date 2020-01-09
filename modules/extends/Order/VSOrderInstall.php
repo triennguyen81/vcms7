@@ -32,7 +32,7 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Đơn hàng');
         $this->_setDescription('Module quản lý Đơn đặt hàng');
         $this->_setClass($this);
-        $this->_setVersion('1.6.2'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.6.3'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         $this->_setDependencies('Product','File');
 
@@ -137,6 +137,23 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('orders_products')
                 ->addColumn('cost')->setDecimal()->unsigned()->addComment('Giá gốc')
                 ->addColumn('discount_note')->setText()->addComment('Ghi chú')
+        ->addVersion('1.6.3')
+            ->addTable('order_address')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('order_id')->setInt(11)->unsigned()->notNull()->addComment('Id thành viên')
+                ->addColumn('full_name')->setVarchar(100)->addComment('Tên thành viên')
+                ->addColumn('country')->setVarchar(128)->addComment('Quốc gia')
+                ->addColumn('phone')->setVarchar(30)->addComment('Số điện thoại')
+                ->addColumn('address')->setVarchar(128)->addComment('địa chỉ đường, số nhà')
+                ->addColumn('address_2')->setVarchar(128)->addComment('Địa chỉ')
+                ->addColumn('province')->setVarchar(100)->addComment('Tên Tỉnh thành')
+                ->addColumn('city')->setVarchar(100)->addComment('Tên Tp/Quận/Huyện')
+                ->addColumn('zip_code')->setVarchar(11)->addComment('Mã bưu điện')
+                ->addColumn('instruction')->setVarchar(250)->addComment('chỉ dẫn tìm địa chỉ')
+                ->addColumn('security_code')->setVarchar(11)->addComment('mã bảo mật tòa nhà')
+                ->addColumn('receive_sat')->setTinyInt(1)->defaultValue(0)->addComment('Nhận hàng vào thứ 7')
+                ->addColumn('receive_sun')->setTinyInt(1)->defaultValue(0)->addComment('Nhận hàng vào chủ nhật')
+                ->addForeignKey('order_id', 'id', 'orders')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addIndex('order_id')
         ;
         parent::_init();
     }
