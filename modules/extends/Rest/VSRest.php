@@ -5,7 +5,7 @@ class VSRest {
         // Compile log data
         $logData = array(
             'code' => intval($data['code']),
-            'called_path' => VSString::removeFirst(VSRequest::vs(),"/"),
+            'called_path' => VSString::removeFirst(VSRequest::vs(),'/'),
             'message' => $data['log'],
             'address' => VSRequest::post('website'),
             'ip_address' => $_SERVER['HTTP_X_REAL_IP']
@@ -13,8 +13,8 @@ class VSRest {
 
         unset($data['log']);
 
-        $model = VSModel::load("Rest");
-        $modelLog = VSModel::load($model,"RestLog");
+        $model = VSModel::load('Rest');
+        $modelLog = VSModel::load($model,'RestLog');
         $modelLog->add($logData);
 
         VSJson::response($data);

@@ -27,11 +27,11 @@ class VSRestInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Rest");
-        $this->_setDescription("Module quản lý hệ thống REST.");
+        $this->_setTitle('Rest');
+        $this->_setDescription('Module quản lý hệ thống REST.');
         $this->_setClass($this);
-        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.4"); // Compatible version of CMS
+        $this->_setVersion('1.0'); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion('7.4'); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
         // $this->_setDependencies('Language');
         parent::__construct();
@@ -44,7 +44,7 @@ class VSRestInstall extends VSInstaller implements VSInstallerInterface
         // Adding settings
 
         // Table schema
-        $this->_installerData->addVersion("1.0")
+        $this->_installerData->addVersion('1.0')
         /**
          * Table store REST account. One rest account will have API key and name.
          */

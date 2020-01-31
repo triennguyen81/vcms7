@@ -8,7 +8,7 @@
  * @version 1.0
  */
 
-require_once __DIR__.DS."VSRest.php";
+require_once __DIR__.DS.'VSRest.php';
 
 class VSRestPublicController extends VSControllerPublic
 {
@@ -35,24 +35,24 @@ class VSRestPublicController extends VSControllerPublic
         $this->__run();
     }
 
-    private function __getRestController($module = "")
+    private function __getRestController($module = '')
     {
         if (empty($module)) {
-            throw new VSException(__METHOD__." - Rest module is empty");
+            throw new VSException(__METHOD__.' - Rest module is empty');
         }
 
-        $path       = VS_MODULES_PATH . "rest" . DS;
+        $path       = VS_MODULES_PATH . 'rest' . DS;
         $moduleName = ucfirst($module);
         $class      = VS . $moduleName . CONTROLLER;
 
         $restModulePath = $path . $moduleName . DS . $class . PHP_EXT;
         if(!VSFile::exists($restModulePath)) {
-            throw new VSException(__METHOD__." - Rest file not found: ".$restModulePath);
+            throw new VSException(__METHOD__.' - Rest file not found: '.$restModulePath);
         }
 
         require_once $restModulePath;
         if(!class_exists($class)) {
-            throw new VSException(__METHOD__." - Rest class does not exists: ".$class);
+            throw new VSException(__METHOD__.' - Rest class does not exists: '.$class);
         }
 
         $controller = new $class;
@@ -66,7 +66,7 @@ class VSRestPublicController extends VSControllerPublic
      */
     private function __getAction() {
         if(empty($this->request->vs(2))) {
-            throw new VSException(__METHOD__." - Empty method");
+            throw new VSException(__METHOD__.' - Empty method');
         }
 
         $actionName = $this->request->vs(2);
@@ -85,15 +85,15 @@ class VSRestPublicController extends VSControllerPublic
             $restController = $this->__getRestController($moduleName);
             $action = $this->__getAction();
             if(!method_exists($restController, $action)) {
-                throw new VSException(__METHOD__." - Rest method does not exist");
+                throw new VSException(__METHOD__.' - Rest method does not exist');
             }
         }
-        catch(VSException $e) {
+        catch(VSException $e) {ddd($e->message());
             // Need to do REST log here
             $result = array(
                 'status' => false,
                 'code' => 101,
-                'message' => "Bad request: Unsupported method",
+                'message' => 'Bad request: Unsupported method',
                 'log' => $e->message(),
                 'data' => null
             );
