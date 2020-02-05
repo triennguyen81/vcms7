@@ -228,14 +228,13 @@ class VSArticleBackendController extends VSControllerBackend
     public function create()
     {
         $categories = [];
-
         if (VSSetting::s(VSRequest::vs(0) . '_show_categories', 1)) {
             $categories = $this->modelCategory->getByModule($this->request->vs(0));
         }
 
-        $this->view->render('Article/form', array(
+        $this->view->render('Article/form', [
             'categories' => $categories,
-        ));
+        ]);
     }
 
     public function index()

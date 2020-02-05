@@ -87,16 +87,25 @@ class VSAttributeBackendController extends VSControllerBackend
      */
     public function createGroup()
     {
+        // Getting list of modules real and virtual
         $modelModule  = VSModel::load('Module');
         $modelVirtual = VSModel::load('Virtual');
 
+        // Get list of categories
+        $categories = [];
+        if (VSSetting::s(VSRequest::vs(0) . '_show_categories', 1)) {
+            $modelCategory = VSModel::load('Category');
+            $categories = $modelCategory->getByModule('Product');
+        }
+
         $this->view->addNav($this->lang->t('attribute_add_group_title', 'Thêm nhóm thuộc tính'));
 
-        $this->view->render('Attribute/form.group', array(
+        $this->view->render('Attribute/form.group', [
             'attributes' => $this->model->getAll(['unlimit' => true]),
             'modules'    => $modelModule->getPublic(),
             'virtuals'   => $modelVirtual->getAll(true, true),
-        ));
+            'categories' => $categories
+        ]);
     }
 
     private function __checkRequestId()
@@ -320,6 +329,13 @@ class VSAttributeBackendController extends VSControllerBackend
         $modelModule  = VSModel::load('Module');
         $modelVirtual = VSModel::load('Virtual');
 
+        // Get list of categories
+        $categories = [];
+        if (VSSetting::s(VSRequest::vs(0) . '_show_categories', 1)) {
+            $modelCategory = VSModel::load('Category');
+            $categories = $modelCategory->getByModule('Product');
+        }
+
         $this->view->addNav($this->lang->t('attribute_group_title', 'Nhóm thuộc tính'), 'attribute/group');
         $this->view->addNav($this->lang->t('attribute_group_edit_title', 'Sửa nhóm thuộc tính') . ' ' . $group->getTitle());
         $this->view->render('Attribute/form.group', array(
@@ -328,6 +344,7 @@ class VSAttributeBackendController extends VSControllerBackend
             'attributes' => $this->model->getAll(['unlimit' => true]),
             'modules'    => $modelModule->getAll(false),
             'virtuals'   => $modelVirtual->all(),
+            'categories' => $categories
         ));
     }
 

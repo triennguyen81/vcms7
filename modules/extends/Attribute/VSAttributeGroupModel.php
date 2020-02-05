@@ -20,6 +20,8 @@ class VSAttributeGroupModel extends VSModelBackend
     protected $_tableObject  = TABLE_PREFIX . 'attribute_groups_objects';
     protected $_prefixObject = 'attribute_groups_objects_';
 
+    protected $_useCategory = true;
+
     /**
      * Store retrieved attribute group already loaded for object.
      * @var array

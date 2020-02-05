@@ -22,21 +22,86 @@
         </div>
         <div class="box-body">
             <div class="row">
-                <div class="col-md-5">
+                <div class="col-md-8">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="attribute_title">{% lang attribute_title = 'Tiêu đề' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
+                                <input type="text" class="form-control inputSlug" name="title" value="{{ group.getTitle }}">
+                                <p class="help-block">Tiêu đề nhóm thuộc tính. Ví dụ: Laptop, HDD, RAM...</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="attribute_key">{% lang attribute_key = 'Khoá' %}</label>
+                                <input type="text" class="form-control returnSlug" name="key" value="{{ group.getKey }}">
+                                <p class="help-block">Dành để dễ nhớ cho việc truy xuất dữ liệu nhóm.</p>
+                            </div>
+                        </div>
+                    </div>
                     <div class="form-group">
-                        <label for="attribute_title">{% lang attribute_title = 'Tiêu đề' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
-                        <input type="text" class="form-control inputSlug" name="title" value="{{ group.getTitle }}">
-                        <p class="help-block">Tiêu đề nhóm thuộc tính. Ví dụ: Laptop, HDD, RAM...</p>
+                        <label>{% lang attribute_group_create_child = 'Tạo nhóm con' %}</label>
+                        <div id="children-container" class="row">
+                            {% for childGroup in groups %}
+                            <div class="col-md-5 child-item">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <input value="{{ childGroup.getTitle }}" {% if childGroup.getId %}data-id="{{ childGroup.getId }}" data-field="title" class="form-control group-autosave"{% else %}name="child_title[]" class="form-control"{% endif %} type="text" placeholder="Tiêu đề" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <input value="{{ childGroup.getKey }}" {% if childGroup.getId %}data-id="{{ childGroup.getId }}" data-field="key" class="form-control group-autosave"{% else %}name="child_key[]" class="form-control"{% endif %} type="text" placeholder="Khoá" />
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            <div class="col-md-5 child-item">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <input name="child_title[]" class="form-control" type="text" placeholder="Tiêu đề" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <input name="child_key[]" class="form-control" type="text" placeholder="Khoá" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-1"><button id="add-child" type="button" class="btn btn-default"><i class="fa fa-plus"></i></button></div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>{% lang attribute_group_select_module = 'Chọn module' %}</label>
+                        <p class="help-block">{% lang attribute_module_help = 'Chọn module sử dụng nhóm thuộc tính này. Lưu ý: chỉ những module được kích hoạt cho public mới xuất hiện ở đây.' %}</p>
+                        <div class="row">
+                            {% if modules is empty and virtuals is empty %}
+                            <div class="col-md-12">
+                                <div class="callout callout-danger">
+                                    <h4>{% lang attribute_no_module = 'Không có module nào để áp dụng nhóm thuộc tính' %}</h4>
+                                    <p>{% lang attribute_no_module_hint = "Các module áp dụng phải được <strong>kích hoạt public</strong> đối với <a href='%s%s?vs=module' target='_blank'>module gốc</a> và <strong>trạng thái kích hoạt</strong> đối với <a href='%s%s?vs=virtual' target='_blank'>module ảo</a>" BASE_URL BASE_ADMIN BASE_URL BASE_ADMIN %}.</p>
+                                </div>
+                            </div>
+                            {% else %}
+                                {% for module in modules %}
+                                <div class="col-md-3">
+                                    <div class="checkbox">
+                                        <label>
+                                            <input{{ group.hasModuleClass(module.getClass)?' checked':'' }} name="modules[]" value="{{ module.getClass }}" type="checkbox" {% if group.getId %}data-id="{{ group.getId }}" class="minimal module-autosave"{% else %}class="minimal"{% endif %} /> {{ module.getTitle }}
+                                        </label>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                                {% for module in virtuals %}
+                                <div class="col-md-3">
+                                    <div class="checkbox">
+                                        <label>
+                                            <input{{ group.hasModuleClass(module.getClass)?' checked':'' }}  name="modules[]" value="{{ module.getClass }}" type="checkbox" {% if group.getId %}data-id="{{ group.getId }}" class="minimal module-autosave"{% else %}class="minimal"{% endif %} /> {{ module.getName }}
+                                        </label>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
                     </div>
                 </div>
-                <div class="col-md-5">
-                    <div class="form-group">
-                        <label for="attribute_key">{% lang attribute_key = 'Khoá' %}</label>
-                        <input type="text" class="form-control returnSlug" name="key" value="{{ group.getKey }}">
-                        <p class="help-block">Dành để dễ nhớ cho việc truy xuất dữ liệu nhóm.</p>
-                    </div>
-                </div>
-                <div class="col-md-2">
+                <div class="col-md-4">
                     <div class="form-group">
                         <label class="no-margin">{% lang global_status = 'Trạng thái' %}</label>
                         <div class="radio">
@@ -50,34 +115,14 @@
                             </label>
                         </div>
                     </div>
-                </div>
-            </div>
-            <div class="form-group">
-                <label>{% lang attribute_group_create_child = 'Tạo nhóm con' %}</label>
-                <div id="children-container" class="row">
-                    {% for childGroup in groups %}
-                    <div class="col-md-5 child-item">
-                        <div class="row">
-                            <div class="col-md-6">
-                                <input value="{{ childGroup.getTitle }}" {% if childGroup.getId %}data-id="{{ childGroup.getId }}" data-field="title" class="form-control group-autosave"{% else %}name="child_title[]" class="form-control"{% endif %} type="text" placeholder="Tiêu đề" />
-                            </div>
-                            <div class="col-md-6">
-                                <input value="{{ childGroup.getKey }}" {% if childGroup.getId %}data-id="{{ childGroup.getId }}" data-field="key" class="form-control group-autosave"{% else %}name="child_key[]" class="form-control"{% endif %} type="text" placeholder="Khoá" />
-                            </div>
-                        </div>
+                    {% if SETTING.s('attribute_group_show_categories', 0) %}
+                    <div class="form-group">
+                        <label>{% lang article_categories_id = 'Danh mục' %}</label>
+                        {% set categoryPrefix = 'attribute_groups_' %}
+                        {% set data = group %}
+                        {% include 'Category/checklist.tpl' %}
                     </div>
-                    {% endfor %}
-                    <div class="col-md-5 child-item">
-                        <div class="row">
-                            <div class="col-md-6">
-                                <input name="child_title[]" class="form-control" type="text" placeholder="Tiêu đề" />
-                            </div>
-                            <div class="col-md-6">
-                                <input name="child_key[]" class="form-control" type="text" placeholder="Khoá" />
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-1"><button id="add-child" type="button" class="btn btn-default"><i class="fa fa-plus"></i></button></div>
+                    {% endif %}
                 </div>
             </div>
             <div class="form-group">
@@ -94,45 +139,12 @@
                 {% endfor %}
                 </div>
             </div>
-            <div class="form-group">
-                <label>{% lang attribute_group_select_module = 'Chọn module' %}</label>
-                <p class="help-block">{% lang attribute_module_help = 'Chọn module sử dụng nhóm thuộc tính này. Lưu ý: chỉ những module được kích hoạt cho public mới xuất hiện ở đây.' %}</p>
-                <div class="row">
-                    {% if modules is empty and virtuals is empty %}
-                    <div class="col-md-12">
-                        <div class="callout callout-danger">
-                            <h4>{% lang attribute_no_module = 'Không có module nào để áp dụng nhóm thuộc tính' %}</h4>
-                            <p>{% lang attribute_no_module_hint = "Các module áp dụng phải được <strong>kích hoạt public</strong> đối với <a href='%s%s?vs=module' target='_blank'>module gốc</a> và <strong>trạng thái kích hoạt</strong> đối với <a href='%s%s?vs=virtual' target='_blank'>module ảo</a>" BASE_URL BASE_ADMIN BASE_URL BASE_ADMIN %}.</p>
-                        </div>
-                    </div>
-                    {% else %}
-                        {% for module in modules %}
-                        <div class="col-md-3">
-                            <div class="checkbox">
-                                <label>
-                                    <input{{ group.hasModuleClass(module.getClass)?' checked':'' }} name="modules[]" value="{{ module.getClass }}" type="checkbox" {% if group.getId %}data-id="{{ group.getId }}" class="minimal module-autosave"{% else %}class="minimal"{% endif %} /> {{ module.getTitle }}
-                                </label>
-                            </div>
-                        </div>
-                        {% endfor %}
-                        {% for module in virtuals %}
-                        <div class="col-md-3">
-                            <div class="checkbox">
-                                <label>
-                                    <input{{ group.hasModuleClass(module.getClass)?' checked':'' }}  name="modules[]" value="{{ module.getClass }}" type="checkbox" {% if group.getId %}data-id="{{ group.getId }}" class="minimal module-autosave"{% else %}class="minimal"{% endif %} /> {{ module.getName }}
-                                </label>
-                            </div>
-                        </div>
-                        {% endfor %}
-                    {% endif %}
-                </div>
-            </div>
         </div><!-- .box-body -->
         <div class="box-footer">
-            <button type="submit" class="btn btn-primary">{% lang attribute_save = 'Lưu' %}</button>
-            {% if group.getId %}
-                <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}group'">{% lang attribute_cancel = 'Bỏ qua' %}</button>
-            {% endif %}
+            <div class="btn-group pull-right">
+                <a href="{{ MODULE_URL }}group" class="btn btn-default"><i class="fa fa-reply"></i> {% lang attribute_cancel = 'Bỏ qua' %}</a>
+                <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang attribute_save = 'Lưu' %}</button>
+            </div>
         </div><!-- .box-footer-->
     </div><!-- .box-info -->
     </form>

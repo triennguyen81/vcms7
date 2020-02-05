@@ -108,9 +108,12 @@ trait VSCategoryModelTrait
 
     /**
      * Getting all categories of a module.
-     * @return array - all categories entity of module
+     *
+     * @param mixed $moduleName String name of module or object to identify module.
+     * @param boolean $getDisable
+     * @return array
      */
-    public function getByModule($arg = null, $getDisable = false)
+    public function getByModule($arg = null, $getDisable = false):array
     {
         if (empty($arg)) {
             throw new VSException('Argument must be specified to get categories');

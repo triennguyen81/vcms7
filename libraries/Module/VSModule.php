@@ -33,22 +33,24 @@ class VSModule extends VSModelBackend
 
     private static $__instance = null;
 
-    public function getByClass($className = '')
+    /**
+     * Get a module by specified class name.
+     *
+     * @param string $className
+     * @return VSModuleEntity|null
+     */
+    public function getByClass($className = ''):?VSModuleEntity
     {
         if (empty($className)) {
             throw new VSException(__METHOD__ . ' - Class name cannot be empty');
         }
 
-        $data = $this->get(array(), array($this->_fieldPrefix . 'class' => $className));
+        $data = $this->first([], [$this->_fieldPrefix . 'class' => $className]);
         if (empty($data)) {
-            return false;
+            return null;
         }
 
-        $module = $this->parseEntity(current($data));
-
-        $this->_items[$module->getId()] = $module;
-
-        return $module;
+        return $this->parseEntity($data);
     }
 
     /**
@@ -85,24 +87,19 @@ class VSModule extends VSModelBackend
      * Parse an object or class name to module name.
      * @return string - Module name.
      */
-    public static function parseName($object)
+    public static function parseName($object):string
     {
-        // Identify class name
-        if (is_object($object)) {
-            $className = get_class($object);
-        } else {
-            $className = $object;
-        }
-
-        return self::parse($className);
+        return self::parse(
+            is_object($object)?get_class($object):$object
+        );
     }
 
     /**
      * Parse a class name to module name.
-     * @param  $className (string) - name of class to parse to module name.
+     * @param  string $className - name of class to parse to module name.
      * @return string - Module name.
      */
-    public static function parse($className = '', $forceBackend = false)
+    public static function parse($className = ''):string
     {
         return VSString::ucFirst(VSString::replace($className, [
             VS,
@@ -111,8 +108,8 @@ class VSModule extends VSModelBackend
             FRONTEND,
             CONTROLLER,
             MODEL,
-            ENTITY])
-        );
+            ENTITY
+        ]));
     }
 
     /**

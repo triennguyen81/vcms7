@@ -79,6 +79,11 @@ class VSModelBackend extends VSModel
     /**
      * Add data to table.
      * @param array $data
+     * @param array $options {
+     *      Optional. Some options to control adding process.
+     * 
+     *      @type bool add_file - Add file in this process or not. If parameters is not set default value is TRUE.
+     * }
      * @return integer - Id of data added to table.
      * @throws VSException
      */
@@ -142,7 +147,9 @@ class VSModelBackend extends VSModel
         }
 
         $this->__saveAttribute($itemId, $data);
-
+        // Cache added item
+        $this->_items[$itemId] = $this->_entity;
+        
         return $itemId;
     }
 
@@ -158,11 +165,11 @@ class VSModelBackend extends VSModel
 
         $attributeGroupId    = $data['attribute_group_select'];
         $modelAttribute      = VSModel::load('Attribute', '', true);
-        $attributeGroupModel = VSModel::load($modelAttribute, 'AttributeGroup', true);
+        $modelAttributeGroup = VSModel::load($modelAttribute, 'AttributeGroup', true);
         $modelAttributeItem  = VSModel::load($modelAttribute, 'AttributeItem');
 
         // Link product to group
-        $attributeGroupModel->addObject($attributeGroupId, $item);
+        $modelAttributeGroup->addObject($attributeGroupId, $item);
         // Get attributes of selected group
         $attributes = $modelAttribute->getByGroupId($attributeGroupId);
 
