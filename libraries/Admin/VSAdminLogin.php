@@ -35,7 +35,14 @@ class VSAdminLogin extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function validate($adminId = 0, $token = "")
+    /**
+     * Validate admin login.
+     *
+     * @param integer $adminId
+     * @param string $token
+     * @return boolean
+     */
+    public function validate($adminId = 0, $token = ''):bool
     {
         if (empty($adminId) || empty($token)) {
             return false;
@@ -43,14 +50,14 @@ class VSAdminLogin extends VSModelBackend
 
         $adminId = intval($adminId);
 
-        $data = $this->get(array(), array($this->_fieldPrefix . 'admin_id' => $adminId),
+        $data = $this->get([], [ $this->_fieldPrefix . 'admin_id' => $adminId ],
             'ORDER BY ' . $this->_primaryKey . ' DESC');
         // No record for logged in data
         if (empty($data)) {
             return false;
         }
 
-        $login = $this->parseEntity(current($data));
+        $login = $this->parseEntity(VSArray::first($data));
 
         if (VSPassword::verify($token, $login->getToken())) return true;
 
@@ -58,12 +65,18 @@ class VSAdminLogin extends VSModelBackend
         return false;
     }
 
-    public function removeLogin($adminId = 0)
+    /**
+     * Remove all login session of specified admin id.
+     *
+     * @param integer $adminId
+     * @return void
+     */
+    public function removeLogin($adminId = 0):void
     {
-        if (is_null($adminId)) {
+        if (null === $adminId) {
             return;
         }
 
-        $this->massDelete(array($this->_fieldPrefix . 'admin_id' => intval($adminId)));
+        $this->massDelete([$this->_fieldPrefix . 'admin_id' => intval($adminId)]);
     }
 }

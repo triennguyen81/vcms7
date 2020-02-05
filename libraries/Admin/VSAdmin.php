@@ -39,11 +39,6 @@ class VSAdmin extends VSModelBackend
      * @var VSAdminEntity or null
      */
     private $_authenticated = null;
-    /**
-     * Login model.
-     * @var VSAdminLogin
-     */
-    public $login;
 
     /**
      * Clear all cookie and session related to login.
@@ -168,8 +163,10 @@ class VSAdmin extends VSModelBackend
     /**
      * Load current authenticated login admin data.
      * Loaded admin will be stored in $this->_authenticated.
+     * @param $adminId
+     * @return void
      */
-    private function __loadAdmin($adminId)
+    private function __loadAdmin($adminId):void
     {
         $this->_authenticated = $this->getItem($adminId);
         VSFileHandler::requestFeatured('Admin', [ $adminId ]);
@@ -182,8 +179,10 @@ class VSAdmin extends VSModelBackend
      * Authenticate if admin login session is valid.
      * @return boolean - result true or false.
      */
-    public function authenticate()
+    public function authenticate():bool
     {
+        // Check if remember have been flagged
+        // If not get admin login from session
         $remember = VSCookie::get('admin_login_remember');
         if (!empty($remember)) {
             $adminId = VSCookie::get('admin_id');
@@ -193,7 +192,8 @@ class VSAdmin extends VSModelBackend
             $token   = VSSession::get('admin_login_token');
         }
 
-        $result = $this->login->validate($adminId, $token);
+        // Validate login token
+        $result = VSAdminLogin::getInstance()->validate($adminId, $token);
         if (false === $result) {
             $this->clearSession();
             return false;
@@ -237,10 +237,5 @@ class VSAdmin extends VSModelBackend
         parent::__construct();
 
         $this->_entity = VSEntity::getInstance()->load($this);
-        // Only load login if this is exactly VSAdmin
-        if (get_class($this) == 'VSAdmin') {
-            $this->login = VSModel::load($this, 'Login');
-        }
-
     }
 }

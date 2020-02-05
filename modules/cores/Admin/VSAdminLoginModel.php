@@ -43,10 +43,10 @@ class VSAdminLoginModel extends VSAdminLogin
         $adminId   = intval($adminId);
         $hashToken = VSPassword::hash($token);
 
-        $this->add(array(
+        $this->add([
             'admin_id' => $adminId,
             'token'    => $hashToken,
-        ));
+        ]);
 
         return true;
     }
