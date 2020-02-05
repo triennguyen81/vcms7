@@ -30,7 +30,7 @@ class VSCaptcha
      * @param  string $code - Captcha code.
      * @return boolean
      */
-    public static function verify($code = "") {
+    public static function verify($code = '') {
         if(!CAPTCHA) return true;
 
         $captchaData = VSSession::get('captcha');
