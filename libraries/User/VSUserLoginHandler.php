@@ -1,6 +1,7 @@
 <?php
 /**
  * Class VSUserLoginHandler
+ * Handling data and state of login process.
  * @category Library
  * @package User
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
@@ -10,14 +11,102 @@
 
 class VSUserLoginHandler
 {
-    const SESSION_KEY       = 'user_login';
-    const LOGIN_SUCCESS_KEY = 'user_login_success';
-
     private static $__instance = null;
 
+    /**
+     * Key to store session of login data
+     */
+    const SESSION_KEY       = 'user_login';
+
+    /**
+     * Key to store login state of user success or not
+     */
+    const LOGIN_SUCCESS_KEY = 'user_login_success';
+
+    /**
+     * Input login data from user
+     *
+     * @var array
+     */
     private $__data      = ['is_error' => false];
+
+    /**
+     * Flag success login state
+     *
+     * @var boolean
+     */
     private $__isSuccess = false;
+
+    /**
+     * Login user entity
+     *
+     * @var VSUserEntity|null
+     */
     private $__user      = null;
+
+    /**
+     * Create user login session.
+     *
+     * @param integer $userId
+     * @param boolean $remember Flag to save login by cookie or session
+     * @return bool
+     * @throws VSException
+     */
+    public static function createLogin($userId = 0, $remember = false):bool
+    {
+        if (empty($userId)) {
+            throw new VSException('Không xác định được id tài khoản', 'user_id_empty');
+        }
+
+        // Login by session, not remember login
+        if (false === $remember) {
+            VSUser::saveSession('id', $userId);
+            VSUser::destroyCookie('remember');
+
+            return true;
+        }
+
+        
+        VSUser::saveCookie('id', $userId);
+        VSUser::saveCookie('remember', true);
+        
+        return true;
+    }
+
+    public static function removeLoggedIn() {
+        VSUser::destroySession();
+        VSUser::destroyCookie();
+    }
+
+    /**
+     * Get logged in user entity
+     *
+     * @return VSUserEntity|null
+     */
+    public static function getLoggedIn():?VSUserEntity {
+        // Check if remember have been flagged
+        // If not get admin login from session
+        $remember = VSUser::getCookie('remember');
+        if (!empty($remember)) {
+            $userId = VSUser::getCookie('id');
+            // $token   = VSCookie::get('admin_login_token');
+        } else {
+            $userId = VSUser::getSession('id');
+            // $token   = VSSession::get('admin_login_token');
+        }
+
+        if (empty($userId)) {
+            return null;
+        }
+
+        try {
+            $modelUser = VSModel::load('User');
+            return $modelUser->getItem($userId);
+        } catch (VSException $e) {
+            VSUser::destroyCookie();
+            return null;
+        }
+    }
 
     public static function getUser()
     {
@@ -36,8 +125,7 @@ class VSUserLoginHandler
         $instance = self::getInstance();
 
         if (null === $instance->__user) {
-            $modelUser        = VSModel::load('User');
-            $instance->__user = $modelUser->getLoggedIn();
+            $instance->__user = self::getLoggedIn();
         }
 
         return null !== $instance->__user;
@@ -63,8 +151,7 @@ class VSUserLoginHandler
 
     public static function check($errorMessage = '', $throwError = false)
     {
-        $modelUser = VSModel::load('User');
-        $user      = $modelUser->getLoggedIn();
+        $user = self::getLoggedIn();
         if (null !== $user) {
             return $user;
         }
@@ -124,7 +211,12 @@ class VSUserLoginHandler
         return $instance;
     }
 
-    public static function flagError()
+    /**
+     * Flag error state of login proccess.
+     *
+     * @return self
+     */
+    public static function flagError():self
     {
         $instance                     = self::getInstance();
         $instance->__data['is_error'] = true;

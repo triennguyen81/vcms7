@@ -10,6 +10,20 @@
 
 class VSUser {
     const DATA_KEY = 'user_';
+    const COOKIE_LIFE_TIME = 43200; // One month
+
+    public static function destroyCookie() {
+        VSCookie::destroy(self::DATA_KEY.'id');
+        VSCookie::destroy(self::DATA_KEY.'remember');
+    }
+
+    public static function getCookie($key = '') {
+        return VSCookie::get(self::DATA_KEY.$key);
+    }
+
+    public static function saveCookie($key = '', $value = '') {
+        VSCookie::set(self::DATA_KEY.$key, $value, self::COOKIE_LIFE_TIME);
+    }
 
     public function destroySession() {
         VSSession::forget(self::DATA_KEY.'id');

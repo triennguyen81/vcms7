@@ -320,7 +320,7 @@ class VSUserPublicController extends VSControllerPublic
      */
     public function index()
     {
-        $userLoggedIn = $this->__checkLogin();
+        VSUserLoginHandler::check();
 
         if (empty(VSSetting::s('user_use_index', 1))) {
             // Some site don't use index page and use account page instead
@@ -340,8 +340,7 @@ class VSUserPublicController extends VSControllerPublic
         // Login return URL
         $loginReturnURL = VSUserLoginHandler::get('return');
         // If user already login, redirect to user control panel
-        $user = $this->model->getLoggedIn();
-        if ($user instanceof VSUserEntity) {
+        if (VSUserLoginHandler::isLoggedIn()) {
             VSUserLoginHandler::flush();
 
             if (empty($loginReturnURL)) {
@@ -998,7 +997,7 @@ class VSUserPublicController extends VSControllerPublic
     public function logout()
     {
         $to = $this->request->get('to');
-        $this->model->removeLoggedIn();
+        VSUserLoginHandler::removeLoggedIn();
 
         // Logout event triggering
         VSEvent::trigger('user/logout');

@@ -435,7 +435,14 @@ class VSUserModel extends VSModelBackend
         return $this->count($where);
     }
 
-    public function getByEmail($email, $isActive = false)
+    /**
+     * Get a user by specified email.
+     *
+     * @param string $email
+     * @param boolean $isActive
+     * @return VSUserEntity|null
+     */
+    public function getByEmail($email = '', $isActive = false):?VSUserEntity
     {
         if (empty(trim($email))) {
             return null;
@@ -458,12 +465,14 @@ class VSUserModel extends VSModelBackend
 
     /**
      * Login an user.
-     * @param  array  $data - Input login data.
+     *
+     * @param array $data
+     * @return VSUserEntity
+     * @throws VSException
      */
-    public function login($data = [])
+    public function login($data = []):VSUserEntity
     {
         // Get user by email
-        //ddd($data);
         $user = $this->getByEmail($data['email']);
         if (null === $user) {
             throw new VSException(
@@ -471,7 +480,7 @@ class VSUserModel extends VSModelBackend
                 'user_login_error_email_not_exist'
             );
         }
-        //echo "<pre>";print_r($data);echo"</pre>";exit();
+
         if (!$user->getStatus()) {
             throw new VSException(
                 'Tài khoản của bạn đang bị vô hiệu hóa, vui lòng liên hệ với quản trị website để kích hoạt lại.',
@@ -485,60 +494,12 @@ class VSUserModel extends VSModelBackend
                 'user_login_wrong_password'
             );
         }
-        $remember = false;
-        if (!empty($data['remember'])) {
-            $remember = true;
-        }
-        $this->createLoggedInSession($user->getId(),$remember);
+
+        // Check if user want to remember login
+        $remember = !empty($data['remember'])?true:false;
+        // Creat login session by user id 
+        VSUserLoginHandler::createLogin($user->getId(), $remember);
 
         return $user;
     }
-
-    public function createLoggedInSession($userId = 0, $remember=false)
-    {
-        if (empty($userId)) {
-            throw new VSException('Không xác định được id tài khoản', 'user_id_empty');
-        }
-
-        if (false === $remember) {
-            VSUser::saveSession('users_id', $userId);
-            VSCookie::destroy('users_login_remember');
-
-            return true;
-        }
-
-        VSCookie::set('users_id', $userId, 60 * 24 * 30); // One month
-        VSCookie::set('users_login_remember', true, 60 * 24 * 30); // One month
-        //echo ($userId = VSCookie::get($this->_primaryKey));exit;
-        return true;
-    }
-
-    public function getLoggedIn()
-    {
-        $userId = VSUser::getSession('users_id');
-
-        if (empty($userId)) {
-            $userId = VSCookie::get($this->_primaryKey);
-        }
-
-        if (empty($userId)) {
-            return null;
-        }
-
-        try {
-            return $this->getItem($userId);
-        } catch (VSException $e) {
-            $this->removeLoggedIn();
-            return null;
-        }
-    }
-
-    public function removeLoggedIn()
-    {
-        VSUser::destroySession();
-        VSCookie::destroy('users_id');
-        VSCookie::destroy('users_login_remember');
-    }
-    
-
 }
