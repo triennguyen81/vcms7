@@ -83,9 +83,11 @@
                 <input type="checkbox" id="status" name="status" class="minimal" value="1" {% if not data or admin.getStatus %} checked {% endif %}> {% lang admin_active = 'Kích hoạt' %}
             </div>
         </div>
+        {% if not SETTING.s('admin_public_profile_use_tab', 0) %}
         <div class="form-group">
             {% fileinput 'Profile' = admin.profile.getId group='image' %}
         </div>
+        {% endif %}
     </div>
 </div>
 {% if groups is not empty and ADMIN.hasPermission('permission/group') %}

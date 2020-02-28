@@ -6,13 +6,13 @@
                 {% for recentArticle in footerRecentArticles %}
                 <article class="d-flex">
                     {% if FILE.hasFeatured(recentArticle) %}
-                    <div class="img mr-3"><a href="{{ recentArticle.getItemSlug }}">
+                    <div class="img mr-3"><a href="{{ BASE_URL }}{{ recentArticle.getItemSlug }}">
                         <amp-img alt="{{ recentArticle.getTitle }}" layout="responsive" src="{{ FILE.getFeatured(recentArticle).getThumbURL(100,70,6) }}" width="100" height="70"></amp-img>
                         <noscript><img alt="{{ recentArticle.getTitle }}" class="img-fluid" src="{{ FILE.getFeatured(recentArticle).getThumbURL(100,70,6) }}"></noscript>
                     </a></div>
                     {% endif %}
                     <div class="info">
-                        <strong><a href="{{ recentArticle.getItemSlug }}">{{ recentArticle.getTitle }}</a></strong>
+                        <strong><a href="{{ BASE_URL }}{{ recentArticle.getItemSlug }}">{{ recentArticle.getTitle }}</a></strong>
                         <time datetime="{{ recentArticle.getPublishedAt }}">{{ recentArticle.getPublishedAt }}</time>
                     </div>
                 </article>
@@ -22,12 +22,12 @@
                 <h6>Bài viết nổi  bật</h6>
                 {% for highlightArticle in footerHiglightArticles %}
                 <article class="d-flex">
-                    <div class="img mr-3"><a href="{{ highlightArticle.getItemSlug }}">
+                    <div class="img mr-3"><a href="{{ BASE_URL }}{{ highlightArticle.getItemSlug }}">
                         <amp-img alt="{{ highlightArticle.getTitle }}" layout="responsive" src="{{ FILE.getFeatured(highlightArticle).getThumbURL(100,70,6) }}" width="100" height="70"></amp-img>
                         <noscript><img alt="{{ highlightArticle.getTitle }}" class="img-fluid" src="{{ FILE.getFeatured(highlightArticle).getThumbURL(100,70,6) }}"></noscript>
                     </a></div>
                     <div class="info">
-                        <strong><a href="{{ highlightArticle.getItemSlug }}">{{ highlightArticle.getTitle }}</a></strong>
+                        <strong><a href="{{ BASE_URL }}{{ highlightArticle.getItemSlug }}">{{ highlightArticle.getTitle }}</a></strong>
                         <time datetime="{{ highlightArticle.getPublishedAt }}">{{ highlightArticle.getPublishedAt }}</time>
                     </div>
                 </article>
