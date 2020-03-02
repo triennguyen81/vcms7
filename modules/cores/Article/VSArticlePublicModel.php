@@ -30,6 +30,24 @@ class VSArticlePublicModel extends VSModelPublic
     protected $_attributeGroupObjectPrefix = 'attribute_groups_objects_';
     private $__virtualFilters = [];
 
+    public function getByAuthor(VSProfileEntity $profile, $filters = []):array {
+        $sql = 'SELECT * FROM '.$this->_tableName.'
+            WHERE '.$this->_fieldPrefix.'author_profile_id = '.$profile->getId().'
+                AND '.$this->_fieldPrefix.'status > 0
+            ORDER BY '.$this->_fieldPrefix.'published_at DESC';
+        
+        $paging = true;
+        if (isset($filters['paging'])) {
+            $paging = $filters['paging'];
+        }
+
+        $limit = !empty($filters['limit']) ? $filters['limit'] : 12;
+
+        $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
+
+        return $this->parseEntities($data);
+    }
+
     public function getRandomByCategory(VSCategoryEntity $category, $limit = 0)
     {
         // Get list of random article id
