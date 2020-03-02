@@ -40,7 +40,7 @@
                             {% hasperm 'admin/edit' %}
                             <th style="width: 80px"><hasperm><a title="{% lang noedit article_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}all&sort=status{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang global_status = 'Trạng thái' %}</a></hasperm></th>
                             {% endperm %}
-                            <th style="width: 100px">{% lang global_action = 'Tác vụ' %}</th>
+                            <th style="width: 140px">{% lang global_action = 'Tác vụ' %}</th>
                         </tr>
                         <tr>
                             <form action="{{ MODULE_URL }}search" method="post">
@@ -77,6 +77,7 @@
                             </td>
                             {% endperm %}
                             <td class="btn-group">
+                                <a title="{% lang admin_edit_profile_title = 'Chỉnh sửa hồ sơ' %}" class="btn btn-default" href="{{ BASE_URL }}profile/editadmin/{{ row.getId }}"><i class="fa fa-address-card"></i></a>
                                 {% hasperm 'admin/edit' %}
                                 <a class="btn btn-info" href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-edit"></i></a>
                                 {% endperm %}

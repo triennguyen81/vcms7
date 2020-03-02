@@ -32,6 +32,27 @@ class VSProfileBackendController extends VSControllerBackend
         $this->model = VSModel::load($this);
     }
 
+    /**
+     * Edit profile by specified admin id.
+     * If admin doesn't have profile created, it will be auto created.
+     * Then redirect to edit profile page.
+     *
+     * @return void
+     */
+    public function editAdmin() {
+        $adminId = $this->request->vs(2);
+
+        try {
+            $modelAdmin = VSModel::load('Admin');
+            $profile = $this->model->loadByAdmin($modelAdmin->getItem($adminId), true);
+            VSRedirect::to('profile/edit/'.$profile->getId());
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to(VSRequest::referrer());
+        }
+    }
+
     public function postSave()
     {
         $profile = $this->_checkRequestId();

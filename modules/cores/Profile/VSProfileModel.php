@@ -60,7 +60,10 @@ class VSProfileModel extends VSModelBackend
         ], $this->_tableAdmin);
 
         if(false === $result) {
-            throw new VSException('Có lỗi xảy ra trong quá trình tạo hồ sơ của bạn', 'profile_add_by_admin_error');
+            throw new VSException(
+                'Có lỗi xảy ra trong quá trình tạo hồ sơ <b>%s</b>', 'profile_add_by_admin_error',
+                $admin->getEmail()
+            );
         }
 
         $profile = $this->getItem($profileId);
