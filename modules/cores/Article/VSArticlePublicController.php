@@ -472,14 +472,15 @@ class VSArticlePublicController extends VSControllerPublic
                 $article->addArticles($relatedArticles);
             }
 
-            if (!empty($article->getAuthorId()) && VSSetting::s($moduleName . '_public_detail_load_author', 0)) {
+            if (!empty($article->getAuthorProfileId()) 
+            && VSSetting::s($moduleName . '_public_detail_load_author', 0)) {
                 // Prevent error here
                 try {
-                    $modelAdmin = VSModel::load('Admin');
-                    $author     = $modelAdmin->getItem($article->getAuthorId());
+                    $modelProfile = VSModel::load('Profile');
+                    $author     = $modelProfile->getItem($article->getAuthorProfileId());
                     $article->setAuthor($author);
-                    if (null !== $author->profile()) {
-                        VSFileHandler::requestFeatured('Profile', [$author->profile()->getId()]);
+                    if (null !== $author) {
+                        VSFileHandler::requestFeatured('Profile', [ $author->getId() ]);
                     }
 
                 } catch (VSException $e) {}

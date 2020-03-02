@@ -362,7 +362,7 @@ class VSModelBackend extends VSModel
      */
     protected function insert($data = [], $tableName = '')
     {
-        if (empty($data)) {
+        if (empty($data)) {ddd($data);
             throw new VSException(__METHOD__ . ' - Data is empty to insert');
         }
 

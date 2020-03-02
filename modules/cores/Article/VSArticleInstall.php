@@ -32,9 +32,9 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Bài viết');
         $this->_setDescription('Chức năng quản lý Bài viết.');
         $this->_setClass($this);
-        $this->_setVersion('1.6'); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion('7.5'); // Compatible version of CMS
-        $this->_setDependencies(['Category', 'Admin', 'Log']);
+        $this->_setVersion('1.6.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion('7.5.4'); // Compatible version of CMS
+        $this->_setDependencies(['Category', 'Admin', 'Log', 'Profile']);
         // ->_setParentClass('SampleClass');
         parent::__construct();
     }
@@ -122,6 +122,10 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex('article_id')
                 ->addForeignKey('article_id', 'id', 'articles')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('log_id', 'id', 'logs')->fkDelete('SET NULL')->fkUpdate('CASCADE')
+        ->addVersion('1.6.1')
+            ->addTable('articles')
+                ->addColumn('author_profile_id')->setInt()->unsigned()->addComment('Id profile tác giả')
+                ->addForeignKey('author_profile_id', 'id', 'profiles')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
         parent::_init();
     }

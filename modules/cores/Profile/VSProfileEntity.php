@@ -10,6 +10,17 @@
 
 class VSProfileEntity extends VSEntity {
     private $__languages = [];
+    private $__links = [];
+
+    public function links():array {
+        return $this->__links;
+    }
+
+    public function setLinks($links = []):self {
+        $this->__links = $links;
+
+        return $this;
+    }
 
     public function languages() {
         return $this->__languages;

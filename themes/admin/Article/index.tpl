@@ -196,8 +196,8 @@
                         </td>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_author', 1) %}
                             <td>
-                                <a title="{% lang noedit article_view_author = 'Xem bài viết gửi bởi' %} {% if article.getAuthorId == 0 %}Root{% else %}{{ authors[article.getAuthorId].getFirstName }}{% endif %}" href="{{MODULE_URL}}&author={{ article.getAuthorId }}">
-                                    {{ article.getAuthorId ? authors[article.getAuthorId].getFirstName }}
+                                <a title="{% lang noedit article_view_author = 'Xem bài viết gửi bởi' %} {% if article.getAuthorProfileId == 0 %}Root{% else %}{{ authors[article.getAuthorProfileId].getFirstName }}{% endif %}" href="{{MODULE_URL}}&author={{ article.getAuthorProfileId }}">
+                                    {{ article.getAuthorProfileId ? authors[article.getAuthorProfileId].getFirstName }}
                                 </a>
                             </td>
                         {% endif %}

@@ -261,12 +261,13 @@ class VSArticleBackendController extends VSControllerBackend
 
         $authorIds = [];
         foreach ($list as $article) {
-            $authorIds[] = intval($article->getAuthorId());
+            $authorIds[] = intval($article->getAuthorProfileId());
         }
+
         $authorIds  = array_unique($authorIds);
-        $modelAdmin = VSModel::load('Admin');
-        $authors    = $modelAdmin->getAdmins($authorIds);
-        $users      = $modelAdmin->getAll([
+        $modelProfile = VSModel::load('Profile');
+        $authors    = $modelProfile->getByIds($authorIds);
+        $users      = $modelProfile->getAll([
             'active' => true,
             'paging' => false,
         ]);
@@ -275,6 +276,7 @@ class VSArticleBackendController extends VSControllerBackend
 
         // Check if article in list are editing by others
         $actions   = VSAction::load('Article');
+        $modelAdmin = VSModel::load('Admin');
         $actioners = $modelAdmin->getAdmins($actions);
 
         $this->view->make([

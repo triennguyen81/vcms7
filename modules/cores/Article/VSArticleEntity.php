@@ -128,12 +128,23 @@ class VSArticleEntity extends VSEntity
         return VSString::safeTruncate($intro, $length, $substr);
     }
 
-    public function author()
+    /**
+     * Retrieve author profile
+     *
+     * @return VSProfileEntity|null
+     */
+    public function author():?VSProfileEntity
     {
         return $this->__author;
     }
 
-    public function setAuthor(VSAdminEntity $author = null)
+    /**
+     * Set author with specified profile
+     *
+     * @param VSProfileEntity $author
+     * @return self
+     */
+    public function setAuthor(VSProfileEntity $author = null):self
     {
         $this->__author = $author;
         return $this;

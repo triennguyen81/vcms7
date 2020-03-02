@@ -13,8 +13,8 @@
 <!-- x-editable -->
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}x-editable/dist/bootstrap3-editable/css/bootstrap-editable.css">
 <!-- jQuery.filer -->
-<link rel="stylesheet" href="{{ VENDOR_THEME_URL }}jQuery.filer/css/jquery.filer.css">
-<link rel="stylesheet" href="{{ VENDOR_THEME_URL }}jQuery.filer/css/themes/jquery.filer-dragdropbox-theme.css">
+{# <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}jQuery.filer/css/jquery.filer.css">
+<link rel="stylesheet" href="{{ VENDOR_THEME_URL }}jQuery.filer/css/themes/jquery.filer-dragdropbox-theme.css"> #}
 <!-- Theme style -->
 <!-- AdminLTE Skins. Choose a skin from the css/skins
    folder instead of downloading all of them to reduce the load. -->

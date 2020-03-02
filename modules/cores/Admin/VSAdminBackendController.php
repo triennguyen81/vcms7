@@ -689,10 +689,11 @@ class VSAdminBackendController extends VSControllerBackend
         $admin = $this->_checkRequestId();
         $data  = $this->request->post();
 
-        $valid = array(
+        $valid = [
             'email'      => 'required|valid_email',
             'first_name' => 'required',
-        );
+        ];
+        
         // Admin is not VSAdminEntity, mean create new admin form
         if (!$admin instanceof VSAdminEntity) {
             $valid['password']         = 'required|min_len,6';

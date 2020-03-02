@@ -1,0 +1,53 @@
+<?php
+/**
+ * Class VSProfileLinkModel
+ * @category Profile
+ * @package Module
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2020 VCMS Team
+ * @version 1.0
+ * @since VCMS 7.5.3
+ */
+
+class VSProfileLinkModel extends VSModelBackend
+{
+    private static $__instance = null;
+    protected $_tableName = TABLE_PREFIX . 'profile_links';
+    protected $_primaryKey = 'profile_links_id';
+    protected $_fieldPrefix = 'profile_links_';
+
+    public function loadByProfile(VSProfileEntity $profile):array {
+        $data = $this->get([], [
+            $this->_fieldPrefix.'profile_id' => $profile->getId()
+        ]);
+
+        if(empty($data)) return [];
+
+        $links = $this->parseEntities($data);
+        $profile->setLinks($links);
+
+        return $links;
+    }
+
+    /**
+     * Get instance of object for Singleton.
+     * @return $__instance - Instance of object.
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    /**
+     * Class constructor. A model need to load an enity.
+     */
+    public function __construct()
+    {
+        parent::__construct();
+        $this->_entity = VSEntity::getInstance()->load($this);
+    }
+}

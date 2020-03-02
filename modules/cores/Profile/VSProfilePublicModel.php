@@ -1,13 +1,13 @@
 <?php
 
-class VSProfilePublicModel extends VSModelPublic {
-     private static $__instance = null;
-     protected $_tableName      = TABLE_PREFIX . 'profiles';
-     protected $_primaryKey     = 'profiles_id';
-     protected $_fieldPrefix    = 'profiles_';
-     protected $_multipleCategory = true;
+require_once 'Trait/VSModel.php';
 
-     public $modelLanguage = null;
+class VSProfilePublicModel extends VSModelPublic {
+    protected $_tableName = TABLE_PREFIX . 'profiles';
+    protected $_primaryKey = 'profiles_id';
+    protected $_fieldPrefix = 'profiles_';
+    
+    use VSProfileModelTrait;
 
      public function loadByAdmin(VSAdminEntity $admin) {
          $data = $this->first([], [
@@ -20,37 +20,6 @@ class VSProfilePublicModel extends VSModelPublic {
          $admin->setProfile($profile);
 
          return $profile;
-     }
-     
-     public function getItem($itemId = 0, $reload = false) {
-         $profile = parent::getItem($itemId, $reload);
-         $profile->addLanguages($this->modelLanguage->getByProfileId($profile->getId()));
-
-         return $profile;
-     }
-
-     /**
-      * Get instance of object for Singleton.
-      * @return $__instance - Instance of object.
-      */
-     public static function getInstance()
-     {
-         if (null === self::$__instance) {
-             self::$__instance = new self();
-         }
-
-         return self::$__instance;
-     }
-
-     /**
-      * Class constructor. A model need to load an enity.
-      */
-     public function __construct()
-     {
-         parent::__construct();
-         $this->_entity = VSEntity::getInstance()->load($this);
-
-         $this->modelLanguage = VSModel::load($this,'Language');
      }
 
      public function getAll($filters = [])

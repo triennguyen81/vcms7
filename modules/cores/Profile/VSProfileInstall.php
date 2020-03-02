@@ -31,7 +31,7 @@ class VSProfileInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Hồ sơ cá nhân');
         $this->_setDescription('Module quản lý hồ sơ cá nhân');
         $this->_setClass($this);
-        $this->_setVersion('1.0.2'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.1'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         // $this->_setParentClass('Admin');
         $this->_setDependencies(['Language', 'Admin']);
@@ -41,36 +41,55 @@ class VSProfileInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
+		$this->addMenu('Hồ sơ cá nhân', 'profile')->setIcon('address-card')
+        ->addMenu('Danh sách', 'profile/all')->setIcon('address-book')
+        ->addMenu('Hồ sơ của bạn', 'profile')->setIcon('address-book-o');
         // Adding settings
 
         // Table schema
         $this->_installerData->addVersion('1.0')
-            ->addTable('profiles')->setPrimaryKey('id')->setInt(11)->unsigned()
+            ->addTable('profiles')->setPrimaryKey('id')->setInt()->unsigned()
                 ->addColumn('first_name')->setVarchar(32)->addComment('Tên admin')
                 ->addColumn('last_name')->setVarchar(32)->addComment('Họ admin')
                 ->addPhone()->addEmail()->addAddress()
                 ->addColumn('gender')->setTinyInt(1)->addComment('Giới tính')
                 ->addColumn('birthday')->setDate()->addComment('Ngày sinh')
                 ->addColumn('goverment_id')->setVarchar(16)->addComment('ID, CMND')
-                ->addColumn('admin_id')->setInt(11)->unsigned()->addComment('Liên kết với account người dùng')
-                ->addColumn('creator_id')->setInt(11)->unsigned()->addComment('Người tạo')
+                ->addColumn('creator_id')->setInt()->unsigned()->addComment('Người tạo')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addIndex('birthday')
                 ->addIndex('goverment_id')->unique()
-                ->addIndex('admin_id')->unique()
-                ->addForeignKey('admin_id', 'id', 'admin')->fkDelete('SET NULL')->fkUpdate('CASCADE')
                 ->addForeignKey('creator_id', 'id', 'admin')->fkDelete('SET NULL')->fkUpdate('CASCADE')
         ->addVersion('1.0.1')
             ->addTable('profiles')
                 ->addColumn('slug')->setVarchar(128)->addComment('Slug profile')
                 ->addIndex(['first_name', 'last_name'], 'ft_name')->fullText()
-            ->addTable('profile_languages')->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addColumn('profile_id')->setInt(11)->unsigned()->addComment('Id profile')
+            ->addTable('profile_languages')->setPrimaryKey('id')->setInt()->unsigned()
+                ->addColumn('profile_id')->setInt()->unsigned()->addComment('Id profile')
                 ->addColumn('language_id')->setTinyInt(3)->unsigned()->addComment('Id ngôn ngữ')
                 ->addIndex('profile_id')
         ->addVersion('1.0.2')
             ->addTable('profiles')
                 ->addColumn('intro')->setVarchar(512)->addComment('Giới thiệu ngắn')
+        ->addVersion('1.1')
+            ->addTable('profiles')
+                ->dropColumn('admin_id')
+            /** Table admin & profile relation ship */
+            ->addTable('admin_profile')
+                ->addColumn('admin_id')->setInt()->unsigned()->addComment('Id admin')
+                ->addColumn('profile_id')->setInt()->unsigned()->addComment('Id profile')
+                ->addForeignKey('admin_id', 'id', 'admin')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addForeignKey('profile_id', 'id', 'profiles')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addIndex('admin_id')->unique()
+                ->addIndex('profile_id')->unique()
+            /** External links of profiles */
+            ->addTable('profile_links')->setPrimaryKey('id')->setInt()->unsigned()
+                ->addColumn('profile_id')->setInt()->unsigned()->addComment('Id profile')
+                ->addColumn('icon')->setVarchar(32)->addComment('Link icon')
+                ->addColumn('url')->setVarchar(1024)->addComment('Đường dẫn')
+                ->addIndex('profile_id')
+                ->addForeignKey('profile_id', 'id', 'profiles')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+
         ;
 
         parent::_init();

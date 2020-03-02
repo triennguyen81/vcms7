@@ -1,3 +1,6 @@
+## 7.5.4
+1.  Move Profile module to core modules.
+
 ## 7.5.3
 1.  Add Schema default theme for easier to include.
 1.  Fix security issues like downloading error logs, SQL Injection. Check `.htaccess` file for content of this fixing.

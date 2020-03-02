@@ -12,6 +12,7 @@
         "Article",
         "Path",
         "Permission",
+        "Profile",
         "File",
         "Frontpage",
         "Virtual",

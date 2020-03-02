@@ -7,7 +7,7 @@
  * @since 7.0
  */
 
-define('VERSION', '7.5.3');
+define('VERSION', '7.5.4');
 // VS prefix
 define('VS', 'VS');
 // PHP extension constant

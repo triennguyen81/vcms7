@@ -51,12 +51,6 @@
             <label>{% lang admin_address = 'Địa chỉ' %}</label>
             <textarea name="address" class="form-control">{{ admin.getAddress }}</textarea>
         </div>
-        {% if not SETTING.s('admin_public_profile_use_tab', 0) %}
-        <div class="form-group">
-            <label>{% lang admin_profile_intro = 'Giới thiệu' %}</label>
-            <textarea name="profile[intro]" class="form-control">{{ admin.profile.getIntro }}</textarea>
-        </div>
-        {% endif %}
     </div>
     <div class="col-lg-4 col-md-5 col-sm-12 col-xs-12">
         <div class="form-group">
