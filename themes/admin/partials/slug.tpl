@@ -4,13 +4,17 @@
 function doSlug(){
 	if($isSlugModified) return;
 
-	var slug = $(".inputSlug").val();
-	$.get('{{ MODULE_URL }}doSlug', {slug: slug})
+	var $slug = '';
+	$('.inputSlug').each(function($index, $input) {
+		$slug = $slug + ' ' + $($input).val();
+	});
+
+	$.get('{{ MODULE_URL }}doSlug', {slug: $slug})
 		.done(function(data, textStatus, xhr) {
-		$(".returnSlug").val(data);
+		$('.returnSlug').val(data);
 	});
 }
-$(".inputSlug").on("click paste blur", function() {
+$('.inputSlug').on('click paste blur', function() {
 	doSlug();
 });
 // If user manual input, then don't trigger auto input anymore

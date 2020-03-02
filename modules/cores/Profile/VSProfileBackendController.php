@@ -59,6 +59,7 @@ class VSProfileBackendController extends VSControllerBackend
 
         $this->validate->run($this->request->post(), [
             'first_name' => 'required',
+            'slug' => 'required',
             'email' => 'valid_email',
         ]);
 
@@ -72,11 +73,16 @@ class VSProfileBackendController extends VSControllerBackend
                 if (null === $profile) {
                     // New creating
                 } else {
-                    $this->model->edit($profile->getId(), $data);
+                    $updatedProfile = $this->model->edit($profile->getId(), $data);
                     VSAlert::setSuccess(VSString::format(
                         $this->lang->t('profile_edit_success', 'Hồ sơ <b>%s</b> (#%d) đã được cập nhật thành công!'),
                         $profile->fullname(), $profile->getId()
                     ));
+
+                    if (VSSetting::s('path_auto_add', 1)) {
+                        $modelPath = VSModel::load('Path');
+                        $modelPath->editPath($profile, $updatedProfile);
+                    }
                 }
 
                 $this->model->end();

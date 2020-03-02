@@ -30,18 +30,25 @@
                 <div class="row">
                     <div class="col-lg-9 col-md-7 col-sm-12 col-xs-12">
                         <div class="row">
-                            <div class="col-lg-6 col-xs-5">
+                            <div class="col-lg-3 col-xs-5">
                                 <div class="form-group">
                                     <label for="first_name">{% lang profile_first_name = 'Tên' %} <small class="label label-danger">{% lang global_required = 'Bắt buộc' %}</small></label>
-                                    <input type="text" class="form-control" name="first_name" placeholder="" value="{{ profile.getFirstName }}">
+                                    <input type="text" class="inputSlug form-control" name="first_name" placeholder="" value="{{ profile.getFirstName }}">
                                     <p class="help-block">{% lang profile_firstname_help = 'Tên của bạn. Ví dụ: Tony.' %}</p>
                                 </div>
                             </div>
-                            <div class="col-lg-6 col-xs-7">
+                            <div class="col-lg-4 col-xs-7">
                                 <div class="form-group">
                                     <label for="last_name">{% lang profile_last_name = 'Họ' %}</label>
-                                    <input type="text" class="form-control" name="last_name" placeholder="" value="{{ profile.getLastName }}">
+                                    <input type="text" class="inputSlug form-control" name="last_name" placeholder="" value="{{ profile.getLastName }}">
                                     <p class="help-block">{% lang profile_lastname_help = 'Họ và chữ lót. Ví dụ: Nguyễn Văn.' %}</p>
+                                </div>
+                            </div>
+                            <div class="col-lg-4 col-xs-7">
+                                <div class="form-group">
+                                    <label for="slug">{% lang profile_slug = 'Slug' %} <small class="label label-danger">{% lang global_required = 'Bắt buộc' %}</small></label>
+                                    <input type="text" class="returnSlug form-control" name="slug" placeholder="" value="{{ profile.getSlug }}">
+                                    <p class="help-block">{% lang profile_slug_help = 'Đường dẫn trang hồ sơ. Ví dụ: tony-nguyen.' %}</p>
                                 </div>
                             </div>
                         </div>
@@ -132,7 +139,9 @@
 <script src="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/js/bootstrap-iconpicker-iconset-all.min.js"></script>
 <!-- Bootstrap-Iconpicker -->
 <script src="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/js/bootstrap-iconpicker.min.js"></script>
+{% include 'partials/slug.tpl' %}
 <script>
+$isSlugModified = {{ profile.getSlug is empty?'false':'true' }};
 $(document).ready(function() {
     addURL();
 

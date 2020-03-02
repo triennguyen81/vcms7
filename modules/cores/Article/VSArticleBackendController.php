@@ -389,10 +389,10 @@ class VSArticleBackendController extends VSControllerBackend
             $article = $this->model->getItem($articleId);
         }
 
-        $data = $this->validate->run($this->request->post(), array(
+        $data = $this->validate->run($this->request->post(), [
             'title' => 'required',
             'slug'  => 'required',
-        ), false);
+        ], false);
 
         $errors = $this->validate->getErrors($this);
 
