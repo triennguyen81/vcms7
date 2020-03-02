@@ -38,9 +38,11 @@ class VSProfilePublicController extends VSControllerPublic
         try {
             $profile = $this->model->getItem($profileId);
             VSFileHandler::requestFeatured('Profile', [ $profile->getId() ]);
-            
+
             $modelArticle = VSModel::load('Article');
             $articles = $modelArticle->getByAuthor($profile);
+            VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
+            
             $this->view->make([
                 'profile' => $profile,
                 'articles' => $articles
