@@ -79,23 +79,21 @@ class VSLanguage extends VSModelBackend
     /**
      * Get language by language code (vi, en).
      * @param  string $languageCode - specified code to get language.
-     * @return VSLanguageEntity
+     * @return VSLanguageEntity|NULL|FALSE - FALSE if parameter is empty, NULL if there is no result.
      */
-    public function getByCode($languageCode = '')
+    public function getByCode($code = '')
     {
-        if(empty($languageCode)) return false;
+        if(empty($code)) return false;
 
-        $languageData = $this->get([], array($this->_fieldPrefix . 'code' => $languageCode));
+        $data = $this->get([], [
+            $this->_fieldPrefix . 'code' => $code
+        ]);
 
-        if (empty($languageData)) {
-            return false;
+        if (empty($data)) {
+            return null;
         }
 
-        $this->_entity->init(current($languageData));
-        $language                         = clone $this->_entity;
-        $this->_items[$language->getId()] = $language;
-
-        return $language;
+        return $this->parseEntity(VSArray::first($data));
     }
 
     /**

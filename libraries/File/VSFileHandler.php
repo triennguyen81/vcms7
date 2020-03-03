@@ -397,7 +397,7 @@ class VSFileHandler
      * @param  array  $objectIds
      * @return VSFileHandler
      */
-    public static function request($object = '', $objectIds = [])
+    public static function request($object = '', $objectIds = []):self
     {
         if (empty($object)) {
             throw new VSException(__METHOD__ . ' - File object is empty');

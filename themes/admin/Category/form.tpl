@@ -10,7 +10,6 @@
             {% if not edit %}{% lang category_create_title = 'Tạo Danh mục mới' %}
             {% else %}{% lang category_edit_title = 'Chỉnh sửa Danh mục: ' %} <b>{{ category.getTitle }}</b>{% endif %}
         </h3>
-
         <div id="sticker" class="pull-right">
             <div class="btn-group pull-right">
                 <button type="button" name="cancel" class="btn btn-default" onclick="location.href='{{ MODULE_URL }}index/{{ REQUEST.vs(2) }}'"><i class="fa fa-close"></i> {% lang category_cancel = 'Bỏ qua' %}</button>
@@ -27,6 +26,13 @@
             <label for="slug">{% lang category_slug = 'SEO link' %} <small class="label bg-red">{% lang category_required = 'Bắt buộc' %}</small></label>
             <input type="text" class="form-control returnSlug" id="slug" name="slug" placeholder="" value="{{ category.getSlug }}"/>
         </div>
+        {% if SETTING.s(REQUEST.vs(2) ~ '_category_show_key', 0) %}
+        <div class="form-group">
+            <label for="key">{{ LANG.t(REQUEST.vs(2)~'_category_key', 'Khóa') }}</label>
+            <input type="text" class="form-control" id="key" name="key" placeholder="" value="{{ category.getKey }}"/>
+            <p>{{ LANG.t(REQUEST.vs(2)~'_category_key_help', 'Dành để truy xuất theo khóa') }}.</p>
+        </div>
+        {% endif %}
         <div class="form-group">
             <label>{% lang category_parent_id = 'Danh mục cha' %} <small class="label bg-red">{% lang category_required = 'Bắt buộc' %}</small></label>
             <select class="form-control select2" id="parent_id" name="parent_id">

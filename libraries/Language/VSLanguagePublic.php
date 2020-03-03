@@ -19,7 +19,7 @@ class VSLanguagePublic extends VSLanguage
      * GetInstance
      * @return $__instance
      */
-    public static function getInstance($code = "")
+    public static function getInstance($code = '')
     {
         if (null === self::$__instance) {
             self::$__instance = new self($code);
@@ -28,13 +28,13 @@ class VSLanguagePublic extends VSLanguage
         return self::$__instance;
     }
 
-    public function __construct($code = "")
+    public function __construct($code = '')
     {
         parent::__construct();
 
         $defaultLang = VSSetting::s('global_language_default_public', self::DEFAULT_LANGUAGE);
         if(empty($code)) {
-            $vs          = explode("/", trim(VSRequest::get('vs'), "/"));
+            $vs          = explode('/', trim(VSRequest::get('vs'), '/'));
             if (!empty($vs)) $code = $vs[0];
         }
 
@@ -43,7 +43,7 @@ class VSLanguagePublic extends VSLanguage
         }
 
         $this->_setLangCode($defaultLang);
-        $this->_setLangType("public");
+        $this->_setLangType('public');
         $this->_init();
     }
 }

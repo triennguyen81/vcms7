@@ -8,15 +8,15 @@
  * @version 1.0
  */
 
-require_once __DIR__ . DS . 'VSProductModel' . PHP_EXT;
-require_once __DIR__ . DS . 'Type' . DS . 'VSLoader' . PHP_EXT;
+require_once VS_EXTEND_PATH . DS . 'Product'.DS.'VSProductModel' . PHP_EXT;
+require_once VS_EXTEND_PATH . DS . 'Product'. DS . 'Type' . DS . 'VSLoader' . PHP_EXT;
 
-class VSProductUserModel extends VSProductModel
+class VSMarketplaceProductModel extends VSProductModel
 {
     private static $__instance = null;
     
-    protected $_tableOwner = TABLE_PREFIX.'product_owners';
-    protected $_prefixOwner = 'product_owners_';
+    protected $_tableOwner = TABLE_PREFIX.'sellers_products';
+    protected $_prefixOwner = 'sellers_products_';
 
     public $modelProduct = null;
     public $modelOwner = null;
@@ -41,7 +41,7 @@ class VSProductUserModel extends VSProductModel
                 ON ao.'.$prefixAttributeObject.'object_id = p.'.$this->_primaryKey.'
             RIGHT JOIN '.$this->_tableOwner.' po
                 ON po.'.$this->_prefixOwner.'product_id = p.'.$this->_primaryKey.'
-            WHERE po.'.$this->_prefixOwner.'owner_id = '.$this->user->getId().'
+            WHERE po.'.$this->_prefixOwner.'seller_id = '.$this->user->getId().'
                 AND po.'.$this->_prefixOwner.'type = 1
                 AND ao.'.$prefixAttributeObject.'attribute_id IN ('.VSString::implode(',', $attributeIds).')
                 AND ao.'.$prefixAttributeObject.'object_type = '.$this->doQuote('ProductUser').'
@@ -71,14 +71,21 @@ class VSProductUserModel extends VSProductModel
         return parent::remove($productId);
     }
 
-    public function getByUser(VSUserEntity $user, $filters = []) {
+    /**
+     * Get list of products by specified seller.
+     *
+     * @param VSUserEntity $user
+     * @param array $filters
+     * @return array
+     */
+    public function getBySeller(VSMarketplaceEntity $profile, $filters = []):array {
         $sql = 'SELECT p.* FROM '.$this->_tableName.' p
             RIGHT JOIN '.$this->_tableOwner.' o
                 ON o.'.$this->_prefixOwner.'product_id = p.'.$this->_primaryKey.'
-            WHERE o.'.$this->_prefixOwner.'owner_id = '.$user->getId().'
+            WHERE o.'.$this->_prefixOwner.'seller_id = '.$profile->getId().'
             ORDER BY p.'.$this->_primaryKey.' DESC';
 
-        $limit = !empty(intval($filters['limit']))?$filters['limit']:VSSetting::s('product_public_pagesize', 12);
+        $limit = !empty(intval($filters['limit']))?$filters['limit']:VSSetting::s('marketplace_product_public_pagesize', 12);
         $paging = !empty(boolval($filters['paging']))?$filters['paging']:true;
 
         $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
@@ -120,7 +127,7 @@ class VSProductUserModel extends VSProductModel
             $this->modelOwner->add([
                 'product_id' => $productId,
                 'type' => 1,
-                'owner_id' => $this->user->getId()
+                'seller_id' => $this->user->getId()
             ]);
         }
 
@@ -141,7 +148,7 @@ class VSProductUserModel extends VSProductModel
         $this->modelOwner->add([
             'product_id' => $product->getId(),
             'type' => 1,
-            'owner_id' => $this->user->getId()
+            'seller_id' => $this->user->getId()
         ]);
 
         return $product;
@@ -152,9 +159,6 @@ class VSProductUserModel extends VSProductModel
         parent::__construct();
         $this->_entity->setModuleName('Product');
         
-        $this->modelProduct = VSModel::load('Product');
-        $this->modelOwner = VSModel::load($this->modelProduct, 'Owner');
-
         $this->user = VSUserLoginHandler::getUser();
     }
 }

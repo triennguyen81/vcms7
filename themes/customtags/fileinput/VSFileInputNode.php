@@ -74,11 +74,11 @@ class VSFileInputNode extends \Twig_Node
 
         $groupValue = VSArray::shift($values);
 
-        $dataBrowserSettings = array(
+        $dataBrowserSettings = [
             'object'    => $object,
             'object_id' => $objectId,
             'group'     => $groupValue,
-        );
+        ];
 
         foreach ($params as $key => $param) {
             $dataBrowserSettings[$param] = $values[$key];

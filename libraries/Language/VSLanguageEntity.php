@@ -27,11 +27,7 @@ class VSLanguageEntity extends VSEntity
      */
     public function isActive()
     {
-        if ($this->getStatus()) {
-            return true;
-        }
-
-        return false;
+        return $this->getStatus();
     }
 
     /**

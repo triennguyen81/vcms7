@@ -1047,10 +1047,10 @@ class VSProductBackendController extends VSControllerBackend
             'status'           => 'sanitize_numbers',
         ));
 
-        $valid = array(
+        $valid = [
             'title' => 'required',
             'sku'   => 'required',
-        );
+        ];
 
         if (VSSetting::s(VSRequest::vs(0) . '_use_slug', 1)) {
             $valid['slug'] = 'required';

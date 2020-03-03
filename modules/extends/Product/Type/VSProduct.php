@@ -19,19 +19,19 @@ class VSProductType
      * Types list and their names.
      * @var array
      */
-    const TYPE         = array(
+    const TYPE         = [
         self::SIMPLE       => 'Simple Product',
         self::VIRTUAL      => 'Virtual Product',
         self::CONFIGURABLE => 'Configurable Product',
         self::GROUPED      => 'Grouped Product',
         self::BUNDLE       => 'Bundle Product'
-    );
+    ];
 
-    const KEY = array(
+    const KEY = [
         self::SIMPLE       => 'simple',
         self::VIRTUAL      => 'virtual',
         self::CONFIGURABLE => 'configurable',
         self::GROUPED      => 'grouped',
         self::BUNDLE       => 'bundle'
-    );
+    ];
 }

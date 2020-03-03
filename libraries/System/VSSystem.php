@@ -30,7 +30,13 @@ class VSSystem {
 		return ini_set($key, $value);
 	}
 
-	public static function requireFile($path = '') {
+	/**
+	 * Require file within VCMS.
+	 *
+	 * @param string $path
+	 * @return void
+	 */
+	public static function requireFile($path = ''):void {
 		$path = str_replace(['\\','/'], DS, $path);
 
 		$fullPath = VS_ROOT_PATH.$path;

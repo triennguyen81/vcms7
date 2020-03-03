@@ -648,7 +648,7 @@ class VSEntity
     public static function mapFields($fieldMeta = [], $fieldPrefix = '', $entity = null)
     {
         if (null === $entity) {
-            $entity = $this;
+            $entity = self;
         }
 
         if (empty($fieldMeta)) {

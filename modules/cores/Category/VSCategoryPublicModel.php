@@ -159,11 +159,11 @@ class VSCategoryPublicModel extends VSCategory
     }
 
     /**
-     * Get all top level category of a module.
+     * Get all top level categories of a module.
      * @param  mixed $arg - String of module name or instance object of an module.
      * @return array      - all top level categories of module.
      */
-    public function getModuleTopLevelCategories($arg = null)
+    public function getTopLevelOfModule($arg = null):array
     {
         if (empty($arg)) {
             throw new VSException(__METHOD__ . ' - Argument must be specified to get categories');

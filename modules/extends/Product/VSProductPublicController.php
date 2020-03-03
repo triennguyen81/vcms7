@@ -204,28 +204,6 @@ class VSProductPublicController extends VSControllerPublic
         }
     }
 
-    public function add() {
-        VSUserLoginHandler::check();
-
-        // Identify product type
-        $productType = VSRequest::vs(2);
-        // Simple is default type
-        if (empty($productType)) {
-            $productType = VSProductType::KEY[VSProductType::SIMPLE];
-        }
-
-        $productTypeValue = constant('VSProductType::' . VSString::toUpper($productType));
-
-        // View setting
-        $this->view->setTitle($this->lang->t('product_add_title', 'Thêm sản phẩm'));
-        $this->view->removeNavByIndex(1);
-        $this->view->addNav($this->lang->t('product_nav_mine', 'Sản phẩm của tôi'), 'product/mine');
-
-        $this->view->render('Product/form', [
-            'productType' => $productTypeValue,
-        ]);
-    }
-
     public function postUpdateField() {
         VSJson::process(function() {
             $id           = $this->request->post('pk');
@@ -250,28 +228,6 @@ class VSProductPublicController extends VSControllerPublic
             
             return $result;
         });
-    }
-
-    public function mine() {
-        $user = VSUserLoginHandler::check();
-        $modelUserProduct = VSModel::load($this->model, 'User');
-
-        $limit = $this->request->get('limit');
-        if(empty(intval($limit))) $limit = VSSetting::s('product_mine_limit', 20);
-
-        $products = $modelUserProduct->getByUser($user, [
-            'limit' => $limit
-        ]);
-
-        VSFileHandler::requestFeatured('Product', VSArray::keys($products));
-
-        $this->view->setTitle($this->lang->t('product_mime_title', 'Sản phẩm'));
-        $this->view->removeNavByIndex(1);
-        
-        $this->view->make([
-            'products' => $products,
-            'limit' => $limit
-        ]);
     }
 
     public function printPreview()

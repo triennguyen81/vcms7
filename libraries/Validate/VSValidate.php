@@ -33,11 +33,11 @@ class VSValidate
     {
         self::$__validator = new GUMP();
 
-        GUMP::add_filter("html_purifier", function ($value, $params = null) {
+        GUMP::add_filter('html_purifier', function ($value, $params = null) {
             return self::filterHTML($value);
         });
 
-        GUMP::add_filter("password_encode", function ($value, $params = null) {
+        GUMP::add_filter('password_encode', function ($value, $params = null) {
             return VSPassword::hash($value);
         });
 
@@ -49,7 +49,7 @@ class VSValidate
 
     }
 
-    public static function isValid($data = array(), $rules = array())
+    public static function isValid($data = [], $rules = [])
     {
         return GUMP::is_valid($data, $rules);
     }
@@ -64,7 +64,7 @@ class VSValidate
         //$config->set('HTML.ForbiddenElements', array('div'));
         $config->set('HTML.SafeObject', 1);
         $config->set('HTML.SafeIframe', true);
-        // Allow CSS in style properties of HTML code, example style="display:block"
+        // Allow CSS in style properties of HTML code, example style='display:block'
         $config->set('CSS.AllowTricky', true);
         // Allow YouTube, Vimeo, Google maps, Google Forms
         $config->set('URI.SafeIframeRegexp', '%^(http:|https:|)//(www.|)(youtube(-nocookie|).com/embed/|player.vimeo.com/video/|google.com/maps/embed|maps.google.com/maps|docs.google.com/)%');
@@ -78,11 +78,19 @@ class VSValidate
         return $cleanHTML;
     }
 
-    public static function filterRules($rules = array())
+    public static function filterRules($rules = [])
     {
         self::$__validator->filter_rules($rules);
     }
 
+    /**
+     * Run validation by specified rules.
+     *
+     * @param array $data
+     * @param array $rules
+     * @param boolean $sanitize
+     * @return void
+     */
     public static function run($data, $rules, $sanitize = true)
     {
         if ($sanitize) {
@@ -98,13 +106,13 @@ class VSValidate
 
     /**
      * Get error result.
-     * @param  VCMS Object $object - Object to identify module.
+     * @param  mixed Object $object - Instance of VCMS Object or string name to make language prefix key.
      * @return array         - Error message (can be translated).
      */
     public static function getErrors($object = null)
     {
         if (empty($object)) {
-            throw new Exception(__METHOD__ . " - Could not identify class to get errors");
+            throw new Exception(__METHOD__ . ' - Could not identify class to get errors');
         }
 
         $langGroup = VSString::toLower(VSModule::parseName($object));
@@ -113,11 +121,11 @@ class VSValidate
         $errors    = self::$__validator->errors();
         $errorMsgs = self::$__validator->get_errors_array();
 
-        $errorsResult = array();
+        $errorsResult = [];
         $count        = 0;
         foreach ($errorMsgs as $message) {
-            $field          = VSString::removeFirst($errors[$count]['field'], "_", true);
-            $key            = $langGroup . "_" . $field . "_" . $errors[$count]['rule'];
+            $field          = VSString::removeFirst($errors[$count]['field'], '_', true);
+            $key            = $langGroup . '_' . $field . '_' . $errors[$count]['rule'];
             $errorsResult[] = self::$__lang->t($key, $message);
             $count++;
         }
