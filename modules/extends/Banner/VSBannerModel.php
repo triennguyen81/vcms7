@@ -21,7 +21,7 @@ class VSBannerModel extends VSModelBackend
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
 
-        $this->__modelImage = VSModel::load($this, "Image");
+        $this->__modelImage = VSModel::load($this, 'Image');
     }
 
     public function loadByKey($key = '', $varName = '', $title = '')

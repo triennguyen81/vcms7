@@ -46,7 +46,12 @@ class VSProfilePublicController extends VSControllerPublic
         $modelLink = VSModel::load($this->model, 'Link');
         $modelLink->loadByProfiles($profiles);
 
-        VSFileHandler::requestFeatured('Profile', $profiles);
+        VSFileHandler::requestFeatured('Profile', VSArray::keys($profiles));
+        
+        $this->view->setTitle($this->lang->t('profile_public_title', 'Hồ sơ'));
+        $this->view->setTitleTag($this->lang->t('profile_public_title_tag', 'Hồ sơ'));
+        $this->view->setMetaDescription($this->lang->t('profile_public_meta_description', 'Hồ sơ'));
+        $this->view->setMetaKeyword($this->lang->t('profile_public_meta_keyword', 'Hồ sơ'));
 
         $this->view->make([ 'profiles' => $profiles ]);
     }

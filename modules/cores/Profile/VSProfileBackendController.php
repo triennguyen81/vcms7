@@ -32,6 +32,20 @@ class VSProfileBackendController extends VSControllerBackend
         $this->model = VSModel::load($this);
     }
 
+    public function all() {
+        $filters = VSArray::removeKeys(VSArray::removeNull($this->request->get()), ['vs', 'page']);
+        if (!empty($filters['sort'])) {
+            $filters['sort'] = [$this->request->get('sort') => $this->request->get('order')];
+        }
+
+        $profiles = $this->model->getAll($filters);
+        VSFileHandler::requestFeatured('Profile', VSArray::keys($profiles));
+
+        $this->view->render('profile/list', [
+            'profiles' => $profiles,
+        ]);
+    }
+
     /**
      * Edit profile by specified admin id.
      * If admin doesn't have profile created, it will be auto created.

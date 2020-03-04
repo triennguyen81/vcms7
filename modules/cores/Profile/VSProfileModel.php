@@ -16,14 +16,14 @@ class VSProfileModel extends VSModelBackend
     protected $_tableName = TABLE_PREFIX . 'profiles';
     protected $_primaryKey = 'profiles_id';
     protected $_fieldPrefix = 'profiles_';
-    
+
     use VSProfileModelTrait;
 
     public function loadByAdmins($admins = [])
     {
-        $sql = 'SELECT p.*, ap.'.$this->_prefixAdmin.'admin_id as admin_id FROM ' . $this->_tableName . ' p
-            LEFT JOIN '.$this->_tableAdmin.' ap
-                ON ap.'.$this->_prefixAdmin.'profile_id = p.'.$this->_primaryKey.'
+        $sql = 'SELECT p.*, ap.' . $this->_prefixAdmin . 'admin_id as admin_id FROM ' . $this->_tableName . ' p
+            LEFT JOIN ' . $this->_tableAdmin . ' ap
+                ON ap.' . $this->_prefixAdmin . 'profile_id = p.' . $this->_primaryKey . '
             WHERE ap.' . $this->_prefixAdmin . 'admin_id IN (' . VSString::implode(',', VSArray::parseInt(VSArray::keys($admins))) . ')';
         $data = $this->query($sql);
 
@@ -47,21 +47,22 @@ class VSProfileModel extends VSModelBackend
      * @param VSAdminEntity $admin
      * @return VSProfileEntity
      */
-    public function addByAdmin(VSAdminEntity $admin):VSProfileEntity {
+    public function addByAdmin(VSAdminEntity $admin): VSProfileEntity
+    {
         $profileId = $this->add([
             'first_name' => $admin->getFirstName(),
             'last_name' => $admin->getLastName(),
             'phone' => $admin->getPhone(),
             'email' => $admin->getEmail(),
-            'address' => $admin->getAddress()
+            'address' => $admin->getAddress(),
         ]);
 
         $result = $this->insert([
-            $this->_prefixAdmin.'admin_id' => $admin->getId(),
-            $this->_prefixAdmin.'profile_id' => $profileId
+            $this->_prefixAdmin . 'admin_id' => $admin->getId(),
+            $this->_prefixAdmin . 'profile_id' => $profileId,
         ], $this->_tableAdmin);
 
-        if(false === $result) {
+        if (false === $result) {
             throw new VSException(
                 'Có lỗi xảy ra trong quá trình tạo hồ sơ <b>%s</b>', 'profile_add_by_admin_error',
                 $admin->getEmail()
@@ -81,19 +82,23 @@ class VSProfileModel extends VSModelBackend
      * @param boolean $autoCreate
      * @return VSProfileEntity|null
      */
-    public function loadByAdmin(VSAdminEntity $admin, $autoCreate = false):?VSProfileEntity
+    public function loadByAdmin(VSAdminEntity $admin, $autoCreate = false): ?VSProfileEntity
     {
         $sql = 'SELECT p.* FROM ' . $this->_tableAdmin . ' pa
-            LEFT JOIN '.$this->_tableName.' p
-                ON p.'.$this->_primaryKey.' = pa.'.$this->_prefixAdmin.'profile_id
+            LEFT JOIN ' . $this->_tableName . ' p
+                ON p.' . $this->_primaryKey . ' = pa.' . $this->_prefixAdmin . 'profile_id
             WHERE pa.' . $this->_prefixAdmin . 'admin_id = ' . $admin->getId();
         $data = $this->query($sql);
 
         if (empty($data)) {
-            if(false === $autoCreate) return null;
+            if (false === $autoCreate) {
+                return null;
+            }
+
             $profile = $this->addByAdmin($admin);
+        } else {
+            $profile = $this->parseEntity(VSArray::first($data));
         }
-        else $profile = $this->parseEntity(VSArray::first($data));
 
         $admin->setProfile($profile);
 
@@ -107,12 +112,15 @@ class VSProfileModel extends VSModelBackend
      * @param array $data
      * @return void
      */
-    public function addLinks(VSProfileEntity $profile, $data = []):void {
-        foreach($data as $dataLink) {
-            if(empty($dataLink['url'])) continue;
+    public function addLinks(VSProfileEntity $profile, $data = []): void
+    {
+        foreach ($data as $dataLink) {
+            if (empty($dataLink['url'])) {
+                continue;
+            }
 
             $dataLink['profile_id'] = $profile->getId();
-            if(empty($dataLink['id'])) {
+            if (empty($dataLink['id'])) {
                 $this->modelLink->add($dataLink);
                 continue;
             }
@@ -126,7 +134,7 @@ class VSProfileModel extends VSModelBackend
         $profile = parent::edit($profileId, $data);
 
         // Add links
-        if(!empty($data['links'])) {
+        if (!empty($data['links'])) {
             $this->addLinks($profile, $data['links']);
         }
 
@@ -212,25 +220,35 @@ class VSProfileModel extends VSModelBackend
         $this->modelLink = VSModel::load($this, 'Link');
     }
 
-    public function getAll($active = false)
+    public function getAll($filters = []): array
     {
-        //  $elements = [];
-        //  $where    = [$this->_fieldPrefix . '' => ];
-        //  if ($active) {
-        //      $where = array_merge($where, [$this->_fieldPrefix . 'status' => 1]);
-        //  }
-        //  $elements['where'] = $where;
-        //  $elements['pagesize'] = ;
-        //
-        //  $data     = $this->getPagingData($elements);
-        //  $items = [];
-        //  foreach ($data as $k => $v) {
-        //      $item                     = clone $this->_entity->init($v);
-        //      $items[$item->getId()] = $item;
-        //  }
-        //
-        //  $this->_items = array_merge($items, $this->_items);
-        //
-        //  return $items;
+        $sql = 'SELECT * FROM ' . $this->_tableName;
+
+        $conditions = [];
+        if (!empty($filters['name'])) {
+            $conditions[] = 'MATCH(' . $this->_fieldPrefix . 'first_name, ' . $this->_fieldPrefix . 'last_name)
+                 AGAINST(' . $this->doQuote($filters['name']) . ' IN NATURAL LANGUAGE MODE)';
+            $isSearch = true;
+        }
+
+        if (!empty($conditions)) {
+            $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions);
+        }
+
+        $paging = false;
+        if (!empty($filters['paging'])) {
+            $paging = $filters['paging'];
+        }
+
+        $limit = VSSetting::s('profile_public_limit', 12);
+        if (!empty($filters['limit'])) {
+            $limit = $filters['limit'];
+        }
+
+        $data = $this->getPagingByCustomSQL($sql, $paging, $limit);
+        
+        $profiles = $this->parseEntities($data);
+        
+        return $profiles;
     }
 }
