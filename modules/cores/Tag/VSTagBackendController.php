@@ -97,14 +97,14 @@ class VSTagBackendController extends VSControllerBackend
     }
 
     public function all() {
-        $tags = $this->model->getAll(array(
+        $tags = $this->model->getAll([
             'paging' => true,
             'count' => true
-        ));
+        ]);
 
-        $this->view->render('Tag/all', array(
-            'tags'   => $tags,
-        ));
+        $this->view->render('Tag/all', [
+            'tags'   => $tags
+        ]);
     }
 
     public function index() {
@@ -113,106 +113,66 @@ class VSTagBackendController extends VSControllerBackend
 
     public function postSave()
     {
-        $data = $this->validate->run($this->request->post(), array(
+        $tag = $this->_checkRequestId();
+
+        $data = $this->validate->run($this->request->post(), [
             'name' => 'required',
             'slug' => 'required',
-        ));
-        $id    = 0;
-        $edit  = false;
-        $list  = $this->model->getAll();
-        $id    = $data['id'];
-        $title = $data['name'];
-        if ($id != 0) {
-            $edit = true;
-        }
-        if ($data === false) {
-            VSAlert::setError($this->validate->getErrors($this));
-            $item = $this->model->parseInput($this->request->post());
-            $this->view->render('Tag/all', array(
-                'data' => $item,
-                'tags' => $list,
-                'edit' => $edit,
-            ));
-            return;
+        ]);
+        
+        $errors = $this->validate->getErrors($this);
+        
+        if(empty($errors)) {
+            try {
+                $this->model->start();
+
+                if (null === $tag) {
+                    $tagId  = $this->model->add($data);
+                    $tag = $this->model->getItem($tagId);
+
+                    VSAlert::setSuccess(VSString::format(
+                        $this->lang->t('tag_add_success', 'Thêm thẻ <b>%s</b> (#%d) mới thành công!'),
+                        $tag->getName(), $tag->getId()
+                    ));
+                }
+                else{
+                    $this->model->edit($tag->getId(), $data);
+
+                    VSAlert::setSuccess(VSString::format(
+                        $this->lang->t('tag_edit_success', 'Thẻ <b>%s</b> (#%d) được cập nhật thành công!'),
+                        $tag->getName(), $tag->getId()
+                    ));
+                }
+                
+                $this->model->end();
+                
+                VSRedirect::to('tag/all');
+            } catch (VSException $e) {
+                $this->model->back();
+                $errors[] = $e->message();
+            }
         }
 
-        try {
-            if ($id == 0) {
-                $id  = $this->model->add($data);
-                $msg = sprintf($this->lang->t('add_success', 'Thêm thẻ %s mới thành công!'), $data['name']);
-                VSAlert::setSuccess($msg);
-                VSRedirect::to('tag/all');
-            }
-            else{
-                $this->model->edit($id, $data);
-                $msg = sprintf($this->lang->t('edit_success', 'Thẻ %s (#%d) được cập nhật thành công!'), $title, $id);
-                VSAlert::setSuccess($msg);
-                VSRedirect::to('tag/all');
-            }
-            
-            
-        } catch (VSException $e) {
-            VSAlert::setError($e->message());
-            $this->view->render('Tag/all', array(
-                'data' => $this->model->parseInput($data),
-                'list' => $list,
-            ));
-        }
+        VSAlert::setError($errors);
+        $this->view->render('Tag/all', [
+            'tag' => $this->model->parseInput($this->request->post()),
+            'tags' => $this->model->getAll([ 'paging' => true ])
+        ]);
     }
 
     public function edit()
     {
-        $id = $this->request->vs(2);
+        $tag = $this->_checkRequestId();
 
         try {
-            $data = $this->model->getItem($id);
-            $list = $this->model->getAll();
-            //echo '<pre>';  print_r($list); echo'</pre>';
-            $this->view->render('Tag/all', array(
-                'tags'   => $list,
-                'data'   => $data,
-                'edit'   => true,
-            ));
+            $this->view->render('Tag/all', [
+                'tags'   => $this->model->getAll([ 'paging' => true ]),
+                'tag'   => $tag
+            ]);
         } catch (VSException $e) {
             VSAlert::setError($e->message());
-            VSRedirect::to('tag');
-        }
-    }
 
-    public function postEdit()
-    {
-        $list = $this->model->getAll();
-
-        $data = $this->validate->run($this->request->post(), array(
-            'name' => 'required',
-            'slug' => 'required',
-        ));
-
-        if ($data === false) {
-            VSAlert::setError($this->validate->getErrors($this));
-            $this->view->render('Tag/all', array(
-                'data'   => $this->model->parseInput($this->request->post()),
-                'list'   => $list,
-                'edit'   => true,
-            ));
-            return;
-        }
-
-        $id    = $this->request->vs(2);
-        $title = $data['name'];
-
-        try {
-            $this->model->edit($id, $data);
-            $msg = sprintf($this->lang->t('edit_success', 'Thẻ %s (#%d) được cập nhật thành công!'), $title, $id);
-            VSAlert::setSuccess($msg);
             VSRedirect::to('tag/all');
-        } catch (VSException $e) {
-            VSAlert::setError($e->message());
-            $this->view->render('Tag/all', array(
-                'data' => $data,
-                'list' => $list,
-                'edit' => true,
-            ));
         }
     }
 }
