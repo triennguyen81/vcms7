@@ -30,6 +30,25 @@ class VSProfilePublicController extends VSControllerPublic
     {
         parent::__construct();
         $this->model = VSModel::load($this);
+
+        // Module breadcrumb
+        if (!empty(VSRequest::vs(0)) && VSSetting::s('profile_show_module_breadcrumb', 1)) {
+            $this->view->addNav($this->lang->t('profile_nav', 'Hồ sơ'), 'profile');
+        }
+    }
+
+    public function index() {
+        $profiles = $this->model->getAll([
+            'paging' => true,
+            'limit' => VSSetting::s('profile_public_index_limit', 12)
+        ]);
+        
+        $modelLink = VSModel::load($this->model, 'Link');
+        $modelLink->loadByProfiles($profiles);
+
+        VSFileHandler::requestFeatured('Profile', $profiles);
+
+        $this->view->make([ 'profiles' => $profiles ]);
     }
 
     public function detail() {
@@ -43,6 +62,7 @@ class VSProfilePublicController extends VSControllerPublic
             $articles = $modelArticle->getByAuthor($profile);
             VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
             
+            $this->view->addNav($profile->fullname(), $profile->getItemSlug());
             $this->view->make([
                 'profile' => $profile,
                 'articles' => $articles

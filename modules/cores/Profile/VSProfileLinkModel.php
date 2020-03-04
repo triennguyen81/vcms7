@@ -16,6 +16,22 @@ class VSProfileLinkModel extends VSModelBackend
     protected $_primaryKey = 'profile_links_id';
     protected $_fieldPrefix = 'profile_links_';
 
+    public function loadByProfiles($profiles = []):array {
+        $profileIds = VSArray::parseInt(VSArray::keys($profiles));
+        $sql = 'SELECT * FROM '.$this->_tableName.'
+            WHERE '.$this->_fieldPrefix.'profile_id IN ('.VSString::implode(',', $profileIds).')';
+        $data = $this->query($sql);
+
+        $links = [];
+        foreach($data as $row) {
+            $link = $this->parseEntity($row);
+            $links[$link->getId()] = $link;
+            $profiles[$link->getProfileId()]->addLink($link);
+        }
+
+        return $links;
+    }
+
     public function loadByProfile(VSProfileEntity $profile):array {
         $data = $this->get([], [
             $this->_fieldPrefix.'profile_id' => $profile->getId()

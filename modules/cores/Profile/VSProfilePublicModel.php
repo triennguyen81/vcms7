@@ -28,20 +28,20 @@ class VSProfilePublicModel extends VSModelPublic {
 
          $conditions = [];
          if (!empty($filters['name'])) {
-             $conditions[] = 'MATCH(' . $this->_fieldPrefix . 'first_name,'.$this->_fieldPrefix.'last_name)
+             $conditions[] = 'MATCH(' . $this->_fieldPrefix . 'first_name, '.$this->_fieldPrefix.'last_name)
                  AGAINST(' . $this->doQuote($filters['name']) . ' IN NATURAL LANGUAGE MODE)';
              $isSearch = true;
          }
 
-         if(!empty($conditions)) $where = ' WHERE '.VSString::implode(' AND ', $conditions);
-         $sql .= $where;
+         $conditions[] = $this->_fieldPrefix.'status > 0';
+         if(!empty($conditions)) $sql .= ' WHERE '.VSString::implode(' AND ', $conditions);
 
          $paging = false;
          if (!empty($filters['paging'])) {
              $paging = $filters['paging'];
          }
 
-         $limit = VSSetting::s(VSRequest::vs(0) . '_admin_limit', 15);
+         $limit = VSSetting::s('profile_public_limit', 12);
          if (!empty($filters['limit'])) {
              $limit = $filters['limit'];
          }

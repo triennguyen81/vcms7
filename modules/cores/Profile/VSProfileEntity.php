@@ -16,6 +16,12 @@ class VSProfileEntity extends VSEntity {
         return $this->__links;
     }
 
+    public function addLink($link) {
+        $this->__links[$link->getId()] = $link;
+        
+        return $this;
+    }
+
     public function setLinks($links = []):self {
         $this->__links = $links;
 

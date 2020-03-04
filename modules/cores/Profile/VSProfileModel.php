@@ -21,8 +21,10 @@ class VSProfileModel extends VSModelBackend
 
     public function loadByAdmins($admins = [])
     {
-        $sql = 'SELECT * FROM ' . $this->_tableName . '
-            WHERE ' . $this->_fieldPrefix . 'admin_id IN (' . VSString::implode(',', VSArray::parseInt(VSArray::keys($admins))) . ')';
+        $sql = 'SELECT p.*, ap.'.$this->_prefixAdmin.'admin_id as admin_id FROM ' . $this->_tableName . ' p
+            LEFT JOIN '.$this->_tableAdmin.' ap
+                ON ap.'.$this->_prefixAdmin.'profile_id = p.'.$this->_primaryKey.'
+            WHERE ap.' . $this->_prefixAdmin . 'admin_id IN (' . VSString::implode(',', VSArray::parseInt(VSArray::keys($admins))) . ')';
         $data = $this->query($sql);
 
         if (empty($data)) {
@@ -32,7 +34,7 @@ class VSProfileModel extends VSModelBackend
         $profiles = [];
         foreach ($data as $row) {
             $profile = $this->parseEntity($row);
-            $admins[$profile->getAdminId()]->setProfile($profile);
+            $admins[$row['admin_id']]->setProfile($profile);
             $profiles[$profile->getId()] = $profile;
         }
 
