@@ -125,7 +125,7 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
         ->addVersion('1.6.1')
             ->addTable('articles')
                 ->addColumn('author_profile_id')->setInt()->unsigned()->addComment('Id profile tác giả')
-                ->addForeignKey('author_profile_id', 'id', 'profiles')->fkDelete('NULL')->fkUpdate('CASCADE')
+                ->addForeignKey('author_profile_id', 'id', 'profiles')->fkDelete('SET NULL')->fkUpdate('CASCADE')
         ;
         parent::_init();
     }
