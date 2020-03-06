@@ -82,7 +82,7 @@ class VSAdminmenuModel extends VSModelBackend
     private function __countChildren($menuId = 0)
     {
         $menuId = intval($menuId);
-        return $this->count($this->_fieldPrefix . 'parent_id=' . $menuId);
+        return $this->count($this->_fieldPrefix . 'parent_id = ' . $menuId);
     }
 
     /**
