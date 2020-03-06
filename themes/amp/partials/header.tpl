@@ -22,7 +22,7 @@
     <nav id="main-nav">
         <div class="container">
             <div class="row">
-                <div class="col-2"><button id="btn-mobile-menu" on="tap:main-menu.toggle,AMP.setState({mainMenuOpen: true})" class="ampstart-btn caps m2"><i class="fa fa-bars"></i></button></div>
+                <div class="col-2"><button id="btn-mobile-menu" on="tap:main-menu.toggle" class="ampstart-btn caps m2"><i class="fa fa-bars"></i></button></div>
                 <div class="col-8 logo">
                     <a title="{{ SETTING.s('global_website_name', 'Thị Trường Today') }}" href="{{ ROOT_URL }}">
                         <amp-img alt="{{ SETTING.s('global_website_name', 'Thị trường today') }} logo mobile" width="153" height="52" src="{{ ROOT_URL }}{{ SETTING.s('global_footer_logo', '') }}"></amp-img>

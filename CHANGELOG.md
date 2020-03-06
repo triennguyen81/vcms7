@@ -1,5 +1,6 @@
 ## 7.5.4
 1.  Move Profile module to core modules.
+1.  Fix issues to compatiable to PHP version 7.3. Need to run `composer update` to update new vendor.
 
 ## 7.5.3
 1.  Add Schema default theme for easier to include.
