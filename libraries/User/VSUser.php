@@ -25,11 +25,11 @@ class VSUser {
         VSCookie::set(self::DATA_KEY.$key, $value, self::COOKIE_LIFE_TIME);
     }
 
-    public function destroySession() {
+    public static function destroySession() {
         VSSession::forget(self::DATA_KEY.'id');
     }
 
-    public function getSession($key = '') {
+    public static function getSession($key = '') {
         return VSSession::get(self::DATA_KEY.$key);
     }
 

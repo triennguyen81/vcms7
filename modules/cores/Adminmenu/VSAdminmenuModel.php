@@ -91,7 +91,7 @@ class VSAdminmenuModel extends VSModelBackend
      * @param  array   $data
      * @return VSAdminMenuEntity
      */
-    public function edit($menuId = 0, $data = [])
+    public function edit($menuId = 0, $data = [], $options = [])
     {
         $menuId = intval($menuId);
         $menu   = $this->_entity->init($data);
@@ -172,7 +172,7 @@ class VSAdminmenuModel extends VSModelBackend
      * @param  array $data
      * @return integer - Admin menu id.
      */
-    public function add($data = [])
+    public function add($data = [], $options = [])
     {
         if (empty($data['title']) && empty($data['path'])) {
             throw new VSException(__METHOD__ . ' - Title and path are empty');

@@ -105,7 +105,8 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
         ->addVersion('1.5.3')
             ->addTable('articles')
                 ->addIndex(['slug','lang'])->unique()
-                ->dropIndex('slug')
+                // Some how this conflict with some version
+                // ->dropIndex('slug')
         ->addVersion('1.6')
             ->addTable('archieved_articles')->setPrimaryKey('id')->setInt()->unsigned()
                 ->addColumn('article_id')->setInt()->unsigned()->addComment('Id bài viết')

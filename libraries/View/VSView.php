@@ -314,8 +314,9 @@ class VSView
 
         self::addGlobal('TITLETAG', self::$__titleTag);
         if (VSPaging::getInstance()->hasBuilt()) {
+            $params = VSRequest::get();
             self::addGlobal('PAGING', VSPaging::getInstance()->setParameterString(
-                VSURL::serialize(VSArray::removeKeys(VSRequest::get(), array('vs', 'page')))
+                VSURL::serialize(VSArray::removeKeys($params, ['vs', 'page']))
             ));
         }
 

@@ -223,6 +223,7 @@ class VSMenu extends VSBinaryTree
             }
             echo $html;
         } catch (VSException $e) {
+            VSDebug::log($e->message());
             return;
         }
     }

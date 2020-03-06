@@ -81,7 +81,7 @@ class VSMenuJsonCacheEntity extends VSEntity {
         return $this->_object;
     }
 
-    public function init($data = array()) {
+    public function init($data = [], $prefix = '') {
         $this->setId($data['id']);
         $this->setParentId($data['parentId']);
         $this->setLevel($data['level']);

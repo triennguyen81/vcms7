@@ -318,6 +318,7 @@ class VSArticlePublicModel extends VSModelPublic
         $conditions[] = 'a.' . $this->_fieldPrefix . 'published_at <= '
         . $this->doQuote(VSDateTime::create()->format(VSDateTime::DB_DATETIME));
 
+        $order = '';
         if (empty($filters['sort'])) {
             $order .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC, ' . $this->_fieldPrefix . 'published_at DESC';
         } else {
@@ -336,6 +337,7 @@ class VSArticlePublicModel extends VSModelPublic
                 LIMIT 0,' . $limit;
         }
 
+        $orderMain = '';
         if (empty($filters['sort'])) {
             $orderMain .= ' ORDER BY l.' . $this->_fieldPrefix . 'order DESC, l.' . $this->_fieldPrefix . 'published_at DESC';
         } else {

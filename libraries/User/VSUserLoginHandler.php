@@ -271,7 +271,7 @@ class VSUserLoginHandler
         $this->__isSuccess = VSSession::get(self::LOGIN_SUCCESS_KEY);
     }
 
-    public static function __toString()
+    public function __toString()
     {
         return '';
     }

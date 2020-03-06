@@ -416,7 +416,7 @@ class VSAdminModel extends VSAdmin
      * Override method of parent.
      * @param  array $data
      */
-    public function add($data = [])
+    public function add($data = [], $options = [])
     {
         $item = $this->getByEmail($data['email']);
         if ($item instanceof VSAdminEntity) {

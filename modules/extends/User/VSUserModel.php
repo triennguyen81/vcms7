@@ -72,7 +72,7 @@ class VSUserModel extends VSModelBackend
      * Add an user. Override method of parent.
      * @param  array $data - Data to add.
      */
-    public function add($data = [])
+    public function add($data = [], $options = [])
     {
         $this->start();
         $userId = parent::add($data);
