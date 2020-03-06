@@ -22,6 +22,7 @@
         {% block body_children %}{% endblock %}
         <div id="main-wrapper" [class]="mainMenuOpen?'open':''">
             {% include 'partials/header.tpl' %}
+            {% block breadcrumb %}{% include 'partials/breadcrumb.tpl' %}{% endblock %}
             {% block body %}{% endblock %}
             {% include 'partials/footer.tpl' %}
         </div>

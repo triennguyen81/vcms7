@@ -4,8 +4,10 @@
 {% block custom_css %}
     {% if SETTING.s('google_amp_in_dev', 1) != 1 %}
         {% include 'assets/css/'~SETTING.s('global_public_style','default')~'/detail.css' %}
+        {% include 'assets/css/'~SETTING.s('global_public_style','default')~'/profile.css' %}
     {% else %}
     <link href="{{ PUBLIC_ASSETS_URL }}css/{{ SETTING.s('global_public_style','default') }}/detail.css" rel="stylesheet"/>
+    <link href="{{ PUBLIC_ASSETS_URL }}css/{{ SETTING.s('global_public_style','default') }}/profile.css" rel="stylesheet"/>
     {% endif %}
 {% endblock custom_css %}
 {% block body_children %}
@@ -21,7 +23,7 @@
             <div class="col-lg-8 col-md-7">
                 <h1>{{ article.getTitle }}</h1>
                 <div class="info">
-                    Đăng bởi <strong>{{ article.author.getFullname }}</strong> - <time datetime="{{ article.getPublishedAt }}">Ngày đăng: {{ article.getPublishedAt|date('d/m/Y') }}</time>
+                    Đăng bởi <a href="{{ ROOT_URL }}{{ article.author.getItemSlug }}"><strong>{{ article.author.fullname }}</strong></a> - <time datetime="{{ article.getPublishedAt }}">Ngày đăng: {{ article.getPublishedAt|date('d/m/Y') }}</time>
                 </div>
                 <div class="editor content">
                 {% set audioFiles = FILE.get(article, 'document') %}
@@ -43,14 +45,16 @@
                 </div>
                 {% tag article = article.getId %}
                 {% include 'partials/share.buttons.tpl' %}
-                <aside id="article-author" class="d-flex mb-5">
-                    {% if FILE.hasFeatured(article.author.profile) %}
-                    <amp-img src="{{ FILE.getFeatured(article.author.profile).getThumbURL(96,96,6) }}" width="96" height="96"></amp-img>
-                    <noscript><img src="{{ FILE.getFeatured(article.author.profile).getThumbURL(96,96,6) }}"></noscript>
+                <aside id="article-author" class="d-flex align-items-start mb-5">
+                    {% if FILE.hasFeatured(article.author) %}
+                    <a class="flex-fill mr-2" href="{{ ROOT_URL }}{{ article.author.getItemSlug }}" rel="author">
+                        <amp-img src="{{ FILE.getFeatured(article.author).getThumbURL(96,96,6) }}" width="96" height="96"></amp-img>
+                        <noscript><img src="{{ FILE.getFeatured(article.author).getThumbURL(96,96,6) }}"></noscript>
+                    </a>
                     {% endif %}
                     <div class="info">
-                        <strong>{{ article.author.getFullname }}</strong>
-                        <p>{{ article.author.profile.getIntro }}</p>
+                        <a href="{{ ROOT_URL }}{{ article.author.getItemSlug }}" rel="author"><strong>{{ article.author.fullname }}</strong></a>
+                        <p>{{ article.author.getIntro }}</p>
                     </div>
                 </aside>
                 <div id="other-articles">
