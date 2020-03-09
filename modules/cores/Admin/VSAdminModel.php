@@ -583,17 +583,6 @@ class VSAdminModel extends VSAdmin
 
         $admin = parent::edit($id, $data, $options);
 
-        if(VSSetting::s('admin_enable_profile', 0)
-        && VSModule::checkInstall('Profile')) {
-            $modelProfile = VSModel::load('Profile');
-
-            $dataProfile = VSArray::merge($data, $data['profile']);
-            $dataProfile['admin_id'] = $admin->getId();
-            $dataProfile['creator_id'] = $admin->getId();
-            if(null === $admin->profile()) $modelProfile->add($dataProfile);
-            else $modelProfile->edit($admin->profile()->getId(), $dataProfile);
-        }
-
         if (!VSModule::checkInstall('Permission')) {
             return true;
         }
@@ -608,7 +597,7 @@ class VSAdminModel extends VSAdmin
             $this->__addRoles($id, $data['role_ids']);
         }
 
-        return true;
+        return $admin;
     }
 
     public function changePassword($data = [])
