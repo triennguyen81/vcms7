@@ -20,7 +20,7 @@
             {% for profile in profiles %}
             <div class="author-item d-flex align-items-start mb-4 p-2">
                 {% if FILE.hasFeatured(profile) %}
-                <a class="flex-fill mr-2" href="{{ ROOT_URL }}{{ profile.getItemSlug }}">
+                <a class="flex-shrink-0 mr-2" href="{{ ROOT_URL }}{{ profile.getItemSlug }}">
                     <amp-img width="96" height="96" src="{{ FILE.getFeatured(profile).getThumbURL(96,96,6) }}"></amp-img>
                     <noscript><img src="{{ FILE.getFeatured(profile).getThumbURL(96,96,6) }}"></noscript>
                 </a>
