@@ -4,7 +4,7 @@
 #home-top-articles {
     padding: 25px 0;
     article {
-        position: relative;
+        position: relative; margin-bottom: 2px;
         amp-img, noscript img { width: 100%; }
         span {
             font-family: 'Caveat Brush', cursive; font-size: 1.125rem; color: #fff; padding: 0 13px; background: #f00; position: absolute; top: 0.875rem; right: -5px; display: block; text-align: center;
@@ -24,11 +24,4 @@
 
 article {
     time { color: #aaa; font-size: 0.75rem; font-family: open sans, arial, sans-serif; }
-}
-
-@media screen and (max-width: 736px) {
-    \ #home-top-articles {
-        padding-top: 0;
-        article { margin-bottom: 1px; }
-    }
 }

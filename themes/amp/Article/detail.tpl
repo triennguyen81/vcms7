@@ -47,7 +47,7 @@
                 {% include 'partials/share.buttons.tpl' %}
                 <aside id="article-author" class="d-flex align-items-start mb-5">
                     {% if FILE.hasFeatured(article.author) %}
-                    <a class="flex-fill mr-2" href="{{ ROOT_URL }}{{ article.author.getItemSlug }}" rel="author">
+                    <a class="mr-2" href="{{ ROOT_URL }}{{ article.author.getItemSlug }}" rel="author">
                         <amp-img src="{{ FILE.getFeatured(article.author).getThumbURL(96,96,6) }}" width="96" height="96"></amp-img>
                         <noscript><img src="{{ FILE.getFeatured(article.author).getThumbURL(96,96,6) }}"></noscript>
                     </a>

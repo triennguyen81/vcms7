@@ -32,6 +32,13 @@ class VSThemeLoader
         $this->modelArticle = VSModel::load('Article');
     }
 
+    public function finalProfile($controller) {
+        $this->__loadSidebarHighlightArticles($controller);
+
+        // Load right banners
+        $this->modelBanner->loadByKey('banner_home_right_ads', 'bannerHomeRightAds');
+    }
+
     private function __parseAMP($article) {
         $replacedContent = str_replace('"uploads/','"'.VSURL::base().'uploads/', $article->getContent());
         $replacedContent = str_replace('"wp-content/','"'.VSURL::base().'/wp-content/', $replacedContent);

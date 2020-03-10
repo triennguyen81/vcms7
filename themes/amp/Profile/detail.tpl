@@ -17,7 +17,7 @@
             <h1>{{ profile.fullname }}</h1>
             <div id="article-author" class="d-flex align-items-start mb-4">
                 {% if FILE.hasFeatured(profile) %}
-                <div class="flex-fill mr-2">
+                <div class="mr-2">
                     <amp-img width="96" height="96" src="{{ FILE.getFeatured(profile).getThumbURL(96,96,6) }}"></amp-img>
                     <noscript><img src="{{ FILE.getFeatured(profile).getThumbURL(96,96,6) }}"></noscript>
                 </div>
