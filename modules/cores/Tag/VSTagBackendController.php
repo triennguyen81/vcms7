@@ -118,7 +118,7 @@ class VSTagBackendController extends VSControllerBackend
         $data = $this->validate->run($this->request->post(), [
             'name' => 'required',
             'slug' => 'required',
-        ]);
+        ], false);
         
         $errors = $this->validate->getErrors($this);
         

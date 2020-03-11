@@ -198,7 +198,7 @@ class VSTagModel extends VSTag
             );
         }
 
-        parent::edit($tagId, $data);
+        return parent::edit($tagId, $data);
     }
 
     /**
