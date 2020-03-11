@@ -56,7 +56,7 @@ class VSFileFolderModel extends VSBinaryTree {
 	 * @param  array   $data
 	 * @return VSFileFolderEntity
 	 */
-	public function add($data = []) {
+	public function add($data = [], $options = []):VSFileFolderEntity {
 		if (empty($data)) {
 			throw new VSException(__METHOD__ . ' - Data is empty to add new folder');
 		}

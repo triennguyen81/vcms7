@@ -114,7 +114,7 @@ class VSFileUserFolderModel extends VSModelBackend {
      * @param array $data
      * @return VSFileFolderEntity
      */
-    public function add($data = []) {
+    public function add($data = [], $options = []):VSFileFolderEntity {
         // If parent id is empty add folder to root of user
         if(empty($data['parent_id'])) {
             $rootOfUser = $this->getUserRoot($this->user);
