@@ -312,7 +312,7 @@ class VSProductBackendController extends VSControllerBackend
     public function configurable()
     {
         require_once 'Configurable/VSProductConfigurable.php';
-        VSProductConfigurable::getInstance($this)->process();
+        VSProductConfigurable::getInstance($this, $this->model)->process();
     }
 
     /**
