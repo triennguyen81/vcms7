@@ -135,7 +135,7 @@ class VSTagBackendController extends VSControllerBackend
                         $tag->getName(), $tag->getId()
                     ));
                 }
-                else{
+                else {
                     $this->model->edit($tag->getId(), $data);
 
                     VSAlert::setSuccess(VSString::format(
