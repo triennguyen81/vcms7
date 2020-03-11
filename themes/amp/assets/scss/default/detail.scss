@@ -29,15 +29,6 @@
     }
 }
 
-#article-author {
-    border: 1px solid #e8e8e8; padding: 20px;
-    img, .info { display: inline-block; }
-    img { margin-right: 15px; }
-    .info {
-        p { font-size: 0.8rem; }
-    }
-}
-
 #other-articles {
     h5 {
         padding-bottom: 5px; position: relative; margin: 20px 0 10px; display: block; text-transform: uppercase; color: $color-sky-blue;

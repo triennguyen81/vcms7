@@ -94,7 +94,7 @@ class VSProfileModel extends VSModelBackend
             if (false === $autoCreate) {
                 return null;
             }
-
+            ddd('here');
             $profile = $this->addByAdmin($admin);
         } else {
             $profile = $this->parseEntity(VSArray::first($data));

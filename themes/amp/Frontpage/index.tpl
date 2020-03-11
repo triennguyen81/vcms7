@@ -10,8 +10,10 @@
     <link href="{{ PUBLIC_ASSETS_URL }}css/{{ SETTING.s('global_public_style','default') }}/home.css" rel="stylesheet"/>
     {% endif %}
 {% endblock custom_css %}
+
 {% block breadcrumb %}
 {% endblock breadcrumb %}
+
 {% block body %}
 <div class="container">
     <section id="home-top-articles" class="row">

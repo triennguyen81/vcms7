@@ -158,6 +158,10 @@ class VSCategoryPublicModel extends VSCategory
         return $this->parseEntities($data);
     }
 
+    public function getModuleTopLevelCategories($arg = null) {
+        VSException::deprecated(__METHOD__,__CLASS__.'::getTopLevelOfModule()','7.5.4');
+    }
+
     /**
      * Get all top level categories of a module.
      * @param  mixed $arg - String of module name or instance object of an module.
