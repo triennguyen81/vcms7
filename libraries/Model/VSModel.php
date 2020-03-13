@@ -328,10 +328,10 @@ class VSModel
      * @return VSEntity
      * @see self::parseEntity for more information.
      */
-    public function parseInput($data = [], $item = null)
+    public function parseInput($data = [], $item = null):VSEntity
     {
         if ($item instanceof VSEntity) {
-            $data = VSArray::merge($item->toArray, $data);
+            $data = VSArray::merge($item->toArray(), $data);
         }
 
         $parsedItem = $this->parseEntity($data, $this->_fieldPrefix);
