@@ -200,8 +200,8 @@ class VSMarketplacePublicController extends VSControllerPublic
             'name' => 'required',
             'routing_number' => 'required|max_len,5',
             'number' => 'required|exact_len,13',
-            'type' => 'required',
-            'currency' => 'required',
+            // 'type' => 'required',
+            // 'currency' => 'required',
             'deposit' => 'required',
         ]);
         
@@ -211,11 +211,11 @@ class VSMarketplacePublicController extends VSControllerPublic
 
         // Custom validate for expired month and year
         $dataPayoneer = $this->request->post('payoneer');
-        if(empty($dataPayoneer['month'])) {
+        if(empty($dataPayoneer['expire_date']['month'])) {
             $errors[] = $this->lang->t('marketplace_seller_register_empty_month', 'Tháng hết hạng không được để trống');
         }
 
-        if(empty($dataPayoneer['year'])) {
+        if(empty($dataPayoneer['expire_date']['year'])) {
             $errors[] = $this->lang->t('marketplace_seller_register_empty_year', 'Năm hết hạn không được để trống');
         }
 
