@@ -36,7 +36,6 @@
      public function index()
      {
         $items = $this->model->getAll();
-        ddd($items);
         $this->view->render('Review/index', array(
             'items'          => $items,           
         ));
