@@ -24,36 +24,42 @@
                     <th style="width: 20px">
                         <input id="chkAllContact" name="chkAll" class="minimal" type="checkbox">
                     </th>
-                    <th>{% lang global_name = 'Tên' %}</th>
+                    <th>{% lang review_title = 'Bài viết được đánh giá' %}</th>
                     <th>{% lang global_email = 'Email' %}</th>
                     <th>{% lang global_review = 'Đánh giá' %}</th>
                     <th>{% lang contact_receive = 'Ngày nhận' %}</th>
                     <th>{% lang contact_status = 'Trạng thái' %}</th>
-                    
+                    <th>{% lang global_view = 'Xem' %}</th>
                     
                     <th style="width: 40px">{% lang global_delete = 'Xoá' %}</th>
                 </tr>
-                {% for item in items %}
+                {% for review in reviews %}
                     <tr>
                         <td>
                             <input name="chkId[]" class="minimal chkContact" type="checkbox" value="{{ item.getId }}">
                         </td>
-                        <td>{{ item.getFirstName }}</td>
-                        <td>{{ item.getEmail }}</td>
                         <td>
-                            {% for i in 1 .. item.getRate %}
+                            <a href="{{ ROOT_URL }}{{ languageBase }}{{ review.object.getItemSlug }}" target="_blank" title="{% lang noedit article_view_public_title = 'Xem nội dung ngoài website' %}"><i class="fa fa-external-link"></i></a>
+                            {{ review.object.getTitle }}
+                        </td>
+                        <td>{{ review.item.getEmail }}</td>
+                        <td>
+                            {% for i in 1 .. review.item.getRate %}
 										<i data-index="{{ i }}" class="star fa fa-star"></i>
 							{% endfor %}
                         </td>
                         
                         <td>
-                            {{ item.getCreatedAt }}
+                            {{ review.item.getCreatedAt }}
                         </td>
                         <td>
-                        	<a class="vs-status" data-id="{{ item.getId }}" data-status={{ item.getStatus?'true':'false' }} href="#" title="{% if item.getStatus %}{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ item.getStatus?'on':'off' }}"></i></a>
+                        	<a class="vs-status" data-id="{{ review.item.getId }}" data-status={{ review.item.getStatus?'true':'false' }} href="#" title="{% if review.item.getStatus %}{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{review.item.getStatus?'on':'off' }}"></i></a>
                         </td>
                         <td>
-                            <a data-url="{{ MODULE_URL }}delete/{{ item.getId }}" data-title="{{ item.getName }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
+                        	<a href="{{ MODULE_URL }}detail/{{ review.item.getId }}"><i class="fa fa-eye"></i></a>
+                        </td>
+                        <td>
+                            <a data-url="{{ MODULE_URL }}delete/{{ review.item.getId }}" data-title="{{ review.item.getName }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
                         </td>
                     </tr>
                 {% endfor %}
@@ -71,14 +77,14 @@
 
 {% endblock %}
 {% block custom_js %}
-
+{% include 'Review/detail.tpl' %}
 {% include 'partials/confirm.tpl' %}
 <script>
 $vsAdmin.initCheckAll('#form_multi_update_contacts', '#chkAllContact', '.chkContact');
 </script>
 {% if view %}
 <script>
-$('#frm-project').modal('show');
+$('#view-detail').modal('show');
 </script>
 {% endif %}
 <script>
