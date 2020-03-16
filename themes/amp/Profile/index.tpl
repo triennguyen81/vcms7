@@ -28,9 +28,9 @@
                 <div class="info">
                     <a href="{{ ROOT_URL }}{{ profile.getItemSlug }}"><strong>{{ profile.fullname }}</strong></a>
                     <p class="mb-1">{{ profile.getIntro }}</p>
-                    <div class="btn-group">
+                    <div class="d-flex flex-wrap">
                         {% for link in profile.links %}
-                        <a class="social btn btn-info" href="{{ link.getUrl }}"><i class="fa {{ link.getIcon }}"></i></a>
+                        <a class="btn-social btn btn-info" href="{{ link.getUrl }}"><i class="fa {{ link.getIcon }}"></i></a>
                         {% endfor %}
                     </div>
                 </div>

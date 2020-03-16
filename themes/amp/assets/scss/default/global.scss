@@ -85,7 +85,6 @@ main {
 
 #main-menu {
     background: rgba(0,0,0,.75); font-size: 1.25rem; padding: 20px 30px; min-width: 320px; font-family: -apple-system, ".sfnstext-regular", san francisco, roboto, segoe ui, helvetica neue, lucida grande, sans-serif;
-    -webkit-transition: transform .5s cubic-bezier(.79, .14, .15, .86); -moz-transition: transform .5s cubic-bezier(.79, .14, .15, .86); -o-transition: transform .5s cubic-bezier(.79, .14, .15, .86); transition: transform .5s cubic-bezier(.79, .14, .15, .86);
 
     &,a { color: #fff; }
 

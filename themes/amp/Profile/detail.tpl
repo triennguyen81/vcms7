@@ -24,9 +24,9 @@
                 {% endif %}
                 <div class="info">
                     <p>{{ profile.getIntro }}</p>
-                    <div class="btn-group">
+                    <div class="d-flex flex-wrap">
                         {% for link in profile.links %}
-                        <a class="social btn btn-info" href="{{ link.getUrl }}" rel="me"><i class="fa {{ link.getIcon }}"></i></a>
+                        <a class="btn-social btn btn-info" href="{{ link.getUrl }}" rel="me"><i class="fa {{ link.getIcon }}"></i></a>
                         {% endfor %}
                     </div>
                 </div>

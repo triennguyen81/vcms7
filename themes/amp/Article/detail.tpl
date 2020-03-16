@@ -55,6 +55,11 @@
                     <div class="info">
                         <a href="{{ ROOT_URL }}{{ article.author.getItemSlug }}" rel="author"><strong>{{ article.author.fullname }}</strong></a>
                         <p>{{ article.author.getIntro }}</p>
+                        <div class="d-flex flex-wrap">
+                            {% for link in article.author.links %}
+                            <a class="btn-social btn btn-info" href="{{ link.getUrl }}"><i class="fa {{ link.getIcon }}"></i></a>
+                            {% endfor %}
+                        </div>
                     </div>
                 </aside>
                 <div id="other-articles">
@@ -63,7 +68,7 @@
                         {% for otherArticle in sameCategoryArticles %}
                         <article class="col-6 col-lg-4 mb-4">
                             <a href="{{ BASE_URL }}{{ otherArticle.getItemSlug }}">
-                                <amp-img alt="{{ otherArticle.getTitle }}" src="{{ FILE.getFeatured(otherArticle).getThumbURL(224,154,6) }}" width="224" height="154"></amp-img>
+                                <amp-img layout="responsive" alt="{{ otherArticle.getTitle }}" src="{{ FILE.getFeatured(otherArticle).getThumbURL(224,154,6) }}" width="224" height="154"></amp-img>
                                 <noscript><img alt="{{ otherArticle.getTitle }}" class="img-fluid" src="{{ FILE.getFeatured(otherArticle).getThumbURL(224,154,6) }}"></noscript>
                                 {{ otherArticle.getTitle }}
                             </a>
