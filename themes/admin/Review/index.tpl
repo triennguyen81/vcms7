@@ -44,9 +44,17 @@
                         </td>
                         <td>{{ review.item.getEmail }}</td>
                         <td>
-                            {% for i in 1 .. review.item.getRate %}
-										<i data-index="{{ i }}" class="star fa fa-star"></i>
+                            {% if review.item.getRate > 0 %}
+							{% for i in 1 .. review.item.getRate %}
+								<i class="star fa fa-star"></i>
 							{% endfor %}
+						{% endif %}
+						{% if review.item.getRate < 5 %}
+							
+							{% for i in (review.item.getRate + 1)..5 %}
+								<i class="star fa fa-star-o"></i>
+							{% endfor %}
+						{% endif %}
                         </td>
                         
                         <td>
