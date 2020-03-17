@@ -8,12 +8,12 @@
  * @version 1.0
  */
 
-class VSProductOwnerModel extends VSModelBackend
+class VSMarketplaceSellerProductModel extends VSModelBackend
 {
     private static $__instance = null;
-    protected $_tableName      = TABLE_PREFIX . 'product_owners';
-    protected $_primaryKey     = 'product_owners_id';
-    protected $_fieldPrefix    = 'product_owners_';
+    protected $_tableName      = TABLE_PREFIX . 'sellers_products';
+    protected $_primaryKey     = 'sellers_products_id';
+    protected $_fieldPrefix    = 'sellers_products_';
 
     /**
      * Check if user owned product and throw exception.
@@ -34,7 +34,7 @@ class VSProductOwnerModel extends VSModelBackend
     
     public function hasProductId(VSUserEntity $user, $productId = 0) {
         return $this->count(
-            $this->_fieldPrefix.'owner_id = '.$user->getId().' AND '.
+            $this->_fieldPrefix.'seller_id = '.$user->getId().' AND '.
             $this->_fieldPrefix.'product_id = '.intval($productId)
         ) > 0;
     }

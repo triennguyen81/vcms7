@@ -18,7 +18,6 @@ class VSMarketplaceProductModel extends VSProductModel
     protected $_tableOwner = TABLE_PREFIX.'sellers_products';
     protected $_prefixOwner = 'sellers_products_';
 
-    public $modelProduct = null;
     public $modelOwner = null;
 
     public $user = null;
@@ -126,7 +125,6 @@ class VSMarketplaceProductModel extends VSProductModel
             // Add owner relation ship
             $this->modelOwner->add([
                 'product_id' => $productId,
-                'type' => 1,
                 'seller_id' => $this->user->getId()
             ]);
         }
@@ -141,14 +139,14 @@ class VSMarketplaceProductModel extends VSProductModel
      * @return VSProductEntity
      */
     public function add($data = [], $options = []) {
+        $data['weight'] = floatval($data['weight']);
         // First normally add like backend process
         $productId = parent::add($data, $options);
         $product = $this->getItem($productId);
         // Add owner relation ship
         $this->modelOwner->add([
             'product_id' => $product->getId(),
-            'type' => 1,
-            'seller_id' => $this->user->getId()
+            'seller_id' => $this->seller->getId()
         ]);
 
         return $product;
@@ -159,6 +157,8 @@ class VSMarketplaceProductModel extends VSProductModel
         parent::__construct();
         $this->_entity->setModuleName('Product');
         
-        $this->user = VSUserLoginHandler::getUser();
+        $modelSeller = VSModel::load('Marketplace');
+        $this->seller = $modelSeller->loadSellerProfileByUser(VSUserLoginHandler::getUser());
+        $this->modelOwner = VSModel::load($this, 'SellerProduct');
     }
 }
