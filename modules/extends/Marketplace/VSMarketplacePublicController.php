@@ -45,9 +45,7 @@ class VSMarketplacePublicController extends VSControllerPublic
 
     private function __runProduct($action = '') {
         require_once __DIR__.DS.'Product'.DS.'VSProductController'.PHP_EXT;
-        $controllerProduct = VSMarketplaceProductController::getInstance();
-        $controllerProduct->view = $this->view;
-        $controllerProduct->request = $this->request;
+        $controllerProduct = VSMarketplaceProductController::getInstance($this);
 
         if(!VSSystem::hasMethod($controllerProduct, $action)) $this->error404();
 
@@ -69,29 +67,6 @@ class VSMarketplacePublicController extends VSControllerPublic
         $childAction = $this->request->vs(2);
         
         $this->__runProduct($childAction);
-    }
-
-    public function addProduct() {
-        VSUserLoginHandler::check();
-
-        // Identify product type
-        $productType = VSRequest::vs(2);
-        // Simple is default type
-        if (empty($productType)
-        || !defined('VSProductType::' . VSString::toUpper($productType))) {
-            $productType = VSProductType::KEY[VSProductType::SIMPLE];
-        }
-        
-        $productTypeValue = constant('VSProductType::' . VSString::toUpper($productType));
-
-        // View setting
-        $this->view->setTitle($this->lang->t('product_add_title', 'Thêm sản phẩm'));
-        $this->view->removeNavByIndex(1);
-        $this->view->addNav($this->lang->t('product_nav_mine', 'Sản phẩm của tôi'), 'product/mine');
-
-        $this->view->render('Marketplace/Product/form', [
-            'productType' => $productTypeValue,
-        ]);
     }
 
     /**
@@ -195,29 +170,30 @@ class VSMarketplacePublicController extends VSControllerPublic
             $errors[] = $this->lang->t('marketplace_seller_register_no_file', 'Bạn chưa upload hình ảnh ID hoặc Passport, bằng lái');
         }
 
+        // These one moved to Phase 2
         // Validating paid account
-        $dataPayoneer = $this->validate->run($this->request->post('payoneer'), [
-            'name' => 'required',
-            'routing_number' => 'required|max_len,5',
-            'number' => 'required|exact_len,13',
-            // 'type' => 'required',
-            // 'currency' => 'required',
-            'deposit' => 'required',
-        ]);
+        // $dataPayoneer = $this->validate->run($this->request->post('payoneer'), [
+        //     'name' => 'required',
+        //     'routing_number' => 'required|max_len,5',
+        //     'number' => 'required|exact_len,13',
+        //     // 'type' => 'required',
+        //     // 'currency' => 'required',
+        //     'deposit' => 'required',
+        // ]);
         
-        if (false === $dataPayoneer) {
-            $errors = VSArray::merge($errors, $this->validate->getErrors('marketplace_payoneer'));
-        }
+        // if (false === $dataPayoneer) {
+        //     $errors = VSArray::merge($errors, $this->validate->getErrors('marketplace_payoneer'));
+        // }
 
         // Custom validate for expired month and year
-        $dataPayoneer = $this->request->post('payoneer');
-        if(empty($dataPayoneer['expire_date']['month'])) {
-            $errors[] = $this->lang->t('marketplace_seller_register_empty_month', 'Tháng hết hạng không được để trống');
-        }
+        // $dataPayoneer = $this->request->post('payoneer');
+        // if(empty($dataPayoneer['expire_date']['month'])) {
+        //     $errors[] = $this->lang->t('marketplace_seller_register_empty_month', 'Tháng hết hạng không được để trống');
+        // }
 
-        if(empty($dataPayoneer['expire_date']['year'])) {
-            $errors[] = $this->lang->t('marketplace_seller_register_empty_year', 'Năm hết hạn không được để trống');
-        }
+        // if(empty($dataPayoneer['expire_date']['year'])) {
+        //     $errors[] = $this->lang->t('marketplace_seller_register_empty_year', 'Năm hết hạn không được để trống');
+        // }
 
         if (empty($errors)) {
             try {

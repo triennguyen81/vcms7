@@ -215,25 +215,10 @@ class VSProductPublicController extends VSControllerPublic
         });
     }
 
-    public function configuration() {
-        require_once __DIR__.DS.'Configurable'.DS.'VSProductConfigurable'.PHP_EXT;
-        
-        $modelUserProduct = VSModel::load($this->model, 'User');
-        return VSProductConfigurable::getInstance($this, $modelUserProduct)->process();
-    }
-
-    public function postConfiguration() {
-        VSJson::process(function() {
-            $result['html'] = $this->configuration();
-            
-            return $result;
-        });
-    }
-
     public function printPreview()
     {
         $productId = $this->request->vs(2);
-        exit;
+        
         try {
             $product = $this->model->getItem($productId);
             VSFileHandler::request('Product', $productId);
@@ -706,8 +691,6 @@ class VSProductPublicController extends VSControllerPublic
 
     public function search()
     {
-        exit;
-
         $params = VSArray::removeKeys($this->request->get(), ['vs', 'page']);
         $title  = '';
 

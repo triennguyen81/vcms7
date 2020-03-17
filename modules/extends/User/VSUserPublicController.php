@@ -518,7 +518,7 @@ class VSUserPublicController extends VSControllerPublic
                 $modelCoin->addAccount($user);
             }
 
-            $this->model->createLoggedInSession($user->getId());
+            VSUserLoginHandler::createLogin($user->getId(), true);
         } catch (VSException $e) {
             $errorMsg = $this->lang->t('user_register_auto_login_error', 'Tự động đăng nhập sau khi đăng ký thất bại, email đã đăng ký: ') . $this->request->post('email');
             VSAlert::setError($errorMsg);
