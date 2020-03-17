@@ -111,6 +111,9 @@
 				<input type="hidden" name="attribute_{{ attr.getId }}[]" value="{{ item.getId }}">
 			{% endfor %}
 		{% endif %}
+		{% if attr.getHelp is not empty %}
+		<p class="help-block">{{ attr.getHelp }}</p>
+		{% endif %}
 	</div>
 	{{ loop.index % 2 ? '' : '<div class="clearfix"></div>' }}
 	{% endfor %}

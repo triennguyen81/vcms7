@@ -9,7 +9,7 @@ class VSMarketplaceProductController {
         require_once VS_EXTEND_PATH.'Product'.DS.'Configurable'.DS.'VSProductConfigurable'.PHP_EXT;
         
         $modelProduct = VSModel::load($this->model, 'Product');
-        return VSProductConfigurable::getInstance($this, $modelProduct)->process();
+        return VSProductConfigurable::getInstance($this, $modelProduct)->process(3);
     }
 
     public function postConfiguration() {

@@ -307,9 +307,9 @@ class VSProductConfigurable {
     /**
      * Configurable routing function.
      */
-    public function process() {
+    public function process($index = 2) {
         // Get configurable action.
-        $action = $this->request->vs(2);
+        $action = $this->request->vs($index);
 
         switch ($action) {
             // case 'remove':
