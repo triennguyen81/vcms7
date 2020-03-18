@@ -150,7 +150,7 @@ class VSModelBackend extends VSModel
         // Cache added item
         $this->_items[$itemId] = $this->_entity;
         
-        return $itemId;
+        return intval($itemId);
     }
 
     private function __saveAttribute($itemId = 0, $data = [])

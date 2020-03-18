@@ -125,7 +125,7 @@ class VSMarketplaceProductModel extends VSProductModel
             // Add owner relation ship
             $this->modelOwner->add([
                 'product_id' => $productId,
-                'seller_id' => $this->user->getId()
+                'seller_id' => $this->seller->getId()
             ]);
         }
 
@@ -136,16 +136,15 @@ class VSMarketplaceProductModel extends VSProductModel
      * Add product of logged in user
      *
      * @param array $data
-     * @return VSProductEntity
+     * @return VSEntity
      */
-    public function add($data = [], $options = []) {
-        $data['weight'] = floatval($data['weight']);
+    public function add($data = [], $options = []):VSEntity {
         // First normally add like backend process
         $productId = parent::add($data, $options);
         $product = $this->getItem($productId);
         // Add owner relation ship
         $this->modelOwner->add([
-            'product_id' => $product->getId(),
+            'product_id' => $productId,
             'seller_id' => $this->seller->getId()
         ]);
 
