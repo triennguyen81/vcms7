@@ -125,7 +125,11 @@ article {
 }
 
 #right-banner-ads {
-    margin-bottom: 20px;
+    .item {
+        position: relative;
+        &:after { position: absolute; bottom: 0; left: 20%; content: ''; width: 60%; height: 1px; background: $color-sky-blue; }
+        &:last-child:after { content: none; }
+    }
 }
 
 #sidebar {
