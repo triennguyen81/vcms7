@@ -356,7 +356,7 @@ class VSFileModel extends VSFile
 
         $user = VSAdmin::getAuthenticated();
         $isApproved = 1;
-        if (!$user->hasPermission(VSRequest::vs(0) . '/file/approve')) {
+        if (null !== $user && !$user->hasPermission(VSRequest::vs(0) . '/file/approve')) {
             $isApproved = 0;
         }
 
