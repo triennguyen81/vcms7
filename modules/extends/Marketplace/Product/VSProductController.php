@@ -11,6 +11,17 @@ class VSMarketplaceProductController {
     public $model;
     public $view;
 
+    public function postGenerateSku():void {
+        require_once VS_EXTEND_PATH.'Marketplace'.DS.'Libraries'.DS.'VSProduct'.PHP_EXT;
+        
+        VSJson::process(function() {
+            $title = $this->request->post('title');
+            $sku = VSProduct::GenerateSKU($title);
+
+            return ['sku' => $sku];
+        });
+    }
+
     public function mine(): void
     {
         $user = VSUserLoginHandler::check();
