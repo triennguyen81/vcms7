@@ -14,10 +14,14 @@ use MatthiasMullie\Minify;
 
 class VSMinifyCSS {
     private static $__instance = null;
-    private static $__js = null;
+    private $__css = null;
 
     private function __construct() {
-        $this->__js = new Minify\CSS();
+        $this->__css = new Minify\CSS();
+    }
+
+    public static function flush() {
+        self::$__instance = null;
     }
 
     public static function getInstance() {
@@ -29,14 +33,19 @@ class VSMinifyCSS {
     }
 
     public static function add($content = '') {
-        $jsMinify = self::getInstance();
-        $jsMinify->__js->add($content);
+        $cssMinify = self::getInstance();
+        $cssMinify->__css->add($content);
 
-        return $jsMinify;
+        return $cssMinify;
+    }
+
+    public static function getContent() {
+        $cssMinify = self::getInstance();
+        return $cssMinify->__css->minify();
     }
 
     public static function createFile($path = '') {
-        $jsMinify = self::getInstance();
-        $jsMinify->__js->minify($path);
+        $cssMinify = self::getInstance();
+        $cssMinify->__css->minify($path);
     }
 }
