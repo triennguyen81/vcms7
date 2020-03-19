@@ -3,7 +3,9 @@
 {# The following redefined block to overwrite block that defined in layout.tpl #}
 {% block custom_css %}
     {% if SETTING.s('google_amp_in_dev', 1) != 1 %}
+    <style amp-custom>
         {% include 'assets/css/'~SETTING.s('global_public_style','default')~'/category.css' %}
+    </style>
     {% else %}
     <link href="{{ PUBLIC_ASSETS_URL }}css/{{ SETTING.s('global_public_style','default') }}/category.css" rel="stylesheet"/>
     {% endif %}
