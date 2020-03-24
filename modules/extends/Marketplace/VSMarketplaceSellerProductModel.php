@@ -23,8 +23,8 @@ class VSMarketplaceSellerProductModel extends VSModelBackend
      * @return void
      * @throws VSException
      */
-    public function check(VSUserEntity $user, $productId = 0) {
-        if(!$this->hasProductId($user, $productId)) {
+    public function check(VSMarketplaceEntity $seller, $productId = 0) {
+        if(!$this->hasProductId($seller, $productId)) {
             throw new VSException(
                 'Bạn đang thao tác sản phẩm không thuộc sở hữu của mình',
                 'product_action_not_owned'
@@ -32,9 +32,9 @@ class VSMarketplaceSellerProductModel extends VSModelBackend
         }
     }
     
-    public function hasProductId(VSUserEntity $user, $productId = 0) {
+    public function hasProductId(VSMarketplaceEntity $seller, $productId = 0) {
         return $this->count(
-            $this->_fieldPrefix.'seller_id = '.$user->getId().' AND '.
+            $this->_fieldPrefix.'seller_id = '.$seller->getId().' AND '.
             $this->_fieldPrefix.'product_id = '.intval($productId)
         ) > 0;
     }

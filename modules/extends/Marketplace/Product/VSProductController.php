@@ -11,6 +11,57 @@ class VSMarketplaceProductController {
     public $model;
     public $view;
 
+    /**
+     * Delete a product
+     *
+     * @return void
+     */
+    public function postDelete() {
+        VSJson::process(function() {
+            // Check login user but throw exception to return to json response 
+            VSUserLoginHandler::check('', true);
+            
+            $productId = $this->request->post('product_id');
+
+            $this->model->start();
+            $product = $this->model->remove($productId);
+            $this->model->end();
+
+            $result['message'] = VSString::format(
+                $this->lang->t('product_delete_success', 'Sản phẩm <b>%s</b> (#%d) đã được xóa thành công!'),
+                $product->getTitle(), $product->getId()
+            );
+
+            return $result;
+        });
+    }
+
+    public function edit():void {
+        try {
+            $user = VSUserLoginHandler::check();
+            
+            $modelSeller = VSModel::load('Marketplace');
+            $sellerProfile = $modelSeller->loadSellerProfileByUser($user);
+
+            $productId = $this->request->vs(3);
+            $modelOwner = VSModel::load($modelSeller, 'SellerProduct');
+            $modelOwner->check($sellerProfile, $productId);
+
+            $product = $this->model->getItem($productId);
+
+            $this->view->removeNavByIndex(1);
+            $this->view->render('Marketplace/Product/form', [
+                'returnURL' => VSString::replace($this->request->referrer(), VSURL::base()),
+                'productType' => $product->getType(),
+                'product' => $product
+            ]);
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to('marketplace/product/mine');
+        }
+    }
+
     public function postGenerateSku():void {
         require_once VS_EXTEND_PATH.'Marketplace'.DS.'Libraries'.DS.'VSProduct'.PHP_EXT;
         
@@ -52,7 +103,7 @@ class VSMarketplaceProductController {
         // User must login to do this action
         VSUserLoginHandler::check();
 
-        $productId = $this->request->vs(2);
+        $productId = $this->request->vs(3);
         // Loading product, just in case this is edit process
         $modelPath = VSModel::load('Path');
         $product = null;

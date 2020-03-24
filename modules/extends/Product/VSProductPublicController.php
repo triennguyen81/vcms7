@@ -121,32 +121,6 @@ class VSProductPublicController extends VSControllerPublic
         });
     }
 
-    /**
-     * Delete a product
-     *
-     * @return void
-     */
-    public function postDelete() {
-        VSJson::process(function() {
-            // Check login user but throw exception to return to json response 
-            VSUserLoginHandler::check('', true);
-            
-            $productId = $this->request->post('product_id');
-
-            $modelUserProduct = VSModel::load($this->model, 'User');
-            $modelUserProduct->start();
-            $product = $modelUserProduct->remove($productId);
-            $modelUserProduct->end();
-            
-            $result['message'] = VSString::format(
-                $this->lang->t('product_delete_success', 'Sản phẩm <b>%s</b> (#%d) đã được xóa thành công!'),
-                $product->getTitle(), $product->getId()
-            );
-
-            return $result;
-        });
-    }
-
     public function duplicate() {
         $user = VSUserLoginHandler::check();
 
@@ -168,35 +142,6 @@ class VSProductPublicController extends VSControllerPublic
                 // 'optionInputType' => VSProductOptionInputType::getInstance(),
                 // 'addType'         => 'new',
             ));
-        }
-        catch(VSException $e) {
-            VSAlert::setError($e->message());
-            VSRedirect::to('product/mine');
-        }
-    }
-
-    public function edit() {
-        try {
-            $user = VSUserLoginHandler::check();
-            
-            $productId = $this->request->vs(2);
-            $modelOwner = VSModel::load($this->model, 'Owner');
-            if(!$modelOwner->hasProductId($user, $productId)) {
-                throw new VSException(
-                    'Bạn đang chỉnh sửa sản phẩm không thuộc quyền sở hữu của bạn',
-                    'product_edit_not_owner'
-                );
-            }
-
-            $modelUserProduct = VSModel::load($this->model, 'User');
-            $product = $modelUserProduct->getItem($productId);
-
-            $this->view->removeNavByIndex(1);
-            $this->view->render('Product/form', [
-                'returnURL' => VSString::replace($this->request->referrer(), VSURL::base()),
-                'productType' => $product->getType(),
-                'product' => $product
-            ]);
         }
         catch(VSException $e) {
             VSAlert::setError($e->message());

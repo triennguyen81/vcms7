@@ -60,7 +60,7 @@ class VSMarketplaceProductModel extends VSProductModel
     }
 
     public function remove($productId = 0) {
-        if(!$this->modelOwner->hasProductId($this->user, $productId)) {
+        if(!$this->modelOwner->hasProductId($this->seller, $productId)) {
             throw new VSException(
                 'Bạn đang xóa sản phẩm không thuộc quyền sở hữu của bạn',
                 'product_deaddlete_not_owned'
@@ -102,7 +102,7 @@ class VSMarketplaceProductModel extends VSProductModel
 
     public function edit($productId = 0, $data = []) {
         // First check if this user is the owner
-        if(!$this->modelOwner->hasProductId($this->user, $productId)) {
+        if(!$this->modelOwner->hasProductId($this->seller, $productId)) {
             throw new VSException(
                 'Không tìm thấy sản phẩm để thực hiện chỉnh sửa',
                 'product_edit_not_owned'
