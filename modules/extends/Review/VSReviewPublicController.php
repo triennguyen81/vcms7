@@ -39,7 +39,7 @@ class VSReviewPublicController extends VSControllerPublic
     {
         $postData = $this->request->post();
         $valid    = [
-            'rate'        => 'required|integer|max_numeric,10',
+            'rate'        => 'required|integer|max_numeric,5',
             'object_type' => 'required|alpha',
             'object_id'   => 'required|integer',
         ];
@@ -55,13 +55,13 @@ class VSReviewPublicController extends VSControllerPublic
 
         $data   = $this->validate->run($this->request->post(), $valid, false);
         $errors = $this->validate->getErrors($this);
-
+        
         if (empty($errors)) {
             try {
                 if (!empty($data['name'])) {
                     $data['first_name'] = $data['name'];
                 }
-
+                
                 $this->model->start();
                 $this->model->add($data);
                 $this->model->end();
@@ -88,7 +88,7 @@ class VSReviewPublicController extends VSControllerPublic
             ]);
         }
 
-        VSAlert::setErrors($errors);
+        VSAlert::setError($errors);
         VSRedirect::to(VSRequest::referrer());
     }
 }

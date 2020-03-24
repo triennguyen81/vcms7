@@ -150,7 +150,7 @@ class VSModelBackend extends VSModel
         // Cache added item
         $this->_items[$itemId] = $this->_entity;
         
-        return $itemId;
+        return intval($itemId);
     }
 
     private function __saveAttribute($itemId = 0, $data = [])
@@ -362,7 +362,7 @@ class VSModelBackend extends VSModel
      */
     protected function insert($data = [], $tableName = '')
     {
-        if (empty($data)) {ddd($data);
+        if (empty($data)) {
             throw new VSException(__METHOD__ . ' - Data is empty to insert');
         }
 

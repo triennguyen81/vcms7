@@ -414,6 +414,10 @@ class VSFilePublicController extends VSControllerPublic
                 // If there is folder name specified
                 if(!empty($uploadFolderName)) {
                     $userRootFolder = $modelUserFolder->getUserRoot();
+                    if(null === $userRootFolder) {
+                        $userRootFolder = $modelUserFolder->addUserRoot();
+                    }
+                    
                     // If specified folder name does not exist in user root folder
                     if(!$this->modelFolder->hasName($uploadFolderName, $userRootFolder->getId())) {
                         // Create it

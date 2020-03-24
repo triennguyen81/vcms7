@@ -205,7 +205,7 @@ class VSFileHandler
             $dataFile = [
                 'name' => VSFile::getName($safeFileName),
                 'extension' => $fileExtension,
-                'title' => $fileNames[$k],
+                'title' => $fileName,
                 'type_id' => $fileType->getId(),
                 'size' => intval($inputFiles['size'][$k]),
                 'created_at' => $time->format(VSDateTime::DB_DATETIME),

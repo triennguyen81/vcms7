@@ -16,6 +16,28 @@ class VSMarketplaceSellerAddressModel extends VSModelBackend
     protected $_fieldPrefix = 'seller_addresses_';
 
     /**
+     * Override method.
+     *
+     * @param array $data
+     * @param array $options
+     * @return int
+     */
+    public function add($data = [], $options = []):int {
+        if(strlen($data['address'])) {
+            VSAlert::setWarning(VSString::format(
+                $this->lang->t('marketplace_seller_address_too_long', 'Địa chỉ bạn nhập quá dài, hệ thống cắt ngắn còn <b>%d</b> ký tự.'),
+                128
+            ));
+        }
+        
+        $data['address'] = VSString::safeTruncate($data['address'], 128, '');
+
+        $addressId = parent::add($data, $options);
+
+        return $addressId;
+    }
+
+    /**
      * GetInstance
      * @return $__instance
      */

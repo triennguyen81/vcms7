@@ -14,7 +14,8 @@ class VSReviewModel extends VSModelBackend {
     protected $_tableName = TABLE_PREFIX.'reviews';
     protected $_primaryKey = 'reviews_id';
     protected $_fieldPrefix = 'reviews_';
-
+    //private $__objectSlug='';
+    //private $__objectTitle='';
     public function loadByObject(VSEntity $object) {
         $moduleName = VSModule::parseName($object);
 
@@ -40,7 +41,23 @@ class VSReviewModel extends VSModelBackend {
 
         return $review;
     }
+    public function loadObjects($objectName = '', $objectId = 0)
+    {
+        if ($objectName == '' || $objectId == 0) {
+            return;
+        }
 
+        try {
+            $objectModel = VSModel::load($objectName);
+        } catch (VSException $e) {
+            VSDebug::logError($e->message());
+            return;
+        }
+
+        $object = $objectModel->getItem($objectId);
+        return $object;
+        
+    }
     public function add($data = []) {
         $data['cookie'] = VSCookie::system();
         $data['rate'] = intval($data['rate']);
@@ -112,9 +129,9 @@ class VSReviewModel extends VSModelBackend {
         $sql .= ' '.$order;
 
         $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
-
+                
         $bookings = $this->parseEntities($data);
-
+       
         return $bookings;
     }
 

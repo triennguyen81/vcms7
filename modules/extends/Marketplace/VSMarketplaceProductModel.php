@@ -18,7 +18,6 @@ class VSMarketplaceProductModel extends VSProductModel
     protected $_tableOwner = TABLE_PREFIX.'sellers_products';
     protected $_prefixOwner = 'sellers_products_';
 
-    public $modelProduct = null;
     public $modelOwner = null;
 
     public $user = null;
@@ -61,7 +60,7 @@ class VSMarketplaceProductModel extends VSProductModel
     }
 
     public function remove($productId = 0) {
-        if(!$this->modelOwner->hasProductId($this->user, $productId)) {
+        if(!$this->modelOwner->hasProductId($this->seller, $productId)) {
             throw new VSException(
                 'Bạn đang xóa sản phẩm không thuộc quyền sở hữu của bạn',
                 'product_deaddlete_not_owned'
@@ -103,7 +102,7 @@ class VSMarketplaceProductModel extends VSProductModel
 
     public function edit($productId = 0, $data = []) {
         // First check if this user is the owner
-        if(!$this->modelOwner->hasProductId($this->user, $productId)) {
+        if(!$this->modelOwner->hasProductId($this->seller, $productId)) {
             throw new VSException(
                 'Không tìm thấy sản phẩm để thực hiện chỉnh sửa',
                 'product_edit_not_owned'
@@ -126,8 +125,7 @@ class VSMarketplaceProductModel extends VSProductModel
             // Add owner relation ship
             $this->modelOwner->add([
                 'product_id' => $productId,
-                'type' => 1,
-                'seller_id' => $this->user->getId()
+                'seller_id' => $this->seller->getId()
             ]);
         }
 
@@ -138,17 +136,16 @@ class VSMarketplaceProductModel extends VSProductModel
      * Add product of logged in user
      *
      * @param array $data
-     * @return VSProductEntity
+     * @return VSEntity
      */
-    public function add($data = [], $options = []) {
+    public function add($data = [], $options = []):VSEntity {
         // First normally add like backend process
         $productId = parent::add($data, $options);
         $product = $this->getItem($productId);
         // Add owner relation ship
         $this->modelOwner->add([
-            'product_id' => $product->getId(),
-            'type' => 1,
-            'seller_id' => $this->user->getId()
+            'product_id' => $productId,
+            'seller_id' => $this->seller->getId()
         ]);
 
         return $product;
@@ -159,6 +156,8 @@ class VSMarketplaceProductModel extends VSProductModel
         parent::__construct();
         $this->_entity->setModuleName('Product');
         
-        $this->user = VSUserLoginHandler::getUser();
+        $modelSeller = VSModel::load('Marketplace');
+        $this->seller = $modelSeller->loadSellerProfileByUser(VSUserLoginHandler::getUser());
+        $this->modelOwner = VSModel::load($this, 'SellerProduct');
     }
 }

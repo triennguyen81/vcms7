@@ -5,10 +5,12 @@
 {% if rightBanners is not empty %}
 	<div id="right-banner-ads">
 	{% for banner in rightBanners  %}
-		{% if banner.link is not empty %}<a href="{{ banner.link }}">{% endif %}
-		<amp-img alt="{{ banner.alt }}" layout="responsive" width="350" height="296" src="{{ banner.getThumbURL(350,296,6) }}"></amp-img>
-		<noscript><img alt="{{ banner.alt }}" class="img-fluid" src="{{ banner.getThumbURL(350,296,6) }}" /></noscript>
-		{% if banner.link is not empty %}</a>{% endif %}
+		<div class="item pb-3 mb-3">
+			{% if banner.link is not empty %}<a href="{{ banner.link }}">{% endif %}
+			<amp-img alt="{{ banner.alt }}" layout="responsive" width="350" height="296" src="{{ banner.getThumbURL(350,296,6) }}"></amp-img>
+			<noscript><img alt="{{ banner.alt }}" class="img-fluid" src="{{ banner.getThumbURL(350,296,6) }}" /></noscript>
+			{% if banner.link is not empty %}</a>{% endif %}
+		</div>
 	{% endfor %}
 	</div>
 {% endif %}

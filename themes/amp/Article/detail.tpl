@@ -3,11 +3,13 @@
 {# The following redefined block to overwrite block that defined in layout.tpl #}
 {% block custom_css %}
     {% if SETTING.s('google_amp_in_dev', 1) != 1 %}
-        {% include 'assets/css/'~SETTING.s('global_public_style','default')~'/detail.css' %}
-        {% include 'assets/css/'~SETTING.s('global_public_style','default')~'/profile.css' %}
+    <style amp-custom>
+        {% include 'assets/css/'~SETTING.s('global_public_style','default')~'/dist/detail.css' %}
+        {% include 'assets/css/'~SETTING.s('global_public_style','default')~'/dist/profile.css' %}
+    </style>
     {% else %}
-    <link href="{{ PUBLIC_ASSETS_URL }}css/{{ SETTING.s('global_public_style','default') }}/detail.css" rel="stylesheet"/>
-    <link href="{{ PUBLIC_ASSETS_URL }}css/{{ SETTING.s('global_public_style','default') }}/profile.css" rel="stylesheet"/>
+    <link href="{{ PUBLIC_ASSETS_URL }}css/{{ SETTING.s('global_public_style','default') }}/dist/detail.css" rel="stylesheet"/>
+    <link href="{{ PUBLIC_ASSETS_URL }}css/{{ SETTING.s('global_public_style','default') }}/dist/profile.css" rel="stylesheet"/>
     {% endif %}
 {% endblock custom_css %}
 {% block body_children %}
@@ -17,13 +19,46 @@
 </amp-sidebar>
 {% endblock %}
 {% block body %}
+{% set review = SETTING.s(REQUEST.vs(0)~'_has_reviews') %}
 <article id="article-detail" class="article-detail">
     <div class="container">
         <div class="row">
             <div class="col-lg-8 col-md-7">
                 <h1>{{ article.getTitle }}</h1>
-                <div class="info">
-                    Đăng bởi <a href="{{ ROOT_URL }}{{ article.author.getItemSlug }}"><strong>{{ article.author.fullname }}</strong></a> - <time datetime="{{ article.getPublishedAt }}">Ngày đăng: {{ article.getPublishedAt|date('d/m/Y') }}</time>
+                <div class="article-meta row">
+                    <div class="info col-lg-6">
+                        Đăng bởi <a href="{{ ROOT_URL }}{{ article.author.getItemSlug }}"><strong>{{ article.author.fullname }}</strong></a> - <time datetime="{{ article.getPublishedAt }}">Ngày đăng: {{ article.getPublishedAt|date('d/m/Y') }}</time>
+                    </div>
+                    {% if review == 1 %}
+                    <div class="col-lg-6 rating text-right">
+                        {% if article.review.total < 1  %}
+                            <p>Chưa có đánh giá nào (<a id="link-review" href="{{ article.getItemSlug }}#review">
+                                    <i style="color:#38a6c1">Đánh giá của bạn</i>
+                                </a>)</p>
+                        {% else %}
+                            {% set rate = article.review.average %}
+                            {% set rateRound = rate|round(0, 'floor') %}
+                            <p>Đánh giá bài viết:&nbsp;&nbsp;
+                                {% if rate > 0 %}
+                                    {% for i in 1 .. rateRound %}
+                                        <i class="star-review fa fa-star"></i>
+                                    {% endfor %}
+                                {% endif %}
+                                {% if rate < 5 %}
+                                    {% if rate - rateRound  > 0 %}
+                                        <i class="star-review fa fa-star-half-empty"></i>
+                                    {% endif %}
+                                    {% for i in (rate + 1)..5 %}
+                                        <i class="star-review fa fa-star-o"></i>
+                                    {% endfor %}
+                                {% endif %}
+                                <a id="link-review" href="{{ article.getItemSlug }}#review">
+                                    <i style="color:#38a6c1">({{ article.review.total }} lượt)</i>
+                                </a>
+                            </p>
+                        {% endif %}
+                    </div>
+                    {% endif %}
                 </div>
                 <div class="editor content">
                 {% set audioFiles = FILE.get(article, 'document') %}
@@ -55,6 +90,11 @@
                     <div class="info">
                         <a href="{{ ROOT_URL }}{{ article.author.getItemSlug }}" rel="author"><strong>{{ article.author.fullname }}</strong></a>
                         <p>{{ article.author.getIntro }}</p>
+                        <div class="d-flex flex-wrap">
+                            {% for link in article.author.links %}
+                            <a class="btn-social btn btn-info" href="{{ link.getUrl }}"><i class="fa {{ link.getIcon }}"></i></a>
+                            {% endfor %}
+                        </div>
                     </div>
                 </aside>
                 <div id="other-articles">
@@ -63,7 +103,7 @@
                         {% for otherArticle in sameCategoryArticles %}
                         <article class="col-6 col-lg-4 mb-4">
                             <a href="{{ BASE_URL }}{{ otherArticle.getItemSlug }}">
-                                <amp-img alt="{{ otherArticle.getTitle }}" src="{{ FILE.getFeatured(otherArticle).getThumbURL(224,154,6) }}" width="224" height="154"></amp-img>
+                                <amp-img layout="responsive" alt="{{ otherArticle.getTitle }}" src="{{ FILE.getFeatured(otherArticle).getThumbURL(224,154,6) }}" width="224" height="154"></amp-img>
                                 <noscript><img alt="{{ otherArticle.getTitle }}" class="img-fluid" src="{{ FILE.getFeatured(otherArticle).getThumbURL(224,154,6) }}"></noscript>
                                 {{ otherArticle.getTitle }}
                             </a>

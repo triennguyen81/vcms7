@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/dist/css/AdminLTE.min.css">
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap3-lightbox/ekko-lightbox.min.css">
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}venobox/venobox.css">
-<link rel="stylesheet" href="{{ ADMIN_THEME_URL }}assets/css/styles.css">
+<link rel="stylesheet" href="{{ ADMIN_THEME_URL }}assets/css/dist/styles.css">
 <style type="text/css">
     .sidebar-mini.sidebar-collapse .main-header .logo > .logo-mini{
         font-size: 15px

@@ -121,32 +121,6 @@ class VSProductPublicController extends VSControllerPublic
         });
     }
 
-    /**
-     * Delete a product
-     *
-     * @return void
-     */
-    public function postDelete() {
-        VSJson::process(function() {
-            // Check login user but throw exception to return to json response 
-            VSUserLoginHandler::check('', true);
-            
-            $productId = $this->request->post('product_id');
-
-            $modelUserProduct = VSModel::load($this->model, 'User');
-            $modelUserProduct->start();
-            $product = $modelUserProduct->remove($productId);
-            $modelUserProduct->end();
-            
-            $result['message'] = VSString::format(
-                $this->lang->t('product_delete_success', 'Sản phẩm <b>%s</b> (#%d) đã được xóa thành công!'),
-                $product->getTitle(), $product->getId()
-            );
-
-            return $result;
-        });
-    }
-
     public function duplicate() {
         $user = VSUserLoginHandler::check();
 
@@ -175,35 +149,6 @@ class VSProductPublicController extends VSControllerPublic
         }
     }
 
-    public function edit() {
-        try {
-            $user = VSUserLoginHandler::check();
-            
-            $productId = $this->request->vs(2);
-            $modelOwner = VSModel::load($this->model, 'Owner');
-            if(!$modelOwner->hasProductId($user, $productId)) {
-                throw new VSException(
-                    'Bạn đang chỉnh sửa sản phẩm không thuộc quyền sở hữu của bạn',
-                    'product_edit_not_owner'
-                );
-            }
-
-            $modelUserProduct = VSModel::load($this->model, 'User');
-            $product = $modelUserProduct->getItem($productId);
-
-            $this->view->removeNavByIndex(1);
-            $this->view->render('Product/form', [
-                'returnURL' => VSString::replace($this->request->referrer(), VSURL::base()),
-                'productType' => $product->getType(),
-                'product' => $product
-            ]);
-        }
-        catch(VSException $e) {
-            VSAlert::setError($e->message());
-            VSRedirect::to('product/mine');
-        }
-    }
-
     public function postUpdateField() {
         VSJson::process(function() {
             $id           = $this->request->post('pk');
@@ -215,25 +160,10 @@ class VSProductPublicController extends VSControllerPublic
         });
     }
 
-    public function configuration() {
-        require_once __DIR__.DS.'Configurable'.DS.'VSProductConfigurable'.PHP_EXT;
-        
-        $modelUserProduct = VSModel::load($this->model, 'User');
-        return VSProductConfigurable::getInstance($this, $modelUserProduct)->process();
-    }
-
-    public function postConfiguration() {
-        VSJson::process(function() {
-            $result['html'] = $this->configuration();
-            
-            return $result;
-        });
-    }
-
     public function printPreview()
     {
         $productId = $this->request->vs(2);
-        exit;
+        
         try {
             $product = $this->model->getItem($productId);
             VSFileHandler::request('Product', $productId);
@@ -1088,144 +1018,6 @@ class VSProductPublicController extends VSControllerPublic
             ));
         } catch (VSException $e) {
             VSRedirect::to('product');
-        }
-    }
-    
-    public function postSave()
-    {
-        // User must login to do this action
-        VSUserLoginHandler::check();
-
-        $productId = $this->request->vs(2);
-        // Loading product, just in case this is edit process
-        $modelPath = VSModel::load('Path');
-        $modelUserProduct = VSModel::load($this->model, 'User');
-        $product = null;
-        if(!empty($productId)) {
-            try {
-                $product = $modelUserProduct->getItem($productId);
-            }
-            catch(VSException $e) {
-                $product = null;
-            }
-        }
-
-        $this->validate->filterRules([
-            'title'            => 'sanitize_string',
-            'sku'              => 'sanitize_string',
-            'slug'             => 'sanitize_string',
-            'title_tag'        => 'sanitize_string',
-            'meta_keyword'     => 'sanitize_string',
-            'meta_description' => 'sanitize_string',
-            'status'           => 'sanitize_numbers',
-        ]);
-
-        $valid = [
-            'title' => 'required',
-            'sku'   => 'required',
-        ];
-
-        $data = $this->validate->run($this->request->post(), $valid, false);
-        $errors = $this->validate->getErrors($this);
-        // Check duplicated sku
-        $sku = $this->request->post('sku');
-        if (VSSetting::s('product_check_duplicate_sku', 0) && $this->model->hasSKU($sku, $productId)) {
-            $errors['sku'] = $this->lang->t('product_duplicated_sku', 'Mã sản phẩm đã tồn tại, vui lòng nhập lại mã khác');
-        } else {
-            // Check if user input too long SKU
-            $data['sku'] = trim($sku);
-            $skuLength   = 50;
-            if (strlen($data['sku'] > $skuLength)) {
-                $data['sku'] = substr($data['sku'], 0, $skuLength);
-                VSAlert::setWarning(VSString::format(
-                    $this->lang->t('product_long_sku_warning', 'Mã sản phẩm bạn nhập dài hơn %d ký tự, hệ thống tự động cắt bớt thành %s'),
-                    $skuLength, $data['sku']
-                ));
-            }
-        }
-        
-        if (empty($errors)) {
-            try {
-                // Converting date
-                $data['special_from'] = empty($data['special_from']) ? date('Y-m-d h:i:s', time()) : VSDateTime::parseInputDate($data['special_from']);
-                $data['special_to']   = empty($data['special_to']) ? date('Y-m-d h:i:s', time()) : VSDateTime::parseInputDate($data['special_to']);
-                
-                // Parse image data to file data for file auto add data
-                if(!empty($data['images'])) {
-                    foreach($data['images'] as $fileId) {
-                        if(empty(intval($fileId))) continue;
-                        $data['files']['object']['product']['image'][$fileId]['file_id'] = $fileId;
-                    }
-
-                     // If user don't choose featured, set the first one
-                    if(empty($data['files']['featured']['product']['image'])) {
-                        $data['files']['featured']['product']['image'] = VSArray::first($data['images']);
-                    }
-
-                    unset($data['images']);
-                }
-
-                $modelUserProduct->start();
-                if (null === $product) {
-                    $data['slug'] = VSPath::doSlug($data['title']);
-                    $product = $modelUserProduct->add($data, ['add_file' => true]);
-                    // Add product path
-                    $modelPath = VSModel::load('Path');
-                    $modelPath->addPath($product);
-
-                    VSAlert::setSuccess(VSString::format(
-                        $this->lang->t('product_add_success', 'Thêm sản phẩm mới <b>%s (#%d)</b> thành công!'),
-                        $product->getTitle(), $product->getId()
-                    ));
-                } else {
-                    
-                    $updatedProduct = $modelUserProduct->edit($productId, $data);
-                    // Set real path of product
-                    $realPath = $this->request->vs(0) . '/detail/' . $product->getId();
-                    // Deleting cache
-                    VSCache::delete($realPath);
-                    // Set success message
-                    VSAlert::setSuccess(VSString::format(
-                        $this->lang->t('product_edit_success', 'Sản phẩm <b>%s (#%d)</b> được cập nhật thành công!'),
-                        $product->getTitle(), $product->getId()
-                    ));
-
-                    if (VSSetting::s(VSRequest::vs(0) . '_seo_use_slug', 1)) {
-                        $modelPath = VSModel::load('Path');
-                        $modelPath->editPath($product, $updatedProduct);
-                    }
-                }
-
-                // if ($product->isConfigurable() && VSSetting::s('product_configuration_price', 0) == 0) {
-                //     $this->model->syncConfigurablePrice($product);
-                // }
-
-                // Add successfully, commit transaction
-                $modelUserProduct->end();
-                // Redirect to user product main page
-                $returnURL = $this->request->post('return');
-                if(empty($returnURL)) $returnURL = 'product/mine';
-                
-                VSRedirect::to($returnURL);
-            } catch (VSException $e) {
-                // Rollback transaction if there is error
-                $modelUserProduct->back();
-                $errors[] = $e->message();
-            }
-        }
-
-        if (!empty($errors)) {
-            if (null === $product) {
-                $this->view->addNav($this->lang->t('product_create_title', 'Tạo sản phẩm mới'));
-            } else {
-                $this->view->addNav($this->lang->t('product_edit_title', 'Cập nhật sản phẩm'));
-            }
-
-            VSAlert::setError($errors);
-            $this->view->render('Product/form', [
-                'returnURL' => $this->request->post('return'),
-                'product'      => $modelUserProduct->parseInput($this->request->post())
-            ]);
         }
     }
     

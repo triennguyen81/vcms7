@@ -490,6 +490,8 @@ class VSProductModel extends VSModelBackend
             $dataProduct['visibility'] = VSProductVisibility::NOT_INDIVIDUALLY;
             $dataProduct['status'] = 1;
             $dataProduct['has_weight'] = 0;
+            $dataProduct['weight'] = 0;
+            $dataProduct['price'] = floatval($dataProduct['price']);
             $dataProduct['is_configuration'] = 1;
 
             $productIds[] = parent::add($dataProduct);
@@ -571,7 +573,7 @@ class VSProductModel extends VSModelBackend
      * Add a product.
      * @param  array $data - Product data.
      */
-    public function add($data = [])
+    public function add($data = [], $options = [])
     {
         // Auto set language with admin's current content language selection
         $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
@@ -591,12 +593,17 @@ class VSProductModel extends VSModelBackend
             }
         }
 
+        if(empty($data['has_weight'])) $data['weight'] = 0;
+        else $data['weight'] = floatval($data['weight']);
+
+        $data['price'] = floatval($data['price']);
+
         $data['sku'] = $this->__validateSku($data['sku']);
         if (!empty($data['unit'])) {
             $data['unit_id'] = $this->getUnitId($data['unit']);
         }
 
-        $productId = parent::add($data);
+        $productId = parent::add($data, $options);
 
         if (!empty($data['product_tags'])) {
             $this->__addTags($productId, $data['product_tags']);

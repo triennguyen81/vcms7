@@ -27,7 +27,9 @@ class VSReview {
 
         return $this;
     }
-
+    public function getItems($items = []) {
+        return $this->__items;
+    }
     public function __construct($average = 0, $total = 0) {
         $this->__average = $average;
         $this->__total = $total;

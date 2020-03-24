@@ -1,0 +1,13 @@
+#article-author {
+    border: 1px solid #e8e8e8; padding: 20px;
+    .info {
+        p { font-size: 0.8rem; }
+    }
+}
+
+.author-item {
+    border: 1px solid #e8e8e8;
+}
+
+$btn-social-size: 30px;
+.btn-social { padding: 0; width: $btn-social-size; height: $btn-social-size; text-align: center; line-height: $btn-social-size; border-radius: 0; margin: 0 1px 1px 0; }

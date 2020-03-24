@@ -173,9 +173,15 @@ class VSModel
     {
         $arrayOrder = [];
         foreach ($sort as $key => $order) {
+            if($key == 'function') {
+                $arrayOrder[] = $order;
+                continue;
+            }
+
             if (empty($key) || !$this->_entity->hasField($key)) {
                 continue;
             }
+            
             $arrayOrder[] = $alias . $this->_fieldPrefix . $key . ' ' . $order;
         }
 
@@ -184,6 +190,7 @@ class VSModel
         }
 
         $sql = 'ORDER BY '.VSString::implode(', ', $arrayOrder);
+        
         return $sql;
     }
 
@@ -328,10 +335,10 @@ class VSModel
      * @return VSEntity
      * @see self::parseEntity for more information.
      */
-    public function parseInput($data = [], $item = null)
+    public function parseInput($data = [], $item = null):VSEntity
     {
         if ($item instanceof VSEntity) {
-            $data = VSArray::merge($item->toArray, $data);
+            $data = VSArray::merge($item->toArray(), $data);
         }
 
         $parsedItem = $this->parseEntity($data, $this->_fieldPrefix);

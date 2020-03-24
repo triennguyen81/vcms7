@@ -17,10 +17,10 @@ trait VSProductModelTrait {
 
     /**
      * Load configurable data to a configurable product.
-     * @param  VSProductEntity $product
+     * @param  VSEntity $product
      * @return array - List of configuration products.
      */
-    public function loadConfigurableData(VSProductEntity $product) {
+    public function loadConfigurableData(VSEntity $product) {
         if($product->getType() != VSProductType::CONFIGURABLE) return;
 
         // Load attributes

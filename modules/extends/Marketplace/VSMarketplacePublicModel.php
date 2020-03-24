@@ -15,6 +15,27 @@ class VSMarketplacePublicModel extends VSModelBackend
     protected $_primaryKey = 'sellers_id';
     protected $_fieldPrefix = 'sellers_';
     
+    public $modelAddress;
+
+    /**
+     * Override method of VSModel method.
+     *
+     * @param array $data
+     * @param VSEntity $item
+     * @return VSEntity
+     */
+    public function parseInput($data = [], $item = null):VSEntity {
+        $parsedItem = parent::parseInput($data, $item);
+
+        if(!empty($data['address'])) {
+            $parsedItem->setAddress(
+                $this->modelAddress->parseInput($data['address'])
+            );
+        }
+
+        return $parsedItem;
+    }
+
     /**
      * Check user has been register as seller by user id.
      *
@@ -54,8 +75,7 @@ class VSMarketplacePublicModel extends VSModelBackend
         // Make this address is default
         $dataAddress['default'] = 1;
         // Load modal to add address
-        $modelAddress = VSModel::load($this,'SellerAddress');
-        $addressId = $modelAddress->add($data['address']);
+        $addressId = $this->modelAddress->add($dataAddress);
         
         // Need to code for adding Payoneer account information here
 
@@ -98,5 +118,7 @@ class VSMarketplacePublicModel extends VSModelBackend
     {
         parent::__construct();
         $this->_entity = VSEntity::load($this);
+
+        $this->modelAddress = VSModel::load($this, 'SellerAddress');
     }
 }

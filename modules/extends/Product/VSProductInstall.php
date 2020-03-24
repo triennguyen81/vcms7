@@ -206,6 +206,10 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface {
 		->addVersion('1.4.4')
 			->addTable('products')
                 ->addColumn('views')->setInt()->unsigned()->notNull()->defaultValue(0)->addComment('Tổng lượt xem')
+        ->addVersion('1.4.5')
+            ->addTable('product_attributes')->setPrimaryKey('id')->setInt()->unsigned()
+                ->addColumn('product_id')->setInt()->unsigned()->addColumn('Product id')
+                ->addColumn('tax_charge')->setTinyInt(1)->defaultValue(1)->addComment('Charge thuế')
         ;
         parent::_init();
     }

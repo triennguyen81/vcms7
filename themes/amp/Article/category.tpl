@@ -3,9 +3,11 @@
 {# The following redefined block to overwrite block that defined in layout.tpl #}
 {% block custom_css %}
     {% if SETTING.s('google_amp_in_dev', 1) != 1 %}
-        {% include 'assets/css/'~SETTING.s('global_public_style','default')~'/category.css' %}
+    <style amp-custom>
+        {% include 'assets/css/'~SETTING.s('global_public_style','default')~'/dist/category.css' %}
+    </style>
     {% else %}
-    <link href="{{ PUBLIC_ASSETS_URL }}css/{{ SETTING.s('global_public_style','default') }}/category.css" rel="stylesheet"/>
+    <link href="{{ PUBLIC_ASSETS_URL }}css/{{ SETTING.s('global_public_style','default') }}/dist/category.css" rel="stylesheet"/>
     {% endif %}
 {% endblock custom_css %}
 {% block body %}
