@@ -567,7 +567,7 @@ class VSProductPublicModel extends VSModelPublic
                 if (!is_int($attributeId)) {
                     // Using key
                     $attribute = $modelAttribute->getByKey($attr);
-                    if (false === $attribute) {
+                    if (null === $attribute) {
                         continue;
                     }
 

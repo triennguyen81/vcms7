@@ -655,7 +655,8 @@ class VSProductPublicController extends VSControllerPublic
             }
 
             $this->view->setTitle($product->getTitle());
-            $this->view->setTitleTag($product->getTitleTag() ? $product->getTitleTag() : $product->getTitle());
+            $titleTag = $product->getTitleTag() ? $product->getTitleTag() : $product->getTitle();
+            $this->view->setTitleTag();
             // Generate meta description
             $metaDescription = $product->getMetaDescription();
             // If user not input meta description, get article introduction
@@ -672,15 +673,27 @@ class VSProductPublicController extends VSControllerPublic
             $this->view->setMetaDescription($metaDescription);
             $this->view->setMetaKeyword($product->getMetaKeyword());
             // Set canonical URL
-            $this->view->setCanonical(VSURL::base() . VSPath::getInstance()->getAlias(
-                VSRequest::vs(0) . '/detail/' . $product->getId(),
-                VSPath::NON_REDIRECT
-            ));
+            $canonical = VSURL::base() . VSPath::getInstance()->getAlias(
+                VSRequest::vs(0) . '/detail/' . $product->getId(), VSPath::NON_REDIRECT
+            );
+            $this->view->setCanonical($canonical);
 
             // Increase view
             if (VSSetting::s(VSRequest::vs(0) . '_public_detail_view_tracking', 0)) {
                 $modelProductTracking = VSModel::load($this->model, 'Tracking');
                 $modelProductTracking->increaseView($product);
+            }
+
+            // Facebook open graph markup
+            if (VSSetting::s('facebook_enable_open_graph', 0)) {
+                $og = VSFacebookOpenGraph::getInstance()->setType('product')
+                    ->setURL($canonical)->setTitle($titleTag)
+                    ->setDescription($metaDescription)
+                    ->setPriceAmount($product->sellPrice());
+                $featuredImage = VSFileHandler::getFeaturedImageByObject('Product', $product->getId());
+                if (false !== $featuredImage) {
+                    $og->setImage($featuredImage->getThumbURL(1200, 628, 2));
+                }
             }
 
             $this->view->make($vars);
@@ -706,8 +719,6 @@ class VSProductPublicController extends VSControllerPublic
 
     public function search()
     {
-        exit;
-
         $params = VSArray::removeKeys($this->request->get(), ['vs', 'page']);
         $title  = '';
 
