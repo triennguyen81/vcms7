@@ -309,18 +309,22 @@ class VSProductBackendController extends VSControllerBackend
     /**
      * Configurable process.
      */
-    public function configurable()
+    public function configuration()
     {
         require_once 'Configurable/VSProductConfigurable.php';
-        VSProductConfigurable::getInstance($this, $this->model)->process();
+        return VSProductConfigurable::getInstance($this, $this->model)->process();
     }
 
     /**
      * Just for catching post method.
      */
-    public function postConfigurable()
+    public function postConfiguration()
     {
-        $this->configurable();
+        VSJson::process(function() {
+            $result['html'] = $this->configuration();
+            
+            return $result;
+        });
     }
 
     /**
@@ -339,10 +343,10 @@ class VSProductBackendController extends VSControllerBackend
 
         VSFileHandler::requestFeatured('Product', VSArray::keys($items));
 
-        $this->view->render($template, array(
+        $this->view->render($template, [
             'items' => $items,
             'ajax'  => true,
-        ));
+        ]);
     }
 
     /**
@@ -1113,10 +1117,10 @@ class VSProductBackendController extends VSControllerBackend
             'status'           => 'sanitize_numbers',
         ));
 
-        $valid = array(
+        $valid = [
             'title' => 'required',
             'sku'   => 'required',
-        );
+        ];
 
         if (VSSetting::s(VSRequest::vs(0) . '_seo_use_slug', 1)) {
             $valid['slug'] = 'required';
@@ -1154,7 +1158,7 @@ class VSProductBackendController extends VSControllerBackend
                 $data['special_to']   = empty($data['special_to']) ? date('Y-m-d h:i:s', time()) : VSDateTime::parseInputDate($data['special_to']);
 
                 $this->model->start();
-                if (false !== $product) {
+                if (null !== $product) {
                     $updatedProduct = $this->model->edit($productId, $data);
                     // Set real path of product
                     $realPath = $this->request->vs(0) . '/detail/' . $product->getId();
@@ -1188,9 +1192,9 @@ class VSProductBackendController extends VSControllerBackend
                     }
                 }
 
-                if ($product->isConfigurable() && VSSetting::s($this->request->vs(0) . '_configuration_price', 0) == 0) {
-                    $this->model->syncConfigurablePrice($product);
-                }
+                // if ($product->isConfigurable() && VSSetting::s($this->request->vs(0) . '_configuration_price', 0) == 0) {
+                //     $this->model->syncConfigurablePrice($product);
+                // }
 
                 // Submiting Google
                 // if(VSModule::checkInstall('Seo')) {

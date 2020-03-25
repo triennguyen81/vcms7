@@ -1,4 +1,16 @@
 <script>
+$('#btn-manual').click(function() {
+    // Buld URL parameters
+    var $params = '';
+    // Get current configurable products' id
+    {# if($('.configurable-product-ids').length > 0) $params += '&'+$('.configurable-product-ids').serialize(); #}
+    {# if($('.configurable-attribute-item-ids').length > 0) $params += '&'+$('.configurable-attribute-item-ids').serialize(); #}
+    // Get current configurable attributes
+    if($('.configuration-attribute').length > 0) $params += '&'+$('.configuration-attribute').serialize();
+    {# if($('#configurable-attribute-group').length > 0) $params += '&'+$('#configurable-attribute-group').serialize(); #}
+    
+    $(this).data('params',$params);
+});
 // Click hanler for creating configurable button
 $('#btn-create-configurable').click(function(){
     // Product title & sku must be input before creating configurable
@@ -29,19 +41,28 @@ $('#btn-create-configurable').click(function(){
 });
 
 $('body').on('click','.btn-unplug',function(){
-    $(this).parents('tr').remove();
+    $configurableProductRow = $(this).parents('tr');
+
+    if($(this).data('id') > 0) {
+        $('#configurable-products').append(
+            '<input type="hidden" name="configuration[remove_products][]" value="' + $configurableProductRow.data('id') + '">'
+        );
+    }
+
+    $configurableProductRow.remove();
 });
+
 $('body').on('click','.btn-remove',function(){
-    var $url = '{{ MODULE_URL }}configurable/remove';
     var $row = $(this).parents('tr');
-    $.post($url,{ id: $(this).data('id') })
-    .done(function(data) {
-        if(data.status==true) {
+
+    $vsAdmin.post('{{ MODULE_URL }}configuration/remove', {
+        data: { id: $(this).data('id') },
+        success: function($response) {
             $row.remove();
+        },
+        fail: function($response) {
+            notie.alert(3, $response.message, 3);
         }
-    })
-    .fail(function( jqXHR, textStatus ) {
-        notie.alert(3, "Request failed: " + textStatus,3 );
     });
 });
 </script>

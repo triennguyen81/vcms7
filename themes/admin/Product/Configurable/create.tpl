@@ -14,7 +14,7 @@
     <p>{% lang attribute_no_group_hint = "Bạn cần phải <b><a href='%s%s?vs=attribute/group' target='_blank'>tạo Nhóm Thuộc tính</a></b> để thực hiện tính năng này" BASE_URL BASE_ADMIN %}.</p>
 </div>
 {% else %}
-<form id="frm-configurable-attribute" action="{{ MODULE_URL }}configurable/review" method="post">
+<form id="frm-configurable-attribute" action="{{ MODULE_URL }}configuration/preview" method="post">
     <input type="hidden" name="product_title" value="{{ productTitle }}"/>
     <input type="hidden" name="product_sku" value="{{ productSku }}"/>
     {% for attributeItemId in attributeItemIds %}
@@ -24,8 +24,8 @@
         {% if attributes is empty %}
         <div class="col-md-12 form-group">
             <label>{% lang attribute_group = 'Nhóm thuộc tính' %}</label>
-            <select data-select=0 id="attribute-group" class="form-control select2" name="attribute_group">
-            <option class="not-selected">--{% lang noedit attribute_group_choose = 'Chọn nhóm thuộc tính' %}--</option>
+            <select data-placeholder="--{% lang noedit attribute_group_choose = 'Chọn nhóm thuộc tính' %}--" data-select=0 id="attribute-group" class="form-control select2" name="attribute_group">
+            <option></option>
             {% for attributeGroup in attributeGroups %}
             <option value="{{ attributeGroup.getId }}">{{ attributeGroup.getTitle }}</option>
             {% endfor %}
@@ -52,37 +52,38 @@ $('#configurable-attributes').on("ifChecked ifUnchecked",'.attribute-item', func
 // Handle select attribute group
 $('#attribute-group').change(function() {
     // Trigger first time selected
-    if($(this).data('select')==0) {
+    if($(this).data('select') == 0) {
         $(this).find('.not-selected').remove();
         $(this).data('select',1);
     }
 
     $vsAdmin.blockPage();
 
-    var $url = '{{ MODULE_URL }}configurable/attributegroup';
-    var $groupId = $(this).val();
-
-    $.get($url,{ groupId: $groupId })
-    .done(function(data) {
-        $("#configurable-attributes").html(data);
-    })
-    .fail(function( jqXHR, textStatus ) {
-        notie.alert(3, "Request failed: " + textStatus,3 );
+    $vsAdmin.post('{{ MODULE_URL }}configuration/attributegroup', {
+        data: { groupId: $(this).val() },
+        success: function($response) {
+             $("#configurable-attributes").html($response.html);
+             $vsAdmin.unblockPage();
+        },
+        fail: function($response) {
+            $("#configurable-attributes").html($response.message);
+            $vsAdmin.unblockPage();
+        }
     });
-    $vsAdmin.unblockPage();
 });
 
-$('#frm-configurable-attribute').submit(function(e){
-    var $url = $(this).attr('action');
+$('#frm-configurable-attribute').submit(function($e){
+    $e.preventDefault();
 
-    $.post($url,$(this).serialize())
-    .done(function(data){
-        $('#modal-ajax .modal-body').html(data);
-    })
-    .fail(function( jqXHR, textStatus ) {
-        notie.alert(3, "Request failed: " + textStatus,3 );
+    $vsAdmin.post($(this).attr('action'), {
+        data: $(this).serialize(),
+        success: function($response) {
+             $('#modal-ajax .modal-body').html($response.html);
+        },
+        fail: function($response) {
+            notie.alert(3, $response.message, 3);
+        }
     });
-    e.preventDefault();
 });
 </script>
 {% endif %}

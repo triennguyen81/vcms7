@@ -230,6 +230,31 @@ class VSProductModel extends VSModelBackend
     }
 
     /**
+     * Remove child product from system.
+     *
+     * @param integer $productId
+     * @return VSProductEntity
+     * @throws VSException
+     */
+    public function removeConfigurationItem($productId = 0):VSProductEntity {
+        // First delete the relationship to all of its parents
+        $fieldPrefix = 'product_configurable_products_';
+        $result = $this->massDelete(
+            [ $fieldPrefix.'item_id' => $productId ], 
+            TABLE_PREFIX . 'product_configurable_products'
+        );
+
+        if(false === $result) {
+            throw new VSException(
+                'Có lỗi xảy ra trong quá trình xóa sản phẩm con khỏi hệ thống',
+                'product_delete_configuration_item_error'
+            );
+        }
+
+        // Simply delete it
+        return $this->remove($productId);
+    }
+    /**
      * Remove a product. Override method of parent.
      * @param  integer $id - Product id.
      */

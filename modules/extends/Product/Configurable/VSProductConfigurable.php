@@ -284,7 +284,7 @@ class VSProductConfigurable {
         $parentProduct = $this->model->getItem($data['product_id']);
         $products = $this->model->getByConfiguration($data['product_id'], $data['configuration']['attributes']);
         
-        $this->view->render('Product/List/index', [
+        $this->view->render('Product/Configurable/products.select', [
             'parentProduct' => $parentProduct,
             'products' => $products
         ]);
@@ -304,6 +304,13 @@ class VSProductConfigurable {
             'product' => $parentProduct
         ], false);
     }
+
+    private function __remove() {
+        $itemId = $this->request->post('id');
+
+        return $this->model->removeConfigurationItem($itemId);
+    }
+
     /**
      * Configurable routing function.
      */
@@ -312,9 +319,9 @@ class VSProductConfigurable {
         $action = $this->request->vs($index);
 
         switch ($action) {
-            // case 'remove':
-            //     $output = $this->__remove();
-            //     break;
+            case 'remove':
+                $output = $this->__remove();
+                break;
             case 'manualadd':
                 $output = $this->__manualAdd();
                 break;
