@@ -15,7 +15,11 @@
     {% elseif attributeSets|length == 1 %}
     <div class="col-md-12"><input type="hidden" name="attribute_group_select" value="{{ (attributeSets|first).getId }}" /></div>
     {% else %}
-    <div class="col-md-12">&nbsp;</div>
+    <div class="col-md-12 form-group text-right">
+        {% if attributeContainer is not empty %}
+        <button data-container="{{ attributeContainer }}" data-id="{{ attributeGroup.getId }}" type="button" class="unplug-group btn btn-danger"><i class="fa fa-close"></i> Xóa thuộc tính</button>
+        {% endif %}
+    </div>
     {% endif %}
 </div>
 <div id="list-attributes">

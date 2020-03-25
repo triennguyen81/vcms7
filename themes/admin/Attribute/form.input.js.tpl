@@ -21,24 +21,22 @@ $('#select-attribute-group').change(function() {
 {% endif %}
 {% if attributeGroup is defined %}
 $('.unplug-group').click(function() {
-    var url = '{{ BASE_URL }}attribute/unplugGroup';
-    $.post(url,{
-        groupId: $(this).data('id'),
-        objectType: '{{ attributeGroup.object.getModuleName }}',
-        objectId: {{ attributeGroup.object.getId ?: 0 }}
-    })
-    .done(function(data) {
-        if(data.status == false) {
-            notie.alert(3, data.message,3 );
+    var $btn = $(this);
+    $vsAdmin.post('{{ BASE_URL }}attribute/unplugGroup', {
+        data: {
+            groupId: $(this).data('id'),
+            objectType: '{{ attributeGroup.object.getModuleName }}',
+            objectId: {{ attributeGroup.object.getId ?: 0 }}
+        },
+        success: function($response) {
+            $($btn.data('container')).html($response.html);
+        },
+        fail: function($repsonse) {
+            notie.alert(3, $repsonse.message, 3);
         }
-        else {
-            $('#product_attributes').html(data.html);
-        }
-    })
-    .fail(function( jqXHR, textStatus ) {
-        notie.alert(3, "Request failed: " + textStatus,3 );
     });
 });
+
 // Trigger date change
 function saveValue($obj, $url, $value) {
     $vsAdmin.post($url, {
