@@ -36,17 +36,12 @@
      public function index()
      {
         $items = $this->model->getAll();
-        foreach($items as $key => $value){
-            $object=$this->model->loadObjects($value->getObjectType(),$value->getObjectId());
-            $review[$key]['item']=$value;
-            $review[$key]['object']=$object;
-        }
-        //ddd($review);
-        //ddd($review);
-        $this->view->render('Review/index', array(
-            'reviews'          => $review,           
-        ));
+
+        $this->view->render('Review/index', [
+            'reviews'          => $items,           
+        ]);
      }
+
      public function detail()
      {
         $id = $this->request->vs(2);

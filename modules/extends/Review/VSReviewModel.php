@@ -41,6 +41,7 @@ class VSReviewModel extends VSModelBackend {
 
         return $review;
     }
+
     public function loadObjects($objectName = '', $objectId = 0)
     {
         if ($objectName == '' || $objectId == 0) {
@@ -58,35 +59,54 @@ class VSReviewModel extends VSModelBackend {
         return $object;
         
     }
+
     public function add($data = []) {
         $data['cookie'] = VSCookie::system();
         $data['rate'] = intval($data['rate']);
         $data['object_id'] = abs(intval($data['object_id']));
+        $data['status'] = VSSetting::s('review_moderate', 1)?0:1;
 
-        $this->__validate($data);
+        $data = $this->__validate($data);
 
         return parent::add($data);
     }
 
-    public function __validate($data = []) {
+    /**
+     * Validate a review
+     *
+     * @param array $data
+     * @return array
+     * @throws VSException
+     */
+    public function __validate($data = []):array {
 
         if(empty($data['cookie']) || empty($data['rate'])
         || empty($data['object_type']) || empty($data['object_id'])
         || $data['rate'] < 1 || $data['rate'] > 10) {
             throw new VSException('Yêu cầu của bạn không hợp lệ', 'review_send_invalid');
         }
+        
+        try {
+            $modelObject = VSModel::load($data['object_type']);
+            $object = $modelObject->getItem($data['object_id']);
+            $data['object_title'] = $object->getTitle();
+        }
+        catch(VSException $e) {
+            throw new VSException('Không xác định được đối tượng gửi đánh giá', 'review_no_object');
+        }
 
         $result = $this->count(
             $this->_fieldPrefix.'object_type = '.$this->doQuote($data['object_type']).'
             AND '.$this->_fieldPrefix.'object_id = '.$data['object_id'].'
-            AND '.$this->_fieldPrefix.'cookie = '.$this->doQuote($data['cookie'])
+            AND ('.$this->_fieldPrefix.'cookie = '.$this->doQuote($data['cookie']).'
+            OR '.$this->_fieldPrefix.'email = '.$this->doQuote($data['email']).')'
         );
 
         if($result > 0) {
             throw new VSException('Bạn đã gửi đánh giá trước đó', 'review_send_has_sent');
         }
 
-        return true;
+        return $data;
     }
 
     public function getAll($filters = [])
@@ -130,9 +150,9 @@ class VSReviewModel extends VSModelBackend {
 
         $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
                 
-        $bookings = $this->parseEntities($data);
+        $reviews = $this->parseEntities($data);
        
-        return $bookings;
+        return $reviews;
     }
 
     public function __construct() {
