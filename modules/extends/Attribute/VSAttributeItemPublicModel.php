@@ -157,15 +157,13 @@ class VSAttributeItemPublicModel extends VSModelPublic
 
         $items = [];
         foreach ($data as $row) {
-            $item                  = clone $this->_entity->init($row);
+            $item                  = $this->parseEntity($row);
             $items[$item->getId()] = $item;
 
             if (isset($attributes[$item->getAttributeId()])) {
                 $attributes[$item->getAttributeId()]->addItem($item);
             }
         }
-
-        $this->_items += $items;
 
         return $items;
     }

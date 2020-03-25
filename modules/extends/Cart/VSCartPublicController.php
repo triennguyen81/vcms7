@@ -44,15 +44,16 @@ class VSCartPublicController extends VSControllerPublic
         $products = $cart->loadProducts();
         //add max value for quantity can edit in admin mode, default 20
         $maxQuantity = VSSetting::s('cart_quantity_product_limit', 20);
-        $vars        = array(
+        $vars        = [
             'cart'        => $cart,
             'maxQuantity' => $maxQuantity,
-        );
-        //check empty cart
-        if (empty($cart->items())) {
-            VSAlert::setSuccess($this->lang->t('cart_empty_message', 'Giỏ hàng của bạn hiện tại đang rỗng, vui lòng mua hàng trước khi quay lại trang này'));
-            VSRedirect::to($this->request->vs(2));
-        }
+        ];
+
+        // //check empty cart
+        // if (empty($cart->items())) {
+        //     VSAlert::setSuccess($this->lang->t('cart_empty_message', 'Giỏ hàng của bạn hiện tại đang rỗng, vui lòng mua hàng trước khi quay lại trang này'));
+        //     VSRedirect::to($this->request->vs(2));
+        // }
 
         try {
             $user = null;
@@ -61,7 +62,7 @@ class VSCartPublicController extends VSControllerPublic
             $boughtProducts = [];
             if (VSModule::checkInstall('User')) {
                 $modelUser = VSModel::load('User');
-                $user      = $modelUser->getLoggedIn();
+                $user      = VSUserLoginHandler::getLoggedIn();
                 // Process with logged in user
                 if (null !== $user) {
                     // Loading coin
@@ -114,8 +115,8 @@ class VSCartPublicController extends VSControllerPublic
 
             // Load product attributes
             if (!empty($allProducts) && VSModule::checkInstall('Attribute')) {
-                $attributeModel = VSModel::load('Attribute');
-                $attributeModel->loadByObjects($allProducts);
+                $modelAttribute = VSModel::load('Attribute');
+                $modelAttribute->loadByObjects($allProducts);
             }
 
             // Request file image featured for all products
@@ -158,9 +159,9 @@ class VSCartPublicController extends VSControllerPublic
                     // Ajax pop up to choose configurable attribute
                     if ($isAjax) {
                         $result['config'] = true;
-                        $result['html']   = $this->view->render('Cart/configure', array(
+                        $result['html']   = $this->view->render('Cart/configure', [
                             'product' => $product,
-                        ), false);
+                        ], false);
 
                         VSJson::response($result);
                     } else {
@@ -237,32 +238,32 @@ class VSCartPublicController extends VSControllerPublic
         VSAlert::setError($errorMsg);
         // If return parameter is not passed
         if (empty($data['return'])) {
-            VSRedirect::to($this->request->vs(0));
+            VSRedirect::to('cart');
         }
 
-        VSRedirect::to(VSRequest::referrer());
+        VSRedirect::to($data['return']);
     }
 
     public function add()
     {
-        $this->__addItem(array(
+        $this->__addItem([
             'product_id'      => $this->request->vs(2),
             'configurable_id' => $this->request->get('configurable_id'),
             'quantity'        => $this->request->vs(3),
             'is_ajax'         => empty($this->request->get('ajax')) ? false : true,
             'return'          => $this->request->get('return'),
-        ));
+        ]);
     }
 
     public function postAdd()
     {
-        $this->__addItem(array(
+        $this->__addItem([
             'product_id'      => $this->request->post('product_id'),
             'configurable_id' => $this->request->post('configurable_id'),
             'quantity'        => $this->request->post('quantity'),
             'is_ajax'         => empty($this->request->post('ajax')) ? false : true,
             'return'          => $this->request->post('return'),
-        ));
+        ]);
     }
 
     /**
