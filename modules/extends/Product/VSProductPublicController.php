@@ -518,6 +518,27 @@ class VSProductPublicController extends VSControllerPublic
         // Get product
         try {
             $product         = $this->model->getItem($productId, true);
+            // This product may be a child product and admin hide it 
+            if($product->getVisibility() == VSProductVisibility::NOT_INDIVIDUALLY) {
+                VSCache::ignore();
+                // If user is logged in admin, just show warning
+                if(null !== VSAdmin::getAuthenticated()) {
+                    VSAlert::setWarning(
+                        $this->lang->t(
+                            'product_not_visibility_individually_notify',
+                            'Sản phẩm này được thiết lập <b>Không hiển thị một mình</b>. Bạn vẫn nhìn thấy vì bạn đang đăng nhập tài khoản quản trị.'
+                        )
+                    );
+                }
+                else {
+                    // If not, just redirect to parent product
+                    $parentProduct = $this->model->getParentByConfigurationItem($product);
+                    if(null === $parentProduct) $this->error404();
+                    
+                    VSRedirect::to($parentProduct->getItemSlug());
+                }
+            }
+
             $vars['product'] = $product;
             // Request image for product
             VSFileHandler::request('Product', $productId);

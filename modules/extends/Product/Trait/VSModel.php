@@ -16,6 +16,26 @@ trait VSProductModelTrait {
     protected $_prefixConfigurableProduct = 'product_configurable_products_';
 
     /**
+     * Get parent product by specified configuration item.
+     *
+     * @param VSProductEntity $product
+     * @return VSProductEntity|null
+     */
+    public function getParentByConfigurationItem(VSProductEntity $product):?VSProductEntity {
+        $sql = 'SELECT p.* FROM '.$this->_tableName.' p
+            LEFT JOIN '.$this->_tableConfigurableProduct.' cp
+                ON cp.'.$this->_prefixConfigurableProduct.'product_id = p.'.$this->_primaryKey.'
+            WHERE cp.'.$this->_prefixConfigurableProduct.'item_id = '.$product->getId().'
+            ORDER BY p.'.$this->_primaryKey.' ASC
+            LIMIT 0,1';
+        $data = $this->query($sql);
+
+        if(empty($data)) return null;
+
+        return $this->parseEntity(VSArray::first($data));
+    }
+
+    /**
      * Load configurable data to a configurable product.
      * @param  VSEntity $product
      * @return array - List of configuration products.

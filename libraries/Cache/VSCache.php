@@ -16,6 +16,21 @@ class VSCache
     private static $__instance = null;
 
     private $__liveTime = 3600; // In second
+    /**
+     * Flag to ignore page caching
+     *
+     * @var boolean
+     */
+    private $__ignore = false;
+
+    /**
+     * Method to trigger ignore cache.
+     *
+     * @return void
+     */
+    public static function ignore() {
+        self::$__instance->__ignore = true;
+    }
 
     /**
      * Delete cache files by its path.
@@ -66,7 +81,7 @@ class VSCache
      */
     public function save()
     {
-        if ($this->__liveTime < 1 || VSRequest::isPOST() || empty(VSSetting::s('cache_html_enable', 0))) {
+        if ($this->__ignore || $this->__liveTime < 1 || VSRequest::isPOST() || empty(VSSetting::s('cache_html_enable', 0))) {
             return;
         }
 
