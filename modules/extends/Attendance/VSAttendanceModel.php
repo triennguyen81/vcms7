@@ -95,10 +95,6 @@ class VSAttendanceModel extends VSModelERP
 
     public function additionalAttend($data = [])
     {
-        if (empty($data['client_lan_ip'])) {
-            throw new VSException(__METHOD__ . ' - Client LAN IP is empty');
-        }
-
         $clientLANIP = $data['client_lan_ip'];
         // Get attending user
         $user = $this->modelAdmin->getItem($data['user_id']);
