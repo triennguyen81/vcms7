@@ -221,7 +221,7 @@ class VSFileHandler
                     case VSFileStorageType::GOOGLE_CLOUD_BUCKET:
                         $dataFile = self::__googleBucketUpload($time, $tmpPath, $dataFile);
                         break;
-
+                    
                     default:
                         $dataFile = self::__localUpload($time, $tmpPath, $dataFile);
                         break;

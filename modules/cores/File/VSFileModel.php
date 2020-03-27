@@ -9,8 +9,6 @@
  * @since VCMS 7.4.2, File 1.1
  */
 
-require __DIR__ . DS . 'Type' . DS . 'VSFileStorageType' . PHP_EXT;
-
 class VSFileModel extends VSFile
 {
     private static $__instance = null;
@@ -566,7 +564,7 @@ class VSFileModel extends VSFile
         $conditions[] = 'f.' . $this->_fieldPrefix . 'folder_id = ' . $folder->getId();
 
         if (!empty($filters['ignore_ids'])) {
-            if (is_[$filters['ignore_ids']]) {
+            if (is_array($filters['ignore_ids'])) {
                 $stringIgnoreIds = VSString::implode(',', $filters['ignore_ids']);
             } else {
                 $stringIgnoreIds = trim($filters['ignore_ids'], ',');

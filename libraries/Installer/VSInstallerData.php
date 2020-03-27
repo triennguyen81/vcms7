@@ -24,7 +24,7 @@ class VSInstallerData
      * Store all versions of module
      * @var array (index => version number)
      */
-    private $__versions = array();
+    private $__versions = [];
 
     /**
      * Store list of tables
@@ -32,22 +32,22 @@ class VSInstallerData
      *       version => array(table_name[, table_name])
      * )
      */
-    private $__tables = array();
+    private $__tables = [];
 
-    private $__updates    = array();
-    private $__copyTables = array();
+    private $__updates    = [];
+    private $__copyTables = [];
     /**
      * Store list of table to drop.
      * @var array
      */
-    private $__dropTables = array();
+    private $__dropTables = [];
     /**
      * Store list of primary key of tables
      * @var array (
      *      table_name => primary_key
      * )
      */
-    private $__primaries = array();
+    private $__primaries = [];
 
     /**
      * Store list of columns in tables
@@ -55,7 +55,7 @@ class VSInstallerData
      *      table_name => array(index => column_name)
      * )
      */
-    private $__columns = array();
+    private $__columns = [];
 
     /**
      * Store list of column properties (definitions)
@@ -70,7 +70,7 @@ class VSInstallerData
      *      )
      * )
      */
-    private $__columnProperties = array();
+    private $__columnProperties = [];
 
     /**
      * Store list indexs of tables
@@ -82,11 +82,11 @@ class VSInstallerData
      *      )
      * )
      */
-    private $__indexs = array();
+    private $__indexs = [];
 
     private $__fulltextCount = 0;
 
-    private $__dropIndexs = array();
+    private $__dropIndexs = [];
     /**
      * Store list foreign keys of tables
      * @var array (
@@ -100,7 +100,7 @@ class VSInstallerData
      *      )
      * )
      */
-    private $__foreignKeys = array();
+    private $__foreignKeys = [];
 
     /**
      * Store list of columns to drop in tables
@@ -110,7 +110,7 @@ class VSInstallerData
      *      )
      * )
      */
-    private $__dropForeignKeys = array();
+    private $__dropForeignKeys = [];
 
     /**
      * Store list of columns to drop in tables
@@ -120,7 +120,7 @@ class VSInstallerData
      *      )
      * )
      */
-    private $__dropColumns = array();
+    private $__dropColumns = [];
 
     /**
      * Store list of rename columns in tables
@@ -130,7 +130,7 @@ class VSInstallerData
      *      )
      * )
      */
-    private $__renameColumns = array();
+    private $__renameColumns = [];
 
     /**
      * Flag to idetify that renameing command is on.
@@ -146,7 +146,7 @@ class VSInstallerData
      *      )
      * )
      */
-    private $__modifyColumns = array();
+    private $__modifyColumns = [];
 
     /**
      * Flag to identify that modifying command is on.
@@ -158,7 +158,7 @@ class VSInstallerData
      * Store list of dependent tables from dependent modules
      * @var array (table_name[, table_name])
      */
-    private $__dependentTables = array();
+    private $__dependentTables = [];
 
     /**
      * Store list of dependent columns in tables from dependent modules
@@ -166,26 +166,26 @@ class VSInstallerData
      *      table_name => array (column_name[, column_name])
      * )
      */
-    private $__dependentColumns = array();
+    private $__dependentColumns = [];
 
     /**
      * Store queries after validation.
      * @see VSInstallerData::validateInstall(), VSInstallerData::validateUpgrade()
      * @var array
      */
-    private $__queries = array();
+    private $__queries = [];
 
     /**
      * List of error messages if there is errors after validation
      * @var array
      */
-    private $__errorMsgs = array();
+    private $__errorMsgs = [];
 
     /**
      * Add dependent data for foreign key checking
      * @param  array $tables
      */
-    public function addDependentData($tables = array(), $columns = array())
+    public function addDependentData($tables = [], $columns = [])
     {
         if (VSArray::count($tables) < 1) {
             return;
@@ -202,7 +202,7 @@ class VSInstallerData
 
     public function getTables()
     {
-        $tables = array();
+        $tables = [];
         foreach ($this->__tables as $version) {
             $tables = VSArray::merge($version, $tables);
         }
@@ -302,8 +302,8 @@ class VSInstallerData
         $this->setForeignKeyCheck(0);
 
         // First getting reference tables in foreign key
-        $refTables = array();
-        $keyTables = array();
+        $refTables = [];
+        $keyTables = [];
         foreach ($this->__foreignKeys as $table => $foreignKey) {
             $keyTables[] = $table;
             foreach ($foreignKey['table'] as $refTable) {
@@ -351,12 +351,12 @@ class VSInstallerData
         return true;
     }
 
-    private function __dropRefTables($refKeyTables = array())
+    private function __dropRefTables($refKeyTables = [])
     {
         if (VSArray::count($this->__foreignKeys) < 1) {
             return true;
         }
-        $tables = array();
+        $tables = [];
         foreach ($this->__foreignKeys as $keyTable => $refs) {
             // Unset table that have been dropped
             if (!in_array($keyTable, $refKeyTables)) {
@@ -453,7 +453,7 @@ class VSInstallerData
     private function __getDropColumnsFromVersions($tables, $versionKeys)
     {
         $result      = true;
-        $dropColumns = array();
+        $dropColumns = [];
 
         // No need to do anything if dropColumns is empty
         if (empty($this->__dropColumns)) {
@@ -503,7 +503,7 @@ class VSInstallerData
      */
     private function __getModifyColumnsFromVersions($tables, $versionKeys)
     {
-        $modifyColumns = array();
+        $modifyColumns = [];
         $result        = true;
 
         if (empty($this->__modifyColumns)) {
@@ -558,8 +558,8 @@ class VSInstallerData
         // Getting rename columns just with version need to upgrade
         $result        = true;
         $renameColumns = array(
-            // 'old' => array(),
-            // 'new' => array()
+            // 'old' => [],
+            // 'new' => []
         );
 
         if (empty($this->__renameColumns)) {
@@ -570,8 +570,8 @@ class VSInstallerData
         }
 
         // If column to rename is foreign key, add them to this array
-        $dropForeignKeys    = array();
-        $currentForeignKeys = array();
+        $dropForeignKeys    = [];
+        $currentForeignKeys = [];
         foreach ($versions as $version) {
             if (!isset($this->__renameColumns[$version])) {
                 continue;
@@ -612,7 +612,7 @@ class VSInstallerData
                     }
                 }
                 if (empty($renameColumns[$table])) {
-                    $renameColumns[$table] = array();
+                    $renameColumns[$table] = [];
                 }
 
                 $renameColumns[$table] += $columns;
@@ -624,9 +624,9 @@ class VSInstallerData
         // Drop foreign keys
         if (!empty($dropForeignKeys)) {
             // Getting current foreign keys
-            $dfkStrings = array();
+            $dfkStrings = [];
             foreach ($dropForeignKeys as $table => $foreignKeys) {
-                $foreignKeyNames = array();
+                $foreignKeyNames = [];
                 foreach ($foreignKeys as $foreignKey) {
                     if (!isset($currentForeignKeys[$foreignKey])) {
                         continue;
@@ -657,7 +657,7 @@ class VSInstallerData
         $result = true;
         // $fromVersion = '1.1';
         // Extracting version need to upgrade
-        $versions = array();
+        $versions = [];
         foreach ($this->__versions as $version) {
             if ($version->isEarlier($fromVersion)) {
                 continue;
@@ -675,7 +675,7 @@ class VSInstallerData
         $this->__connectDB();
 
         // Dropping tables, from 1.2
-        $dropTables = array();
+        $dropTables = [];
         foreach ($this->__dropTables as $versionKey => $table) {
             if (!in_array($versionKey, $versions)) {
                 continue;
@@ -690,7 +690,7 @@ class VSInstallerData
         }
 
         // Get table need to copy
-        $copyTables = array();
+        $copyTables = [];
         foreach ($this->__copyTables as $versionKey => $tables) {
             if (!in_array($versionKey, $versions)) {
                 continue;
@@ -700,9 +700,9 @@ class VSInstallerData
         }
 
         // Getting tables
-        $tables     = array(); // List of tables from current module version
-        $oldTables  = array(); // List of old tables
-        $fullTables = array(); // List of full tables
+        $tables     = []; // List of tables from current module version
+        $oldTables  = []; // List of old tables
+        $fullTables = []; // List of full tables
         foreach ($this->__tables as $versionKey => $table) {
             if (in_array($versionKey, $versions)) {
                 $tables = VSArray::merge($tables, $table);
@@ -727,7 +727,7 @@ class VSInstallerData
 
         // Drop foreign keys
         if (!empty($this->__dropForeignKeys)) {
-            $dfkStrings = array();
+            $dfkStrings = [];
             foreach ($this->__dropForeignKeys as $table => $foreignKeys) {
                 $dfkStrings[] = VSString::implode(', ', $this->__dropForeignKeys[$table], 'DROP FOREIGN KEY ' . TABLE_PREFIX . $table . '_ibfk%s');
             }
@@ -766,12 +766,12 @@ class VSInstallerData
             $sqlUpdate = $this->__getQuery('update_table');
             foreach ($tables as $table => $updates) {
                 foreach ($updates as $fields) {
-                    $setStrings = array();
+                    $setStrings = [];
                     foreach ($fields['set'] as $field => $value) {
                         $setStrings[] = $field . '=' . $value;
                     }
 
-                    $whereStrings = array();
+                    $whereStrings = [];
                     foreach ($fields['where'] as $field => $value) {
                         $whereStrings[] = $field . '=' . $value;
                     }
@@ -801,7 +801,7 @@ class VSInstallerData
     {
         $result = $this->__pdo->query(sprintf($this->__getQuery('get_columns'), $table));
 
-        $columns = array();
+        $columns = [];
         foreach ($result as $field) {
             $columns[] = $field['Field'];
         }
@@ -818,7 +818,7 @@ class VSInstallerData
     {
         $result = $this->__pdo->query(sprintf($this->__getQuery('get_index'), $table));
 
-        $indexs = array();
+        $indexs = [];
         foreach ($result as $index) {
             if ($index['Key_name'] == 'PRIMARY'
                 || strpos($index['Key_name'], '_ibfk') !== false) {
@@ -840,7 +840,7 @@ class VSInstallerData
     {
         $result = $this->__pdo->query(sprintf($this->__getQuery('get_key'), $table));
 
-        $keys = array();
+        $keys = [];
         foreach ($result as $index) {
             $keys[$index['COLUMN_NAME']] = $index['CONSTRAINT_NAME'];
         }
@@ -878,7 +878,7 @@ class VSInstallerData
             // Getting new columns
             $newColumns = array_diff($this->__columns[$table], $currentColumns);
             // Start alter table
-            $columnStrings = array();
+            $columnStrings = [];
             foreach ($newColumns as $column) {
                 // Ignore if this column will be reanem on later versions
                 if (isset($renameColumns[$table])) {
@@ -1010,7 +1010,7 @@ class VSInstallerData
      */
     private function __getTableRelationship()
     {
-        $relationship = array();
+        $relationship = [];
         foreach ($this->__foreignKeys as $table => $constraints) {
             foreach ($constraints as $constraint) {
                 $relationship[$table][] = $constraint['table'];
@@ -1026,10 +1026,10 @@ class VSInstallerData
      * @param  array  $tableRelationships
      * @return array
      */
-    public function __sortTablesByForeignKeys($tables = array(), $tableRelationships = array())
+    public function __sortTablesByForeignKeys($tables = [], $tableRelationships = [])
     {
         $tables       = VSArray::combine($tables, $tables);
-        $sortedTables = array();
+        $sortedTables = [];
         foreach ($tableRelationships as $table => $dependencies) {
             foreach ($dependencies as $dependency) {
                 // If dependency is not in list of table, mean it's belong to another module
@@ -1067,7 +1067,7 @@ class VSInstallerData
         }
 
         // Getting tables
-        $tables = array();
+        $tables = [];
         foreach ($this->__tables as $version) {
             $tables = VSArray::merge($tables, $version);
         }
@@ -1104,14 +1104,14 @@ class VSInstallerData
      * @param  array  $copyTables - List of tables for copying data.
      * @return array - Result
      */
-    private function __buildCreateTableQueries($tables, $copyTables = array())
+    private function __buildCreateTableQueries($tables, $copyTables = [])
     {
         $result = true;
 
         foreach ($tables as $table) {
 
-            $columnStrings = array();
-            $columns       = array();
+            $columnStrings = [];
+            $columns       = [];
             foreach ($this->__columns[$table] as $column) {
                 if (empty($this->__columnProperties[$column]['type'])) {
                     $this->__errorMsgs[] = $this->__buildMessage('install_column_no_type', 'Cột %s thuộc bảng %s chưa xác định kiểu dữ liệu', $column, $table);
@@ -1177,8 +1177,8 @@ class VSInstallerData
 
     private function __buildForeignKey($table)
     {
-        $refTables = array();
-        $fkStrings = array();
+        $refTables = [];
+        $fkStrings = [];
         $result    = true;
 
         foreach ($this->__foreignKeys[$table] as $foreignKey => $constraint) {
@@ -2355,16 +2355,16 @@ class VSInstallerData
      * @param  array  $conditions - Combined field => value.
      * @return self
      */
-    public function update($tableName, $values = array(), $conditions = array())
+    public function update($tableName, $values = [], $conditions = [])
     {
         $versionKey = $this->__getVersionKey();
 
-        $sets = array();
+        $sets = [];
         foreach ($values as $field => $value) {
             $sets[$tableName . '_' . $field] = $value;
         }
 
-        $where = array();
+        $where = [];
         foreach ($conditions as $field => $value) {
             $where[$tableName . '_' . $field] = $value;
         }
@@ -2379,7 +2379,7 @@ class VSInstallerData
      * @param  string $destination - Destination table.
      * @return VSInstallerData
      */
-    public function copyTable($source = '', $destination = '', $ignoreColumns = array())
+    public function copyTable($source = '', $destination = '', $ignoreColumns = [])
     {
         $versionKey                                    = $this->__getVersionKey();
         $this->__copyTables[$versionKey][$destination] = array(
