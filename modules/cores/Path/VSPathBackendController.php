@@ -123,9 +123,9 @@ class VSPathBackendController extends VSControllerBackend
         // Update new setting
         $setting     = VSSetting::getInstance();
         $settingItem = $setting->getByKey($moduleName . '_slug_format');
-        $setting->edit($settingItem->getId(), array(
+        $setting->edit($settingItem->getId(), [
             'value' => $format,
-        ));
+        ]);
         $setting->updateCacheFile($moduleName . '_slug_format', $format);
 
         VSRedirect::to('path/reset&module=' . $moduleName);

@@ -302,7 +302,6 @@ class VSArticlePublicController extends VSControllerPublic
      */
     public function category()
     {
-
         try {
             $categoryId = intval($this->request->vs(2));
             $category   = $this->modelCategory->getItem($categoryId);

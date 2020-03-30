@@ -16,14 +16,6 @@ class VSCommentEntity extends VSEntity {
         return date($this->__dateFormat,strtotime($this->getCreatedAt()));
     }
 
-    public function getAuthor() {
-        return $this->__author;
-    }
-
-    public function setAuthor(VSAdminEntity $user) {
-        $this->__author = $user;
-    }
-
     /**
 	 * GetInstance
 	 * @return $__instance

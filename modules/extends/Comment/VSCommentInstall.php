@@ -28,11 +28,11 @@ class VSCommentInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Bình luận");
-        $this->_setDescription("Quản lý và cho phép người dùng gửi bình luận cho bất kỳ đối tượng nào ứng dụng chức năng này.");
+        $this->_setTitle('Bình luận');
+        $this->_setDescription('Quản lý và cho phép người dùng gửi bình luận cho bất kỳ đối tượng nào ứng dụng chức năng này.');
         $this->_setClass($this);
-        $this->_setVersion("1.2"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.5"); // Compatible version of CMS
+        $this->_setVersion('1.2.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion('7.5'); // Compatible version of CMS
         // $this->_setDependencies(['Category','Admin']);
         // ->_setParentClass('SampleClass');
         parent::__construct();
@@ -59,11 +59,16 @@ class VSCommentInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex(['object_type', 'item_id'])
         ->addVersion('1.1')
             ->addTable('comments')
-                ->addColumn('rate')->setTinyInt(2)->notNull()->addComment('Chỉ số đánh giá bình luận')
                 ->addColumn('by')->setVarchar(128)->addComment('Tên người gửi đánh giá')
         ->addVersion('1.2')
             ->addTable('comments')
-                ->renameColumn('item_id')->setInt(11)->unsigned()->addComment('Id đối tượng')
+                ->renameColumn('item_id', 'object_id')->setInt(11)->unsigned()->addComment('Id đối tượng')
+        ->addVersion('1.2.1')
+            ->addTable('comments')
+                ->renameColumn('by','author')->setVarchar(128)->addComment('Tên người gửi đánh giá')
+                ->addEmail('Email người bình luận')
+                ->addColumn('author_url')->setVarchar(200)->addComment('URL tác giả')
+                ->addColumn('author_ip')->setVarchar(100)->addComment('IP tác giả')
         ;
         parent::_init();
     }

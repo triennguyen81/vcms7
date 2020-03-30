@@ -473,14 +473,15 @@ class VSBinaryTree extends VSModelBackend
 
         // If super root menu is not existed, just creating it
         if (empty($dataSuperRoot)) {
-            $dataSuperRoot = array(
+            $dataSuperRoot = [
                 $this->_fieldPrefix . 'parent_id'      => 0,
                 $this->_fieldPrefix . 'left'           => 1,
                 $this->_fieldPrefix . 'right'          => 2,
                 $this->_fieldPrefix . $this->_keyField => '@root',
-            );
+                $this->_fieldPrefix.'title' => 'VCMS Super root'
+            ];
             $superRootId   = $this->insert($dataSuperRoot);
-            $dataSuperRoot = $this->get([], array($this->_fieldPrefix . 'parent_id' => 0));
+            $dataSuperRoot = $this->get([], [$this->_fieldPrefix . 'parent_id' => 0]);
         }
 
         $superRoot = clone $this->_entity->init(current($dataSuperRoot));
@@ -550,6 +551,7 @@ class VSBinaryTree extends VSModelBackend
             // No root existed in database? Set root key field value
             if (empty($data) && null !== $this->_currentLang) {
                 $data[$this->_keyField] = '@' . $this->_currentLang;
+                $data['title'] = 'Language root node '.$this->_currentLang;
             }
             $parentId = $superRoot->getId();
         } else {
@@ -564,11 +566,11 @@ class VSBinaryTree extends VSModelBackend
         }
 
         // Enough parent info, now just start creating node
-        $dataTreeItem = array(
+        $dataTreeItem = [
             'parent_id' => $parentId,
             'left'      => $parentRight,
             'right'     => $parentRight + 1,
-        );
+        ];
         // Make sure $data doesn't have protect fields to damage the tree structure
         $data         = $this->__protectFields($data);
         $dataTreeItem = VSArray::merge($dataTreeItem, $data);
@@ -580,8 +582,8 @@ class VSBinaryTree extends VSModelBackend
         }
 
         // Build item with full data to tree
-        $dataTreeItem = $this->get([], array($this->_primaryKey => $itemId));
-        $child        = $this->parseEntity(VSArray::first($dataTreeItem));
+        $dataTreeItem = $this->first([], [$this->_primaryKey => $itemId]);
+        $child        = $this->parseEntity($dataTreeItem);
         // Update left & right of neccessary nodes
         $this->__updateLeftRightForNewNode($parentRight, $itemId);
 
