@@ -85,6 +85,8 @@ class VSMenuPublicModel extends VSMenu
         $menuItems = [];
         foreach($levels as $item) {
             if($item->getLevel() < 2 || $item->getVisible() != 2) continue;
+            if(VSString::has($item->getPath(),'//') && !VSString::has($item->getPath(),VSURL::base())) continue;
+            
             $item->setLevel($item->getLevel()-1);
             $menuItems[$item->getId()] = $item;
         }
