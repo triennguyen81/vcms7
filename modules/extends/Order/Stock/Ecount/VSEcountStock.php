@@ -5,24 +5,24 @@ class VSEcountStock
     private $__zone    = [];
     private $__session = [];
 
-    private function __postData($url = "", $data = [])
+    private function __postData($url = '', $data = [])
     {
         $jsonData = VSJson::encode($data);
 
         $ch = curl_init($url);
-        curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "POST");
+        curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'POST');
         curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+        curl_setopt($ch, CURLOPT_HTTPHEADER, [
             'Content-Type: application/json',
-        ));
+        ]);
 
         $response = curl_exec($ch);
 
         $responseData = VSJson::decode($response);
 
         if ($responseData['Status'] != '200') {
-            throw new VSException($responseData['MessageDetail'] . ": " . $responseData['Code']);
+            throw new VSException($responseData['MessageDetail'] . ': ' . $responseData['Code']);
         }
 
         return $responseData;
@@ -45,7 +45,7 @@ class VSEcountStock
             return $this->__zone;
         }
 
-        $ecountZoneURL = "https://oapi.ecounterp.com/OAPI/V1/Zone";
+        $ecountZoneURL = 'https://oapi.ecounterp.com/OAPI/V1/Zone';
         $data          = array(
             'COM_CODE' => VSSetting::s('stock_ecount_company_code', ''),
         );
@@ -71,7 +71,7 @@ class VSEcountStock
         }
 
         $zoneName       = $this->getZoneName();
-        $ecountLoginURL = "https://oapi.ecounterp.com/OAPI/V1/OAPILogin";
+        $ecountLoginURL = 'https://oapi.ecounterp.com/OAPI/V1/OAPILogin';
 
         $data = array(
             'ZONE'         => $zoneName,
@@ -91,7 +91,7 @@ class VSEcountStock
     public function postOrder(VSOrderEntity $order, $items = [])
     {
         $sessionId     = $this->getSessionId();
-        $ecountSaleURL = "https://oapi" . $this->getZoneName() . ".ecounterp.com/OAPI/V1/Inventory/SaveSale?SESSION_ID=" . $sessionId;
+        $ecountSaleURL = 'https://oapi' . $this->getZoneName() . '.ecounterp.com/OAPI/V1/Inventory/SaveSale?SESSION_ID=' . $sessionId;
 
         $modelPromotion     = VSModel::load('Promotion');
         $modelCouponCodeLog = VSModel::load($modelPromotion, 'CouponCode/CouponCodeLog');
@@ -103,13 +103,13 @@ class VSEcountStock
             $promotion = $modelPromotion->getItem($couponCode->getPromotionId());
         }
 
-        $orderDate = VSDateTime::createFromFormat("Y-m-d H:i:s", $order->getCreatedAt())->format('Ymd');
+        $orderDate = VSDateTime::createFromFormat('Y-m-d H:i:s', $order->getCreatedAt())->format('Ymd');
 
         // Build items parameters
         $saleDetails = [];
         foreach ($items as $item) {
             if (!$item->hasItems()) {
-                $saleDetail = array(
+                $saleDetail = [
                     'PROD_CD'      => trim($item->getSku()),
                     'PROD_DES'     => trim($item->getTitle()),
                     'N_QTY'        => $item->getQuantity(),
@@ -117,14 +117,14 @@ class VSEcountStock
                     'N_SUPPLY_AMT' => intval($item->getTotal()),
                     'REQ_DATE'     => $orderDate,
                     'N_REQ_NO'     => $order->getId(),
-                );
+                ];
 
                 $saleDetails[] = $saleDetail;
                 continue;
             }
 
             foreach ($item->items() as $subItem) {
-                $saleDetail = array(
+                $saleDetail = [
                     'PROD_CD'      => trim($subItem->getSku()),
                     'PROD_DES'     => trim($subItem->getTitle()),
                     'N_QTY'        => $subItem->getQuantity(),
@@ -132,7 +132,7 @@ class VSEcountStock
                     'N_SUPPLY_AMT' => intval($subItem->getSellPrice()) * $subItem->getQuantity(),
                     'REQ_DATE'     => $orderDate,
                     'N_REQ_NO'     => $order->getId(),
-                );
+                ];
 
                 $saleDetails[] = $saleDetail;
             }
@@ -150,28 +150,28 @@ class VSEcountStock
             }
         }
 
-        $data = array(
+        $data = [
             'SESSION_ID' => $sessionId,
-            'SaleList'   => array(
-                array(
-                    'SaleMaster'  => array(
+            'SaleList'   => [
+                [
+                    'SaleMaster'  => [
                         'NO'      => $order->getId(),
                         'IO_DATE' => $orderDate,
-                        'CUST'    => "00000",
+                        'CUST'    => '00000',
                         'EMP_CD'  => $empCD,
-                        'WH_CD'   => "RT2",
+                        'WH_CD'   => 'RT2',
                         'P_DES2'  => $order->getName(),
                         'P_DES3'  => $order->getPhone(),
                         'P_DES4'  => $order->getEmail(),
                         'P_DES5'  => $order->getAddress(),
-                    ),
+                    ],
                     'SaleDetails' => $saleDetails,
-                ),
-            ),
-        );
+                ],
+            ],
+        ];
 
         if (!empty($order->getUserId())) {
-            $modelUser = VSModel::load("User");
+            $modelUser = VSModel::load('User');
             try {
                 $user = $modelUser->getItem($order->getUserId());
 
