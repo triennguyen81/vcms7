@@ -26,7 +26,7 @@
                             <td><select name="maps[{{ source.id }}]">
                                     <option value="0">Bỏ qua</option>
                                     {% for destination in destinations %}
-                                    <option value="{{ destination.getId }}">{{ destination.getTitle }}</option>
+                                    <option value="{{ destination.getId }}"{{ destination.getTitle == source.title?' selected'}}>{{ destination.getTitle }}</option>
                                     {% endfor %}
                                 </select>
                             </td>

@@ -76,6 +76,10 @@ class VSString
         return strlen($string);
     }
 
+    public static function replaceHiddenLinebreak($string = '', $replacement = ' ') {
+        return preg_replace( '/\r|\n/', $replacement, $string );
+    }
+
     public static function replace($string = '', $needle = '', $replacement = '')
     {
         return str_replace($needle, $replacement, $string);

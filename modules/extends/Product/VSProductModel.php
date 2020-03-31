@@ -470,6 +470,8 @@ class VSProductModel extends VSModelBackend
      * @return void
      */
     public function addToConfiguration($productId, $productIds = []) {
+        if(empty($productIds)) return;
+
         // Start building mass insert query for configurable product & its items
         $prefixItem = 'product_configurable_products_';
         $dataProduct = [$prefixItem . 'product_id' => $productId];
@@ -502,7 +504,8 @@ class VSProductModel extends VSModelBackend
     protected function _addConfiguration($productId, $data = [])
     {
         if ((isset($data['type']) && $data['type'] != VSProductType::CONFIGURABLE)
-            || empty($data['configuration']) || empty($data['configuration']['group'])) {
+            || empty($data['configuration']) || empty($data['configuration']['group'])
+            || $data['configuration']['products']) {
             return;
         }
 
