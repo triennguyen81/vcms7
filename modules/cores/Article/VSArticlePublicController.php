@@ -579,13 +579,13 @@ class VSArticlePublicController extends VSControllerPublic
                 $modelReview->loadByObject($article);
             }
 
-            $vars = array(
+            $vars = [
                 'article'              => $article,
                 'sameCategoryArticles' => $sameCategoryArticles,
                 'recentArticles'       => $recentArticles,
                 'newerArticles'        => $newerArticles,
                 'olderArticles'        => $olderArticles,
-            );
+            ];
 
             VSFileHandler::requestFeatured('Article', VSArray::keys($this->model->getItems()))->request('Article', $article->getId());
 
@@ -598,7 +598,11 @@ class VSArticlePublicController extends VSControllerPublic
             $metaDescription = $article->getDescription();
             // If user not input meta description, get article introduction
             if (empty($metaDescription)) {
-                $metaDescription = $article->getIntro();
+                $metaDescription = VSString::safeTruncate(
+                    VSString::replaceHiddenLinebreak(
+                        VSString::stripTags($article->getIntro())
+                    ), 320, ''
+                );
             }
 
             // If user also not input introduction, cut it from the beginning of content
