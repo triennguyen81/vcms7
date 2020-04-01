@@ -36,11 +36,23 @@ class VSFrontpageBackendController extends VSControllerBackend
 
         // Get recent Article in admin
         $modelArticle       = VSModel::load('Article');
-        $recentArticles = $modelArticle->getRecent([
-            'load_authors' => true
-        ]);
-
+        $recentArticles = $modelArticle->getRecent();
+        
         VSFileHandler::requestFeatured('Article', VSArray::keys($recentArticles));
+
+        // Load authors
+        $authorIds = [];
+        foreach ($recentArticles as $article) {
+            $authorIds[] = intval($article->getAuthorProfileId());
+        }
+
+        $authorIds  = array_unique($authorIds);
+        $modelProfile = VSModel::load('Profile');
+        $authors    = $modelProfile->getByIds($authorIds);
+        
+        foreach ($recentArticles as $article) {
+            $article->setAuthor($authors[$article->getAuthorProfileId()]);
+        }
 
         return $recentArticles;
     }

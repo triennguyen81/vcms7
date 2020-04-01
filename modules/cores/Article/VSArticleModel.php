@@ -631,31 +631,8 @@ class VSArticleModel extends VSModelBackend
 
         $sql .= 'WHERE ' . VSString::implode(' AND ', $condition) . ' ' . $order;
         $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
-
-        $articles = [];
-        if (!empty($filters['load_authors'])) {
-            // $authorIds = [];
-            // foreach ($data as $row) {
-            //     $article = $this->parseEntity($row);
-            //     $articles[$article->getId()] = $article;
-            //     $authorIds[] = $article->getAuthorId();
-            // }
-
-            // $authorIds = array_unique($authorIds);
-            // if (!empty($authorIds)) {
-            //     $modelAdmin = VSModel::load('Admin');
-            //     $authors = $modelAdmin->getAdmins($authorIds);
-            //     foreach ($articles as $article) {
-            //         if (!isset($authors[$article->getAuthorId()])) {
-            //             continue;
-            //         }
-
-            //         $article->setAuthor($authors[$article->getAuthorId()]);
-            //     }
-            // }
-        } else {
-            $articles = $this->parseEntities($data);
-        }
+        
+        $articles = $this->parseEntities($data);
 
         $categories = [];
         if (!empty($requestModule) && VSSetting::s($requestModule . '_show_categories', 0)) {
