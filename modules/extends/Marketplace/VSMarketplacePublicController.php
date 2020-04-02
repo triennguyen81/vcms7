@@ -178,14 +178,21 @@ class VSMarketplacePublicController extends VSControllerPublic
         $sellerId=$profile->getId();
         $api= $apiModel->getBySellerId($sellerId);
         if($api === false){
-            $accessCode = VSString::randAlpha(8);
-            $secretKey = VSString::randAlpha(64);
-            $data['code']=$accessCode;
-            $data['key']=$secretKey;
-            $data['seller_id']=$sellerId;
-            $apiId= $apiModel->add($data);
-            $api= $apiModel->getItem($apiId);
+            try{
+                $accessCode = VSString::randAlpha(8);
+                $secretKey = VSString::randAlpha(64);
+                $data['code']=$accessCode;
+                $data['key']=$secretKey;
+                $data['seller_id']=$sellerId;
+                $apiUrl="http://vscms.me/rest/marketplace/addapi";
+                $response = VSRequest::doPost($data, $apiUrl);
+                $apiId= $apiModel->add($data);
+                $api= $apiModel->getItem($apiId);
             
+            } catch (VSException $e) {
+                $apiModel->back();
+                $errors[] = $e->message();
+            }
         }
         $this->view->render('Marketplace/seller/api', [
             'api' => $api,
