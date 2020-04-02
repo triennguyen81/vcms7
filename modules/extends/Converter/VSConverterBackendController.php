@@ -151,7 +151,7 @@ class VSConverterBackendController extends VSControllerBackend
             
             foreach ($data as $sourceModule => $destinationModule) {
                 $converterClass = ucfirst($sourceModule);
-                $converterPath  = self::TOOL_PATH . $this->__toolName . DS . 'VS' . $sourceModule . 'Converter' . PHP_EXT;
+                $converterPath  = self::TOOL_PATH . $this->__toolName . DS . 'VS' . $converterClass . 'Converter' . PHP_EXT;
                 // Redirect to convert the first module in queue
                 if (VSFile::isValid($converterPath)) {
                     unset($data[$sourceModule]);

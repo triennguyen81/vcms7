@@ -35,9 +35,9 @@ class VSFileModel extends VSFile
 
     public function getByName($name = '')
     {
-        $data = $this->first([], array(
+        $data = $this->first([], [
             $this->_fieldPrefix . 'name' => $name,
-        ));
+        ]);
 
         if (empty($data)) {
             return false;
@@ -253,6 +253,15 @@ class VSFileModel extends VSFile
         }
     }
 
+    /**
+     * Set as file as featured one.
+     *
+     * @param integer $fileId
+     * @param string $group
+     * @param string $objectType
+     * @param integer $objectId
+     * @return void
+     */
     public function setFeatured($fileId, $group, $objectType, $objectId)
     {
         $objectType = VSVirtual::translateModule($objectType);
@@ -369,7 +378,7 @@ class VSFileModel extends VSFile
                     if (empty($dataFile['file_id']) || in_array($dataFile['file_id'], $existedIds)) {
                         continue;
                     }
-
+                    
                     $dataFile['object_type'] = $object;
                     $dataFile['object_id'] = $item->getId();
                     $dataFile['group'] = $group;

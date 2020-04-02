@@ -1,5 +1,14 @@
 <?php
-
+/**
+ * Class VSConverterLibrary
+ * Holding some pool function to support converting.
+ * @category Converter
+ * @package Module
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2020 VCMS Team
+ * @version 1.0
+ * @since VCMS 7.5.4
+ */
 class VSConverterLibrary {
     private static $__instance = null;
     public $modelComment = null;

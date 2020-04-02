@@ -142,7 +142,8 @@ class VSRequest
 
     private static function __setVS()
     {
-        $vsParam = trim(self::get('vs'), '/');
+        // The question mark in vs param make some required file fail
+        $vsParam = VSString::getFirst(trim(self::get('vs'), '/'),'?');
 
         // In public
         if (!defined('VS_ADMIN') && !empty($vsParam)) {

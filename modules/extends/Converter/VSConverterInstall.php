@@ -26,11 +26,11 @@ class VSConverterInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Chuyển đổi dữ liệu");
-        $this->_setDescription("Module quản lý chuyển đổi (convert) dữ liệu");
+        $this->_setTitle('Chuyển đổi dữ liệu');
+        $this->_setDescription('Module quản lý chuyển đổi (convert) dữ liệu');
         $this->_setClass($this);
-        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("7.5"); // Compatible version of CMS
+        $this->_setVersion('1.0'); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion('7.5'); // Compatible version of CMS
         // $this->_setDependencies('Product');
         // ->_setDependencies(['dep1','dep2']);
 
