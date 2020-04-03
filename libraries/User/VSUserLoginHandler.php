@@ -118,7 +118,7 @@ class VSUserLoginHandler
 
         if (null === $instance->__user) {
             $modelUser = VSModel::load('User');
-            $instance->__user = $modelUser->getLoggedIn();
+            $instance->__user = self::getLoggedIn();
         }
 
         return $instance->__user;

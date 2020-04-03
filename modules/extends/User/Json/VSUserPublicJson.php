@@ -35,9 +35,9 @@ class VSUserPublicJson extends VSControllerPublic
      * @return array
      */
     public function me() {
-        $user = $this->model->getLoggedIn();
+        $user = VSUserLoginHandler::getUser();
 
-        if(null === $user) {
+        if(!VSUserLoginHandler::isLoggedIn()) {
             return [
                 'status' => false,
                 'message' => $this->lang->t('user_not_logged_in', 'Chưa đăng nhập'),

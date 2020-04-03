@@ -493,8 +493,10 @@ class VSOrderModel extends VSModelBackend
     {
         // Beginning transaction
         $data['total']        = number_format($data['total'], 6, '.', '');
-        $shippingFee          = empty($data['shipping_fee']) ? 0 : $data['shipping_fee'];
-        $data['shipping_fee'] = number_format($shippingFee, 6, '.', '');
+        if(isset($data['shipping_fee'])) {
+            $data['shipping_fee'] = number_format($data['shipping_fee'], 6, '.', '');
+        }
+
         $orderId              = parent::add($data);
         // Edit order code
         $order = $this->getItem($orderId);

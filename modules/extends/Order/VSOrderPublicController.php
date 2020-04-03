@@ -117,11 +117,7 @@ class VSOrderPublicController extends VSControllerPublic
      */
     public function detail()
     {
-        $user = $this->modelUser->getLoggedIn();
-
-        if (empty($user)) {
-            VSRedirect::to('user/login');
-        }
+        $user = VSUserLoginHandler::check();
 
         $id   = $this->request->vs(2);
         $vars = [];
@@ -158,11 +154,7 @@ class VSOrderPublicController extends VSControllerPublic
      */
     public function history()
     {
-        $user = $this->modelUser->getLoggedIn();
-
-        if (empty($user)) {
-            VSRedirect::to('user/login');
-        }
+        $user = VSUserLoginHandler::check();
 
         $filters   = ['paging' => true];
         $orderFrom = $this->request->get('order_from');
