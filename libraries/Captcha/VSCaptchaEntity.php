@@ -10,8 +10,8 @@
  */
 
 class VSCaptchaEntity {
-    private $__code = "";
-    private $__imageURL = "";
+    private $__code = '';
+    private $__imageURL = '';
 
     public function code() {
         return $this->__code;

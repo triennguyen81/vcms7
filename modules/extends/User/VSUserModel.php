@@ -74,14 +74,12 @@ class VSUserModel extends VSModelBackend
      */
     public function add($data = [], $options = [])
     {
-        $this->start();
         $userId = parent::add($data);
 
         if (!empty($data['user_groups'])) {
             $this->addGroups($userId, $data['user_groups']);
         }
 
-        $this->end();
         return $userId;
     }
 

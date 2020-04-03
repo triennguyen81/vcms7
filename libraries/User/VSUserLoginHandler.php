@@ -16,33 +16,24 @@ class VSUserLoginHandler
     /**
      * Key to store session of login data
      */
-    const SESSION_KEY       = 'user_login';
-
-    /**
-     * Key to store login state of user success or not
-     */
-    const LOGIN_SUCCESS_KEY = 'user_login_success';
+    const SESSION_KEY = 'user_login';
 
     /**
      * Input login data from user
      *
      * @var array
      */
-    private $__data      = ['is_error' => false];
-
-    /**
-     * Flag success login state
-     *
-     * @var boolean
-     */
-    private $__isSuccess = false;
+    private $__data = [
+        'is_error' => null,
+        'is_success' => null,
+    ];
 
     /**
      * Login user entity
      *
      * @var VSUserEntity|null
      */
-    private $__user      = null;
+    private $__user = null;
 
     /**
      * Create user login session.
@@ -52,7 +43,7 @@ class VSUserLoginHandler
      * @return bool
      * @throws VSException
      */
-    public static function createLogin($userId = 0, $remember = false):bool
+    public static function createLogin($userId = 0, $remember = false): bool
     {
         if (empty($userId)) {
             throw new VSException('Không xác định được id tài khoản', 'user_id_empty');
@@ -66,16 +57,23 @@ class VSUserLoginHandler
             return true;
         }
 
-        
         VSUser::saveCookie('id', $userId);
         VSUser::saveCookie('remember', true);
-        
+
         return true;
     }
 
-    public static function removeLoggedIn() {
+    /**
+     * Remove logged in state, clear all cookie and session.
+     *
+     * @return self
+     */
+    public static function removeLoggedIn():self
+    {
         VSUser::destroySession();
         VSUser::destroyCookie();
+
+        return self::getInstance();
     }
 
     /**
@@ -83,7 +81,8 @@ class VSUserLoginHandler
      *
      * @return VSUserEntity|null
      */
-    public static function getLoggedIn():?VSUserEntity {
+    public static function getLoggedIn(): ?VSUserEntity
+    {
         // Check if remember have been flagged
         // If not get admin login from session
         $remember = VSUser::getCookie('remember');
@@ -108,19 +107,29 @@ class VSUserLoginHandler
         }
     }
 
-    public static function getUser()
+    /**
+     * Get the logged in user
+     *
+     * @return VSUserEntity|null
+     */
+    public static function getUser():?VSUserEntity
     {
         $instance = self::getInstance();
 
         if (null === $instance->__user) {
-            $modelUser        = VSModel::load('User');
+            $modelUser = VSModel::load('User');
             $instance->__user = $modelUser->getLoggedIn();
         }
 
         return $instance->__user;
     }
 
-    public static function isLoggedIn()
+    /**
+     * Check if user is logged in
+     *
+     * @return boolean
+     */
+    public static function isLoggedIn():bool
     {
         $instance = self::getInstance();
 
@@ -131,17 +140,28 @@ class VSUserLoginHandler
         return null !== $instance->__user;
     }
 
-    public static function setUser(VSUserEntity $user)
+    /**
+     * Set logged in user entity.
+     *
+     * @param VSUserEntity $user
+     * @return self
+     */
+    public static function setUser(VSUserEntity $user):self
     {
-        $instance         = self::getInstance();
+        $instance = self::getInstance();
         $instance->__user = $user;
 
         return $instance;
     }
 
+    /**
+     * Flush all login error state
+     *
+     * @return void
+     */
     public static function flush()
     {
-        $instance         = self::getInstance();
+        $instance = self::getInstance();
         $instance->__data = [];
 
         VSSession::forget(self::SESSION_KEY);
@@ -149,7 +169,14 @@ class VSUserLoginHandler
         return $instance;
     }
 
-    public static function check($errorMessage = '', $throwError = false)
+    /**
+     * Check if user logged in.
+     *
+     * @param string $errorMessage - Custom error message.
+     * @param boolean $throwError - throw VSException or not.
+     * @return VSUserEntity|null
+     */
+    public static function check($errorMessage = '', $throwError = false):?VSUserEntity
     {
         $user = self::getLoggedIn();
         if (null !== $user) {
@@ -161,7 +188,7 @@ class VSUserLoginHandler
             $errorMessage = $lang->t('elearning_require_login', 'Bạn cần phải đăng nhập để xem trang này');
         }
 
-        if(true === $throwError) {
+        if (true === $throwError) {
             throw new VSException($errorMessage);
         }
 
@@ -175,7 +202,12 @@ class VSUserLoginHandler
         VSRedirect::to('user/login');
     }
 
-    public static function save()
+    /**
+     * Save all data to session.
+     *
+     * @return self
+     */
+    public static function save():self
     {
         $instance = self::getInstance();
 
@@ -184,29 +216,57 @@ class VSUserLoginHandler
         return $instance;
     }
 
-    public static function hasError()
+    /**
+     * Check if there is error state.
+     *
+     * @return boolean
+     */
+    public static function hasError():bool
     {
         $instance = self::getInstance();
 
-        return $instance->__data['is_error'];
+        return true === $instance->__data['is_error'];
     }
 
-    public static function removeSuccessState()
-    {
-        VSSession::forget(self::LOGIN_SUCCESS_KEY);
-    }
-
-    public static function isSuccess()
+    /**
+     * Remove success state.
+     *
+     * @return self
+     */
+    public static function removeSuccessState(): self
     {
         $instance = self::getInstance();
-        return true === $instance->__isSuccess;
+        $instance->__data['is_success'] = null;
+        self::save();
+
+        return $instance;
     }
 
-    public static function flagSuccess()
+    /**
+     * Check if login is success.
+     *
+     * @return boolean
+     */
+    public static function isSuccess(): bool
     {
-        $instance              = self::getInstance();
-        $instance->__isSuccess = true;
-        VSSession::set(self::LOGIN_SUCCESS_KEY, true);
+        $instance = self::getInstance();
+        return true === $instance->__data['is_success'];
+    }
+
+    /**
+     * Flag success state.
+     *
+     * @return self
+     */
+    public static function flagSuccess(): self
+    {
+        $instance = self::getInstance();
+        // Error and login data should be empty
+        self::flush();
+
+        $instance->__data['is_error'] = false;
+        $instance->__data['is_success'] = true;
+        self::save();
 
         return $instance;
     }
@@ -216,21 +276,57 @@ class VSUserLoginHandler
      *
      * @return self
      */
-    public static function flagError():self
+    public static function flagError(): self
     {
-        $instance                     = self::getInstance();
+        $instance = self::getInstance();
         $instance->__data['is_error'] = true;
-
+        $instance->__data['is_success'] = false;
+        
         self::save();
 
         return $instance;
     }
 
-    public static function getData()
+    /**
+     * Get all register data or by specifed key.
+     *
+     * @return mixed
+     */
+    public static function getData($key = '')
     {
-        return $instance->__data;
+        $instance = self::getInstance();
+
+        if(empty($key)) return $instance->__data['data'];
+
+        return $instance->__data['data'][$key];
     }
 
+    /**
+     * Set login input data
+     *
+     * @param string $key
+     * @param string $value
+     * @return self
+     */
+    public static function setData($key = '', $value = ''):self {
+        $instance = self::getInstance();
+
+        if (empty($key)) {
+            return $instance;
+        }
+
+        $instance->__data['data'][$key] = $value;
+        self::save();
+
+        return $instance;
+    }
+
+    /**
+     * Retrieve register data by specified key.
+     *
+     * @param string $key
+     * @return mixed
+     */
     public static function get($key = '')
     {
         $instance = self::getInstance();
@@ -238,7 +334,14 @@ class VSUserLoginHandler
         return $instance->__data[$key];
     }
 
-    public static function set($key = '', $value = '')
+    /**
+     * Set register data by specified key.
+     *
+     * @param string $key
+     * @param string $value
+     * @return self
+     */
+    public static function set($key = '', $value = ''): self
     {
         $instance = self::getInstance();
 
@@ -267,8 +370,7 @@ class VSUserLoginHandler
 
     public function loadData()
     {
-        $this->__data      = VSSession::get(self::SESSION_KEY);
-        $this->__isSuccess = VSSession::get(self::LOGIN_SUCCESS_KEY);
+        $this->__data = VSSession::get(self::SESSION_KEY);
     }
 
     public function __toString()

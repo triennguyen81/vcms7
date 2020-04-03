@@ -115,10 +115,14 @@ class VSContactPublicController extends VSControllerPublic
         // Set canonical URL
         $this->view->setCanonical(VSURL::base() . VSPath::getInstance()->getAlias($moduleName, 1));
 
+        $vars = [
+            'contactContent' => VSString::htmlDecode(VSLanguagePublic::getInstance()->t('contact_content'))
+        ];
+
         $captchaImg = null;
         if (VSSetting::s(VSRequest::vs(0) . '_require_captcha', 1)) {
             $captcha    = VSCaptcha::create();
-            $captchaImg = $captcha->imageURL();
+            $vars['capcha'] = $captcha->imageURL();
         }
 
         // Get contact informations
@@ -128,12 +132,9 @@ class VSContactPublicController extends VSControllerPublic
         );
 
         VSFileHandler::requestFeatured(VSRequest::vs(0) . '_information', VSArray::keys($informations));
+        $vars['informations'] = $informations;
 
-        $this->view->make(array(
-            'contactContent' => VSString::htmlDecode(VSLanguagePublic::getInstance()->t('contact_content')),
-            'captcha'        => $captchaImg,
-            'informations'   => $informations,
-        ));
+        $this->view->make($vars);
     }
 
     /**

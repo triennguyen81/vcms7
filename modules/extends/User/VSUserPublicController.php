@@ -40,22 +40,6 @@ class VSUserPublicController extends VSControllerPublic
     }
 
     /**
-     * Check user login.
-     * @return VSUserEntity - Or redirect to login.
-     */
-    private function __checkLogin()
-    {
-        if (!$user = $this->model->getLoggedIn()) {
-            // Login return URL
-            VSUserLoginHandler::set('return', $this->request->vs());
-            VSAlert::setError($this->lang->t('user_must_login', 'Bạn phải đăng nhập để thực hiện chức năng yêu cầu'));
-            VSRedirect::to('user/login');
-        }
-
-        return $user;
-    }
-
-    /**
      * Process password change. For forgot password.
      * Attention: This is not for logged in user change password.
      * For logged in user, @see VSUserPublicController::postPassword()
@@ -229,9 +213,9 @@ class VSUserPublicController extends VSControllerPublic
                 ), false));
                 $mail->send();
 
-                $this->view->render('user/password.forgot.success', array(
+                $this->view->render('user/password.forgot.success', [
                     'user' => $user,
-                ));
+                ]);
             } catch (VSException $e) {
                 $errors[] = $e->message();
             }
@@ -377,7 +361,87 @@ class VSUserPublicController extends VSControllerPublic
         ));
     }
 
-    public function postRegister()
+    /**
+     * Process verify from user manually input
+     *
+     * @return void
+     */
+    public function postVerify() {
+        $data = $this->request->post();
+        // Verify captcha
+        // if (!VSCaptcha::verify($data['captcha'])) {
+        //     VSAlert::setError($this->lang->t('error_wrong_captcha', 'Mã bảo mật bạn nhập không đúng'));
+        //     VSRedirect::to('user/resetpassword');
+        // }
+
+        $token = $this->request->post('token');
+        $email = $this->request->post('email');
+
+        if(empty($token)) {
+            VSAlert::setError($this->lang->t('user_verify_token_empty', 'Bạn chưa nhập mã xác thực'));
+        }
+
+        if(empty($email)) {
+            VSAlert::setError($this->lang->t('user_verify_email_empty', 'Bạn chưa nhập email'));
+        }
+
+        VSRedirect::to(
+            VSString::trim('user/verify/' . $token . '/' . $email,'/')
+        );
+    }
+
+    /**
+     * Verify user email process.
+     *
+     * @return void
+     */
+    public function verify()
+    {
+        $token = $this->request->vs(2);
+        // If token is empty, render to verify form
+        if (empty($token)) {
+            $this->view->render('user/verify.form');
+            return;
+        }
+
+        try {
+            $email = $this->request->vs(3);
+            $modelVerify = VSModel::load($this->model, 'Verify');
+
+            $modelVerify->start();
+            $verifyEntity = $modelVerify->getByEmail($email);
+
+            if (!VSPassword::verify($token, $verifyEntity->getToken())) {
+                throw new VSException('Mã xác thực không đúng', 'user_verify_email_wrong_token');
+            }
+            // Remove all tokens of this email
+            $modelVerify->removeByEmail($email);
+            // Update user data
+            $user = $this->model->getByEmail($email);
+            $this->model->updateField($user->getId(), 'is_verified', 1);
+            
+            $modelVerify->end();
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('user_verify_email_success', 'Bạn đã xác nhận email <b>%s</b> thành công'),
+                $user->getEmail()
+            ));
+
+            VSRedirect::to('user/account');
+        } catch (VSException $e) {
+            $modelVerify->back();
+            VSAlert::setError($e->message());
+
+            $this->view->render('user/verify.form');
+        }
+    }
+
+    /**
+     * Process register form submit
+     *
+     * @return void
+     */
+    public function postRegister():void
     {
         $postData = $this->request->post();
 
@@ -472,8 +536,8 @@ class VSUserPublicController extends VSControllerPublic
         $postData = $this->validate->run($postData, $valid);
         $errors = $this->validate->getErrors($this);
 
-        if (VSSetting::s('user_register_require_captcha', 1) && !VSCaptcha::verify($this->request->post('captcha'))) {
-            $errors[] = $this->lang->t('error_wrong_captcha', 'Mã bảo mật bạn nhập không đúng');
+        if ($this->model->checkExistEmail($this->request->post('email'))) {
+            $errors[] = $this->lang->t('user_register_error_email_duplicated', 'Email này đã được sử dụng.');
         }
 
         $password = $this->request->post('password');
@@ -481,14 +545,18 @@ class VSUserPublicController extends VSControllerPublic
             $errors[] = $this->lang->t('error_invalid_password', 'Mật khẩu phải bao gồm ký tự chữ Hoa, chữ thường và số');
         }
 
-        if ($this->model->checkExistEmail($this->request->post('email'))) {
-            $errors[] = $this->lang->t('user_register_error_email_duplicated', 'Email này đã được sử dụng.');
+        if (VSSetting::s('user_rpostegister_require_captcha', 1) && !VSCaptcha::verify($this->request->post('captcha'))) {
+            $errors[] = $this->lang->t('error_wrong_captcha', 'Mã bảo mật bạn nhập không đúng');
         }
+        
         // Validation fail, save data and error messages to session.
         if (!empty($errors)) {
             VSAlert::setError($errors);
-            VSSessionFlash::set('register_data', $this->request->post());
-            VSSessionFlash::set('register_error_messages', $errors);
+
+            VSUserRegisterHandler::flagError();
+            VSUserRegisterHandler::set('data', $this->request->post());
+            VSUserRegisterHandler::set('return', $this->request->post('return'));
+            
             VSRedirect::to(VSRequest::referrer());
         }
 
@@ -498,36 +566,95 @@ class VSUserPublicController extends VSControllerPublic
             $postData['last_name'] = VSString::removeLast($postData['name'], ' ');
         }
 
-        $postData['password'] = VSPassword::hash($postData['password']);
-        $postData['status'] = 1;
-
+        /**
+         * Add register data to database
+         */
         try {
+            $postData['password'] = VSPassword::hash($postData['password']);
+            $postData['status'] = 1;
+
+            $this->model->start();
             $userId = $this->model->add($postData);
-        } catch (VSException $e) {
-            VSAlert::setError($e->message());
-            VSSessionFlash::set('register_data', $this->request->post());
-            VSSessionFlash::set('register_error_messages', $e->message());
-            VSRedirect::to(VSRequest::referrer());
-        }
-
-        try {
             $user = $this->model->getItem($userId);
 
-            if (VSModule::checkInstall('Coin') && VSSetting::s('coin_add_account_on_register', 0) == 1) {
-                $modelCoin = VSModel::load('Coin');
-                $modelCoin->addAccount($user);
-            }
+            if(VSSetting::s('user_register_require_verify_email',1)) {
+                // Create token
+                $token = VSString::random(64);
+                $dataVerify = [
+                    'user_id' => $user->getId(),
+                    'email' => $user->getEmail(),
+                    'token' => $token,
+                ];
 
-            VSUserLoginHandler::createLogin($user->getId(), true);
+                $modelVerify = VSModel::load($this->model, 'Verify');
+                $modelVerify->add($dataVerify);
+
+                $mail = VSMail::getInstance();
+                $mail->addTo($user->getEmail(), $user->getName());
+                $mail->setSubject(
+                    '[' . VSSetting::s('global_website_name', 'Viet Solution') . '] ' .
+                    $this->lang->t('user_verify_email_title', 'Xác nhận email')
+                );
+
+                $mail->setMessage($this->view->render('User/verify.email', [
+                    'user' => $user,
+                    'token' => $token,
+                ], false));
+                $mail->send();
+
+                VSAlert::setWarning(VSString::format(
+                    $this->lang->t('user_register_verify_email', 'Bạn cần xác thực email để hoàn tất quá trình đăng ký. Chúng tôi đã gửi email đến <b>%s</b> để xác thực email của bạn.'),
+                    $user->getEmail()
+                ));
+            }
+            
+            $this->model->end();
+
+            // Flush all error data
+            VSUserRegisterHandler::flush();
+            VSUserRegisterHandler::flagSuccess();
+            
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('user_register_success', 'Bạn đã đăng ký thành công tài khoản với email <b>%s</b>'),
+                $user->getEmail()
+            ));
         } catch (VSException $e) {
-            $errorMsg = $this->lang->t('user_register_auto_login_error', 'Tự động đăng nhập sau khi đăng ký thất bại, email đã đăng ký: ') . $this->request->post('email');
-            VSAlert::setError($errorMsg);
-            VSSession::set('register_error_messages', $errorMsg);
+            $this->model->back();
+            $errors[] = $e->message();
+            VSAlert::setError($errors);
+
+            VSUserRegisterHandler::flagError();
+            VSUserRegisterHandler::set('data', $this->request->post());
+            VSUserRegisterHandler::set('return', $this->request->post('return'));
+
             VSRedirect::to(VSRequest::referrer());
         }
 
-        VSAlert::setSuccess($this->lang->t('user_register_success', 'Đăng ký tài khoản thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
-        if ($returnURL = VSSessionFlash::get('login_return')) {
+        /**
+         * Auto login after finished register
+         */
+        if (VSSetting::s('user_register_auto_login', 1)) {
+            try {
+                if (VSModule::checkInstall('Coin')
+                    && VSSetting::s('coin_add_account_on_register', 0) == 1) {
+                    $modelCoin = VSModel::load('Coin');
+                    $modelCoin->addAccount($user);
+                }
+
+                VSUserLoginHandler::createLogin($user->getId(), true);
+            } catch (VSException $e) {
+                $errorMsg = $this->lang->t('user_register_auto_login_error', 'Tự động đăng nhập sau khi đăng ký thất bại, email đã đăng ký: ') . $this->request->post('email');
+                VSAlert::setError($errorMsg);
+
+                VSUserLoginHandler::flagError();
+                VSUserLoginHandler::set('data', $this->request->post());
+                VSUserLoginHandler::set('return', $this->request->post('return'));
+
+                VSRedirect::to(VSRequest::referrer());
+            }
+        }
+
+        if ($returnURL = VSUserRegisterHandler::get('return')) {
             VSRedirect::to($returnURL);
         }
 
@@ -563,6 +690,10 @@ class VSUserPublicController extends VSControllerPublic
         ]);
 
         $errors = $this->validate->getErrors($this);
+        if (VSSetting::s('user_login_require_captcha', 1) && !VSCaptcha::verify($this->request->post('captcha'))) {
+            $errors[] = $this->lang->t('error_wrong_captcha', 'Mã bảo mật bạn nhập không đúng');
+        }
+
         // Custom validate
         if (false !== $postData) {
             try {
@@ -975,7 +1106,7 @@ class VSUserPublicController extends VSControllerPublic
      */
     public function account()
     {
-        $user = $this->__checkLogin();
+        $user = VSUserLoginHandler::check();
 
         $vars = ['user' => $user];
         if (VSSetting::s('user_use_location_module', 0) == 1) {
@@ -1018,22 +1149,21 @@ class VSUserPublicController extends VSControllerPublic
         VSUserLoginHandler::check();
 
         $this->view->render('User/address.form', [
-            'user' => $user
+            'user' => $user,
         ]);
     }
 
     public function postSaveAddress()
     {
         $user = VSUserLoginHandler::check();
-        
+
         $addressId = $this->request->vs(2);
-        
+
         $modelAddress = VSModel::load($this->model, 'Address');
         if (!empty($addressId)) {
             try {
                 $address = $modelAddress->getItem($addressId);
-            }
-            catch(VSException $e) {
+            } catch (VSException $e) {
                 $address = null;
             }
         }
@@ -1041,7 +1171,7 @@ class VSUserPublicController extends VSControllerPublic
         $this->validate->filterRules([
             'zip_code' => 'sanitize_numbers',
         ]);
-        
+
         // Compile validation rules
         $valid = [
             'country' => 'required',
@@ -1055,16 +1185,15 @@ class VSUserPublicController extends VSControllerPublic
         $postData = $this->validate->run($this->request->post(), $valid);
         $errors = $this->validate->getErrors($this);
 
-        if(empty($errors)) {
+        if (empty($errors)) {
             try {
                 $postData['user_id'] = $user->getId();
 
                 $modelAddress->start();
-                if(null === $address) {
+                if (null === $address) {
                     $modelAddress->add($postData);
                     $message = $this->lang->t('user_address_add_success', 'Thêm địa chỉ mới thành công!');
-                }
-                else {
+                } else {
                     $modelAddress->edit($address->getId(), $postData);
                     $message = $this->lang->t('user_address_edit_success', 'Cập nhật địa chỉ thành công');
                 }
@@ -1072,8 +1201,7 @@ class VSUserPublicController extends VSControllerPublic
 
                 VSAlert::setSuccess($message);
                 VSRedirect::to('user/address');
-            }
-            catch(VSException $e) {
+            } catch (VSException $e) {
                 $errors[] = $e->message();
             }
         }
@@ -1088,7 +1216,7 @@ class VSUserPublicController extends VSControllerPublic
     public function address()
     {
         $user = VSUserLoginHandler::check();
-        
+
         $modelAddress = VSModel::load($this->model, 'Address');
         $addresses = $modelAddress->getByUser($user);
         // ddd($addresses);
@@ -1105,17 +1233,16 @@ class VSUserPublicController extends VSControllerPublic
         try {
             $modelAddress = VSModel::load($this->model, 'Address');
             $address = $modelAddress->getItem($addressId);
-            
+
             $this->view->render('User/address.form', [
                 'address' => $address,
             ]);
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
             VSRedirect::to(VSRequest::referrer());
         }
     }
-    
+
     public function deleteAddress()
     {
         try {
@@ -1131,18 +1258,18 @@ class VSUserPublicController extends VSControllerPublic
                 $this->lang->t('user_delete_address_success', 'Xóa địa chỉ <b>%s</b> thành công!'),
                 $address->getFullName()
             ));
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
 
         VSRedirect::to('user/address');
     }
 
-    public function setDefaultAddress() {
+    public function setDefaultAddress()
+    {
         $user = VSUserLoginHandler::check();
         $addressId = $this->request->vs(2);
-        
+
         try {
             $modelAddress = VSModel::load($this->model, 'Address');
             $modelAddress->start();
@@ -1153,8 +1280,7 @@ class VSUserPublicController extends VSControllerPublic
                 $this->lang->t('user_address_set_default_success', 'Địa chỉ <b>%s</b>  đã được thiết lập mặc định!'),
                 $address->getFullName()
             ));
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             $modelAddress->back();
             VSAlert::setError($e->message());
         }
