@@ -69,7 +69,7 @@ class VSController
             $width = 145;
         }
 
-        echo '<img width="' . $width . '" src="' . $captcha->imageURL() . '" />';
+        echo '<img class="img-fluid" width="' . $width . '" src="' . $captcha->imageURL() . '" />';
     }
 
     /**
