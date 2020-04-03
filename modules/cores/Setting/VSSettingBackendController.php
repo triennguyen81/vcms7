@@ -26,7 +26,7 @@ class VSSettingBackendController extends VSControllerBackend
         parent::__construct();
 
         $this->model      = VSSetting::getInstance();
-        $this->groupModel = VSSettingGroup::getInstance();
+        $this->modelGroup = VSSettingGroup::getInstance();
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý cấu hình'), $link);
@@ -36,7 +36,7 @@ class VSSettingBackendController extends VSControllerBackend
     {
         VSRequest::saveVSBack();
 
-        $treeGroup = $this->groupModel->getTree();
+        $treeGroup = $this->modelGroup->getTree();
 
         if ($firstGroup = reset($treeGroup)) {
             $firstGroup['list_settings'] = $this->model->getAll($firstGroup['setting_groups_id']);
@@ -61,7 +61,7 @@ class VSSettingBackendController extends VSControllerBackend
     {
         $this->view->render('Setting/form_setting', array(
             'groupId'   => intval(VSRequest::vs(2)),
-            'treeGroup' => $this->groupModel->getTree(),
+            'treeGroup' => $this->modelGroup->getTree(),
             'typeRoot'  => VSSetting::TYPE_ROOT,
             'typeAdmin' => VSSetting::TYPE_ADMIN,
         ));
@@ -73,7 +73,7 @@ class VSSettingBackendController extends VSControllerBackend
 
         $this->view->render('Setting/form_setting', array(
             'setting'   => $this->model->findById($id),
-            'treeGroup' => $this->groupModel->getTree(),
+            'treeGroup' => $this->modelGroup->getTree(),
             'typeRoot'  => VSSetting::TYPE_ROOT,
             'typeAdmin' => VSSetting::TYPE_ADMIN,
         ));
@@ -84,10 +84,10 @@ class VSSettingBackendController extends VSControllerBackend
         VSRequest::saveVSBack();
 
         $key   = VSString::filterDataKey(VSRequest::vs(2));
-        $group = $this->groupModel->checkKeyExist($key);
+        $group = $this->modelGroup->checkKeyExist($key);
 
         $id         = isset($group['setting_groups_id']) ? $group['setting_groups_id'] : '';
-        $treeGroup  = $this->groupModel->getTree();
+        $treeGroup  = $this->modelGroup->getTree();
         $firstGroup = $treeGroup[$id];
 
         if (isset($firstGroup['setting_groups_id']) && !empty($firstGroup['setting_groups_id'])) {
@@ -107,7 +107,7 @@ class VSSettingBackendController extends VSControllerBackend
     public function addGroup()
     {
         $id           = intval(VSRequest::vs(2));
-        $listGroupLv1 = $this->groupModel->getByParentId(0);
+        $listGroupLv1 = $this->modelGroup->getByParentId(0);
 
         $this->view->render('Setting/form_group', array(
             'listGroupLv1' => $listGroupLv1,
@@ -117,8 +117,8 @@ class VSSettingBackendController extends VSControllerBackend
 
     public function editGroup()
     {
-        $group        = $this->groupModel->findById(intval(VSRequest::vs(2)));
-        $listGroupLv1 = $this->groupModel->getByParentId(0);
+        $group        = $this->modelGroup->findById(intval(VSRequest::vs(2)));
+        $listGroupLv1 = $this->modelGroup->getByParentId(0);
 
         $this->view->render('Setting/form_group', array(
             'group'        => $group,
@@ -168,7 +168,7 @@ class VSSettingBackendController extends VSControllerBackend
 
             $successMsg = $this->lang->t(VSRequest::vs(0) . '_edit_success', 'Sửa cấu hình thành công');
         } else {
-            $treeGroup = $this->groupModel->getTree();
+            $treeGroup = $this->modelGroup->getTree();
 
             if ($this->model->checkKeyExist($postData['settings_key'])) {
                 $errorMsg = $this->lang->t(VSRequest::vs(0) . '_error_key_exist', 'Khóa đã tồn tại');
@@ -211,7 +211,7 @@ class VSSettingBackendController extends VSControllerBackend
             'setting_groups_name' => 'required',
         ));
 
-        $listGroupLv1 = $this->groupModel->getByParentId(0);
+        $listGroupLv1 = $this->modelGroup->getByParentId(0);
 
         if ($groupData === false) {
             VSAlert::setError($this->validate->getErrors($this));
@@ -220,16 +220,16 @@ class VSSettingBackendController extends VSControllerBackend
         }
 
         if ($id) {
-            $groupEditing = $this->groupModel->findById($id);
+            $groupEditing = $this->modelGroup->findById($id);
 
-            if ($groupEditing['setting_groups_key'] != $groupData['setting_groups_key'] && $this->groupModel->checkKeyExist($groupData['setting_groups_key'])) {
+            if ($groupEditing['setting_groups_key'] != $groupData['setting_groups_key'] && $this->modelGroup->checkKeyExist($groupData['setting_groups_key'])) {
                 VSAlert::setError($this->lang->t(VSRequest::vs(0) . '_groups_error_key_exist', 'Khóa đã tồn tại'));
 
                 VSRedirect::to($url);
             }
 
             // Save edit form
-            if ($this->groupModel->updateDataById($id, $groupData) === false) {
+            if ($this->modelGroup->updateDataById($id, $groupData) === false) {
                 VSAlert::setError($this->lang->t(VSRequest::vs(0) . '_groups_edit_error', 'Có lỗi xảy ra trong quá trình sửa nhóm cấu hình'));
 
                 VSRedirect::to($url);
@@ -237,7 +237,7 @@ class VSSettingBackendController extends VSControllerBackend
 
             $successMsg = $this->lang->t(VSRequest::vs(0) . '_groups_edit_success', 'Sửa nhóm cấu hình thành công');
         } else {
-            if ($this->groupModel->checkKeyExist($groupData['setting_groups_key'])) {
+            if ($this->modelGroup->checkKeyExist($groupData['setting_groups_key'])) {
                 $errorMsg = $this->lang->t(VSRequest::vs(0) . '_groups_error_key_exist', 'Khóa đã tồn tại');
                 VSAlert::setError($errorMsg);
                 $this->view->render('Setting/form_group', array(
@@ -249,7 +249,7 @@ class VSSettingBackendController extends VSControllerBackend
             }
 
             // Save create form
-            if (!$this->groupModel->insertData($groupData)) {
+            if (!$this->modelGroup->insertData($groupData)) {
                 $errorMsg = $this->lang->t(VSRequest::vs(0) . '_groups_insert_error', 'Có lỗi xảy ra trong quá trình thêm nhóm cấu hình');
                 VSAlert::setError($errorMsg);
                 $this->view->render('Setting/form_group', array(
@@ -313,7 +313,7 @@ class VSSettingBackendController extends VSControllerBackend
 
     public function postUpdate()
     {
-        $group = $this->groupModel->getByKey(VSString::filterDataKey(VSRequest::vs(2)));
+        $group = $this->modelGroup->getByKey(VSString::filterDataKey(VSRequest::vs(2)));
 
         if ($group === false) {
             parent::processCall($method, $args);
@@ -386,7 +386,7 @@ class VSSettingBackendController extends VSControllerBackend
     {
         $id = intval(VSRequest::vs(2));
 
-        if ($this->groupModel->deleteById($id)) {
+        if ($this->modelGroup->deleteById($id)) {
             VSAlert::setSuccess($this->lang->t(VSRequest::vs(0) . '_groups_delete_success', 'Xóa nhóm cấu hình thành công'));
         } else {
             VSAlert::setError($this->lang->t(VSRequest::vs(0) . '_groups_delete_error', 'Xóa nhóm cấu hình thất bại'));
@@ -398,14 +398,14 @@ class VSSettingBackendController extends VSControllerBackend
     public function processCall($method, $args)
     {
         $key   = VSString::filterDataKey($method);
-        $group = $this->groupModel->getByKey($key);
+        $group = $this->modelGroup->getByKey($key);
 
         if ($group === false) {
             parent::processCall($method, $args);
             return;
         }
 
-        $treeGroup  = $this->groupModel->getTree();
+        $treeGroup  = $this->modelGroup->getTree();
         $firstGroup = $treeGroup[$group->getId()];
 
         if (isset($firstGroup['setting_groups_id']) && !empty($firstGroup['setting_groups_id'])) {
