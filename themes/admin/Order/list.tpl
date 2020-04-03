@@ -31,7 +31,7 @@
     <td class="order-action">
         <select data-id="{{ order.getId }}" class="order-status vs-select form-control">
             {% for value,status in orderStatuses %}
-            <option value="{{ value }}"{% if order.getStatus == value %} selected{% endif %}{% if order.getStatus == constant('VSOrderStatus::CHECKING_OUT') %} disabled{% endif %}>{{ LANG.t('order_status_'~value,status) }}</option>
+            <option value="{{ value }}"{% if order.getStatus == value %} selected{% endif %}{% if order.getStatus == constant('VSOrderStatus::CHECKING_OUT') and not ADMIN.isRoot %} disabled{% endif %}>{{ LANG.t('order_status_'~value,status) }}</option>
             {% endfor %}
         </select>
         <div class="btn-group">
