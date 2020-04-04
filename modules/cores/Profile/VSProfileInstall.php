@@ -81,6 +81,7 @@ class VSProfileInstall extends VSInstaller implements VSInstallerInterface
                 ->addForeignKey('admin_id', 'id', 'admin')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('profile_id', 'id', 'profiles')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addIndex('admin_id')->unique()
+                // Need to manually update
                 ->addIndex('profile_id')->unique()
             /** External links of profiles */
             ->addTable('profile_links')->setPrimaryKey('id')->setInt()->unsigned()
@@ -92,7 +93,7 @@ class VSProfileInstall extends VSInstaller implements VSInstallerInterface
         ->addVersion('1.1.1')
             ->addTable('profiles')
                 ->addColumn('content')->setText()->addComment('Nội dung')
-        ;
+        ;  
 
         parent::_init();
     }

@@ -23,6 +23,8 @@ class VSAdminModel extends VSAdmin
     public $modelGroup;
     public $modelLogin;
 
+    public $modelProfile;
+
     public $admin;
 
     use VSAdminModelTrait;
@@ -427,6 +429,11 @@ class VSAdminModel extends VSAdmin
         $data['password'] = VSPassword::hash($data['password']);
         $adminId          = parent::add($data);
 
+        if(!empty($data['admin_profile']['profile_id'])) {
+            $admin = $this->getItem($adminId);
+            $this->modelProfile->linkToAdmin($admin, $data['admin_profile']['profile_id']);
+        }
+
         if (!VSModule::checkInstall('Permission')) {
             return $adminId;
         }
@@ -582,7 +589,7 @@ class VSAdminModel extends VSAdmin
         }
 
         $admin = parent::edit($id, $data, $options);
-
+        
         if (!VSModule::checkInstall('Permission')) {
             return true;
         }
@@ -627,6 +634,8 @@ class VSAdminModel extends VSAdmin
         $this->_entity    = VSEntity::getInstance()->load($this);
         $this->modelLogin = VSModel::load($this, 'Login');
         $this->admin      = VSAdmin::getAuthenticated();
+
+        $this->modelProfile = VSModel::load('Profile');
 
         if (VSModule::checkInstall('Permission')) {
             $this->modelPermission = VSModel::load('Permission');

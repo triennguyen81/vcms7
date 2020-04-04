@@ -1,4 +1,4 @@
-{% include 'Article/form.author.js.tpl' %}
+{% include 'Profile/form.select.js.tpl' %}
 {% if article.getId %}
 <script>
 $(document).ready(function() {

@@ -1,3 +1,4 @@
+{% include 'Profile/form.select.js.tpl' %}
 {% include 'File/Input/container.js.tpl' %}
 <script src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js" type="text/javascript"></script>
 <script>

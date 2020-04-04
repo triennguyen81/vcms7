@@ -19,6 +19,33 @@ class VSProfileModel extends VSModelBackend
 
     use VSProfileModelTrait;
 
+    /**
+     * Link a profile to admin.
+     *
+     * @param integer $adminId
+     * @param integer $profileId
+     * @return void
+     */
+    public function linkToAdmin(VSAdminEntity $admin = null, $profileId = 0) {
+        if(null === $admin || empty($profileId)) return;
+
+        $result = $this->insert([
+            $this->_prefixAdmin . 'admin_id' => $admin->getId(),
+            $this->_prefixAdmin . 'profile_id' => $profileId,
+        ], $this->_tableAdmin);
+
+        if (false === $result) {
+            throw new VSException(
+                'Có lỗi xảy ra trong quá trình tạo liên kết hồ sơ', 'profile_link_admin_error'
+            );
+        }
+
+        $profile = $this->getItem($profileId);
+        $admin->setProfile($profile);
+
+        return $profile;
+    }
+
     public function loadByAdmins($admins = [])
     {
         $sql = 'SELECT p.*, ap.' . $this->_prefixAdmin . 'admin_id as admin_id FROM ' . $this->_tableName . ' p
@@ -54,29 +81,15 @@ class VSProfileModel extends VSModelBackend
             'last_name' => $admin->getLastName(),
             'phone' => $admin->getPhone(),
             'email' => $admin->getEmail(),
-            'address' => $admin->getAddress(),
+            'address' => $admin->getAddress()
         ]);
 
-        $result = $this->insert([
-            $this->_prefixAdmin . 'admin_id' => $admin->getId(),
-            $this->_prefixAdmin . 'profile_id' => $profileId,
-        ], $this->_tableAdmin);
-
-        if (false === $result) {
-            throw new VSException(
-                'Có lỗi xảy ra trong quá trình tạo hồ sơ <b>%s</b>', 'profile_add_by_admin_error',
-                $admin->getEmail()
-            );
-        }
-
-        $profile = $this->getItem($profileId);
-        $admin->setProfile($profile);
-
-        return $profile;
+        return $this->linkToAdmin($admin, $profileId);
     }
 
     /**
-     * Load a profile that belong to an admin.
+     * Load a profile that belong to an admin. 
+     * If there is no profile linked to admin, auto create it if $autoCreate = TRUE.
      *
      * @param VSAdminEntity $admin
      * @param boolean $autoCreate
