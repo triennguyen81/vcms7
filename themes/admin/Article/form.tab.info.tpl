@@ -74,10 +74,14 @@
         <div class="col-md-3">
             {% if SETTING.s(REQUEST.vs(0) ~ '_allow_edit_profile') %}
             <div class="form-group">
+                {% set profile = article.author %}
+                {% if profile is empty %}
+                    {% set profile = ADMIN.profile %}
+                {% endif %}
                 <label>Tác giả</label>
                 <select data-placeholder="{% lang profile_input_name = 'Nhập tên hồ sơ' %}" name="author_profile_id" style="width: 100%;" class="profile-select-user">
-                    {% if article.author is not empty %}
-                    <option value="{{ article.author.getId }}" selected>{{ article.author.fullname }}</option>
+                    {% if profile is not empty %}
+                    <option value="{{ profile.getId }}" selected>{{ profile.fullname }}</option>
                     {% else %}
                     <option></option>
                     {% endif %}

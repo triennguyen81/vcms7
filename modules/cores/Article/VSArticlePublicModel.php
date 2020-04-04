@@ -39,13 +39,14 @@ class VSArticlePublicModel extends VSModelPublic
         ];
         
         if(!empty($filters['modules'])) {
+            $modules = VSArray::removeNull($filters['modules']);
             $strModule = '';
-            foreach($filters['modules'] as $module) {
+            foreach($modules as $module) {
                 $strModule .= $this->doQuote($module).',';
             }
             $strModule = trim($strModule, ',');
             
-            $conditions[] = $this->_fieldPrefix.'virtual IN ('.$strModule.')';
+            if(!empty($strModule)) $conditions[] = $this->_fieldPrefix.'virtual IN ('.$strModule.')';
         }
 
         $sql .= ' WHERE '.VSString::implode(' AND ', $conditions);
