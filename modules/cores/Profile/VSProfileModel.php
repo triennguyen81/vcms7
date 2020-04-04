@@ -127,11 +127,14 @@ class VSProfileModel extends VSModelBackend
      */
     public function addLinks(VSProfileEntity $profile, $data = []): void
     {
+        $count = 0;
         foreach ($data as $dataLink) {
             if (empty($dataLink['url'])) {
                 continue;
             }
 
+            $dataLink['order'] = $count;
+            $count++;
             $dataLink['profile_id'] = $profile->getId();
             if (empty($dataLink['id'])) {
                 $this->modelLink->add($dataLink);

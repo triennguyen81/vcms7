@@ -35,7 +35,7 @@ class VSProfileLinkModel extends VSModelBackend
     public function loadByProfile(VSProfileEntity $profile):array {
         $data = $this->get([], [
             $this->_fieldPrefix.'profile_id' => $profile->getId()
-        ]);
+        ], 'ORDER BY '.$this->_fieldPrefix.'order');
 
         if(empty($data)) return [];
 

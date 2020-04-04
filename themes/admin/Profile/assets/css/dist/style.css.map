@@ -1,0 +1,9 @@
+{
+    "version": 3,
+    "mappings": "AAAA,AACI,cADU,CACV,SAAS,AAAC,CAAE,aAAa,CAAE,CAAC,CAAI,AADpC,AAGI,cAHU,CAGV,OAAO,AAAC,CACJ,MAAM,CAAE,IAAI,CAAE,YAAY,CAAE,CAAC,CAEhC,AANL,AAKQ,cALM,CAGV,OAAO,AAEF,OAAO,AAAC,CAAE,MAAM,CAAE,QAAQ,CAAG",
+    "sources": [
+        "../style.scss"
+    ],
+    "names": [],
+    "file": "style.css"
+}

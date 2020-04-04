@@ -1,0 +1,8 @@
+#profile-links {
+    .btn-info { border-radius: 0; }
+    
+    .handle { 
+        cursor: grab; border-right: 0;
+        &:active { cursor: grabbing;}
+    }
+}
