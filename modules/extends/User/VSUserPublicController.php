@@ -825,9 +825,8 @@ class VSUserPublicController extends VSControllerPublic
 
     public function postAccount()
     {
-        $this->__checkLogin();
+        $user = VSUserLoginHandler::check();
         $postData = $this->request->post();
-        $userLoggedIn = $this->model->getLoggedIn();
 
         if (!empty($postData['day']) && !empty($postData['month']) && !empty($postData['year'])) {
 
@@ -845,14 +844,14 @@ class VSUserPublicController extends VSControllerPublic
             $postData['birthday'] = $dt->format('Y-m-d');
         }
 
-        $this->validate->filterRules(array(
+        $this->validate->filterRules([
             'gender' => 'sanitize_numbers',
-        ));
+        ]);
 
-        $condValid = array(
+        $condValid = [
             'name' => 'required',
             'birthday' => 'date',
-        );
+        ];
 
         // Ignore if change password is not set
         if (isset($postData['change_password'])) {
@@ -872,14 +871,14 @@ class VSUserPublicController extends VSControllerPublic
                 $postData['password'] = VSPassword::hash($postData['password']);
             }
             // Just check when old password is not null (register by 3rd-party)
-            if ($userLoggedIn->getPassword() !== null) {
+            if ($user->getPassword() !== null) {
                 if (!VSPassword::verify($postData['current_password'], $userLoggedIn->getPassword())) {
                     $errors[] = $this->lang->t('user_wrong_current_password', 'Mật khẩu hiện tại không đúng.');
                 }
             }
         }
 
-        if ($userLoggedIn->getEmail() != VSRequest::post('email') && $this->model->checkExistEmail(VSRequest::post('email'), $userLoggedIn->getEmail())) {
+        if ($user->getEmail() != VSRequest::post('email') && $this->model->checkExistEmail(VSRequest::post('email'), $user->getEmail())) {
             $errors[] = $this->lang->t('user_register_error_email_duplicated', 'Email này đã được sử dụng.');
         }
 
@@ -942,7 +941,7 @@ class VSUserPublicController extends VSControllerPublic
         }*/
 
         try {
-            $userId = $this->model->edit($userLoggedIn->getId(), $postData);
+            $userId = $this->model->edit($user->getId(), $postData);
         } catch (VSException $e) {
             VSAlert::setError($e->message());
             VSRedirect::to('user/account');
@@ -957,7 +956,7 @@ class VSUserPublicController extends VSControllerPublic
      */
     public function postReceiver()
     {
-        $user = $this->__checkLogin();
+        $user = VSUserLoginHandler::check();
         $postData = $this->request->post();
         $userLoggedIn = $this->model->getLoggedIn();
         $errors = [];
@@ -1066,7 +1065,7 @@ class VSUserPublicController extends VSControllerPublic
      */
     public function receiver()
     {
-        $user = $this->__checkLogin();
+        $user = VSUserLoginHandler::check();
 
         $modelReceiver = VSModel::load($this->model, 'Receiver');
         $receiver = $modelReceiver->getByUser($user);

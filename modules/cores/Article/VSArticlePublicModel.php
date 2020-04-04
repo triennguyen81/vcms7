@@ -31,10 +31,30 @@ class VSArticlePublicModel extends VSModelPublic
     private $__virtualFilters = [];
 
     public function getByAuthor(VSProfileEntity $profile, $filters = []):array {
-        $sql = 'SELECT * FROM '.$this->_tableName.'
-            WHERE '.$this->_fieldPrefix.'author_profile_id = '.$profile->getId().'
-                AND '.$this->_fieldPrefix.'status > 0
-            ORDER BY '.$this->_fieldPrefix.'published_at DESC';
+        $sql = 'SELECT * FROM '.$this->_tableName;
+        
+        $conditions = [
+            $this->_fieldPrefix.'author_profile_id = '.$profile->getId().'
+            AND '.$this->_fieldPrefix.'status > 0'
+        ];
+        
+        if(!empty($filters['modules'])) {
+            $strModule = '';
+            foreach($filters['modules'] as $module) {
+                $strModule .= $this->doQuote($module).',';
+            }
+            $strModule = trim($strModule, ',');
+            
+            $conditions[] = $this->_fieldPrefix.'virtual IN ('.$strModule.')';
+        }
+
+        $sql .= ' WHERE '.VSString::implode(' AND ', $conditions);
+        // Ordering
+        if (empty($filters['sort'])) {
+            $sql .= ' ORDER BY '.$this->_fieldPrefix.'published_at DESC';
+        } else {
+            $sql .= ' '.$this->_buildSortQuery($filters['sort']);
+        }
         
         $paging = true;
         if (isset($filters['paging'])) {
