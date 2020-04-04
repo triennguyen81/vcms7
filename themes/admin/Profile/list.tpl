@@ -13,9 +13,9 @@
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{% lang profile_list = 'Danh sách hồ sơ' %}</h3>
-            {# <div class="pull-right">
-                <a href="{{ MODULE_URL }}create" class="btn btn-primary"><i class="fa fa-plus"></i> {% lang profile_add_button = 'Tạo tài khoản mới' %}</a>
-            </div> #}
+            <div class="pull-right">
+                <a href="{{ MODULE_URL }}create" class="btn btn-primary"><i class="fa fa-plus"></i> {% lang profile_add_button = 'Tạo hồ sơ mới' %}</a>
+            </div>
         </div>
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">

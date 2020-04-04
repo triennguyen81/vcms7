@@ -32,6 +32,10 @@ class VSProfileBackendController extends VSControllerBackend
         $this->model = VSModel::load($this);
     }
 
+    public function create() {
+        $this->view->render('Profile/form');
+    }
+
     public function all() {
         $filters = VSArray::removeKeys(VSArray::removeNull($this->request->get()), ['vs', 'page']);
         if (!empty($filters['sort'])) {
