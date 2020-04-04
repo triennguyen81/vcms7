@@ -72,36 +72,48 @@
             </div>
         </div>
         <div class="col-md-3">
+            {% if SETTING.s(REQUEST.vs(0) ~ '_allow_edit_profile') %}
+            <div class="form-group">
+                <label>Tác giả</label>
+                <select data-placeholder="{% lang profile_input_name = 'Nhập tên hồ sơ' %}" name="author_profile_id" style="width: 100%;" class="profile-select-user">
+                    {% if article.author is not empty %}
+                    <option value="{{ article.author.getId }}" selected>{{ article.author.fullname }}</option>
+                    {% else %}
+                    <option></option>
+                    {% endif %}
+                </select>
+            </div>
+            {% endif %}
             {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'published_at' %}
-                <div class="form-group">
-                    <label>{{ LANG.t(REQUEST.vs(0) ~ '_publish_time', "Thời gian đăng bài") }}</label>
-                    <div class="radio">
-                        <label>
-                            <input checked type="radio" name="publish" value="0" />
-                            {% if not article.getId %}{% lang article_publish_immediately = 'Ngay lập tức' %}
-                            {% else %}
-                            {{ article.getPublishedAt|date('d/m/Y H:i:s') }}
-                            {% endif %}
-                        </label>
-                    </div>
-                    <div class="radio">
-                        <label>
-                            <input id="date_choose" type="radio" name="publish" value="1" /> {% lang article_publish_date = 'Chọn ngày' %}:
-                        </label>
-                    </div>
-                    <div class="input-group">
-                        <div class="input-group-addon">
-                            <i class="fa fa-calendar"></i>
-                        </div>
-                        <input id="datepicker" value="" type="text" name="start_date" class="date-picker form-control" placeholder="{{ SETTING.s('datetime_date_format',"dd/mm/yyyy") }}" />
-                    </div>
-                    <div class="input-group bootstrap-timepicker">
-                        <div class="input-group-addon">
-                            <i class="fa fa-clock-o"></i>
-                        </div>
-                        <input value="" type="text" name="start_time" class="form-control timepicker" />
-                    </div>
+            <div class="form-group">
+                <label>{{ LANG.t(REQUEST.vs(0) ~ '_publish_time', "Thời gian đăng bài") }}</label>
+                <div class="radio">
+                    <label>
+                        <input checked type="radio" name="publish" value="0" />
+                        {% if not article.getId %}{% lang article_publish_immediately = 'Ngay lập tức' %}
+                        {% else %}
+                        {{ article.getPublishedAt|date('d/m/Y H:i:s') }}
+                        {% endif %}
+                    </label>
                 </div>
+                <div class="radio">
+                    <label>
+                        <input id="date_choose" type="radio" name="publish" value="1" /> {% lang article_publish_date = 'Chọn ngày' %}:
+                    </label>
+                </div>
+                <div class="input-group">
+                    <div class="input-group-addon">
+                        <i class="fa fa-calendar"></i>
+                    </div>
+                    <input id="datepicker" value="" type="text" name="start_date" class="date-picker form-control" placeholder="{{ SETTING.s('datetime_date_format',"dd/mm/yyyy") }}" />
+                </div>
+                <div class="input-group bootstrap-timepicker">
+                    <div class="input-group-addon">
+                        <i class="fa fa-clock-o"></i>
+                    </div>
+                    <input value="" type="text" name="start_time" class="form-control timepicker" />
+                </div>
+            </div>
             {% endif %}
             {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
                 <div class="row">
@@ -131,16 +143,16 @@
             <div class="form-group">
                 <label>{% lang article_status = 'Trạng thái' %}</label>
                 <div class="checkbox">
-                    <input type="radio" id="status" name="status" class="minimal" value="0" {% if article.getStatus == 0 %} checked {% endif %}> {% lang article_hide = 'Ẩn' %}
+                    <input type="radio" name="status" class="minimal" value="0" {% if article.getStatus == 0 %} checked {% endif %}> {% lang article_hide = 'Ẩn' %}
                     <br/>
-                    <input type="radio" id="status" name="status" class="minimal" value="1" {% if not data or article.getStatus == 1 %} checked {% endif %}> {% lang article_active = 'Kích hoạt' %}
+                    <input type="radio" name="status" class="minimal" value="1" {% if not data or article.getStatus == 1 %} checked {% endif %}> {% lang article_active = 'Kích hoạt' %}
                     <br/>
                     {% if SETTING.s(REQUEST.vs(0)~'_status_home',0) %}
-                        <input type="radio" id="status" name="status" class="minimal" value="2" {% if article.getStatus == constant('VSArticleStatus::ON_HOME') %} checked {% endif %}> {% lang article_status_home = 'Trang chủ' %}
+                        <input type="radio" name="status" class="minimal" value="2" {% if article.getStatus == constant('VSArticleStatus::ON_HOME') %} checked {% endif %}> {% lang article_status_home = 'Trang chủ' %}
                     <br/>
                     {% endif %}
                     {% if SETTING.s(REQUEST.vs(0)~'_status_highlight',0) %}
-                        <input type="radio" id="status" name="status" class="minimal" value="3" {% if article.getStatus == constant('VSArticleStatus::HIGHLIGHT') %} checked {% endif %}> {% lang article_status_highlight = 'Nổi bật' %}
+                        <input type="radio" name="status" class="minimal" value="3" {% if article.getStatus == constant('VSArticleStatus::HIGHLIGHT') %} checked {% endif %}> {% lang article_status_highlight = 'Nổi bật' %}
                     {% endif %}
                 </div>
                 <button id="preview"  type="button" class="btn btn-primary"><i class="fa fa-eye"></i> {% lang global_preview = 'Preview' %}</button>

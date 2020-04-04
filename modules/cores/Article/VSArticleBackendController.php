@@ -648,10 +648,18 @@ class VSArticleBackendController extends VSControllerBackend
 
         try {
             $article = $this->model->getItem($articleId);
+            if(VSSetting::s($this->request->vs(0).'_allow_edit_profile')) {
+                // Prevent error here
+                try {
+                    $modelProfile = VSModel::load('Profile');
+                    $author     = $modelProfile->getItem($article->getAuthorProfileId());
+                    $article->setAuthor($author);
+                } catch (VSException $e) {}
 
-            // Permission checking
-            if (!$this->admin->hasPermission(VSRequest::vs(0) . '/editAll') && $this->admin->getId() != $article->getAuthorId()) {
-                VSRedirect::to('permission/denied');
+                // Permission checking
+                if (!$this->admin->hasPermission(VSRequest::vs(0) . '/editAll') && $this->admin->getId() != $article->getAuthorId()) {
+                    VSRedirect::to('permission/denied');
+                }
             }
 
             $categories = [];
