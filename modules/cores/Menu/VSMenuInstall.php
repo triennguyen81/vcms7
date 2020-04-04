@@ -70,7 +70,7 @@ class VSMenuInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('menus')
                 ->addColumn('visible')->setTinyInt(1)->unsigned()->notNull()->defaultValue(2)->addComment('Hiển thị: 0-Không|1-Admin|2-Public')
         ->addVersion('1.2')
-            ->addTable('menues')
+            ->addTable('menus')
                 ->addColumn('type')->setTinyInt()->unsigned()->notNull()->defaultValue(0)->addComment('Loại menu')
             ;
         parent::_init();

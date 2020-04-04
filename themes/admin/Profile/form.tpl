@@ -76,9 +76,13 @@
                             </div>
                             <div class="col-lg-6">
                                 <div class="form-group">
-                                    <label>{% lang profile_profile_intro = 'Giới thiệu' %}</label>
+                                    <label>{% lang profile_intro = 'Giới thiệu' %}</label>
                                     <textarea name="intro" class="form-control">{{ profile.getIntro }}</textarea>
                                 </div>
+                            </div>
+                            <div class="col-md-12 form-group">
+                                <label for="content">{% lang profile_content = 'Nội dung' %}</label>
+                                <textarea style="height: 500px;" rows="3" class="form-control vcms-rte" id="content" name="content" placeholder="">{{ profile.getContent }}</textarea>
                             </div>
                         </div>
                         <div class="row">
