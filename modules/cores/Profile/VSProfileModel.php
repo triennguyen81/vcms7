@@ -88,37 +88,6 @@ class VSProfileModel extends VSModelBackend
     }
 
     /**
-     * Load a profile that belong to an admin. 
-     * If there is no profile linked to admin, auto create it if $autoCreate = TRUE.
-     *
-     * @param VSAdminEntity $admin
-     * @param boolean $autoCreate
-     * @return VSProfileEntity|null
-     */
-    public function loadByAdmin(VSAdminEntity $admin, $autoCreate = false): ?VSProfileEntity
-    {
-        $sql = 'SELECT p.* FROM ' . $this->_tableAdmin . ' pa
-            LEFT JOIN ' . $this->_tableName . ' p
-                ON p.' . $this->_primaryKey . ' = pa.' . $this->_prefixAdmin . 'profile_id
-            WHERE pa.' . $this->_prefixAdmin . 'admin_id = ' . $admin->getId();
-        $data = $this->query($sql);
-
-        if (empty($data)) {
-            if (false === $autoCreate) {
-                return null;
-            }
-
-            $profile = $this->addByAdmin($admin);
-        } else {
-            $profile = $this->parseEntity(VSArray::first($data));
-        }
-
-        $admin->setProfile($profile);
-
-        return $profile;
-    }
-
-    /**
      * Add links to a profile.
      *
      * @param VSProfileEntity $profile
