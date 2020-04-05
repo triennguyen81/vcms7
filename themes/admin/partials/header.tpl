@@ -39,7 +39,7 @@
                 {% if ADMIN.hasPermission('admin/changemode') %}
                 <li class="hidden-xs dropdown tasks-menu"><a data-toggle="dropdown" href="#" title="{% lang admin_mode_swicth = 'Chọn chế độ quản trị' %}" class="dropdown-toggle">{{ LANG.t('admin_mode',"Mode") }}</a>
                     <ul class="dropdown-menu">
-                    <li class="header">{{ LANG.t('admin_mode_choose',"Chọn chế độ quản trị") }}:</li>
+                    <li class="header">{% lang admin_mode_choose = 'Chọn chế độ quản trị' %}:</li>
                     <li><a title="{% lang admin_mode_normal_title = 'Chế độ quản lý bình thường' %}" href="{{ BASE_URL }}admin/switchmode&mode=normal&url={{ REQUEST.vs }}">{{ LANG.t('admin_mode_normal',"Bình thường") }}</a></li>
                     <li><a title="{% lang admin_mode_menu_title = 'Chế độ quản menu admin' %}" href="{{ BASE_URL }}admin/switchmode&mode=adminmenu&url={{ REQUEST.vs }}">{{ LANG.t('admin_mode_menu',"Menu admin") }}</a></li>
                     <li><a title="{% lang admin_mode_language_title = 'Chế độ quản lý ngôn ngữ' %}" href="{{ BASE_URL }}admin/switchmode&mode=language&url={{ REQUEST.vs }}">{{ LANG.t('admin_mode_language',"Ngôn ngữ") }}</a></li>
@@ -121,14 +121,14 @@
             <!-- User Account: style can be found in dropdown.less -->
             <li class="dropdown user user-menu">
                 <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-                    {% set avatar = FILE.getFeatured(ADMIN) %}
-                  <img src="{% if avatar.id > 0 %}{{ FILE.getFeatured(ADMIN).getThumbURL(25,25) }}{% else %}{{ ADMIN_THEME_URL }}assets/img/avatar_default.png{% endif %}" class="user-image" alt="User Image">
+                    {% set avatar = FILE.getFeatured(ADMIN.profile) %}
+                  <img src="{% if avatar.id > 0 %}{{ avatar.getThumbURL(25,25) }}{% else %}{{ ADMIN_THEME_URL }}assets/img/avatar_default.png{% endif %}" class="user-image" alt="User Image">
                   <span class="hidden-xs">{{ ADMIN.getLastName }} {{ ADMIN.getFirstName }}</span>
                 </a>
                 <ul class="dropdown-menu">
                   <!-- User image -->
                   <li class="user-header">
-                    <img src="{% if avatar.id > 0 %}{{ FILE.getFeatured(ADMIN).getThumbURL(90,90) }}{% else %}{{ ADMIN_THEME_URL }}assets/img/avatar_default.png{% endif %}" class="img-circle" alt="User Image">
+                    <img src="{% if avatar.id > 0 %}{{ avatar.getThumbURL(90,90) }}{% else %}{{ ADMIN_THEME_URL }}assets/img/avatar_default.png{% endif %}" class="img-circle" alt="User Image">
                     <p>
                       {{ ADMIN.getLastName }} {{ ADMIN.getFirstName }}
                       <small>{{ ADMIN.lastLogin }}</small>
@@ -137,8 +137,9 @@
                   <!-- Menu Body -->
                   <!-- Menu Footer-->
                   <li class="user-footer">
-                    <div class="pull-left">
+                    <div class="pull-left btn-group">
                       <a href="{{ BASE_URL }}admin" class="btn btn-default btn-flat"><i class="fa fa-user"></i> {% lang admin_myaccount = 'Tài khoản' %}</a>
+                      <a href="{{ BASE_URL }}profile" class="btn btn-default btn-flat" title="{% lang profile_link_title = 'Xem trang cá nhân của bạn' %}"><i class="fa fa-address-card"></i> Hồ sơ</a>
                     </div>
                     <div class="pull-right">
                       <a href="{{ BASE_URL }}admin/logout" class="btn btn-info btn-flat"><i class="fa fa-sign-out"></i> {% lang admin_logout = 'Thoát' %}</a>
