@@ -29,7 +29,8 @@ class VSCache
      * @return void
      */
     public static function ignore() {
-        self::$__instance->__ignore = true;
+        $instance = self::getInstance();
+        $instance->__ignore = true;
     }
 
     /**
@@ -81,7 +82,9 @@ class VSCache
      */
     public function save()
     {
-        if ($this->__ignore || $this->__liveTime < 1 || VSRequest::isPOST() || empty(VSSetting::s('cache_html_enable', 0))) {
+        if (null === VSAdmin::getAuthenticated()
+        || $this->__ignore || $this->__liveTime < 1 || VSRequest::isPOST() 
+        || empty(VSSetting::s('cache_html_enable', 0))) {
             return;
         }
 
@@ -126,7 +129,8 @@ class VSCache
 
     public function load()
     {
-        if ($this->__liveTime < 1 || VSRequest::isPOST() || empty(VSSetting::s('cache_html_enable', 0))) {
+        if (null === VSAdmin::getAuthenticated()
+        || $this->__liveTime < 1 || VSRequest::isPOST() || empty(VSSetting::s('cache_html_enable', 0))) {
             return;
         }
 

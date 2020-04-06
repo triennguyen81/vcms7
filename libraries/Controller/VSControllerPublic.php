@@ -192,6 +192,7 @@ class VSControllerPublic extends VSController
      */
     public function error404($message = '')
     {
+        VSCache::ignore();
         if (!($this instanceof VSVirtualPublicController)) {
             // Find down the reason
             // Check if module is installed
