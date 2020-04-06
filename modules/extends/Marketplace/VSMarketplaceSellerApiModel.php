@@ -15,7 +15,33 @@ class VSMarketplaceSellerApiModel extends VSModelBackend
     protected $_primaryKey = 'seller_apis_id';
     protected $_fieldPrefix = 'seller_apis_';
 
-    public function getBySeller(VSEntity $seller):?VSEntity {
+    /**
+     * Update Seller api key.
+     *
+     * @param VSMarketplaceEntity $seller
+     * @param string $key
+     * @return void
+     */
+    public function updateSellerKey(VSMarketplaceEntity $seller, $key = '') {
+        if(empty($key) || !is_string($key)) throw new VSException('Key are empty or wrong format to update');
+
+        $api = $this->getBySeller($seller);
+        return $this->updateField($api->getId(), 'key', $key);
+    }
+
+    /**
+     * Check if there is api key created for specified seller id.
+     *
+     * @param integer $sellerId
+     * @return boolean
+     */
+    public function hasApi($sellerId = 0):bool {
+        return $this->count(
+            $this->_fieldPrefix.'seller_id = '.intval($sellerId)
+        ) > 0;
+    }
+
+    public function getBySeller(VSMarketplaceEntity $seller):?VSEntity {
         $data = $this->first([],[
             $this->_fieldPrefix.'seller_id' => $seller->getId()
         ]);
