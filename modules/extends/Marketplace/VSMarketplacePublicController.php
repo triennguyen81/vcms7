@@ -173,24 +173,37 @@ class VSMarketplacePublicController extends VSControllerPublic
     public function api(): void
     {
         $user = VSUserLoginHandler::check();
-        $profile = VSSeller::checkProfile($user);
-        $apiModel = VSModel::load($this->model,'SellerApi');
-        $sellerId=$profile->getId();
-        $api= $apiModel->getBySellerId($sellerId);
-        if($api === false){
+        $seller = VSSeller::checkProfile($user);
+        
+        $modelAPI = VSModel::load($this->model,'SellerApi');
+        $api = $modelAPI->getBySeller($seller);
+
+        // If API has not been created, auto creating it.
+        if(null === $api){
             try{
-                $accessCode = VSString::randAlpha(8);
-                $secretKey = VSString::randAlpha(64);
-                $data['code']=$accessCode;
-                $data['key']=$secretKey;
-                $data['seller_id']=$sellerId;
-                $apiUrl="http://vscms.me/rest/marketplace/addapi";
+                $secretKey = VSString::randomText(64);
+
+                $data = [
+                    // Need to push some user data to auto create relationship data
+                    'user_id' => $user->getId(),
+                    'user_email' => $user->getEmail(),
+                    'seller_id' => $seller->getId(),
+                    'code' => VSString::toUpper(VSString::randomText(8)),
+                    'key' => VSPassword::hash($secretKey)
+                ];
+                
+                $modelAPI->start();
+                
+                $apiUrl = VSSetting::s('marketplace_pfs_api_url', 'http://gpf.me/rest/marketplace/createapi');
                 $response = VSRequest::doPost($data, $apiUrl);
-                $apiId= $apiModel->add($data);
-                $api= $apiModel->getItem($apiId);
+                ddd($response);
+                $apiId= $modelAPI->add($data);
+                $api= $modelAPI->getItem($apiId);
+
+                $modelAPI->end();
             
             } catch (VSException $e) {
-                $apiModel->back();
+                $modelAPI->back();
                 $errors[] = $e->message();
             }
         }

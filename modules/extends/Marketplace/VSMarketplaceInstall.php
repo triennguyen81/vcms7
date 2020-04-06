@@ -30,7 +30,7 @@ class VSMarketplaceInstall extends VSInstaller implements VSInstallerInterface {
         $this->_setTitle('Sàn thương mại');
         $this->_setDescription('Sàn giao dịch thương mại điện tử');
         $this->_setClass($this);
-        $this->_setVersion('1.0.2'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.0.3'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         $this->_setDependencies(['Product', 'User']);
         // ->_setParentClass('SampleClass');
@@ -76,7 +76,18 @@ class VSMarketplaceInstall extends VSInstaller implements VSInstallerInterface {
                 ->addIndex('key')->unique()
         ->addVersion('1.0.2')
             ->addTable('seller_api_keys')
-            ->addColumn('code')->setVarchar(8)->addComment('Mã truy cập')
+                ->addColumn('code')->setVarchar(8)->addComment('Mã truy cập')
+        ->addVersion('1.0.3')
+            ->dropTable('seller_api_keys')
+            ->addTable('seller_apis')
+                ->setPrimaryKey('id')->setInt()->unsigned()
+                ->addColumn('seller_id')->setInt()->unsigned()->addComment('ID seller')
+                ->addColumn('code')->setVarchar(8)->addComment('Mã truy cập')
+                ->addColumn('key')->setVarchar(64)->addComment('Khóa nhận diện')
+                ->addCreatedAt()->addUpdatedAt()
+                ->addForeignKey('seller_id', 'id', 'sellers')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addIndex('key')->unique()
+
         ;
 
         parent::_init();

@@ -11,30 +11,18 @@
 class VSMarketplaceSellerApiModel extends VSModelBackend
 {
     private static $__instance = null;
-    protected $_tableName = TABLE_PREFIX . 'seller_api_keys';
-    protected $_primaryKey = 'seller_api_keys_id';
-    protected $_fieldPrefix = 'seller_api_keys_';
+    protected $_tableName = TABLE_PREFIX . 'seller_apis';
+    protected $_primaryKey = 'seller_apis_id';
+    protected $_fieldPrefix = 'seller_apis_';
 
-    /**
-     * Override method.
-     *
-     * @param array $data
-     * @param array $options
-     * @return int
-     */
-    public function add($data = [], $options = []):int {
-        if(strlen($data['address'])) {
-            VSAlert::setWarning(VSString::format(
-                $this->lang->t('marketplace_seller_address_too_long', 'Địa chỉ bạn nhập quá dài, hệ thống cắt ngắn còn <b>%d</b> ký tự.'),
-                128
-            ));
-        }
+    public function getBySeller(VSEntity $seller):?VSEntity {
+        $data = $this->first([],[
+            $this->_fieldPrefix.'seller_id' => $seller->getId()
+        ]);
         
-        $data['address'] = VSString::safeTruncate($data['address'], 128, '');
+        if(empty($data)) return null;
 
-        $addressId = parent::add($data, $options);
-
-        return $addressId;
+        return $this->parseEntity($data);
     }
 
     /**
@@ -54,14 +42,5 @@ class VSMarketplaceSellerApiModel extends VSModelBackend
     {
         parent::__construct();
         $this->_entity = VSEntity::load($this);
-    }
-    public function getBySellerId($sellerId = 0){
-        if($sellerId == 0) return false;
-        $sql = "select * from ". $this->_tableName . " where ". $this->_fieldPrefix ."seller_id =".$sellerId;
-        $data = $this->query($sql);
-        if(empty($data)) return false;
-        
-        $api=$this->parseEntity(VSArray::first($data));
-        return $api;
     }
 }
