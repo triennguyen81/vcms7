@@ -196,20 +196,33 @@ class VSMarketplacePublicController extends VSControllerPublic
                 
                 $apiUrl = VSSetting::s('marketplace_pfs_api_url', 'http://gpf.me/rest/marketplace/createapi');
                 $response = VSRequest::doPost($data, $apiUrl);
-                ddd($response);
-                $apiId= $modelAPI->add($data);
-                $api= $modelAPI->getItem($apiId);
+
+                $dataResponse = VSJson::decode($response->body);
+                if($dataResponse['status'] != true) {
+                    throw new VSException($dataResponse['message']);
+                }
+                
+                $apiId = $modelAPI->add($data);
+                $api = $modelAPI->getItem($apiId);
+
+                VSAlert::setSuccess($dataResponse['message']);
+                VSAlert::setSuccess(VSString::format(
+                    $this->lang->t(
+                        'marketplace_seller_api_create_success',
+                        'API key <b>%s</b> vừa được khởi tạo. Vì lý do bảo mật, key được mã hóa khi lưu trên database của chúng tôi, vui lòng copy để lưu lại key này.'
+                    ), $secretKey
+                ));
 
                 $modelAPI->end();
             
             } catch (VSException $e) {
                 $modelAPI->back();
-                $errors[] = $e->message();
+                VSAlert::setError($e->message());
             }
         }
+
         $this->view->render('Marketplace/seller/api', [
-            'api' => $api,
-            
+            'api' => $api
         ]);
     }
 }
