@@ -131,17 +131,28 @@ class VSConverterBackendController extends VSControllerBackend
         VSRedirect::to('converter/convert/' . $convertModule . '&page=1');
     }
 
+    /**
+     * Converting process.
+     *
+     * @return void
+     */
     public function convert()
     {
+        // Get specified convert module
         $convertModule = $this->request->vs(2);
         $listModules   = VSConverterModule::LIST_MODS;
 
+        /**
+         * If there is no convert module specified (first time redirect to here)
+         */
         if (empty($convertModule)) {
+            // Get list of modules need to convert
             $data = VSSession::get('converter_modules');
-
+            
             foreach ($data as $sourceModule => $destinationModule) {
                 $converterClass = ucfirst($sourceModule);
-                $converterPath  = self::TOOL_PATH . $this->__toolName . DS . 'VS' . $sourceModule . 'Converter' . PHP_EXT;
+                $converterPath  = self::TOOL_PATH . $this->__toolName . DS . 'VS' . $converterClass . 'Converter' . PHP_EXT;
+                // Redirect to convert the first module in queue
                 if (VSFile::isValid($converterPath)) {
                     unset($data[$sourceModule]);
                     VSSession::set('converter_modules', $data);
@@ -155,24 +166,35 @@ class VSConverterBackendController extends VSControllerBackend
                 ));
             }
 
-            $this->view->render('Converter/index', array(
+            $this->view->render('Converter/index', [
                 'modules' => $listModules,
-            ));
+            ]);
 
             return;
         }
 
+        // After process above redirected, specified module is not empty now
         $convertModule = ucfirst($convertModule);
-
+        
+        // Require Converter for specified module
         $converterPath = self::TOOL_PATH . $this->__toolName . DS . 'VS' . $convertModule . 'Converter' . PHP_EXT;
         require_once $converterPath;
 
+        // Just run it
         $converterClass = 'VS' . $convertModule . 'Converter';
         $converter      = new $converterClass;
     }
 
+    /**
+     * Process modules need to convert by selected mapping module.
+     *
+     * @return void
+     */
     public function postConvert()
     {
+        /**
+         * Get all submited modules. Remove modules that not selected mapping module.
+         */
         $data = $this->request->post();
         foreach ($data['modules'] as $module => $destination) {
             if (empty($destination)) {
@@ -181,7 +203,14 @@ class VSConverterBackendController extends VSControllerBackend
 
         }
 
+        /**
+         * Save to session to start converting.
+         */
         VSSession::set('converter_modules', $data['modules']);
+
+        /**
+         * Redirect to convert process function after list of modules need to convert saved
+         */
         VSRedirect::to('converter/convert');
     }
 
@@ -237,14 +266,14 @@ class VSConverterBackendController extends VSControllerBackend
     public function index()
     {
         $toolDirectories = VSDir::allDir(self::TOOL_PATH);
-        $vars            = array(
+        $vars            = [
             'tools' => $toolDirectories,
-        );
+        ];
 
         if (!empty($this->__toolName)) {
             $vars['modules'] = VSConverterModule::LIST_MODS;
         }
-
+        
         $this->view->make($vars);
     }
 

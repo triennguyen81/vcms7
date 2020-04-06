@@ -44,7 +44,7 @@
                     {% if s.getFieldType == "image" %}
                         {% if s.getValue %}
                             <div class="thumbnail">
-                                <img id="img-{{ s.getKey }}" src="{{ s.getValue }}" class="img-responsive">
+                                <img style="max-height: 300px" id="img-{{ s.getKey }}" src="{{ s.getValue }}" class="img-responsive">
                             </div>
                         {% endif %}
                         <div class="input-group">

@@ -19,6 +19,7 @@ tinymce.init({
     relative_urls: {{ SETTING.s(REQUEST.vs(0) ~ '_rte_relative_urls', 1) ? 'true' : 'false' }},
     remove_script_host: false,
     image_dimensions: true,
+    image_caption: true,
     paste_word_valid_elements:"b,i,font,h1,h2,h3,h4,h5,strong,u,em,p,span",
     paste_retain_style_properties:"all",
     entity_encoding: 'raw',

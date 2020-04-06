@@ -761,6 +761,9 @@ class VSAdminBackendController extends VSControllerBackend
         $admin = $this->_checkRequestId();
 
         try {
+            $modelProfile = VSModel::load('Profile');
+            $modelProfile->loadByAdmin($admin);
+            
             $groups = $this->__getGroups();
             $roles  = $this->__getRoles();
 

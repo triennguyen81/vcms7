@@ -9,8 +9,6 @@
  * @since VCMS 7.4.2, File 1.1
  */
 
-require __DIR__ . DS . 'Type' . DS . 'VSFileStorageType' . PHP_EXT;
-
 class VSFileModel extends VSFile
 {
     private static $__instance = null;
@@ -37,9 +35,9 @@ class VSFileModel extends VSFile
 
     public function getByName($name = '')
     {
-        $data = $this->first([], array(
+        $data = $this->first([], [
             $this->_fieldPrefix . 'name' => $name,
-        ));
+        ]);
 
         if (empty($data)) {
             return false;
@@ -255,6 +253,15 @@ class VSFileModel extends VSFile
         }
     }
 
+    /**
+     * Set as file as featured one.
+     *
+     * @param integer $fileId
+     * @param string $group
+     * @param string $objectType
+     * @param integer $objectId
+     * @return void
+     */
     public function setFeatured($fileId, $group, $objectType, $objectId)
     {
         $objectType = VSVirtual::translateModule($objectType);
@@ -371,7 +378,7 @@ class VSFileModel extends VSFile
                     if (empty($dataFile['file_id']) || in_array($dataFile['file_id'], $existedIds)) {
                         continue;
                     }
-
+                    
                     $dataFile['object_type'] = $object;
                     $dataFile['object_id'] = $item->getId();
                     $dataFile['group'] = $group;
@@ -566,7 +573,7 @@ class VSFileModel extends VSFile
         $conditions[] = 'f.' . $this->_fieldPrefix . 'folder_id = ' . $folder->getId();
 
         if (!empty($filters['ignore_ids'])) {
-            if (is_[$filters['ignore_ids']]) {
+            if (is_array($filters['ignore_ids'])) {
                 $stringIgnoreIds = VSString::implode(',', $filters['ignore_ids']);
             } else {
                 $stringIgnoreIds = trim($filters['ignore_ids'], ',');

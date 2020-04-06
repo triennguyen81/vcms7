@@ -27,15 +27,19 @@ $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
 // Hide the next button
 $('#btn-review-container').hide();
 // Handle attribute checked
-$('.attribute').on("ifChecked ifUnchecked", function(e) {
-    var $url = '{{ MODULE_URL }}configurable/attribute/'+$(this).val();
+$('.attribute').on('ifChecked ifUnchecked', function(e) {
     if(e.type=='ifChecked') {
-        $.get($url, $(".attribute-item-ids").serialize())
-        .done(function(data){
-            $('#attribute-items').append(data);
-        })
-        .fail(function( jqXHR, textStatus ) {
-            notie.alert(3, "Request failed: " + textStatus, 3);
+        $vsAdmin.post('{{ MODULE_URL }}configuration/attribute', {
+            data: { 
+                attribute_id: $(this).val(), 
+                attribute_item_ids: $('.attribute-item-ids').serialize() 
+            },
+            success: function($response) {
+                $('#attribute-items').append($response.html);
+            },
+            fail: function($response) {
+                notie.alert(3, $response.message, 3);
+            }
         });
     }
     else {

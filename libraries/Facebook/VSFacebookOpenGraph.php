@@ -12,12 +12,28 @@
 class VSFacebookOpenGraph {
     private static $__instance = null;
 
+    private $__appId = '';
+    
     private $__URL = '';
     private $__type = '';
     private $__title = '';
     private $__description = '';
     private $__image = '';
-    private $__appId = '';
+    
+    private $_priceAmount = 0;
+
+    public function priceCurrency() {
+        return VSLanguage::currentApp()->t('global_currency', 'VND');
+    }
+
+    public function priceAmount() {
+        return number_format($this->__priceAmount, 2, '.', '');
+    }
+
+    public function setPriceAmount($amount = 0) {
+        $this->__priceAmount = floatval($amount);
+        return $this;
+    }
 
     public function image() {
         return $this->__image;

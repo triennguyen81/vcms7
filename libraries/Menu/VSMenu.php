@@ -10,6 +10,8 @@
  * @since 7.0
  */
 
+require_once __DIR__.DS.'Type'.DS.'VSMenu'.PHP_EXT;
+
 class VSMenu extends VSBinaryTree
 {
     protected $_tableName      = TABLE_PREFIX . 'menus';
@@ -39,21 +41,21 @@ class VSMenu extends VSBinaryTree
         }
 
         $root = $this->getRoot();
-        $data = $this->get([], array(
+        $data = $this->get([], [
             $this->_fieldPrefix . 'key'       => $key,
             $this->_fieldPrefix . 'parent_id' => $root->getId(),
-        ));
+        ]);
         // Check if data is empty
         if (empty($data)) {
             if (false === $autoCreate) {
-                throw new VSException(__METHOD__ . ' - Menu does not exist with specified key');
+                return null;
             }
 
             // Auto creating menu
-            return $this->appendChild($root->getId(), array(
+            return $this->appendChild($root->getId(), [
                 'key'   => $key,
                 'title' => $menuName,
-            ));
+            ]);
         }
 
         return $this->parseEntity(VSArray::first($data));
@@ -173,6 +175,13 @@ class VSMenu extends VSBinaryTree
         // Load and render from database
         try {
             $menu      = $this->getByKey($menuKey, true, $menuName);
+            // Check if menu is pointer type
+            if(VSMenuType::POINTER == $menu->getType()) {
+                $menuKey = VSString::toLower(VSString::slugify($menu->getTitle()));
+                $pointedMenu = $this->getByKey($menuKey);
+                if(null !== $pointedMenu) $menu = $pointedMenu;
+            }
+
             $menuItems = $this->getLevels($menu->getId());
 
             // Remove first item, it's the root of menu.

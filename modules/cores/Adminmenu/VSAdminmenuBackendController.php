@@ -117,7 +117,7 @@ class VSAdminmenuBackendController extends VSControllerBackend
             $errors = $this->validate->getErrors($this);
         } else {
             try {
-                if ($menu === false) {
+                if (null === $menu) {
                     $this->model->add($data);
                     $msg = $this->lang->t('adminmenu_add_success', 'Thêm menu mới thành công');
                 } else {

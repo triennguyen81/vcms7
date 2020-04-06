@@ -11,6 +11,18 @@
  */
 
  class VSFileStorageType {
+     /**
+      * Locally store in same host with VCMS or upload configuration folder.
+      */
      const LOCAL = 0;
+
+     /**
+      * File store in Google Cloud Bucket
+      */
      const GOOGLE_CLOUD_BUCKET = 10;
+
+     /**
+      * File with fixed save whole URL to file in any external storage.
+      */
+     const EXTERNAL = 20;
  }

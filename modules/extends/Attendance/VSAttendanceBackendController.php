@@ -264,9 +264,9 @@ class VSAttendanceBackendController extends VSControllerERP
 
             $attendance = $this->model->attend($data);
 
-            $result['html'] = $this->view->render('Attendance/attend.message', array(
+            $result['html'] = $this->view->render('Attendance/attend.message', [
                 'attendance' => $attendance,
-            ), false);
+            ], false);
 
             return $result;
         });

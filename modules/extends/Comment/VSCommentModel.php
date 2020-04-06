@@ -48,32 +48,6 @@ class VSCommentModel extends VSModelBackend
         return $comments;
     }
 
-    public function getItem($itemId = 0, $reload = false)
-    {
-        $item       = parent::getItem($itemId);
-        $adminModel = VSModel::load("Admin");
-        $userIds    = [$item->getAuthorId()];
-        $users      = $adminModel->getAdmins($userIds);
-        $item->setAuthor($users[$item->getAuthorId()]);
-
-        return $item;
-    }
-
-    /**
-     * Overwrite method of parent
-     * @param  array $data - Comment data
-     * @return int - id of inserted comment.
-     */
-    public function add($data = [])
-    {
-        if (!isset($data[$this->_fieldPrefix . 'author_id'])) {
-            $data[$this->_fieldPrefix . 'author_id'] = VSAdmin::getAuthenticated()->getId();
-        }
-
-        $id = parent::add($data);
-        return $id;
-    }
-
     /**
      * Get instance of object for Singleton.
      * @return $__instance - Instance of object.

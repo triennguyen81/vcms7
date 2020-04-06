@@ -26,7 +26,7 @@
             <!-- /.box-header -->
             <div class="box-body">
                 <strong><i class="fa fa-address-card"></i> Introduction</strong>
-                <p class="text-muted">{{ profile.getIntro }}</p>
+                <p class="text-muted">{{ profile.getIntro|raw }}</p>
             </div>
             <!-- /.box-body -->
             </div>

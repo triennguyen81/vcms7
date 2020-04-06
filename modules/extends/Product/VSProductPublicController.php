@@ -518,6 +518,27 @@ class VSProductPublicController extends VSControllerPublic
         // Get product
         try {
             $product         = $this->model->getItem($productId, true);
+            // This product may be a child product and admin hide it 
+            if($product->getVisibility() == VSProductVisibility::NOT_INDIVIDUALLY) {
+                VSCache::ignore();
+                // If user is logged in admin, just show warning
+                if(null !== VSAdmin::getAuthenticated()) {
+                    VSAlert::setWarning(
+                        $this->lang->t(
+                            'product_not_visibility_individually_notify',
+                            'Sản phẩm này được thiết lập <b>Không hiển thị một mình</b>. Bạn vẫn nhìn thấy vì bạn đang đăng nhập tài khoản quản trị.'
+                        )
+                    );
+                }
+                else {
+                    // If not, just redirect to parent product
+                    $parentProduct = $this->model->getParentByConfigurationItem($product);
+                    if(null === $parentProduct) $this->error404();
+                    
+                    VSRedirect::to($parentProduct->getItemSlug());
+                }
+            }
+
             $vars['product'] = $product;
             // Request image for product
             VSFileHandler::request('Product', $productId);
@@ -585,7 +606,8 @@ class VSProductPublicController extends VSControllerPublic
             }
 
             $this->view->setTitle($product->getTitle());
-            $this->view->setTitleTag($product->getTitleTag() ? $product->getTitleTag() : $product->getTitle());
+            $titleTag = $product->getTitleTag() ? $product->getTitleTag() : $product->getTitle();
+            $this->view->setTitleTag();
             // Generate meta description
             $metaDescription = $product->getMetaDescription();
             // If user not input meta description, get article introduction
@@ -602,15 +624,27 @@ class VSProductPublicController extends VSControllerPublic
             $this->view->setMetaDescription($metaDescription);
             $this->view->setMetaKeyword($product->getMetaKeyword());
             // Set canonical URL
-            $this->view->setCanonical(VSURL::base() . VSPath::getInstance()->getAlias(
-                VSRequest::vs(0) . '/detail/' . $product->getId(),
-                VSPath::NON_REDIRECT
-            ));
+            $canonical = VSURL::base() . VSPath::getInstance()->getAlias(
+                VSRequest::vs(0) . '/detail/' . $product->getId(), VSPath::NON_REDIRECT
+            );
+            $this->view->setCanonical($canonical);
 
             // Increase view
             if (VSSetting::s(VSRequest::vs(0) . '_public_detail_view_tracking', 0)) {
                 $modelProductTracking = VSModel::load($this->model, 'Tracking');
                 $modelProductTracking->increaseView($product);
+            }
+
+            // Facebook open graph markup
+            if (VSSetting::s('facebook_enable_open_graph', 0)) {
+                $og = VSFacebookOpenGraph::getInstance()->setType('product')
+                    ->setURL($canonical)->setTitle($titleTag)
+                    ->setDescription($metaDescription)
+                    ->setPriceAmount($product->sellPrice());
+                $featuredImage = VSFileHandler::getFeaturedImageByObject('Product', $product->getId());
+                if (false !== $featuredImage) {
+                    $og->setImage($featuredImage->getThumbURL(1200, 628, 2));
+                }
             }
 
             $this->view->make($vars);

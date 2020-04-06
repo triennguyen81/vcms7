@@ -5,7 +5,7 @@
  * @package String
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.1
+ * @version 1.1.1
  */
 
 use Stringy\Stringy as S;
@@ -74,6 +74,19 @@ class VSString
     public static function length($string = '')
     {
         return strlen($string);
+    }
+
+    public static function br2nl($string = '') {
+        $breaks = ['<br />','<br>','<br/>'];  
+        return str_replace($breaks, PHP_EOL, $string);  
+    }
+
+    public static function nl2br($string = '') {
+        return nl2br($string);
+    }
+
+    public static function replaceHiddenLinebreak($string = '', $replacement = ' ') {
+        return preg_replace( '/\r|\n/', $replacement, $string );
     }
 
     public static function replace($string = '', $needle = '', $replacement = '')

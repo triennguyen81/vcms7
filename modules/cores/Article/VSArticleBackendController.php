@@ -232,6 +232,12 @@ class VSArticleBackendController extends VSControllerBackend
             $categories = $this->modelCategory->getByModule($this->request->vs(0));
         }
 
+        /**
+         * Get default profile of current login admin
+         */
+        $modelProfile = VSModel::load('Profile');
+        $modelProfile->loadByAdmin($this->admin);
+
         $this->view->render('Article/form', [
             'categories' => $categories,
         ]);
@@ -648,10 +654,23 @@ class VSArticleBackendController extends VSControllerBackend
 
         try {
             $article = $this->model->getItem($articleId);
+            if(VSSetting::s($this->request->vs(0).'_allow_edit_profile')) {
+                $modelProfile = VSModel::load('Profile');
+                
+                // Prevent error here
+                try {
+                    $author     = $modelProfile->getItem($article->getAuthorProfileId());
+                    $article->setAuthor($author);
+                } catch (VSException $e) {}
 
-            // Permission checking
-            if (!$this->admin->hasPermission(VSRequest::vs(0) . '/editAll') && $this->admin->getId() != $article->getAuthorId()) {
-                VSRedirect::to('permission/denied');
+                /**
+                 * Get default profile of current login admin
+                 */
+                $modelProfile->loadByAdmin($this->admin);
+                // Permission checking
+                if (!$this->admin->hasPermission(VSRequest::vs(0) . '/editAll') && $this->admin->getId() != $article->getAuthorId()) {
+                    VSRedirect::to('permission/denied');
+                }
             }
 
             $categories = [];
@@ -659,10 +678,10 @@ class VSArticleBackendController extends VSControllerBackend
                 $categories = $this->modelCategory->getByModule($this->request->vs(0));
             }
 
-            $data = array(
+            $data = [
                 'categories' => $categories,
                 'article'    => $article,
-            );
+            ];
 
             if (!empty(VSRequest::get('return'))) {
                 $data['paramsReturn'] = VSURL::serialize(VSArray::removeKeys($this->request->get(), ['vs', 'page']));

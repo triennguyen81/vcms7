@@ -35,7 +35,7 @@ class VSFileData
     public function getURL()
     {
         if (!$this->isApproved()) {
-            if(VSModule::checkInstall(VSVirtual::translateModule(VSRequest::vs(0)))
+            if(!empty(VSRequest::vs(0)) && VSModule::checkInstall(VSVirtual::translateModule(VSRequest::vs(0)))
             && VSSetting::s(VSRequest::vs(0) . '_file_' . $this->group() . '_show_approve', 0)) {
                 return VSSetting::s('file_default_thumbnail_url', VS_NO_IMG_AVAILABLE);
             }

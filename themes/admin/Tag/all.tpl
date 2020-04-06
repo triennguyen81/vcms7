@@ -27,6 +27,9 @@
                 <textarea rows="3" class="vcms-rte form-control" id="tags_description" name="description">{{ tag.getDescription }}</textarea>
                 <p class="help-block">{% lang tag_description_help = "Nội dung mô tả trên web, xuất hiện trên web cho người dùng." %}</p>
             </div>
+            <div class="form-group">
+                {% fileinput REQUEST.vs(0) = tag.getId group = 'image'  %}
+            </div>
             {% if SETTING.s('tag_allow_select_attribute', 0) %}
                 {% include 'Tag/attribute.tpl' %}
             {% endif %}
@@ -58,7 +61,9 @@
     {% include 'Tag/list.tpl' %}
 </div>
 {% endblock %}
+
 {% block custom_js %}
+{% include 'File/Input/container.js.tpl' %}
 
 {% if SETTING.s('tag_allow_select_attribute', 0) %}
     {% include 'Tag/attribute.js.tpl' %}

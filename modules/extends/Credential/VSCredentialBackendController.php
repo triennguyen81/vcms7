@@ -347,7 +347,7 @@ class VSCredentialBackendController extends VSControllerERP
         if (empty($errors)) {
             try {
                 $this->model->start();
-                if (false === $credential) {
+                if (null === $credential) {
                     $credentialId = $this->model->add($data);
                     $credential   = $this->model->getItem($credentialId);
                     $dataShare    = $this->request->post('shares');

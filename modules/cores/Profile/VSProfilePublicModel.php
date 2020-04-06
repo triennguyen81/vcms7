@@ -9,19 +9,6 @@ class VSProfilePublicModel extends VSModelPublic {
     
     use VSProfileModelTrait;
 
-     public function loadByAdmin(VSAdminEntity $admin) {
-         $data = $this->first([], [
-             $this->_fieldPrefix.'admin_id' => $admin->getId()
-         ]);
-
-         if(empty($data)) return null;
-
-         $profile = $this->parseEntity($data);
-         $admin->setProfile($profile);
-
-         return $profile;
-     }
-
      public function getAll($filters = [])
      {
          $sql = 'SELECT * FROM '.$this->_tableName;

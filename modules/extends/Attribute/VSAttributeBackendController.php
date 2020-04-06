@@ -407,26 +407,23 @@ class VSAttributeBackendController extends VSControllerBackend
 
     public function postUnplugGroup()
     {
-        $groupId    = $this->request->post('groupId');
-        $objectType = $this->request->post('objectType');
-        $objectId   = $this->request->post('objectId');
+        VSJson::process(function() {
+            $groupId    = $this->request->post('groupId');
+            $objectType = $this->request->post('objectType');
+            $objectId   = $this->request->post('objectId');
 
-        $result = ['status' => true, 'message' => ''];
-
-        try {
+            $this->modelGroup->start();
             $this->modelGroup->unplug($groupId, $objectType, $objectId);
-
+            $this->modelGroup->end();
+            
             $attributeGroups = $this->modelGroup->getByModule($objectType);
 
-            $result['html'] = $this->view->render('Attribute/form.input', array(
+            $result['html'] = $this->view->render('Attribute/form.input', [
                 'attributeSets' => $attributeGroups,
-            ), false);
-        } catch (VSException $e) {
-            $result['status']  = false;
-            $result['message'] = $e->message();
-        }
+            ], false);
 
-        VSJson::response($result);
+            return $result;
+        });
     }
     /**
      * Save group action.

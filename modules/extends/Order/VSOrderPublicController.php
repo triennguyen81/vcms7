@@ -68,19 +68,14 @@ class VSOrderPublicController extends VSControllerPublic
     public function info()
     {
         // Check user login
-        $user = false;
         $user = $this->checkLogin();
-        $userId = $user->getId();
 
-        //ddd($address);
         // Just in case system not required login to checkout, there will be a previous form submit email
-        if ($user === false) {
+        if (null === $user) {
             $email = $this->request->vs(2);
 
-            if (
-                VSSetting::s('order_info_require_email', 0) == 1
-                && empty($email) && null === $user
-            ) {
+            if (VSSetting::s('order_info_require_email', 0) == 1
+            && empty($email) && null === $user) {
                 VSAlert::setError($this->lang->t('order_require_email_message', 'Bạn phải nhập vào địa chỉ email trước khi tiến hành thanh toán.'));
                 VSUserLoginHandler::set('return', 'order/info');
                 VSRedirect::to('user/login');
@@ -89,6 +84,7 @@ class VSOrderPublicController extends VSControllerPublic
             $modelAddress = VSModel::load('User', 'Address');
             $addressList = $modelAddress->getByUser($user);
         }
+
         $cart = $this->__loadCart($user);
 
         // Make captcha
@@ -121,11 +117,7 @@ class VSOrderPublicController extends VSControllerPublic
      */
     public function detail()
     {
-        $user = $this->modelUser->getLoggedIn();
-
-        if (empty($user)) {
-            VSRedirect::to('user/login');
-        }
+        $user = VSUserLoginHandler::check();
 
         $id   = $this->request->vs(2);
         $vars = [];
@@ -162,11 +154,7 @@ class VSOrderPublicController extends VSControllerPublic
      */
     public function history()
     {
-        $user = $this->modelUser->getLoggedIn();
-
-        if (empty($user)) {
-            VSRedirect::to('user/login');
-        }
+        $user = VSUserLoginHandler::check();
 
         $filters   = ['paging' => true];
         $orderFrom = $this->request->get('order_from');
@@ -347,7 +335,7 @@ class VSOrderPublicController extends VSControllerPublic
             $orderItems[] = [
                 'product_id'    => $productId,
                 'title'         => $item->product()->getTitle(),
-                'description'   => $item->product()->getIntro(),
+                'description'   => VSString::safeTruncate(VSString::stripTags($item->product()->getIntro()),512),
                 'sku'           => $item->product()->getSku(),
                 'image'         => $orderImgName,
                 'price'         => $item->product()->getPrice(),
@@ -370,13 +358,13 @@ class VSOrderPublicController extends VSControllerPublic
             return null;
         }
 
-        $user = $this->modelUser->getLoggedIn();
+        $user = VSUserLoginHandler::getLoggedIn();
         // Check if order not require login
         if (empty(VSSetting::s('order_require_login', 1))) {
             return $user;
         }
 
-        if ($user === false) {
+        if (null === $user) {
             VSAlert::setError($this->lang->t('order_require_login', 'Bạn cần phải đăng nhập để hoàn tất quá trình mua hàng'));
             VSSession::set('login_return', 'order');
             VSRedirect::to('user/login');
@@ -714,11 +702,11 @@ class VSOrderPublicController extends VSControllerPublic
                 $captchaImg = VSCaptcha::create()->imageURL();
             }
 
-            $vars = array(
+            $vars = [
                 'cart'     => $cart,
                 'captcha'  => $captchaImg,
                 'postData' => $postData,
-            );
+            ];
 
             VSEvent::trigger('order/receiver/postinfo');
 

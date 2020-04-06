@@ -96,12 +96,15 @@ class VSProductModel extends VSModelBackend
         // Prevent product deleting
         try {
             $product = $this->getItem($productId);
+            
             $newQuantity = $product->getQuantity() - $quantity;
-            $this->update(array(
+            if($newQuantity < 0) $newQuantity = 0;
+
+            $this->update([
                 $this->_fieldPrefix . 'quantity' => $newQuantity,
-            ), array(
+            ], [
                 $this->_primaryKey => $productId,
-            ));
+            ]);
 
             // Get tracking model
             $modelProductTracking = VSModel::load($this, 'Tracking');
@@ -229,6 +232,31 @@ class VSProductModel extends VSModelBackend
         }
     }
 
+    /**
+     * Remove child product from system.
+     *
+     * @param integer $productId
+     * @return VSProductEntity
+     * @throws VSException
+     */
+    public function removeConfigurationItem($productId = 0):VSProductEntity {
+        // First delete the relationship to all of its parents
+        $fieldPrefix = 'product_configurable_products_';
+        $result = $this->massDelete(
+            [ $fieldPrefix.'item_id' => $productId ], 
+            TABLE_PREFIX . 'product_configurable_products'
+        );
+
+        if(false === $result) {
+            throw new VSException(
+                'Có lỗi xảy ra trong quá trình xóa sản phẩm con khỏi hệ thống',
+                'product_delete_configuration_item_error'
+            );
+        }
+
+        // Simply delete it
+        return $this->remove($productId);
+    }
     /**
      * Remove a product. Override method of parent.
      * @param  integer $id - Product id.
@@ -445,6 +473,8 @@ class VSProductModel extends VSModelBackend
      * @return void
      */
     public function addToConfiguration($productId, $productIds = []) {
+        if(empty($productIds)) return;
+
         // Start building mass insert query for configurable product & its items
         $prefixItem = 'product_configurable_products_';
         $dataProduct = [$prefixItem . 'product_id' => $productId];
@@ -477,7 +507,8 @@ class VSProductModel extends VSModelBackend
     protected function _addConfiguration($productId, $data = [])
     {
         if ((isset($data['type']) && $data['type'] != VSProductType::CONFIGURABLE)
-            || empty($data['configuration']) || empty($data['configuration']['group'])) {
+            || empty($data['configuration']) || empty($data['configuration']['group'])
+            || $data['configuration']['products']) {
             return;
         }
 

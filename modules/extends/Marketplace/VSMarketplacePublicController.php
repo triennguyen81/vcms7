@@ -49,7 +49,7 @@ class VSMarketplacePublicController extends VSControllerPublic
         $controllerProduct = VSMarketplaceProductController::getInstance($this);
 
         if(!VSSystem::hasMethod($controllerProduct, $action)) $this->error404();
-
+        //ddd($action);
         $controllerProduct->$action();
     }
 
@@ -74,8 +74,9 @@ class VSMarketplacePublicController extends VSControllerPublic
     {
         $user = VSUserLoginHandler::check();
         $seller = $this->model->loadSellerProfileByUser($user);
+        //ddd($seller);
         VSFileHandler::request('Marketplace', [$seller->getId()]);
-
+        //ddd($seller);
         $this->view->render('Marketplace/Seller/myprofile', [
             'seller' => $user,
             'profile' => $seller,
@@ -168,5 +169,34 @@ class VSMarketplacePublicController extends VSControllerPublic
 
         $this->view->setTitle($this->lang->t('marketplace_register_seller_title', 'Đăng ký seller'));
         $this->view->render('Marketplace/Seller/register.form');
+    }
+    public function api(): void
+    {
+        $user = VSUserLoginHandler::check();
+        $profile = VSSeller::checkProfile($user);
+        $apiModel = VSModel::load($this->model,'SellerApi');
+        $sellerId=$profile->getId();
+        $api= $apiModel->getBySellerId($sellerId);
+        if($api === false){
+            try{
+                $accessCode = VSString::randAlpha(8);
+                $secretKey = VSString::randAlpha(64);
+                $data['code']=$accessCode;
+                $data['key']=$secretKey;
+                $data['seller_id']=$sellerId;
+                $apiUrl="http://vscms.me/rest/marketplace/addapi";
+                $response = VSRequest::doPost($data, $apiUrl);
+                $apiId= $apiModel->add($data);
+                $api= $apiModel->getItem($apiId);
+            
+            } catch (VSException $e) {
+                $apiModel->back();
+                $errors[] = $e->message();
+            }
+        }
+        $this->view->render('Marketplace/seller/api', [
+            'api' => $api,
+            
+        ]);
     }
 }

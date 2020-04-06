@@ -53,7 +53,7 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
         /**
          * Table handle file type
          */
-            ->addTable('file_types')->setPrimaryKey('id')->setInt(11)->unsigned()
+            ->addTable('file_types')->setPrimaryKey('id')->setInt()->unsigned()
             ->addColumn('name')->setVarchar(50)->addComment('Tên loại file')
             ->addColumn('icon')->setVarchar(100)->addComment('Icon loại file')
             ->addColumn('extension')->setVarchar(20)->addComment('Phần đuôi mở rộng của file')
@@ -65,12 +65,12 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
         /**
          * Table store files
          */
-            ->addTable('files')->setPrimaryKey('id')->setInt(11)->unsigned()
+            ->addTable('files')->setPrimaryKey('id')->setInt()->unsigned()
             ->addColumn('name')->setVarchar(255)->addComment('Tên file thật, không tính phần mở rộng')->notNull()
             ->addColumn('extension')->setVarchar(20)->addComment('Phần đuôi mở rộng của file')->notNull()
-            ->addColumn('size')->setInt(11)->unsigned()->notNull()->addComment('Dung lượng của file')
-            ->addColumn('categories_id')->setInt(11)->unsigned()->notNull()->addComment('Id của Danh mục')
-            ->addColumn('types_id')->setInt(11)->unsigned()->notNull()
+            ->addColumn('size')->setInt()->unsigned()->notNull()->addComment('Dung lượng của file')
+            ->addColumn('categories_id')->setInt()->unsigned()->notNull()->addComment('Id của Danh mục')
+            ->addColumn('types_id')->setInt()->unsigned()->notNull()
             ->addColumn('real_folder')->setDate()->notNull()->addComment('Thư mục thực chứa file')
             ->addCreatedAt()->addUpdatedAt()
             ->addIndex(['name', 'categories_id', 'types_id'])
@@ -80,9 +80,9 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
          * Table store info linked file with objects
          */
             ->addTable('file_data')
-            ->addColumn('files_id')->setInt(11)->unsigned()
+            ->addColumn('files_id')->setInt()->unsigned()
             ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng sử dụng file')
-            ->addColumn('item_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng sử dụng file')
+            ->addColumn('item_id')->setInt()->unsigned()->notNull()->addComment('ID của đối tượng sử dụng file')
             ->addColumn('order')->setInt(10)->defaultValue(1)
             ->addColumn('representative')->setTinyInt(1)->notNull()->defaultValue(0)->addComment('File đại diện')
             ->addColumn('title')->setVarchar(255)->addComment('Tiêu đề của đối tượng sử dụng file')
@@ -109,14 +109,14 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
         /**
          * Folders
          */
-            ->addTable('file_folders')->setPrimaryKey('id')->setInt(11)->unsigned()
-            ->addColumn('parent_id')->setInt(11)->unsigned()->notNull()->addComment('Id cha của folder')
-            ->addColumn('left')->setInt(11)->unsigned()->notNull()->addComment('Folder trái')
-            ->addColumn('right')->setInt(11)->unsigned()->notNull()->addComment('Folder phải')
+            ->addTable('file_folders')->setPrimaryKey('id')->setInt()->unsigned()
+            ->addColumn('parent_id')->setInt()->unsigned()->notNull()->addComment('Id cha của folder')
+            ->addColumn('left')->setInt()->unsigned()->notNull()->addComment('Folder trái')
+            ->addColumn('right')->setInt()->unsigned()->notNull()->addComment('Folder phải')
             ->addColumn('key')->setVarchar(32)->addComment('Khóa folder')
             ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên folder')
             ->addColumn('description')->setVarchar(512)->addComment('Mô tả folder')
-            ->addColumn('owner_id')->setInt(11)->notNull()->defaultValue(0)->addComment('Id người sở hữu')
+            ->addColumn('owner_id')->setInt()->notNull()->defaultValue(0)->addComment('Id người sở hữu')
             ->addColumn('is_deleted')->setTinyInt(1)->unsigned()->notNull()->defaultValue(0)->addComment('Đánh dấu folder bị xoá')
             ->addColumn('share_type')->setTinyInt(1)->notNull()->defaultValue(2)->addComment('Kiểu chia sẻ: 0-Private|1-Specific group or User|2-Public')
             ->addCreatedAt()->addUpdatedAt()
@@ -134,12 +134,12 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('files')
         // For modifying to new version
             ->dropColumn('real_folder') // No need, just determine from created time
-            ->renameColumn('categories_id', 'folder_id')->setInt(11)->unsigned()->notNull()->addComment('Id Folder')
+            ->renameColumn('categories_id', 'folder_id')->setInt()->unsigned()->notNull()->addComment('Id Folder')
             ->addForeignKey('folder_id', 'id', 'file_folders')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-            ->renameColumn('types_id', 'type_id')->setInt(11)->unsigned()->notNull()->addComment('Id loại file')
+            ->renameColumn('types_id', 'type_id')->setInt()->unsigned()->notNull()->addComment('Id loại file')
             ->addColumn('title')->setVarchar(255)->notNull()->addComment('Tiêu đề file')
             ->addColumn('description')->setVarchar(255)->addComment('Mô tả file')
-            ->addColumn('owner_id')->setInt(11)->notNull()->defaultValue(0)->addComment('Id người sở hữu')
+            ->addColumn('owner_id')->setInt()->notNull()->defaultValue(0)->addComment('Id người sở hữu')
             ->addColumn('share_type')->setTinyInt(1)->notNull()->defaultValue(2)->addComment('Kiểu chia sẻ: 0-Private|1-Specific group or User|2-Public')
             ->addColumn('is_deleted')->setTinyInt(1)->unsigned()->notNull()->defaultValue(0)->addComment('Đánh dấu file bị xoá')
             ->addIndex(['name', 'title', 'description'])->fullText()
@@ -151,8 +151,8 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
          * File data
          */
             ->addTable('file_data')
-            ->renameColumn('files_id', 'file_id')->setInt(11)->unsigned()->addComment('Id file')
-            ->renameColumn('item_id', 'object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng sử dụng file')
+            ->renameColumn('files_id', 'file_id')->setInt()->unsigned()->addComment('Id file')
+            ->renameColumn('item_id', 'object_id')->setInt()->unsigned()->notNull()->addComment('ID của đối tượng sử dụng file')
             ->renameColumn('representative', 'featured')->setTinyInt(1)->notNull()->defaultValue(0)->addComment('File đại diện')
             ->addColumn('group')->setVarchar(32)->notNull()->addComment('Nhóm đối tượng file')
             ->update('file_data', ['featured' => 0], ['featured' => 1])
@@ -162,10 +162,10 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
          * File sharing
          */
             ->addTable('file_shares')
-            ->addColumn('file_id')->setInt(11)->unsigned()->addComment('Id file')
-            ->addColumn('user_id')->setInt(11)->unsigned()->addComment('Id người chia sẻ')
+            ->addColumn('file_id')->setInt()->unsigned()->addComment('Id file')
+            ->addColumn('user_id')->setInt()->unsigned()->addComment('Id người chia sẻ')
             ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng sử dụng file')
-            ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng sử dụng file')
+            ->addColumn('object_id')->setInt()->unsigned()->notNull()->addComment('ID của đối tượng sử dụng file')
             ->addColumn('edit')->setTinyInt(1)->unsigned()->notNull()->defaultValue(0)->addComment('Quyền chỉnh sửa')
             ->addColumn('delete')->setTinyInt(1)->unsigned()->notNull()->defaultValue(0)->addComment('Quyền xoá')
             ->addColumn('comment')->setTinyInt(1)->unsigned()->notNull()->defaultValue(1)->addComment('Quyền bình luận')
@@ -178,10 +178,10 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
          * Folder sharing
          */
             ->addTable('file_folder_shares')
-            ->addColumn('folder_id')->setInt(11)->unsigned()->addComment('Id folder')
-            ->addColumn('user_id')->setInt(11)->unsigned()->addComment('Id người chia sẻ')
+            ->addColumn('folder_id')->setInt()->unsigned()->addComment('Id folder')
+            ->addColumn('user_id')->setInt()->unsigned()->addComment('Id người chia sẻ')
             ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng sử dụng file')
-            ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng sử dụng file')
+            ->addColumn('object_id')->setInt()->unsigned()->notNull()->addComment('ID của đối tượng sử dụng file')
             ->addColumn('edit')->setTinyInt(1)->unsigned()->notNull()->defaultValue(0)->addComment('Quyền chỉnh sửa')
             ->addColumn('delete')->setTinyInt(1)->unsigned()->notNull()->defaultValue(0)->addComment('Quyền xoá')
             ->addColumn('comment')->setTinyInt(1)->unsigned()->notNull()->defaultValue(1)->addComment('Quyền bình luận')
@@ -201,9 +201,9 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
             ->addIndex(['file_id', 'object_type', 'object_id', 'group'])->unique()
             ->addVersion('2.0.3')
             ->addTable('files')
-            ->addColumn('downloaded')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment('Số lượt tải')
+            ->addColumn('downloaded')->setInt()->unsigned()->notNull()->defaultValue(0)->addComment('Số lượt tải')
             ->addTable('file_data')
-            ->addColumn('downloaded')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment('Số lượt tải')
+            ->addColumn('downloaded')->setInt()->unsigned()->notNull()->defaultValue(0)->addComment('Số lượt tải')
             ->addVersion('2.0.4')
             ->addTable('file_data')
             ->addIndex(['object_type', 'object_id', 'featured'])
@@ -223,6 +223,10 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
                     ->addColumn('user_id')->setInt()->unsigned()->notNull()->addComment('Id user')
                     ->addColumn('folder_id')->setInt()->unsigned()->notNull()->addComment('Id folder')
                     ->addForeignKey('folder_id', 'id', 'file_folders')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            // ->addVersion('2.1.1')
+            //     ->addTable('file_url')->setPrimaryKey('id')->setInt()->unsigned()
+            //         ->addColumn('file_id')->setPrimaryKey('id')->setInt()->unsigned()->addComment('Id file')
+            //         ->addColumn('url')->setVarchar(1024)->notNull()->addComment('URL file')
 
         ;
         parent::_init();

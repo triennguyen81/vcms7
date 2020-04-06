@@ -62,6 +62,10 @@ class VSReviewPublicController extends VSControllerPublic
                     $data['first_name'] = $data['name'];
                 }
                 
+                if(VSSetting::s('review_comment_input_nl2br', 1)) {
+                    $data['comment'] = nl2br($data['comment']);
+                }
+
                 $this->model->start();
                 $this->model->add($data);
                 $this->model->end();

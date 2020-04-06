@@ -39,35 +39,35 @@
                             <input name="chkId[]" class="minimal chkContact" type="checkbox" value="{{ item.getId }}">
                         </td>
                         <td>
-                            <a href="{{ ROOT_URL }}{{ languageBase }}{{ review.object.getItemSlug }}" target="_blank" title="{% lang noedit article_view_public_title = 'Xem nội dung ngoài website' %}"><i class="fa fa-external-link"></i></a>
-                            {{ review.object.getTitle }}
+                            <a href="{{ ROOT_URL }}{{ languageBase }}{{ review.getObjectType|lower }}/detail/{{ review.getObjectId }}" target="_blank" title="{% lang noedit article_view_public_title = 'Xem nội dung ngoài website' %}"><i class="fa fa-external-link"></i></a>
+                            {{ review.getObjectTitle }}
                         </td>
-                        <td>{{ review.item.getEmail }}</td>
+                        <td>{{ review.getEmail }}</td>
                         <td>
-                            {% if review.item.getRate > 0 %}
-							{% for i in 1 .. review.item.getRate %}
+                            {% if review.getRate > 0 %}
+							{% for i in 1 .. review.getRate %}
 								<i class="star fa fa-star"></i>
 							{% endfor %}
 						{% endif %}
-						{% if review.item.getRate < 5 %}
+						{% if review.getRate < 5 %}
 							
-							{% for i in (review.item.getRate + 1)..5 %}
+							{% for i in (review.getRate + 1)..5 %}
 								<i class="star fa fa-star-o"></i>
 							{% endfor %}
 						{% endif %}
                         </td>
                         
                         <td>
-                            {{ review.item.getCreatedAt }}
+                            {{ review.getCreatedAt }}
                         </td>
                         <td>
-                        	<a class="vs-status" data-id="{{ review.item.getId }}" data-status={{ review.item.getStatus?'true':'false' }} href="#" title="{% if review.item.getStatus %}{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{review.item.getStatus?'on':'off' }}"></i></a>
+                        	<a class="vs-status" data-id="{{ review.getId }}" data-status={{ review.getStatus?'true':'false' }} href="#" title="{% if review.getStatus %}{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{review.getStatus?'on':'off' }}"></i></a>
                         </td>
                         <td>
-                        	<a href="{{ MODULE_URL }}detail/{{ review.item.getId }}"><i class="fa fa-eye"></i></a>
+                        	<a href="{{ MODULE_URL }}detail/{{ review.getId }}"><i class="fa fa-eye"></i></a>
                         </td>
                         <td>
-                            <a data-url="{{ MODULE_URL }}delete/{{ review.item.getId }}" data-title="{{ review.item.getName }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
+                            <a data-url="{{ MODULE_URL }}delete/{{ review.getId }}" data-title="{{ review.getName }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
                         </td>
                     </tr>
                 {% endfor %}

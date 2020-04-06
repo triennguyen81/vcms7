@@ -32,6 +32,10 @@ class VSProfileBackendController extends VSControllerBackend
         $this->model = VSModel::load($this);
     }
 
+    public function create() {
+        $this->view->render('Profile/form');
+    }
+
     public function all() {
         $filters = VSArray::removeKeys(VSArray::removeNull($this->request->get()), ['vs', 'page']);
         if (!empty($filters['sort'])) {
@@ -82,6 +86,7 @@ class VSProfileBackendController extends VSControllerBackend
         if (empty($errors)) {
             try {
                 $data = $this->request->post();
+                $data['intro'] = VSString::nl2br($data['intro']);
 
                 $this->model->start();
                 if (null === $profile) {
@@ -137,6 +142,8 @@ class VSProfileBackendController extends VSControllerBackend
     {
         $profile = $this->_checkRequestId();
         $returnURL = VSRequest::referrer();
+        
+        $profile->setIntro(VSString::br2nl($profile->getIntro()));
 
         $this->view->render('Profile/form', [
             'profile' => $profile,

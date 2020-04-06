@@ -24,6 +24,7 @@ pc.createOffer(pc.setLocalDescription.bind(pc), noop);    // create offer and se
 pc.onicecandidate = function(ice){  //listen for candidate events
     if(!ice || !ice.candidate || !ice.candidate.candidate)  return;
     var clientLANIP = /([0-9]{1,3}(\.[0-9]{1,3}){3}|[a-f0-9]{1,4}(:[a-f0-9]{1,4}){7})/.exec(ice.candidate.candidate)[1];
+    
     $('.client-lan-ip').val(clientLANIP);
     pc.onicecandidate = noop;
 };

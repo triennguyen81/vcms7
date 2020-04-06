@@ -25,7 +25,7 @@ class VSAttributeModel extends VSModelBackend
     {
         parent::__construct();
         $this->_entity    = VSEntity::getInstance()->load($this);
-        $this->_modelItem = VSModel::load($this, 'VSAttributeItemModel');
+        $this->modelItem = VSModel::load($this, 'VSAttributeItemModel');
     }
 
     /**
@@ -130,7 +130,7 @@ class VSAttributeModel extends VSModelBackend
     {
         parent::edit($id, $data);
 
-        $this->_modelItem->add($id, $data);
+        $this->modelItem->add($id, $data);
     }
 
     /**
@@ -143,7 +143,7 @@ class VSAttributeModel extends VSModelBackend
 
         $this->addGroups($attributeId, $data['groups']);
         // Add option to attribute
-        $this->_modelItem->add($attributeId, $data);
+        $this->modelItem->add($attributeId, $data);
 
         $this->end();
     }
@@ -260,7 +260,7 @@ class VSAttributeModel extends VSModelBackend
         $attributes = $this->parseEntities($data);
 
         if (!isset($filters['load_item']) || $filters['load_item'] !== false) {
-            $this->_modelItem->loadByAttributes($attributes);
+            $this->modelItem->loadByAttributes($attributes);
         }
 
         return $attributes;
@@ -353,9 +353,9 @@ class VSAttributeModel extends VSModelBackend
 
             foreach ($values as $k => $itemId) {
                 try {
-                    $item = $this->_modelItem->getItem($itemId);
+                    $item = $this->modelItem->getItem($itemId);
                 } catch (VSException $e) {
-                    $newItemId = $this->_modelItem->addOne(array(
+                    $newItemId = $this->modelItem->addOne(array(
                         'attribute_id' => $attribute->getId(),
                         'title'        => $itemId,
                     ));

@@ -35,7 +35,7 @@ class VSUserInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Thành Viên');
         $this->_setDescription('Module quản trị thành viên public');
         $this->_setClass($this);
-        $this->_setVersion('1.3.2'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.4'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.3'); // Compatible version of CMS
         parent::__construct();
     }
@@ -135,6 +135,19 @@ class VSUserInstall extends VSInstaller implements VSInstallerInterface
         ->addVersion('1.3.2')
             ->addTable('user_address')
                 ->addColumn('default')->setTinyInt(1)->defaultValue(0)->addComment('set as default')
+        ->addVersion('1.4')
+            ->addTable('users')
+                ->addColumn('is_verified')->setTinyInt(1)->notNull()->defaultValue(0)->addComment('Xác thực email?')
+            /**
+             * Reset password table data.
+             */
+            ->addTable('user_email_verify')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('user_id')->setInt(11)->unsigned()->addComment('Id người dùng')
+                ->addColumn('email')->setVarchar(100)->notNull()->addComment('Email')
+                ->addColumn('token')->setVarchar(64)->notNull()->addComment('Token')
+                ->addCreatedAt()
+                ->addIndex(['email','token'])
+                ->addForeignKey('user_id', 'id', 'users')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
 
         parent::_init();

@@ -91,7 +91,8 @@ class VSTagPublicController extends VSControllerPublic
             // For breadcrumb
             $tagPath = VSString::toLower(VSPath::getInstance()->getAlias('tag/detail/' . $moduleName));
             $this->view->addNav($tag->getName(), $tagPath . '/' . $tag->getSlug());
-            $this->view->setCanonical(VSURL::base() . $tagPath . '/' . $tag->getSlug());
+            $canonical = VSURL::base() . $tagPath . '/' . $tag->getSlug();
+            $this->view->setCanonical();
 
             // Get tags
             $tags = [];
@@ -100,12 +101,23 @@ class VSTagPublicController extends VSControllerPublic
                 $tags     = $modelTag->getPopular(VSSetting::s('tag_public_detail_tags_limit', 10));
             }
 
-            $this->view->render($templatePath, array(
+            // Facebook open graph markup
+            if (VSSetting::s('facebook_enable_open_graph', 0)) {
+                $og = VSFacebookOpenGraph::getInstance()->setType('website')
+                    ->setURL($canonical)->setTitle($titleTag)
+                    ->setDescription($metaDescription);
+                $featuredImage = VSFileHandler::getFeaturedImageByObject('Tag', $tag->getId());
+                if (false !== $featuredImage) {
+                    $og->setImage($featuredImage->getThumbURL(1200, 628, 2));
+                }
+            }
+
+            $this->view->render($templatePath, [
                 'tag'         => $tag,
                 'tagContents' => $contents,
                 'moduleName'  => $moduleName,
                 'tags'        => $tags,
-            ));
+            ]);
         } catch (VSException $e) {
             $this->error404();
         }

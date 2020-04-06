@@ -339,6 +339,7 @@ class VSCartEntity
             $item->setProduct($product);
         }
 
+        // Process children products of configuration, bundle, group
         $items = [];
         foreach ($productItems as $productItem) {
             if ($subItem = $item->getItem($productItem->getId())) {

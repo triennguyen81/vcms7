@@ -62,9 +62,12 @@ class VSProfilePublicController extends VSControllerPublic
         try {
             $profile = $this->model->getItem($profileId);
             VSFileHandler::requestFeatured('Profile', [ $profile->getId() ]);
-
+            
             $modelArticle = VSModel::load('Article');
-            $articles = $modelArticle->getByAuthor($profile);
+            $articles = $modelArticle->getByAuthor($profile, [
+                'modules' => VSString::explode(VSSetting::s('profile_article_filter_modules'),',')
+            ]);
+
             VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
             
             $this->view->addNav($profile->fullname(), $profile->getItemSlug());

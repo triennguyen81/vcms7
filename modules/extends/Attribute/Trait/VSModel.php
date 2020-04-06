@@ -110,7 +110,7 @@ trait VSAttributeModelTrait
 
         // Load attribute items
         if (!empty($attributeItemIds)) {
-            $this->_modelItem->loadByIds($attributeItemIds, $attributes);
+            $this->modelItem->loadByIds($attributeItemIds, $attributes);
         }
     }
 }

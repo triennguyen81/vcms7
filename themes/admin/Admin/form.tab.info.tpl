@@ -54,6 +54,16 @@
     </div>
     <div class="col-lg-4 col-md-5 col-sm-12 col-xs-12">
         <div class="form-group">
+            <label>Hồ sơ liên kết</label>
+            <select data-placeholder="{% lang profile_input_name = 'Nhập tên hồ sơ' %}" name="admin_profile[profile_id]" style="width: 100%;" class="profile-select-user">
+                {% if admin.profile is not empty %}
+                <option value="{{ admin.profile.getId }}" selected>{{ admin.profile.fullname }}</option>
+                {% else %}
+                <option></option>
+                {% endif %}
+            </select>
+        </div>
+        <div class="form-group">
             <label>{% lang admin_force_change_password = 'Yêu cầu thay đổi mật khẩu' %}</label>
             <div class="checkbox">
                 <input type="hidden" name="force_change_password" value="0">

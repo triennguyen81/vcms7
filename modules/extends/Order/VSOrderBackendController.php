@@ -228,13 +228,13 @@ class VSOrderBackendController extends VSControllerBackend
                 $modelProduct         = VSModel::load('Product');
                 $modelProductTracking = VSModel::load($modelProduct, 'Tracking');
                 // Get order items
-                $items        = $this->modelItem->loadByOrder($order);
+                $items        = $this->modelItem->loadByOrder($order, true);
                 $modelSubItem = VSModel::load($this->model, 'SubItem');
                 $modelSubItem->loadSubItems($items);
 
                 foreach ($items as $item) {
                     if ($item->hasItems()) {
-                        $modelProductTracking->increaseBought($item->getProductId(), $item->getQuantity());
+                        $modelProductTracking->increaseBought($item->product(), $item->getQuantity());
                     } else {
                         $modelProduct->updateQuantity($item->getProductId(), $item->getQuantity());
                         continue;

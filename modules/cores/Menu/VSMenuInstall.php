@@ -32,7 +32,7 @@ class VSMenuInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Menu');
         $this->_setDescription('Module quản lý menu frontend dành cho quản trị viên VCMS.');
         $this->_setClass($this);
-        $this->_setVersion('1.1.2'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.2'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         $this->_setDependencies('Setting');
         parent::__construct();
@@ -69,6 +69,9 @@ class VSMenuInstall extends VSInstaller implements VSInstallerInterface
         ->addVersion('1.1.1')
             ->addTable('menus')
                 ->addColumn('visible')->setTinyInt(1)->unsigned()->notNull()->defaultValue(2)->addComment('Hiển thị: 0-Không|1-Admin|2-Public')
+        ->addVersion('1.2')
+            ->addTable('menus')
+                ->addColumn('type')->setTinyInt()->unsigned()->notNull()->defaultValue(0)->addComment('Loại menu')
             ;
         parent::_init();
     }

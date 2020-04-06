@@ -1,6 +1,6 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
-{% include 'Menu/menuitem.css.tpl' %}
+<link rel="stylesheet" href="{{ ADMIN_THEME_URL }}Menu/assets/css/dist/style.css">
 <style type="text/css">
 #article-result, #categories {
     padding: 5px 0;
@@ -39,18 +39,33 @@
                 </div>
             </div>
             <div class="tab-pane" id="create-menu">
-                <div class="row">
-                    <div class="col-md-12">
-                        <form role="form" class="form-horizontal" action="{{ MODULE_URL }}add" method="post">
-                            <div class="input-group">
-                                <input placeholder="{% lang menu_new_placeholder = 'Nhập vào tên menu' %}" class="form-control" type="text" name="title" />
-                                <span class="input-group-btn">
-                                    <button type="submit" class="btn btn-primary">{% lang menu_btn_add = 'Thêm' %}</button>
-                                </span>
-                            </div>
-                        </form>
+                <form role="form" action="{{ MODULE_URL }}add" method="post">
+                    <div class="form-group">
+                        <div class="input-group">
+                            <input placeholder="{% lang menu_new_placeholder = 'Nhập vào tên menu' %}" class="form-control" type="text" name="title" />
+                            <span class="input-group-btn">
+                                <button type="submit" class="btn btn-primary">{% lang menu_btn_add = 'Thêm' %}</button>
+                            </span>
+                        </div>
                     </div>
-                </div>
+                    <div class="row form-group">
+                        <div class="col-sm-4 col-md-2">
+                            <label>Loại</label>
+                        </div>
+                        <div class="col-sm-4">
+                            <input type="radio" name="type" class="minimal" value="0" {% if menu is not defined or menu.getType == 0 %} checked {% endif %}> Danh sách (List)
+                        </div>
+                        <div class="col-sm-4">
+                            <input type="radio" name="type" class="minimal" value="10" {% if menu.getType == 10 %} checked {% endif %}> Trỏ (Pointer)
+                        </div>
+                    </div>
+                    <div>
+                        <p class="help-block">
+                            - <b class="text-blue">List:</b> Loại menu chứa các menu con.<br />
+                            - <b class="text-green">Pointer:</b> Loại menu trỏ đến menu khác để lấy menu con.
+                        </p>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
@@ -83,25 +98,33 @@
                 {% if ADMIN.isRoot %}<button type="button" data-toggle="modal" data-target="#modal-reset" data-objurl="{{ MODULE_URL }}reset&refresh=1&max=30" title="{% lang noedit menu_btn_reset = 'Thiết lập lại vị trí' %}" class="btn btn-default"><i class="fa fa-retweet"></i></button>{% endif %}
                 <button class="btn btn-danger btn-delete" data-title="{{ chosenMenu.getTitle }}" data-url="{{ MODULE_URL }}delete/{{ chosenMenu.getId }}" data-toggle="modal" data-target="#modal-confirm" type="button" value="" title="{% lang noedit menu_btn_delete = 'Xoá menu này' %}"><i class="fa fa-remove"></i></button>
             </div>
-            {% if chosenMenu.getId %}
-            <div class="row">
-                <div class="form-group menu-edit">
-                    <form role="form" class="form-horizontal" action="{{ MODULE_URL }}edit/{{ chosenMenu.getId }}" method="post">
-                    <div class="col-md-8">
-                        <div class="input-group">
-                            <input class="form-control" type="text" name="title" value="{{ chosenMenu.getTitle }}" />
-                            <span class="input-group-btn"><button class="btn btn-success btn-save" type="submit" title="{% lang noedit menu_btn_save = 'Lưu chỉnh sửa cho menu này' %}"><i class="fa fa-save"></i></button></span>
-                        </div>
-                    </div>
-                    <div class="col-md-4"><label class="control-label">({{ chosenMenu.getKey }})</label></div>
-                    </form>
-                </div>
-            </div>
-            {% else %}<p>{% lang menu_no_chosen = 'Chưa có menu nào được chọn hay được tạo, Vui lòng chọn menu kế bên để điều chỉnh cấu trúc' %}</p>
-            {% endif %}
         </div>
         <!-- /.box-header -->
         <div class="box-body no-padding">
+            {% if chosenMenu.getId %}
+            <form role="form" class="form-horizontal" action="{{ MODULE_URL }}edit/{{ chosenMenu.getId }}" method="post">
+                <div class="menu-edit">
+                    <div class="form-group">
+                        <div class="col-md-12">
+                            <div class="input-group">
+                                <div class="input-group-addon">{{ chosenMenu.getKey }}</div>
+                                <input class="form-control" type="text" name="title" value="{{ chosenMenu.getTitle }}" />
+                                <span class="input-group-btn"><button class="btn btn-success btn-save" type="submit" title="{% lang noedit menu_btn_save = 'Lưu chỉnh sửa cho menu này' %}"><i class="fa fa-save"></i></button></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-xs-6 col-sm-4 col-md-3">
+                            <input type="radio" name="type" class="minimal" value="0" {% if chosenMenu.getType == 0 %} checked {% endif %}> Danh sách (List)
+                        </div>
+                        <div class="col-xs-6 col-sm-4 col-md-3">
+                            <input type="radio" name="type" class="minimal" value="10" {% if chosenMenu.getType == 10 %} checked {% endif %}> Trỏ (Pointer)
+                        </div>
+                    </div>
+                </div>
+            </form>
+            {% else %}<p>{% lang menu_no_chosen = 'Chưa có menu nào được chọn hay được tạo, Vui lòng chọn menu kế bên để điều chỉnh cấu trúc' %}</p>
+            {% endif %}
             {% include 'Menu/menu.tpl' %}
         </div>
         <!-- /.box-body -->

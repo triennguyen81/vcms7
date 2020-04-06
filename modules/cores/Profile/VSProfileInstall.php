@@ -31,7 +31,7 @@ class VSProfileInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Hồ sơ cá nhân');
         $this->_setDescription('Module quản lý hồ sơ cá nhân');
         $this->_setClass($this);
-        $this->_setVersion('1.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.1.2'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         // $this->_setParentClass('Admin');
         $this->_setDependencies(['Language', 'Admin']);
@@ -81,6 +81,7 @@ class VSProfileInstall extends VSInstaller implements VSInstallerInterface
                 ->addForeignKey('admin_id', 'id', 'admin')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('profile_id', 'id', 'profiles')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addIndex('admin_id')->unique()
+                // Need to manually update
                 ->addIndex('profile_id')->unique()
             /** External links of profiles */
             ->addTable('profile_links')->setPrimaryKey('id')->setInt()->unsigned()
@@ -89,8 +90,13 @@ class VSProfileInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('url')->setVarchar(1024)->addComment('Đường dẫn')
                 ->addIndex('profile_id')
                 ->addForeignKey('profile_id', 'id', 'profiles')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-
-        ;
+        ->addVersion('1.1.1')
+            ->addTable('profiles')
+                ->addColumn('content')->setText()->addComment('Nội dung')
+        ->addVersion('1.1.2')
+            ->addTable('profile_links')
+                ->addColumn('order')->setTinyInt()->unsigned()->defaultValue(0)->addComment('Thứ tự')
+        ;  
 
         parent::_init();
     }

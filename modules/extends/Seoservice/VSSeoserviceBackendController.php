@@ -158,10 +158,10 @@ class VSSeoserviceBackendController extends VSControllerBackend
     {
         $categoryId = $this->request->vs(3);
 
-        $data = $this->validate->run($this->request->post(), array(
+        $data = $this->validate->run($this->request->post(), [
             'title'     => 'required',
             'se_domain' => 'required',
-        ), false);
+        ], false);
 
         $errors        = $this->validate->getErrors($this);
         $modelCategory = VSModel::load($this->model, 'Category');
@@ -330,11 +330,11 @@ class VSSeoserviceBackendController extends VSControllerBackend
             $achieves     = $modelAchieve->getByCategory($category);
         }
 
-        return array(
+        return [
             'categories' => $categories,
             'category'   => $category,
             'achieves'   => $achieves,
-        );
+        ];
     }
 
     public function achieve()
@@ -477,9 +477,9 @@ class VSSeoserviceBackendController extends VSControllerBackend
     {
         $clientName = trim($this->request->post('client_name'));
         $clientId   = $this->request->post('client_id');
-        $domain     = VSString::replace($this->request->post('website_domain'), array(
+        $domain     = VSString::replace($this->request->post('website_domain'), [
             'http:', 'https:', '/', 'www',
-        ));
+        ]);
 
         try {
             if (empty($clientName) && empty($clientId)) {
@@ -557,9 +557,9 @@ class VSSeoserviceBackendController extends VSControllerBackend
                             $rowData['keyword']    = $keywordName;
                             $keyword               = $modelKeyword->has($keywordName);
                             if (false === $keyword) {
-                                $keywordId = $modelKeyword->add(array(
+                                $keywordId = $modelKeyword->add([
                                     'keyword' => $keywordName,
-                                ));
+                                ]);
                             } else {
                                 $keywordId = $keyword->getId();
                             }

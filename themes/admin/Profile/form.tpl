@@ -2,6 +2,7 @@
 
 {% block custom_css %}
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/css/bootstrap-iconpicker.min.css"/>
+<link rel="stylesheet" href="{{ ADMIN_THEME_URL }}Profile/assets/css/dist/style.css"/>
 {% endblock %}
 
 {% block header %}{% lang profile_edit_header = 'Chỉnh sửa hồ sơ cá nhân' %}{% endblock %}
@@ -76,9 +77,13 @@
                             </div>
                             <div class="col-lg-6">
                                 <div class="form-group">
-                                    <label>{% lang profile_profile_intro = 'Giới thiệu' %}</label>
+                                    <label>{% lang profile_intro = 'Giới thiệu' %}</label>
                                     <textarea name="intro" class="form-control">{{ profile.getIntro }}</textarea>
                                 </div>
+                            </div>
+                            <div class="col-md-12 form-group">
+                                <label for="content">{% lang profile_content = 'Nội dung' %}</label>
+                                <textarea style="height: 500px;" rows="3" class="form-control vcms-rte" id="content" name="content" placeholder="">{{ profile.getContent }}</textarea>
                             </div>
                         </div>
                         <div class="row">
@@ -87,22 +92,30 @@
                                 <p class="help-block">Các đường dẫn hồ sơ khác hoặc blog, mạng xã hội.</p>
                                 <div id="profile-links">
                                     {% for link in profile.links %}
-                                    <div class="link-item form-group input-group">
+                                    <div class="dragable link-item form-group input-group">
                                         <input type="hidden" name="links[{{ loop.index }}][id]" value="{{ link.getId }}">
+                                        <input class="link-order" type="hidden" name="links[{{ loop.index }}][order]" value="{{ link.getOrder is empty?loop.index:link.getOrder }}">
+                                        <div class="handle input-group-addon">
+                                            <i class="fa fa-bars"></i>
+                                        </div>
+                                        <input name="links[{{ loop.index }}][url]" class="link-url form-control" placeholder="https://www.facebook.com/username" value="{{ link.getUrl }}">
                                         <div class="input-group-btn">
                                             <button class="link-icon btn btn-info" name="links[{{ loop.index }}][icon]" role="iconpicker" data-icon="{{ link.getIcon }}" data-iconset="fontawesome" data-unselected-class="btn-info" data-cols="10"></button>
                                         </div>
-                                        <input name="links[{{ loop.index }}][url]" class="link-url form-control" placeholder="https://www.facebook.com/username" value="{{ link.getUrl }}">
                                         <div class="input-group-btn">
                                             <button data-id="{{ link.getId }}" type="button" class="btn-link-delete btn btn-default"><i class="fa fa-trash"></i></button>
                                         </div>
                                     </div>
                                     {% endfor %}
-                                    <div id="link-item-template" class="link-item form-group input-group" style="display:none">
+                                    <div id="link-item-template" class="dragable link-item form-group input-group" style="display:none">
+                                        <input class="link-order" type="hidden">
+                                        <div class="handle input-group-addon">
+                                            <i class="fa fa-bars"></i>
+                                        </div>
+                                        <input class="link-url form-control" placeholder="https://www.facebook.com/username">
                                         <div class="input-group-btn">
                                             <button class="link-icon btn btn-info" name="icon" data-iconset="fontawesome" data-unselected-class="btn-info" data-cols="10"></button>
                                         </div>
-                                        <input class="link-url form-control" placeholder="https://www.facebook.com/username">
                                         <div class="input-group-btn">
                                             <button type="button" class="btn-link-delete btn btn-default"><i class="fa fa-trash"></i></button>
                                         </div>
@@ -139,8 +152,26 @@
 <script src="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/js/bootstrap-iconpicker-iconset-all.min.js"></script>
 <!-- Bootstrap-Iconpicker -->
 <script src="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/js/bootstrap-iconpicker.min.js"></script>
+<script type="text/javascript" src="{{ VENDOR_THEME_URL }}jquery-ui/jquery-ui.min.js"></script>
 {% include 'partials/slug.tpl' %}
 <script>
+/** Drag & Drop links to sort them **/
+$( function() {
+    $( '#profile-links' ).sortable({
+      revert: true,
+      axis: 'y'
+    });
+    $('.draggable').draggable({
+        handle: '.handle',
+        connectToSortable: '#profile-links',
+        helper: 'clone',
+        revert: 'invalid',
+        stop: function() {
+
+        }
+    });
+});
+
 $isSlugModified = {{ profile.getSlug is empty?'false':'true' }};
 $(document).ready(function() {
     addURL();
@@ -172,10 +203,12 @@ $('#btn-add-link').click(function() {
 });
 
 var $itemCount = {{ (profile.links|length) + 1 }};
+var $lastOrder = {{ (profile.links|last).getOrder + 1 }};
 function addURL() {
     var $linkItem = $('#link-item-template').clone().show().removeAttr('id');
     $('#profile-links').append($linkItem);
 
+    $linkItem.find('.link-order').attr('name', 'links['+ $itemCount +'][order]').val($itemCount);
     $linkItem.find('.link-url').attr('name', 'links['+ $itemCount +'][url]');
     $linkItem.find('.link-icon').attr('name', 'links['+ $itemCount +'][icon]')
         .iconpicker().iconpicker('setIcon', 'fa-globe');

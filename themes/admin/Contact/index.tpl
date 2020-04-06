@@ -29,9 +29,7 @@
                     <th>{% lang global_email = 'Email' %}</th>
                     <th>{% lang contact_status = 'Trạng thái' %}</th>
                     <th>{% lang contact_receive = 'Ngày nhận' %}</th>
-                    <th>{% lang global_view = 'Xem' %}</th>
-                    <th>{% lang global_spam = 'Spam Box' %}</th>
-                    <th style="width: 40px">{% lang global_delete = 'Xoá' %}</th>
+                    <th>{% lang global_action = 'Tác vụ' %}</th>
                 </tr>
                 {% for item in items %}
                     <tr>
@@ -55,22 +53,18 @@
                         <td>
                             {{ item.getCreatedAt }}
                         </td>
-                        <td>
+                        <td class="btn-group">
                         	{% if item.getIsSpam == 1 %}
-                            	<a href="{{ MODULE_URL }}viewspam/{{ item.getId }}"><i class="fa fa-eye"></i></a>
+                            	<a class="btn btn-default" href="{{ MODULE_URL }}viewspam/{{ item.getId }}"><i class="fa fa-eye"></i></a>
                         	{% else %}
-                        		<a href="{{ MODULE_URL }}view/{{ item.getId }}"><i class="fa fa-eye"></i></a>
+                        		<a class="btn btn-default" href="{{ MODULE_URL }}view/{{ item.getId }}"><i class="fa fa-eye"></i></a>
                         	{% endif %}
-                        </td>
-                        <td>
                             {% if item.getIsSpam == 1 %}
-                                <a href="{{ MODULE_URL }}unspam/{{ item.getId }}"><i class="fa fa-filter"> Bỏ Spam</i></a>
+                                <a class="btn btn-default" href="{{ MODULE_URL }}unspam/{{ item.getId }}"><i class="fa fa-filter"></i> Bỏ Spam</a>
                             {% else %}
-                                <a href="{{ MODULE_URL }}reportspam/{{ item.getId }}" data-title="{{ item.getName }}" ><i class="text-light-blue fa fa-close"> Báo Spam</i></a>
+                                <a class="btn btn-default" href="{{ MODULE_URL }}reportspam/{{ item.getId }}" title="Báo spam"><i class="fa fa-warning"></i></a>
                             {% endif %}
-                        </td>
-                        <td>
-                            <a data-url="{{ MODULE_URL }}delete/{{ item.getId }}" data-title="{{ item.getName }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
+                            <a class="btn btn-danger" data-url="{{ MODULE_URL }}delete/{{ item.getId }}" data-title="{{ item.getName }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="fa fa-close"></i></a>
                         </td>
                     </tr>
                 {% endfor %}

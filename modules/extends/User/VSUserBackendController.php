@@ -518,7 +518,7 @@ class VSUserBackendController extends VSControllerBackend
     /**
      * Rendering index page.
      */
-    public function index()
+    public function all()
     {
         $filters           = $this->request->get();
         $filters['paging'] = true;
@@ -530,10 +530,10 @@ class VSUserBackendController extends VSControllerBackend
             $hasCoinFilters = true;
         }
 
-        $this->view->make(array(
+        $this->view->render('User/all',[
             'items'          => $users,
             'hasCoinFilters' => $hasCoinFilters,
             'exportVars'     => VSURL::serialize(VSArray::removeKeys($filters, ['vs', 'page'])),
-        ));
+        ]);
     }
 }

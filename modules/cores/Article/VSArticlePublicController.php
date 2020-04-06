@@ -65,13 +65,21 @@ class VSArticlePublicController extends VSControllerPublic
             $articles = $this->model->virtualFilters($virtuals)->getRecent($rssLimit, false, [], false);
         }
 
+        foreach($articles as $article) {
+            $article->setIntro(VSString::safeTruncate(
+                VSString::replaceHiddenLinebreak(
+                    VSString::stripTags($article->getIntro())
+                ), 320, ''
+            ));
+        }
+        
         VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
 
         $this->view->setMetaDescription($this->lang->t('home_meta_description', 'Viet Solution CMS'));
 
-        $this->view->pureRender('Article/rss', array(
+        $this->view->pureRender('Article/rss', [
             'articles' => $articles,
-        ));
+        ]);
     }
 
     /**
@@ -302,7 +310,6 @@ class VSArticlePublicController extends VSControllerPublic
      */
     public function category()
     {
-
         try {
             $categoryId = intval($this->request->vs(2));
             $category   = $this->modelCategory->getItem($categoryId);
@@ -580,13 +587,13 @@ class VSArticlePublicController extends VSControllerPublic
                 $modelReview->loadByObject($article);
             }
 
-            $vars = array(
+            $vars = [
                 'article'              => $article,
                 'sameCategoryArticles' => $sameCategoryArticles,
                 'recentArticles'       => $recentArticles,
                 'newerArticles'        => $newerArticles,
                 'olderArticles'        => $olderArticles,
-            );
+            ];
 
             VSFileHandler::requestFeatured('Article', VSArray::keys($this->model->getItems()))->request('Article', $article->getId());
 
@@ -599,7 +606,11 @@ class VSArticlePublicController extends VSControllerPublic
             $metaDescription = $article->getDescription();
             // If user not input meta description, get article introduction
             if (empty($metaDescription)) {
-                $metaDescription = $article->getIntro();
+                $metaDescription = VSString::safeTruncate(
+                    VSString::replaceHiddenLinebreak(
+                        VSString::stripTags($article->getIntro())
+                    ), 320, ''
+                );
             }
 
             // If user also not input introduction, cut it from the beginning of content

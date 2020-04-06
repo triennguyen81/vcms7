@@ -1328,7 +1328,7 @@ class VSInstallerData
 
         }
 
-        $indexCol = '`' . implode('` ASC, `', $indexColumns) . '` ASC';
+        $indexCol = '`' . implode('` , `', $indexColumns) . '` ';
         $sqlIndex .= ' INDEX `' . $this->__indexs[$table]['name'][$indexKey] . '` (' . $indexCol . ')';
 
         return $sqlIndex;

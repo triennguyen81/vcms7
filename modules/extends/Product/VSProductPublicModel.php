@@ -329,10 +329,10 @@ class VSProductPublicModel extends VSModelPublic
             return [];
         }
 
-        $sql = 'SELECT * FROM `' . $this->_tableName . '` ' .
-        'WHERE ' . $this->_fieldPrefix . 'status > 0 ' .
-        'AND ' . $this->_fieldPrefix . 'lang=' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) . ' ' .
-        'AND ' . $this->_primaryKey . ' IN (' . VSString::implode(',', $productIds) . ') ';
+        $sql = 'SELECT * FROM ' . $this->_tableName . '
+            WHERE ' . $this->_fieldPrefix . 'status > 0
+            AND ' . $this->_fieldPrefix . 'lang=' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) . '
+            AND ' . $this->_primaryKey . ' IN (' . VSString::implode(',', $productIds) . ') ';
 
         if (isset($filters['visibility'])) {
             $sql .= 'AND ' . $this->_fieldPrefix . 'visibility IN (' . VSString::implode(',', $filters['visibility']) . ') ';
@@ -567,7 +567,7 @@ class VSProductPublicModel extends VSModelPublic
                 if (!is_int($attributeId)) {
                     // Using key
                     $attribute = $modelAttribute->getByKey($attr);
-                    if (false === $attribute) {
+                    if (null === $attribute) {
                         continue;
                     }
 

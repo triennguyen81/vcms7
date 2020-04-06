@@ -10,7 +10,8 @@
  * @since VCMS 7.0, File 1.0
  */
 
-require_once __DIR__ . DS . 'Type' . DS . 'autoload' . PHP_EXT;
+require_once __DIR__ . DS . 'Format' . DS . 'autoload' . PHP_EXT;
+require_once __DIR__ . DS . 'Type'.DS.'VSFileStorageType' . PHP_EXT;
 
 class VSFile extends VSModelBackend implements VSInterfaceLibrary
 {

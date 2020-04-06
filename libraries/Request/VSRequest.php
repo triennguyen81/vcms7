@@ -14,7 +14,7 @@ class VSRequest
 {
     private static $__instance = null;
     private static $__vs       = null;
-    private static $__vsString = "";
+    private static $__vsString = '';
     private static $__post     = null;
 
     /**
@@ -33,21 +33,21 @@ class VSRequest
      *
      * @var array
      */
-    protected static $proxies = array();
+    protected static $proxies = [];
 
     /**
      * An array of URI resolvers.
      *
      * @var array
      */
-    protected static $resolvers = array();
+    protected static $resolvers = [];
 
     /**
      * All input data for the request. Used as a cache.
      *
      * @var array
      */
-    protected static $input = array();
+    protected static $input = [];
 
     /**
      * An array of media type formats.
@@ -101,7 +101,7 @@ class VSRequest
      */
     public static function from($index = 0)
     {
-        $path = array();
+        $path = [];
         while (!empty(self::$__vs[$index])) {
             $path[] = self::$__vs[$index];
             $index++;
@@ -142,7 +142,8 @@ class VSRequest
 
     private static function __setVS()
     {
-        $vsParam = trim(self::get('vs'), "/");
+        // The question mark in vs param make some required file fail
+        $vsParam = VSString::getFirst(trim(self::get('vs'), '/'),'?');
 
         // In public
         if (!defined('VS_ADMIN') && !empty($vsParam)) {
@@ -150,11 +151,11 @@ class VSRequest
         }
 
         if (empty($vsParam)) {
-            self::$__vsString = "";
-            self::$__vs       = array();
+            self::$__vsString = '';
+            self::$__vs       = [];
         } else {
             self::$__vsString = $vsParam;
-            self::$__vs       = explode("/", $vsParam);
+            self::$__vs       = explode('/', $vsParam);
         }
     }
 
@@ -347,7 +348,7 @@ class VSRequest
         return $result;
     }
 
-    public static function setPost($key, $value = "")
+    public static function setPost($key, $value = '')
     {
         // Just make sure this function won't by pass self::post first setting value
         if (self::$__post === null) {
@@ -610,7 +611,7 @@ class VSRequest
     public static function scheme($decorated = false)
     {
         $scheme = static::secure() ? 'https' : 'http';
-        return $decorated ? "$scheme://" : $scheme;
+        return $decorated ? '$scheme://' : $scheme;
     }
 
     /**
@@ -691,7 +692,7 @@ class VSRequest
      * @param  array $resolvers Priority ordered list of URI resolvers.
      * @return array
      */
-    public static function resolvers($resolvers = array())
+    public static function resolvers($resolvers = [])
     {
         if ($resolvers || empty(static::$resolvers)) {
             static::$resolvers = $resolvers +
@@ -744,7 +745,7 @@ class VSRequest
     {
         if (count((array) $_GET)) {
             $query = http_build_query($_GET);
-            return $decorated ? "?$query" : $query;
+            return $decorated ? '?$query' : $query;
         }
     }
 
@@ -754,7 +755,7 @@ class VSRequest
      * @param  array $default The default value.
      * @return array
      */
-    public static function segments($default = array())
+    public static function segments($default = [])
     {
         return explode('/', trim(static::uri() ?: $default, '/'));
     }
@@ -789,10 +790,10 @@ class VSRequest
      */
     protected static function parse($terms, $regex)
     {
-        $result = array();
+        $result = [];
 
         foreach (array_reverse(explode(',', $terms)) as $part) {
-            if (preg_match("/{$regex}/", $part, $m)) {
+            if (preg_match('/{$regex}/', $part, $m)) {
                 $quality            = isset($m['quality']) ? $m['quality'] : 1;
                 $result[$m['term']] = $quality;
             }
@@ -1033,7 +1034,7 @@ class VSRequest
             'HTTP_FORWARDED_FOR', 'HTTP_FORWARDED',
         );
 
-        $ips = array();
+        $ips = [];
 
         if ($trusted && isset($_SERVER['HTTP_CLIENT_IP'])) {
             $ips[] = $_SERVER['HTTP_CLIENT_IP'];
@@ -1078,7 +1079,7 @@ class VSRequest
         $port = $port ?: static::server('SERVER_PORT');
 
         return $decorated ? (
-            in_array($port, array(80, 443)) ? '' : ":$port"
+            in_array($port, array(80, 443)) ? '' : ':$port'
         ) : $port;
     }
 
@@ -1100,14 +1101,14 @@ class VSRequest
             }
         } elseif (is_string($var)) {
             // expand tabs
-            $var = str_replace("\t", "    ", $var);
+            $var = str_replace('\t', '    ', $var);
 
             // prune control characters
             if ($stripControlChars) {
                 $var = preg_replace('/[[:cntrl:][:space:]]/', ' ', $var);
             }
 
-            // Ah, the joys of \"magic quotes\"!
+            // Ah, the joys of \'magic quotes\'!
             if ($stripslashes && get_magic_quotes_gpc()) {
                 $var = stripslashes($var);
             }
@@ -1116,11 +1117,11 @@ class VSRequest
         return $var;
     }
 
-    public static function rest($api = "", $data = array())
+    public static function rest($api = '', $data = [])
     {
         // Build rest url
         if (VS_REST_URL === false) {
-            throw new VSException(__METHOD__ . " - Rest URL is empty");
+            throw new VSException(__METHOD__ . ' - Rest URL is empty');
         }
 
         $url = VS_REST_URL . $api . '/';
@@ -1130,7 +1131,7 @@ class VSRequest
         return self::doPost($data, $url);
     }
 
-    public static function doPost($data, $url, $headers = array(), $options = array())
+    public static function doPost($data, $url, $headers = [], $options = [])
     {
         try {
             $response = Requests::post($url, $headers, $data, $options);
@@ -1141,7 +1142,7 @@ class VSRequest
         return $response;
     }
 
-    public static function doGet($url, $headers = array(), $options = array())
+    public static function doGet($url, $headers = [], $options = [])
     {
         try {
             $response = Requests::get($url, $headers, $options);
