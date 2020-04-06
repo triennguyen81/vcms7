@@ -74,6 +74,14 @@ class VSMarketplaceInstall extends VSInstaller implements VSInstallerInterface {
                 ->addColumn('key')->setVarchar(64)->addComment('Khóa nhận diện')
                 ->addForeignKey('seller_id', 'id', 'sellers')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addIndex('key')->unique()
+        ->addVersion('1.0.1')
+            ->dropTable('seller_api_keys')
+            ->addTable('seller_apis')->setPrimaryKey('id')->setInt()->unsigned()
+                ->addColumn('seller_id')->setInt()->unsigned()->addComment('ID seller')
+                ->addColumn('access_code')->setVarchar(8)->addComment('Mã truy cập')
+                ->addColumn('secret')->setVarchar(64)->addComment('Khóa nhận diện')
+                ->addForeignKey('seller_id', 'id', 'sellers')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addIndex('secret')->unique()
         ;
 
         parent::_init();
