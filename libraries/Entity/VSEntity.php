@@ -561,7 +561,6 @@ class VSEntity
     public function getMappingData()
     {
         $mappingData      = [];
-        $ignoreProperties = array('Id', 'UpdatedAt');
         foreach ($this->__columns as $k => $v) {
             if (in_array($v, $ignoreProperties)) {
                 continue;

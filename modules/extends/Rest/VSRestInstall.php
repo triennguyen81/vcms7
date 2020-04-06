@@ -30,7 +30,7 @@ class VSRestInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Rest');
         $this->_setDescription('Module quản lý hệ thống REST.');
         $this->_setClass($this);
-        $this->_setVersion('1.0'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.0.1'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.4'); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
         // $this->_setDependencies('Language');
@@ -86,6 +86,9 @@ class VSRestInstall extends VSInstaller implements VSInstallerInterface
                 ->addCreatedAt()
                 ->addIndex('code')
                 ->addIndex('ip_address','address','message')->fullText()
+        ->addVersion('1.0.1')
+            ->addTable('rest_logs')
+                ->modifyColumn('message')->setVarchar(2048)->addComment('Chi tiết logs')
         ;
 
         parent::_init();
