@@ -129,7 +129,7 @@ class VSCategoryModel extends VSCategory
      * @param  array   $data [description]
      * @return VSCategoryEntity
      */
-    public function edit($categoryId = 0, $data = [])
+    public function edit($categoryId = 0, $data = [], $options = [])
     {
         $parentId = intval($data['parent_id']);
         if (empty($parentId)) {

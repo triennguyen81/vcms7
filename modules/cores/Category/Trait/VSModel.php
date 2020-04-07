@@ -130,6 +130,7 @@ trait VSCategoryModelTrait
         $rootCategory->setKey('@' . $moduleName);
 
         $levels     = $this->getLevels($rootCategory->getId());
+        
         $categories = [];
         foreach ($levels as $categoryId => $category) {
             if (false === $getDisable && ($category->getStatus() == 0

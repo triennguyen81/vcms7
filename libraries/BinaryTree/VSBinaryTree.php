@@ -197,7 +197,7 @@ class VSBinaryTree extends VSModelBackend
         $descendants = [];
         foreach ($data as $row) {
             // Need to use entity init to prevent caching with level 0
-            $descendant                        = clone $this->_entity->init($row);
+            $descendant                        = $this->parseEntity($row);
             $descendants[$descendant->getId()] = $descendant;
         }
 
