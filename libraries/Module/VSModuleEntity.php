@@ -85,7 +85,8 @@ class VSModuleEntity extends VSEntity
 
             $currentVersion = VSVersion::create($this->getVersion());
             $installerVersion = VSVersion::create($installer->getVersion());
-            if ($installerVersion->isEarlier($currentVersion)) {
+            if ($installerVersion->isEarlier($currentVersion)
+            || $installerVersion->isEqual($currentVersion)) {
                 $resultSource = true;
             }
         }

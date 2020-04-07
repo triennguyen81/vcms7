@@ -31,18 +31,25 @@ class VSVersion {
         return $this->__major;
     }
 
+    public function isEqual(VSVersion $version) {
+        return $this->major() == $version->major()
+            && $this->minor() == $version->minor()
+            && $this->maintenance() == $version->maintenance()
+            && $this->build() == $version->build();
+    }
+
     /**
      * Check is this verion is later than other.
      * @param  VSVersion $version
      * @return boolean
      */
     public function isLater(VSVersion $version) {
-        if($this->major() < $version->major()) return false;
-        if($this->minor() < $version->minor()) return false;
-        if($this->maintenance() < $version->maintenance()) return false;
-        if($this->build() < $version->build()) return false;
+        if($this->major() > $version->major()) return true;
+        if($this->minor() > $version->minor()) return true;
+        if($this->maintenance() > $version->maintenance()) return true;
+        if($this->build() > $version->build()) return true;
 
-        return true;
+        return false;
     }
     /**
      * Check if this version is earlier than other.
@@ -50,12 +57,12 @@ class VSVersion {
      * @return boolean
      */
     public function isEarlier(VSVersion $version) {
-        if($this->major() > $version->major()) return false;
-        if($this->minor() > $version->minor()) return false;
-        if($this->maintenance() > $version->maintenance()) return false;
-        if($this->build() > $version->build()) return false;
+        if($this->major() < $version->major()) return true;
+        if($this->minor() < $version->minor()) return true;
+        if($this->maintenance() < $version->maintenance()) return true;
+        if($this->build() < $version->build()) return true;
 
-        return true;
+        return false;
     }
 
     public function string() {
