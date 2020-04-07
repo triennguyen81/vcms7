@@ -16,6 +16,7 @@ class VSOrderItemEntity extends VSEntity
     private $__product = null;
     private $__items   = [];
 
+    
     /**
      * Store note object
      * @var VSCartItemDiscountNote
