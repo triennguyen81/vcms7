@@ -32,7 +32,7 @@ class VSLanguage extends VSModelBackend
      */
     private $__language = null;
 
-    private $_langItemModel = null;
+    public $modelItem = null;
 
     /**
      * Get page language item.
@@ -85,7 +85,7 @@ class VSLanguage extends VSModelBackend
     {
         if(empty($code)) return false;
 
-        $data = $this->get([], [
+        $data = $this->first([], [
             $this->_fieldPrefix . 'code' => $code
         ]);
 
@@ -93,7 +93,7 @@ class VSLanguage extends VSModelBackend
             return null;
         }
 
-        return $this->parseEntity(VSArray::first($data));
+        return $this->parseEntity($data);
     }
 
     /**
@@ -153,16 +153,16 @@ class VSLanguage extends VSModelBackend
 
         $this->__langPath = $this->getPath($this->__langCode, $this->__langType);
         // Load language item model
-        $this->_itemModel = new VSLanguageItem();
+        $this->modelItem = new VSLanguageItem();
 
         // Setting language path for language item
-        $this->_itemModel->setLangPath($this->__langPath);
+        $this->modelItem->setLangPath($this->__langPath);
         // Getting language by code
         $this->__language = $this->getByCode($this->__langCode);
         // Set language id for language item to pull data later
-        $this->_itemModel->setLanguageId($this->__language->getId());
+        $this->modelItem->setLanguageId($this->__language->getId());
         // Set language type for language item to pull data later
-        $this->_itemModel->setLangType($this->__langType);
+        $this->modelItem->setLangType($this->__langType);
     }
 
     /**
@@ -181,7 +181,7 @@ class VSLanguage extends VSModelBackend
      */
     public function removeItem($key)
     {
-        return $this->_itemModel->removeKey($key);
+        return $this->modelItem->removeKey($key);
     }
 
     /**
@@ -192,11 +192,11 @@ class VSLanguage extends VSModelBackend
      */
     public function t($key = '', $defaultValue = '')
     {
-        if (empty($this->_itemModel)) {
+        if (empty($this->modelItem)) {
             throw new VSException(__METHOD__ . ' - Language item model isn\'t loaded');
         }
 
-        $text = $this->_itemModel->getText($key, $defaultValue);
+        $text = $this->modelItem->getText($key, $defaultValue);
 
         $admin = VSAdmin::getAuthenticated();
         if(null !== $admin && $admin->mode() == 'language'
@@ -210,7 +210,7 @@ class VSLanguage extends VSModelBackend
         if (empty($key)) {
             throw new VSException(__METHOD__ . ' - Key must be specified to set language item');
         }
-        return $this->_itemModel->set($key, $value);
+        return $this->modelItem->set($key, $value);
     }
 
     /**

@@ -118,10 +118,9 @@ class VSModelBackend extends VSModel
 
         }
 
-        $this->_entity->init($data, $this->_fieldPrefix);
+        $entity = clone $this->_entity->init($data, $this->_fieldPrefix);
 
-
-        $itemId = $this->insert($this->_entity->getMappingData());
+        $itemId = $this->insert($entity->getMappingData());
         if (false === $itemId) {
             throw new VSException(
                 'Có lỗi xảy ra trong quá trình thêm dữ liệu cho đối tượng: %s',
@@ -129,7 +128,7 @@ class VSModelBackend extends VSModel
             );
         }
 
-        $this->_entity->setId($itemId);
+        $entity->setId($itemId);
 
         // Processing categories
         if (isset($data[$this->_fieldPrefix . 'categories']) && !empty($data[$this->_fieldPrefix . 'categories'])) {
@@ -137,18 +136,18 @@ class VSModelBackend extends VSModel
             $modelCategoryObject = VSModel::load($modelCategory, 'Object');
 
             $categoryIds = $data[$this->_fieldPrefix . 'categories'];
-            $this->_entity->addParentIds($categoryIds);
-            $modelCategoryObject->addItems($categoryIds, $this->_entity);
+            $entity->addParentIds($categoryIds);
+            $modelCategoryObject->addItems($categoryIds, $entity);
         }
 
         if ($options['add_file'] && !empty($data['files'])) {
             $modelFile = VSModel::load('File');
-            $modelFile->addData($this->_entity, $data['files']);
+            $modelFile->addData($entity, $data['files']);
         }
 
         $this->__saveAttribute($itemId, $data);
         // Cache added item
-        $this->_items[$itemId] = $this->_entity;
+        $this->_items[$itemId] = $entity;
         
         return intval($itemId);
     }

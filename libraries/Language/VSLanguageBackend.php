@@ -62,7 +62,7 @@ class VSLanguageBackend extends VSLanguage
         }
         // Initialize application language
         $this->_setLangCode($languageCode);
-        $this->_setLangType("admin");
+        $this->_setLangType('admin');
         $this->_init();
 
         // Init content language

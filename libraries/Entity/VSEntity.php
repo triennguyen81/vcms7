@@ -82,6 +82,10 @@ class VSEntity
      * @var VSLanguage
      */
     private $lang = null;
+
+    public function __clone() {
+        $this->setId(null);
+    }
     /**
      * Get magic method.
      * @param  string $name - Name of inaccessible property.
@@ -558,15 +562,13 @@ class VSEntity
      * Fill values from entity's properties to fields of database. Usually using for preparing data to insert, update to database.
      * @return array of data match with fields in table data that this entity mapped.
      */
-    public function getMappingData($ignoreProtectField = true)
+    public function getMappingData()
     {
         $mappingData      = [];
-        $ignoreProperties = ['Id', 'UpdatedAt'];
-        if($ignoreProtectField) $ignoreProperties = [];
 
         foreach ($this->__columns as $k => $v) {
             if (in_array($v, $ignoreProperties)) {
-                continue;
+                continueclone;
             }
 
             // Identify the declared property in child class

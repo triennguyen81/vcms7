@@ -213,34 +213,6 @@ class VSModel
     }
 
     /**
-     * Parse dataset to entities.
-     * @param  array  $data - List of dataset.
-     * @return array       - List of VSEntity
-     */
-    public function parseEntities($data = [])
-    {
-        if (empty($data)) {
-            return [];
-        }
-
-        $objects = [];
-        foreach ($data as $row) {
-            if (isset($this->_items[$row[$this->_fieldPrefix . 'id']])) {
-                $object = $this->_items[$row[$this->_fieldPrefix . 'id']];
-            } else {
-                $this->_entity->setId(null);
-                $object = clone $this->_entity->init($row);
-            }
-
-            $objects[$object->getId()] = $object;
-        }
-
-        $this->_items += $objects;
-
-        return $objects;
-    }
-
-    /**
      * get items by lits id
      * @param  array   $ids      array of item id
      * @param  integer $pageSize number of records in each page, if this value equal zero then return all item (not paging)
@@ -297,14 +269,14 @@ class VSModel
             return $this->_items[$itemId];
         }
 
-        $data = $this->get([], [ $this->_primaryKey => $itemId ]);
+        $data = $this->first([], [ $this->_primaryKey => $itemId ]);
         if (empty($data)) {
             $key     = $this->_entity->getModuleName() . '_item_not_exist';
             $message = 'Không tìm thấy đối tượng ' . $this->_entity->getModuleName() . ' với id được cung cấp';
             throw new VSException($message, $key);
         }
 
-        $item = clone $this->_entity->init(current($data));
+        $item = $this->parseEntity($data);
 
         if ($this->_useCategory) {
             $modelCategory = VSModel::load('Category');
@@ -353,13 +325,14 @@ class VSModel
      */
     public function parseEntity($data = [], $fieldPrefix = '')
     {
+        // Loading cache entity first
         if (isset($data[$this->_fieldPrefix . 'id']) && isset($this->_items[$data[$this->_fieldPrefix . 'id']])) {
             $item = $this->_items[$data[$this->_fieldPrefix . 'id']];
         } else {
             // Reset entity
-            $this->_entity->setId(null);
-
             $item                         = clone $this->_entity->init($data, $fieldPrefix);
+            if(!empty($itemId = $data[$this->_fieldPrefix.'id'])) $item->setId($itemId);
+
             $this->_items[$item->getId()] = $item;
 
         }
@@ -370,6 +343,26 @@ class VSModel
         }
 
         return $item;
+    }
+
+    /**
+     * Parse dataset to entities.
+     * @param  array  $data - List of dataset.
+     * @return array       - List of VSEntity
+     */
+    public function parseEntities($data = [])
+    {
+        if (empty($data)) {
+            return [];
+        }
+
+        $objects = [];
+        foreach ($data as $row) {
+            $entity = $this->parseEntity($row);
+            $objects[$entity->getId()] = $entity;
+        }
+
+        return $objects;
     }
 
     /**

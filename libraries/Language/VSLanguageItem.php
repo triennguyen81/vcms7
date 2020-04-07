@@ -134,8 +134,8 @@ class VSLanguageItem extends VSModelBackend
         // Set all items to array
         $items = array();
         if (!empty($langItemsData)) {
-            foreach ($langItemsData as $langItemData) {
-                $langItem                   = clone $this->_entity->init($langItemData);
+            foreach ($langItemsData as $langdataItem) {
+                $langItem                   = clone $this->_entity->init($langdataItem);
                 $items[$langItem->getKey()] = $langItem;
             }
             $this->_items = array_merge($items, $this->_items);
@@ -208,18 +208,18 @@ class VSLanguageItem extends VSModelBackend
             throw new VSException(__METHOD__ . ' - Language item key, type, language id must be specified to get it');
         }
 
-        $langItemData = $this->get(array(), array(
+        $langdataItem = $this->get(array(), array(
             $this->_fieldPrefix . 'key'          => $langItemKey,
             $this->_fieldPrefix . 'type'         => self::TYPE[$langItemType],
             $this->_fieldPrefix . 'languages_id' => $languageId,
         ));
 
-        if (empty($langItemData)) {
+        if (empty($langdataItem)) {
             VSDebug::logError(__CLASS__ . '::' . __FUNCTION__ . ' - There is no item with specified id');
             return false;
         }
 
-        $langItem                          = $this->_entity->init(current($langItemData));
+        $langItem                          = $this->_entity->init(current($langdataItem));
         $this->_items[$langItem->getKey()] = $langItem;
 
         return $langItem;
@@ -254,7 +254,7 @@ class VSLanguageItem extends VSModelBackend
         // First processing the database
         // If this item not existed, insert it
         if (empty($langItem)) {
-            $itemData = array(
+            $dataItem = array(
                 'languages_id' => $languageId,
                 'group'        => $langGroup,
                 'type'         => self::TYPE[$langType],
@@ -262,7 +262,7 @@ class VSLanguageItem extends VSModelBackend
                 'value'        => $value,
             );
 
-            $langItemId = $this->add($itemData);
+            $langItemId = $this->add($dataItem);
 
             if (empty($langItemId)) {
                 throw new VSException(
