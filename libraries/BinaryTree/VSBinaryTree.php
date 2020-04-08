@@ -189,10 +189,10 @@ class VSBinaryTree extends VSModelBackend
         }
 
         // Now getting all children of root
-        $data = $this->query('SELECT * FROM ' . $this->_tableName .
-            ' WHERE ' . $this->_fieldPrefix . 'left > ' . $node->getLeft() .
-            ' AND ' . $this->_fieldPrefix . 'left < ' . $node->getRight() .
-            ' ORDER BY ' . $this->_fieldPrefix . 'left');
+        $data = $this->query('SELECT * FROM ' . $this->_tableName .'
+            WHERE ' . $this->_fieldPrefix . 'left > ' . $node->getLeft() .'
+            AND ' . $this->_fieldPrefix . 'left < ' . $node->getRight() .'
+            ORDER BY ' . $this->_fieldPrefix . 'left');
 
         $descendants = [];
         foreach ($data as $row) {
@@ -285,10 +285,10 @@ class VSBinaryTree extends VSModelBackend
             return [];
         }
 
-        $data = $this->get([], array(
+        $data = $this->get([], [
             $this->_fieldPrefix . 'left <='           => $node->getLeft(),
             'AND ' . $this->_fieldPrefix . 'right >=' => $node->getRight(),
-        ),
+        ],
             'ORDER BY ' . $this->_fieldPrefix . 'left'
         );
 
@@ -575,15 +575,18 @@ class VSBinaryTree extends VSModelBackend
         $data         = $this->__protectFields($data);
         $dataTreeItem = VSArray::merge($dataTreeItem, $data);
 
-        $this->_entity->init($dataTreeItem, $this->_fieldPrefix);
-        $itemId = $this->insert($this->_entity->getMappingData());
+        $entity = clone $this->_entity;
+        $entity->init($dataTreeItem, $this->_fieldPrefix);
+        
+        $itemId = $this->insert($entity->getMappingData());
         if (false === $itemId) {
             throw new VSException(__METHOD__ . ' - There were an error while inserting new node');
         }
 
         // Build item with full data to tree
-        $dataTreeItem = $this->first([], [$this->_primaryKey => $itemId]);
-        $child        = $this->parseEntity($dataTreeItem);
+        $entity->setId($itemId);
+        $this->_items[$entity->getId()] = $entity;
+
         // Update left & right of neccessary nodes
         $this->__updateLeftRightForNewNode($parentRight, $itemId);
 
@@ -598,7 +601,7 @@ class VSBinaryTree extends VSModelBackend
             }
         }
 
-        return $child;
+        return $entity;
     }
 
     /**

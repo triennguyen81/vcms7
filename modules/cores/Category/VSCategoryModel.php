@@ -103,7 +103,7 @@ class VSCategoryModel extends VSCategory
         $attributeModel->addObjectValues($item, null, $attributeValues);
     }
 
-    public function add($data = [], $addPath = true)
+    public function add($data = [], $options = [])
     {
         // If parent id is empty
         if (empty($data['parent_id'])) {
