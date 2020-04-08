@@ -45,9 +45,9 @@ class VSFileType extends VSModelBackend
                 $this->_primaryKey,
                 $this->_fieldPrefix . 'extension',
                 $this->_fieldPrefix . 'icon',
-            ), array(), 'ORDER BY '.$this->_fieldPrefix.'name'
+            ), [], 'ORDER BY '.$this->_fieldPrefix.'name'
         );
-        $data = array();
+        $data = [];
 
         foreach ($list as $k => $v) {
             $data[$v[$this->_fieldPrefix . 'extension']] = clone $this->_entity->init($v);
@@ -65,14 +65,14 @@ class VSFileType extends VSModelBackend
     public static function getByExtension($extension = '')
     {
         if (empty($extension)) {
-            return false;
+            return null;
         }
 
         $type = self::getInstance();
         if(isset($type->__extensions[$extension])) return $type->__extensions[$extension];
 
-        $data = $type->first(array(),
-            array($type->_fieldPrefix.'extension' => $extension)
+        $data = $type->first([],
+            [$type->_fieldPrefix.'extension' => $extension]
         );
 
         if(empty($data)) return false;

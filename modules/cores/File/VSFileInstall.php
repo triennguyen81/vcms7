@@ -33,7 +33,7 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('File');
         $this->_setDescription('Chức năng quản lý file & folder trong VCMS');
         $this->_setClass($this);
-        $this->_setVersion('2.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('2.2'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         $this->_setDependencies(['Admin', 'Category']);
         parent::__construct();
@@ -223,10 +223,11 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
                     ->addColumn('user_id')->setInt()->unsigned()->notNull()->addComment('Id user')
                     ->addColumn('folder_id')->setInt()->unsigned()->notNull()->addComment('Id folder')
                     ->addForeignKey('folder_id', 'id', 'file_folders')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-            // ->addVersion('2.1.1')
-            //     ->addTable('file_url')->setPrimaryKey('id')->setInt()->unsigned()
-            //         ->addColumn('file_id')->setPrimaryKey('id')->setInt()->unsigned()->addComment('Id file')
-            //         ->addColumn('url')->setVarchar(1024)->notNull()->addComment('URL file')
+            ->addVersion('2.2')
+                ->addTable('file_url')->setPrimaryKey('id')->setInt()->unsigned()
+                    ->addColumn('file_id')->setInt()->unsigned()->addComment('Id file')
+                    ->addColumn('url')->setVarchar(1024)->notNull()->addComment('URL file')
+                ->addIndex('file_id')->unique()
 
         ;
         parent::_init();

@@ -19,6 +19,9 @@ class VSFileModel extends VSFile
     protected $_tableType = TABLE_PREFIX . 'file_types';
     protected $_prefixType = 'file_types_';
 
+    protected $_tableUrl = TABLE_PREFIX.'file_url';
+    protected $_prefixUrl = 'file_url_';
+
     public $modelType = null;
     public $modelData = null;
 
@@ -106,6 +109,8 @@ class VSFileModel extends VSFile
         $sql = 'SELECT * FROM ' . $this->_tableName . ' f
             LEFT JOIN ' . $this->_tableData . ' fd
                 ON fd.' . $this->_prefixData . 'file_id = f.' . $this->_primaryKey . '
+            LEFT JOIN '.$this->_tableUrl.' fu
+                ON fu.'.$this->_prefixUrl.'file_id =  f.' . $this->_primaryKey . '
             WHERE fd.' . $this->_prefixData . 'object_type = ' . $this->doQuote($object) . '
             AND fd.' . $this->_prefixData . 'object_id IN (' . VSString::implode(',', VSArray::parseInt($objectIds)) . ')
             AND fd.' . $this->_prefixData . 'featured = 1';
@@ -555,7 +560,16 @@ class VSFileModel extends VSFile
 
         $data['owner_id'] = $this->_getCreatorId();
 
-        return parent::add($data);
+        $fileId = parent::add($data);
+        if($data['storage_type'] == VSFileStorageType::EXTERNAL) {
+            $modelUrl = VSModel::load($this, 'Url');
+            $modelUrl->add([
+                'file_id' => $fileId,
+                'url' => $data['url']
+            ]);
+        }
+
+        return $fileId;
     }
 
     /**

@@ -46,18 +46,23 @@ class VSGoogleCloudStorage
      */
     private function __initAPI()
     {
-        $keyFilePath = VS_CONFIG_PATH . 'site' . DS . 'google.cloud.storage.json';
-        $this->__keyFile = VSJson::decodeFile($keyFilePath);
-        $this->__projectId = VSSetting::s('google_cloud_project_id', '');
-        $this->__bucketName = VSSetting::s('google_cloud_bucket_name', '');
-        $this->__rootFolderName = VSSetting::s('google_cloud_root_folder_name', '');
+        try {
+            $keyFilePath = VS_CONFIG_PATH . 'site' . DS . 'google.cloud.storage.json';
+            $this->__keyFile = VSJson::decodeFile($keyFilePath);
+            $this->__projectId = VSSetting::s('google_cloud_project_id', '');
+            $this->__bucketName = VSSetting::s('google_cloud_bucket_name', '');
+            $this->__rootFolderName = VSSetting::s('google_cloud_root_folder_name', '');
 
-        $this->__storage = new StorageClient([
-            'keyFile' => $this->__keyFile,
-            'projectId' => $this->__projectId,
-        ]);
+            $this->__storage = new StorageClient([
+                'keyFile' => $this->__keyFile,
+                'projectId' => $this->__projectId,
+            ]);
 
-        $this->__bucket = $this->__storage->bucket($this->__bucketName);
+            $this->__bucket = $this->__storage->bucket($this->__bucketName);
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+        }
     }
 
     public static function getURL()
