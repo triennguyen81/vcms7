@@ -607,7 +607,7 @@ class VSProductModel extends VSModelBackend
     public function add($data = [], $options = [])
     {
         // Auto set language with admin's current content language selection
-        $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+        if(empty($data['lang'])) $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
 
         // Product type switching
         if (isset($data['has_weight'])) {

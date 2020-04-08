@@ -20,7 +20,7 @@ class VSMarketplaceProductModel extends VSProductModel
 
     public $modelOwner = null;
 
-    public $user = null;
+    public $seller = null;
 
     /**
      * Get list of products by specified configuration of attributes and not added to parent product.
@@ -40,7 +40,7 @@ class VSMarketplaceProductModel extends VSProductModel
                 ON ao.'.$prefixAttributeObject.'object_id = p.'.$this->_primaryKey.'
             RIGHT JOIN '.$this->_tableOwner.' po
                 ON po.'.$this->_prefixOwner.'product_id = p.'.$this->_primaryKey.'
-            WHERE po.'.$this->_prefixOwner.'seller_id = '.$this->user->getId().'
+            WHERE po.'.$this->_prefixOwner.'seller_id = '.$this->seller->getId().'
                 AND po.'.$this->_prefixOwner.'type = 1
                 AND ao.'.$prefixAttributeObject.'attribute_id IN ('.VSString::implode(',', $attributeIds).')
                 AND ao.'.$prefixAttributeObject.'object_type = '.$this->doQuote('ProductUser').'

@@ -34,4 +34,15 @@ class VSProductType
         self::GROUPED      => 'grouped',
         self::BUNDLE       => 'bundle'
     ];
+
+    /**
+     * For parsing from key to value
+     */
+    const VALUE = [
+        'simple' => self::SIMPLE,
+        'virtual' => self::VIRTUAL,
+        'configurable' => self::CONFIGURABLE,
+        'grouped' => self::GROUPED,
+        'bundle' => self::BUNDLE
+    ];
 }
