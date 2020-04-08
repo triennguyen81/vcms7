@@ -81,7 +81,7 @@ class VSAttributeGroupModel extends VSModelBackend
      * @return [type]               [description]
      * @author BabyWolf (Tony Nguyen)
      */
-    public function loadForAttribute(VSAttributeEntity $attribute)
+    public function loadByAttribute(VSAttributeEntity $attribute)
     {
         // Loading group
         $sql = 'SELECT g.* FROM ' . $this->_tableAttributeGroup . ' ag ' .
@@ -218,20 +218,15 @@ class VSAttributeGroupModel extends VSModelBackend
 
     public function getAll()
     {
-        $list = $this->get([], [
+        $data = $this->get([], [
             $this->_fieldPrefix . 'parent_id' => 0,
         ],
             'ORDER BY ' . $this->_primaryKey . ' DESC'
         );
 
-        $data = [];
-
-        foreach ($list as $k => $v) {
-            $item                 = clone $this->_entity->init($v);
-            $data[$item->getId()] = $this->_items[$item->getId()] = $item;
-        }
-
-        return $data;
+        if(empty($data)) return [];
+        
+        return $this->parseEntities($data);
     }
 
     public function getByModule($object = '')

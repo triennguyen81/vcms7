@@ -21,11 +21,22 @@ class VSAttributeModel extends VSModelBackend
     protected $_primaryKey  = 'attributes_id';
     protected $_fieldPrefix = 'attributes_';
 
+    public $modelGroup;
+    public $modelItem;
+    
     public function __construct()
     {
         parent::__construct();
         $this->_entity    = VSEntity::getInstance()->load($this);
-        $this->modelItem = VSModel::load($this, 'VSAttributeItemModel');
+        $this->modelGroup = VSModel::load($this, 'Group');
+        $this->modelItem = VSModel::load($this, 'Item');
+    }
+
+    public function getItem($attributeId = 0, $reload = false) {
+        $attribute = parent::getItem($attributeId, $reload);
+        $this->modelGroup->loadByAttribute($attribute);
+
+        return $attribute;
     }
 
     /**
