@@ -143,9 +143,11 @@ class VSAttributeModel extends VSModelBackend
 
         $this->addGroups($attributeId, $data['groups']);
         // Add option to attribute
-        $this->modelItem->add($attributeId, $data);
+        if(!empty($data['items'])) {
+            $this->modelItem->addToAttribute($attributeId, $data['items']);
+        }
 
-        $this->end();
+        return $attributeId;
     }
 
     /**
@@ -159,13 +161,13 @@ class VSAttributeModel extends VSModelBackend
             return;
         }
 
-        $data = array(
+        $data = [
             'attribute_id' => intval($attributeId),
-        );
+        ];
 
         $arrValues = $arrBind = [];
-        foreach ($groupIds as $id) {
-            $data['group_id'] = $id;
+        foreach ($groupIds as $groupId) {
+            $data['group_id'] = $groupId;
 
             $arrValues = array_merge(array_values($data), $arrValues);
             $arrBind[] = '(?,?)';
@@ -176,8 +178,7 @@ class VSAttributeModel extends VSModelBackend
         'VALUES ' . implode(',', $arrBind);
 
         $result = $this->query($insertSql, $arrValues);
-        if ($result === false) {
-            $this->back();
+        if(false === $result) {
             throw new VSException(__METHOD__ . ' - Error while adding attribute to groups');
         }
 
@@ -215,20 +216,16 @@ class VSAttributeModel extends VSModelBackend
     public function getByKey($key = '')
     {
         if (empty($key)) {
-            return false;
+            return null;
         }
 
-        $result = $this->first([],
-            array(
+        $data = $this->first([], [
                 $this->_fieldPrefix . 'key' => $key,
-            )
-        );
+        ]);
+        
+        if(empty($data)) return null;
 
-        if ($result) {
-            return clone $this->_entity->init($result);
-        }
-
-        return false;
+        return $this->parseEntity($data);
     }
 
     /**

@@ -226,9 +226,9 @@ class VSAttributeBackendController extends VSControllerBackend
             'title' => 'sanitize_string',
         ));
 
-        $data = $this->validate->run($this->request->post(), array(
+        $data = $this->validate->run($this->request->post(), [
             'title' => 'required',
-        ), false);
+        ], false);
 
         $errors = $this->validate->getErrors($this);
 

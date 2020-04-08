@@ -26,7 +26,7 @@ class VSAttributeType {
     const DOC = 45;
     const VIDEO = 50;
 
-    const TYPE = array(
+    const TYPE = [
         self::TEXT => 'Văn bản',
         self::NUMBER => 'Số',
         self::TEXTAREA => 'Đoạn văn bản',
@@ -41,9 +41,27 @@ class VSAttributeType {
         // self::IMAGE_LABEL => 'Nhãn hình ảnh',
         self::DOC => 'Tài liệu',
         self::VIDEO => 'Video'
-    );
+    ];
 
     const HAS_ITEM = [self::DROPDOWN, self::COLOR, self::IMAGE];
+
+    /**
+     * For parsing from key to value
+     */
+    const VALUE = [
+        'text' => self::TEXT,
+        'text_swatch' => self::DROPDOWN,
+        'color_swatch' => self::COLOR,
+        'number' => self::NUMBER,
+        'textarea' => self::TEXTAREA,
+        'rte' => self::RTE,
+        'yesno' => self::YESNO,
+        'dropdown' => self::DROPDOWN,
+        'color' => self::COLOR,
+        'image' => self::IMAGE,
+        'image_swatch' => self::IMAGE
+    ];
+
     /**
      * GetInstance
      * @return $__instance

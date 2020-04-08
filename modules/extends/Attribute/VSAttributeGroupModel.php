@@ -28,10 +28,26 @@ class VSAttributeGroupModel extends VSModelBackend
      */
     private $__objects = [];
 
-    public function __construct()
-    {
-        parent::__construct();
-        $this->_entity = VSEntity::getInstance()->load($this, 'VSAttributeGroupEntity');
+    /**
+     * Store retrieved attribute group already loaded by keys.
+     * @var array
+     */
+    private $__keys = [];
+
+    /**
+     * Get a group by key
+     *
+     * @param string $key
+     * @return VSAttributeGroupEntity|null
+     */
+    public function getByKey($key = ''):?VSAttributeGroupEntity {
+        $data = $this->first([], [
+            $this->_fieldPrefix.'key' => $key
+        ]);
+
+        if(empty($data)) return null;
+
+        return $this->parseEntity($data);
     }
 
     public function unplug($groupId = 0, $objectType = '', $objectId = 0):bool
@@ -157,8 +173,6 @@ class VSAttributeGroupModel extends VSModelBackend
             throw new VSException(__METHOD__ . ' - Data is empty');
         }
 
-        $this->start();
-
         $groupId = parent::add($data);
         $this->__addChildGroups($groupId, $data);
 
@@ -169,10 +183,8 @@ class VSAttributeGroupModel extends VSModelBackend
 
         if (isset($data['modules'])) {
             $moduleClasses = $data['modules'];
-            $this->addModules($groupId, $moduleClasses);
+            $this->addModulestarts($groupId, $moduleClasses);
         }
-
-        $this->end();
 
         return $groupId;
     }
@@ -206,9 +218,9 @@ class VSAttributeGroupModel extends VSModelBackend
 
     public function getAll()
     {
-        $list = $this->get([], array(
+        $list = $this->get([], [
             $this->_fieldPrefix . 'parent_id' => 0,
-        ),
+        ],
             'ORDER BY ' . $this->_primaryKey . ' DESC'
         );
 
@@ -457,29 +469,17 @@ class VSAttributeGroupModel extends VSModelBackend
         $moduleName = VSModule::parseName($object);
         $objectId   = intval($objectId);
 
-        // if ($objectEdited = $this->getByObject($object, $objectId)) {
-        //     return $this->update(
-        //         [$this->_prefixObject . 'group_id' => $groupId],
-        //         array(
-        //             $this->_prefixObject . 'object_type' => $moduleName,
-        //             $this->_prefixObject . 'object_id'   => $objectId,
-        //         ),
-        //         '', $this->_tableObject
-        //     );
-        // }
-
-        $data = array(
+        $data = [
             $this->_prefixObject . 'object_type' => $moduleName,
             $this->_prefixObject . 'object_id'   => $objectId,
             $this->_prefixObject . 'group_id'    => $groupId,
-        );
+        ];
 
         $id = $this->insert($data, $this->_tableObject);
         if ($id === false) {
             throw new VSException(__METHOD__ . ' - Add group to object error');
         }
 
-        // return $this->getItem($groupId);
         return true;
     }
 
@@ -553,5 +553,11 @@ class VSAttributeGroupModel extends VSModelBackend
             $data[$this->_prefixObject . 'object_type'] = $class;
             $this->insert($data, $this->_tableObject);
         }
+    }
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->_entity = VSEntity::getInstance()->load($this, 'VSAttributeGroupEntity');
     }
 }
