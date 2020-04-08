@@ -23,6 +23,18 @@ class VSAttributeItemModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this, 'VSAttributeItemEntity');
     }
 
+    public function getByValue(VSAttributeEntity $attribute, $value = '') {
+        if(empty($value)) return null;
+
+        $data = $this->first([], [
+            $this->_fieldPrefix.'value' => $value
+        ]);
+
+        if(empty($data)) return null;
+
+        return $this->parseEntity($data);
+    }
+
     /**
      * Load item by list of id to a list of attributes.
      * @param  array  $ids - List of id.

@@ -464,7 +464,6 @@ class VSAttributeModel extends VSModelBackend
         }
 
         if (empty($object)) {
-            $this->back();
             throw new VSException(__METHOD__ . ' - Object is empty');
         }
 
@@ -473,7 +472,6 @@ class VSAttributeModel extends VSModelBackend
         }
 
         if (empty($objectId)) {
-            $this->back();
             throw new VSException(__METHOD__ . ' - Object id is empty');
         }
 
@@ -515,7 +513,6 @@ class VSAttributeModel extends VSModelBackend
 
         $result = $this->query($insertSql, $arrValues);
         if ($result === false) {
-            $this->back();
             throw new VSException(__METHOD__ . ' - Add attribute values error');
         }
 
