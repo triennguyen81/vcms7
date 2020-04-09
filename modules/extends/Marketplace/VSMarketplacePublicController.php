@@ -212,7 +212,7 @@ class VSMarketplacePublicController extends VSControllerPublic
                 VSAlert::setSuccess(VSString::format(
                     $this->lang->t(
                         'marketplace_seller_api_create_success',
-                        'API key <b>%s</b> vừa được khởi tạo. Vì lý do bảo mật, key được mã hóa khi lưu trên database của chúng tôi, vui lòng copy để lưu lại key này.'
+                        'API key <b>%s</b> vừa được khởi tạo. Vì lý do bảo mật, key được mã hóa khi lưu trên database của chúng tôi, <b><u>vui lòng copy để lưu lại key này</u></b>.'
                     ), $secretKey
                 ));
 
