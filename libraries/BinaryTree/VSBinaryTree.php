@@ -69,7 +69,7 @@ class VSBinaryTree extends VSModelBackend
 
         // Check if root is already added in tree, just get from tree
         if (!empty($this->_items)) {
-            $root = VSArray::first($this->_items);
+            $root = VSArray::first($this->_items);ddd($dataRoot);
             if ($root->getKey() == '@' . $this->_currentLang) {
                 return $root;
             }
@@ -77,9 +77,9 @@ class VSBinaryTree extends VSModelBackend
         }
 
         // Getting root from database
-        $dataRoot = $this->get([], array(
+        $dataRoot = $this->first([], [
             $this->_fieldPrefix . $this->_keyField => '@' . $this->_currentLang,
-        ));
+        ]);
 
         // There is no root? Auto creating it
         if (empty($dataRoot)) {
@@ -88,9 +88,7 @@ class VSBinaryTree extends VSModelBackend
             return $root;
         }
 
-        $root = $this->parseEntity(VSArray::first($dataRoot));
-
-        return $root;
+        return $this->parseEntity($dataRoot);
     }
 
     /**
@@ -116,25 +114,19 @@ class VSBinaryTree extends VSModelBackend
             return $this->_items[$nodeId];
         }
 
-        $data = $this->get([], array($this->_primaryKey => $nodeId));
+        $data = $this->first([], [$this->_primaryKey => $nodeId]);
 
         // This node does not exist in the database
         if (empty($data)) {
             return false;
         }
 
-        if (false === $reload) {
-            $node = $this->parseEntity(VSArray::first($data));
-        } else {
-            $node = clone $this->_entity->init(VSArray::first($data));
-        }
+        $node = $this->parseEntity($data);
 
         // Is this one super root node?
         if ($this->_useLanguageRoot && $node->getParentId() == 0) {
             throw new VSException(__METHOD__ . ' - VCMS does not allow to get super root node');
         }
-
-        $this->_items[$nodeId] = $node;
 
         return $node;
     }
@@ -455,12 +447,9 @@ class VSBinaryTree extends VSModelBackend
         $order = 'ASC';
 
         $sOther       = 'ORDER BY ' . $this->_fieldPrefix . 'left ' . $order . ' ' . $limit;
-        $childrenData = $this->get([], array($this->_fieldPrefix . 'parent_id' => $parentNode->getId()), $sOther);
+        $dataChildren = $this->get([], [$this->_fieldPrefix . 'parent_id' => $parentNode->getId()], $sOther);
 
-        $node                         = clone $this->_entity->init(current($childrenData));
-        $this->_items[$node->getId()] = $node;
-
-        return $node;
+        return $this->parseEntity(VSArray::first($dataChildren));
     }
 
     /**
@@ -469,7 +458,7 @@ class VSBinaryTree extends VSModelBackend
      */
     private function __getSuperRoot()
     {
-        $dataSuperRoot = $this->get([], array($this->_fieldPrefix . 'parent_id' => 0));
+        $dataSuperRoot = $this->first([], [$this->_fieldPrefix . 'parent_id' => 0]);
 
         // If super root menu is not existed, just creating it
         if (empty($dataSuperRoot)) {
@@ -480,11 +469,12 @@ class VSBinaryTree extends VSModelBackend
                 $this->_fieldPrefix . $this->_keyField => '@root',
                 $this->_fieldPrefix.'title' => 'VCMS Super root'
             ];
+
             $superRootId   = $this->insert($dataSuperRoot);
-            $dataSuperRoot = $this->get([], [$this->_fieldPrefix . 'parent_id' => 0]);
+            $dataSuperRoot = $this->first([], [$this->_fieldPrefix . 'parent_id' => 0]);
         }
 
-        $superRoot = clone $this->_entity->init(current($dataSuperRoot));
+        $superRoot = $this->parseEntity($dataSuperRoot);
 
         return $superRoot;
     }
@@ -512,11 +502,9 @@ class VSBinaryTree extends VSModelBackend
         $tree[$rootId] = clone $root;
 
         foreach ($treeItemsData as $k => $v) {
-            $treeItem                 = clone $this->_entity->init($v);
+            $treeItem                 = $this->parseEntity($v);
             $tree[$treeItem->getId()] = $treeItem;
         }
-
-        $this->_items = $tree;
 
         return $tree;
     }
@@ -654,18 +642,18 @@ class VSBinaryTree extends VSModelBackend
             throw new VSException(__METHOD__ . ' - System does not allow insert after a root');
         }
 
-        $insertData              = $this->__protectFields($data);
-        $insertData['parent_id'] = $node->getParentId();
-        $insertData['left']      = $node->getRight() + 1;
-        $insertData['right']     = $node->getRight() + 2;
+        $dataInsert              = $this->__protectFields($data);
+        $dataInsert['parent_id'] = $node->getParentId();
+        $dataInsert['left']      = $node->getRight() + 1;
+        $dataInsert['right']     = $node->getRight() + 2;
 
-        $itemId = $this->add($insertData);
+        $itemId = $this->add($dataInsert);
         if (!$itemId) {
             throw new VSException(__METHOD__ . ' - there were an error while inserting new node');
         }
 
-        $dataTreeItem          = $this->get([], array($this->_primaryKey => $itemId));
-        $insertedNode          = clone $this->_entity->init(current($dataTreeItem));
+        $dataTreeItem          = $this->first([], [$this->_primaryKey => $itemId]);
+        $insertedNode          = $this->parseEntity($dataTreeItem);
         $this->_items[$itemId] = $insertedNode;
 
         // Update left & right of neccessary nodes
@@ -688,12 +676,12 @@ class VSBinaryTree extends VSModelBackend
             throw new VSException(__METHOD__ . ' - System does not allow insert before a root');
         }
 
-        $insertData              = $this->__protectFields($data);
-        $insertData['parent_id'] = $node->getParentId();
-        $insertData['left']      = $node->getLeft();
-        $insertData['right']     = $node->getLeft() + 1;
+        $dataInsert              = $this->__protectFields($data);
+        $dataInsert['parent_id'] = $node->getParentId();
+        $dataInsert['left']      = $node->getLeft();
+        $dataInsert['right']     = $node->getLeft() + 1;
 
-        $itemId = $this->add($insertData);
+        $itemId = $this->add($dataInsert);
         if (!$itemId) {
             throw new VSException(__METHOD__ . ' - there were an error while inserting new node');
         }
