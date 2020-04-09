@@ -198,7 +198,7 @@ class VSMarketplacePublicController extends VSControllerPublic
                 if(empty($apiUrl)) {
                     throw new VSException('API URL is empty');
                 }
-                
+
                 $response = VSRequest::doPost($data, $apiUrl);
 
                 $dataResponse = VSJson::decode($response->body);
@@ -225,7 +225,7 @@ class VSMarketplacePublicController extends VSControllerPublic
             }
         }
 
-        $this->view->render('Marketplace/seller/api', [
+        $this->view->render('Marketplace/Seller/api', [
             'api' => $api
         ]);
     }
