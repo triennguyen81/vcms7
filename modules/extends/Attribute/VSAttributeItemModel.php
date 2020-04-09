@@ -23,6 +23,18 @@ class VSAttributeItemModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this, 'VSAttributeItemEntity');
     }
 
+    public function getByTitle(VSAttributeEntity $attribute, $title = '') {
+        if(empty($name)) return null;
+
+        $data = $this->first([], [
+            $this->_fieldPrefix.'title' => $title
+        ]);
+
+        if(empty($data)) return null;
+
+        return $this->parseEntity($data);
+    }
+
     public function getByValue(VSAttributeEntity $attribute, $value = '') {
         if(empty($value)) return null;
 
@@ -49,21 +61,19 @@ class VSAttributeItemModel extends VSModelBackend
 
         $ids = VSArray::unique($ids);
         $sql = 'SELECT * FROM ' . $this->_tableName .' 
-            WHERE ' . $this->_primaryKey . ' IN (' . VSString::implode(',', $ids) . ')';
+            WHERE ' . $this->_primaryKey . ' IN (' . VSString::implode(',', VSArray::parseInt($ids)) . ')';
 
         $data = $this->query($sql);
 
         $items = [];
         foreach ($data as $row) {
-            $item                  = clone $this->_entity->init($row);
+            $item                  = $this->parseEntity($row);
             $items[$item->getId()] = $item;
 
             if (isset($attributes[$item->getAttributeId()])) {
                 $attributes[$item->getAttributeId()]->addItem($item);
             }
         }
-
-        $this->_items += $items;
 
         return $items;
     }
@@ -74,9 +84,8 @@ class VSAttributeItemModel extends VSModelBackend
         $data = [];
 
         foreach ($list as $v) {
-            $item                         = clone $this->_entity->init($v);
+            $item                         = $this->parseEntity($v);
             $data[$item->getId()]         = $item;
-            $this->_items[$item->getId()] = $item;
         }
 
         return $data;
@@ -99,7 +108,7 @@ class VSAttributeItemModel extends VSModelBackend
 
         $data = $this->query($sql);
         foreach ($data as $row) {
-            $item = clone $this->_entity->init($row);
+            $item = $this->parseEntity($row);
             $attributes[$item->getAttributeId()]->addItem($item);
         }
 
@@ -252,17 +261,18 @@ class VSAttributeItemModel extends VSModelBackend
         ];
 
         $arrValues = $arrBind = [];
+        $count = 0;
         foreach ($data as $key => $dataInput) {
             if(empty($dataInput['title'])) continue;
 
             $dataItem[$this->_fieldPrefix . 'title'] = VSString::trim($dataInput['title']);
             $dataItem[$this->_fieldPrefix . 'value'] = $dataInput['value'];
-            $dataItem[$this->_fieldPrefix . 'order'] = $dataInput['order'] ? $data['order'] : $count;
+            $dataItem[$this->_fieldPrefix . 'order'] = $dataInput['order'] ? $dataInput['order'] : $count;
 
             $arrValues = array_merge(array_values($dataItem), $arrValues);
             $arrBind[] = '(?,?,?,?)';
 
-            $count--;
+            $count++;
         }
 
         $insertSql = 'INSERT INTO ' . $this->_tableName . '

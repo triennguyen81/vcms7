@@ -367,12 +367,12 @@ $(document).ready(function() {
         if (type == {{ constant('VSAttributeType::IMAGE') }}) {
             attributeId += 1;
 
-            showImage = '<td><div class="thumbnail"><img id="frm_new_attr_item_' + attributeId + '" class="img-responsive"></div></td>';
+            showImage = '<td><div class="thumbnail"><img id="frm_new_attr_item_' + $itemCount + '" class="img-responsive"></div></td>';
 
             image = '<td><div class="input-group">'
-                  + '   <input name="items['+$itemCount+'][value]" id="new_attr_item_' + attributeId + '" type="text" class="form-control">'
+                  + '   <input name="items['+$itemCount+'][value]" id="new_attr_item_' + $itemCount + '" type="text" class="form-control">'
                   + '   <span class="input-group-btn">'
-                  + '       <a data-url="{{ BASE_URL }}file/browser&return=url&target=new_attr_item_' + attributeId + '&target_image=frm_new_attr_item_' + attributeId + '" class="vs-box file-btn-select btn btn-info" data-vbtype="iframe">'
+                  + '       <a data-url="{{ BASE_URL }}file/browser&return=url&target=new_attr_item_' + $itemCount + '&target_image=frm_new_attr_item_' + $itemCount + '" class="vs-box file-btn-select btn btn-info" data-vbtype="iframe">'
                   + '           <i class="fa fa-image"></i>'
                   + '       </a>'
                   + '   </span>'
