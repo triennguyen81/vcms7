@@ -46,7 +46,7 @@ class VSFileEntity extends VSEntity
 
     public function getURL($absolute = 0)
     {
-        if(VSFileStorageType::EXTERNAL) {
+        if(VSFileStorageType::EXTERNAL == $this->getStorageType()) {
             return $this->getExternalUrl();
         }
 

@@ -69,7 +69,7 @@ class VSBinaryTree extends VSModelBackend
 
         // Check if root is already added in tree, just get from tree
         if (!empty($this->_items)) {
-            $root = VSArray::first($this->_items);ddd($dataRoot);
+            $root = VSArray::first($this->_items);
             if ($root->getKey() == '@' . $this->_currentLang) {
                 return $root;
             }
