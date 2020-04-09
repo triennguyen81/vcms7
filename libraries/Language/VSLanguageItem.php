@@ -13,7 +13,7 @@ class VSLanguageItem extends VSModelBackend
     private static $__instance = null;
     const ADMIN_TYPE = 0;
     const PUBLIC_TYPE = 1;
-    const TYPE = array('admin' => 0, 'public' => 1);
+    const TYPE = ['admin' => 0, 'public' => 1];
 
     protected $_tableName   = TABLE_PREFIX . 'lang_items';
     protected $_primaryKey  = 'lang_items_id';
@@ -23,7 +23,7 @@ class VSLanguageItem extends VSModelBackend
      * Array of ConfigLite objects that store language item.
      * @var array
      */
-    private $__configs = array();
+    private $__configs = [];
 
     protected $_languageId = 0;
     protected $_langType   = '';
@@ -125,14 +125,14 @@ class VSLanguageItem extends VSModelBackend
             throw new VSException(__METHOD__ . ' - Language type is null');
         }
 
-        $langItemsData = $this->get(array(), array(
+        $langItemsData = $this->get([], array(
             $this->_fieldPrefix . 'languages_id' => $languageId,
             $this->_fieldPrefix . 'group'        => $langGroup,
             $this->_fieldPrefix . 'type'         => self::TYPE[$langType],
         ));
 
         // Set all items to array
-        $items = array();
+        $items = [];
         if (!empty($langItemsData)) {
             foreach ($langItemsData as $langdataItem) {
                 $langItem                   = clone $this->_entity->init($langdataItem);
@@ -208,7 +208,7 @@ class VSLanguageItem extends VSModelBackend
             throw new VSException(__METHOD__ . ' - Language item key, type, language id must be specified to get it');
         }
 
-        $langdataItem = $this->get(array(), array(
+        $langdataItem = $this->get([], array(
             $this->_fieldPrefix . 'key'          => $langItemKey,
             $this->_fieldPrefix . 'type'         => self::TYPE[$langItemType],
             $this->_fieldPrefix . 'languages_id' => $languageId,

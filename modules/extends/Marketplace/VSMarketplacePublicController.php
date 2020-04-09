@@ -192,8 +192,6 @@ class VSMarketplacePublicController extends VSControllerPublic
                     'key' => VSPassword::hash($secretKey)
                 ];
                 
-                $modelAPI->start();
-                
                 $apiUrl = VSSetting::s('marketplace_pfs_api_url');
                 if(empty($apiUrl)) {
                     throw new VSException('API URL is empty');
@@ -206,6 +204,7 @@ class VSMarketplacePublicController extends VSControllerPublic
                     throw new VSException($dataResponse['message']);
                 }
                 
+                $modelAPI->start();
                 $apiId = $modelAPI->add($data);
                 $api = $modelAPI->getItem($apiId);
 

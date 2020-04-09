@@ -15,7 +15,7 @@ class VSSetting extends VSModelBackend
     protected $_tableName         = TABLE_PREFIX . 'settings';
     protected $_primaryKey        = 'settings_id';
     protected $_fieldPrefix       = 'settings_';
-    private static $__settings    = array();
+    private static $__settings    = [];
     private static $__instance    = null;
     private static $__settingPath = VS_CONFIG_PATH . 'setting' . DS;
     const TYPE_ROOT               = 1;
@@ -54,22 +54,24 @@ class VSSetting extends VSModelBackend
         return $this->find($id);
     }
 
+
     /**
-     * [get setting value, auto set new if setting not exists]
-     * @param  [string] $key      [key of setting. Key = GroupKey_settingKey]
-     * @param  [string] $value    [value of setting]
-     * @return [string]           [return value of setting]
+     * Get setting value by specified key.
+     * This function also create setting to database and cache to file.
+     * Priority to load from file first.
+     *
+     * @param string $key
+     * @param string $value - Default value.
+     * @return string
      */
-    public static function s($key = "", $value = "")
+    public static function s($key = '', $value = ''):string
     {
         if (empty($key)) {
             return $value;
         }
 
-        // $type      = VS_ADMIN ? 0 : 2;
         $key      = VSString::filterDataKey($key);
         $groupKey = strstr($key, '_', true);
-        // $module    = VSRequest::vs(0) ? VSRequest::vs(0) : 'admin';
 
         if(empty($groupKey)) {
             return $value;
@@ -117,11 +119,11 @@ class VSSetting extends VSModelBackend
 
         // If setting key not exists in database
         if (!$queryResult) {
-            self::getInstance()->insert(array(
+            $result = self::getInstance()->insert([
                 'settings_setting_groups_id' => $settingGroupId,
                 'settings_key'               => $key,
                 'settings_value'             => $value,
-            ));
+            ]);
         } else {
             $value = $queryResult['settings_value'];
         }
@@ -182,17 +184,17 @@ class VSSetting extends VSModelBackend
     public function getByGroup($groupId, $type = self::TYPE_ADMIN)
     {
         if (empty($groupId)) {
-            return array();
+            return [];
         }
 
         $list = $this->get(
-            array(),
+            [],
             array(
                 $this->_fieldPrefix . 'setting_groups_id' => $groupId,
                 $this->_fieldPrefix . 'type'              => $type,
             )
         );
-        $data = array();
+        $data = [];
 
         foreach ($list as $v) {
             $data[$v[$this->_primaryKey]] = $this->parseEntity($v);
@@ -204,10 +206,10 @@ class VSSetting extends VSModelBackend
     public function getAll($groupId, $fieldsOptimize = 1)
     {
         if (empty($groupId)) {
-            return array();
+            return [];
         }
 
-        $arrSelect = array();
+        $arrSelect = [];
         if ($fieldsOptimize) {
             $arrSelect = array(
                 'settings_id',
@@ -225,7 +227,7 @@ class VSSetting extends VSModelBackend
         );
     }
 
-    public function insertData($data = array())
+    public function insertData($data = [])
     {
         if (empty($data)) {
             return false;
@@ -234,7 +236,7 @@ class VSSetting extends VSModelBackend
         return $this->insert($data);
     }
 
-    public function updateDataById($id, $data = array())
+    public function updateDataById($id, $data = [])
     {
         if (empty($data)) {
             return false;
@@ -318,7 +320,7 @@ class VSSetting extends VSModelBackend
     {
         $key  = VSString::filterDataKey($key);
         $item = $this->first(
-            array(),
+            [],
             array($this->_fieldPrefix . 'key' => $key)
         );
 
