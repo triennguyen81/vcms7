@@ -195,7 +195,7 @@ class VSSetting extends VSModelBackend
         $data = array();
 
         foreach ($list as $v) {
-            $data[$v[$this->_primaryKey]] = clone $this->_entity->init($v);
+            $data[$v[$this->_primaryKey]] = $this->parseEntity($v);
         }
 
         return $data;
@@ -323,7 +323,7 @@ class VSSetting extends VSModelBackend
         );
 
         if ($item[$this->_primaryKey]) {
-            return clone $this->_entity->init($item);
+            return $this->parseEntity($item);
         }
 
         return false;
