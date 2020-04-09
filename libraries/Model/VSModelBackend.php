@@ -119,7 +119,8 @@ class VSModelBackend extends VSModel
         }
 
         $entity = clone $this->_entity->init($data, $this->_fieldPrefix);
-
+        if(!empty($data['id'])) $entity->setId($data['id']);
+        
         $itemId = $this->insert($entity->getMappingData());
         if (false === $itemId) {
             throw new VSException(
