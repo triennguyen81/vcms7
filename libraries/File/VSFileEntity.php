@@ -156,7 +156,7 @@ class VSFileEntity extends VSEntity
      */
     public function getThumbURL($width = 0, $height = 0, $cropMethod = 0, $backgroundColor = -1)
     {
-        if(VSFileStorageType::EXTERNAL) {
+        if(VSFileStorageType::EXTERNAL == $this->getStorageType()) {
             return $this->getExternalUrl();
         }
         
