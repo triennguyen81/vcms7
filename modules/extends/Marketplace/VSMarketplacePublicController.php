@@ -194,7 +194,11 @@ class VSMarketplacePublicController extends VSControllerPublic
                 
                 $modelAPI->start();
                 
-                $apiUrl = VSSetting::s('marketplace_pfs_api_url', 'http://gpf.me/rest/marketplace/createapi');
+                $apiUrl = VSSetting::s('marketplace_pfs_api_url');
+                if(empty($apiUrl)) {
+                    throw new VSException('API URL is empty');
+                }
+                
                 $response = VSRequest::doPost($data, $apiUrl);
 
                 $dataResponse = VSJson::decode($response->body);
