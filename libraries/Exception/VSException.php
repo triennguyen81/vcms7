@@ -14,15 +14,13 @@ class VSException extends Exception {
     private $__lang;
     protected $_vars;
 
-    public function __construct($msg,$key=null) {
+    public function __construct($msg, $key=null) {
         parent::__construct($msg);
 
         if(!empty($key))
             $this->__exceptionKey = $key;
 
-        if(defined('VS_ADMIN'))
-            $this->__lang = VSLanguageBackend::getInstance();
-        else $this->__lang = VSLanguagePublic::getInstance();
+        $this->__lang = VSLanguage::currentApp();
 
         $numArgument = func_num_args();
         if($numArgument > 2) {

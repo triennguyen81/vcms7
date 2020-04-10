@@ -19,9 +19,26 @@ class VSModuleEntity extends VSEntity
 
     private $__corePath   = VS_CORE_PATH;
     private $__extendPath = VS_EXTEND_PATH;
+    private $__version = null;
 
     public function __construct()
     {
+    }
+
+    public function getVersion():VSVersion {
+        if(null === $this->__version) {
+            $this->__version = VSVersion::create(parent::getVersion());
+        }
+
+        return $this->__version;
+    }
+
+    public function init($data = [], $fieldPrefix = '') {
+        parent::init($data, $fieldPrefix);
+        
+        $this->__version = VSVersion::create(parent::getVersion());
+
+        return $this;
     }
 
     public function isUpToDate()
@@ -83,7 +100,7 @@ class VSModuleEntity extends VSEntity
         if (file_exists($installerPath)) {
             $installer = VSInstaller::getInstance()->load($installerClass);
 
-            $currentVersion = VSVersion::create($this->getVersion());
+            $currentVersion = $this->getVersion();
             $installerVersion = VSVersion::create($installer->getVersion());
             if ($installerVersion->isEarlier($currentVersion)
             || $installerVersion->isEqual($currentVersion)) {

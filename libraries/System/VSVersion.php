@@ -15,6 +15,10 @@ class VSVersion {
     private $__maintenance = 0;
     private $__build = 0;
 
+    public function __toString() {
+        return $this->string();
+    }
+
     public function build() {
         return $this->__build;
     }
