@@ -339,7 +339,7 @@ class VSAttributeModel extends VSModelBackend
             throw new VSException(__METHOD__ . ' - Object id is empty');
         }
 
-        $moduleName = VSModule::parseName($object);
+        $moduleName = $object->getModuleName();
         $objectId   = intval($objectId);
 
         // if attribute type is having item type
@@ -363,10 +363,10 @@ class VSAttributeModel extends VSModelBackend
                 try {
                     $item = $this->modelItem->getItem($itemId);
                 } catch (VSException $e) {
-                    $newItemId = $this->modelItem->addOne(array(
+                    $newItemId = $this->modelItem->add([
                         'attribute_id' => $attribute->getId(),
                         'title'        => $itemId,
-                    ));
+                    ]);
 
                     $values[$k] = $newItemId;
                 }

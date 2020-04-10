@@ -259,7 +259,24 @@ class VSBinaryTree extends VSModelBackend
             $currentNode = $descendant;
         }
 
-        return VSArray::add(array($node->getId() => $node), $descendants);
+        return VSArray::add([ $node->getId() => $node ], $descendants);
+    }
+
+    /**
+     * Count level of a node by specified id.
+     *
+     * @param [type] $nodeId
+     * @return void
+     */
+    public function countLevel(VSBinaryTreeEntity $node = null) {
+        if(null === $node) return false;
+
+        $count = $this->count(
+            $this->_fieldPrefix.'left <= '.$node->getLeft().'
+            AND '.$this->_fieldPrefix.'right >= '.$node->getRight()
+        );
+
+        return $count;
     }
 
     /**

@@ -189,7 +189,7 @@ class VSModelBackend extends VSModel
                             $attributeValues[$attribute->getId()][] = $attrItem->getId();
                         }
                     } catch (VSException $e) {
-                        $data['attribute_' . $attribute->getId()] = $modelAttributeItem->addOne([
+                        $data['attribute_' . $attribute->getId()] = $modelAttributeItem->add([
                             'attribute_id' => $attribute->getId(),
                             'title'        => $data['attribute_' . $attribute->getId()],
                         ]);
@@ -256,8 +256,8 @@ class VSModelBackend extends VSModel
             $modelCategoryObject = VSModel::load($modelCategory, 'Object');
 
             $categoryIds = $data[$this->_fieldPrefix . 'categories'];
-            $this->_entity->addParentIds($categoryIds);
-            $modelCategoryObject->addItems($categoryIds, $this->_entity);
+            $item->addParentIds($categoryIds);
+            $modelCategoryObject->addItems($categoryIds, $item);
         }
 
         if ($options['add_file'] && !empty($data['files'])) {

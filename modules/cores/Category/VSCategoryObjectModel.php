@@ -16,6 +16,20 @@ class VSCategoryObjectModel extends VSModelBackend
     protected $_primaryKey     = 'categories_objects_id';
     protected $_fieldPrefix    = 'categories_objects_';
 
+    public function getCategoryIdsByItem(VSEntity $object):array {
+        $data = $this->get([ $this->_fieldPrefix.'category_id' ], [
+            $this->_fieldPrefix.'object_type' => $object->getModuleName(),
+            $this->_fieldPrefix.'object_id' => $object->getId()
+        ]);
+
+        $categoryIds = [];
+        foreach($data as $row) {
+            $categoryIds[] = $row[$this->_fieldPrefix.'category_id'];
+        }
+
+        return $categoryIds;
+    }
+
     /**
      * Remove a specified category from an object.
      *

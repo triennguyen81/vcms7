@@ -235,15 +235,6 @@ class VSAttributeItemModel extends VSModelBackend
     }
 
     /**
-     * Add one attribute item to an attribute
-     * @param array $data [description]
-     */
-    public function add($data = [])
-    {
-        return parent::add($data);
-    }
-
-    /**
      * Add attribute items (values' options) to an attribute.
      * @param  integer $attributeId - Attribute id.
      * @param  array   $data        - Attribute item data.

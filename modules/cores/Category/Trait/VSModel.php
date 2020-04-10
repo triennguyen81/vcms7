@@ -25,6 +25,18 @@ trait VSCategoryModelTrait
     protected $_moduleCategories = [];
 
     /**
+     * Count level of category under module root category.
+     *
+     * @param VSCategoryEntity $category
+     * @return int
+     */
+    public function countLevel(VSCategoryEntity $category = null):int {
+        $level = parent::countLevel($category);
+
+        return $level - 3;
+    }
+
+    /**
      * Load categories for an item.
      * @param  mixed  $object - Object to identify module name load categories.
      * @param  integer $itemId - Object id.
