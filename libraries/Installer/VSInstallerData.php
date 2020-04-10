@@ -659,8 +659,7 @@ class VSInstallerData
         // Extracting version need to upgrade
         $versions = [];
         foreach ($this->__versions as $version) {
-            if ($version->isEarlier($fromVersion)
-            || $version->isEqual($fromVersion)) {
+            if (!$version->isLater($fromVersion)) {
                 continue;
             }
 

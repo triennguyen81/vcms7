@@ -30,7 +30,7 @@ class VSMarketplaceInstall extends VSInstaller implements VSInstallerInterface {
         $this->_setTitle('Sàn thương mại');
         $this->_setDescription('Sàn giao dịch thương mại điện tử');
         $this->_setClass($this);
-        $this->_setVersion('1.0.3'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.1'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5'); // Compatible version of CMS
         $this->_setDependencies(['Product', 'User']);
         // ->_setParentClass('SampleClass');
@@ -69,16 +69,7 @@ class VSMarketplaceInstall extends VSInstaller implements VSInstallerInterface {
                 ->addColumn('product_id')->setInt()->unsigned()->addComment('Id sản phẩm')
                 ->addForeignKey('seller_id', 'id', 'sellers')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('product_id', 'id', 'products')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-        //     ->addTable('seller_api_keys')->setPrimaryKey('id')->setInt()->unsigned()
-        //         ->addColumn('seller_id')->setInt()->unsigned()->addComment('ID seller')
-        //         ->addColumn('key')->setVarchar(64)->addComment('Khóa nhận diện')
-        //         ->addForeignKey('seller_id', 'id', 'sellers')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-        //         ->addIndex('key')->unique()
-        // ->addVersion('1.0.2')
-        //     ->addTable('seller_api_keys')
-        //         ->addColumn('code')->setVarchar(8)->addComment('Mã truy cập')
         ->addVersion('1.0.3')
-            // ->dropTable('seller_api_keys')
             ->addTable('seller_apis')
                 ->setPrimaryKey('id')->setInt()->unsigned()
                 ->addColumn('seller_id')->setInt()->unsigned()->addComment('ID seller')
@@ -87,6 +78,16 @@ class VSMarketplaceInstall extends VSInstaller implements VSInstallerInterface {
                 ->addCreatedAt()->addUpdatedAt()
                 ->addForeignKey('seller_id', 'id', 'sellers')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addIndex('key')->unique()
+        /**
+         * Table to recognize product import
+         */
+        ->addVersion('1.1')
+            ->addTable('product_import_trackings')
+                ->setPrimaryKey('id')->setBigInt()->unsigned()
+                ->addColumn('product_id')->setInt()->unsigned()
+                ->addColumn('sku')->setVarchar(128)->addComment('SKU từ nơi import')
+                ->addForeignKey('product_id', 'id', 'products')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addIndex('sku')
 
         ;
 

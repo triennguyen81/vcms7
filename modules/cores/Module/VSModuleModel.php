@@ -670,11 +670,9 @@ class VSModuleModel extends VSModule
 
         $modules = [];
         foreach ($data as $k => $v) {
-            $module                    = clone $this->_entity->init($v);
+            $module                    = $this->parseEntity($v);
             $modules[$module->getId()] = $module;
         }
-
-        $this->_items += $modules;
 
         return $modules;
     }
@@ -684,22 +682,10 @@ class VSModuleModel extends VSModule
      * @param  boolean $checkUpdate - Flag to check update on list.
      * @return array                - List of VSModuleEntity.
      */
-    public function getAll($checkUpdate = true)
+    public function getAll()
     {
         $data = $this->get([], [], 'ORDER BY modules_class');
 
-        $modules = [];
-        foreach ($data as $row) {
-            $module = $this->parseEntity($row);
-            if ($checkUpdate) {
-                $module->checkUpdate();
-            }
-
-            $modules[$module->getId()] = $module;
-        }
-
-        $this->_items += $modules;
-
-        return $modules;
+        return $this->parseEntities($data);
     }
 }

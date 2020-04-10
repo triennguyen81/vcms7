@@ -1,6 +1,8 @@
 ## 7.5.4
 1.  Move Profile module to core modules.
 1.  Fix issues to compatiable to PHP version 7.3. Need to run `composer update` to update new vendor.
+1.  Entity init and parsing now can specify ID to insert fixed ID. Some code on module need to use `VSModel::parseEntity()` instead of cloneing from `VSEntity::init()` method.
+1.  Add `VSModule::blockVersion` method so that some process just can run on inside function if version requirement met. Some global process when module hasn't been upgraded will cause error and died.
 
 ## 7.5.3
 1.  Add Schema default theme for easier to include.

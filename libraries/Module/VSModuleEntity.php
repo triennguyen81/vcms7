@@ -96,15 +96,14 @@ class VSModuleEntity extends VSEntity
         // Checking update from module source
         $installerClass = $this->__getInstallerClass();
         $installerPath  = $this->__getInstallerPath();
-        $resultSource   = false;
+        $resultSource   = true;
         if (file_exists($installerPath)) {
             $installer = VSInstaller::getInstance()->load($installerClass);
 
             $currentVersion = $this->getVersion();
             $installerVersion = VSVersion::create($installer->getVersion());
-            if ($installerVersion->isEarlier($currentVersion)
-            || $installerVersion->isEqual($currentVersion)) {
-                $resultSource = true;
+            if ($installerVersion->isLater($currentVersion)) {
+                $resultSource = false;
             }
         }
 
@@ -132,7 +131,7 @@ class VSModuleEntity extends VSEntity
         return $this->getStatus();
     }
 
-    public function setClass($class = "")
+    public function setClass($class = '')
     {
         $this->_class = preg_replace('~[^a-z0-9]+~i', '', $class);
     }
@@ -147,43 +146,44 @@ class VSModuleEntity extends VSEntity
         return $this->lang->remove('module_' . $this->getClass() . '_title');
     }
 
-    public function setTitle($title = "")
+    public function setTitle($title = '')
     {
         if (!$this->getClass()) {
             throw new VSException(
-                "Không xác định được class để thiết lập title module",
+                'Không xác định được class để thiết lập title module',
                 'module_set_title_no_class'
             );
         }
 
         $this->lang->set('module_' . $this->getClass() . '_title', $title);
-        return true;
+        
+        return $this;
     }
 
-    public function setDescription($description = "")
+    public function setDescription($description = '')
     {
         if (!$this->getClass()) {
-            VSDebug::logError(__CLASS__ . "::" . __FUNCTION__ . " - Class must be set before setting description: " . __LINE__);
-            return;
+            throw new VSException(__METHOD__ . ' - Class must be set before setting description.');
         }
 
         $this->lang->set('module_' . $this->getClass() . '_description', $description);
-        return true;
+        
+        return $this;
     }
 
     public function getTitle()
     {
         if (!$this->getClass()) {
-            throw new Exception("Getting title of undefined module's class.");
+            throw new Exception('Getting title of undefined module\'s class.');
         }
-        return $this->lang->t('module_' . $this->getClass() . '_title', "Module " . $this->getClass());
+        return $this->lang->t('module_' . $this->getClass() . '_title', 'Module ' . $this->getClass());
     }
 
     public function getDescription()
     {
         if (!$this->getClass()) {
-            throw new Exception("Getting description of undefined module's class.");
+            throw new Exception('Getting description of undefined module\'s class.');
         }
-        return $this->lang->t('module_' . $this->getClass() . '_description', "Description of " . $this->getClass());
+        return $this->lang->t('module_' . $this->getClass() . '_description', 'Description of ' . $this->getClass());
     }
 }
