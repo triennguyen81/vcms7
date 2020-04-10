@@ -51,14 +51,14 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
         /**
          * Table store attribute data.
          */
-            ->addTable('attributes')->setPrimaryKey('id')->setInt(11)->unsigned()
+            ->addTable('attributes')->setPrimaryKey('id')->setInt()->unsigned()
                 ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên thuộc tính')
                 ->addColumn('public_title')->setVarchar(128)->addComment('Tên thuộc tính hiển thị trong trang public')
                 ->addColumn('key')->setVarchar(64)->addComment('Khóa xác định thuộc tính')
                 ->addColumn('intro')->setVarchar(255)->addComment('Mô tả thuộc tính')
                 ->addColumn('type')->setTinyInt(3)->defaultValue(1)->addComment('Kiểu thuộc tính')
                 ->addColumn('item_type')->setTinyInt(1)->defaultValue(0)->addComment('Giá trị chọn một hay nhiều')
-                ->addColumn('order')->setInt(11)->defaultValue(0)->addComment('Thứ tự thuộc tính, sắp xếp theo thứ tự giảm dần')
+                ->addColumn('order')->setInt()->defaultValue(0)->addComment('Thứ tự thuộc tính, sắp xếp theo thứ tự giảm dần')
                 ->addColumn('apply_filter')->setTinyInt(1)->unsigned()->defaultValue(0)->addComment('Có áp dụng filter hay không')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addIndex('title')->fullText()
@@ -66,29 +66,29 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
         /**
          * Table store option or value of an attribute.
          */
-            ->addTable('attribute_items')->setPrimaryKey('id')->setInt(11)->unsigned()
+            ->addTable('attribute_items')->setPrimaryKey('id')->setInt()->unsigned()
             ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên item thuộc tính')
             ->addColumn('value')->setText()->addComment('Giá trị của item thuộc tính')
-            ->addColumn('order')->setInt(11)->defaultValue(0)->addComment('Thứ tự item thuộc tính, sắp xếp theo thứ tự giảm dần')
-            ->addColumn('attribute_id')->setInt(11)->unsigned()->notNull()->addComment('Id thuộc tính')
+            ->addColumn('order')->setInt()->defaultValue(0)->addComment('Thứ tự item thuộc tính, sắp xếp theo thứ tự giảm dần')
+            ->addColumn('attribute_id')->setInt()->unsigned()->notNull()->addComment('Id thuộc tính')
             ->addIndex('attribute_id')
             ->addForeignKey('attribute_id', 'id', 'attributes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         /**
          * Table store attribute groups data.
          */
-            ->addTable('attribute_groups')->setPrimaryKey('id')->setInt(11)->unsigned()
+            ->addTable('attribute_groups')->setPrimaryKey('id')->setInt()->unsigned()
             ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên nhóm thuộc tính')
-            ->addColumn('parent_id')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment('ID của nhóm cha')
+            ->addColumn('parent_id')->setInt()->unsigned()->notNull()->defaultValue(0)->addComment('ID của nhóm cha')
             ->addColumn('key')->setVarchar(64)->addComment('Khóa xác định nhóm')
-            ->addColumn('order')->setInt(11)->defaultValue(0)->addComment('Thứ tự nhóm thuộc tính, số lớn nhất nằm trên cùng và có trạng thái là nhóm mặc định')
+            ->addColumn('order')->setInt()->defaultValue(0)->addComment('Thứ tự nhóm thuộc tính, số lớn nhất nằm trên cùng và có trạng thái là nhóm mặc định')
             ->addStatus()->addCreatedAt()->addUpdatedAt()
         /**
          * Table store relationship between attribute & group.
          */
             ->addTable('attributes_groups')
-            ->addColumn('group_id')->setInt(11)->unsigned()->notNull()->addComment('Id nhóm thuộc tính')
-            ->addColumn('attribute_id')->setInt(11)->unsigned()->notNull()->addComment('Id thuộc tính')
-            ->addColumn('order')->setInt(11)->defaultValue(0)->addComment('Thứ tự thuộc tính trong 1 nhóm, sắp xếp theo thứ tự giảm dần')
+            ->addColumn('group_id')->setInt()->unsigned()->notNull()->addComment('Id nhóm thuộc tính')
+            ->addColumn('attribute_id')->setInt()->unsigned()->notNull()->addComment('Id thuộc tính')
+            ->addColumn('order')->setInt()->defaultValue(0)->addComment('Thứ tự thuộc tính trong 1 nhóm, sắp xếp theo thứ tự giảm dần')
             ->addIndex(['attribute_id', 'group_id'])->unique()
             ->addForeignKey('attribute_id', 'id', 'attributes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             ->addForeignKey('group_id', 'id', 'attribute_groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
@@ -98,8 +98,8 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
          */
             ->addTable('attribute_groups_objects')
             ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến nhóm thuộc tính')
-            ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến nhóm thuộc tính')
-            ->addColumn('group_id')->setInt(11)->unsigned()->notNull()->addComment('Id nhóm thuộc tính')
+            ->addColumn('object_id')->setInt()->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến nhóm thuộc tính')
+            ->addColumn('group_id')->setInt()->unsigned()->notNull()->addComment('Id nhóm thuộc tính')
             ->addIndex(['object_type', 'object_id', 'group_id'])->unique()
             ->addForeignKey('group_id', 'id', 'attribute_groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         /**
@@ -107,23 +107,23 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
          */
             ->addTable('attributes_objects')
             ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến giá trị thuộc tính')
-            ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến giá trị thuộc tính')
-            ->addColumn('attribute_id')->setInt(11)->unsigned()->notNull()->addComment('Id thuộc tính')
+            ->addColumn('object_id')->setInt()->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến giá trị thuộc tính')
+            ->addColumn('attribute_id')->setInt()->unsigned()->notNull()->addComment('Id thuộc tính')
             ->addColumn('value')->setText()->addComment('Giá trị thuộc tính liên kết với đối tượng')
             ->addIndex(['object_type', 'object_id', 'attribute_id'])->unique()
             ->addForeignKey('attribute_id', 'id', 'attributes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         //     ->addTable('attributes_objects_text')
         //     ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến item của thuộc tính')
-        //     ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến item thuộc tính')
-        //     ->addColumn('item_id')->setInt(11)->unsigned()->notNull()->addComment('Id của item thuộc tính')
+        //     ->addColumn('object_id')->setInt()->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến item thuộc tính')
+        //     ->addColumn('item_id')->setInt()->unsigned()->notNull()->addComment('Id của item thuộc tính')
         //     ->addColumn('value')->setText()->addComment('Giá trị của đối tượng liên kết đến item thuộc tính')
         //     ->addIndex(['object_type', 'object_id', 'item_id'])->unique()
         //     ->addForeignKey('item_id', 'id', 'attribute_items')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             //
             // ->addTable('attributes_objects')
-            // ->addColumn('attribute_id')->setInt(11)->notNull()->unsigned()
+            // ->addColumn('attribute_id')->setInt()->notNull()->unsigned()
             // ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến thuộc tính')
-            // ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến thuộc tính')
+            // ->addColumn('object_id')->setInt()->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến thuộc tính')
             // ->addColumn('required')->setTinyInt(1)->defaultValue(1)->addComment('1: bắt buộc phải có dữ liệu liên kết | 0: không bắt buộc')
             // ->addIndex(['attribute_id', 'object_type', 'item_id'])->unique()
             // ->addForeignKey('attribute_id', 'id', 'attributes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
@@ -135,7 +135,7 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
                 ->dropIndex('object_type_object_id_attribute_id')
         ->addVersion('1.0.3')
             ->addTable('attributes_objects')
-                ->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->setPrimaryKey('id')->setInt()->unsigned()
         ;
 
         parent::_init();

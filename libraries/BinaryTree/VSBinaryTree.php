@@ -15,7 +15,7 @@ class VSBinaryTree extends VSModelBackend
     protected $_keyField        = '';
     protected $_currentLang     = null;
     protected $_descendants     = [];
-    protected $_mandatoryFields = array('parent_id', 'left', 'right');
+    protected $_mandatoryFields = ['parent_id', 'left', 'right'];
     protected $_useLanguageRoot = true;
 
     public function __construct()

@@ -198,7 +198,7 @@ class VSMarketplacePublicController extends VSControllerPublic
                 }
 
                 $response = VSRequest::doPost($data, $apiUrl);
-
+                
                 $dataResponse = VSJson::decode($response->body);
                 if($dataResponse['status'] != true) {
                     throw new VSException($dataResponse['message']);
