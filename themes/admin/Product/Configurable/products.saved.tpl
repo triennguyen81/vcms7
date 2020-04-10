@@ -22,7 +22,9 @@
             <td>{{ configurableProduct.getTitle }}</td>
             <td>{{ configurableProduct.getSku }}</td>
             {% for configurableAttribute in product.configurableAttributes %}
-            <td>{% include 'Product/Configurable/attribute.display.tpl' %}</td>
+            <td>
+                {% include 'Product/Configurable/attribute.display.tpl' %}
+            </td>
             {% endfor %}
             <td>${{ configurableProduct.getPrice|number_format(2,'.','') }}</td>
             <td>
