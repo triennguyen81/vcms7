@@ -211,6 +211,7 @@ class VSControllerBackend extends VSController
         $attributeItemModel  = VSModel::load($modelAttribute, 'AttributeItem');
 
         $attributeGroup = $modelAttributeGroup->getByObject($item);
+        
         // On adding action, group have been selected
         if (false !== $attributeGroup) {
             $attributeGroup->setObject($item);

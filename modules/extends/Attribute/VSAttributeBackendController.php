@@ -389,7 +389,7 @@ class VSAttributeBackendController extends VSControllerBackend
      */
     public function postSaveGroup()
     {
-        $group = $this->__checkGroupId();
+        $group = $this->_checkRequestId($this->modelGroup);
 
         // $listAttributeIds = VSRequest::post('attribute_ids');
         $moduleClasses = $this->request->post('modules');

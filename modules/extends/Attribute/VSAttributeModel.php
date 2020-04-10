@@ -475,7 +475,7 @@ class VSAttributeModel extends VSModelBackend
             throw new VSException(__METHOD__ . ' - Object id is empty');
         }
 
-        $moduleName = VSModule::parseName($object);
+        $moduleName = $object->getModuleName();
         $objectId   = intval($objectId);
 
         // Start building mass insert query

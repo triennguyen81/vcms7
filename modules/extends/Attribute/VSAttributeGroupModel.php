@@ -183,7 +183,7 @@ class VSAttributeGroupModel extends VSModelBackend
 
         if (isset($data['modules'])) {
             $moduleClasses = $data['modules'];
-            $this->addModulestarts($groupId, $moduleClasses);
+            $this->addModules($groupId, $moduleClasses);
         }
 
         return $groupId;
@@ -276,14 +276,10 @@ class VSAttributeGroupModel extends VSModelBackend
             return $this->__objects[$moduleName][$objectId];
         }
 
-        $result = $this->get(
-            [$this->_prefixObject . 'group_id'],
-            array(
+        $result = $this->get([$this->_prefixObject . 'group_id'], [
                 $this->_prefixObject . 'object_type' => $moduleName,
                 $this->_prefixObject . 'object_id'   => $objectId,
-            ),
-            'LIMIT 1',
-            $this->_tableObject
+            ],'LIMIT 1', $this->_tableObject
         );
 
         if (isset($result[0][$this->_prefixObject . 'group_id'])) {
@@ -461,7 +457,7 @@ class VSAttributeGroupModel extends VSModelBackend
 
         // Make sure group existed
         $group      = $this->getItem($groupId);
-        $moduleName = VSModule::parseName($object);
+        $moduleName = $object->getModuleName();
         $objectId   = intval($objectId);
 
         $data = [
