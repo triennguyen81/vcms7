@@ -37,7 +37,7 @@ class VSAttributeType {
         self::DATE_TIME => 'Ngày & Thời gian',
         // self::TIME => 'Thời gian',
         self::DROPDOWN => 'Danh sách',
-        self::TEXT_SWATCH => 'Tên mẫu',
+        self::TEXT_SWATCH => 'Danh sách nhãn',
         self::COLOR => 'Màu sắc',
         self::IMAGE => 'Hình ảnh',
         // self::IMAGE_LABEL => 'Nhãn hình ảnh',

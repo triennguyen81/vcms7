@@ -13,12 +13,12 @@ class VSLanguageModel extends VSLanguage
     protected $_primaryKey  = 'languages_id';
     protected $_fieldPrefix = 'languages_';
 
-    protected $_modelItem = null;
+    public $modelItem = null;
 
     public function __construct()
     {
         parent::__construct();
-        $this->_modelItem = VSModel::load($this, 'Item');
+        $this->modelItem = VSModel::load($this, 'Item');
     }
 
     /**
@@ -42,7 +42,7 @@ class VSLanguageModel extends VSLanguage
 
     public function getLanguageItems($languageId = 0)
     {
-        return $this->_modelItem->getLanguageItems($languageId);
+        return $this->modelItem->getLanguageItems($languageId);
     }
 
     /**
@@ -52,7 +52,7 @@ class VSLanguageModel extends VSLanguage
     public function emptyLanguage($languageId = 0)
     {
         $language = $this->getItem($languageId);
-        $this->_modelItem->deleteLanguage($language);
+        $this->modelItem->deleteLanguage($language);
     }
 
     /**
@@ -78,7 +78,7 @@ class VSLanguageModel extends VSLanguage
         }
 
         // First deleting language item
-        $this->_modelItem->deleteLanguage($language);
+        $this->modelItem->deleteLanguage($language);
 
         if (!$this->delete($languageId)) {
             throw new VSException(
@@ -97,8 +97,8 @@ class VSLanguageModel extends VSLanguage
      */
     public function searchValue($keyword, $langType, $languageId)
     {
-        $result                = $this->_modelItem->searchValue($keyword, $langType, $languageId);
-        $this->_pagingElements = $this->_modelItem->getPaging();
+        $result                = $this->modelItem->searchValue($keyword, $langType, $languageId);
+        $this->_pagingElements = $this->modelItem->getPaging();
 
         return $result;
     }
@@ -106,11 +106,11 @@ class VSLanguageModel extends VSLanguage
     public function deleteItem($itemId = 0)
     {
         // Getting item
-        $item = $this->_modelItem->getItem($itemId);
+        $item = $this->modelItem->getItem($itemId);
         // Getting language
         $language = $this->getItem($item->getLanguagesId());
 
-        $this->_modelItem->deleteItem($item, $language);
+        $this->modelItem->deleteItem($item, $language);
 
         return $item;
     }
@@ -133,18 +133,13 @@ class VSLanguageModel extends VSLanguage
         }
 
         // Getting item
-        $item = $this->_modelItem->getItem($itemId);
+        $item = $this->modelItem->getItem($itemId);
         // Setting new value
         $item->setValue($itemValue);
         // Getting language
         $language = $this->getItem($languageId);
 
-        return $this->_modelItem->saveItem($item, $language);
-    }
-
-    public function getItemsByGroup($languageId, $langType, $langGroup)
-    {
-        return $this->_modelItem->getByGroup($languageId, $langType, $langGroup);
+        return $this->modelItem->save($item, $language);
     }
 
     /**
@@ -161,6 +156,6 @@ class VSLanguageModel extends VSLanguage
 
         $languageType = VSLanguageItem::TYPE[$langType]; //=='admin')?0:1;
 
-        return $this->_modelItem->getGroups($languageId, $languageType);
+        return $this->modelItem->getGroups($languageId, $languageType);
     }
 }

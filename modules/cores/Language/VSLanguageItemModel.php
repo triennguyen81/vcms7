@@ -106,10 +106,10 @@ class VSLanguageItemModel extends VSLanguageItem
         return $langItem;
     }
 
-    public function saveItem($item, $language)
+    public function save($item, $language)
     {
-        if(!$item instanceof VSEntity) {
-            throw new VSException(__METHOD__.' - Item must be instance of VSEntity');
+        if(!$item instanceof VSLanguageItemEntity) {
+            throw new VSException(__METHOD__.' - Item must be instance of VSLanguageItemEntity');
         }
 
         $langType = $item->getType()?'public':'admin';

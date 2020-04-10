@@ -19,34 +19,47 @@
             <ul class="list-group">
             {% for group in groups %}
                 <li class="list-group-item">
-                        <a href="javascript:viewgroup('{{ group }}')">{{ group }}</a>
-                    </li>
+                    <a class="lang-group" data-group="{{ group }}" href="#">{{ group }}</a>
+                </li>
             {% endfor %}
             </ul>
         </div>
         <div class="box-footer"></div>
     </div>
 </div>
-<div id="group-items" class="col-md-9">
-{% include 'Language/quicksearch.tpl' %}
-{% include 'Language/item.tpl' %}
+<div class="col-md-9">
+    {% include 'Language/quicksearch.tpl' %}
+    {% include 'partials/ajax.messagebox.tpl' %}
+    <div id="group-items">
+        {% include 'Language/item.tpl' %}
+    </div>
 </div>
 {% endblock %}
+
 {% block custom_js %}
-{% include 'partials/confirm.tpl' %}
-{% set languageid = language.getId %}
-{% include 'Language/saveitem.js.tpl' %}
+    {% include 'partials/confirm.tpl' %}
+    {% set languageId = language.getId %}
+    {% include 'Language/saveitem.js.tpl' %}
+
 <script>
-function viewgroup(group) {
-    url = '{{ MODULE_URL }}viewgroup/';// + group + '/{{ language.getId }}/{{ langtype }}';
-    $.get(url,{ group: group, languageid: '{{language.getId}}', langtype: '{{ langtype }}'})
-    .done(function(data) {
-        $("#group-items").html(data);
-    })
-    .fail(function( jqXHR, textStatus ) {
-        notie.alert(3, "Request failed: " + textStatus,3 );
+$('.lang-group').click(function($e) {
+    $e.preventDefault();
+
+    $vsAdmin.get('{{ MODULE_URL }}viewgroup', {
+        data: { 
+            group: $(this).data('group'),
+            language_id: '{{ language.getId }}',
+            language_type: '{{ langType }}'
+        },
+        success: function($response) {
+            $("#group-items").html($response.html);
+            $vsAdmin.hideMessage();
+        },
+        fail: function($response) {
+            $vsAdmin.showMessage($response.message);
+        }
     });
-}
+});
 
 $('#choose-language').change(function(){
     var url = '{{ MODULE_URL }}view{{ langtype }}/' + $(this).val();
