@@ -414,8 +414,9 @@ class VSArticleBackendController extends VSControllerBackend
 
                 if (null !== $article) {
                     // Assign for later use
-                    $oldArticle     = clone $article;
                     $articleId      = $article->getId();
+                    $oldArticle     = clone $article;
+                    $oldArticle->setId($articleId);
                     $updatedArticle = $this->model->edit($articleId, $data);
                     // Set real path of article
                     $realPath = $this->request->vs(0) . '/detail/' . $articleId;
