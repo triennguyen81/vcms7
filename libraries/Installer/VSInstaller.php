@@ -273,7 +273,7 @@ class VSInstaller
      */
     public function isCompatible()
     {
-        return VSVersion::create($this->getCMSVersion())->isEarlier(
+        return !VSVersion::create($this->getCMSVersion())->isEarlier(
             VSVersion::create(VERSION)
         );
     }

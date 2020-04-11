@@ -194,7 +194,7 @@ class VSModuleModel extends VSModule
         }
 
         // Check if this module is compatible to VCMS version
-        if ($installer->isCompatible() === false) {
+        if (false === $installer->isCompatible()) {
             throw new VSException(
                 'Module %s không tương thích với version của VCMS.',
                 'module_installer_not_compatible', $installer->getTitle()
