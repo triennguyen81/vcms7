@@ -84,7 +84,8 @@ class VSUserPublicController extends VSControllerPublic
                 $userId = $this->model->edit($user->getId(), $data);
 
                 VSAlert::setSuccess($this->lang->t('user_change_password_success', 'Thay đổi mật khẩu thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
-                $this->model->createLoggedInSession($user->getId());
+                VSUserLoginHandler::createLogin($user->getId(), $remember);
+                
                 VSRedirect::to('user');
             } catch (VSException $e) {
                 $errors[] = $e->message();
@@ -576,8 +577,33 @@ class VSUserPublicController extends VSControllerPublic
             $this->model->start();
             $userId = $this->model->add($postData);
             $user = $this->model->getItem($userId);
+            $this->model->end();
 
-            if(VSSetting::s('user_register_require_verify_email',1)) {
+            // Flush all error data
+            VSUserRegisterHandler::flush();
+            VSUserRegisterHandler::flagSuccess();
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('user_register_success', 'Bạn đã đăng ký thành công tài khoản với email <b>%s</b>'),
+                $user->getEmail()
+            ));
+        } catch (VSException $e) {
+            $this->model->back();
+            $errors[] = $e->message();
+            VSAlert::setError($errors);
+
+            VSUserRegisterHandler::flagError();
+            VSUserRegisterHandler::set('data', $this->request->post());
+            VSUserRegisterHandler::set('return', $this->request->post('return'));
+
+            VSRedirect::to(VSRequest::referrer());
+        }
+
+        /**
+         * Move send mail process here to prevent SMTP error block register
+         */
+        if(VSSetting::s('user_register_require_verify_email',1)) {
+            try {
                 // Create token
                 $token = VSString::random(64);
                 $dataVerify = [
@@ -606,28 +632,9 @@ class VSUserPublicController extends VSControllerPublic
                     $this->lang->t('user_register_verify_email', 'Bạn cần xác thực email để hoàn tất quá trình đăng ký. Chúng tôi đã gửi email đến <b>%s</b> để xác thực email của bạn.'),
                     $user->getEmail()
                 ));
+            } catch(VSException $e) {
+                VSAlert::setError($e->message());
             }
-            
-            $this->model->end();
-
-            // Flush all error data
-            VSUserRegisterHandler::flush();
-            VSUserRegisterHandler::flagSuccess();
-            
-            VSAlert::setSuccess(VSString::format(
-                $this->lang->t('user_register_success', 'Bạn đã đăng ký thành công tài khoản với email <b>%s</b>'),
-                $user->getEmail()
-            ));
-        } catch (VSException $e) {
-            $this->model->back();
-            $errors[] = $e->message();
-            VSAlert::setError($errors);
-
-            VSUserRegisterHandler::flagError();
-            VSUserRegisterHandler::set('data', $this->request->post());
-            VSUserRegisterHandler::set('return', $this->request->post('return'));
-
-            VSRedirect::to(VSRequest::referrer());
         }
 
         /**
