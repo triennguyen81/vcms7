@@ -88,7 +88,9 @@ class VSMarketplacePublicModel extends VSModelBackend
      * @param VSUserEntity $user
      * @return VSMarketplaceEntity|null
      */
-    public function loadSellerProfileByUser(VSUserEntity $user): ?VSMarketplaceEntity {
+    public function loadSellerProfileByUser(?VSUserEntity $user): ?VSMarketplaceEntity {
+        if(null === $user) return null;
+        
         $data = $this->first([], [
             $this->_fieldPrefix.'user_id' => $user->getId()
         ]);

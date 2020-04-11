@@ -565,12 +565,7 @@ class VSEntity
     public function getMappingData()
     {
         $mappingData      = [];
-
         foreach ($this->__columns as $k => $v) {
-            if (in_array($v, $ignoreProperties)) {
-                continueclone;
-            }
-
             // Identify the declared property in child class
             $propertyName = '_' . lcfirst($v);
             // Priority setting to declared property in child class

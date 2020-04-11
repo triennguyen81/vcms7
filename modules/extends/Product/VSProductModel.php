@@ -300,9 +300,7 @@ class VSProductModel extends VSModelBackend
 
         // Loading bundle models
         $modelBundleOption = VSModel::load($this, 'Bundle/BundleOption');
-        $modelBundleOption->setNoCommit();
         $modelBundleOptionItem = $modelBundleOption->getItemModel();
-        $modelBundleOptionItem->setNoCommit();
 
         $bundleOptionPrefix = 'product_bundle_options_';
         $bundleOptionprefixItem = 'product_bundle_items_';
@@ -507,8 +505,8 @@ class VSProductModel extends VSModelBackend
     protected function _addConfiguration($productId, $data = [])
     {
         if ((isset($data['type']) && $data['type'] != VSProductType::CONFIGURABLE)
-            || empty($data['configuration']) || empty($data['configuration']['group'])
-            || $data['configuration']['products']) {
+        || empty($data['configuration']) || empty($data['configuration']['group'])
+        || empty($data['configuration']['products'])) {
             return;
         }
 
@@ -517,8 +515,8 @@ class VSProductModel extends VSModelBackend
         foreach ($data['configuration']['products'] as $dataProduct) {
             $dataProduct['attribute_group_select'] = $data['configuration']['group'];
             $dataProduct['slug'] = VSPath::doSlug($dataProduct['title']);
-            $dataProduct['type'] = VSProductType::VIRTUAL;
-            $dataProduct['visibility'] = VSProductVisibility::NOT_INDIVIDUALLY;
+            $dataProduct['type'] = VSProductType::SIMPLE;
+            $dataProduct['visibility'] = !empty($dataProduct['visibility'])?$dataProduct['visibility']:VSProductVisibility::NOT_INDIVIDUALLY;
             $dataProduct['status'] = 1;
             $dataProduct['has_weight'] = 0;
             $dataProduct['weight'] = 0;
@@ -607,7 +605,7 @@ class VSProductModel extends VSModelBackend
     public function add($data = [], $options = [])
     {
         // Auto set language with admin's current content language selection
-        $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+        if(empty($data['lang'])) $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
 
         // Product type switching
         if (isset($data['has_weight'])) {

@@ -20,13 +20,14 @@ class VSAttributeType {
     const DATE_TIME = 17;
     // const TIME = 18;
     const DROPDOWN = 20;
+    const TEXT_SWATCH = 21;
     const COLOR = 25;
     // const IMAGE_LABEL = 30;
     const IMAGE = 35;
     const DOC = 45;
     const VIDEO = 50;
 
-    const TYPE = array(
+    const TYPE = [
         self::TEXT => 'Văn bản',
         self::NUMBER => 'Số',
         self::TEXTAREA => 'Đoạn văn bản',
@@ -36,14 +37,33 @@ class VSAttributeType {
         self::DATE_TIME => 'Ngày & Thời gian',
         // self::TIME => 'Thời gian',
         self::DROPDOWN => 'Danh sách',
+        self::TEXT_SWATCH => 'Danh sách nhãn',
         self::COLOR => 'Màu sắc',
         self::IMAGE => 'Hình ảnh',
         // self::IMAGE_LABEL => 'Nhãn hình ảnh',
         self::DOC => 'Tài liệu',
         self::VIDEO => 'Video'
-    );
+    ];
 
-    const HAS_ITEM = [self::DROPDOWN, self::COLOR, self::IMAGE];
+    const HAS_ITEM = [self::DROPDOWN, self::COLOR, self::IMAGE, self::TEXT_SWATCH];
+
+    /**
+     * For parsing from key to value
+     */
+    const VALUE = [
+        'text' => self::TEXT,
+        'text_swatch' => self::TEXT_SWATCH,
+        'color_swatch' => self::COLOR,
+        'number' => self::NUMBER,
+        'textarea' => self::TEXTAREA,
+        'rte' => self::RTE,
+        'yesno' => self::YESNO,
+        'dropdown' => self::DROPDOWN,
+        'color' => self::COLOR,
+        'image' => self::IMAGE,
+        'image_swatch' => self::IMAGE
+    ];
+
     /**
      * GetInstance
      * @return $__instance

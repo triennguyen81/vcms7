@@ -88,15 +88,15 @@ class VSRestPublicController extends VSControllerPublic
                 throw new VSException(__METHOD__.' - Rest method does not exist');
             }
         }
-        catch(VSException $e) {ddd($e->message());
+        catch(VSException $e) {
             // Need to do REST log here
-            $result = array(
+            $result = [
                 'status' => false,
                 'code' => 101,
                 'message' => 'Bad request: Unsupported method',
                 'log' => $e->message(),
                 'data' => null
-            );
+            ];
 
             VSRest::response($result);
         }

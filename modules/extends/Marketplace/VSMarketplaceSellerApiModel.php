@@ -16,17 +16,56 @@ class VSMarketplaceSellerApiModel extends VSModelBackend
     protected $_fieldPrefix = 'seller_apis_';
 
     /**
+     * API authenticating by specified code and key.
+     *
+     * @param array $data
+     * @return VSEntity|null
+     */
+    public function verify($data = []):?VSEntity {
+        if(empty($data['code']) || empty($data['key'])) {
+            throw new VSExceptionAuthenticationError('Data have empty code or key to authenticate');
+        }
+
+        $api = $this->getByCode($data['code']);
+        if(null === $api) {
+            throw new VSExceptionAuthenticationError('No record found: Make sure you have registered API and provide valid code.');
+        }
+
+        if(!VSPassword::verify($data['key'], $api->getKey())) {
+            throw new VSExceptionAuthenticationError('Authentication failed: Make sure you provide correct API key.');
+        }
+
+        return $api;
+    }
+
+    public function getByCode($code = '') {
+        if(empty($code)) return null;
+
+        $data = $this->first([], [
+            $this->_fieldPrefix.'code' => $code
+        ]);
+
+        if(empty($data)) return null;
+
+        return $this->parseEntity($data);
+    }
+
+    /**
      * Update Seller api key.
      *
      * @param VSMarketplaceEntity $seller
      * @param string $key
      * @return void
      */
-    public function updateSellerKey(VSMarketplaceEntity $seller, $key = '') {
-        if(empty($key) || !is_string($key)) throw new VSException('Key are empty or wrong format to update');
+    public function updateSellerAPI(VSMarketplaceEntity $seller, $code = '', $key = '') {
+        if(empty($code) || !is_string($code) || empty($key) || !is_string($key)) throw new VSException('Code & Key are empty or wrong format to update');
 
         $api = $this->getBySeller($seller);
-        return $this->updateField($api->getId(), 'key', $key);
+        
+        return $this->edit($api->getId(), [
+            'code' => $code,
+            'key' => $key
+        ]);
     }
 
     /**

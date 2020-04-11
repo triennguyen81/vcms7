@@ -149,7 +149,7 @@ class VSProfileModel extends VSModelBackend
         return $profile;
     }
 
-    public function add($data = [])
+    public function add($data = [], $options = [])
     {
         $profileId = parent::add($data);
         foreach ($data['languages'] as $languageId) {

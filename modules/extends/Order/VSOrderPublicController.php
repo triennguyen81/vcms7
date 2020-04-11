@@ -9,6 +9,7 @@
  * @version 1.0
  */
 
+ 
 class VSOrderPublicController extends VSControllerPublic
 {
     private static $__instance = null;

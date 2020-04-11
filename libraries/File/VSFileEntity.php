@@ -17,7 +17,12 @@ class VSFileEntity extends VSEntity
     private $__createdAt       = null;
     private $__type            = null;
     private $__folderPath      = null;
-    private $__folderURL       = null;
+    private $__folderUrl       = null;
+    private $__externalUrl = '';
+
+    public function getExternalUrl() {
+        return $this->__externalUrl;
+    }
 
     public function getTitle()
     {
@@ -41,6 +46,10 @@ class VSFileEntity extends VSEntity
 
     public function getURL($absolute = 0)
     {
+        if(VSFileStorageType::EXTERNAL == $this->getStorageType()) {
+            return $this->getExternalUrl();
+        }
+
         if(VSFileStorageType::GOOGLE_CLOUD_BUCKET == $this->getStorageType()) {
             return $this->getFolderURL(). '/' . $this->getFileName();
         }
@@ -83,21 +92,21 @@ class VSFileEntity extends VSEntity
     {
         $folderPath = VSString::replace($this->__createdAt->format(VSFile::FOLDER_PATH_FORMAT), '-', DS);
         $folderURL = $this->__createdAt->format(VSFile::FOLDER_URL_FORMAT);
-        if (null === $this->__folderURL) {
+        if (null === $this->__folderUrl) {
             switch($this->getStorageType()) {
                 case VSFileStorageType::GOOGLE_CLOUD_BUCKET:
-                    $this->__folderURL = VSGoogleCloudStorage::getURL().$folderURL;
+                    $this->__folderUrl = VSGoogleCloudStorage::getURL().$folderURL;
                     $this->__folderPath = VSGoogleCloudStorage::getPath().$folderURL;
                 break;
 
                 default:
                     $this->__folderPath = VS_UPLOAD_FILE_PATH . $folterPath;
-                    $this->__folderURL  = VS_UPLOAD_FILE_URL . $folderURL;
+                    $this->__folderUrl  = VS_UPLOAD_FILE_URL . $folderURL;
                 break;
             }
         }
 
-        return $this->__folderURL;
+        return $this->__folderUrl;
     }
 
     /**
@@ -111,13 +120,13 @@ class VSFileEntity extends VSEntity
         if (null === $this->__folderPath) {
             switch($this->getStorageType()) {
                 case VSFileStorageType::GOOGLE_CLOUD_BUCKET:
-                    $this->__folderURL = VSGoogleCloudStorage::getURL().$folderURL;
+                    $this->__folderUrl = VSGoogleCloudStorage::getURL().$folderURL;
                     $this->__folderPath = VSGoogleCloudStorage::getPath().$folderURL;
                 break;
 
                 default:
                     $this->__folderPath = VS_UPLOAD_FILE_PATH . $folderURL;
-                    $this->__folderURL  = VS_UPLOAD_FILE_URL . $folderURL;
+                    $this->__folderUrl  = VS_UPLOAD_FILE_URL . $folderURL;
                 break;
             }
         }
@@ -147,6 +156,10 @@ class VSFileEntity extends VSEntity
      */
     public function getThumbURL($width = 0, $height = 0, $cropMethod = 0, $backgroundColor = -1)
     {
+        if(VSFileStorageType::EXTERNAL == $this->getStorageType()) {
+            return $this->getExternalUrl();
+        }
+        
         if(VSFileStorageType::GOOGLE_CLOUD_BUCKET == $this->getStorageType()) {
             return $this->getFolderURL(). '/' . $this->getFileName();
         }
@@ -183,10 +196,14 @@ class VSFileEntity extends VSEntity
         $this->__createdAt = VSDateTime::create();
     }
 
-    public function init($data = array(), $fieldPrefix = '')
+    public function init($data = [], $fieldPrefix = '')
     {
         parent::init($data, $fieldPrefix);
         $this->__createdAt = VSDateTime::createFromFormat(VSDateTime::DB_DATETIME, $this->getCreatedAt());
+
+        if(!empty($data['file_url_url'])) {
+            $this->__externalUrl = $data['file_url_url'];
+        }
 
         return $this;
     }

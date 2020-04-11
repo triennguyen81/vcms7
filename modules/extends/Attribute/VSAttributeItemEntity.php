@@ -8,6 +8,18 @@
  * @version 1.0
  */
 
-class VSAttributeItemEntity extends VSEntity
-{
+class VSAttributeItemEntity extends VSEntity {
+    private $__key = '';
+
+    public function getKey() {
+        return $this->__key;
+    }
+
+    public function init($data = [], $fieldPrefix = '') {
+        parent::init($data, $fieldPrefix);
+        
+        $this->__key = VSString::slugify($this->getTitle());
+
+        return $this;
+    }
 }

@@ -17,7 +17,7 @@ class VSModule extends VSModelBackend
      * Store the checked install result of modules
      * @var array
      */
-    protected static $_installed = array();
+    protected static $_installed = [];
 
     /**
      * Json file name contain list of modules.
@@ -32,6 +32,26 @@ class VSModule extends VSModelBackend
     private static $__decodedJson;
 
     private static $__instance = null;
+
+    /**
+     * Block process if module version is ealier than specified version.
+     *
+     * @param string $moduleName - Module name to check version.
+     * @param VSVersion $fromVersion - Specified version to block the earlier one.
+     * @param function $callback - Specified callback function if version is valid. This usually use anonymous function.
+     * @return mixed - Return result from callback function.
+     */
+    public static function blockVersion($moduleName, VSVersion $fromVersion, $callback) {
+        $instance = self::getInstance();
+        $module = $instance->getByClass($moduleName);
+        if(null === $module) {
+            throw new VSException(__METHOD__.' - Specified module does not existed');
+        }
+
+        if($module->getVersion()->isEarlier($fromVersion)) return;
+
+        return $callback();
+    }
 
     /**
      * Get a module by specified class name.

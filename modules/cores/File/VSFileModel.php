@@ -19,6 +19,9 @@ class VSFileModel extends VSFile
     protected $_tableType = TABLE_PREFIX . 'file_types';
     protected $_prefixType = 'file_types_';
 
+    protected $_tableUrl = TABLE_PREFIX . 'file_url';
+    protected $_prefixUrl = 'file_url_';
+
     public $modelType = null;
     public $modelData = null;
 
@@ -105,8 +108,14 @@ class VSFileModel extends VSFile
 
         $sql = 'SELECT * FROM ' . $this->_tableName . ' f
             LEFT JOIN ' . $this->_tableData . ' fd
-                ON fd.' . $this->_prefixData . 'file_id = f.' . $this->_primaryKey . '
-            WHERE fd.' . $this->_prefixData . 'object_type = ' . $this->doQuote($object) . '
+                ON fd.' . $this->_prefixData . 'file_id = f.' . $this->_primaryKey;
+
+        VSModule::blockVersion('File', VSVersion::create('2.2'), function () use (&$sql) {
+            $sql .= ' LEFT JOIN ' . $this->_tableUrl . ' fu
+                ON fu.' . $this->_prefixUrl . 'file_id =  f.' . $this->_primaryKey;
+        });
+
+        $sql .= ' WHERE fd.' . $this->_prefixData . 'object_type = ' . $this->doQuote($object) . '
             AND fd.' . $this->_prefixData . 'object_id IN (' . VSString::implode(',', VSArray::parseInt($objectIds)) . ')
             AND fd.' . $this->_prefixData . 'featured = 1';
         $data = $this->query($sql);
@@ -378,7 +387,7 @@ class VSFileModel extends VSFile
                     if (empty($dataFile['file_id']) || in_array($dataFile['file_id'], $existedIds)) {
                         continue;
                     }
-                    
+
                     $dataFile['object_type'] = $object;
                     $dataFile['object_id'] = $item->getId();
                     $dataFile['group'] = $group;
@@ -491,7 +500,8 @@ class VSFileModel extends VSFile
         }
     }
 
-    private function __deleteCloudBucket(VSFileEntity $file) {
+    private function __deleteCloudBucket(VSFileEntity $file)
+    {
         $filePath = $file->getPath();
         VSGoogleCloudStorage::deleteFile($filePath);
         // Clean all generated thumbnails
@@ -521,15 +531,16 @@ class VSFileModel extends VSFile
         return $file;
     }
 
-    public function deleteByUser(VSUserEntity $user, $fileId = 0) {
-        if(empty($fileId)) {
-            throw new VSException(__METHOD__.' - No specified id to delete file');
+    public function deleteByUser(VSUserEntity $user, $fileId = 0)
+    {
+        if (empty($fileId)) {
+            throw new VSException(__METHOD__ . ' - No specified id to delete file');
         }
 
         // Check if file is belong to this current user
         $file = $this->getItem($fileId);
         $modelUserFolder = VSModel::load($this, 'UserFolder');
-        if(!$modelUserFolder->isOwner($user, $file->getFolderId())) {
+        if (!$modelUserFolder->isOwner($user, $file->getFolderId())) {
             throw new VSException('Bạn đang xóa file không thuộc quyền sở hữu của mình', 'file_delete_not_owner');
         }
 
@@ -555,7 +566,16 @@ class VSFileModel extends VSFile
 
         $data['owner_id'] = $this->_getCreatorId();
 
-        return parent::add($data);
+        $fileId = parent::add($data);
+        if ($data['storage_type'] == VSFileStorageType::EXTERNAL) {
+            $modelUrl = VSModel::load($this, 'Url');
+            $modelUrl->add([
+                'file_id' => $fileId,
+                'url' => $data['url'],
+            ]);
+        }
+
+        return $fileId;
     }
 
     /**

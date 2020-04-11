@@ -1,0 +1,9 @@
+{
+    "version": 3,
+    "mappings": "AACA,AAAA,gBAAgB,AAAC,CACb,MAAM,CAAE,cAAc,CAAE,OAAO,CAAE,YAAY,CAAE,KAAK,CAF1C,IAAI,CAEsD,MAAM,CAFhE,IAAI,CAGjB,AAGD,AAAA,gBAAgB,AAAC,CACb,KAAK,CAFK,IAAI,CAEO,MAAM,CAFjB,IAAI,CAE6B,MAAM,CAAE,cAAc,CACpE",
+    "sources": [
+        "../product.scss"
+    ],
+    "names": [],
+    "file": "product.css"
+}

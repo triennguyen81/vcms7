@@ -21,11 +21,22 @@ class VSAttributeModel extends VSModelBackend
     protected $_primaryKey  = 'attributes_id';
     protected $_fieldPrefix = 'attributes_';
 
+    public $modelGroup;
+    public $modelItem;
+    
     public function __construct()
     {
         parent::__construct();
         $this->_entity    = VSEntity::getInstance()->load($this);
-        $this->modelItem = VSModel::load($this, 'VSAttributeItemModel');
+        $this->modelGroup = VSModel::load($this, 'Group');
+        $this->modelItem = VSModel::load($this, 'Item');
+    }
+
+    public function getItem($attributeId = 0, $reload = false) {
+        $attribute = parent::getItem($attributeId, $reload);
+        $this->modelGroup->loadByAttribute($attribute);
+
+        return $attribute;
     }
 
     /**
@@ -126,11 +137,11 @@ class VSAttributeModel extends VSModelBackend
      * @param  integer $id   - Attribute id.
      * @param  array   $data - Attribute data.
      */
-    public function edit($id = 0, $data = [])
+    public function edit($attributeId = 0, $data = [])
     {
-        parent::edit($id, $data);
+        parent::edit($attributeId, $data);
 
-        $this->modelItem->add($id, $data);
+        $this->modelItem->addToAttribute($attributeId, $data['items']);
     }
 
     /**
@@ -143,9 +154,11 @@ class VSAttributeModel extends VSModelBackend
 
         $this->addGroups($attributeId, $data['groups']);
         // Add option to attribute
-        $this->modelItem->add($attributeId, $data);
+        if(!empty($data['items'])) {
+            $this->modelItem->addToAttribute($attributeId, $data['items']);
+        }
 
-        $this->end();
+        return $attributeId;
     }
 
     /**
@@ -159,13 +172,13 @@ class VSAttributeModel extends VSModelBackend
             return;
         }
 
-        $data = array(
+        $data = [
             'attribute_id' => intval($attributeId),
-        );
+        ];
 
         $arrValues = $arrBind = [];
-        foreach ($groupIds as $id) {
-            $data['group_id'] = $id;
+        foreach ($groupIds as $groupId) {
+            $data['group_id'] = $groupId;
 
             $arrValues = array_merge(array_values($data), $arrValues);
             $arrBind[] = '(?,?)';
@@ -176,8 +189,7 @@ class VSAttributeModel extends VSModelBackend
         'VALUES ' . implode(',', $arrBind);
 
         $result = $this->query($insertSql, $arrValues);
-        if ($result === false) {
-            $this->back();
+        if(false === $result) {
             throw new VSException(__METHOD__ . ' - Error while adding attribute to groups');
         }
 
@@ -215,20 +227,16 @@ class VSAttributeModel extends VSModelBackend
     public function getByKey($key = '')
     {
         if (empty($key)) {
-            return false;
+            return null;
         }
 
-        $result = $this->first([],
-            array(
+        $data = $this->first([], [
                 $this->_fieldPrefix . 'key' => $key,
-            )
-        );
+        ]);
+        
+        if(empty($data)) return null;
 
-        if ($result) {
-            return clone $this->_entity->init($result);
-        }
-
-        return false;
+        return $this->parseEntity($data);
     }
 
     /**
@@ -331,7 +339,7 @@ class VSAttributeModel extends VSModelBackend
             throw new VSException(__METHOD__ . ' - Object id is empty');
         }
 
-        $moduleName = VSModule::parseName($object);
+        $moduleName = $object->getModuleName();
         $objectId   = intval($objectId);
 
         // if attribute type is having item type
@@ -355,10 +363,10 @@ class VSAttributeModel extends VSModelBackend
                 try {
                     $item = $this->modelItem->getItem($itemId);
                 } catch (VSException $e) {
-                    $newItemId = $this->modelItem->addOne(array(
+                    $newItemId = $this->modelItem->add([
                         'attribute_id' => $attribute->getId(),
                         'title'        => $itemId,
-                    ));
+                    ]);
 
                     $values[$k] = $newItemId;
                 }
@@ -456,7 +464,6 @@ class VSAttributeModel extends VSModelBackend
         }
 
         if (empty($object)) {
-            $this->back();
             throw new VSException(__METHOD__ . ' - Object is empty');
         }
 
@@ -465,11 +472,10 @@ class VSAttributeModel extends VSModelBackend
         }
 
         if (empty($objectId)) {
-            $this->back();
             throw new VSException(__METHOD__ . ' - Object id is empty');
         }
 
-        $moduleName = VSModule::parseName($object);
+        $moduleName = $object->getModuleName();
         $objectId   = intval($objectId);
 
         // Start building mass insert query
@@ -507,7 +513,6 @@ class VSAttributeModel extends VSModelBackend
 
         $result = $this->query($insertSql, $arrValues);
         if ($result === false) {
-            $this->back();
             throw new VSException(__METHOD__ . ' - Add attribute values error');
         }
 

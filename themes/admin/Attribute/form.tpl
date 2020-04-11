@@ -203,7 +203,7 @@
                         {% endif %}
                         {% if listType[attribute.getType] == 'image' %}
                             <div class="input-group">
-                                <input id="attr_item_{{ row.getId }}" type="text" value="{{ row.getValue }}" class="form-control item-autosave" data-field="value" data-id="{{ row.getId }}">
+                                <input id="attr_item_{{ row.getId }}" type="text" value="{{ row.getValue }}" class="form-control " data-field="value" data-id="{{ row.getId }}">
                                 <span class="input-group-btn">
                                     <a data-url="{{ BASE_URL }}file/browser&return=url&target=attr_item_{{ row.getId }}&target_image=attr_img_item_{{ row.getId }}" class="vs-box file-btn-select btn btn-info" data-vbtype="iframe">
                                         <i class="fa fa-image"></i>
@@ -289,6 +289,8 @@ function initAttributeColorPicker() {
     });
 }
 
+$itemCount = 0;
+
 $(document).ready(function() {
     $("#sticker").sticky({topSpacing: 60, zIndex: 999});
 
@@ -344,6 +346,8 @@ $(document).ready(function() {
 
     $('#add-item').click(function(e) {
         e.preventDefault();
+        
+        $itemCount++;
 
         var type = $("#attribute-type").val();
         var pos = $(this).parent().parent();
@@ -353,7 +357,7 @@ $(document).ready(function() {
         if (type == {{ constant('VSAttributeType::COLOR') }}) {
             color = '<td>'
                   + '   <p class="input-group attribute-colorpicker">'
-                  + '       <input name="item_value[]" type="text" class="form-control attribute_color" value="">'
+                  + '       <input name="items['+$itemCount+'][value]" type="text" class="form-control attribute_color">'
                   + '       <span class="input-group-addon"><i></i></span>'
                   + '   </p>'
                   + '</td>';
@@ -363,12 +367,12 @@ $(document).ready(function() {
         if (type == {{ constant('VSAttributeType::IMAGE') }}) {
             attributeId += 1;
 
-            showImage = '<td><div class="thumbnail"><img id="frm_new_attr_item_' + attributeId + '" class="img-responsive"></div></td>';
+            showImage = '<td><div class="thumbnail"><img id="frm_new_attr_item_' + $itemCount + '" class="img-responsive"></div></td>';
 
             image = '<td><div class="input-group">'
-                  + '   <input name="item_value[]" id="new_attr_item_' + attributeId + '" type="text" value="{{ row.getValue }}" class="form-control">'
+                  + '   <input name="items['+$itemCount+'][value]" id="new_attr_item_' + $itemCount + '" type="text" class="form-control">'
                   + '   <span class="input-group-btn">'
-                  + '       <a data-url="{{ BASE_URL }}file/browser&return=url&target=new_attr_item_' + attributeId + '&target_image=frm_new_attr_item_' + attributeId + '" class="vs-box file-btn-select btn btn-info" data-vbtype="iframe">'
+                  + '       <a data-url="{{ BASE_URL }}file/browser&return=url&target=new_attr_item_' + $itemCount + '&target_image=frm_new_attr_item_' + $itemCount + '" class="vs-box file-btn-select btn btn-info" data-vbtype="iframe">'
                   + '           <i class="fa fa-image"></i>'
                   + '       </a>'
                   + '   </span>'
@@ -378,12 +382,12 @@ $(document).ready(function() {
         var html_text = '<tr class="attribute_item_new">' + showImage
                       + '   <td>'
                       + '       <div class="form-group">'
-                      + '           <input name="item_title[]" type="text" class="form-control"/>'
+                      + '           <input name="items['+$itemCount+'][title]" type="text" class="form-control"/>'
                       + '       </div>'
                       + '   </td>' + color + image
                       + '   <td>'
                       + '       <div class="form-group">'
-                      + '           <input name="item_order[]" type="text" class="form-control"/>'
+                      + '           <input name="items['+$itemCount+'][order]" type="text" class="form-control"/>'
                       + '       </div>'
                       + '   </td>'
                       + '   <td>'

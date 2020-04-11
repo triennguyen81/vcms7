@@ -1,31 +1,23 @@
 <script>
-function saveLangItem(textarea) {
+function saveLangItem($target) {
     $vsAdmin.blockPage();
-
-    var itemid = textarea.data('id');
-    var value = textarea.val();
-    var languageid = {{ languageid }};
-
-    var request = $.ajax({
-        url: "{{ MODULE_URL }}saveitem",
-        method: "POST",
-        data: { itemid: itemid, value : value, languageid: languageid }
-    });
-
-    request.done(function(data) {
-        if(data.result == true) {
+    $vsAdmin.post('{{ MODULE_URL }}saveitem', {
+        data: {
+            language_id: $target.data('language-id'),
+            item_id: $target.data('id'),
+            value: $target.val()
+        },
+        success: function($response) {
             var $focused = $(':focus');
-            notie.alert(1, data.message, 3);
-            $('#btn-'+itemid).prop('disabled',true);
-            $focused.focus();
-        }
-        else {
-            notie.alert(3, data.message, 3);
-        }
-    });
+            
+            notie.alert(1, $response.message, 3);
+            $($target.data('btn-save')).prop('disabled', true);
 
-    request.fail(function( jqXHR, textStatus ) {
-        notie.alert(3, "Request failed: " + textStatus,3 );
+            $focused.focus();
+        },
+        fail: function($response) {
+             notie.alert(3, $response.message, 3);
+        }
     });
 
     $vsAdmin.unblockPage();
@@ -35,15 +27,16 @@ $(document).ready(function(){
     $('#group-items').on('change','textarea', function() {
         saveLangItem($(this));
     });
+
     $('#group-items').on('keyup','textarea', function() {
-        itemid = $(this).data('id');
-        if($('#btn-'+itemid).is(':disabled')) {
-            $('#btn-'+itemid).prop('disabled',false);
+        var $btn = $($(this).data('btn-save'));
+        if($btn.is(':disabled')) {
+            $btn.prop('disabled',false);
         }
     });
+
     $('#group-items').on('click','.btn-save',function(){
-        itemid = $(this).data('id');
-        saveLangItem($('#li-'+itemid));
+        saveLangItem($($(this).data('target')));
     });
 
 });

@@ -36,7 +36,7 @@
                     </td>
                     <td>
                         {% if not module.isCore or ADMIN.isRoot %}<a data-message="{% lang module_uninstall_message = 'Tất cả dữ liệu liên quan đến module này sẽ bị xoá khỏi hệ thống. Vui lòng backup dữ liệu trước khi thao tác chức năng này. Hoặc bạn có thể sử dụng chức năng <b>vô hiệu hoá</b> nếu chỉ muốn ngừng hoạt động module này tạm thời.' %}" href="#" data-url="{{ MODULE_URL }}uninstall/{{ module.getId }}" data-title="{{ module.getTitle }}" data-toggle="modal" data-target="#modal-confirm" title="{% lang noedit module_uninstall = 'Gỡ bỏ module' %}"><i class="fa fa-2x text-red fa-close"></i></a>{% endif %}
-                        {% if module.isUpToDate %}<a href="#" title="{% lang noedit module_is_uptodate = 'Module này đã được cập nhật mới nhất' %}"><i class="fa fa-2x text-green fa-check"></i></a>
+                        {% if module.checkUpdate.isUpToDate %}<a href="#" title="{% lang noedit module_is_uptodate = 'Module này đã được cập nhật mới nhất' %}"><i class="fa fa-2x text-green fa-check"></i></a>
                         {% else %}<a title="{% lang noedit module_not_uptodate = 'Module này cần được cập nhật' %}" href="{{ MODULE_URL }}upgrade/{{ module.getId }}"><i class="text-red fa-2x fa fa-refresh"></i></a>{% endif %}
                         <a href="{{ MODULE_URL }}edit/{{ module.getId }}" title="{% lang noedit module_edit = 'Chỉnh sửa' %}"><i class="fa fa-2x fa-edit"></i></a>
                         <a title="{% lang noedit module_setting = 'Cấu hình' %}" href="{{ BASE_URL }}setting/group/{{ module.getClass }}"><i class="fa fa-2x fa-cog"></i></a>

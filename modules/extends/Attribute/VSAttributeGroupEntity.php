@@ -12,6 +12,9 @@ class VSAttributeGroupEntity extends VSEntity {
     private $__attributes = [];
     private $__moduleClasses = [];
     private $__groups = [];
+
+    private $__keys = [];
+
     /**
      * Just for identity if group is an instance belong to an object.
      * @var VSEntity
@@ -56,6 +59,21 @@ class VSAttributeGroupEntity extends VSEntity {
         if(isset($this->__attributes[$attributeId])) return true;
 
         return false;
+    }
+
+    public function getAttributeByKey($key) {
+        return $this->__keys[$key];
+    }
+
+    public function addAttributeByKey(VSAttributeEntity $attribute) {
+        $this->__keys[$attribute->getKey()] = $attribute;
+        return $this;
+    }
+
+    public function addAttribute(VSAttributeEntity $attribute) {
+        $this->__attributes[$attribute->getId()] = $attribute;
+
+        return $this;
     }
 
     public function addAttributes($attributes = []) {

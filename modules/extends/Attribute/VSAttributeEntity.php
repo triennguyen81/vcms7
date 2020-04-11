@@ -11,6 +11,7 @@
 class VSAttributeEntity extends VSEntity
 {
     private $__items = [];
+    private $__keys = [];
 
     public function publicTitle() {
         if(empty($this->getPublicTitle())) return $this->getTitle();
@@ -35,6 +36,15 @@ class VSAttributeEntity extends VSEntity
 
     public function addItems($items = []) {
         $this->__items = $items;
+    }
+
+    public function getItemByKey($key = '') {
+        return $this->__keys[$key];
+    }
+    
+    public function addItemByKey(VSAttributeItemEntity $item) {
+        $this->__keys[$item->getKey()] = $item;
+        return $this;
     }
 
     public function addItem(VSAttributeItemEntity $item) {

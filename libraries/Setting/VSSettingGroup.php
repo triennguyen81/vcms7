@@ -8,7 +8,7 @@ class VSSettingGroup extends VSModelBackend
     protected $_tableName      = TABLE_PREFIX . 'setting_groups';
     protected $_primaryKey     = 'setting_groups_id';
     protected $_fieldPrefix    = 'setting_groups_';
-    private static $__settings = array();
+    private static $__settings = [];
     private static $__instance = null;
 
     /**
@@ -38,7 +38,7 @@ class VSSettingGroup extends VSModelBackend
 
     public function getByParentId($id, $fieldsOptimize = 1)
     {
-        $arrSelect = array();
+        $arrSelect = [];
         if ($fieldsOptimize) {
             $arrSelect = array(
                 $this->_primaryKey,
@@ -54,10 +54,10 @@ class VSSettingGroup extends VSModelBackend
 
     public function getByKey($key)
     {
-        $result = $this->first(array(), array($this->_fieldPrefix . 'key' => $key));
+        $data = $this->first([], [$this->_fieldPrefix . 'key' => $key]);
 
-        if (!empty($result[$this->_primaryKey])) {
-            return clone $this->_entity->init($result);
+        if (!empty($data)) {
+            return $this->parseEntity($data);
         }
 
         return false;
@@ -73,7 +73,7 @@ class VSSettingGroup extends VSModelBackend
 
     public function getTree($fieldsOptimize = 1)
     {
-        $arrSelect = array();
+        $arrSelect = [];
         if ($fieldsOptimize) {
             $arrSelect = array(
                 'setting_groups_id',
@@ -83,12 +83,12 @@ class VSSettingGroup extends VSModelBackend
             );
         }
 
-        $listAllGroups = $this->get($arrSelect, array(), 'ORDER BY setting_groups_key');
+        $listAllGroups = $this->get($arrSelect, [], 'ORDER BY setting_groups_key');
 
-        $treeGroups = array();
+        $treeGroups = [];
         foreach ($listAllGroups as $k => $v) {
             if (!$v['setting_groups_parent_id']) {
-                $v['list_groups_lv2']                = array();
+                $v['list_groups_lv2']                = [];
                 $treeGroups[$v['setting_groups_id']] = $v;
             }
         }
@@ -102,7 +102,7 @@ class VSSettingGroup extends VSModelBackend
         return $treeGroups;
     }
 
-    public function insertData($data = array())
+    public function insertData($data = [])
     {
         if (empty($data)) {
             return false;
@@ -111,7 +111,7 @@ class VSSettingGroup extends VSModelBackend
         return $this->insert($data);
     }
 
-    public function updateDataById($id, $data = array())
+    public function updateDataById($id, $data = [])
     {
         if (empty($data)) {
             return false;

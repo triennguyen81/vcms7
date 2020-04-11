@@ -13,7 +13,7 @@ class VSLanguageItem extends VSModelBackend
     private static $__instance = null;
     const ADMIN_TYPE = 0;
     const PUBLIC_TYPE = 1;
-    const TYPE = array('admin' => 0, 'public' => 1);
+    const TYPE = ['admin' => 0, 'public' => 1];
 
     protected $_tableName   = TABLE_PREFIX . 'lang_items';
     protected $_primaryKey  = 'lang_items_id';
@@ -23,7 +23,7 @@ class VSLanguageItem extends VSModelBackend
      * Array of ConfigLite objects that store language item.
      * @var array
      */
-    private $__configs = array();
+    private $__configs = [];
 
     protected $_languageId = 0;
     protected $_langType   = '';
@@ -121,23 +121,24 @@ class VSLanguageItem extends VSModelBackend
             throw new VSException(__METHOD__.' - Language group is empty');
         }
 
-        if(is_null($langType)) {
+        if(empty($langType)) {
             throw new VSException(__METHOD__ . ' - Language type is null');
         }
 
-        $langItemsData = $this->get(array(), array(
+        $dataItems = $this->get([], [
             $this->_fieldPrefix . 'languages_id' => $languageId,
             $this->_fieldPrefix . 'group'        => $langGroup,
             $this->_fieldPrefix . 'type'         => self::TYPE[$langType],
-        ));
+        ]);
 
         // Set all items to array
-        $items = array();
-        if (!empty($langItemsData)) {
-            foreach ($langItemsData as $langdataItem) {
-                $langItem                   = clone $this->_entity->init($langdataItem);
+        $items = [];
+        if (!empty($dataItems)) {
+            foreach ($dataItems as $dataItem) {
+                $langItem                   = $this->parseEntity($dataItem);
                 $items[$langItem->getKey()] = $langItem;
             }
+            
             $this->_items = array_merge($items, $this->_items);
         }
 
@@ -208,7 +209,7 @@ class VSLanguageItem extends VSModelBackend
             throw new VSException(__METHOD__ . ' - Language item key, type, language id must be specified to get it');
         }
 
-        $langdataItem = $this->get(array(), array(
+        $langdataItem = $this->get([], array(
             $this->_fieldPrefix . 'key'          => $langItemKey,
             $this->_fieldPrefix . 'type'         => self::TYPE[$langItemType],
             $this->_fieldPrefix . 'languages_id' => $languageId,
@@ -254,13 +255,13 @@ class VSLanguageItem extends VSModelBackend
         // First processing the database
         // If this item not existed, insert it
         if (empty($langItem)) {
-            $dataItem = array(
+            $dataItem = [
                 'languages_id' => $languageId,
                 'group'        => $langGroup,
                 'type'         => self::TYPE[$langType],
                 'key'          => $key,
                 'value'        => $value,
-            );
+            ];
 
             $langItemId = $this->add($dataItem);
 
@@ -273,13 +274,14 @@ class VSLanguageItem extends VSModelBackend
         } else {
             $langItem->setValue($value);
             $result = $this->update($langItem->getMappingData(), array($this->_primaryKey => $langItem->getId()));
-            if ($result === false) {
+            if (false === $result) {
                 throw new VSException(
                     'Có lỗi xảy ra trong quá trình cập nhật dữ liệu cho language item',
                     'language_update_item_error'
                 );
             }
         }
+
         if (!$this->_writeFile($key, $value)) {
             throw new VSException(
                 'Có lỗi xảy ra trong quá trình ghi dữ liệu cho language item vào file',
