@@ -14,9 +14,6 @@ trait VSCategoryModelTrait
     private static $__instance = null;
 
     // Schema config
-    protected $_tableName            = TABLE_PREFIX . 'categories';
-    protected $_primaryKey           = 'categories_id';
-    protected $_fieldPrefix          = 'categories_';
     protected $_tableObject  = TABLE_PREFIX . 'categories_objects';
     protected $_prefixObject = 'categories_objects_';
 
