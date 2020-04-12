@@ -277,15 +277,7 @@ class VSModelBackend extends VSModel
      */
     public function setStatus($itemId = 0, $status = 0)
     {
-        $item = $this->getItem($itemId);
-        $data = array($this->_fieldPrefix . 'status' => $status);
-        $item->init($data);
-
-        $result = $this->update($item->getMappingData(), array($this->_primaryKey => $item->getId()));
-        if ($result === false) {
-            throw new VSException('Có lỗi xảy ra trong quá trình cập nhật trạng thái của đối tượng', 'global_update_item_status_error');
-        }
-        return true;
+        return $this->updateField($itemId, 'status', $status);
     }
 
     /**
@@ -398,8 +390,8 @@ class VSModelBackend extends VSModel
      */
     public function updateField($itemId = 0, $field = '', $value = '')
     {
-        $result = $this->update(array($this->_fieldPrefix . $field => $value), array($this->_primaryKey => $itemId));
-        if ($result === false) {
+        $result = $this->update([$this->_fieldPrefix . $field => $value], [$this->_primaryKey => $itemId]);
+        if (false === $result) {
             throw new VSException('Có lỗi xảy ra trong quá trình cập nhật đối tượng', 'global_update_item_error');
         }
 
@@ -422,29 +414,6 @@ class VSModelBackend extends VSModel
         return $this->__db->update($tableName,
             array(
                 $this->_fieldPrefix . 'order' => intval($value),
-            ),
-            array(
-                $this->_primaryKey => $id,
-            )
-        );
-    }
-
-    /**
-     * Update status
-     * @param  int $id
-     * @param  int $value
-     * @param  string $tableName
-     * @return int
-     */
-    public function updateStatus($id, $value, $tableName = '')
-    {
-        if (empty($tableName)) {
-            $tableName = $this->_tableName;
-        }
-
-        return $this->__db->update($tableName,
-            array(
-                $this->_fieldPrefix . 'status' => intval($value),
             ),
             array(
                 $this->_primaryKey => $id,

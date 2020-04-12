@@ -53,37 +53,29 @@ class VSTagModel extends VSTag
             return null;
         }
 
-        $result = $this->count(
-            $this->_fieldPrefix . 'name=' . $this->doQuote($name)
-        );
-        if ($result > 0) {
-            return true;
-        }
-
-        return false;
+        return $this->count(
+            $this->_fieldPrefix . 'name = ' . $this->doQuote($name)
+        ) > 0;
     }
 
     /**
-     * Get keyword entity from database by keyword.
-     * @param strin $name keyword to get keyword entity.
-     * @return object instance of VSEntity.
+     * Get a tag by specified name.
+     *
+     * @param string $name
+     * @return VSTagEntity|null
      */
-    public function getByName($name = '')
+    public function getByName($name = ''):?VSTagEntity
     {
         if (empty($name)) {
-            return false;
+            return null;
         }
 
-        $data = $this->get([], [$this->_fieldPrefix . 'name' => $name]);
+        $data = $this->first([], [$this->_fieldPrefix . 'name' => $name]);
         if (empty($data)) {
-            return false;
+            return null;
         }
 
-        $item = clone $this->_entity->init(current($data));
-
-        $this->_items[$item->getId()] = $item;
-
-        return $item;
+        return $this->parseEntity($data);
     }
 
     /**
@@ -103,12 +95,13 @@ class VSTagModel extends VSTag
         $itemId     = intval($itemId);
 
         // First deleting current relationship
-        $deleteString = 'DELETE FROM ' . $this->_tableObject . ' WHERE ' .
-        '`' . $this->_prefixObject . 'object_type`= ? AND `' . $this->_prefixObject . 'item_id`= ?';
+        $sqlDelete = 'DELETE FROM ' . $this->_tableObject . '
+            WHERE ' . $this->_prefixObject . 'object_type= ?
+            AND ' . $this->_prefixObject . 'item_id= ?';
 
-        $result = $this->query($deleteString, [$moduleName, $itemId]);
+        $result = $this->query($sqlDelete, [$moduleName, $itemId]);
 
-        if ($result === false) {
+        if (false === $result) {
             throw new VSException('Có lỗi xảy ra trong quá trình xóa tag cũ', 'tag_add_object_error_delete_current_relationship');
         }
 
@@ -118,16 +111,16 @@ class VSTagModel extends VSTag
 
             $path = VSPath::getInstance();
 
-            $data = array(
+            $data = [
                 $this->_prefixObject . 'object_type' => $moduleName,
                 $this->_prefixObject . 'item_id'     => $itemId,
-            );
+            ];
 
             $vlString = [];
             $values   = [];
             foreach ($tags as $tag) {
                 // Ignore tag process if it is empty
-                if (empty($tag)) {
+                if (empty(trim($tag))) {
                     continue;
                 }
 
@@ -138,10 +131,10 @@ class VSTagModel extends VSTag
                     $tagId = $this->getByName($tag)->getId();
                 } else {
                     // Insert new tag
-                    $tagData = array(
+                    $tagData = [
                         'name' => $tag,
                         'slug' => $path->doSlug($tag),
-                    );
+                    ];
 
                     $tagId = $this->add($tagData);
                 }
@@ -151,8 +144,9 @@ class VSTagModel extends VSTag
                 $vlString[]                                      = '(?,?,?)';
             }
 
-            $sqlString = 'INSERT INTO ' . $this->_tableObject . ' (' . VSDatabase::getColumnString('', array_keys($data)) . ')';
-            $sqlString .= ' VALUES ' . implode(',', $vlString);
+            $sqlString = 'INSERT INTO ' . $this->_tableObject . '
+                (' . VSDatabase::getColumnString('', array_keys($data)) . ')
+                VALUES ' . implode(',', $vlString);
 
             $result = $this->query($sqlString, $values);
         }

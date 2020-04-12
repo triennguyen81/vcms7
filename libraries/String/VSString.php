@@ -95,6 +95,29 @@ class VSString
     }
 
     /**
+     * Replace multi br tag to one.
+     *
+     * @param string $content
+     * @return string
+     */
+    public static function oneBr($content = '') {
+        return preg_replace('#(<br */?>\s*)+#i','<br />', $content);
+    }
+
+    /**
+     * Break content by pagebreak markup.
+     * Note: TinyMCE pagebreak markup <p><!-- pagebreak --></p>.
+     * @param string $content
+     * @return array - If there is no pagebreak markup. Return array with 1 element of full content.
+     */
+    public static function pageBreak($content = ''):array {
+        $result = self::explode($content,'<p><!-- pagebreak --></p>');
+        if(false === $result) return [$content];
+        
+        return $result;
+    }
+
+    /**
      * Check if a string has a substring.
      * @param  string  $string - String to check.
      * @param  string  $needle  - Sub-string to check.

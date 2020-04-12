@@ -38,20 +38,16 @@ class VSTagNode extends \Twig_Node
         // Get parameters
         $key   = $params[0];
         $value = $params[1];
-        // Get tags
-        $tag = VSTag::getInstance();
         // Current tags of object
-        $tags = $tag->getByObject($key, $value);
+        $tags = VSTag::getInstance()->getByObject($key, $value);
 
-        if (empty($tags)) {
-            echo '';
-        } else {
+        if (!empty($tags)) {
             $language = VSLanguage::currentApp();
             $tagPath    = strtolower(VSPath::getInstance()->getAlias('tag/detail/' . $key));
             $tagFormat  = '<a rel="tag" title="'.$language->t($key.'_tag_view', 'Xem nội dung trong chủ đề này').'" href="' . BASE_URL . $tagPath . '/%s" class="tag-ouput">%s</a>';
             $tagsString = '';
             foreach ($tags as $tag) {
-                $tagsString .= sprintf($tagFormat, $tag->getSlug(), $tag->getName());
+                $tagsString .= VSString::format($tagFormat, $tag->getSlug(), $tag->getName());
             }
 
             $html = '

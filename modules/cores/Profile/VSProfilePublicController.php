@@ -61,6 +61,7 @@ class VSProfilePublicController extends VSControllerPublic
 
         try {
             $profile = $this->model->getItem($profileId);
+            // ddd(VSString::pageBreak($profile->getContent()));
             VSFileHandler::requestFeatured('Profile', [ $profile->getId() ]);
             
             $modelArticle = VSModel::load('Article');

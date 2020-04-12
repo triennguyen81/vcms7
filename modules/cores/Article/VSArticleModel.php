@@ -275,6 +275,8 @@ class VSArticleModel extends VSModelBackend
     {
         // Make sure slug won't be duplicated when user input manually
         $data['slug'] = VSPath::getInstance()->doSlug($data['slug']);
+        $data['author_id'] = VSAdmin::getAuthenticated()->getId();
+
         // Determine author
         if(empty(VSSetting::s(VSRequest::vs(0).'_allow_edit_profile'))) {
             // Auto load current login admin profile

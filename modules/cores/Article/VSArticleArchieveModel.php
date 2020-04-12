@@ -19,12 +19,19 @@ class VSArticleArchieveModel extends VSModelBackend
     protected $_fieldPrefix    = 'archieved_articles_';
 
     public function save(VSArticleEntity $article) {
-        $data = $article->toArray();
+        // Compile new field name
+        $data = [];
+        foreach($article->getMappingData() as $field => $value) {
+            $field = VSString::replace($field,'articles_');
+            $data[$field] = $value;
+        }
+        
+        unset($data['id']);
         $data['article_id'] = $article->getId();
         $log = VSArray::last($article->getLogs());
 
         if(!empty($log)) $data['log_id'] = $log->getId();
-
+        
         $archieveId = $this->add($data, ['check_slug' => false]);
 
         return $this->getItem($archieveId);
