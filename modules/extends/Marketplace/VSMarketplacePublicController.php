@@ -196,11 +196,13 @@ class VSMarketplacePublicController extends VSControllerPublic
                     'key' => VSPassword::hash($secretKey)
                 ];
 
+                 // E.g: http://gpf.me/rest/marketplace/
                 $apiUrl = VSSetting::s('marketplace_pfs_api_url');
                 if (empty($apiUrl)) {
                     throw new VSException('API URL is empty');
                 }
-
+                // Add function
+                $apiUrl .= 'createapi';
                 $response = VSRequest::doPost($data, $apiUrl);
 
                 $dataResponse = VSJson::decode($response->body);
@@ -233,57 +235,66 @@ class VSMarketplacePublicController extends VSControllerPublic
         ]);
     }
 
+    /**
+     * Generate new API key but keep API code.
+     *
+     * @return void
+     */
     public function getNewKey(): void
     {
         $user = VSUserLoginHandler::check();
         $seller = VSSeller::checkProfile($user);
-
-        $modelAPI = VSModel::load($this->model, 'SellerApi');
-        $api = $modelAPI->getBySeller($seller);
         
-        if (null !== $api) {
-            try {
-                $secretKey = VSString::randomText(64);
+        try {
+            $modelAPI = VSModel::load($this->model, 'SellerApi');
+            $api = $modelAPI->getBySeller($seller);
 
-                $data = [
-                    // Need to push some user data to auto create relationship data
-                    'user_id' => $user->getId(),
-                    'user_email' => $user->getEmail(),
-                    'seller_id' => $seller->getId(),
-                    'code' => VSString::toUpper(VSString::randomText(8)),
-                    'key' => VSPassword::hash($secretKey)
-                ];
-
-                $apiUrl = VSSetting::s('marketplace_pfs_api_url');
-                if (empty($apiUrl)) {
-                    throw new VSException('API URL is empty');
-                }
-
-                $response = VSRequest::doPost($data, $apiUrl);
-
-                $dataResponse = VSJson::decode($response->body);
-                if ($dataResponse['status'] != true) {
-                    throw new VSException($dataResponse['message']);
-                }
-
-                $modelAPI->start();
-                $api = $modelAPI->updateSellerAPI($seller,$data['code'],$data['key']);
-                //$api = $modelAPI->getItem($apiId);
-
-                VSAlert::setSuccess($dataResponse['message']);
-                VSAlert::setSuccess(VSString::format(
-                    $this->lang->t(
-                        'marketplace_seller_api_create_success',
-                        'API key <b>%s</b> vừa được khởi tạo. Vì lý do bảo mật, key được mã hóa khi lưu trên database của chúng tôi, <b><u>vui lòng copy để lưu lại key này</u></b>.'
-                    ),
-                    $secretKey
-                ));
-
-                $modelAPI->end();
-            } catch (VSException $e) {
-                $modelAPI->back();
-                VSAlert::setError($e->message());
+            if(null === $api) {
+                throw new VSException('API của bạn không tồn tại', 'marketplace_seller_api_not_found');
             }
+            // Change new API key
+            $secretKey = VSString::randomText(64);
+
+            $data = [
+                // Need to push some user data to auto create relationship data
+                'user_id' => $user->getId(),
+                'user_email' => $user->getEmail(),
+                'seller_id' => $seller->getId(),
+                'code' => $api->getCode(),
+                'key' => VSPassword::hash($secretKey)
+            ];
+
+            // E.g: http://gpf.me/rest/marketplace/
+            $apiUrl = VSSetting::s('marketplace_pfs_api_url');
+            if (empty($apiUrl)) {
+                throw new VSException('API URL is empty');
+            }
+
+            // Add function
+            $apiUrl .= 'newapikey';
+            $response = VSRequest::doPost($data, $apiUrl);
+
+            $dataResponse = VSJson::decode($response->body);
+            if ($dataResponse['status'] != true) {
+                throw new VSException($dataResponse['message']);
+            }
+
+            $modelAPI->start();
+            $api = $modelAPI->updateSellerAPI($seller,$api->getCode(),$data['key']);
+
+            VSAlert::setSuccess($dataResponse['message']);
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t(
+                    'marketplace_seller_api_create_success',
+                    'API key <b>%s</b> vừa được khởi tạo. Vì lý do bảo mật, key được mã hóa khi lưu trên database của chúng tôi, <b><u>vui lòng copy để lưu lại key này</u></b>.'
+                ),
+                $secretKey
+            ));
+
+            $modelAPI->end();
+        } catch (VSException $e) {
+            $modelAPI->back();
+            VSAlert::setError($e->message());
         }
 
         $this->view->render('Marketplace/Seller/api', [
