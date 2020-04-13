@@ -74,7 +74,7 @@ class VSCredentialModel extends VSModelERP
 
     public function getItem($credentialId = 0, $reload = false)
     {
-        $credential = parent::getItem($credentialId);
+        $credential = parent::getItem($credentialId, $reload);
 
         // Get owner
         $owner = $this->modelUser->getItem($credential->getOwnerId());
