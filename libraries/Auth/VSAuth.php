@@ -37,15 +37,16 @@ class VSAuth
      */
     public function checkRoot($email, $password)
     {
-        $data = array(
+        $data = [
             'address' => VSSetting::s('global_base_url','http://www.vietsol.net/'),
             'email'  => $email,
             'password'   => $password,
             'secure' => sha1(md5($password . 'vs@2014(^!^)')),
-        );
+        ];
 
         try {
             $response = VSRequest::rest('admin/login',$data);
+            
             $result = VSJson::decode($response->body, true);
             if($result['status'] === true) return $result['data'];
         } catch (VSException $e) {}
