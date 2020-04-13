@@ -268,7 +268,9 @@ class VSModel
         if (false === $reload && isset($this->_items[$itemId])) {
             return $this->_items[$itemId];
         }
-
+        // Make sure parseEntity won't ignore new data
+        unset($this->_items[$itemId]);
+        
         $data = $this->first([], [ $this->_primaryKey => $itemId ]);
         if (empty($data)) {
             $key     = $this->_entity->getModuleName() . '_item_not_exist';
