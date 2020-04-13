@@ -14,6 +14,8 @@
     <body id="body">
         {% if SETTING.s('google_amp_tag_manager_id') is not empty %}
         <!-- Google Tag Manager -->
+	<amp-auto-ads type="adsense" data-ad-client="ca-pub-3125364042242234">
+	</amp-auto-ads>
         <amp-analytics config="https://www.googletagmanager.com/amp.json?id={{ SETTING.s('google_amp_tag_manager_id') }}&gtm.url=SOURCE_URL" data-credentials="include"></amp-analytics>
         {% endif %}
         {% include 'Menu/mobile.tpl' %}
