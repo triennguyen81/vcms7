@@ -652,7 +652,7 @@ class VSInstallerData
     /**
      * Validate table schema for upgrading and building query.
      */
-    public function validateUpgrade($fromVersion)
+    public function validateUpgrade(VSVersion $fromVersion)
     {
         $result = true;
         // $fromVersion = '1.1';
