@@ -71,8 +71,8 @@ require_once VS_LIBS_PATH . 'System' . DS . 'VSSystem' . PHP_EXT;
 // PHP version checking
 $currentPHPVersion = VSVersion::create(PHP_VERSION);
 
-$requiredVersion = '7.1';
-$comparePHPVersion = VSVersion::create('');
+$requiredVersion = '7.3';
+$comparePHPVersion = VSVersion::create($requiredVersion);
 if ($currentPHPVersion->isEarlier($comparePHPVersion)) {
     header('Content-Type: text/html; charset=utf-8');
     echo 'Host đang sử dụng phiên bản PHP không tương thích, vui lòng nâng cấp lên phiên bản PHP từ '.$requiredVersion.' trở lên.</br>';

@@ -196,9 +196,10 @@ class VSAdmin extends VSModelBackend
             $adminId = VSSession::get('admin_id');
             $token   = VSSession::get('admin_login_token');
         }
-
+        
         // Validate login token
         $result = VSAdminLogin::getInstance()->validate($adminId, $token);
+        
         if (false === $result) {
             $this->clearSession();
             return false;
