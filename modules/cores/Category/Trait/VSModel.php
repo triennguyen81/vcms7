@@ -61,7 +61,13 @@ trait VSCategoryModelTrait
         return VSArray::first(parent::getPath($categoryId));
     }
 
-    public function getPath($categoryId = 0) {
+    /**
+     * Get categories in path go from category with specified id to root.
+     *
+     * @param integer $categoryId
+     * @return array
+     */
+    public function getPath($categoryId = 0):array {
         $items = parent::getPath($categoryId);
         foreach($items as $item) {
             if(!empty($item->getKey())) unset($items[$item->getId()]);

@@ -302,7 +302,7 @@ class VSBinaryTree extends VSModelBackend
         );
 
         $pathItems = [];
-        $level = 0;
+        $level = 1;
         foreach ($data as $row) {
             $item = $this->parseEntity($row);
             if ($item->isRoot()) {

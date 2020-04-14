@@ -466,12 +466,12 @@ class VSProductPublicController extends VSControllerPublic
         $categoryIds[] = $id;
 
         // Get products
-        $products = $this->model->getByCategoryIds($categoryIds, array(
+        $products = $this->model->getByCategoryIds($categoryIds, [
             'limit'         => VSSetting::s(VSRequest::vs(0) . '_category_public_limit', 24),
             'paging'        => true,
             'sort'          => empty(VSRequest::get('sort')) ? '' : VSRequest::get('sort'),
             'load_category' => VSSetting::s(VSRequest::vs(0) . '_public_category_load_category_for_products', 0),
-        ));
+        ]);
 
         if (VSSetting::s(VSRequest::vs(0) . '_public_category_load_recent', 0)) {
             $recentProducts = $this->model->getRecent(VSSetting::s(VSRequest::vs(0) . '_public_category_recents_limit', 10), VSArray::keys($products), VSSetting::s(VSRequest::vs(0) . '_public_category_load_categories_for_recent_products', 0));
@@ -498,13 +498,13 @@ class VSProductPublicController extends VSControllerPublic
             $modelTag = VSModel::load('Tag');
             $tags     = $modelTag->getPopular(VSSetting::s(VSRequest::vs(0) . '_public_category_tag_limit', 10));
         }
-
-        $this->view->make(array(
+        
+        $this->view->make([
             'products'        => $products,
             'productCategory' => $category,
             'categories'      => $categories,
             'tags'            => $tags,
-        ));
+        ]);
     }
 
     /**
