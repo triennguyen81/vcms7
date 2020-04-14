@@ -169,11 +169,12 @@ class VSAdmin extends VSModelBackend
     private function __loadAdmin($adminId):void
     {
         $this->_authenticated = $this->getItem($adminId);
-        if(VSModule::checkInstall('Profile')) {
+        
+        VSModule::blockVersion('Profile',VSVersion::create('1.1'), function() {
             $modelProfile = VSModel::load('Profile');
             $profile = $modelProfile->loadByAdmin($this->_authenticated);
             if(null !== $profile) VSFileHandler::requestFeatured('Profile', [ $profile->getId() ]);
-        }
+        });
 
         // If permission module is installed, load it for this logged in admin
         $this->__loadPermissions();
