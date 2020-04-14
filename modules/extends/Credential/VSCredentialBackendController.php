@@ -355,7 +355,7 @@ class VSCredentialBackendController extends VSControllerERP
                     $this->modelShare->addUsersToCredential($credential, $dataShare);
                     $this->modelShare->end();
                     VSAlert::setSuccess(VSString::format(
-                        $this->lang->t('credential_add_success', "Thêm thông tin đăng nhập mới <b>%s (#%d)</b> thành công!"),
+                        $this->lang->t('credential_add_success', 'Thêm thông tin đăng nhập mới <b>%s (#%d)</b> thành công!'),
                         $credential->getName(), $credential->getId()
                     ));
                 } else {
@@ -456,6 +456,7 @@ class VSCredentialBackendController extends VSControllerERP
             'credentials' => $credentials,
         ));
     }
+    
     public function ChangeOwner()
     {
         $id = VSRequest::vs(2);
@@ -465,6 +466,6 @@ class VSCredentialBackendController extends VSControllerERP
         else{
             VSAlert::setError($this->lang->t(VSRequest::vs(0) . '_update_error', 'Thay đổi sở hữu  thất bại'));
         }
-        VSRedirect::to(VSRequest::vs(0));
+        VSRedirect::to(VSRequest::referrer());
     }
 }

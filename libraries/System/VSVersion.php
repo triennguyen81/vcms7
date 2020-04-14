@@ -49,8 +49,14 @@ class VSVersion {
      */
     public function isLater(VSVersion $version) {
         if($this->major() > $version->major()) return true;
+        elseif($this->major() < $version->major()) return false;
+
         if($this->minor() > $version->minor()) return true;
+        elseif($this->minor() < $version->minor()) return false;
+
         if($this->maintenance() > $version->maintenance()) return true;
+        elseif($this->maintenance() < $version->maintenance()) return false;
+
         if($this->build() > $version->build()) return true;
 
         return false;
@@ -62,8 +68,14 @@ class VSVersion {
      */
     public function isEarlier(VSVersion $version) {
         if($this->major() < $version->major()) return true;
+        elseif($this->major() > $version->major()) return false;
+
         if($this->minor() < $version->minor()) return true;
+        elseif($this->minor() > $version->minor()) return false;
+
         if($this->maintenance() < $version->maintenance()) return true;
+        elseif($this->maintenance() > $version->maintenance()) return false;
+
         if($this->build() < $version->build()) return true;
 
         return false;
