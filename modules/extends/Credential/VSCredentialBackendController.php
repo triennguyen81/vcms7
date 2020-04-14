@@ -452,11 +452,11 @@ class VSCredentialBackendController extends VSControllerERP
     public function index()
     {
         $credentials = $this->model->getAll();
-        $this->view->make(array(
+        $this->view->make([
             'credentials' => $credentials,
-        ));
+        ]);
     }
-    
+
     public function ChangeOwner()
     {
         $id = VSRequest::vs(2);
