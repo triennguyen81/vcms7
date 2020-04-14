@@ -238,7 +238,7 @@ class VSAdminBackendController extends VSControllerBackend
                     $seo                = [];
                     $seo['title']       = empty($category->getTitleTag()) ? $category->getTitle() : $category->getTitleTag();
                     $seo['keywords']    = $category->getKeyword();
-                    $seo['description'] = empty($category->getDescription()) ? $category->getIntro() : $category->getDescription();
+                    $seo['description'] = empty($category->getDescription()) ? VSString::stripTags($category->getIntro()) : $category->getDescription();
                 }
             }
 
