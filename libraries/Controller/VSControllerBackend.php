@@ -364,7 +364,7 @@ class VSControllerBackend extends VSController
                 $model = VSModel::load($this->model, $extendMethod);
             }
         }
-
+        
         try {
             $item  = $model->getItem($itemId);
             $title = $this->lang->t('global_object', 'Đối tượng');
