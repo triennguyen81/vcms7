@@ -202,7 +202,9 @@ class VSProfileModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
 
         $this->modelLanguage = VSModel::load($this, 'Language');
-        $this->modelLink = VSModel::load($this, 'Link');
+        VSModule::blockVersion('Profile',VSVersion::create('1.1'), function() {
+            $this->modelLink = VSModel::load($this, 'Link');
+        });
     }
 
     public function getAll($filters = []): array
