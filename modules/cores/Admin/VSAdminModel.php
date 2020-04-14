@@ -228,15 +228,15 @@ class VSAdminModel extends VSAdmin
         }
 
         // Failed login tracking
-        $$modelFailedLogin = VSModel::load($this, 'VSFailedLoginModel');
-        $lastFailedLogin  = $$modelFailedLogin->getLast($admin->getId());
+        $modelFailedLogin = VSModel::load($this, 'VSFailedLoginModel');
+        $lastFailedLogin  = $modelFailedLogin->getLast($admin->getId());
         if (false !== $lastFailedLogin) {
             $lockUntil   = strtotime($lastFailedLogin->getLockUntil());
             $currentTime = time();
             // Check if this account is locked
             if ($lockUntil > $currentTime) {
                 // Add more failed login
-                $$modelFailedLogin->save($admin->getId(), $lockUntil);
+                $modelFailedLogin->save($admin->getId(), $lockUntil);
                 $timeLeft = ceil(($lockUntil - $currentTime) / 60); // in minute
                 throw new VSException(
                     'Tài khoản của bạn đang bị khoá. Vui lòng thử lại trong vòng %d phút',
@@ -246,12 +246,12 @@ class VSAdminModel extends VSAdmin
         }
         // Add failed login if input password is wrong
         if (!VSPassword::verify($password, $admin->getPassword())) {
-            $$modelFailedLogin->save($admin->getId());
+            $modelFailedLogin->save($admin->getId());
             throw new VSException('Mật khẩu không đúng. Vui lòng thử lại!', 'admin_password_incorrect');
         }
 
         $this->__createSession($admin, $remember);
-        $$modelFailedLogin->removeByAdminId($admin->getId());
+        $modelFailedLogin->removeByAdminId($admin->getId());
 
         return $admin;
     }
@@ -635,7 +635,9 @@ class VSAdminModel extends VSAdmin
         $this->modelLogin = VSModel::load($this, 'Login');
         $this->admin      = VSAdmin::getAuthenticated();
 
-        $this->modelProfile = VSModel::load('Profile');
+        if(VSModule::checkInstall('Profile')) {
+            $this->modelProfile = VSModel::load('Profile');
+        }
 
         if (VSModule::checkInstall('Permission')) {
             $this->modelPermission = VSModel::load('Permission');
