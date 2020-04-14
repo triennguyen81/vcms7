@@ -94,15 +94,15 @@ class VSContactBackendController extends VSControllerBackend
     }
     public function spamBox()
     {
-        $this->view->render('Contact/index', array(
+        $this->view->render('Contact/index', [
             'items'          => $this->model->getAll(array('is_spam' => 1)),
             'category'       => $this->request->get('category'),
             'companyName'    => $this->publicLang->t('global_company_name'),
             'contactContent' => VSString::htmlDecode($this->publicLang->t('contact_content', 'Noi dung lien he')),
             'gmapAddress'    => $this->publicLang->t('contact_gmap_address'),
-        ));
-        //$items=$this->model->getAll(array('is_spam' => 0 ));
+        ]);
     }
+
     public function editDepartment()
     {
         $modelInformation = VSModel::load($this->model, 'Information');
@@ -197,7 +197,7 @@ class VSContactBackendController extends VSControllerBackend
             try {
                 $modelInformation->start();
 
-                if (false === $information) {
+                if (null === $information) {
                     $information = $modelInformation->add($data);
                     VSAlert::setSuccess(VSString::format(
                         $this->lang->t('contact_department_add_success', 'Bộ phận <b>%s</b> (#%d) đã được tạo thành công!'),
