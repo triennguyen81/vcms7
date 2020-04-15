@@ -520,7 +520,7 @@ class VSSeoserviceBackendController extends VSControllerBackend
 
             $file = $this->request->files('keyword_file');
 
-            $excel = VSFileTypeExcel::read($file['tmp_name']);
+            $excel = VSFileTypeSpreadsheet::read($file['tmp_name']);
             // Remove temporary file
             VSFile::unlink($file['tmp_name']);
             $excel->setActiveSheetIndex(0);
