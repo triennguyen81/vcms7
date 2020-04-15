@@ -148,14 +148,15 @@ class VSAttributeModel extends VSModelBackend
      * Add an attribute.
      * @param  array $data - Attribute data.
      */
-    public function add($data = [])
+    public function add($data = [], $options = []):int
     {
         $attributeId = parent::add($data);
 
         $this->addGroups($attributeId, $data['groups']);
         // Add option to attribute
         if(!empty($data['items'])) {
-            $this->modelItem->addToAttribute($attributeId, $data['items']);
+            $attribute = $this->getItem($attributeId);
+            $this->modelItem->addToAttribute($attribute, $data['items']);
         }
 
         return $attributeId;
@@ -173,7 +174,7 @@ class VSAttributeModel extends VSModelBackend
         }
 
         $data = [
-            'attribute_id' => intval($attributeId),
+            'attribute_id' => $attributeId
         ];
 
         $arrValues = $arrBind = [];

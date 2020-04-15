@@ -218,7 +218,6 @@ class VSControllerBackend extends VSController
             $attributes = $modelAttribute->getByGroupId($attributeGroup->getId());
             $this->view->addGlobal('attributeGroup', $attributeGroup);
             $this->view->addGlobal('attributes', $attributes);
-            $this->view->addGlobal('types', $modelAttribute->getTypes());
             $this->view->addGlobal('attributeValues', $modelAttribute->getObjectValues($item));
 
             return;
@@ -271,7 +270,6 @@ class VSControllerBackend extends VSController
                 $this->view->addGlobal('attributeGroupSelected', $groupSelectedId);
                 $this->view->addGlobal('attributes', $attributes);
                 $this->view->addGlobal('attributeValues', $attributeValues);
-                $this->view->addGlobal('types', $modelAttribute->getTypes());
             } catch (VSException $e) {
                 VSDebug::logError($e->message());
             }

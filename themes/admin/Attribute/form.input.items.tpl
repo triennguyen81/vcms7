@@ -14,21 +14,21 @@
 	{% for attr in attributes %}
 	<div class="form-group col-md-6">
 		<label>{{ attr.getTitle }}</label>
-		{% if types[attr.getType] == 'text' %}
+		{% if attr.getType  == constant('VSAttributeType::TEXT') %}
 			<input type="text" data-id="{{ attr.getId }}" class="attribute-autosave form-control" value="{{ attributeValues[attr.getId] }}">
 		{% endif %}
-		{% if types[attr.getType] == 'number' %}
+		{% if attr.getType  == constant('VSAttributeType::NUMBER') %}
 			<input type="number" data-id="{{ attr.getId }}" class="attribute-autosave form-control" value="{{ attributeValues[attr.getId] }}">
 		{% endif %}
-		{% if types[attr.getType] == 'textarea' %}
+		{% if attr.getType  == constant('VSAttributeType::TEXTAREA') %}
 			<textarea data-id="{{ attr.getId }}" class="attribute-autosave form-control">{{ attributeValues[attr.getId] }}</textarea>
 		{% endif %}
 
-		{% if types[attr.getType] == 'rte' %}
+		{% if attr.getType  == constant('VSAttributeType::RTE') %}
 			<textarea id="rte-{{ attr.getId }}" data-id="{{ attr.getId }}" class="attribute-autosave form-control attribute-rte vcms-rte vcms-attribute-rte">{{ attributeValues[attr.getId] }}</textarea>
 		{% endif %}
 
-		{% if types[attr.getType] == 'boolean' %}
+		{% if attr.getType  == constant('VSAttributeType::YESNO') %}
 			<select data-id="{{ attr.getId }}" class="attribute-autosave form-control">
 				<option value="0">{% lang global_no = 'Không' %}</option>
 				<option value="1"{{ attributeValues[attr.getId] ? ' selected="selected"' }}>
@@ -62,7 +62,7 @@
 				</div>
 			</div>
 		{% endif %}
-		{% if types[attr.getType] in ['list', 'image', 'color'] %}
+		{% if attr.getType in constant('VSAttributeType::HAS_ITEM') %}
 			<select data-id="{{ attr.getId }}" class="attribute-autosave form-control vs-select" style="width: 100%"{{ attr.getItemType ? ' multiple' }}>
 				<option value="">------</option>
 			{% for item in attr.getItems %}
@@ -72,7 +72,7 @@
 			{% endfor %}
 			</select>
 		{% endif %}
-		{% if types[attr.getType] == 'image_label' %}
+		{% if attr.getType  == 'image_label' %}
 			{% for item in attr.getItems %}
 				<div class="item-image">
 					{% if listAttributeItemValues[item.getId] %}
@@ -94,7 +94,7 @@
 			{% endfor %}
 		{% endif %}
 
-		{% if types[attr.getType] == 'doc' %}
+		{% if attr.getType  == 'doc' %}
 			{% for item in attr.getItems %}
 				<div class="item-doc">
 					<div class="input-group">
@@ -111,7 +111,7 @@
 			{% endfor %}
 		{% endif %}
 
-		{% if types[attr.getType] == 'video' %}
+		{% if attr.getType  == 'video' %}
 			{% for item in attr.getItems %}
 				<div class="item-video">
 					{% if listAttributeItemValues[item.getId] %}
@@ -147,20 +147,20 @@
 	{% for attr in attributes %}
 	<div class="form-group col-md-6">
 		<label>{{ attr.getTitle }}</label>
-		{% if types[attr.getType] == 'text' %}
+		{% if attr.getType  == constant('VSAttributeType::TEXT') %}
 			<input type="text" name="attribute_{{ attr.getId }}" class="form-control" value="{{ attributeValues[attr.getId] }}">
 		{% endif %}
-		{% if types[attr.getType] == 'number' %}
+		{% if attr.getType  == constant('VSAttributeType::NUMBER') %}
 			<input type="number" name="attribute_{{ attr.getId }}" class="form-control" value="{{ attributeValues[attr.getId] }}">
 		{% endif %}
-		{% if types[attr.getType] == 'textarea' %}
+		{% if attr.getType  == constant('VSAttributeType::TEXTAREA') %}
 			<textarea name="attribute_{{ attr.getId }}" class="form-control">{{ attributeValues[attr.getId] }}</textarea>
 		{% endif %}
 
-		{% if types[attr.getType] == 'rte' %}
+		{% if attr.getType  == constant('VSAttributeType::RTE') %}
 			<textarea name="attribute_{{ attr.getId }}" class="form-control  vcms-rte vcms-attribute-rte">{{ attributeValues[attr.getId] }}</textarea>
 		{% endif %}
-		{% if types[attr.getType] == 'boolean' %}
+		{% if attr.getType  == constant('VSAttributeType::YESNO') %}
 			<select name="attribute_{{ attr.getId }}" class="form-control">
 				<option value="0">{% lang global_no = 'Không' %}</option>
 				<option value="1"{{ attributeValues[attr.getId] ? ' selected="selected"' }}>
@@ -194,7 +194,7 @@
 				</div>
 			</div>
 		{% endif %}
-		{% if types[attr.getType] in ['list', 'image', 'color'] %}
+		{% if attr.getType in constant('VSAttributeType::HAS_ITEM') %}
 			<select name="attribute_{{ attr.getId }}{{ attr.getItemType?'[]':'' }}" class="form-control vs-select" style="width: 100%"{{ attr.getItemType ? ' multiple' }}>
 			{% for item in attr.getItems %}
 				<option value="{{ item.getId }}"{{ item.getId in attributeValues[attr.getId] ? ' selected="selected"' }} data-id="{{ item.getValue }}">
@@ -204,7 +204,7 @@
 			</select>
 		{% endif %}
 
-		{# if types[attr.getType] == 'color' %}
+		{# if attr.getType  == 'color' %}
 			{% set type = attr.getItemType ? 'checkbox' : 'radio' %}
 			{% for item in attr.getItems %}
 				<div class="{{ type }}"{{ loop.first ? ' style="margin-top:0"' }}>
@@ -217,7 +217,7 @@
 		    {% endfor %}
 		{% endif #}
 
-		{% if types[attr.getType] == 'image_label' %}
+		{% if attr.getType  == 'image_label' %}
 			{% for item in attr.getItems %}
 				<div class="item-image">
 					{% if listAttributeItemValues[item.getId] %}
@@ -239,7 +239,7 @@
 	        {% endfor %}
 		{% endif %}
 
-		{% if types[attr.getType] == 'doc' %}
+		{% if attr.getType  == 'doc' %}
 			{% for item in attr.getItems %}
 				<div class="item-doc">
 			        <div class="input-group">
@@ -256,7 +256,7 @@
 	        {% endfor %}
 		{% endif %}
 
-		{% if types[attr.getType] == 'video' %}
+		{% if attr.getType  == 'video' %}
 			{% for item in attr.getItems %}
 				<div class="item-video">
 					{% if listAttributeItemValues[item.getId] %}

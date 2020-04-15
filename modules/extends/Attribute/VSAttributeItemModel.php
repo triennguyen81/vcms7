@@ -20,7 +20,7 @@ class VSAttributeItemModel extends VSModelBackend
     public function __construct()
     {
         parent::__construct();
-        $this->_entity = VSEntity::getInstance()->load($this, 'VSAttributeItemEntity');
+        $this->_entity = VSEntity::load($this);
     }
 
     public function getByTitle(VSAttributeEntity $attribute, $title = '') {
@@ -236,28 +236,29 @@ class VSAttributeItemModel extends VSModelBackend
 
     /**
      * Add attribute items (values' options) to an attribute.
-     * @param  integer $attributeId - Attribute id.
-     * @param  array   $data        - Attribute item data.
+     *
+     * @param VSAttributeEntity $attribute
+     * @param array $data
+     * @return boolean|null
      */
-    public function addToAttribute($attributeId = 0, $data = [])
+    public function addToAttribute(VSAttributeEntity $attribute, $data = []):?bool
     {
-        if (empty($attributeId)) {
-            throw new VSException(__METHOD__ . ' - Attribute id is empty. It must be specified to add items');
-        }
-
-        if(empty($data)) return;
+        if(empty($data)) return null;
 
         $dataItem = [
-            $this->_fieldPrefix . 'attribute_id' => intval($attributeId),
+            $this->_fieldPrefix . 'attribute_id' => $attribute->getId(),
         ];
+
+        $useTitle = $attribute->getType() == VSAttributeType::TEXT_SWATCH?true:false;
 
         $arrValues = $arrBind = [];
         $count = 0;
         foreach ($data as $key => $dataInput) {
             if(empty($dataInput['title'])) continue;
 
-            $dataItem[$this->_fieldPrefix . 'title'] = VSString::trim($dataInput['title']);
-            $dataItem[$this->_fieldPrefix . 'value'] = $dataInput['value'];
+            $title = VSString::trim($dataInput['title']);
+            $dataItem[$this->_fieldPrefix . 'title'] = $title;
+            $dataItem[$this->_fieldPrefix . 'value'] = $useTitle?$title:$dataInput['value'];
             $dataItem[$this->_fieldPrefix . 'order'] = $dataInput['order'] ? $dataInput['order'] : $count;
 
             $arrValues = array_merge(array_values($dataItem), $arrValues);

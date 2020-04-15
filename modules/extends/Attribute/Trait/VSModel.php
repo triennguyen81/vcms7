@@ -24,12 +24,6 @@ trait VSAttributeModelTrait
     protected $_tableObject       = TABLE_PREFIX . 'attributes_objects';
     protected $_objectPrefix = 'attributes_objects_';
 
-    // protected $_tableValueObject       = TABLE_PREFIX . 'attributes_values_objects';
-    // protected $_valueObjectFieldPrefix = 'attributes_values_objects_';
-
-    // protected $_tableItemObject       = TABLE_PREFIX . 'attributes_items_objects';
-    // protected $_itemObjectFieldPrefix = 'attributes_items_objects_';
-    //
     protected $_tableGroupObject       = TABLE_PREFIX . 'attribute_groups_objects';
     protected $_groupObjectPrefix = 'attribute_groups_objects_';
 
@@ -47,26 +41,6 @@ trait VSAttributeModelTrait
     public $typeImage      = 35;
     public $typeDoc        = 45;
     public $typeVideo      = 50;
-
-    public function getTypes()
-    {
-        return array(
-            $this->typeText       => 'text',
-            $this->typeNumber       => 'number',
-            $this->typeTextarea   => 'textarea',
-            $this->typeRte        => 'rte',
-            $this->typeBoolean    => 'boolean',
-            $this->typeDate => 'date',
-            $this->typeDateTime => 'datetime',
-            $this->typeTime => 'time',
-            $this->typeList       => 'list',
-            $this->typeColor      => 'color',
-            // $this->typeImageLabel => 'image_label',
-            $this->typeImage      => 'image',
-            // $this->typeDoc        => 'doc',
-            // $this->typeVideo      => 'video',
-        );
-    }
 
     /**
      * Load attributes and theirs value for list of objects.
