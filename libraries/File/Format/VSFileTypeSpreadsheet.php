@@ -36,7 +36,7 @@ class VSFileTypeSpreadsheet {
         // Redirect output to a client’s web browser (Excel5)
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         //Set File name
-        header('Content-Disposition: attachment;filename=\'' .$fileName.'-'.date('Y-m-d') . '.xlsx\'');
+        header('Content-Disposition: attachment;filename="' .$fileName.'-'.date('Y-m-d') . '.xlsx"');
         header('Cache-Control: max-age=0');
         // If you're serving to IE 9, then the following may be needed
         header('Cache-Control: max-age=1');
@@ -55,7 +55,7 @@ class VSFileTypeSpreadsheet {
         exit;
     }
 
-    public static function create($meta = array()) {
+    public static function create($meta = []) {
         if(empty($meta['author'])) $meta['author'] = 'Viet Solution';
         if(empty($meta['title'])) $meta['title'] = 'Viet Solution excel file';
         if(empty($meta['subject'])) $meta['subject'] = 'Viet Solution document';
