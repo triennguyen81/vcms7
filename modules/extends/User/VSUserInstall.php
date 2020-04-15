@@ -36,7 +36,7 @@ class VSUserInstall extends VSInstaller implements VSInstallerInterface
         $this->_setDescription('Module quản trị thành viên public');
         $this->_setClass($this);
         $this->_setVersion('1.4'); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion('7.3'); // Compatible version of CMS
+        $this->_setCMSVersion('7.5.4'); // Compatible version of CMS
         parent::__construct();
     }
 

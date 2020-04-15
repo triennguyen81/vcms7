@@ -115,6 +115,8 @@ class VSPromotionHandler
          * For multiple coupon code just retrive it from products and check if it's applied to shopping cart.
          */
         $promotions = $product->getPromotions(VSPromotionType::COUPON_CODE);
+        if(null === $promotions) return null;
+        
         foreach ($promotions as $promotion) {
             if (isset($this->__inputMultiCouponCodes[$promotion->getId()])) {
                 return $promotion;

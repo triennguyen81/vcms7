@@ -31,7 +31,7 @@ class VSRestInstall extends VSInstaller implements VSInstallerInterface
         $this->_setDescription('Module quản lý hệ thống REST.');
         $this->_setClass($this);
         $this->_setVersion('1.0.1'); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion('7.4'); // Compatible version of CMS
+        $this->_setCMSVersion('7.5.4'); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
         // $this->_setDependencies('Language');
         parent::__construct();

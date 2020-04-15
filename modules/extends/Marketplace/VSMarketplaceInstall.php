@@ -31,7 +31,7 @@ class VSMarketplaceInstall extends VSInstaller implements VSInstallerInterface {
         $this->_setDescription('Sàn giao dịch thương mại điện tử');
         $this->_setClass($this);
         $this->_setVersion('1.1'); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion('7.5'); // Compatible version of CMS
+        $this->_setCMSVersion('7.5.4'); // Compatible version of CMS
         $this->_setDependencies(['Product', 'User']);
         // ->_setParentClass('SampleClass');
         // ->_setDependencies(['article']);

@@ -27,8 +27,9 @@ trait VSCategoryModelTrait
      * @param VSCategoryEntity $category
      * @return int
      */
-    public function countLevel(VSCategoryEntity $category = null):int {
+    public function countLevel(VSBinaryTreeEntity $category = null):?int {
         $level = parent::countLevel($category);
+        if(null === $level) return $level;
 
         return $level - 3;
     }
