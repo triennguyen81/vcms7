@@ -329,7 +329,7 @@ class VSEmailBackendController extends VSControllerBackend
         try {
             $file = $this->request->files('import_file');
 
-            $excel = VSFileTypeExcel::read($file['tmp_name']);
+            $excel = VSFileTypeSpreadsheet::read($file['tmp_name']);
             // Remove temporary file
             VSFile::unlink($file['tmp_name']);
 

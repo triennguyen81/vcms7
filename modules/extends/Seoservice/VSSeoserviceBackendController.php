@@ -399,10 +399,10 @@ class VSSeoserviceBackendController extends VSControllerBackend
         $this->modelKeywordPrice = VSModel::load($this->model, 'KeywordPrice');
         $prices                  = $this->modelKeywordPrice->getQuotation($websiteId, $quotationTime);
 
-        $excel = VSFileTypeExcel::create(array(
+        $excel = VSFileTypeSpreadsheet::create([
             'author' => $this->admin->getName(),
             'title'  => 'Viet Solution SEO quotation',
-        ));
+        ]);
 
         $excel->setActiveSheetIndex(0)
             ->setCellValue('A1', $this->lang->t('seoservice_quotation_excel_column1', 'STT'))
@@ -435,7 +435,7 @@ class VSSeoserviceBackendController extends VSControllerBackend
         $excel->getActiveSheet()->setTitle($this->lang->t('seoservice_quotation_excel_title', 'Báo giá'))
             ->getStyle('C2:J' . ($rowCount - 1))->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_RIGHT);
         $fileName = $website->getDomain() . ' - ' . $this->lang->t('seoservice_quotation_excel_filename', 'Báo giá SEO');
-        VSFileTypeExcel::download($fileName, $excel);
+        VSFileTypeSpreadsheet::download($fileName, $excel);
     }
 
     public function viewQuotation()

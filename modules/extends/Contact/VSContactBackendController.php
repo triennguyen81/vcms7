@@ -44,7 +44,7 @@ class VSContactBackendController extends VSControllerBackend
         // Get contact list
         $contacts = $this->model->getForDownload();
 
-        $excel = VSFileTypeExcel::create(array(
+        $excel = VSFileTypeSpreadsheet::create(array(
             'author' => $this->admin->getName(),
             'title'  => "Viet Solution Contact List",
         ));
@@ -78,7 +78,7 @@ class VSContactBackendController extends VSControllerBackend
 
         $currentTime = VSDateTime::create();
         $fileName    = $currentTime->format('Ymd') . ' - ' . $_SERVER['HTTP_HOST'] . " - " . $this->lang->t('contact_download_excel_filename', "Danh sách liên hệ");
-        VSFileTypeExcel::download($fileName, $excel);
+        VSFileTypeSpreadsheet::download($fileName, $excel);
     }
 
     public function index()

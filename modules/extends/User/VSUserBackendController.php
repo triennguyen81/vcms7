@@ -434,7 +434,7 @@ class VSUserBackendController extends VSControllerBackend
     private function __exportToExcel($data = [])
     {
         // Creating excel file
-        $excel = VSFileTypeExcel::create([
+        $excel = VSFileTypeSpreadsheet::create([
             'author' => $this->admin->getName(),
             'title'  => 'User Data (VCMS v' . VERSION . ')',
         ]);
@@ -486,7 +486,7 @@ class VSUserBackendController extends VSControllerBackend
         $excel->getActiveSheet()->setTitle($this->lang->t('user_list_excel_title', 'Danh sách thành viên'))
             ->getStyle('C2:J' . ($rowIndex - 1))->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_RIGHT);
         $fileName = $_SERVER['HTTP_HOST'] . ' - ' . $this->lang->t('user_list_excel_filename', 'Danh sách thành viên') . ' ' . date('Y-m-d');
-        VSFileTypeExcel::download($fileName, $excel);
+        VSFileTypeSpreadsheet::download($fileName, $excel);
     }
 
     public function export()
