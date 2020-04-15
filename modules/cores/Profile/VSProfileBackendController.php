@@ -87,7 +87,7 @@ class VSProfileBackendController extends VSControllerBackend
             try {
                 $data = $this->request->post();
                 $data['intro'] = VSString::nl2br($data['intro']);
-
+                
                 $this->model->start();
                 if (null === $profile) {
                     // New creating
@@ -143,7 +143,7 @@ class VSProfileBackendController extends VSControllerBackend
         $profile = $this->_checkRequestId();
         $returnURL = VSRequest::referrer();
         
-        $profile->setIntro(VSString::br2nl($profile->getIntro()));
+        $profile->setIntro(VSString::stripBr($profile->getIntro()));
 
         $this->view->render('Profile/form', [
             'profile' => $profile,

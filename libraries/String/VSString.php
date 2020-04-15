@@ -76,9 +76,9 @@ class VSString
         return strlen($string);
     }
 
-    public static function br2nl($string = '') {
+    public static function stripBr($string = '') {
         $breaks = ['<br />','<br>','<br/>'];  
-        return str_replace($breaks, PHP_EOL, $string);  
+        return str_replace($breaks, '', $string);  
     }
 
     public static function nl2br($string = '') {
