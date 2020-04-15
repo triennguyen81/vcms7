@@ -137,9 +137,9 @@ class VSAttributeModel extends VSModelBackend
      * @param  integer $id   - Attribute id.
      * @param  array   $data - Attribute data.
      */
-    public function edit($attributeId = 0, $data = [])
+    public function edit($attributeId = 0, $data = [], $options = [])
     {
-        parent::edit($attributeId, $data);
+        parent::edit($attributeId, $data, $options);
 
         $this->modelItem->addToAttribute($attributeId, $data['items']);
     }

@@ -72,6 +72,37 @@ class VSProfilePublicController extends VSControllerPublic
             VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
             
             $this->view->addNav($profile->fullname(), $profile->getItemSlug());
+
+            // Setting title & title tag
+            $title = $profile->fullname();
+            $this->view->setTitle($title);
+
+            $titleTag = $profile->getTitleTag() ? $profile->getTitleTag() : $title;
+            $this->view->setTitleTag($titleTag);
+            // Generate meta description
+            $metaDescription = $profile->getMetaDescription();
+            // If user not input meta description, get profile introduction
+            if (empty($metaDescription)) {
+                $metaDescription = VSString::safeTruncate(
+                    VSString::replaceHiddenLinebreak(
+                        VSString::stripTags($profile->getIntro())
+                    ), 320, ''
+                );
+            }
+
+            // If user also not input introduction, cut it from the beginning of content
+            if (empty($metaDescription)) {
+                $metaDescription = VSString::safeTruncate(VSString::replaceHiddenLinebreak(
+                    VSString::stripTags($profile->getContent()), 320, ''
+                ));
+            }
+
+            $this->view->setMetaDescription($metaDescription);
+            $this->view->setMetaKeyword($profile->getKeyword());
+            // Set canonical URL
+            $canonical = BASE_URL . $profile->getItemSlug();
+            $this->view->setCanonical($canonical, false);
+
             $this->view->make([
                 'profile' => $profile,
                 'articles' => $articles

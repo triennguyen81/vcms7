@@ -244,7 +244,7 @@ class VSArray
      * @param  array $keys - List of keys to remove.
      * @return array
      */
-    public static function removeKeys(&$array, $keys = [])
+    public static function removeKeys($array, $keys = [])
     {
         if (empty($keys)) {
             return $array;
