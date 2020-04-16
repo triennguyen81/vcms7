@@ -29,7 +29,7 @@ class VSAttendanceModel extends VSModelERP
      */
     public function getItem($attendanceId = 0, $reload = false)
     {
-        $attendance = parent::getItem($attendanceId);
+        $attendance = parent::getItem($attendanceId, $reload);
         $user       = $this->modelAdmin->getItem($attendance->getUserId());
         $attendance->setUser($user);
 
@@ -161,13 +161,13 @@ class VSAttendanceModel extends VSModelERP
 
             $attendance = VSArray::first($attendances);
             $endTime      = $time->format(VSDateTime::DB_DATETIME);
-            $dataCheckOut = array(
+            $dataCheckOut = [
                 'end_time'        => $endTime,
                 'checkout_ip'     => VSSystem::ipAddress(),
                 'checkout_lan_ip' => $clientLANIP,
                 'checkout_note'   => $note,
                 'status'          => $status,
-            );
+            ];
 
             $this->edit($attendance->getId(), $dataCheckOut);
 
