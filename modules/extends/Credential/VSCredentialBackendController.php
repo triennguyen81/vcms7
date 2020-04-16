@@ -380,7 +380,7 @@ class VSCredentialBackendController extends VSControllerERP
                     VSRedirect::to($data['return']);
                 }
 
-                VSRedirect::to('credentail');
+                VSRedirect::to('credential');
             } catch (VSException $e) {
                 $this->model->back();
                 $errors[] = $e->message();
