@@ -109,6 +109,20 @@ class VSContactBackendController extends VSControllerBackend
 
     public function index()
     {
+        try {
+            $this->model->start();
+            $result = $this->model->cleanSpam();
+            $this->model->end();
+
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('contact_clean_spam_success', '<b>%d thông tin liên hệ</b> spam đã được xóa'),
+                $result
+            ));
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
         $this->view->render('Contact/index', array(
             'items'          => $this->model->getAll(array('is_spam' => 0)),
             'category'       => $this->request->get('category'),
@@ -453,7 +467,7 @@ class VSContactBackendController extends VSControllerBackend
             $name  = $data->getName();
             $this->model->updateField($id, 'is_spam', 1);
             $result = VSAskimet::submitSpam($email, $name);
-            ddd($result);
+
             VSAlert::setSuccess(VSString::format($this->lang->t('contact_edit_success', 'Đã cập nhật thành công'), $name, $id));
 
         } catch (VSException $e) {
