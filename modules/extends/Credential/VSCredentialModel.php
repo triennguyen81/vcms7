@@ -121,11 +121,11 @@ class VSCredentialModel extends VSModelERP
      * @param  array   $data
      * @return VSCredentialEntity
      */
-    public function edit($credentialId = 0, $data = [])
+    public function edit($credentialId = 0, $data = [], $options = [])
     {
         $data['password'] = $this->encodePassword($data['password']);
 
-        $credential = parent::edit($credentialId, $data);
+        $credential = parent::edit($credentialId, $data, $options);
 
         return $credential;
     }
@@ -135,13 +135,13 @@ class VSCredentialModel extends VSModelERP
      * @param  array $data
      * @return integer - Id of added credential.
      */
-    public function add($data = [])
+    public function add($data = [], $options = [])
     {
         // The initial owner will be the creator
         $data['creator_id'] = $data['owner_id'] = $this->_getCreatorId();
         $data['password']   = $this->encodePassword($data['password']);
 
-        $credentialId = parent::add($data);
+        $credentialId = parent::add($data, $options);
 
         return $credentialId;
     }

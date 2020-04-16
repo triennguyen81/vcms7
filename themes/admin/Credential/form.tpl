@@ -1,4 +1,5 @@
 <form action="{{ MODULE_URL }}save/{{ credential.getId }}" method="post">
+<input type="hidden" name="return" value="{{ returnURL }}">
 <div class="box box-info">
     <div class="box-header with-border">
         {% if not edit %}<i class="fa fa-plus-circle text-light-blue"></i>

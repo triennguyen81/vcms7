@@ -16,18 +16,18 @@
     <div class="box-body table-responsive">
         <div id="credential-tab" class="nav-tabs-custom">
             <ul class="nav nav-tabs">
-                <li{{ REQUEST.vs(2)==''?' class="active"' }}>
+                <li{{ REQUEST.vs(2) != 'request'?' class="active"' }}>
                     <a{{ REQUEST.vs(2)==''?' data-loaded=true' }} href="{{ MODULE_URL }}tab" data-target="#credential-list" data-toggle="tab">{% lang credential_tab_list = 'Danh sách tài khoản' %}</a>
                 </li>
-                <li{{ REQUEST.vs(2)=='request'?' class="active"' }}>
-                    <a{{ REQUEST.vs(2)=='request'?' data-loaded=true' }} href="{{ MODULE_URL }}tab/request" data-target="#credential-request" data-toggle="tab">{% lang credential_tab_request = 'Yêu cầu chia sẻ' %}</a>
+                <li{{ REQUEST.vs(2) == 'request'?' class="active"' }}>
+                    <a{{ REQUEST.vs(2) == 'request'?' data-loaded=true' }} href="{{ MODULE_URL }}tab/request" data-target="#credential-request" data-toggle="tab">{% lang credential_tab_request = 'Yêu cầu chia sẻ' %}</a>
                 </li>
             </ul><!-- .nav nav-tabs -->
             <div class="tab-content">
-                <div id="credential-list" class="tab-pane{{ REQUEST.vs(2)==''?' active' }}">
-                    {% if REQUEST.vs(2) == '' %}{% include 'Credential/list.credentials.tpl' %}{% endif %}
+                <div id="credential-list" class="tab-pane{{ REQUEST.vs(2) != 'request'?' active' }}">
+                    {% if REQUEST.vs(2) != 'request' %}{% include 'Credential/list.credentials.tpl' %}{% endif %}
                 </div>
-                <div id="credential-request" class="tab-pane{{ REQUEST.vs(2)=='request'?' active' }}">
+                <div id="credential-request" class="tab-pane{{ REQUEST.vs(2) == 'request'?' active' }}">
                     {% if REQUEST.vs(2) == 'request' %}{% include 'Credential/list.request.tpl' %}{% endif %}
                 </div>
             </div><!-- .tab-content -->

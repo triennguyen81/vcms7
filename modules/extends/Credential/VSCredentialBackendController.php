@@ -208,9 +208,9 @@ class VSCredentialBackendController extends VSControllerERP
         $keyword = $this->request->get('keyword');
 
         try {
-            $credentials = $this->model->getAll(array(
+            $credentials = $this->model->getAll([
                 'search' => $keyword,
-            ));
+            ]);
 
             if (empty($credentials)) {
                 VSAlert::setInfo(VSString::format(
@@ -219,9 +219,12 @@ class VSCredentialBackendController extends VSControllerERP
                 ));
             }
 
-            $this->view->render('Credential/index', array(
+            $this->view->render('Credential/index', [
                 'credentials' => $credentials,
-            ));
+                'returnURL' => $this->request->vs().'&'.VSURL::serialize(
+                    VSArray::removeKeys($this->request->get(),['vs'])
+                )
+            ]);
         } catch (VSException $e) {
             VSAlert::setError($e->message());
             VSRedirect::to('credential');
@@ -313,11 +316,12 @@ class VSCredentialBackendController extends VSControllerERP
         $credentials = $this->model->getAll();
         $shares      = $this->modelShare->getUsersByCredential($credential);
 
-        $this->view->render('Credential/index', array(
+        $this->view->render('Credential/index', [
             'shares'      => $shares,
             'credential'  => $credential,
             'credentials' => $credentials,
-        ));
+            'returnURL' => $this->request->referrer()
+        ]);
     }
 
     public function postSave()
@@ -326,10 +330,10 @@ class VSCredentialBackendController extends VSControllerERP
 
         // Required validate
         $data  = $this->request->post();
-        $valid = array(
+        $valid = [
             'name'     => 'required',
             'username' => 'required',
-        );
+        ];
 
         if (!$credential instanceof VSCredentialEntity) {
             $valid['password'] = 'required';
@@ -372,7 +376,11 @@ class VSCredentialBackendController extends VSControllerERP
 
                 $this->model->end();
 
-                VSRedirect::to(VSRequest::referrer());
+                if(!empty($data['return'])) {
+                    VSRedirect::to($data['return']);
+                }
+
+                VSRedirect::to('credentail');
             } catch (VSException $e) {
                 $this->model->back();
                 $errors[] = $e->message();
@@ -386,10 +394,11 @@ class VSCredentialBackendController extends VSControllerERP
             }
 
             VSAlert::setError($errors);
-            $this->view->render('Credential/index', array(
+            $this->view->render('Credential/index', [
                 // 'items' => $this->model->getAll(),
                 'credential' => $this->model->parseInput($this->request->post()),
-            ));
+                'returnURL' => $this->request->post('return')
+            ]);
 
             return;
         }
