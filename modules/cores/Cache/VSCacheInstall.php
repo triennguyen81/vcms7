@@ -32,7 +32,7 @@ class VSCacheInstall extends VSInstaller implements VSInstallerInterface
         $this->_setDescription('Module quản lý cache hệ thống.');
         $this->_setClass($this);
         $this->_setVersion('1.0'); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion('7.5'); // Compatible version of CMS
+        $this->_setCMSVersion('7.5.4'); // Compatible version of CMS
         $this->_setDependencies('Permission');
         parent::__construct();
     }
