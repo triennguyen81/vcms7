@@ -128,13 +128,13 @@ class VSAttributeGroupModel extends VSModelBackend
      * @param  integer $id   - Group id.
      * @param  array   $data - Data to edit.
      */
-    public function edit($id = 0, $data = [])
+    public function edit($id = 0, $data = [], $options = [])
     {
         if (empty($id)) {
             throw new VSException(__METHOD__ . ' - Id is empty');
         }
 
-        parent::edit($id, $data);
+        parent::edit($id, $data, $options);
         $this->__addChildGroups($id, $data);
     }
 
@@ -167,13 +167,13 @@ class VSAttributeGroupModel extends VSModelBackend
      * @param  array $data
      * @return integer - Group id.
      */
-    public function add($data = [])
+    public function add($data = [], $options = [])
     {
         if (empty($data)) {
             throw new VSException(__METHOD__ . ' - Data is empty');
         }
 
-        $groupId = parent::add($data);
+        $groupId = parent::add($data, $options = []);
         $this->__addChildGroups($groupId, $data);
 
         if (isset($data['attributes'])) {

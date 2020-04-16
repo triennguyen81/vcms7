@@ -72,13 +72,13 @@
                             <div class="col-lg-6">
                                 <div class="form-group">
                                     <label>{% lang profile_address = 'Địa chỉ' %}</label>
-                                    <textarea name="address" class="form-control">{{ profile.getAddress }}</textarea>
+                                    <textarea rows="4" name="address" class="form-control">{{ profile.getAddress }}</textarea>
                                 </div>
                             </div>
                             <div class="col-lg-6">
                                 <div class="form-group">
                                     <label>{% lang profile_intro = 'Giới thiệu' %}</label>
-                                    <textarea name="intro" class="form-control">{{ profile.getIntro }}</textarea>
+                                    <textarea rows="4" name="intro" class="form-control">{{ profile.getIntro }}</textarea>
                                 </div>
                             </div>
                             <div class="col-md-12 form-group">
@@ -88,7 +88,25 @@
                         </div>
                         <div class="row">
                             <div class="col-md-6">
-                                <label>{% lang profile_links = 'Hồ sơ liên kết' %}</label>
+                                <h4>{% lang profile_seo = 'Tối ưu hóa kết quả tìm kiếm' %}</h4>
+                                <div class="form-group">
+                                    <label for="title-tag">Tiêu đề</label>
+                                    <input type="text" class="form-control" id="title-tag" value="{{ profile.getTitleTag }}">
+                                    <p class="help-block">Nội dung xuất hiện ở tiêu đề trình duyệt và kết quả tìm kiếm.</p>
+                                </div>
+                                <div class="form-group">
+                                    <label for="meta-keyword">Từ khóa</label>
+                                    <input type="text" class="form-control" id="meta-keyword" value="{{ profile.getMetaKeyword }}">
+                                    <p class="help-block">Từ khóa xuất hiện ở thẻ meta keyword.</p>
+                                </div>
+                                <div class="form-group">
+                                    <label for="meta-description">Mô tả</label>
+                                    <textarea rows="4" class="form-control" id="meta-description">{{ profile.getMetaDescription }}</textarea>
+                                    <p class="help-block">Nội dung xuất hiện trong thẻ meta description và mô tả trên kết quả tìm kiếm.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <h4>{% lang profile_links = 'Hồ sơ liên kết' %}</h4>
                                 <p class="help-block">Các đường dẫn hồ sơ khác hoặc blog, mạng xã hội.</p>
                                 <div id="profile-links">
                                     {% for link in profile.links %}
@@ -153,8 +171,10 @@
 <!-- Bootstrap-Iconpicker -->
 <script src="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/js/bootstrap-iconpicker.min.js"></script>
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}jquery-ui/jquery-ui.min.js"></script>
+<script src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js" type="text/javascript"></script>
 {% include 'partials/slug.tpl' %}
 <script>
+$("#sticker").sticky({topSpacing: 60, zIndex: 999});
 /** Drag & Drop links to sort them **/
 $( function() {
     $( '#profile-links' ).sortable({

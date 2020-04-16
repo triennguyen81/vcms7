@@ -43,7 +43,7 @@ class VSAlert
      * Load alert from session.
      * @return VSAlertHandler - Loaded handler.
      */
-    public static function load()
+    public static function load():VSAlertHandler
     {
         // Retrieve data form session
         // This using session flash to remove data from session after loading
@@ -58,7 +58,7 @@ class VSAlert
             $handler->add($groupId, $dataGroup['messages'], $dataGroup['title']);
         }
 
-        return $alert;
+        return $handler;
     }
 
     /**

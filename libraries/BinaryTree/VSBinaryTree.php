@@ -268,8 +268,8 @@ class VSBinaryTree extends VSModelBackend
      * @param [type] $nodeId
      * @return void
      */
-    public function countLevel(VSBinaryTreeEntity $node = null) {
-        if(null === $node) return false;
+    public function countLevel(VSBinaryTreeEntity $node = null):?int {
+        if(null === $node) return null;
 
         $count = $this->count(
             $this->_fieldPrefix.'left <= '.$node->getLeft().'

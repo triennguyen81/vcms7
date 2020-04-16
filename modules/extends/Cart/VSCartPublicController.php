@@ -286,13 +286,20 @@ class VSCartPublicController extends VSControllerPublic
      */
     public function remove()
     {
-        $id     = intval($this->request->vs(2));
+        $itemId     = intval($this->request->vs(2));
         $subId  = intval($this->request->vs(3));
-        $errors = [];
 
         try {
-            $this->model->remove($id, $subId);
+            $this->model->remove($itemId, $subId);
             $cart = $this->model->get();
+
+            $modelProduct = VSModel::load('Product');
+            $product = $modelProduct->getItem($itemId);
+            
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('cart_item_remove_success', 'Sản phẩm <b>%s</b> đã được xóa khỏi giỏ hàng'),
+                $product->getTitle()
+            ));
 
             // Clear applied coupon code if cart total is not valid.
             // Trigger post add to cart
@@ -307,11 +314,6 @@ class VSCartPublicController extends VSControllerPublic
             // Clear all cart data if there is no item
             if (empty($cart->items())) {
                 $this->model->clear();
-            }
-
-            if (!empty($errors)) {
-                VSAlert::setError($errors);
-                $this->model->save();
             }
         } catch (VSException $e) {
             VSDebug::logError($e->message());
