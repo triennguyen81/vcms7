@@ -452,7 +452,8 @@ class VSContactBackendController extends VSControllerBackend
             $email = $data->getEmail();
             $name  = $data->getName();
             $this->model->updateField($id, 'is_spam', 1);
-            VSAskimet::submitSpam($email, $name);
+            $result = VSAskimet::submitSpam($email, $name);
+            ddd($result);
             VSAlert::setSuccess(VSString::format($this->lang->t('contact_edit_success', 'Đã cập nhật thành công'), $name, $id));
 
         } catch (VSException $e) {

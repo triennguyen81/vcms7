@@ -161,6 +161,9 @@ class VSAskimet
                     '&comment_type=' . urlencode($askimet->__commentType) .
                     '&comment_author=' . urlencode($name) .
                     '&comment_author_email=' . urlencode($email);
+        
+        if(DEBUG) $request .= '&is_test=1';
+
         $host          = $httpHost          = $askimet->__apiKey . '.rest.akismet.com';
         $path          = '/1.1/submit-ham';
         $port          = 443;
