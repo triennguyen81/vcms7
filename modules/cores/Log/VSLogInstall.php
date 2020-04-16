@@ -32,7 +32,7 @@
          $this->_setDescription('Chức năng logs hệ thống.');
          $this->_setClass($this);
          $this->_setVersion('1.0'); // Declare current version of module, this should be version of module source code package
-         $this->_setCMSVersion('7.5.1'); // Compatible version of CMS
+         $this->_setCMSVersion('7.5.4'); // Compatible version of CMS
          // $this->_setDependencies(['Category', 'Admin']);
          // ->_setParentClass('SampleClass');
          parent::__construct();

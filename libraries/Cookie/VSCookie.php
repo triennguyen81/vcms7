@@ -10,8 +10,8 @@
 
 class VSCookie
 {
-    const VS_COOKIE_NAME = "VSTC"; // Viet Solution Tracking Cookie
-    const ARRAY_PREFIX = "VSA_";
+    const VS_COOKIE_NAME = 'VSTC'; // Viet Solution Tracking Cookie
+    const ARRAY_PREFIX = 'VSA_';
 
     private static $__secure = false;
 

@@ -133,7 +133,7 @@ class VSAdminModel extends VSAdmin
         VSCookie::set('admin_id', $admin->getId(), 60 * 24 * 30); // One month
         VSCookie::set('admin_login_token', $token, 60 * 24 * 30); // One month
         VSCookie::set('admin_login_remember', true, 60 * 24 * 30); // One month
-
+        
         return true;
     }
 
@@ -142,14 +142,14 @@ class VSAdminModel extends VSAdmin
      * @param  integer $restId
      * @return VSAdminEntity
      */
-    private function __getByRestId($restId = 0)
+    private function __getByRestId($restId = 0):?VSAdminEntity
     {
-        $data = $this->first([], array(
+        $data = $this->first([], [
             $this->_fieldPrefix . 'rest_id' => $restId,
-        ));
+        ]);
 
         if (empty($data)) {
-            return false;
+            return null;
         }
 
         return $this->parseEntity($data);
@@ -203,10 +203,10 @@ class VSAdminModel extends VSAdmin
     {
         // Root login
         $dataRoot = VSAuth::getInstance()->checkRoot($email, $password);
-        if ($dataRoot !== false && $this->_entity->hasField('rest_id')) {
+        if (false !== $dataRoot && $this->_entity->hasField('rest_id')) {
             // Check if account existed
             $admin = $this->__getByRestId($dataRoot['id']);
-            if (false === $admin) {
+            if (null === $admin) {
                 // Creating it if not existed
                 $admin = $this->__createRestAccount($dataRoot);
             }

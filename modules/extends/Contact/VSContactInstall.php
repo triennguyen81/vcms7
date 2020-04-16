@@ -34,7 +34,7 @@ class VSContactInstall extends VSInstaller implements VSInstallerInterface
         $this->_setClass($this);
         $this->_setVersion('1.2.1'); // Declare current version of module, this should be version of module source code package
 
-        $this->_setCMSVersion('7.5'); // Compatible version of CMS
+        $this->_setCMSVersion('7.5.4'); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
         $this->_setDependencies('Category');
         parent::__construct();
@@ -81,8 +81,8 @@ class VSContactInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('latitude')->setFloat()->addComment('Toạ độ Y')
             ->addForeignKey('information_id', 'id', 'contact_informations')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             ->addVersion('1.2.1')
-            ->addTable('contacts')
-            ->addColumn('is_spam')->setTinyInt()->defaultValue(0)->addComment()
+                ->addTable('contacts')
+                    ->addColumn('is_spam')->setTinyInt()->defaultValue(0)->addComment()
         ;
     }
 

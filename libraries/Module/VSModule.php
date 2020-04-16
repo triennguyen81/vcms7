@@ -45,7 +45,7 @@ class VSModule extends VSModelBackend
         $instance = self::getInstance();
         $module = $instance->getByClass($moduleName);
         if(null === $module) {
-            throw new VSException(__METHOD__.' - Specified module does not existed');
+            return;
         }
 
         if($module->getVersion()->isEarlier($fromVersion)) return;

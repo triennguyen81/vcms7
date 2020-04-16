@@ -31,7 +31,7 @@ $actionName     = $actionName ? $actionName : $defaultAction;
 // Check admin login
 $admin            = VSAdmin::getInstance();
 $adminLoginStatus = $admin->authenticate();
-
+// if(empty(VSRequest::get('vs'))) ddd('here');
 // If admin does not logged in or session is invalid, redirect to the login page
 $noLoginRequired = array('captcha', 'login', 'postLogin', 'forgotpassword', 'postExisted', 'postForgotpassword', 'resetpassword', 'postChangepassword');
 if ($adminLoginStatus === false && !in_array($actionName, $noLoginRequired)) {

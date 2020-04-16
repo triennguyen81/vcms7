@@ -360,10 +360,10 @@ class VSAdminBackendController extends VSControllerBackend
     public function postLogin()
     {
         // Basic validation
-        $valid = array(
+        $valid = [
             'email'    => 'required|valid_email',
             'password' => 'required|max_len,100|min_len,6',
-        );
+        ];
 
         // If system require captcha input
         if (CAPTCHA) {

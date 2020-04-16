@@ -46,13 +46,16 @@ class VSFrontpageBackendController extends VSControllerBackend
             $authorIds[] = intval($article->getAuthorProfileId());
         }
 
-        $authorIds  = array_unique($authorIds);
-        $modelProfile = VSModel::load('Profile');
-        $authors    = $modelProfile->getByIds($authorIds);
-        
-        foreach ($recentArticles as $article) {
-            $article->setAuthor($authors[$article->getAuthorProfileId()]);
-        }
+        VSModule::blockVersion('Article', VSVersion::create('1.6.1'), 
+        function() use(&$authorIds, $recentArticles) {
+            $authorIds  = array_unique($authorIds);
+            $modelProfile = VSModel::load('Profile');
+            $authors    = $modelProfile->getByIds($authorIds);
+            
+            foreach ($recentArticles as $article) {
+                $article->setAuthor($authors[$article->getAuthorProfileId()]);
+            }            
+        });
 
         return $recentArticles;
     }
@@ -144,10 +147,10 @@ class VSFrontpageBackendController extends VSControllerBackend
             // $vsnew = $rss->channel->item;
             // End news
             if (VSModule::checkInstall('Contact')) {
-                $contactModel = VSModel::load('Contact');
-                $this->view->addGlobal('totalContactNew', $contactModel->countByStatus());
-                $this->view->addGlobal('itemContact', $contactModel->getAll());
-                // ddd($contactModel->getAll());
+                $modelContact = VSModel::load('Contact');
+                $this->view->addGlobal('totalContactNew', $modelContact->countByStatus());
+                $this->view->addGlobal('itemContact', $modelContact->getAll());
+                // ddd($modelContact->getAll());
             }
 
             // $vars = array(

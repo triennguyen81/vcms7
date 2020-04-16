@@ -384,7 +384,7 @@ class VSArticleModel extends VSModelBackend
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
 
-        $this->modelProfile = VSModel::load('Profile');
+        if(VSModule::checkInstall('Profile')) $this->modelProfile = VSModel::load('Profile');
     }
 
     public function search($title = '', $cateIds = [], $extra = [])

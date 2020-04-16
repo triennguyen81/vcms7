@@ -36,7 +36,7 @@ class VSBannerInstall extends VSInstaller implements VSInstallerInterface
         $this->_setDescription('Module quản lý Banner');
         $this->_setClass($this);
         $this->_setVersion('1.4.2'); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion('7.5.2'); // Compatible version of CMS
+        $this->_setCMSVersion('7.5.4'); // Compatible version of CMS
         $this->_setDependencies('File');
         // ->_setParentClass('SampleClass');
         // ->_setDependencies(['dep1','dep2']);

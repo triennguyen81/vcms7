@@ -64,10 +64,15 @@ class VSContactModel extends VSModelBackend
             $conditions[] = $this->_fieldPrefix . 'phone LIKE ' . $this->doQuote('%' . $filters['phone'] . '%');
             $isSearch     = true;
         }
-        if (is_null($filters) === false) {
-            $conditions[] = $this->_fieldPrefix . 'is_spam = '. $this->doQuote($filters['is_spam']) ;
-            $isSearch     = true;
-        }
+        
+        VSModule::blockVersion('Contact', VSVersion::create('1.2.1'),
+        function() use($filters, &$conditions, &$isSearch) {
+            if (is_null($filters) === false) {
+                $conditions[] = $this->_fieldPrefix . 'is_spam = '. $this->doQuote($filters['is_spam']) ;
+                $isSearch     = true;
+            }
+        });
+
         $paging = true;
         if (isset($filters['paging']) && false === $filters['paging']) {
             $paging = false;

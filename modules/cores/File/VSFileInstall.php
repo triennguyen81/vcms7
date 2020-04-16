@@ -151,13 +151,13 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
          * File data
          */
             ->addTable('file_data')
-            ->renameColumn('files_id', 'file_id')->setInt()->unsigned()->addComment('Id file')
-            ->renameColumn('item_id', 'object_id')->setInt()->unsigned()->notNull()->addComment('ID của đối tượng sử dụng file')
-            ->renameColumn('representative', 'featured')->setTinyInt(1)->notNull()->defaultValue(0)->addComment('File đại diện')
-            ->addColumn('group')->setVarchar(32)->notNull()->addComment('Nhóm đối tượng file')
-            ->update('file_data', ['featured' => 0], ['featured' => 1])
-            ->update('file_data', ['featured' => 1], ['featured' => 2])
-            ->update('file_data', ['group' => '\'image\''])
+                ->renameColumn('files_id', 'file_id')->setInt()->unsigned()->addComment('Id file')
+                ->renameColumn('item_id', 'object_id')->setInt()->unsigned()->notNull()->addComment('ID của đối tượng sử dụng file')
+                ->renameColumn('representative', 'featured')->setTinyInt(1)->notNull()->defaultValue(0)->addComment('File đại diện')
+                ->addColumn('group')->setVarchar(32)->notNull()->addComment('Nhóm đối tượng file')
+                ->update('file_data', ['featured' => 0], ['featured' => 1])
+                ->update('file_data', ['featured' => 1], ['featured' => 2])
+                ->update('file_data', ['group' => '\'image\''])
         /**
          * File sharing
          */

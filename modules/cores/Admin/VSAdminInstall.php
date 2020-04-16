@@ -32,7 +32,7 @@ class VSAdminInstall extends VSInstaller implements VSInstallerInterface
         $this->_setDescription('Module quản lý Admin dành cho quản trị viên VCMS.');
         $this->_setClass($this);
         $this->_setVersion('1.2.4'); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion('7.5'); // Compatible version of CMS
+        $this->_setCMSVersion('7.5.4'); // Compatible version of CMS
         $this->_setDependencies('Language');
         parent::__construct();
     }
@@ -52,7 +52,7 @@ class VSAdminInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('password')->setVarchar(255)->addComment('Mật khẩu admin')
                 ->addColumn('first_name')->setVarchar(32)->addComment('Tên admin')
                 ->addColumn('last_name')->setVarchar(32)->addComment('Họ admin')
-                ->addColumn('last_login')->setDateTime()->notNull()->defaultValue('CURRENT_TIMESTAMP')->addComment('Lần đăng nhập cuối')
+                ->addColumn('last_login')->setDateTime()->notNull()->addComment('Lần đăng nhập cuối')
                 ->addColumn('languages_id')->setTinyInt(3)->unsigned()
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addIndex('email')->unique()
@@ -119,6 +119,7 @@ class VSAdminInstall extends VSInstaller implements VSInstallerInterface
         ->addVersion('1.2.4')
             ->addTable('admin')
                 ->addColumn('skin')->setVarchar(30)->notNull()->defaultValue('green-light')->addComment('Giao diện sử dụng')
+                ->modifyColumn('last_login')->setDateTime()->notNull()->defaultValue('CURRENT_TIMESTAMP')->addComment('Lần đăng nhập cuối')
         ;
 
         parent::_init();

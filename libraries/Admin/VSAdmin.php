@@ -169,7 +169,7 @@ class VSAdmin extends VSModelBackend
     private function __loadAdmin($adminId):void
     {
         $this->_authenticated = $this->getItem($adminId);
-        
+        // Only run if version is compatible
         VSModule::blockVersion('Profile',VSVersion::create('1.1'), function() {
             $modelProfile = VSModel::load('Profile');
             $profile = $modelProfile->loadByAdmin($this->_authenticated);
@@ -186,6 +186,7 @@ class VSAdmin extends VSModelBackend
      */
     public function authenticate():bool
     {
+        // ddd('here');
         // Check if remember have been flagged
         // If not get admin login from session
         $remember = VSCookie::get('admin_login_remember');
@@ -196,7 +197,7 @@ class VSAdmin extends VSModelBackend
             $adminId = VSSession::get('admin_id');
             $token   = VSSession::get('admin_login_token');
         }
-        
+        // ddd($remember, $adminId, $token);
         // Validate login token
         $result = VSAdminLogin::getInstance()->validate($adminId, $token);
         
@@ -206,8 +207,9 @@ class VSAdmin extends VSModelBackend
         }
 
         try {
+            // ddd('Loading admin...');
             $this->__loadAdmin($adminId);
-        } catch (VSException $e) {
+        } catch (VSException $e) {ddd($e->message());
             $this->clearSession();
             return false;
         }
@@ -231,6 +233,7 @@ class VSAdmin extends VSModelBackend
      */
     public static function getInstance()
     {
+        // if(empty(VSRequest::get('vs'))) ddd('here');
         if (null === self::$__instance) {
             self::$__instance = new self();
         }
