@@ -257,7 +257,6 @@ class VSCategoryBackendController extends VSControllerBackend
                 $this->view->addGlobal('attributeGroupSelected', $groupSelectedId);
                 $this->view->addGlobal('attributes', $attributes);
                 $this->view->addGlobal('attributeValues', $attributeValues);
-                $this->view->addGlobal('types', $attributeModel->getTypes());
             } catch (VSException $e) {
                 VSAlert::setError($e->message());
             }
@@ -352,7 +351,6 @@ class VSCategoryBackendController extends VSControllerBackend
             $attributeGroup->setObject($item);
             $this->view->addGlobal('attributeGroup', $attributeGroup);
             $this->view->addGlobal('attributes', $attributeModel->getByGroupId($attributeGroup->getId()));
-            $this->view->addGlobal('types', $attributeModel->getTypes());
             $this->view->addGlobal('attributeValues', $attributeModel->getObjectValues($item));
             return;
         }
@@ -402,7 +400,6 @@ class VSCategoryBackendController extends VSControllerBackend
                 $this->view->addGlobal('attributeGroupSelected', $groupSelectedId);
                 $this->view->addGlobal('attributes', $attributes);
                 $this->view->addGlobal('attributeValues', $attributeValues);
-                $this->view->addGlobal('types', $attributeModel->getTypes());
             } catch (VSException $e) {
                 VSDebug::logError($e->message());
             }
