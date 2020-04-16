@@ -464,21 +464,25 @@ class VSContactBackendController extends VSControllerBackend
     }
     public function reportSpam()
     {
-        $id = $this->request->vs(2);
+        $contactId = $this->request->vs(2);
 
         try {
-            $data  = $this->model->getItem($id);
-            $email = $data->getEmail();
-            $name  = $data->getName();
-            $this->model->updateField($id, 'is_spam', 1);
-            $result = VSAskimet::submitSpam($email, $name);
+            $contact  = $this->model->getItem($contactId);
+            $email = $contact->getEmail();
+            $name  = $contact->getName();
+            $result = $this->model->updateSpamByEmail($email);
+            
+            VSAskimet::submitSpam($email, $name);
 
-            VSAlert::setSuccess(VSString::format($this->lang->t('contact_edit_success', 'Đã cập nhật thành công'), $name, $id));
-
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('contact_report_spam_success', '<b>%d nội dung liên hệ</b> với email <b>%s &lt;%s&gt;</b> được đưa vào Spam box'),
+                $result, $name, $email
+            ));
         } catch (VSException $e) {
             VSAlert::setError($e->message());
             VSRedirect::to(VSRequest::vs(0));
         }
+        
         VSRedirect::to(VSRequest::referrer());
     }
     public function unSpam()

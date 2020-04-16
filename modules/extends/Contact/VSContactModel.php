@@ -23,6 +23,21 @@ class VSContactModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
+    public function updateSpamByEmail($email = '') {
+        if(empty($email)) return;
+
+        $sql = 'UPDATE '.$this->_tableName.'
+            SET '.$this->_fieldPrefix.'is_spam = 1
+            WHERE '.$this->_fieldPrefix.'email = ?';
+        $result = $this->query($sql, [$email]);
+        
+        if(false === $result) {
+            throw new VSException('There is an error while update spam by email: '.$email);
+        }
+
+        return $result;
+    }
+
     public function cleanSpam() {
         $spamDeleteDays = 30;
 
