@@ -5,7 +5,7 @@
         <div class="col-md-6 box-tools pull-right">
             <form method="post" action="{{ MODULE_URL }}search">
                 <div class="input-group row">
-                    <input name="keyword" class="form-control" placeholder="{% lang noedit credential_search_placeholder = 'Nhập vào từ khoá cần tìm' %}" value="{{ searchKeyword }}" />
+                    <input name="keyword" class="form-control" placeholder="{% lang noedit credential_search_placeholder = 'Nhập vào từ khoá cần tìm' %}" value="{{ REQUEST.get('keyword') }}" />
                     <span class="input-group-btn">
                         <button class="btn btn-default"><i class="fa fa-search"></i></button>
                     </span>
