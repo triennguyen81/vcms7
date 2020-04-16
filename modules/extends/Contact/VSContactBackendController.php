@@ -118,18 +118,23 @@ class VSContactBackendController extends VSControllerBackend
                 $this->lang->t('contact_clean_spam_success', '<b>%d thông tin liên hệ</b> spam đã được xóa'),
                 $result
             ));
+
+            $contacts = $this->model->getAll([
+                'limit' => VSSetting::s('contact_admin_limit', 30),
+                'is_spam' => 0
+            ]);
         }
         catch(VSException $e) {
             VSAlert::setError($e->message());
         }
 
-        $this->view->render('Contact/index', array(
-            'items'          => $this->model->getAll(array('is_spam' => 0)),
+        $this->view->render('Contact/index', [
+            'items'          => $contacts,
             'category'       => $this->request->get('category'),
             'companyName'    => $this->publicLang->t('global_company_name'),
             'contactContent' => VSString::htmlDecode($this->publicLang->t('contact_content', 'Noi dung lien he')),
             'gmapAddress'    => $this->publicLang->t('contact_gmap_address'),
-        ));
+        ]);
         //$items=$this->model->getAll(array('is_spam' => 0 ));
     }
     public function spamBox()
