@@ -14,6 +14,7 @@
 	<body>
 		<article>
 			<h1>Hiện tại chúng tôi đang tiến hành bảo trì website!</h1>
+			<h4>Vui lòng quay lại trong ít phút.</h4>
 			<p>&mdash; Viet Solution Dev Team</p>
 		</article>
 	</body>

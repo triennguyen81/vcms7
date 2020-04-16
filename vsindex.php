@@ -46,8 +46,7 @@ VSAdmin::getInstance()->authenticate();
 $admin = VSAdmin::getAuthenticated();
 if (VSSetting::s('global_site_maintenance_mode', 0) == 1
     && null === $admin && VSFile::exists('maintenance.php')) {
-    include 'maintenance.php';
-    exit();
+    VSSystem::maintenance();
 }
 
 // Check if module is installed

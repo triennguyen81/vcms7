@@ -10,8 +10,14 @@
  * @since VCMS 7.5, System 1.0
  */
 
-require_once __DIR__ . DS . "VSVersion" . PHP_EXT;
+require_once __DIR__ . DS . 'VSVersion' . PHP_EXT;
 class VSSystem {
+	public static function maintenance() {
+		VSResponse::headerCode(503);
+		include 'maintenance.php';
+		exit();
+	}
+
 	/**
 	 * Set PHP memory limit.
 	 * @param  integer $size - In MB.
@@ -85,8 +91,8 @@ class VSSystem {
 	public static function getServerLoad() {
 		$load = array();
 		if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
-			$wmi        = new COM("Winmgmts://");
-			$server     = $wmi->execquery("SELECT LoadPercentage FROM Win32_Processor");
+			$wmi        = new COM('Winmgmts://');
+			$server     = $wmi->execquery('SELECT LoadPercentage FROM Win32_Processor');
 			$cpu_num    = 0;
 			$load_total = 0;
 			foreach ($server as $cpu) {
