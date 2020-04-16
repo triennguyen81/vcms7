@@ -23,6 +23,23 @@ class VSContactModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
+    public function builkSpamUpdate($contactIds = []) {
+        $contactIds = VSArray::removeEmpty(VSArray::parseInt($contactIds));
+        if(empty($contactIds)) return;
+
+        $sql = 'UPDATE '.$this->_tableName.'
+            SET '.$this->_fieldPrefix.'is_spam = 1
+            WHERE '.$this->_primaryKey.' IN ('.trim(str_repeat('?,', count($contactIds)),',').')';
+        
+        $result = $this->query($sql, $contactIds);
+
+        if(false === $result) {
+            throw new VSException('There were an error while updating builk spam');
+        }
+
+        return true;
+    }
+
     public function getForDownload()
     {
         $data     = $this->get();
@@ -31,18 +48,6 @@ class VSContactModel extends VSModelBackend
         return $contacts;
     }
 
-    /*public function getAll($filters = [])
-    {
-    $elements = array(
-    'paging'   => true,
-    'pagesize' => VSSetting::s('contact_admin_pagesize', 20),
-    'order'    => $this->_primaryKey . ' DESC',
-    );
-
-    $data     = $this->getPagingData($elements);
-    $contacts = $this->parseEntities($data);
-    return $contacts;
-    }*/
     public function getAll($filters = [])
     {
         $sql = 'SELECT * FROM ' . $this->_tableName;

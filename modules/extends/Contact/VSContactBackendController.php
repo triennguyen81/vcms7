@@ -39,6 +39,32 @@ class VSContactBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý thông tin liên hệ'), $link);
     }
 
+    public function postBuilkSpam() {
+        $contactIds = $this->request->post('chkId');
+
+        try {
+            $contacts = $this->model->getByIds($contactIds);
+            foreach($contacts as $contact) {
+                VSAskimet::submitSpam($contact->getEmail(), $contact->getName());
+                
+                VSAlert::setSuccess(VSString::format(
+                    $this->lang->t('contact_report_spam_success', 'Email <b>%s &lt;%s&gt;</b> đã gửi spam lên Askimet thành công'), 
+                    $contact->getName(), $contact->getEmail()
+                ));
+            }
+
+            $this->model->start();
+            $this->model->builkSpamUpdate($contactIds);
+            $this->model->end();
+        }
+        catch(VSException $e) {
+            $this->model->back();
+            VSAlert::setError($e->message());
+        }
+        
+        VSRedirect::to(VSRequest::referrer());
+    }
+
     public function download()
     {
         // Get contact list

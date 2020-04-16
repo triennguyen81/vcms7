@@ -18,7 +18,7 @@
               	</div>
             </div>
         </div><!-- .box-header -->
-        <div class="box-body table-responsive no-padding">
+        <div class="box-body table-responsive">
             <table class="table table-responsive table-hover table-striped">
                 <tr>
                     <th style="width: 20px">
@@ -71,9 +71,12 @@
             </table>
         </div><!-- .box-body -->
         <div class="box-footer">
-            <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = 'Xóa hết các mục đã chọn' %}">
-                <i class="fa fa-remove"></i> {% lang global_delete = 'Xóa' %}
-            </button>
+            <div class="btn-group">
+                <button data-action="{{ MODULE_URL }}builkspam" title="Mark as spam" class="btn-action btn btn-default"><i class="fa fa-warning"></i></button>
+                <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = 'Xóa hết các mục đã chọn' %}">
+                    <i class="fa fa-remove"></i> {% lang global_delete = 'Xóa' %}
+                </button>
+            </div>
             {% include 'partials/paging.tpl' %}
         </div><!-- .box-footer -->
     </div><!-- .box -->
@@ -94,6 +97,12 @@ $('#frm-project').modal('show');
 </script>
 {% endif %}
 <script>
+    $('.btn-action').click(function($e) {
+        $e.preventDefault();
+        $('#form_multi_update_contacts').attr('action',$(this).data('action')).submit();
+
+    });
+
     $( "#edit_info" ).click(function() {
        $('#frm-contact').modal('show');
     });

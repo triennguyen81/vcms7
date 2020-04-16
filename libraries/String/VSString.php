@@ -265,7 +265,7 @@ class VSString
      * @param $format (string) - Format of string, must have %s as variable will be replaced with values.
      * @return string - String wrapped with prefix.
      */
-    public static function implode($sep = '', $values = array(), $format = '')
+    public static function implode($sep = '', $values = [], $format = '')
     {
         if (empty($format)) {
             return implode($sep, $values);
@@ -365,7 +365,7 @@ class VSString
         }
 
         $arrList = explode('<br>', nl2br($s, false));
-        $arr     = array();
+        $arr     = [];
 
         foreach ($arrList as $k => $v) {
             if (empty($v)) {
@@ -475,7 +475,7 @@ class VSString
         return $str;
     }
 
-    public static function action($funcName = '', $inputData = array())
+    public static function action($funcName = '', $inputData = [])
     {
         if (!function_exists($funcName)) {
             return false;
@@ -721,7 +721,7 @@ class VSString
 
         if (null !== $fraction && is_numeric($fraction)) {
             $string .= $decimal;
-            $words = array();
+            $words = [];
             foreach (str_split((string) $fraction) as $number) {
                 $words[] = $dictionary[$number];
             }

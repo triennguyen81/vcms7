@@ -99,7 +99,8 @@ class VSAskimet
         return false;
         // return true;
     }
-    public static function submitSpam($email = '', $name = "")
+
+    public static function submitSpam($email = '', $name = '')
     {
         if (empty($email)) {
             throw new VSException(__METHOD__ . ' - Email must be specified to check spam');
@@ -143,7 +144,7 @@ class VSAskimet
             $response = explode("\r\n\r\n", $response, 2);
         }
 
-        if ('Thanks for making the web a better place.' == $response[1]) {
+        if (isset($response[1]) && 'Thanks for making the web a better place.' == $response[1]) {
             return true;
         } else {
             return false;
