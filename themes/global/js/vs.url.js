@@ -22,6 +22,17 @@ window.onload = function() {
 }
 
 $vsURL = {
+    /**
+     * Change current URL with new URL and don't load page
+     * @param {String} $newURL 
+     */
+    change: function($newURL, $title, $data) {
+        window.history.pushState($data, $title, $newURL);
+    },
+    /**
+     * Go to an URL (Redirect)
+     * @param {String} $url 
+     */
     goto: function($url) {
         window.location.href = $url;
     },

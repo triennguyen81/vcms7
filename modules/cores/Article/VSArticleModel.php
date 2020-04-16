@@ -183,7 +183,7 @@ class VSArticleModel extends VSModelBackend
      * @param  array   $data   - Data to update.
      * @return boolean
      */
-    public function edit($itemId = 0, $data = [])
+    public function edit($itemId = 0, $data = [], $options = [])
     {
         $itemId = intval($itemId);
 
@@ -205,7 +205,7 @@ class VSArticleModel extends VSModelBackend
             $data['published_at'] = $datetime->format(VSDateTime::DB_DATETIME);
         }
 
-        $article = parent::edit($itemId, $data);
+        $article = parent::edit($itemId, $data, $options);
 
         return $article;
     }
@@ -271,7 +271,7 @@ class VSArticleModel extends VSModelBackend
      * Overwrite add method of parent.
      * @param  array $data - Data to add.
      */
-    public function add($data = [])
+    public function add($data = [], $options = [])
     {
         // Make sure slug won't be duplicated when user input manually
         $data['slug'] = VSPath::getInstance()->doSlug($data['slug']);
@@ -300,7 +300,7 @@ class VSArticleModel extends VSModelBackend
         $data['published_at'] = $datetime->format(VSDateTime::DB_DATETIME);
         $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
 
-        $itemId = parent::add($data);
+        $itemId = parent::add($data,$options);
 
         if (!empty($data['article_tags'])) {
             $this->__addTags($itemId, $data['article_tags']);

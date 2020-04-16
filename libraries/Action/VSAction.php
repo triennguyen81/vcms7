@@ -10,7 +10,7 @@
  */
 
 class VSAction {
-    const SAVE_PATH = VS_CACHE_PATH . "actions" . DS;
+    const SAVE_PATH = VS_CACHE_PATH . 'actions' . DS;
 
     public static function removeById($moduleName, $id = 0) {
         $savePath = self::SAVE_PATH.$moduleName.'.json';

@@ -345,7 +345,7 @@ class VSArticleBackendController extends VSControllerBackend
                     $articleId      = $result['data']['articleId']      = $this->model->add($data);
                     $article        = $this->model->getItem($articleId);
                 } else {
-                    $article = clone $this->model->getItem($data['id']);
+                    $article = $this->model->getItem($data['id']);
                     // Load editing state
                     $actions = VSAction::load('Article');
                     // Check if article is editing by another person

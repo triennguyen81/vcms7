@@ -2,7 +2,9 @@
 {% if article.getId %}
 <script>
 $(document).ready(function() {
+    var $removeEditActionOnClosing = true;
     {% if editingPerson is not empty %}
+    $removeEditActionOnClosing = false;
     $vsAdmin.blockPage(
         '<h4 class="text-yellow"><i class="fa fa-warning"></i> {% lang article_editing = '<b>%s</b> đang chỉnh sửa bài viết này' editingPerson.getFullname %}</h4>'
         + '<h2>{% lang article_editing_question = 'Bạn muốn lấy quyền chỉnh sửa?' %}</h2>'
@@ -25,6 +27,8 @@ $(document).ready(function() {
 
     {% endif %}
     $vsBrowser.close(function() {
+        if(!$removeEditActionOnClosing) return;
+
         $vsAdmin.post('{{ MODULE_URL }}removeEditAction', {
             data: { articleId: {{ article.getId }}},
             success: function() {},
@@ -86,15 +90,25 @@ $('#product-list').on('click','.remove-product',function(){
 <script src="{{ VENDOR_THEME_URL }}bootstrap-number-input/bootstrap-number-input.js" type="text/javascript"></script>
 <script src="{{ GLOBAL_ASSETS_URL }}js/vs.system.js" type="text/javascript"></script>
 <script src="{{ GLOBAL_ASSETS_URL }}js/vs.browser.js" type="text/javascript"></script>
+<script src="{{ GLOBAL_ASSETS_URL }}js/vs.url.js" type="text/javascript"></script>
 <script>
+// Delcare allow update variable
 var $allowUpdate = {{ editingPerson is not empty?'false':'true' }};
+// Flag to check if user has input any data
+var $hasInput = false;
 $(document).ready(function(){
+    $('.form-control').keyup(function() {
+        $hasInput = true;
+    });
+
+    // Set interval for auto update (auto save article)
     var $intervalUpdate = setInterval(function() {
+        if(!$hasInput) return;
         if(!$allowUpdate) return;
 
         $('#btn-submit').prop('disabled', true).text('{% lang global_btn_auto_saving = 'Đang lưu' %}');
         $vsAdmin.post('{{ MODULE_URL }}update', {
-            data: $('#frm').serialize(),
+            data: $('#frm-article').serialize(),
             success: function($response) {
                 if($response.isTakenOver == true) {
                     clearInterval($intervalUpdate);
@@ -108,13 +122,16 @@ $(document).ready(function(){
                 }
                 if($('#article-id').val() == '' && $response.data.articleId > 0) {
                     $('#article-id').val($response.data.articleId);
+                    $vsURL.change('{{ MODULE_URL }}edit/' + $response.data.articleId);
                 }
 
                 $('#btn-submit').prop('disabled', false).html('<i class="fa fa-save"></i> {% lang global_btn_save = 'Lưu' %}');
+                // Change input state
+                $hasInput = false;
             },
             fail: function() {}
         });
-    }, 10000);
+    }, 10000); // 10 seconds
 
     $('.ch-count').keyup(function(){
         var $id = $(this).attr('id');

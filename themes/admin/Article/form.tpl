@@ -17,7 +17,7 @@
 {% block body %}
 <div class="col-md-12">
     <!-- Default box -->
-    <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}save{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ paramsReturn is defined ? '&' ~ paramsReturn }}" method="post" enctype="multipart/form-data">
+    <form id="frm-article" name="frm-article" role="form" action="{{ MODULE_URL }}save{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ paramsReturn is defined ? '&' ~ paramsReturn }}" method="post" enctype="multipart/form-data">
     <input id="article-id" type="hidden" name="id" value="{{ article.getId }}">
     <div class="box">
         <div class="box-header with-border">
