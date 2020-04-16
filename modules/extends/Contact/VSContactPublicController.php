@@ -155,9 +155,9 @@ class VSContactPublicController extends VSControllerPublic
         }
 
         $errors = [];
-        $valid  = array(
+        $valid  = [
             'name' => 'required',
-        );
+        ];
 
         if (VSSetting::s(VSRequest::vs(0) . '_require_title', 1)) {
             $valid['title'] = 'required';
@@ -203,6 +203,7 @@ class VSContactPublicController extends VSControllerPublic
             }
 
         }
+
         $postData['is_spam'] = $isSpam;
         if (!empty($spamText)) {
             $errors[] = $spamText;
@@ -214,42 +215,41 @@ class VSContactPublicController extends VSControllerPublic
                 $contactId = $this->model->add($postData);
                 $this->model->end();
 
-                if (VSSetting::s(VSRequest::vs(0) . '_submit_to_gitlab', 0)) {
-                    // $assigneePaths = [
-                    //     'vietsolution/bsd/hau'
-                    // ];
-
-                    $title = VSSetting::s('gitlab_issue_prefix', '[KH]');
-                    $title .= ' ' . $postData['name'];
-                    if (!empty($postData['phone'])) {
-                        $title .= ' - ' . $postData['phone'];
-                    }
-
-                    if (!empty($postData['email']) && empty($postData['phone'])) {
-                        $title .= ' - ' . $postData['email'];
-                    }
-
-                    $data = [
-                        'due_date'     => VSDateTime::create()->addDay(1)->format(VSDateTime::DB_DATE),
-                        'description'  => $this->view->render('Contact/gitlab.issue', [
-                            'contact' => $this->model->parseInput($postData),
-                        ], false),
-                        'assignee_ids' => 39, // Doan Cong Hau
-                    ];
-
-                    try {
-                        VSGitlab::newIssue(VSSetting::s('gitlab_api_project_id', ''), $title, $data);
-                    } catch (VSException $e) {
-                        $this->_notifyGitlabError($contactId);
-                    }
-                }
                 if (!$isSpam) {
+                    if(VSSetting::s(VSRequest::vs(0) . '_submit_to_gitlab', 0)) {
+                        // $assigneePaths = [
+                        //     'vietsolution/bsd/hau'
+                        // ];
+    
+                        $title = VSSetting::s('gitlab_issue_prefix', '[KH]');
+                        $title .= ' ' . $postData['name'];
+                        if (!empty($postData['phone'])) {
+                            $title .= ' - ' . $postData['phone'];
+                        }
+    
+                        if (!empty($postData['email']) && empty($postData['phone'])) {
+                            $title .= ' - ' . $postData['email'];
+                        }
+    
+                        $data = [
+                            'due_date'     => VSDateTime::create()->addDay(1)->format(VSDateTime::DB_DATE),
+                            'description'  => $this->view->render('Contact/gitlab.issue', [
+                                'contact' => $this->model->parseInput($postData),
+                            ], false),
+                            'assignee_ids' => 39, // Doan Cong Hau
+                        ];
+    
+                        try {
+                            VSGitlab::newIssue(VSSetting::s('gitlab_api_project_id', ''), $title, $data);
+                        } catch (VSException $e) {
+                            $this->_notifyGitlabError($contactId);
+                        }
+                    }
 
                     if (VSSetting::s(VSRequest::vs(0) . '_notify_admin_by_email', 1)) {
 
                         $this->_notifyAdmin($contactId);
                     }
-
                 }
 
                 $message = $this->lang->t(VSRequest::vs(0) . '_success_content', 'Chúc mừng bạn đã gửi thông tin liên hệ thành công! Chúng tôi sẽ liên lạc với bạn trong thời gian sớm nhất, xin chân thành cảm ơn!');
