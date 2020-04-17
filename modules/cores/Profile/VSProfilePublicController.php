@@ -97,6 +97,18 @@ class VSProfilePublicController extends VSControllerPublic
                 ));
             }
 
+            // Facebook open graph markup
+            if (VSSetting::s('facebook_enable_open_graph', 0)) {
+                $og = VSFacebookOpenGraph::getInstance()->setType('profile')
+                    ->setURL($canonical)->setTitle($titleTag)
+                    ->setDescription($profile->getMetaDescription());
+                $featuredImage = VSFileHandler::getFeaturedImageByObject('Profile', $profile->getId());
+                if (false !== $featuredImage) {
+                    $og->setImage($featuredImage->getURL());
+                }
+
+            }
+
             $this->view->setMetaDescription($metaDescription);
             $this->view->setMetaKeyword($profile->getKeyword());
             // Set canonical URL
