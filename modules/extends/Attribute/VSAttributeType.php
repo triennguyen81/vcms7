@@ -45,6 +45,7 @@ class VSAttributeType {
         self::VIDEO => 'Video'
     ];
 
+    const TITLE2VALUE = [self::TEXT_SWATCH, self::DROPDOWN];
     const HAS_ITEM = [self::DROPDOWN, self::COLOR, self::IMAGE, self::TEXT_SWATCH];
 
     /**

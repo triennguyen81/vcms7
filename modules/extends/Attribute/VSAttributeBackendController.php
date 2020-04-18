@@ -113,8 +113,7 @@ class VSAttributeBackendController extends VSControllerBackend
         $list = $this->model->getAll();
 
         $this->view->render('attribute/all', [
-            'list'     => $list,
-            'listType' => $this->model->getTypes(),
+            'list'     => $list
         ]);
     }
 
@@ -140,7 +139,6 @@ class VSAttributeBackendController extends VSControllerBackend
 
         $this->view->render('Attribute/form', [
             'attribute' => $attribute,
-            'listType'  => $this->model->getTypes(),
             'items'     => $this->modelItem->getByAttributeId($attribute->getId()),
             'groups'    => $groups
         ]);
@@ -215,14 +213,12 @@ class VSAttributeBackendController extends VSControllerBackend
                 $this->view->addNav($this->lang->t('attribute_edit_title', 'Sửa thuộc tính') . ' ' . $attribute->getTitle());
                 $this->view->render('Attribute/form', [
                     'attribute' => $attribute,
-                    'listType'  => $this->model->getTypes(),
-                    'item'      => $this->modelItem->getByAttributeId($attribute->getId()),
+                    'item'      => $this->modelItem->getByAttributeId($attribute->getId())
                 ], $attribute->getId());
             } else {
                 $this->view->addNav($this->lang->t('attribute_create_title', 'Tạo thuộc tính mới'));
                 $this->view->render('Attribute/form', [
-                    'attribute' => $this->model->parseEntity($this->request->post()),
-                    'listType'  => $this->model->getTypes(),
+                    'attribute' => $this->model->parseEntity($this->request->post())
                 ]);
             }
 

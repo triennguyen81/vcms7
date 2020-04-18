@@ -139,9 +139,9 @@ class VSAttributeModel extends VSModelBackend
      */
     public function edit($attributeId = 0, $data = [], $options = [])
     {
-        parent::edit($attributeId, $data, $options);
+        $attribute = parent::edit($attributeId, $data, $options);
 
-        $this->modelItem->addToAttribute($attributeId, $data['items']);
+        $this->modelItem->addToAttribute($attribute, $data['items']);
     }
 
     /**
@@ -340,7 +340,9 @@ class VSAttributeModel extends VSModelBackend
             throw new VSException(__METHOD__ . ' - Object id is empty');
         }
 
-        $moduleName = $object->getModuleName();
+        if(is_string($object)) $moduleName = $object;
+        else $moduleName = $object->getModuleName();
+
         $objectId   = intval($objectId);
 
         // if attribute type is having item type
@@ -476,7 +478,9 @@ class VSAttributeModel extends VSModelBackend
             throw new VSException(__METHOD__ . ' - Object id is empty');
         }
 
-        $moduleName = $object->getModuleName();
+        if(is_string($object)) $moduleName = $object;
+        else $moduleName = $object->getModuleName();
+        
         $objectId   = intval($objectId);
 
         // Start building mass insert query

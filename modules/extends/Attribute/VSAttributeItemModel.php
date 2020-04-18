@@ -249,7 +249,7 @@ class VSAttributeItemModel extends VSModelBackend
             $this->_fieldPrefix . 'attribute_id' => $attribute->getId(),
         ];
 
-        $useTitle = $attribute->getType() == VSAttributeType::TEXT_SWATCH?true:false;
+        $useTitle = in_array($attribute->getType(),VSAttributeType::TITLE2VALUE)?true:false;
 
         $arrValues = $arrBind = [];
         $count = 0;
