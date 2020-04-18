@@ -19,7 +19,10 @@
         {% for configurableProduct in product.configurableProducts %}
         {% set productIndex = loop.index %}
         <tr data-id="{{ configurableProduct.getId }}">
-            <td>{{ configurableProduct.getTitle }}</td>
+            <td>
+                {{ configurableProduct.getTitle }}
+                
+            </td>
             <td>{{ configurableProduct.getSku }}</td>
             {% for configurableAttribute in product.configurableAttributes %}
             <td>

@@ -302,35 +302,48 @@ class VSProductConfigurable {
             // }
 
             $modelAttribute = VSModel::load('Attribute');
-            $modelAttributeGroup = VSModel::load($modelAttribute,'Group');
-            $attributeGroup = $modelAttributeGroup->getItem($data['configuration']['group']);
-
-            $products = $this->model->getByAttributeGroup($attributeGroup);
+            $attributes = $modelAttribute->getByIds($data['configuration']['attributes']);
+            $products = $this->model->getByAttributes($attributes, [
+                'type' => [VSProductType::SIMPLE, VSProductType::VIRTUAL]
+            ]);
+            // $products = $this->model->getByAttributeGroup($attributeGroup, $attributes);
         }
         catch(VSException $e) {
             VSAlert::setError($e->message());
         }
         
         $this->view->render('Product/Configurable/products.select', [
-            'attributeGroup' => $attributeGroup,
-            'parentProduct' => $parentProduct,
+            'attributes' => $attributes,
+            // 'parentProduct' => $parentProduct,
             'products' => $products
         ]);
     }
 
     private function __manualAdd() {
-        $parentProductId = $this->request->post('parent_product_id');
-        $productIds = $this->request->post('product_ids');
+        $data = $this->request->post();
+        // $parentProductId = $this->request->post('parent_product_id');
         
-        $this->model->start();
-        $this->model->addToConfiguration($parentProductId, $productIds);
-        $this->model->end();
+        $vars = [];
+        $template = 'products.saved';
 
-        $parentProduct = $this->model->getItem($parentProductId);
+        $modelAttribute = VSModel::load('Attribute');
+        $attributes = $modelAttribute->getByIds($data['configuration']['attributes']);
+        $vars['attributes'] = $attributes;
+        if(!empty($parentProductId)) {
+            $this->model->start();
+            $this->model->addToConfiguration($parentProductId, $productIds);
+            $this->model->end();
 
-        return $this->view->render('Product/Configurable/products.saved', [
-            'product' => $parentProduct
-        ], false);
+            $vars['product'] = $this->model->getItem($parentProductId);
+        }
+        else {
+            $template = 'products.row';
+            $products = $this->model->getByIds($data['product_ids']);
+            $modelAttribute->loadByObjects($products);
+            $vars['products'] = $products;
+        }
+
+        return $this->view->render('Product/Configurable/'.$template, $vars, false);
     }
 
     private function __remove() {
@@ -350,6 +363,9 @@ class VSProductConfigurable {
             case 'remove':
                 $output = $this->__remove();
                 break;
+            /**
+             * This action called when submit selected product from manually add list
+             */
             case 'manualadd':
                 $output = $this->__manualAdd();
                 break;

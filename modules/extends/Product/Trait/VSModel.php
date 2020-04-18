@@ -19,26 +19,32 @@ trait VSProductModelTrait {
     protected $_prefixConfigurableProduct = 'product_configurable_products_';
 
     /**
-     * Get list of products by specified attributes.
+     * Get products by specified attributes.
      *
-     * @param VSAttributeGroupEntity $attributeGroup
-     * @param array $attributes - Optional. If specified products will be filtered by attributes.
+     * @param array $attributes
+     * @param array $filters
      * @return array
      */
-    public function getByAttributeGroup(VSAttributeGroupEntity $attributeGroup, $attributes = []):?array {
-        $tableAttributeGroupObject = TABLE_PREFIX.'attribute_groups_objects';
-        $prefixAttributeGroupObject = 'attribute_groups_objects_';
+    public function getByAttributes($attributes = [], $filters = []):array {
+        $tableAttributeObject = TABLE_PREFIX.'attributes_objects';
+        $prefixAttributeObject = 'attributes_objects_';
 
-        $sql = 'SELECT p.* FROM '.$tableAttributeGroupObject.' tgo
-            LEFT JOIN '.$this->_tableName.' p
-                ON tgo.'.$prefixAttributeGroupObject.'object_id = p.'.$this->_primaryKey.'
-            WHERE 
-                tgo.'.$prefixAttributeGroupObject.'object_type = '.$this->doQuote('Product').'
-                AND tgo.'.$prefixAttributeGroupObject.'group_id = '.$attributeGroup->getId().'
-                AND tgo.'.$prefixAttributeGroupObject.'object_id != 0
-            ORDER BY '.$this->_primaryKey.' DESC';
-        $data = $this->getPagingByCustomSQL($sql, 30, true);
+        $sql = 'SELECT p.* FROM '.$this->_tableName.' p
+            LEFT JOIN '.$tableAttributeObject.' ao
+                ON ao.'.$prefixAttributeObject.'object_id = p.'.$this->_primaryKey;
         
+        // Initialize condtions
+        $conditions = [];
+        $conditions[] = 'ao.'.$prefixAttributeObject.'attribute_id IN ('.VSString::implode(',', VSArray::keys($attributes)).')
+            AND '.$prefixAttributeObject.'object_type = '.$this->doQuote('Product');
+
+        if(!empty($filters['type'])) {
+            $conditions[] = 'p.'.$this->_fieldPrefix.'type IN('.VSString::implode(',', $filters['type']).')';
+        }
+        
+        $sql .= ' WHERE '.VSString::implode(' AND ', $conditions).' ORDER BY p.'.$this->_primaryKey.' DESC';
+        $data = $this->getPagingByCustomSQL($sql, 30, true);
+
         return $this->parseEntities($data);
     }
 
@@ -71,18 +77,6 @@ trait VSProductModelTrait {
         if($product->getType() != VSProductType::CONFIGURABLE) return;
 
         $modelAttribute = VSModel::load('Attribute');
-        $modelAttributeGroup = VSModel::load($modelAttribute, 'Group');
-
-        // Load selected group for configuration
-        $tableAttributeGroup = TABLE_PREFIX.'attribute_groups';
-        $prefixAttributeGroup = 'attribute_groups_';
-        $sql = 'SELECT g.* FROM '.$this->_tableConfigurableAttributeGroup.' pg
-            LEFT JOIN '.$tableAttributeGroup.' g
-                ON g.'.$prefixAttributeGroup.'id = pg.'.$this->_prefixConfigurableAttributeGroup.'group_id
-            WHERE '.$this->_prefixConfigurableAttributeGroup.'product_id = '.$product->getId();
-        $data = $this->query($sql);
-        $product->setConfigurableAttributeGroup($modelAttributeGroup->parseEntity(VSArray::first($data)));
-        // ddd($product);
         // Load attributes
         $sql = 'SELECT * FROM '.$this->_tableConfigurableAttribute.' ca
             WHERE '.$this->_prefixConfigurableAttribute.'product_id = '.$product->getId();

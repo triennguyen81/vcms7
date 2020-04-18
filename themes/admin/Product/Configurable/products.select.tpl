@@ -7,13 +7,17 @@
 	<button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
 	<h4><i class="icon fa fa-warning"></i>Không có sản phẩm nào</h4>
 	<p>
-        Không tìm thấy sản phẩm nào thuộc nhóm thuộc tính <b>{{ attributeGroup.getTitle }}</b>.
-        Vui lòng <b>chọn nhóm thuộc tính cho sản phẩm</b> trong phần <a href="{{ MODULE_URL }}product"><b>Quản lý sản phẩm</b></a> trước khi dùng chức năng này.
+        Không tìm thấy sản phẩm với các thuộc tính tương ứng.
+        Vui lòng <b>chọn thuộc tính cho sản phẩm</b> trong phần <a href="{{ MODULE_URL }}product"><b>Quản lý sản phẩm</b></a> trước khi dùng chức năng này.
+        Các thuộc tính được chỉ định: {% for attribute in attributes %}{{ attribute.getTitle }}{{ not loop.last?', '}}{% endfor %}
     </p>
 </div>
 {% else %}
 <form id="frm-manual-add" action="{{ MODULE_URL }}configuration/manualadd" method="post">
     <input type="hidden" name="parent_product_id" value="{{ parentProduct.getId }}">
+    {% for attribute in attributes %}
+    <input type="hidden" name="configuration[attributes][]" value="{{ attribute.getId }}">
+    {% endfor %}
     <div class="row">
         <div class="col-md-12 form-group">
             <div class="pull-right">
@@ -71,7 +75,8 @@ $('#frm-manual-add').submit(function($e) {
     $vsAdmin.post($(this).attr('action'), {
         data: $(this).serialize(),
         success: function($response) {
-            $('#configurable-products').html($response.html);
+            {% if parentProduct.getId %}$('#configurable-products').html($response.html);
+            {% else %}$('#configuration-body').append($response.html);{% endif %}
             $('#modal-ajax').modal('toggle');
         },
         fail: function($response) {

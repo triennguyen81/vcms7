@@ -473,6 +473,7 @@ class VSProductModel extends VSModelBackend
     public function addToConfiguration($productId, $productIds = []) {
         if(empty($productIds)) return;
 
+        $productIds = VSArray::unique($productIds);
         // Start building mass insert query for configurable product & its items
         $prefixItem = 'product_configurable_products_';
         $dataProduct = [$prefixItem . 'product_id' => $productId];
@@ -510,15 +511,15 @@ class VSProductModel extends VSModelBackend
             return;
         }
 
-        // Add selected group for configuration
-        $this->insert([
-            $this->_prefixConfigurableAttributeGroup.'product_id' => $productId,
-            $this->_prefixConfigurableAttributeGroup.'group_id' => $data['configuration']['group']
-        ], $this->_tableConfigurableAttributeGroup);
-
         // Creating products
         $productIds = [];
         foreach ($data['configuration']['products'] as $dataProduct) {
+            // If product already existed just assign ids for later to add to configuration
+            if(!empty($dataProduct['id'])) {
+                $productIds[] = $dataProduct['id'];
+                continue;
+            }
+
             $dataProduct['attribute_group_select'] = $data['configuration']['group'];
             $dataProduct['slug'] = VSPath::doSlug($dataProduct['title']);
             $dataProduct['type'] = VSProductType::SIMPLE;

@@ -15,7 +15,7 @@
             <th>Action</th>
         </tr>
     </thead>
-    <tbody>
+    <tbody id="configuration-body">
         {% for data in productData %}
         {% set productIndex = loop.index %}
         <tr>

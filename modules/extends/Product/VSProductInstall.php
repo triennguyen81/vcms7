@@ -32,7 +32,7 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface {
         $this->_setTitle('Sản phẩm');
         $this->_setDescription('Module quản lý Sản phẩm dành cho quản trị viên VCMS');
         $this->_setClass($this);
-        $this->_setVersion('1.4.5'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.4.4'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5.4'); // Compatible version of CMS
         $this->_setDependencies('Category');
         // ->_setParentClass('SampleClass');
@@ -206,12 +206,6 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface {
 		->addVersion('1.4.4')
 			->addTable('products')
                 ->addColumn('views')->setInt()->unsigned()->notNull()->defaultValue(0)->addComment('Tổng lượt xem')
-        ->addVersion('1.4.5')
-            ->addTable('product_configurable_attribute_group')->setPrimaryKey('id')->setInt()->unsigned()
-                ->addColumn('product_id')->setInt()->unsigned()->addComment('Product id')
-                ->addColumn('group_id')->setInt()->addComment('Group id')
-                ->addIndex('group_id')
-                ->addForeignKey('product_id', 'id', 'products')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
         parent::_init();
     }
