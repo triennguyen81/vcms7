@@ -535,7 +535,7 @@ class VSProductPublicController extends VSControllerPublic
                     $parentProduct = $this->model->getParentByConfigurationItem($product);
                     if(null === $parentProduct) $this->error404();
                     
-                    VSRedirect::to($parentProduct->getItemSlug());
+                    VSRedirect::r301($parentProduct->getItemSlug());
                 }
             }
 
