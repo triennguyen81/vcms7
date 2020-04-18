@@ -77,11 +77,11 @@ class VSProductConfigurable {
             }
 
             // Get attribute group
-            $attributeGroupModel = VSModel::load($modelAttribute, 'AttributeGroup');
-            $attributeGroups     = $attributeGroupModel->getByModule($this->request->vs(0));
+            $modelAttributeGroup = VSModel::load($modelAttribute, 'AttributeGroup');
+            $attributeGroups     = $modelAttributeGroup->getByModule($this->request->vs(0));
 
             if(empty($attributeGroupId) && $product instanceof VSProductEntity) {
-                $attributeGroup = $attributeGroupModel->getByObject($product);
+                $attributeGroup = $modelAttributeGroup->getByObject($product);
                 $attributeGroupId = $attributeGroup->getId();
             }
 
@@ -124,6 +124,11 @@ class VSProductConfigurable {
         ], false);
     }
 
+    /**
+     * Get list of attribute items after attribute selected.
+     *
+     * @return void
+     */
     private function __getAttributeItem()
     {
         $attributeId        = $this->request->post('attribute_id');
@@ -244,7 +249,7 @@ class VSProductConfigurable {
 
     /**
      * Review configurable products from selected attributes.
-     * These will be created after confirm.
+     * These products will be just logical creating, not saved in database yet.
      */
     private function __preview()
     {
@@ -254,12 +259,13 @@ class VSProductConfigurable {
 
     /**
      * Creating products for configurable options.
-     * This action called when review submitted.
+     * This action called when preview submitted.
+     * These products just logical creating and not saved in database yet.
      */
     private function __addProducts()
     {
         $data = $this->__processData();
-        return $this->view->render('Product/Configurable/products', $data,false);
+        return $this->view->render('Product/Configurable/products', $data, false);
     }
 
     // private function __remove() {
@@ -278,13 +284,35 @@ class VSProductConfigurable {
     //     VSJson::response($result);
     // }
     
+    /**
+     * Action called when click manually add button.
+     * It will display list of products by specified group and attributes.
+     *
+     * @return void
+     */
     private function __displayProducts() {
         $data = $this->request->get();
         
-        $parentProduct = $this->model->getItem($data['product_id']);
-        $products = $this->model->getByConfiguration($data['product_id'], $data['configuration']['attributes']);
+        try {
+            // Temporary comment, this seem from old type of process
+            // On new process just get list of products from specified attribute group & attributes
+            // if(!empty($data['product_id'])) {
+            //     $parentProduct = $this->model->getItem($data['product_id']);
+            //     $products = $this->model->getByConfiguration($data['product_id'], $data['configuration']['attributes']);
+            // }
+
+            $modelAttribute = VSModel::load('Attribute');
+            $modelAttributeGroup = VSModel::load($modelAttribute,'Group');
+            $attributeGroup = $modelAttributeGroup->getItem($data['configuration']['group']);
+
+            $products = $this->model->getByAttributeGroup($attributeGroup);
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+        }
         
         $this->view->render('Product/Configurable/products.select', [
+            'attributeGroup' => $attributeGroup,
             'parentProduct' => $parentProduct,
             'products' => $products
         ]);
@@ -325,21 +353,45 @@ class VSProductConfigurable {
             case 'manualadd':
                 $output = $this->__manualAdd();
                 break;
+            /**
+             * This action called when click manually add button
+             * It will display all products in specified group and attributes
+             */
             case 'products':
                 $output = $this->__displayProducts();
                 break;
+            /**
+             * After previewing and submit, this action will be called and add products to parent product form.
+             */
             case 'addproducts':
                 $output = $this->__addProducts();
                 break;
+            /**
+             * Action call when submited in a form that group, attributes, attribute items selected
+             * This will generate list of products as configuration for parent products.
+             * Products will be just logically created and not saved in database yet.
+             */
             case 'preview':
                 $output = $this->__preview();
                 break;
+            /**
+             * Action call when check attribute to create new configuration
+             * This will display list of attribute items to select for configuration
+             */
             case 'attribute':
                 $output = $this->__getAttributeItem();
                 break;
+            /**
+             * Action call when select an attribute group to create new configuration
+             * This will display list of attributes of seleted group
+             */
             case 'attributegroup':
                 $output = $this->__getAttribute();
                 break;
+            /**
+             * First display when click create new configuration
+             * This will display list of groups to select for configuration
+             */
             default:
                 $output = $this->__create();
                 break;

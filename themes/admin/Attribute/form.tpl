@@ -22,7 +22,7 @@
             <div id="sticker" class="pull-right">
                 <div class="pull-right btn-group">
                     <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {% lang global_save = 'Lưu' %}</button>
-                    <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL ~ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) }}'"><i class="fa fa-reply"></i> {% lang global_cancel = 'Bỏ qua' %}</button>
+                    <a class="btn btn-default" href="{{ MODULE_URL }}all{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-reply"></i> {% lang global_cancel = 'Bỏ qua' %}</a>
                 </div>
             </div>
             <div class="clearfix"></div>

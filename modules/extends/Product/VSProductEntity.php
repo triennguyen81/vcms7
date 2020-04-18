@@ -26,6 +26,8 @@ class VSProductEntity extends VSEntity
      * @var [ key => value ]
      */
     private $__attributes = [];
+
+    private $__configurableAtrributeGroup = null;
     /**
      * Attributes of configurable product.
      * @var array - List of VSAttributeEntity.
@@ -317,6 +319,16 @@ class VSProductEntity extends VSEntity
     {
         $this->__configurableProducts = $products;
     }
+
+    public function configurableAttributeGroup() {
+        return $this->__configurableAtrributeGroup;
+    }
+    
+    public function setConfigurableAttributeGroup(VSAttributeGroupEntity $group) {
+        $this->__configurableAtrributeGroup = $group;
+        return $this;
+    }
+
     /**
      * Retrieve configurable attributes of an configurable product.
      * @return array - List of VSAttributeEntity.

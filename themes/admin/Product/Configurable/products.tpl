@@ -1,4 +1,5 @@
-<input type="hidden" name="configuration[group]" value="{{ attributeGroup.getId }}" />
+{# This template display product after submited in preview page #}
+<input id="configurable-attribute-group" type="hidden" name="configuration[group]" value="{{ attributeGroup.getId }}" />
 <table class="table table-hover table-striped">
     <thead>
         <tr>
@@ -11,6 +12,7 @@
             </th>
             {% endfor %}
             <th>Price</th>
+            <th>Action</th>
         </tr>
     </thead>
     <tbody>
@@ -27,6 +29,9 @@
             </td>
             {% endfor %}
             <td><input class="form-control" type="number" name="configuration[products][{{ productIndex }}][price]" /></td>
+            <td class="btn-group">
+                <button type="button" class="btn-unplug btn btn-default" title="Gỡ bỏ sản phẩm ra khỏi sản phẩm cha"><i class="fa fa-unlink"></i></button>
+            </td>
         </tr>
         {% endfor %}
     </tbody>

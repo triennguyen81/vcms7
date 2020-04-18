@@ -62,7 +62,7 @@ $('#frm-create-configurable-product').submit(function($e){
        success: function($response) {
             // If there's products
             $('#configurable-products').html($response.html);
-            {# $('#btn-manual').show(); #}
+            $('#btn-manual').show();
             // Turn off model
             $('#modal-ajax').modal('toggle');
        },

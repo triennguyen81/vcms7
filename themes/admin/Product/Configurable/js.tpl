@@ -7,8 +7,12 @@ $('#btn-manual').click(function() {
     {# if($('.configurable-attribute-item-ids').length > 0) $params += '&'+$('.configurable-attribute-item-ids').serialize(); #}
     // Get current configurable attributes
     if($('.configuration-attribute').length > 0) $params += '&'+$('.configuration-attribute').serialize();
-    {# if($('#configurable-attribute-group').length > 0) $params += '&'+$('#configurable-attribute-group').serialize(); #}
-    
+    if($('#configurable-attribute-group').length > 0) $params += '&'+$('#configurable-attribute-group').serialize();
+    else {
+        notie.alert(3, 'Không xác định được <b>Nhóm thuộc tính</b> để thểm sản phẩm đã có vào cấu hình', 3);
+        return;
+    }
+
     $(this).data('params',$params);
 });
 // Click hanler for creating configurable button

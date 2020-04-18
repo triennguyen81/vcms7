@@ -1,4 +1,4 @@
-<input type="hidden" name="configuration[group]" value="{{ attributeGroup.getId }}" />
+<input id="configurable-attribute-group" type="hidden" name="configuration[group]" value="{{ product.configurableAttributeGroup.getId }}" />
 <table class="table table-hover table-striped">
     <thead>
         <tr>

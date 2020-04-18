@@ -1,3 +1,17 @@
+{# 
+    This page display list of products specified by attribute group & attributes 
+    for manually add to parent product.
+#}
+{% if products is empty %}
+<div class="alert alert-info alert-dismissible">
+	<button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
+	<h4><i class="icon fa fa-warning"></i>Không có sản phẩm nào</h4>
+	<p>
+        Không tìm thấy sản phẩm nào thuộc nhóm thuộc tính <b>{{ attributeGroup.getTitle }}</b>.
+        Vui lòng <b>chọn nhóm thuộc tính cho sản phẩm</b> trong phần <a href="{{ MODULE_URL }}product"><b>Quản lý sản phẩm</b></a> trước khi dùng chức năng này.
+    </p>
+</div>
+{% else %}
 <form id="frm-manual-add" action="{{ MODULE_URL }}configuration/manualadd" method="post">
     <input type="hidden" name="parent_product_id" value="{{ parentProduct.getId }}">
     <div class="row">
@@ -67,3 +81,4 @@ $('#frm-manual-add').submit(function($e) {
     });
 });
 </script>
+{% endif %}

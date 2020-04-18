@@ -28,7 +28,7 @@ class VSProductModel extends VSModelBackend
     /**
      * Get list of products by specified configuration of attributes and not added to parent product.
      *
-     * @param int $productId
+     * @param int $productId - Parent Product Id.
      * @param array $attributeIds
      * @return void
      */
@@ -509,6 +509,12 @@ class VSProductModel extends VSModelBackend
         || empty($data['configuration']['products'])) {
             return;
         }
+
+        // Add selected group for configuration
+        $this->insert([
+            $this->_prefixConfigurableAttributeGroup.'product_id' => $productId,
+            $this->_prefixConfigurableAttributeGroup.'group_id' => $data['configuration']['group']
+        ], $this->_tableConfigurableAttributeGroup);
 
         // Creating products
         $productIds = [];
