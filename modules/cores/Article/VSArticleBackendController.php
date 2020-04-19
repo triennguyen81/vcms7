@@ -561,36 +561,42 @@ class VSArticleBackendController extends VSControllerBackend
                 $extra['virtual'] = $this->request->vs(0);
             }
 
-            $list = $this->model->search($title, $cateIds, $extra);
+            $articles = $this->model->search($title, $cateIds, $extra);
+            
+            if(VSSetting::s(VSRequest::vs(0).'_public_view_tracking', 0)) {
+                $modelTracking = VSModel::load($this->model, 'Tracking');
+                $modelTracking->loadByArticles($articles);
+            }
 
             $categories          = $this->modelCategory->getByModule(VSRequest::vs(0));
             $modelCategoryObject = VSModel::load($this->modelCategory, 'Object');
-            $modelCategoryObject->mapItems($list, $categories);
+            $modelCategoryObject->mapItems($articles, $categories);
 
             $modelAdmin = VSModel::load('Admin');
-            if (!empty($list)) {
-                // Get authors
+            if (!empty($articles)) {
                 $authorIds = [];
-                foreach ($list as $article) {
-                    $authorIds[] = intval($article->getAuthorId());
+                foreach ($articles as $article) {
+                    $authorIds[] = intval($article->getAuthorProfileId());
                 }
-                $authorIds = array_unique($authorIds);
-                $authors   = $modelAdmin->getAdmins($authorIds);
+
+                $authorIds  = array_unique($authorIds);
+                $modelProfile = VSModel::load('Profile');
+                $authors    = $modelProfile->getByIds($authorIds);
             }
 
-            $users = $modelAdmin->getAll(array(
+            $users = $modelAdmin->getAll([
                 'paging' => false,
-            ));
+            ]);
 
-            VSFileHandler::requestFeatured('Article', VSArray::keys($list));
+            VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
 
-            $this->view->render('article/index', array(
-                'list'                => $list,
+            $this->view->render('article/index', [
+                'list'                => $articles,
                 'authors'             => $authors,
                 'users'               => $users,
                 'searchingCategories' => $searchingCategories,
                 'paramsReturn'        => VSString::replace(VSURL::serialize(VSArray::removeKeys($this->request->get(), ['page'])), 'vs=', 'return='),
-            ));
+            ]);
         } catch (VSException $e) {
             VSAlert::setError($e->message());
             VSRedirect::to('article');

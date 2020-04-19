@@ -184,7 +184,7 @@
                             <ul class="help-block">
                             {% if SETTING.s(REQUEST.vs(0) ~ '_show_author', 1) %}
                                 <li>
-                                    <a title="{% lang noedit article_sort_field = 'Sắp xếp theo thuộc tính này' %}" href="{{ MODULE_URL }}index&sort=author_id{{ REQUEST.get('order') == '' ? '&order=desc' }}"><i class="fa fa-user"></i></a>
+                                    <a title="{% lang noedit article_sort_field = 'Sắp xếp theo thuộc tính này' %}" href="{{ MODULE_URL }}index&sort=author_profile_id{{ REQUEST.get('order') == '' ? '&order=desc' }}"><i class="fa fa-user"></i></a>
                                     <a title="{% lang noedit article_view_author = 'Xem bài viết gửi bởi' %} {% if article.getAuthorProfileId == 0 %}Root{% else %}{{ authors[article.getAuthorProfileId].getFirstName }}{% endif %}" href="{{MODULE_URL}}&author={{ article.getAuthorProfileId }}">
                                         {{ article.getAuthorProfileId ? authors[article.getAuthorProfileId].getFirstName }}
                                     </a>
