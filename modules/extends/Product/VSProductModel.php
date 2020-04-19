@@ -663,8 +663,8 @@ class VSProductModel extends VSModelBackend
         // Add new bundle options & their items
         $this->__addNewBundleOptions($productId, $data);
         // Adding related product processing
-        if (!empty($data['related_product_ids'])) {
-            $this->addToObject($this, $productId, $data['related_product_ids']);
+        if (!empty($data['product_ids'])) {
+            $this->addToObject($this, $productId, $data['product_ids']);
         }
 
         // User price processing
@@ -735,7 +735,11 @@ class VSProductModel extends VSModelBackend
         // Bundle product processing
         // Add new bundle options & their items
         $this->__addNewBundleOptions($productId, $data);
-
+        // Adding related product processing
+        if (!empty($data['product_ids'])) {
+            $this->addToObject($this, $productId, $data['product_ids']);
+        }
+        
         if (VSSetting::s('product_use_user_group_price', 0) == 1 && !empty($data['user_group_price'])) {
             $modelUserGroupPrice = VSModel::load($this, 'UserGroupPrice');
 

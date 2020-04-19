@@ -6,7 +6,7 @@
 <div class="row">
     <div class="col-md-12 form-group">
         <div class="pull-right">
-            <button class="btn btn-info" type="submit">{% lang product_add_selected_product = 'Thêm sản phẩm đã chọn' %}</button>
+            <button class="btn btn-info" type="submit"><i class="fa fa-plus"></i> {% lang product_add_selected_product = 'Thêm sản phẩm đã chọn' %}</button>
         </div>
     </div>
 </div>
@@ -75,7 +75,7 @@
 <div class="row">
     <div class="col-md-12 form-group">
         <div class="pull-right">
-            <button class="btn btn-info" type="submit">{% lang product_add_selected_product = 'Thêm sản phẩm đã chọn' %}</button>
+            <button class="btn btn-info" type="submit"><i class="fa fa-plus"></i> {% lang product_add_selected_product = 'Thêm sản phẩm đã chọn' %}</button>
         </div>
     </div>
 </div>
@@ -101,7 +101,7 @@ $('#btn-filter').click(function(){
     });
 
     var $filterInput = $('#frm-add-products').find('.filter-input');
-    var $url = "{{ MODULE_URL }}selectlist&containerId={{ containerId }}&"+$filterInput.serialize();
+    var $url = '{{ MODULE_URL }}selectlist&productContainerId={{ productContainerId }}&'+$filterInput.serialize();
     $.get($url)
     .done(function(data){
         $('#modal-ajax .modal-body').html(data);
@@ -137,20 +137,20 @@ $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
 $vsAdmin.initCheckAll('#frm-add-products','#chkAllProducts','.chkProduct');
 $vsAdmin.initSelect();
 // Add selected related products
-$('#frm-add-products').submit(function(e){
-    var $url = $(this).attr('action');
+$('#frm-add-products').submit(function($e){
+    $e.preventDefault();
 
-    $.post($url, $(this).serialize())
-    .done(function(data) {
-        $('#{{ containerId }}').append(data);
-        // Turn off model
-        $('#modal-ajax').modal('toggle');
-        initSelectProduct();
-    })
-    .fail(function( jqXHR, textStatus ) {
-        notie.alert(3, "Request failed: " + textStatus,3 );
+    $vsAdmin.post($(this).attr('action'), {
+        data: $(this).serialize(),
+        success: function($response) {
+             $('#{{ productContainerId }}').append($response.html);
+             // Turn off model
+            $('#modal-ajax').modal('toggle');
+        },
+        fail: function($response) {
+            notie.alert(3, $response.message, 3);
+        }
     });
-    e.preventDefault();
 });
 </script>
 {% else %}

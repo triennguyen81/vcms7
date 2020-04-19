@@ -2,39 +2,23 @@
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric.min.js"></script>
 {# Related articles #}
 {% if SETTING.s(REQUEST.vs(0)~'_has_related_article',0) %}
-    {% include 'partials/ajax.modal.tpl'%}
     {# List articles javascript #}
-    {% set articleContainerId = "article-list" %}
+    {% set articleContainerId = 'article-list' %}
     {% set items = product.articles %}
     {% set objectId = product.getId %}
     {% include 'Article/list.articles.js.tpl' %}
-<script>
-/*$('#article-list').on('click','.remove-article',function(){
-    var $articleItem = $(this).parents('.article-item');
-    {% if product.getId %}
-    var $url = "{{ BASE_URL }}article/deleterelated/{{ product.getId }}";
-    var $articleId = $(this).data('id');
-    $.get($url, { article_id: $articleId, type: 'Product' })
-    .done(function(data){
-        if(data.status == false) notie.alert(3, data.message, 3);
-        else $articleItem.remove();
-    })
-    .fail(function( jqXHR, textStatus ) {
-        notie.alert(3, "Request failed: " + textStatus,3 );
-    });
-    {% else %} $articleItem.remove();
-    {% endif %}
-});*/
-</script>
 {% endif %}
+
 {# Category #}
 {% set categoryPrefix = 'products_' %}
 {% set data = product %}
 {% include 'Category/checklist.js.tpl' %}
+
 {# Configurable product #}
 {% if productType == constant('VSProductType::CONFIGURABLE') %}
     {% include 'Product/Configurable/js.tpl' %}
 {% endif %}
+
 {# Product option. Only grouped product don't have option #}
 {% if productType != constant('VSProductType::GROUPED') %}
     {% include 'Product/option.js.tpl' %}
@@ -42,17 +26,20 @@
 // Process before sumitting
 $('#frm-product').submit(function(){
     // Remove template
-    $('#product-option-template,#product-option-input-type-template').remove();
+    $('#product-option-template, #product-option-input-type-template').remove();
+
     {% if productType == constant('VSProductType::BUNDLE') or product.getType == constant('VSProductType::BUNDLE') %}
     $('#bundle-option-template').remove();
     {% endif %}
 });
 </script>
+
     {# Bundle functions #}
     {% if productType == constant('VSProductType::BUNDLE') or product.getType == constant('VSProductType::BUNDLE') %}
         {% include 'Product/Bundle/bundle.js.tpl' %}
     {% endif %}
 {% endif %}
+
 {# Business #}
 {% if SETTING.s(REQUEST.vs(0) ~ '_use_business', 0) %}
     {# List business javascript #}
@@ -61,18 +48,26 @@ $('#frm-product').submit(function(){
     {% set objectId = product.getId %}
     {% include 'Business/list.businesses.js.tpl' %}
 {% endif %}
+
 {# Attributes #}
 {% if SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 1) %}
     {% include 'Attribute/form.input.js.tpl' %}
 {% endif %}
+
 {# Tier pricing #}
 {% if SETTING.s(REQUEST.vs(0)~'_use_tier_price',0) %}
     {% include 'Product/TierPrice/js.tpl' %}
 {% endif %}
+
 {# Related products #}
-{% include 'Product/form.tab.related.js.tpl' %}
+{% set productContainerId = 'related-product-items' %}
+{% set items = product.getRelatedProducts %}
+{% set objectId = product.getId %}
+{% include 'Product/list.products.js.tpl' %}
+
 {# Ajax modal #}
 {% include 'partials/ajax.modal.tpl' %}
+
 {% if SETTING.s(REQUEST.vs(0) ~ '_show_content', 0) or SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 0) %}
 
 {% endif %}

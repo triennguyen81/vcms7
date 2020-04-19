@@ -1,13 +1,8 @@
 {% extends 'layout.tpl' %}
 {% block header %}{% lang product_header = 'Quản lý Sản phẩm' %}{% endblock %}
 {% block custom_css %}
-<link rel="stylesheet" href="{{ ADMIN_THEME_URL }}Product/assets/css/dist/product.css">
-<style type="text/css">
-.date-picker[readonly],
-.special-picker[readonly] {
-    background-color: #fff;
-}
-</style>
+<link rel="stylesheet" href="{{ ADMIN_THEME_URL }}Product/assets/css/dist/style.css">
+<link rel="stylesheet" href="{{ ADMIN_THEME_URL }}Article/assets/css/dist/style.css">
 {% endblock custom_css %}
 {% block body %}
 <div class="col-md-12">

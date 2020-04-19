@@ -332,21 +332,25 @@ class VSProductBackendController extends VSControllerBackend
      */
     public function postSelectList()
     {
-        $itemIds = $this->request->post('chkId');
-        $items   = $this->model->getByIds($itemIds);
-        $customTemplate = $this->request->post('template');
-        if (empty($customTemplate)) {
-            $template = 'Product/list.products';
-        } else {
-            $template = $customTemplate;
-        }
+        VSJson::process(function() {
+            $itemIds = $this->request->post('chkId');
+            $items   = $this->model->getByIds($itemIds);
 
-        VSFileHandler::requestFeatured('Product', VSArray::keys($items));
+            $customTemplate = $this->request->post('template');
+            if (empty($customTemplate)) {
+                $template = 'Product/list.products';
+            } else {
+                $template = $customTemplate;
+            }
 
-        $this->view->render($template, [
-            'items' => $items,
-            'ajax'  => true,
-        ]);
+            VSFileHandler::requestFeatured('Product', VSArray::keys($items));
+
+            $result['html'] = $this->view->render($template, [
+                'items' => $items
+            ], false);
+
+            return $result;
+        });
     }
 
     /**
@@ -354,7 +358,7 @@ class VSProductBackendController extends VSControllerBackend
      */
     public function selectList()
     {
-        $containerId = $this->request->get('containerId');
+        $containerId = $this->request->get('productContainerId');
         $type_list = $this->request->get('type_list');
         $dataFilter               = $this->request->get();
         $dataFilter['ignore_ids'] = $this->request->get('i_ids');
@@ -368,13 +372,13 @@ class VSProductBackendController extends VSControllerBackend
 
         VSFileHandler::requestFeatured('Product', VSArray::keys($products));
 
-        $this->view->render('Product/list.select', array(
+        $this->view->render('Product/list.select', [
             'products'    => $products,
-            'containerId' => $containerId,
+            'productContainerId' => $containerId,
             'categories'  => $categories,
             'filters'     => $dataFilter,
             'type_list'   => $type_list,
-        ));
+        ]);
     }
 
     public function postAddOptionItem()
@@ -513,74 +517,70 @@ class VSProductBackendController extends VSControllerBackend
         ));
     }
 
-    public function deleteRelated()
+    public function postDeleteRelated()
     {
-        $objectId   = $this->request->vs(2);
-        $objectType = $this->request->get('type');
-        $relatedId  = $this->request->get('product_id');
+        VSJson::process(function() {
+            $objectId   = $this->request->post('object_id');
+            $objectType = $this->request->post('object_type');
+            $relatedId  = $this->request->post('product_id');
 
-        $response = ['result' => true, 'message' => ''];
 
-        try {
             $this->model->deleteRelated($objectType, $objectId, [$relatedId]);
-            $response['message'] = $this->lang->t('product_delete_related_success', 'Xoá sản phẩm liên quan thành công!');
-        } catch (VSException $e) {
-            $response['result']  = false;
-            $response['message'] = $e->message();
-        }
+            $result['message'] = $this->lang->t('product_delete_related_success', 'Xoá sản phẩm liên quan thành công!');
 
-        VSJson::response($response);
+            return $result;
+        });
     }
 
-    public function postRelated()
-    {
-        $itemIds   = $this->request->post('chkId');
-        $items     = $this->model->getByIds($itemIds);
-        $addType   = $this->request->post('addType');
-        $productId = $this->request->post('productId');
+    // public function postRelated()
+    // {
+    //     $itemIds   = $this->request->post('chkId');
+    //     $items     = $this->model->getByIds($itemIds);
+    //     $addType   = $this->request->post('addType');
+    //     $productId = $this->request->post('productId');
 
-        // Add related products to saved product
-        if ($addType == 'edit') {
-            $this->model->start();
-            $this->model->addToObject($this, $productId, $itemIds);
-            $this->model->end();
-        }
+    //     // Add related products to saved product
+    //     if ($addType == 'edit') {
+    //         $this->model->start();
+    //         $this->model->addToObject($this, $productId, $itemIds);
+    //         $this->model->end();
+    //     }
 
-        VSFileHandler::requestFeatured('Product', VSArray::keys($items));
+    //     VSFileHandler::requestFeatured('Product', VSArray::keys($items));
 
-        $this->view->render('Product/related.items', array(
-            'items'   => $items,
-            'ajax'    => true,
-            'addType' => $addType,
-        ));
-    }
+    //     $this->view->render('Product/related.items', array(
+    //         'items'   => $items,
+    //         'ajax'    => true,
+    //         'addType' => $addType,
+    //     ));
+    // }
 
-    public function related()
-    {
-        // Adding type
-        $addType                  = $this->request->vs(2);
-        $dataFilter['ignore_ids'] = $this->request->get('related_product_ids');
+    // public function related()
+    // {
+    //     // Adding type
+    //     $addType                  = $this->request->vs(2);
+    //     $dataFilter['ignore_ids'] = $this->request->get('related_product_ids');
 
-        $productId = 0;
-        if ($productId = intval($this->request->vs(3))) {
-            $dataFilter['ignore_ids'][] = $productId;
-        }
+    //     $productId = 0;
+    //     if ($productId = intval($this->request->vs(3))) {
+    //         $dataFilter['ignore_ids'][] = $productId;
+    //     }
 
-        try {
-            $products = $this->model->getAll($dataFilter);
-        } catch (VSException $e) {
-            VSAlert::setError($e->message());
-        }
+    //     try {
+    //         $products = $this->model->getAll($dataFilter);
+    //     } catch (VSException $e) {
+    //         VSAlert::setError($e->message());
+    //     }
 
-        VSFileHandler::requestFeatured('Product', VSArray::keys($products));
+    //     VSFileHandler::requestFeatured('Product', VSArray::keys($products));
 
-        $this->view->make(array(
-            'products'  => $products,
-            'paging'    => $this->model->getPaging(),
-            'productId' => $productId,
-            'addType'   => $addType,
-        ));
-    }
+    //     $this->view->make(array(
+    //         'products'  => $products,
+    //         'paging'    => $this->model->getPaging(),
+    //         'productId' => $productId,
+    //         'addType'   => $addType,
+    //     ));
+    // }
 
     public function bundle()
     {
@@ -1107,7 +1107,7 @@ class VSProductBackendController extends VSControllerBackend
             $categories = $this->modelCategory->getByModule($this->request->vs(0));
         }
 
-        $this->validate->filterRules(array(
+        $this->validate->filterRules([
             'title'            => 'sanitize_string',
             'sku'              => 'sanitize_string',
             'slug'             => 'sanitize_string',
@@ -1115,7 +1115,7 @@ class VSProductBackendController extends VSControllerBackend
             'meta_keyword'     => 'sanitize_string',
             'meta_description' => 'sanitize_string',
             'status'           => 'sanitize_numbers',
-        ));
+        ]);
 
         $valid = [
             'title' => 'required',

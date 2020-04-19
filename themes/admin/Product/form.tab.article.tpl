@@ -1,11 +1,9 @@
 {% if SETTING.s(REQUEST.vs(0) ~ '_has_related_article',0) %}
-{% include 'Article/list.articles.css.tpl' %}
-
 <div id="article_related" class="tab-pane">
     <div class="row">
         <div class="col-md-12 form-group">
             <div class="pull-right">
-                <button id="add-articles" data-url="{{ BASE_URL }}article/selectList&containerId=article-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="btn btn-info">{% lang product_choose_article_btn = 'Chọn bài viết' %}</button>
+                <button class="add-articles btn btn-info" data-url="{{ BASE_URL }}article/selectList&containerId=article-list" data-toggle="modal" data-target="#modal-ajax" type="button"><i class="fa fa-plus"></i> {% lang product_choose_article_btn = 'Chọn bài viết' %}</button>
             </div>
         </div>
     </div>
@@ -17,7 +15,7 @@
     <div class="row">
         <div class="col-md-12 form-group">
             <div class="pull-right">
-                <button id="add-articles" data-url="{{ BASE_URL }}article/selectList&containerId=article-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="btn btn-info">{% lang product_choose_article_btn = 'Chọn bài viết' %}</button>
+                <button class="add-articles btn btn-info" data-url="{{ BASE_URL }}article/selectList&containerId=article-list" data-toggle="modal" data-target="#modal-ajax" type="button"><i class="fa fa-plus"></i> {% lang product_choose_article_btn = 'Chọn bài viết' %}</button>
             </div>
         </div>
     </div>
