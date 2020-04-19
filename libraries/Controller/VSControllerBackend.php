@@ -45,6 +45,12 @@ class VSControllerBackend extends VSController
         $publicTheme    = $this->setting->s('global_public_theme', 'public');
         $publicThemeUrl = BASE_URL . 'themes/' . $publicTheme . '/';
         $this->view->addGlobal('PUBLIC_THEME_URL', $publicThemeUrl);
+        // Make editor auto load if editor style existed
+        $editorCSSPath = VS_ROOT_PATH.'themes'.DS.$publicTheme .DS.'assets'.DS.'css'.DS.'dist'.DS.'editor.css';
+        if(VSFile::isValid($editorCSSPath)) {
+            $this->view->addGlobal('EDITOR_CSS_URL', $publicThemeUrl.'/assets/css/dist/editor.css');
+        }
+
         // Global assets URL
         // $globalAssetsURL = BASE_URL . 'themes/global/';
         $this->view->addGlobal('GLOBAL_ASSETS_URL', VS_GLOBAL_THEME_URL);

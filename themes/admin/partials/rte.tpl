@@ -23,10 +23,9 @@ tinymce.init({
     paste_word_valid_elements:"b,i,font,h1,h2,h3,h4,h5,strong,u,em,p,span",
     paste_retain_style_properties:"all",
     entity_encoding: 'raw',
-    {% if SETTING.s('article_content_css','') is not empty %}
-    content_css: [
-        '{{ SETTING.s('article_content_css','') }}'
-    ],{% endif %}
+    content_css: [ '/themes/global/css/dist/vcms.editor.css'
+        {% if EDITOR_CSS_URL is not empty %}, '{{ EDITOR_CSS_URL }}'{% endif %}
+    ],
     file_browser_callback: function(field_name, url, type, win) {
         tinyMCE.activeEditor.windowManager.open({
             file : '{{ BASE_URL }}file/browser&return=url&callback=rteSetFileURL',

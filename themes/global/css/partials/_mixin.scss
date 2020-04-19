@@ -1,0 +1,18 @@
+@mixin vs-content {
+    p { text-align: justify; }
+    li { margin-bottom: .375rem; }
+    img { max-width: 100%; height: auto; }
+    iframe { max-width: 100%; }
+
+    figure {
+        background: #fff; border-radius: 3px; border: 1px solid #ddd;
+        padding: .5rem .5rem 0; display: table; margin: 0 auto 1rem; border-radius: 3px 3px 0 0; border-bottom: none;
+        figcaption { 
+            text-align: center; font-size: 87.5%; font-style: italic;
+            margin: 0; padding: .625rem 1rem; border: 1px solid #ddd; border-top: none; border-radius: 0 0 3px 3px; display: table-caption; caption-side: bottom;
+        }
+        
+        &.align-left { margin-right: 1rem; }
+        &.align-right { margin-left: 1rem; }
+    }
+}
