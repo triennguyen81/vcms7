@@ -49,6 +49,8 @@ class VSProductEntity extends VSEntity
     private $__lowestPrice     = 1000000000000;
     private $__highestPrice    = 0;
 
+    private $__offerCount = null;
+
     private $__sellPrice          = null;
     private $__hasDiscountedPrice = null;
 
@@ -244,6 +246,15 @@ class VSProductEntity extends VSEntity
         }
 
         return $this->__sellPrice;
+    }
+
+    public function offerCount() {
+        // Temporary just count for configurable type
+        if(null === $this->__offerCount) {
+            $this->__offerCount = count($this->__configurableProducts);
+        }
+
+        return $this->__offerCount;
     }
 
     public function highestPrice()

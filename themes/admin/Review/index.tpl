@@ -40,9 +40,13 @@
                         </td>
                         <td>
                             <a href="{{ ROOT_URL }}{{ languageBase }}{{ review.getObjectType|lower }}/detail/{{ review.getObjectId }}" target="_blank" title="{% lang noedit article_view_public_title = 'Xem nội dung ngoài website' %}"><i class="fa fa-external-link"></i></a>
-                            {{ review.getObjectTitle }}
+                            <strong>{{ review.getObjectTitle }}</strong>
+                            <p class="help-block">{{ STRING.safeTruncate(review.getComment,100) }}</p>
                         </td>
-                        <td>{{ review.getEmail }}</td>
+                        <td>
+                            {{ review.getFirstName }}<br />
+                            <i>{{ review.getEmail }}</i>
+                        </td>
                         <td>
                             {% if review.getRate > 0 %}
 							{% for i in 1 .. review.getRate %}

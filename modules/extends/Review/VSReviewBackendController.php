@@ -35,7 +35,9 @@
      }
      public function index()
      {
-        $items = $this->model->getAll();
+        $items = $this->model->getAll([
+            'paging' => true
+        ]);
 
         $this->view->render('Review/index', [
             'reviews'          => $items,           

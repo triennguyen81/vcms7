@@ -93,14 +93,21 @@ trait VSProductModelTrait {
 
         $product->addConfigurableAttributes($attributes);
 
-        // Load configurable products
+        // Load configuration products
         $sql = 'SELECT p.* FROM '.$this->_tableConfigurableProduct.' cp
             LEFT JOIN '.$this->_tableName.' p
             ON cp.'.$this->_prefixConfigurableProduct.'item_id = p.'.$this->_primaryKey.'
             WHERE cp.'.$this->_prefixConfigurableProduct.'product_id = '.$product->getId();
         
         $data = $this->query($sql);
-        $products = $this->parseEntities($data);
+        foreach($data as $row) {
+            $productItem = $this->parseEntity($row);
+            if($product->lowestPrice() > $productItem->getPrice()) $product->setLowestPrice($productItem->getPrice());
+            if($product->highestPrice() < $productItem->getPrice()) $product->setHighestPrice($productItem->getPrice());
+            
+            $products[$productItem->getId()] = $productItem;
+        }
+
         $product->addConfigurableProducts($products);
 
         $modelAttribute->loadByObjects($products);
