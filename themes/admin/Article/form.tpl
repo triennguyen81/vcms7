@@ -7,7 +7,7 @@
 {% block custom_css %}
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/timepicker/bootstrap-timepicker.min.css">
 {% if SETTING.s(REQUEST.vs(0) ~ '_has_related_product',0) %}
-    {% include 'Product/list.products.css.tpl' %}
+<link rel="stylesheet" href="{{ ADMIN_THEME_URL }}Product/assets/css/dist/style.css">
 {% endif %}
 {% if SETTING.s(REQUEST.vs(0) ~ '_has_related_article',0) %}
     {% include 'Article/list.articles.css.tpl' %}
