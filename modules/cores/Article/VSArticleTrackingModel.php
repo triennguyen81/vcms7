@@ -21,19 +21,22 @@ class VSArticleTrackingModel extends VSModelBackend {
       * @param  array  $articles
       * @return array - Tracking data.
       */
-     public function load($articles = []) {
-         $sql = 'SELECT at.'.$this->_primaryKey.', at.'.$this->_fieldPrefix.'article_id,
-            SUM(at.'.$this->_fieldPrefix.'views) AS '.$this->_fieldPrefix.'views FROM '.$this->_tableName.' at
-            WHERE at.'.$this->_fieldPrefix.'article_id IN ('.VSString::implode(',', VSArray::parseInt( VSArray::keys($articles))).')
-            GROUP BY at.'.$this->_fieldPrefix.'article_id';
+     public function loadByArticles($articles = []) {
+         $sql = 'SELECT atk.'.$this->_fieldPrefix.'article_id, SUM(atk.'.$this->_fieldPrefix.'views) AS '.$this->_fieldPrefix.'views
+            FROM '.$this->_tableName.' atk
+            WHERE atk.'.$this->_fieldPrefix.'article_id IN ('.VSString::implode(',', VSArray::parseInt( VSArray::keys($articles))).')
+            GROUP BY atk.'.$this->_fieldPrefix.'article_id';
          $data = $this->query($sql);
 
          $trackings = [];
+         $count = 1;
          foreach($data as $row) {
+             $row[$this->_fieldPrefix.'id'] = $count;
              $tracking = $this->parseEntity($row);
              $articles[$tracking->getArticleId()]->setTracking($tracking);
 
              $trackings[$tracking->getId()] = $tracking;
+             $count++;
          }
 
          return $trackings;
@@ -47,17 +50,17 @@ class VSArticleTrackingModel extends VSModelBackend {
      public function increase(VSArticleEntity $article) {
          // Get today view
          $today = VSDateTime::create()->format('Y-m-d');
-         $data = $this->get([],array(
+         $data = $this->get([], [
              $this->_fieldPrefix.'article_id' => $article->getId(),
              $this->_fieldPrefix.'date' => $today
-         ));
+         ]);
 
          if(empty($data)) {
-             $trackingData = array(
+             $trackingData = [
                  'article_id' => $article->getId(),
                  'views' => 1,
                  'date' => $today
-             );
+             ];
 
              $trackingId = $this->add($trackingData);
              return $this->getItem($trackingId);

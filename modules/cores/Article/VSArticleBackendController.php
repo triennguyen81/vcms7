@@ -263,10 +263,15 @@ class VSArticleBackendController extends VSControllerBackend
             $filters['status'] = intval(VSRequest::get('status'));
         }
 
-        $list = $this->model->getAll($filters);
+        $articles = $this->model->getAll($filters);
+
+        if(VSSetting::s(VSRequest::vs(0).'_public_view_tracking', 0)) {
+            $modelTracking = VSModel::load($this->model, 'Tracking');
+            $modelTracking->loadByArticles($articles);
+        }
 
         $authorIds = [];
-        foreach ($list as $article) {
+        foreach ($articles as $article) {
             $authorIds[] = intval($article->getAuthorProfileId());
         }
 
@@ -278,7 +283,7 @@ class VSArticleBackendController extends VSControllerBackend
             'paging' => false,
         ]);
 
-        VSFileHandler::requestFeatured('Article', VSArray::keys($list));
+        VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
 
         // Check if article in list are editing by others
         $actions   = VSAction::load('Article');
@@ -286,7 +291,7 @@ class VSArticleBackendController extends VSControllerBackend
         $actioners = $modelAdmin->getAdmins($actions);
 
         $this->view->make([
-            'list'         => $list,
+            'list'         => $articles,
             'authors'      => $authors,
             'users'        => $users,
             'actions'      => $actions,

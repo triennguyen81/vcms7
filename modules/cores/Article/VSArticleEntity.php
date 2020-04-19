@@ -158,6 +158,8 @@ class VSArticleEntity extends VSEntity
     public function setTracking(VSEntity $tracking)
     {
         $this->__tracking = $tracking;
+
+        return $this;
     }
 
     public function getTitleTag()

@@ -64,6 +64,12 @@ div.picker-container div.col-md-1 div.btn-group ul.dropdown-menu {
 .vcms-rte { height: 300px; }
 .thumbnail { box-shadow: 3px 3px 6px -4px #000; }
 
+/** Article styles **/
+.article-meta {
+    ul { list-style: none; padding-left: 0; }
+    i { width: 15px; text-align: center; margin-right: 5px; }
+}
+
 @media only screen and (max-width: 768px) {
     div.picker-container div.btn-group {
         float: right;

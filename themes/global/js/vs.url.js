@@ -22,6 +22,9 @@ window.onload = function() {
 }
 
 $vsURL = {
+    setHash: function($hash) {
+        window.location.hash = $hash;
+    },
     /**
      * Change current URL with new URL and don't load page
      * @param {String} $newURL 

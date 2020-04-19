@@ -54,7 +54,7 @@
             </div>
         </div>
         <!-- /.box-header -->
-        <div class="box-body table-responsive no-padding">
+        <div class="box-body table-responsive">
             <form id="form_multi_update_articles" action="{{ MODULE_URL }}MultiUpdate{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ paramsReturn is defined ? '&' ~ paramsReturn }}" method="post">
             <div id="sticker">
                 <div class="col-md-12">
@@ -123,22 +123,8 @@
                             <th style="width: 120px">{% lang article_picture = 'Hình' %}</th>
                         {% endif %}
                         <th class="sorting"><a title="{% lang noedit article_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{{ LANG.t(REQUEST.vs(0) ~ '_title', 'Tiêu đề') }}</a></th>
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_author', 1) %}
-                            <th>
-                                <a title="{% lang noedit article_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=author_id{{ REQUEST.get('order') == '' ? '&order=desc' }}">
-                                    {% lang article_author = 'Người gửi' %}
-                                </a>
-                            </th>
-                        {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
                             <th>{% lang article_category = 'Danh mục ' %}</th>
-                        {% endif %}
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_publish_datetime', 1) %}
-                            <th style="width: 120px">
-                                <a title="{% lang noedit article_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=published_at{{ REQUEST.get('order') == '' ? '&order=asc' }}">
-                                    {{ LANG.t(REQUEST.vs(0) ~ '_published', "Thời gian đăng bài") }}
-                                </a>
-                            </th>
                         {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
                             <th style="width: 100px">
@@ -181,10 +167,11 @@
                             {% endif %}
                             </td>
                         {% endif %}
-                        <td>
+                        <td class="article-meta">
                             {% if actions[article.getId] is not empty and actions[article.getId] != ADMIN.getId %}
                             <p class="text-yellow"><i class="fa fa-warning"></i> {% lang article_editing = '<b>%s</b> đang chỉnh sửa bài viết này' actioners[actions[article.getId]].getFullname %}</p>
                             {% endif %}
+                            <strong>
                             {% if SETTING.s(REQUEST.vs(0) ~ '_show_public_link', 1) %}
                                 <a href="{{ ROOT_URL }}{{ languageBase }}{{ article.getItemSlug }}" target="_blank" title="{% lang noedit article_view_public_title = 'Xem nội dung ngoài website' %}"><i class="fa fa-external-link"></i></a>
                             {% endif %}
@@ -193,14 +180,29 @@
                             {% else %}
                                 {{ article.getTitle }}
                             {% endif %}
+                            </strong>
+                            <ul class="help-block">
+                            {% if SETTING.s(REQUEST.vs(0) ~ '_show_author', 1) %}
+                                <li>
+                                    <a title="{% lang noedit article_sort_field = 'Sắp xếp theo thuộc tính này' %}" href="{{ MODULE_URL }}index&sort=author_id{{ REQUEST.get('order') == '' ? '&order=desc' }}"><i class="fa fa-user"></i></a>
+                                    <a title="{% lang noedit article_view_author = 'Xem bài viết gửi bởi' %} {% if article.getAuthorProfileId == 0 %}Root{% else %}{{ authors[article.getAuthorProfileId].getFirstName }}{% endif %}" href="{{MODULE_URL}}&author={{ article.getAuthorProfileId }}">
+                                        {{ article.getAuthorProfileId ? authors[article.getAuthorProfileId].getFirstName }}
+                                    </a>
+                                </li>
+                            {% endif %}
+                            {% if SETTING.s(REQUEST.vs(0) ~ '_show_publish_datetime', 1) %}
+                                <li>
+                                    <a title="{% lang noedit article_sort_field = 'Sắp xếp theo thuộc tính này' %}" href="{{ MODULE_URL }}index&sort=published_at{{ REQUEST.get('order') == '' ? '&order=asc' }}"><i class="fa fa-calendar"></i></a>
+                                    {{ article.getPublishedAt|date('d/m/Y H:i:s') }}
+                                </li>
+                            {% endif %}
+                            {% if SETTING.s(REQUEST.vs(0) ~ '_public_view_tracking', 0) %}
+                                <li>
+                                    <i class="fa fa-eye"></i> {{ article.tracking.getViews*1 }}
+                                </li>
+                            {% endif %}
+                            </ul>
                         </td>
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_author', 1) %}
-                            <td>
-                                <a title="{% lang noedit article_view_author = 'Xem bài viết gửi bởi' %} {% if article.getAuthorProfileId == 0 %}Root{% else %}{{ authors[article.getAuthorProfileId].getFirstName }}{% endif %}" href="{{MODULE_URL}}&author={{ article.getAuthorProfileId }}">
-                                    {{ article.getAuthorProfileId ? authors[article.getAuthorProfileId].getFirstName }}
-                                </a>
-                            </td>
-                        {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
                             <td>
                                 {% for category in article.getParents %}
@@ -210,9 +212,6 @@
                                 </a><br>
                                 {% endfor %}
                             </td>
-                        {% endif %}
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_publish_datetime', 1) %}
-                            <td>{{ article.getPublishedAt|date('d/m/Y H:i:s') }}</td>
                         {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
                         <td>
