@@ -574,11 +574,11 @@ class VSProductPublicController extends VSControllerPublic
             $modelAttribute = VSModel::load('Attribute');
             $modelAttribute->loadByObjects([$product->getId() => $product]);
 
-            if (VSSetting::s(VSRequest::vs(0) . '_public_detail_load_attribute_for_related_products', 0)) {
+            if (VSSetting::s(VSRequest::vs(0) . '_public_detail_related_products_load_attributes', 0)) {
                 $modelAttribute->loadByObjects($product->getRelatedProducts());
             }
 
-            if (!empty($sameCategoryProducts) && VSSetting::s(VSRequest::vs(0) . '_public_detail_load_attribute_for_same_category_products', 0)) {
+            if (!empty($sameCategoryProducts) && VSSetting::s(VSRequest::vs(0) . '_public_detail_same_category_products_load_attributes', 0)) {
                 $modelAttribute->loadByObjects($sameCategoryProducts);
             }
         }

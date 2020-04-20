@@ -256,13 +256,13 @@ class VSArticlePublicModel extends VSModelPublic
         $data = $this->query($sql);
         $articles = [];
         foreach ($data as $row) {
-            $article = clone $this->_entity->init($row);
+            $article = $this->parseEntity($row);
             $objects[$row['id']]->addArticle($article);
             $articles[$article->getId()] = $article;
         }
 
-        $this->_items += $articles;
-
+        VSFileHandler::requestFeatured('Article', VSArray::keys($articles));
+        
         return $articles;
     }
 
@@ -408,13 +408,21 @@ class VSArticlePublicModel extends VSModelPublic
     public function getItem($id = 0, $reload = false)
     {
         $item = parent::getItem($id, $reload);
-
+        
+        $message = '';
         if (time() < $item->unixTime()) {
-            throw new VSException('Nội dung mà bạn đang muốn xem chưa đến thời gian xuất bản', 'article_earlier');
+            $message = $this->lang->t('article_earlier', 'Nội dung mà bạn đang muốn xem chưa đến thời gian xuất bản');
         }
 
-        if ($item->getStatus() == 0 && is_null($this->admin)) {
-            throw new VSException('Nội dung này đang được ẩn bởi quản trị viên', 'article_disabled');
+        if (empty($message) && $item->getStatus() == 0) {
+            $message = $this->lang->t('article_disabled', 'Nội dung này đang được ẩn bởi Quản trị viên');
+        }
+
+        if(!is_null($this->admin)) {
+            VSAlert::setWarning($message.'. Bạn nhìn thấy nội dung này vì bạn đang đăng nhập tài khoản Quản trị viên.');
+        }
+        else {
+            throw new VSException($message);
         }
 
         $this->__addCategories($item);
