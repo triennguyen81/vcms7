@@ -49,7 +49,7 @@ $("#frm").validate({
 $("#sticker").sticky({topSpacing: 60, zIndex: 999});
 </script>
 {% if SETTING.s(REQUEST.vs(2) ~ '_category_allow_select_attribute', 0) %}
-    {% include 'Category/attribute.js.tpl' %}
+    {% include 'Attribute/form.input.js.tpl' %}
 {% endif %}
 {% if not category.getId %}
     {% include 'partials/slug.tpl' %}

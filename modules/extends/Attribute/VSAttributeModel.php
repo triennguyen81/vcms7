@@ -347,10 +347,10 @@ class VSAttributeModel extends VSModelBackend
 
         // if attribute type is having item type
         if (VSArray::has($attribute->getType(), VSAttributeType::HAS_ITEM)) {
-            $sql = 'DELETE FROM ' . $this->_tableObject . ' ' .
-            'WHERE ' . $this->_objectPrefix . 'object_type=? ' .
-            'AND ' . $this->_objectPrefix . 'object_id=? ' .
-            'AND ' . $this->_objectPrefix . 'attribute_id=?';
+            $sql = 'DELETE FROM ' . $this->_tableObject . '
+                WHERE ' . $this->_objectPrefix . 'object_type = ?
+                    AND ' . $this->_objectPrefix . 'object_id = ?
+                    AND ' . $this->_objectPrefix . 'attribute_id = ?';
 
             $result = $this->query($sql, [$moduleName, $objectId, $attribute->getId()]);
             if ($result === false) {

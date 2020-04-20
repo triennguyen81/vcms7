@@ -9,41 +9,49 @@
 	max-height: 200px
 }
 </style>
-<div class="row">
+{% if isAttributeResponsive is not defined %}{% set isAttributeResponsive = true %}{% endif %}
+{% if isAttributeResponsive %}<div class="row">{% endif %}
 {% if attributeGroup is defined %}
-	{% for attr in attributes %}
-	<div class="form-group col-md-6">
-		<label>{{ attr.getTitle }}</label>
-		{% if attr.getType  == constant('VSAttributeType::TEXT') %}
-			<input type="text" data-id="{{ attr.getId }}" class="attribute-autosave form-control" value="{{ attributeValues[attr.getId] }}">
+	{% for attribute in attributes %}
+	<div class="form-group {{ isAttributeResponsive?'col-md-6' }}">
+		<label>{{ attribute.getTitle }}</label>
+		{% if attribute.getType  == constant('VSAttributeType::TEXT') %}
+			<input type="text" data-id="{{ attribute.getId }}" class="attribute-autosave form-control" value="{{ attributeValues[attribute.getId] }}">
 		{% endif %}
-		{% if attr.getType  == constant('VSAttributeType::NUMBER') %}
-			<input type="number" data-id="{{ attr.getId }}" class="attribute-autosave form-control" value="{{ attributeValues[attr.getId] }}">
+		{% if attribute.getType  == constant('VSAttributeType::NUMBER') %}
+			<input type="number" data-id="{{ attribute.getId }}" class="attribute-autosave form-control" value="{{ attributeValues[attribute.getId] }}">
 		{% endif %}
-		{% if attr.getType  == constant('VSAttributeType::TEXTAREA') %}
-			<textarea data-id="{{ attr.getId }}" class="attribute-autosave form-control">{{ attributeValues[attr.getId] }}</textarea>
-		{% endif %}
-
-		{% if attr.getType  == constant('VSAttributeType::RTE') %}
-			<textarea id="rte-{{ attr.getId }}" data-id="{{ attr.getId }}" class="attribute-autosave form-control attribute-rte vcms-rte vcms-attribute-rte">{{ attributeValues[attr.getId] }}</textarea>
+		{% if attribute.getType  == constant('VSAttributeType::TEXTAREA') %}
+			<textarea data-id="{{ attribute.getId }}" class="attribute-autosave form-control">{{ attributeValues[attribute.getId] }}</textarea>
 		{% endif %}
 
-		{% if attr.getType  == constant('VSAttributeType::YESNO') %}
-			<select data-id="{{ attr.getId }}" class="attribute-autosave form-control">
-				<option value="0">{% lang global_no = 'Không' %}</option>
-				<option value="1"{{ attributeValues[attr.getId] ? ' selected="selected"' }}>
-					{% lang global_yes = 'Có' %}
-				</option>
-			</select>
+		{% if attribute.getType  == constant('VSAttributeType::RTE') %}
+			<textarea id="rte-{{ attribute.getId }}" data-id="{{ attribute.getId }}" class="attribute-autosave form-control attribute-rte vcms-rte vcms-attribute-rte">{{ attributeValues[attribute.getId] }}</textarea>
 		{% endif %}
-		{% if attr.getType == constant('VSAttributeType::DATE_TIME') %}
+
+		{% if attribute.getType  == constant('VSAttributeType::YESNO') %}
+		<div class="row">
+			<div class="col-md-2">
+				<label class="no-padding">
+					<input data-id="{{ attribute.getId }}" type="radio" name="attribute_{{ attribute.getId }}" value="1"{{ attributeValues[attribute.getId]? ' checked' }} class="attribute-autosave minimal" /> {% lang global_yes = 'Có' %}
+				</label>
+			</div>
+			<div class="col-md-2">
+				<label class="no-padding">
+					<input data-id="{{ attribute.getId }}" type="radio" name="attribute_{{ attribute.getId }}" value="0"{{ attributeValues[attribute.getId] is not defined or attributeValues[attribute.getId] == 0? ' checked' }} class="attribute-autosave minimal" /> {% lang global_no = 'Không' %}
+				</label>
+			</div>
+		</div>
+		{% endif %}
+
+		{% if attribute.getType == constant('VSAttributeType::DATE_TIME') %}
 			<div class="row">
 				<div class="col-md-6">
 					<div class="input-group">
 						<div class="input-group-addon">
 							{% lang attribute_date = 'Ngày' %}:
 						</div>
-						<input type="text" id="datetime-date-{{ attr.getId }}" data-rel="time" data-id="{{ attr.getId }}" class="date-autosave date-picker form-control" value="{{ attributeValues[attr.getId]|date('d/m/Y') }}">
+						<input type="text" id="datetime-date-{{ attribute.getId }}" data-rel="time" data-id="{{ attribute.getId }}" class="date-autosave date-picker form-control" value="{{ attributeValues[attribute.getId]|date('d/m/Y') }}">
 						<div class="input-group-addon">
 							<i class="fa fa-calendar"></i>
 						</div>
@@ -54,7 +62,7 @@
 						<div class="input-group-addon">
 							{% lang attribute_time = 'Thời gian' %}:
 						</div>
-						<input type="text" id="datetime-time-{{ attr.getId }}" data-rel="date" data-id="{{ attr.getId }}" class="time-autosave timepicker form-control" value="{{ attributeValues[attr.getId]|date('H:i') }}">
+						<input type="text" id="datetime-time-{{ attribute.getId }}" data-rel="date" data-id="{{ attribute.getId }}" class="time-autosave timepicker form-control" value="{{ attributeValues[attribute.getId]|date('H:i') }}">
 						<div class="input-group-addon">
 							<i class="fa fa-clock-o"></i>
 						</div>
@@ -62,18 +70,18 @@
 				</div>
 			</div>
 		{% endif %}
-		{% if attr.getType in constant('VSAttributeType::HAS_ITEM') %}
-			<select data-id="{{ attr.getId }}" class="attribute-autosave form-control vs-select" style="width: 100%"{{ attr.getItemType ? ' multiple' }}>
+		{% if attribute.getType in constant('VSAttributeType::HAS_ITEM') %}
+			<select data-id="{{ attribute.getId }}" class="attribute-autosave form-control vs-select" style="width: 100%"{{ attribute.getItemType ? ' multiple' }}>
 				<option value="">------</option>
-			{% for item in attr.getItems %}
-				<option value="{{ item.getId }}"{{ (not attr.getItemType and attributeValues[attr.getId] == item.getId) or (attr.getItemType and item.getId in attributeValues[attr.getId]) ? ' selected="selected"' }} data-id="{{ item.getValue }}">
+			{% for item in attribute.getItems %}
+				<option value="{{ item.getId }}"{{ (not attribute.getItemType and attributeValues[attribute.getId] == item.getId) or (attribute.getItemType and item.getId in attributeValues[attribute.getId]) ? ' selected="selected"' }} data-id="{{ item.getValue }}">
 					{{ item.getTitle }}
 				</option>
 			{% endfor %}
 			</select>
 		{% endif %}
-		{% if attr.getType  == 'image_label' %}
-			{% for item in attr.getItems %}
+		{% if attribute.getType  == 'image_label' %}
+			{% for item in attribute.getItems %}
 				<div class="item-image">
 					{% if listAttributeItemValues[item.getId] %}
 						<div class="thumbnail">
@@ -90,12 +98,12 @@
 						</span>
 					</div>
 				</div>
-				<input type="hidden" name="attribute_{{ attr.getId }}[]" value="{{ item.getId }}">
+				<input type="hidden" name="attribute_{{ attribute.getId }}[]" value="{{ item.getId }}">
 			{% endfor %}
 		{% endif %}
 
-		{% if attr.getType  == 'doc' %}
-			{% for item in attr.getItems %}
+		{% if attribute.getType  == 'doc' %}
+			{% for item in attribute.getItems %}
 				<div class="item-doc">
 					<div class="input-group">
 						<span class="input-group-addon">{{ item.getTitle }}</span>
@@ -107,12 +115,12 @@
 						</span>
 					</div>
 				</div>
-				<input type="hidden" name="attribute_{{ attr.getId }}[]" value="{{ item.getId }}">
+				<input type="hidden" name="attribute_{{ attribute.getId }}[]" value="{{ item.getId }}">
 			{% endfor %}
 		{% endif %}
 
-		{% if attr.getType  == 'video' %}
-			{% for item in attr.getItems %}
+		{% if attribute.getType  == 'video' %}
+			{% for item in attribute.getItems %}
 				<div class="item-video">
 					{% if listAttributeItemValues[item.getId] %}
 						{% if 'youtube' in listAttributeItemValues[item.getId] %}
@@ -134,48 +142,55 @@
 						</span>
 					</div>
 				</div>
-				<input type="hidden" name="attribute_{{ attr.getId }}[]" value="{{ item.getId }}">
+				<input type="hidden" name="attribute_{{ attribute.getId }}[]" value="{{ item.getId }}">
 			{% endfor %}
 		{% endif %}
-		{% if attr.getHelp is not empty %}
-		<p class="help-block">{{ attr.getHelp }}</p>
+		{% if attribute.getHelp is not empty %}
+		<p class="help-block">{{ attribute.getHelp }}</p>
 		{% endif %}
 	</div>
-	{{ loop.index % 2 ? '' : '<div class="clearfix"></div>' }}
 	{% endfor %}
 {% else %}
-	{% for attr in attributes %}
-	<div class="form-group col-md-6">
-		<label>{{ attr.getTitle }}</label>
-		{% if attr.getType  == constant('VSAttributeType::TEXT') %}
-			<input type="text" name="attribute_{{ attr.getId }}" class="form-control" value="{{ attributeValues[attr.getId] }}">
+	{% for attribute in attributes %}
+	<div class="form-group {{ isAttributeResponsive?'col-md-6' }}">
+		<label>{{ attribute.getTitle }}</label>
+		{% if attribute.getType  == constant('VSAttributeType::TEXT') %}
+			<input type="text" name="attribute_{{ attribute.getId }}" class="form-control" value="{{ attributeValues[attribute.getId] }}">
 		{% endif %}
-		{% if attr.getType  == constant('VSAttributeType::NUMBER') %}
-			<input type="number" name="attribute_{{ attr.getId }}" class="form-control" value="{{ attributeValues[attr.getId] }}">
+		{% if attribute.getType  == constant('VSAttributeType::NUMBER') %}
+			<input type="number" name="attribute_{{ attribute.getId }}" data-id="{{ attribute.getId }}" class="form-control" value="{{ attributeValues[attribute.getId] }}">
 		{% endif %}
-		{% if attr.getType  == constant('VSAttributeType::TEXTAREA') %}
-			<textarea name="attribute_{{ attr.getId }}" class="form-control">{{ attributeValues[attr.getId] }}</textarea>
+		{% if attribute.getType  == constant('VSAttributeType::TEXTAREA') %}
+			<textarea name="attribute_{{ attribute.getId }}" data-id="{{ attribute.getId }}" class="form-control">{{ attributeValues[attribute.getId] }}</textarea>
 		{% endif %}
 
-		{% if attr.getType  == constant('VSAttributeType::RTE') %}
-			<textarea name="attribute_{{ attr.getId }}" class="form-control  vcms-rte vcms-attribute-rte">{{ attributeValues[attr.getId] }}</textarea>
+		{% if attribute.getType  == constant('VSAttributeType::RTE') %}
+			<textarea name="attribute_{{ attribute.getId }}" id="rte-{{ attribute.getId }}" data-id="{{ attribute.getId }}" class="form-control attribute-rte vcms-rte vcms-attribute-rte">{{ attributeValues[attribute.getId] }}</textarea>
 		{% endif %}
-		{% if attr.getType  == constant('VSAttributeType::YESNO') %}
-			<select name="attribute_{{ attr.getId }}" class="form-control">
-				<option value="0">{% lang global_no = 'Không' %}</option>
-				<option value="1"{{ attributeValues[attr.getId] ? ' selected="selected"' }}>
-					{% lang global_yes = 'Có' %}
-				</option>
-			</select>
+
+		{% if attribute.getType  == constant('VSAttributeType::YESNO') %}
+		<div class="row">
+			<div class="col-md-2">
+				<label class="no-padding">
+					<input type="radio" name="attribute_{{ attribute.getId }}" value="1"{{ attributeValues[attribute.getId]? ' checked' }} class="minimal" /> {% lang global_yes = 'Có' %}
+				</label>
+			</div>
+			<div class="col-md-2">
+				<label class="no-padding">
+					<input type="radio" name="attribute_{{ attribute.getId }}" value="0"{{ attributeValues[attribute.getId] is not defined or attributeValues[attribute.getId] == 0? ' checked' }} class="minimal" /> {% lang global_no = 'Không' %}
+				</label>
+			</div>
+		</div>
 		{% endif %}
-		{% if attr.getType == constant('VSAttributeType::DATE_TIME') %}
+
+		{% if attribute.getType == constant('VSAttributeType::DATE_TIME') %}
 			<div class="row">
 				<div class="col-md-6">
 					<div class="input-group">
 						<div class="input-group-addon">
 							{% lang attribute_date = 'Ngày' %}:
 						</div>
-						<input type="text" name="attribute_{{ attr.getId }}_date" class="date-picker form-control" value="{{ attributeValues[attr.getId] }}">
+						<input type="text" name="attribute_{{ attribute.getId }}_date" class="date-picker form-control" value="{{ attributeValues[attribute.getId] }}">
 						<div class="input-group-addon">
 							<i class="fa fa-calendar"></i>
 						</div>
@@ -186,7 +201,7 @@
 						<div class="input-group-addon">
 							{% lang attribute_time = 'Thời gian' %}:
 						</div>
-						<input type="text" name="attribute_{{ attr.getId }}_time" class="timepicker form-control" value="{{ attributeValues[attr.getId] }}">
+						<input type="text" name="attribute_{{ attribute.getId }}_time" class="timepicker form-control" value="{{ attributeValues[attribute.getId] }}">
 						<div class="input-group-addon">
 							<i class="fa fa-clock-o"></i>
 						</div>
@@ -194,22 +209,22 @@
 				</div>
 			</div>
 		{% endif %}
-		{% if attr.getType in constant('VSAttributeType::HAS_ITEM') %}
-			<select name="attribute_{{ attr.getId }}{{ attr.getItemType?'[]':'' }}" class="form-control vs-select" style="width: 100%"{{ attr.getItemType ? ' multiple' }}>
-			{% for item in attr.getItems %}
-				<option value="{{ item.getId }}"{{ item.getId in attributeValues[attr.getId] ? ' selected="selected"' }} data-id="{{ item.getValue }}">
+		{% if attribute.getType in constant('VSAttributeType::HAS_ITEM') %}
+			<select name="attribute_{{ attribute.getId }}{{ attribute.getItemType?'[]':'' }}" class="form-control vs-select" style="width: 100%"{{ attribute.getItemType ? ' multiple' }}>
+			{% for item in attribute.getItems %}
+				<option value="{{ item.getId }}"{{ item.getId in attributeValues[attribute.getId] ? ' selected="selected"' }} data-id="{{ item.getValue }}">
 					{{ item.getTitle }}
 				</option>
 			{% endfor %}
 			</select>
 		{% endif %}
 
-		{# if attr.getType  == 'color' %}
-			{% set type = attr.getItemType ? 'checkbox' : 'radio' %}
-			{% for item in attr.getItems %}
+		{# if attribute.getType  == 'color' %}
+			{% set type = attribute.getItemType ? 'checkbox' : 'radio' %}
+			{% for item in attribute.getItems %}
 				<div class="{{ type }}"{{ loop.first ? ' style="margin-top:0"' }}>
 		            <label class="no-padding">
-		                <input type="{{ type }}" name="attribute_{{ attr.getId }}[]" value="{{ item.getId }}" class="minimal"{{ item.getId in listAttributeItems ? ' checked="checked"' }} />
+		                <input type="{{ type }}" name="attribute_{{ attribute.getId }}[]" value="{{ item.getId }}" class="minimal"{{ item.getId in listAttributeItems ? ' checked="checked"' }} />
 		                <span class="badge" style="background:{{ item.getValue }}">&nbsp;</span>
 		                {{ item.getTitle }}
 		            </label>
@@ -217,8 +232,8 @@
 		    {% endfor %}
 		{% endif #}
 
-		{% if attr.getType  == 'image_label' %}
-			{% for item in attr.getItems %}
+		{% if attribute.getType  == 'image_label' %}
+			{% for item in attribute.getItems %}
 				<div class="item-image">
 					{% if listAttributeItemValues[item.getId] %}
 		                <div class="thumbnail">
@@ -235,12 +250,12 @@
 		                </span>
 		            </div>
 		        </div>
-		        <input type="hidden" name="attribute_{{ attr.getId }}[]" value="{{ item.getId }}">
+		        <input type="hidden" name="attribute_{{ attribute.getId }}[]" value="{{ item.getId }}">
 	        {% endfor %}
 		{% endif %}
 
-		{% if attr.getType  == 'doc' %}
-			{% for item in attr.getItems %}
+		{% if attribute.getType  == 'doc' %}
+			{% for item in attribute.getItems %}
 				<div class="item-doc">
 			        <div class="input-group">
 			        	<span class="input-group-addon">{{ item.getTitle }}</span>
@@ -252,12 +267,12 @@
 		                </span>
 		            </div>
 		        </div>
-		        <input type="hidden" name="attribute_{{ attr.getId }}[]" value="{{ item.getId }}">
+		        <input type="hidden" name="attribute_{{ attribute.getId }}[]" value="{{ item.getId }}">
 	        {% endfor %}
 		{% endif %}
 
-		{% if attr.getType  == 'video' %}
-			{% for item in attr.getItems %}
+		{% if attribute.getType  == 'video' %}
+			{% for item in attribute.getItems %}
 				<div class="item-video">
 					{% if listAttributeItemValues[item.getId] %}
 		                {% if 'youtube' in listAttributeItemValues[item.getId] %}
@@ -279,14 +294,17 @@
 		                </span>
 		            </div>
 		        </div>
-		        <input type="hidden" name="attribute_{{ attr.getId }}[]" value="{{ item.getId }}">
+		        <input type="hidden" name="attribute_{{ attribute.getId }}[]" value="{{ item.getId }}">
 	        {% endfor %}
 		{% endif %}
+		
+		{% if attribute.getHelp is not empty %}
+		<p class="help-block">{{ attribute.getHelp }}</p>
+		{% endif %}
 	</div>
-	{{ loop.index % 2 ? '' : '<div class="clearfix"></div>' }}
 	{% endfor %}
 {% endif %}
-</div>
+{% if isAttributeResponsive %}</div>{% endif %}
 
 {% if callByAjax is defined %}
 <script>

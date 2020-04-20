@@ -1,10 +1,11 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
 
-{% if promotion.typeEntity.getType == constant("VSPromotionCouponCodeType::MULTI_CODE") %}
+{% if promotion.typeEntity.getType == constant('VSPromotionCouponCodeType::MULTI_CODE') %}
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/datatables/jquery.dataTables.min.css">
 {% endif %}
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/timepicker/bootstrap-timepicker.min.css">
+<link rel="stylesheet" href="{{ ADMIN_THEME_URL }}Product/assets/css/dist/style.css">
 <style type="text/css">
 #code-container {
     border: 1px solid #ccc;
@@ -20,7 +21,6 @@
 }
 
 </style>
-{% include 'Product/list.products.css.tpl' %}
 {% include 'User/list.users.css.tpl' %}
 {% endblock %}
 {% block header %}

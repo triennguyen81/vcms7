@@ -39,6 +39,7 @@ $('.unplug-group').click(function() {
 
 // Trigger date change
 function saveValue($obj, $url, $value) {
+    console.log($obj);
     $vsAdmin.post($url, {
         data: {
             objectType: '{{ attributeGroup.object.getModuleName }}',
@@ -54,6 +55,7 @@ function saveValue($obj, $url, $value) {
         }
     });
 }
+
 $('#list-attributes').on('select','.date-autosave',function(){
     var $rel = $(this).data('rel');
     var $value = $(this).val();
@@ -74,6 +76,11 @@ $('#list-attributes').on('change','.time-autosave',function(){
     }
     saveValue($(this),$url,$value);
 });
+
+$('.attribute-autosave').on('ifChecked', function() {
+    $(this).trigger('change');
+});
+
 $('.attribute-autosave').change(function(){
     var $url = '{{ BASE_URL }}attribute/saveValue';
     saveValue($(this),$url,$(this).val());

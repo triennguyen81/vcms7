@@ -15,7 +15,7 @@ class VSAttributeType {
     const NUMBER = 2;
     const TEXTAREA = 5;
     const RTE = 10;
-    const YESNO = 15;
+    const YESNO = 15; // Or boolean
     // const DATE = 16;
     const DATE_TIME = 17;
     // const TIME = 18;
