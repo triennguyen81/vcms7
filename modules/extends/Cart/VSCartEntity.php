@@ -12,6 +12,8 @@ require_once __DIR__ . DS . 'VSCartItemEntity' . PHP_EXT;
 class VSCartEntity
 {
     private $__items = [];
+    private $__totalItems = null;
+
     private $__total = null;
 
     /**
@@ -160,6 +162,10 @@ class VSCartEntity
 
         $item = $this->__items[$id];
         if (!empty($subId)) {
+            // Update item quantity
+            $subItemQuantity = $item->getItem($subId)->quantity();
+            $item->setQuantity($item->quantity() - $subItemQuantity);
+
             $subItem = $item->removeItem($subId);
             // If main item still have sub item, just return here
             if (count($item->subItems()) > 0) {
@@ -214,7 +220,21 @@ class VSCartEntity
      */
     public function totalItems()
     {
-        return count($this->__items);
+        if(null === $this->__totalItems) {
+            $count = 0;
+            foreach($this->__items as $item) {
+                if($numberOfItems = $item->hasItems()) {
+                    $count += $numberOfItems;
+                    continue;
+                }
+
+                $count++;
+            }
+
+            $this->__totalItems = $count;
+        }
+
+        return $this->__totalItems;
     }
 
     /**

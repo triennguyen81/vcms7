@@ -104,13 +104,13 @@ class VSOrderPublicController extends VSControllerPublic
             VSAlert::setError($e->message());
         }
 
-        $this->view->make(array(
+        $this->view->make([
             'cart'    => $cart,
             'captcha' => $captchaImg,
             'addressList' => $addressList,
             'user' => $user,
 
-        ));
+        ]);
     }
 
     /**
@@ -246,11 +246,13 @@ class VSOrderPublicController extends VSControllerPublic
 
     private function __calculateCartItemSellPrice(VSCartItemEntity $cartItem)
     {
-        if (VSModule::checkInstall('Promotion')) {
-            $promotionHandler = VSPromotionHandler::getInstance();
-            $cartItemTotal    = $promotionHandler->calculateCartItemTotal($cartItem);
-            return $cartItemTotal / $cartItem->quantity();
-        }
+        // Temporary comment here
+        // Sell price of product devided to quantity, wrong with configurable product
+        // if (VSModule::checkInstall('Promotion')) {
+        //     $promotionHandler = VSPromotionHandler::getInstance();
+        //     $cartItemTotal    = $promotionHandler->calculateCartItemTotal($cartItem);
+        //     return $cartItemTotal / $cartItem->quantity();
+        // }
 
         return $cartItem->sellPrice();
     }
@@ -307,7 +309,7 @@ class VSOrderPublicController extends VSControllerPublic
             }
 
             $sellPrice = $this->__calculateCartItemSellPrice($item);
-
+            
             $subItems = [];
             foreach ($item->subItems() as $subProductId => $subItem) {
                 $subSellPrice = $subItem->product()->sellPrice() - $discount;
@@ -318,7 +320,7 @@ class VSOrderPublicController extends VSControllerPublic
                     $desc[] = $attribute->entity()->publicTitle() . ': ' . $attribute->name();
                 }
 
-                $subItems[] = array(
+                $subItems[] = [
                     'product_id'  => $subProductId,
                     'title'       => $subItem->product()->getTitle(),
                     'description' => VSString::implode('. ', $desc),
@@ -329,7 +331,7 @@ class VSOrderPublicController extends VSControllerPublic
                     'total'       => $subItem->total(),
                     'quantity'    => $subItem->quantity(),
                     'cost'        => $subItem->product()->getCost(),
-                );
+                ];
             }
 
             $total        = $this->__calculateCartItemTotal($item);
@@ -470,6 +472,7 @@ class VSOrderPublicController extends VSControllerPublic
 
         return $errors;
     }
+
     /**
      * Process posting order information.
      */
@@ -780,11 +783,12 @@ class VSOrderPublicController extends VSControllerPublic
                 $usedCoinValue = $coinUsingAmount * $coinToValue;
             }
 
-            $vars = array(
+            $vars = [
                 'cart'        => $cart,
                 'order'       => $order,
                 'shippingFee' => $shippingFee,
-            );
+            ];
+
             $totalCartDiscount = 0;
 
             if (VSModule::checkInstall('Promotion')) {

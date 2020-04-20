@@ -14,7 +14,7 @@ class VSCartItemEntity {
     private $__id = 0;
     private $__product = null;
     private $__quantity = 0;
-    private $__description = "";
+    private $__description = '';
     private $__attribute = [];
 
     /**
@@ -66,7 +66,7 @@ class VSCartItemEntity {
      * @return boolean
      */
     public function hasItems() {
-        return count($this->__items) > 0;
+        return count($this->__items);
     }
 
     /**

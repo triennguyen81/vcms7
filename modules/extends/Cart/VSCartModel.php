@@ -46,20 +46,24 @@ class VSCartModel
     {
         foreach ($data as $id => $itemData) {
             $item = $this->__entity->item($id);
-            if ($item === false) {
+            if (false === $item) {
                 continue;
             }
-
+            // If item data is array then it's sub item
             if (VSArray::valid($itemData)) {
+                $totalQuantity = 0;
                 foreach ($itemData as $id => $quantity) {
                     $subItem = $item->getItem($id);
-                    if ($subItem === false) {
+                    if (false === $subItem) {
                         continue;
                     }
 
                     $subItem->setQuantity($quantity);
+                    
+                    $totalQuantity += $quantity;
                 }
-
+                // Item has sub then it's quantity is total of all sub items's quantity
+                $item->setQuantity($totalQuantity);
                 continue;
             }
 
