@@ -418,11 +418,13 @@ class VSArticlePublicModel extends VSModelPublic
             $message = $this->lang->t('article_disabled', 'Nội dung này đang được ẩn bởi Quản trị viên');
         }
 
-        if(!is_null($this->admin)) {
-            VSAlert::setWarning($message.'. Bạn nhìn thấy nội dung này vì bạn đang đăng nhập tài khoản Quản trị viên.');
-        }
-        else {
-            throw new VSException($message);
+        if(!empty($message)) {
+            if(!is_null($this->admin)) {
+                VSAlert::setWarning($message.'. Bạn nhìn thấy nội dung này vì bạn đang đăng nhập tài khoản Quản trị viên.');
+            }
+            else {
+                throw new VSException($message);
+            }
         }
 
         $this->__addCategories($item);
