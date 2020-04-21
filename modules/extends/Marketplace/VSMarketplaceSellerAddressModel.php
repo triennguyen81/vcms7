@@ -23,14 +23,15 @@ class VSMarketplaceSellerAddressModel extends VSModelBackend
      * @return int
      */
     public function add($data = [], $options = []):int {
-        if(strlen($data['address'])) {
+        $addressMaxLength = 128;
+        if(strlen($data['address']) > $addressMaxLength) {
             VSAlert::setWarning(VSString::format(
                 $this->lang->t('marketplace_seller_address_too_long', 'Địa chỉ bạn nhập quá dài, hệ thống cắt ngắn còn <b>%d</b> ký tự.'),
-                128
+                $addressMaxLength
             ));
         }
         
-        $data['address'] = VSString::safeTruncate($data['address'], 128, '');
+        $data['address'] = VSString::safeTruncate($data['address'], $addressMaxLength, '');
 
         $addressId = parent::add($data, $options);
 
