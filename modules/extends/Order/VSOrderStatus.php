@@ -11,16 +11,16 @@ class VSOrderStatus
 {
     const CHECKING_OUT   = 0; // Checking out
     const PENDING_COD    = 1; // Pending, charge on delivery
-    const PENDING_ATM    = 10; // Pending, charge by banking acount
     const PENDING_UNPAID = 2;
-    const PENDING_PAID   = 3; // Pending, paid
-    const DELIVERY       = 4; // On delivery
-    const RECEIVED       = 5;
-    const FINISHED       = 6;
-    const CANCELED       = 9;
+    const PENDING_ATM    = 3; // Pending, charge by banking acount - Old code: 10
+    const PENDING_PAID   = 4; // Pending, paid - Old code: 3
+    const DELIVERY       = 40; // On delivery - Old code: 4
+    const RECEIVED       = 50; // Old code: 5
+    const FINISHED       = 60; // Old code: 6
+    const CANCELED       = 99; // Old code: 9
     const UNDEFINED      = 100; // This is for developer modified to update avoid checking out status
 
-    const STATUS = array(
+    const STATUS = [
         self::CHECKING_OUT   => 'Đang đặt hàng',
         self::PENDING_COD    => 'Chờ xử lý (COD)',
         self::PENDING_ATM    => 'Chờ chuyển khoản ngân hàng',
@@ -31,7 +31,7 @@ class VSOrderStatus
         self::FINISHED       => 'Hoàn tất giao dịch',
         self::CANCELED       => 'Huỷ',
         self::UNDEFINED      => 'Chưa xác định',
-    );
+    ];
 
     const LABEL_CLASS = array(
         self::CHECKING_OUT   => 'primary',

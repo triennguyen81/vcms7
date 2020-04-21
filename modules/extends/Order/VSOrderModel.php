@@ -433,7 +433,6 @@ class VSOrderModel extends VSModelBackend
     private function __addObjects($orderId = 0, $orderItems = [])
     {
         if (empty($orderItems) || empty($orderId)) {
-            $this->back();
             throw new VSException(
                 'Không có sản phẩm nào để hoàn tất quá trình đặt hàng',
                 'order_add_items_empty'
@@ -446,7 +445,6 @@ class VSOrderModel extends VSModelBackend
             $item['order_id'] = $orderId;
             $orderItemId      = $modelOrderItem->add($item);
             if ($orderItemId === false) {
-                $this->back();
                 throw new VSException(
                     'Có lỗi xảy ra trong quá trình xử lý sản phẩm để hoàn tất giao dịch',
                     'order_add_items_error'
@@ -459,7 +457,6 @@ class VSOrderModel extends VSModelBackend
                     $result               = $modelOrderSubItem->add($subItem);
 
                     if ($result === false) {
-                        $this->back();
                         throw new VSException(
                             'Có lỗi xảy ra trong quá trình xử lý sản phẩm để hoàn tất giao dịch',
                             'order_add_items_error'

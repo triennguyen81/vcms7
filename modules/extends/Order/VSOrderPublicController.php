@@ -696,6 +696,7 @@ class VSOrderPublicController extends VSControllerPublic
                 // $this->modelCart->clear();
                 VSRedirect::to('order/payment');
             } catch (VSException $e) {
+                $this->model->back();
                 $errors[] = $e->message();
             }
         }
