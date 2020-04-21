@@ -8,9 +8,8 @@
  * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
-require_once VS_LIBS_PATH . 'BinaryTree/VSBinaryTreeEntity.php';
 
-class VSCategoryEntity extends VSBinaryTreeEntity
+ class VSCategoryEntity extends VSBinaryTreeEntity
 {
     private static $__instance = null;
     private $__children        = [];
@@ -24,6 +23,8 @@ class VSCategoryEntity extends VSBinaryTreeEntity
     public function addAttributes($attributes = [])
     {
         $this->__attributes = $attributes;
+
+        return $this;
     }
 
     public function attributes()
@@ -43,11 +44,15 @@ class VSCategoryEntity extends VSBinaryTreeEntity
     public function addAttribute(VSAttribute $attribute)
     {
         $this->__attributes[$attribute->key()] = $attribute;
+
+        return $this;
     }
 
     public function addAttributeItem($key = '', $item)
     {
         $this->__attributes[$key][$item->getId()] = $item;
+
+        return $this;
     }
 
     public function attributeGroup()
@@ -58,6 +63,8 @@ class VSCategoryEntity extends VSBinaryTreeEntity
     public function setAttributeGroup(VSAttributeGroupEntity $group)
     {
         $this->__attributeGroup = $group;
+
+        return $this;
     }
 
     public function children()
@@ -68,6 +75,8 @@ class VSCategoryEntity extends VSBinaryTreeEntity
     public function addChild(VSEntity $child)
     {
         $this->__children[$child->getId()] = $child;
+
+        return $this;
     }
 
     public function setChildren($children = [])
@@ -76,6 +85,7 @@ class VSCategoryEntity extends VSBinaryTreeEntity
             $this->__children = $children;
         }
 
+        return $this;
     }
 
     /**
@@ -128,6 +138,8 @@ class VSCategoryEntity extends VSBinaryTreeEntity
             $url = '#';
         }
         $this->__url = $url;
+
+        return $this;
     }
 
     public function getCategoryTitle($shiftLevel = 0, $levelShiftChar = '---')
@@ -142,22 +154,5 @@ class VSCategoryEntity extends VSBinaryTreeEntity
         }
 
         return str_repeat($levelShiftChar, $level) . ' ' . $this->getTitle();
-    }
-
-    /**
-     * Get date time created use format in setting
-     * @return string Date time created in formatted
-     * @author asmking <nguyen.nd@vietsol.net>
-     */
-    public function getDateTimeCreated()
-    {
-        $langCode = '';
-        if (defined('VS_ADMIN')) {
-            $langCode = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
-        } else {
-            $langCode = VSLanguageBackend::getInstance()->getLanguage()->getCode();
-        }
-
-        return date(VSSetting::s('global_date_time_format_' . $langCode, 'd/m/Y H:i:s'), strtotime($this->getCreatedAt()));
     }
 }

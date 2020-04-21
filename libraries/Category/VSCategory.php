@@ -11,11 +11,13 @@
  */
 class VSCategory extends VSBinaryTree
 {
+    private static $__instance = null;
+    
     protected $_tableName      = TABLE_PREFIX . 'categories';
     protected $_primaryKey     = 'categories_id';
     protected $_fieldPrefix    = 'categories_';
     protected $_keyField       = 'key';
-    private static $__instance = null;
+    
     private $__cachePath       = VS_CACHE_PATH . 'category' . DS;
 
     /**

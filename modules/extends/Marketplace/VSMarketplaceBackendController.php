@@ -380,7 +380,7 @@ class VSMarketplaceBackendController extends VSControllerBackend {
         $modalUser = VSModel::load('User');
         $users = $modalUser->getByIds($userIds);
 
-        $this->enew->make([
+        $this->view->make([
             'sellers' => $sellers,
             'users' => $users
         ]);

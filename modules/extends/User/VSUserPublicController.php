@@ -546,7 +546,7 @@ class VSUserPublicController extends VSControllerPublic
             $errors[] = $this->lang->t('error_invalid_password', 'Mật khẩu phải bao gồm ký tự chữ Hoa, chữ thường và số');
         }
 
-        if (VSSetting::s('user_rpostegister_require_captcha', 1) && !VSCaptcha::verify($this->request->post('captcha'))) {
+        if (VSSetting::s('user_register_require_captcha', 1) && !VSCaptcha::verify($this->request->post('captcha'))) {
             $errors[] = $this->lang->t('error_wrong_captcha', 'Mã bảo mật bạn nhập không đúng');
         }
         
