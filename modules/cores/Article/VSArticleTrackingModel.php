@@ -21,7 +21,9 @@ class VSArticleTrackingModel extends VSModelBackend {
       * @param  array  $articles
       * @return array - Tracking data.
       */
-     public function loadByArticles($articles = []) {
+     public function loadByArticles($articles = []):array {
+         if(empty($articles)) return [];
+
          $sql = 'SELECT atk.'.$this->_fieldPrefix.'article_id, SUM(atk.'.$this->_fieldPrefix.'views) AS '.$this->_fieldPrefix.'views
             FROM '.$this->_tableName.' atk
             WHERE atk.'.$this->_fieldPrefix.'article_id IN ('.VSString::implode(',', VSArray::parseInt( VSArray::keys($articles))).')
