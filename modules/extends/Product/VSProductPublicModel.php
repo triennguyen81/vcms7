@@ -762,6 +762,26 @@ class VSProductPublicModel extends VSModelPublic
     }
 
     /**
+     * Override method from parent, @see VSModel::_buildSortyQuery()
+     * This will have sort parsing before call parent process.
+     *
+     * @param array $sorts
+     * @return string
+     */
+    public function _buildSortQuery($sorts = [], $tableAlias = ''):string {
+        $sortAliases = [
+            'new' => ['created_at' => 'DESC']
+        ];
+
+        $finalSorts = $sorts;
+        if(is_string($sorts) && isset($sortAliases[$sorts])) {
+            $finalSorts = $sortAliases[$sorts];
+        }
+
+        return parent::_buildSortQuery($finalSorts, $tableAlias);
+    }
+
+    /**
      * Get list of products by list of categories' id.
      * @param  array   $ids          list category id
      * @param  array   $filters
@@ -802,8 +822,7 @@ class VSProductPublicModel extends VSModelPublic
             unset($filters['ignore_ids']);
         }
 
-        $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions) .
-        ' GROUP BY p.' . $this->_primaryKey;
+        $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions) .' GROUP BY p.' . $this->_primaryKey;
         // Ordering
         if (empty($filters['sort'])) {
             $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_fieldPrefix . 'updated_at DESC,' . $this->_primaryKey . ' DESC';

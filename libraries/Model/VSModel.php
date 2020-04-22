@@ -166,10 +166,10 @@ class VSModel
 
     /**
      * Build sort query by parameters.
-     * @param  array  $sort with structure (field => type)
+     * @param  array  $sort with structure (field => type: ASC|DESC)
      * @return string       - MySQL order query.
      */
-    protected function _buildSortQuery($sort = [], $alias = '')
+    protected function _buildSortQuery($sort = [], $tableAlias = ''):string
     {
         $arrayOrder = [];
         foreach ($sort as $key => $order) {
@@ -178,11 +178,11 @@ class VSModel
                 continue;
             }
 
-            if (empty($key) || !$this->_entity->hasField($key)) {
+            if (is_numeric($key) || !$this->_entity->hasField($key)) {
                 continue;
             }
             
-            $arrayOrder[] = $alias . $this->_fieldPrefix . $key . ' ' . $order;
+            $arrayOrder[] = $tableAlias . $this->_fieldPrefix . $key . ' ' . $order;
         }
 
         if (empty($arrayOrder)) {

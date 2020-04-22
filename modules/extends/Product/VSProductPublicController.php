@@ -469,6 +469,7 @@ class VSProductPublicController extends VSControllerPublic
         $products = $this->model->getByCategoryIds($categoryIds, [
             'limit'         => VSSetting::s(VSRequest::vs(0) . '_category_public_limit', 24),
             'paging'        => true,
+            // Default sorting is product order, then updated at
             'sort'          => empty(VSRequest::get('sort')) ? '' : VSRequest::get('sort'),
             'load_category' => VSSetting::s(VSRequest::vs(0) . '_public_category_load_category_for_products', 0),
         ]);
