@@ -355,6 +355,11 @@ class VSOrderPublicController extends VSControllerPublic
         return $orderItems;
     }
 
+    /**
+     * Check login before checking out. Some website required login, some not.
+     *
+     * @return void
+     */
     public function checkLogin()
     {
         if (!VSModule::checkInstall('User')) {
@@ -362,7 +367,7 @@ class VSOrderPublicController extends VSControllerPublic
         }
 
         $user = VSUserLoginHandler::getLoggedIn();
-        // Check if order not require login
+        // Check if order not require login, just return user login result
         if (empty(VSSetting::s('order_require_login', 1))) {
             return $user;
         }
