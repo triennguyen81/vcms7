@@ -411,8 +411,9 @@ class VSProductPublicController extends VSControllerPublic
         try {
             $category = $this->modelCategory->getItem($id);
         } catch (VSException $e) {
-            VSDebug::logError($e->message());
-            $this->error404($this->lang->t('product_category_not_found', 'Danh mục mà bạn cần xem không tồn tại'));
+            $this->error404(
+                $this->lang->t('product_category_not_found', 'Danh mục mà bạn cần xem không tồn tại')
+            );
         }
 
         // Get category path to build breadcrumb
@@ -465,14 +466,23 @@ class VSProductPublicController extends VSControllerPublic
         }
         $categoryIds[] = $id;
 
-        // Get products
-        $products = $this->model->getByCategoryIds($categoryIds, [
-            'limit'         => VSSetting::s(VSRequest::vs(0) . '_category_public_limit', 24),
-            'paging'        => true,
-            // Default sorting is product order, then updated at
-            'sort'          => empty(VSRequest::get('sort')) ? '' : VSRequest::get('sort'),
-            'load_category' => VSSetting::s(VSRequest::vs(0) . '_public_category_load_category_for_products', 0),
-        ]);
+        $limit = VSSetting::s(VSRequest::vs(0) . '_category_public_limit', 24);
+        if(VSRequest::get('sort') == 'popular') {
+            $products = $this->model->getByBought([
+                'categories' => [ $category->getId() => $category ],
+                'limit' => $limit
+            ]);
+        }
+        else {
+            // Get products
+            $products = $this->model->getByCategoryIds($categoryIds, [
+                'limit'         => $limit,
+                'paging'        => true,
+                // Default sorting is product order, then updated at
+                'sort'          => empty(VSRequest::get('sort')) ? '' : VSRequest::get('sort'),
+                'load_category' => VSSetting::s(VSRequest::vs(0) . '_public_category_load_category_for_products', 0)
+            ]);
+        }
 
         if (VSSetting::s(VSRequest::vs(0) . '_public_category_load_recent', 0)) {
             $recentProducts = $this->model->getRecent(VSSetting::s(VSRequest::vs(0) . '_public_category_recents_limit', 10), VSArray::keys($products), VSSetting::s(VSRequest::vs(0) . '_public_category_load_categories_for_recent_products', 0));
@@ -482,9 +492,10 @@ class VSProductPublicController extends VSControllerPublic
 
         VSFileHandler::requestFeatured('Category', $category->getId());
         VSFileHandler::requestFeatured('Product', VSArray::keys($products));
-        if (VSSetting::s(VSRequest::vs(0) . '_public_category_load_all_image', 0)) {
-            VSFileHandler::request('Product', VSArray::keys($products));
-        }
+        // From Tony Nguyen: don't know what's this for
+        // if (VSSetting::s(VSRequest::vs(0) . '_public_category_load_all_image', 0)) {
+        //     VSFileHandler::request('Product', VSArray::keys($products));
+        // }
 
         // Get attribute
         if (VSModule::checkInstall('Attribute')) {

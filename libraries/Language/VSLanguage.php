@@ -20,6 +20,7 @@ class VSLanguage extends VSModelBackend
     private $__langCode = '';
     private $__langType = '';
     private $__langPath = '';
+    
     /**
      * Store cache language items of a page for editing on language edit mode.
      * @var array
