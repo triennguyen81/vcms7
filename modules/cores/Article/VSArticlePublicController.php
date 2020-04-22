@@ -752,9 +752,9 @@ class VSArticlePublicController extends VSControllerPublic
             $this->modelTag->loadByObjects($articles);
         }
 
-        $this->view->render('Article/search', array(
+        $this->view->render('Article/search', [
             'articles' => $articles,
             'filters'  => $filters,
-        ));
+        ]);
     }
 }
