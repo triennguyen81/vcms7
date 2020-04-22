@@ -167,7 +167,7 @@ class VSProductPublicModel extends VSModelPublic
 
         // Attribute groups filter
         if (!empty($filters['attribute_groups']) && $groupIds = $filters['attribute_groups']) {
-            $sql .= ' LEFT JOIN ' . $this->_tableAttributeGroupObject . ' gr ' .
+            $sql .= ' RIGHT JOIN ' . $this->_tableAttributeGroupObject . ' gr ' .
             'ON gr.' . $this->_attributeGroupObjectPrefix . 'object_id = ao.' . $this->_prefixAttributeObject . 'object_id ';
 
             $conditions[] = $this->_attributeGroupObjectPrefix . 'group_id IN (' . VSString::implode(',', VSArray::parseInt($groupIds)) . ')';
@@ -176,8 +176,8 @@ class VSProductPublicModel extends VSModelPublic
 
         // Add category filters
         if (!empty($filters['categories']) && VSArray::valid($filters['categories'])) {
-            $sql .= ' LEFT JOIN ' . $this->_tableCategory . ' co ' .
-            'ON co.' . $this->_prefixCategory . 'object_id=p.' . $this->_primaryKey . ' ';
+            $sql .= ' RIGHT JOIN ' . $this->_tableCategory . ' co
+                ON co.' . $this->_prefixCategory . 'object_id = p.' . $this->_primaryKey . ' ';
             $conditions[] = 'co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', VSArray::parseInt(VSArray::keys($filters['categories']))) . ') ';
 
             unset($filters['categories']);
@@ -203,9 +203,9 @@ class VSProductPublicModel extends VSModelPublic
         $products = $this->parseEntities($data);
 
         if (!empty($filters['load_category'])) {
-            $categoryModel       = VSModel::load('Category');
-            $modelCategoryObject = VSModel::load($categoryModel, 'Object');
-            $modelCategoryObject->mapItems($products, $categoryModel->getByModule($this));
+            $modelCategory       = VSModel::load('Category');
+            $modelCategoryObject = VSModel::load($modelCategory, 'Object');
+            $modelCategoryObject->mapItems($products, $modelCategory->getByModule($this));
         }
 
         return $products;
@@ -640,9 +640,9 @@ class VSProductPublicModel extends VSModelPublic
         $products = $this->getAll($filters);
 
         if ($loadCategory) {
-            $categoryModel       = VSModel::load('Category');
-            $modelCategoryObject = VSModel::load($categoryModel, 'Object');
-            $modelCategoryObject->mapItems($products, $categoryModel->getByModule($this));
+            $modelCategory       = VSModel::load('Category');
+            $modelCategoryObject = VSModel::load($modelCategory, 'Object');
+            $modelCategoryObject->mapItems($products, $modelCategory->getByModule($this));
         }
 
         return $products;
@@ -822,9 +822,9 @@ class VSProductPublicModel extends VSModelPublic
 
         // Load categories for products
         if ($loadCategory) {
-            $categoryModel       = VSModel::load('Category');
-            $modelCategoryObject = VSModel::load($categoryModel, 'Object');
-            $modelCategoryObject->mapItems($products, $categoryModel->getByModule($this));
+            $modelCategory       = VSModel::load('Category');
+            $modelCategoryObject = VSModel::load($modelCategory, 'Object');
+            $modelCategoryObject->mapItems($products, $modelCategory->getByModule($this));
         }
 
         return $products;

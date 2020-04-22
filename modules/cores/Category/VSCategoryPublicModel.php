@@ -113,28 +113,35 @@ class VSCategoryPublicModel extends VSCategory
 
     public function getItemCategories($object, $itemId = 0)
     {
-        if (empty($itemId)) {
-            return [];
-        }
+        /** 
+         * Can't find this method is being used anywhere, function name seem not right.
+         * By the process it should be named getByObject.
+         * Temporary placed deprecated here and modify later when needed.
+         */
+        VSException::deprecated(__METHOD__,__CLASS__.'::getByObject()','7.5.4');
 
-        $moduleName = VSModule::parseName($object);
+        // if (empty($itemId)) {
+        //     return [];
+        // }
 
-        $sqlString = 'SELECT c.* FROM ' . $this->_coTable . ' AS co ' .
-        'LEFT JOIN ' . $this->_tableName . ' AS c ON co.' . $this->_coPrefix . 'categories_id=c.' . $this->_fieldPrefix . 'id ' .
-        'WHERE co.' . $this->_coPrefix . 'object_type=? AND co.' . $this->_coPrefix . 'item_id=? ' .
-        'ORDER BY c.' . $this->_fieldPrefix . 'left';
+        // $moduleName = VSModule::parseName($object);
 
-        $results = $this->query($sqlString, [$moduleName, $itemId]);
+        // $sqlString = 'SELECT c.* FROM ' . $this->_tableObject . ' AS co ' .
+        // 'LEFT JOIN ' . $this->_tableName . ' AS c ON co.' . $this->_prefixObject . 'categories_id=c.' . $this->_fieldPrefix . 'id ' .
+        // 'WHERE co.' . $this->_prefixObject . 'object_type=? AND co.' . $this->_prefixObject . 'item_id=? ' .
+        // 'ORDER BY c.' . $this->_fieldPrefix . 'left';
 
-        $categories = [];
-        foreach ($results as $data) {
-            $category                       = clone $this->_entity->init($data);
-            $categories[$category->getId()] = $category;
-        }
+        // $results = $this->query($sqlString, [$moduleName, $itemId]);
 
-        $this->_items = VSArray::add($categories, $this->_items);
+        // $categories = [];
+        // foreach ($results as $data) {
+        //     $category                       = clone $this->_entity->init($data);
+        //     $categories[$category->getId()] = $category;
+        // }
 
-        return $categories;
+        // $this->_items = VSArray::add($categories, $this->_items);
+
+        // return $categories;
     }
 
     /**

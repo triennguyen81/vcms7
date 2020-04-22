@@ -139,7 +139,8 @@
 						<td></td>
 						<td>
 							<a href="{{ url }}/folder/{{ folder.getId }}" title="{{ folder.getTitle }}">
-								{{ folder.getDateTimeCreated }}
+								{{ folder.getDateTimeCreated }} 
+								{# This one showed when using VSCategory not folder entity, need to review and update #}
 							</a>
 						</td>
 						<td>

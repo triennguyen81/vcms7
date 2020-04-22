@@ -39,7 +39,7 @@ class VSMarketplaceBackendController extends VSControllerBackend {
 
     public function postProducts() {
         // This is just local test URL
-        $apiURL = 'http://gpf.me/rest/marketplace/pushproduct';
+        $apiURL = VSSetting::s('marketplace_pfs_api_url', 'http://gpf.me/rest/marketplace/').'pushproduct';
 
         $postData = [
             /*
@@ -380,7 +380,7 @@ class VSMarketplaceBackendController extends VSControllerBackend {
         $modalUser = VSModel::load('User');
         $users = $modalUser->getByIds($userIds);
 
-        $this->enew->make([
+        $this->view->make([
             'sellers' => $sellers,
             'users' => $users
         ]);
