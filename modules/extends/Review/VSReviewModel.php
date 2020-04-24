@@ -23,10 +23,15 @@ class VSReviewModel extends VSModelBackend {
             AND '.$this->_fieldPrefix.'object_id = '.$object->getId().'
             AND '.$this->_fieldPrefix.'status = 1';
 
-        $sumSql = 'SELECT AVG('.$this->_fieldPrefix.'rate) AS sum_review, COUNT(*) as sum_total
+        $sumSql = 'SELECT AVG('.$this->_fieldPrefix.'rate) AS avg_rate, COUNT(*) as sum_total,
+            SUM(IF('.$this->_fieldPrefix.'rate = 5,1,0)) as sum_rate5,
+            SUM(IF('.$this->_fieldPrefix.'rate = 4,1,0)) as sum_rate4,
+            SUM(IF('.$this->_fieldPrefix.'rate = 3,1,0)) as sum_rate3,
+            SUM(IF('.$this->_fieldPrefix.'rate = 2,1,0)) as sum_rate2,
+            SUM(IF('.$this->_fieldPrefix.'rate = 1,1,0)) as sum_rate1
             FROM '.$this->_tableName.$conditionString;
         $sumResult = VSArray::first($this->query($sumSql));
-        $review = new VSReview($sumResult['sum_review'], $sumResult['sum_total']);
+        $review = new VSReview($sumResult);
 
         if(VSSetting::s($moduleName.'_review_load_items', 0)) {
             $sql = 'SELECT * FROM '.$this->_tableName.$conditionString;
@@ -60,7 +65,7 @@ class VSReviewModel extends VSModelBackend {
         
     }
 
-    public function add($data = []) {
+    public function add($data = [], $options = []) {
         $data['cookie'] = VSCookie::system();
         $data['rate'] = intval($data['rate']);
         $data['object_id'] = abs(intval($data['object_id']));
@@ -68,7 +73,7 @@ class VSReviewModel extends VSModelBackend {
 
         $data = $this->__validate($data);
 
-        return parent::add($data);
+        return parent::add($data, $options);
     }
 
     /**

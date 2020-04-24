@@ -5,10 +5,9 @@
  * @package Product
  * @author asmking <nguyen.nd@vietsol.net>
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2018 VCMS Group
- * @version 1.0
+ * @copyright 2004-2020 VCMS Group
  */
-require_once 'Trait/VSModel.php';
+require_once 'Trait'.DS.'VSModel'.PHP_EXT;
 require_once __DIR__ . DS . 'Type' . DS . 'VSLoader' . PHP_EXT;
 
 class VSProductPublicModel extends VSModelPublic
@@ -17,22 +16,24 @@ class VSProductPublicModel extends VSModelPublic
     protected $_tableName      = TABLE_PREFIX . 'products';
     protected $_primaryKey     = 'products_id';
     protected $_fieldPrefix    = 'products_';
-    protected $_useCategory    = true;
+    
     protected $_tableCategory  = TABLE_PREFIX . 'categories_objects';
     protected $_prefixCategory = 'categories_objects_';
 
-    private $__tableObject  = TABLE_PREFIX . 'products_objects';
+    private $_tableObject  = TABLE_PREFIX . 'products_objects';
     private $_prefixObject = 'products_objects_';
 
     protected $_tableAttributeObject       = TABLE_PREFIX . 'attributes_objects';
     protected $_prefixAttributeObject      = 'attributes_objects_';
     protected $_tableAttributeGroupObject  = TABLE_PREFIX . 'attribute_groups_objects';
-    protected $_attributeGroupObjectPrefix = 'attribute_groups_objects_';
+    protected $_prefixAttributeGroupObject = 'attribute_groups_objects_';
 
     protected $_tableUserGroupPrice  = TABLE_PREFIX . 'product_user_group_price';
-    protected $_userGroupPricePrefix = 'product_user_group_price_';
+    protected $_prefixUserGroupPrice = 'product_user_group_price_';
 
     const VIEWED = 'viewed_products';
+
+    protected $_useCategory    = true;
 
     /**
      * GetInstance
@@ -56,6 +57,56 @@ class VSProductPublicModel extends VSModelPublic
     }
 
     /**
+     * Get products that have most buying, usually use for most popular product.
+     *
+     * @param array $filters
+     * @return array
+     */
+    public function getByBought($filters = []):array {
+        $tableTracking = TABLE_PREFIX.'product_tracking';
+        $prefixTracking = 'product_tracking_';
+
+        $sql = 'SELECT p.* FROM '.$this->_tableName.' p LEFT JOIN '.$tableTracking.' pt
+            ON pt.'.$prefixTracking.'product_id = p.'.$this->_primaryKey;
+
+        $conditions = [];
+        $conditions[] = 'p.'.$this->_fieldPrefix.'lang = '.$this->doQuote($this->lang->getLanguage()->getCode()).'
+            AND p.'.$this->_fieldPrefix.'visibility IN ('.VSProductVisibility::CATALOG.','.VSProductVisibility::CATALOG_SEARCH.')';
+        // Add category filters
+        if (!empty($filters['categories']) && VSArray::valid($filters['categories'])) {
+            $sql .= ' LEFT JOIN ' . $this->_tableCategory . ' co
+                ON co.' . $this->_prefixCategory . 'object_id = p.' . $this->_primaryKey;
+            $conditions[] = 'co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', VSArray::parseInt(VSArray::keys($filters['categories']))) . ')
+                AND co.'.$this->_prefixCategory.'object_type = '.$this->doQuote('Product');
+
+            unset($filters['categories']);
+        }
+
+        $sql .= ' WHERE '.VSString::implode(' AND ', $conditions);
+        // Assign limit
+        if (!empty($filters['limit'])) {
+            $limit = $filters['limit'];
+            unset($filters['limit']);
+        } else {
+            $limit = VSSetting::s(VSRequest::vs(0) . '_public_pagesize', 12);
+        }
+
+        $paging = true;
+        if (isset($filters['paging'])) {
+            $paging = $filters['paging'];
+            unset($filters['paging']);
+        }
+
+        $sql .= ' ORDER BY pt.' . $prefixTracking . 'bought DESC, p.' . $this->_fieldPrefix . 'created_at DESC';
+
+        $data  = $this->getPagingByCustomSQL($sql, $limit, $paging);
+
+        $products = $this->parseEntities($data);
+
+        return $products;
+    }
+
+    /**
      * Get products by price range.
      * @param  array  $range - List of range (min,max).
      * @return array        - List of VSProductEntity.
@@ -75,8 +126,8 @@ class VSProductPublicModel extends VSModelPublic
             $attributeGroups     = $modelAttributeGroup->getByKeys($filters['attribute_groups']);
 
             $sql .= 'LEFT JOIN ' . $this->_tableAttributeGroupObject . ' gr ' .
-            'ON gr.' . $this->_attributeGroupObjectPrefix . 'object_id=p.' . $this->_primaryKey . ' ';
-            $conditions[] = $this->_attributeGroupObjectPrefix . 'group_id IN (' . VSString::implode(',', VSArray::parseInt(VSArray::keys($attributeGroups))) . ') ';
+            'ON gr.' . $this->_prefixAttributeGroupObject . 'object_id=p.' . $this->_primaryKey . ' ';
+            $conditions[] = $this->_prefixAttributeGroupObject . 'group_id IN (' . VSString::implode(',', VSArray::parseInt(VSArray::keys($attributeGroups))) . ') ';
             unset($filters['attribute_groups']);
         }
 
@@ -87,17 +138,17 @@ class VSProductPublicModel extends VSModelPublic
             $user      = $modelUser->getLoggedIn();
             if (null !== $user) {
                 $sql .= 'LEFT JOIN ' . $this->_tableUserGroupPrice . ' up ' .
-                'ON up.' . $this->_userGroupPricePrefix . 'product_id=p.' . $this->_primaryKey . ' ';
-                $userPriceSql = '(up.' . $this->_userGroupPricePrefix . 'price >= ' . $range[0];
+                'ON up.' . $this->_prefixUserGroupPrice . 'product_id=p.' . $this->_primaryKey . ' ';
+                $userPriceSql = '(up.' . $this->_prefixUserGroupPrice . 'price >= ' . $range[0];
                 if (!empty($range[1])) {
-                    $userPriceSql .= ' AND up.' . $this->_userGroupPricePrefix . 'price <= ' . $range[1];
+                    $userPriceSql .= ' AND up.' . $this->_prefixUserGroupPrice . 'price <= ' . $range[1];
                 }
 
                 $userPriceSql .= ')';
             }
         }
 
-        $mainSql    = 'WHERE p.' . $this->_fieldPrefix . 'status = 1  AND p.' . $this->_fieldPrefix . 'lang=' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode());
+        $mainSql    = 'WHERE p.' . $this->_fieldPrefix . 'status = 1  AND p.' . $this->_fieldPrefix . 'lang=' . $this->doQuote($this->lang->getLanguage()->getCode());
         $priceSql   = '(p.' . $this->_fieldPrefix . 'price >= ' . $range[0];
         $specialSql = '(p.' . $this->_fieldPrefix . 'special_from <= NOW() ' .
         'AND (p.' . $this->_fieldPrefix . 'special_to >= NOW() ' .
@@ -160,7 +211,7 @@ class VSProductPublicModel extends VSModelPublic
 
         $conditions = [];
         // Main condition filter
-        $conditions[] = 'p.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) . '
+        $conditions[] = 'p.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote($this->lang->getLanguage()->getCode()) . '
             AND p.' . $this->_fieldPrefix . 'status = 1 AND ao.' . $this->_prefixAttributeObject . 'attribute_id = ' . $attribute->getId() . '
             AND ao.' . $this->_prefixAttributeObject . 'value = ' . $this->doQuote($value) . '
             AND ao.' . $this->_prefixAttributeObject . 'object_type = ' . $this->doQuote('Product');
@@ -168,9 +219,9 @@ class VSProductPublicModel extends VSModelPublic
         // Attribute groups filter
         if (!empty($filters['attribute_groups']) && $groupIds = $filters['attribute_groups']) {
             $sql .= ' RIGHT JOIN ' . $this->_tableAttributeGroupObject . ' gr ' .
-            'ON gr.' . $this->_attributeGroupObjectPrefix . 'object_id = ao.' . $this->_prefixAttributeObject . 'object_id ';
+            'ON gr.' . $this->_prefixAttributeGroupObject . 'object_id = ao.' . $this->_prefixAttributeObject . 'object_id ';
 
-            $conditions[] = $this->_attributeGroupObjectPrefix . 'group_id IN (' . VSString::implode(',', VSArray::parseInt($groupIds)) . ')';
+            $conditions[] = $this->_prefixAttributeGroupObject . 'group_id IN (' . VSString::implode(',', VSArray::parseInt($groupIds)) . ')';
             unset($filters['attribute_groups']);
         }
 
@@ -257,7 +308,7 @@ class VSProductPublicModel extends VSModelPublic
         $moduleName = VSModule::parseName(current($objects));
 
         $sql = 'SELECT p.*, o.' . $this->_prefixObject . 'object_id AS id FROM ' . $this->_tableName . ' p
-            LEFT JOIN ' . $this->__tableObject . ' o
+            LEFT JOIN ' . $this->_tableObject . ' o
                 ON p.' . $this->_primaryKey . ' = o.' . $this->_prefixObject . 'product_id
             WHERE p.' . $this->_fieldPrefix . 'status > 0 AND o.' . $this->_prefixObject . 'object_type = ' . $this->doQuote($moduleName) .'
                 AND o.' . $this->_prefixObject . 'object_id IN (' . VSString::implode(',', VSArray::parseInt(VSArray::keys($objects))) . ')
@@ -331,7 +382,7 @@ class VSProductPublicModel extends VSModelPublic
 
         $sql = 'SELECT * FROM ' . $this->_tableName . '
             WHERE ' . $this->_fieldPrefix . 'status > 0
-            AND ' . $this->_fieldPrefix . 'lang=' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) . '
+            AND ' . $this->_fieldPrefix . 'lang=' . $this->doQuote($this->lang->getLanguage()->getCode()) . '
             AND ' . $this->_primaryKey . ' IN (' . VSString::implode(',', $productIds) . ') ';
 
         if (isset($filters['visibility'])) {
@@ -385,7 +436,7 @@ class VSProductPublicModel extends VSModelPublic
          * Build condition
          */
         $conditions   = [];
-        $conditions[] = 'p.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode());
+        $conditions[] = 'p.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote($this->lang->getLanguage()->getCode());
 
         $status = 'p.' . $this->_fieldPrefix . 'status > 0';
         if (!empty($filters['status'])) {
@@ -444,8 +495,8 @@ class VSProductPublicModel extends VSModelPublic
         // Add attribute group filters
         if (!empty($filters['attribute_groups']) && $groupIds = $filters['attribute_groups']) {
             $sql .= 'LEFT JOIN ' . $this->_tableAttributeGroupObject . ' gr ' .
-            'ON gr.' . $this->_attributeGroupObjectPrefix . 'object_id=ao.' . $this->_prefixAttributeObject . 'object_id ';
-            $conditions[] = 'gr.' . $this->_attributeGroupObjectPrefix . 'group_id IN (' . VSString::implode(',', VSArray::parseInt($groupIds)) . ') ';
+            'ON gr.' . $this->_prefixAttributeGroupObject . 'object_id=ao.' . $this->_prefixAttributeObject . 'object_id ';
+            $conditions[] = 'gr.' . $this->_prefixAttributeGroupObject . 'group_id IN (' . VSString::implode(',', VSArray::parseInt($groupIds)) . ') ';
             unset($filters['attribute_groups']);
         }
 
@@ -578,10 +629,11 @@ class VSProductPublicModel extends VSModelPublic
                     continue;
                 }
 
-                $subSql[$count] = '(SELECT ' . $this->_prefixAttributeObject . 'object_id FROM ' . $this->_tableAttributeObject .
-                ' WHERE ' . $this->_prefixAttributeObject . 'attribute_id=' . intval($attributeId) .
-                ' AND ' . $this->_prefixAttributeObject . 'value ' . $not . 'IN (' . VSString::implode(', ', $filter, '\'%s\'') . ')' .
-                ' AND ' . $this->_prefixAttributeObject . 'object_type=' . $this->doQuote('Product') . ') ao' . $count;
+                $subSql[$count] = '(SELECT ' . $this->_prefixAttributeObject . 'object_id FROM ' . $this->_tableAttributeObject .'
+                    WHERE ' . $this->_prefixAttributeObject . 'attribute_id=' . intval($attributeId) .'
+                    AND ' . $this->_prefixAttributeObject . 'value ' . $not . 'IN (' . VSString::implode(', ', $filter, '\'%s\'') . ')
+                    AND ' . $this->_prefixAttributeObject . 'object_type=' . $this->doQuote('Product') . ') ao' . $count;
+                
                 if ($count > 1) {
                     $subSql[$count] .= ' ON ao1.' . $this->_prefixAttributeObject . 'object_id=ao' . $count . '.' . $this->_prefixAttributeObject . 'object_id';
                 }
@@ -762,6 +814,26 @@ class VSProductPublicModel extends VSModelPublic
     }
 
     /**
+     * Override method from parent, @see VSModel::_buildSortyQuery()
+     * This will have sort parsing before call parent process.
+     *
+     * @param array $sorts
+     * @return string
+     */
+    public function _buildSortQuery($sorts = [], $tableAlias = ''):string {
+        $sortAliases = [
+            'new' => ['created_at' => 'DESC'],
+        ];
+
+        $finalSorts = $sorts;
+        if(is_string($sorts) && isset($sortAliases[$sorts])) {
+            $finalSorts = $sortAliases[$sorts];
+        }
+
+        return parent::_buildSortQuery($finalSorts, $tableAlias);
+    }
+
+    /**
      * Get list of products by list of categories' id.
      * @param  array   $ids          list category id
      * @param  array   $filters
@@ -786,13 +858,13 @@ class VSProductPublicModel extends VSModelPublic
             unset($filters['load_category']);
         }
 
-        $sql = 'SELECT p.* FROM ' . $this->_tableName . ' p' .
-        ' LEFT JOIN ' . $this->_tableCategory . ' co' .
-        ' ON co.' . $this->_prefixCategory . 'object_id = p.' . $this->_primaryKey;
+        $sql = 'SELECT p.* FROM ' . $this->_tableName . ' p
+            LEFT JOIN ' . $this->_tableCategory . ' co
+                ON co.' . $this->_prefixCategory . 'object_id = p.' . $this->_primaryKey;
 
         $conditions   = [];
         $conditions[] = 'p.' . $this->_fieldPrefix . 'status > 0
-            AND p.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) . '
+            AND p.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote($this->lang->getLanguage()->getCode()) . '
             AND co.' . $this->_prefixCategory . 'object_type = ' . $this->doQuote('Product') . '
             AND co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', VSArray::parseInt($ids)) . ')' . '
             AND p.' . $this->_fieldPrefix . 'visibility IN (' . VSProductVisibility::CATALOG . ',' . VSProductVisibility::CATALOG_SEARCH . ')';
@@ -802,8 +874,7 @@ class VSProductPublicModel extends VSModelPublic
             unset($filters['ignore_ids']);
         }
 
-        $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions) .
-        ' GROUP BY p.' . $this->_primaryKey;
+        $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions) .' GROUP BY p.' . $this->_primaryKey;
         // Ordering
         if (empty($filters['sort'])) {
             $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_fieldPrefix . 'updated_at DESC,' . $this->_primaryKey . ' DESC';
@@ -836,7 +907,7 @@ class VSProductPublicModel extends VSModelPublic
             'title'      => $keyword,
             'sku'        => $keyword,
             'visibility' => [VSProductVisibility::SEARCH, VSProductVisibility::CATALOG_SEARCH],
-            'lang'       => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
+            'lang'       => $this->lang->getLanguage()->getCode(),
             'paging'     => $paging
         ]);
     }
@@ -852,14 +923,10 @@ class VSProductPublicModel extends VSModelPublic
             $limit = VSSetting::s('product_viewed_limit', 16);
         }
 
-        $products = $this->getByIds(VSCookie::get(self::VIEWED), array(
+        $products = $this->getByIds(VSCookie::get(self::VIEWED), [
             'visibility' => [VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH],
             'pagesize'   => $limit,
-        ));
-
-        if (empty($products)) {
-            return [];
-        }
+        ]);
 
         return $products;
     }
@@ -886,8 +953,9 @@ class VSProductPublicModel extends VSModelPublic
 
     public function getForSiteMap()
     {
-        $sql = 'SELECT * FROM ' . $this->_tableName .
-        ' WHERE ' . $this->_fieldPrefix . 'status > 0 AND ' . $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode());
+        $sql = 'SELECT * FROM ' . $this->_tableName .'
+            WHERE ' . $this->_fieldPrefix . 'status > 0
+                AND ' . $this->_fieldPrefix . 'lang = ' . $this->doQuote($this->lang->getLanguage()->getCode());
         $data = $this->query($sql);
 
         return $this->parseEntities($data);
@@ -907,7 +975,7 @@ class VSProductPublicModel extends VSModelPublic
 
         $productId = intval($productId);
 
-        $sql = 'SELECT ' . $this->_prefixObject . 'object_id FROM ' . $this->__tableObject .
+        $sql = 'SELECT ' . $this->_prefixObject . 'object_id FROM ' . $this->_tableObject .
         ' WHERE ' . $this->_prefixObject . 'product_id=?' .
         ' AND ' . $this->_prefixObject . 'object_type=?';
 

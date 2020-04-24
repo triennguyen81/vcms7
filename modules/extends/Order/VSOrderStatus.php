@@ -14,8 +14,8 @@ class VSOrderStatus
     const PENDING_UNPAID = 2;
     const PENDING_ATM    = 3; // Pending, charge by banking acount - Old code: 10
     const PENDING_PAID   = 4; // Pending, paid - Old code: 3
-    const DELIVERY       = 40; // On delivery - Old code: 4
-    const RECEIVED       = 50; // Old code: 5
+    const DELIVERY       = 20; // On delivery - Old code: 4
+    const RECEIVED       = 40; // Old code: 5
     const FINISHED       = 60; // Old code: 6
     const CANCELED       = 99; // Old code: 9
     const UNDEFINED      = 100; // This is for developer modified to update avoid checking out status
@@ -33,7 +33,7 @@ class VSOrderStatus
         self::UNDEFINED      => 'Chưa xác định',
     ];
 
-    const LABEL_CLASS = array(
+    const LABEL_CLASS = [
         self::CHECKING_OUT   => 'primary',
         self::PENDING_COD    => 'danger',
         self::PENDING_ATM    => 'danger',
@@ -44,7 +44,7 @@ class VSOrderStatus
         self::RECEIVED       => 'info',
         self::FINISHED       => 'success',
         self::CANCELED       => 'gray',
-    );
+    ];
 }
 
 class VSPaymentType
