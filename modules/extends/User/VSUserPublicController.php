@@ -1107,13 +1107,32 @@ class VSUserPublicController extends VSControllerPublic
         ));
     }
 
+    private function __verifyEmailCheck(VSUserEntity $user) {
+        /**
+         * Move send mail process here to prevent SMTP error block register
+         */
+        if(!VSSetting::s('user_register_require_verify_email',1)) return;
+
+        if(!$user->getIsVerified()) {
+            VSAlert::setWarning(VSString::format(
+                $this->lang->t('user_require_verify_email', '
+                    Bạn cần xác thực email để hoàn tất quá trình đăng ký và sử dụng đầy đủ các tính năng của hệ thống.
+                    Chúng tôi đã gửi email đến <b>%s</b> để xác thực email của bạn khi hoàn tất quá trình đăng ký.
+                    Bạn không nhận được email? <a href="user/verifyresend"><b>Bấm vào đây</b></a> để nhận email xác thực.
+                '),
+                $user->getEmail()
+            ));
+        }
+    }
+
     /**
      * Edit account info form.
      */
     public function account()
     {
         $user = VSUserLoginHandler::check();
-
+        $this->__verifyEmailCheck($user);
+        
         $vars = ['user' => $user];
         if (VSSetting::s('user_use_location_module', 0) == 1) {
             try {

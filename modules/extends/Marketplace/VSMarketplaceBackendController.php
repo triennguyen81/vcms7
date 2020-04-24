@@ -39,15 +39,15 @@ class VSMarketplaceBackendController extends VSControllerBackend {
 
     public function postProducts() {
         // This is just local test URL
-        $apiURL = VSSetting::s('marketplace_pfs_api_url', 'http://gpf.me/rest/marketplace/').'pushproduct';
-
+        // $apiURL = VSSetting::s('marketplace_pfs_api_url', 'http://gpf.me/rest/marketplace/').'pushproduct';
+        $apiURL = 'http://pfs.demo.websiteviet.com/rest/marketplace/pushproduct';
         $postData = [
             /*
              * Sign up marketplace account, then register seller and get API credential there.
              */
             'auth' => [
                 'code' => 'DMQH63YV',
-                'key' => 'I72Eq6L4jy1m5xs4Sd387RFSB8GmXH3NKWT7RY1nQs5Up6M5ZiTC13vh5WLUKu4e'
+                'key' => 'dtYB5uPK6ZrChlmGvEHfqX5DzipmQ4cv76yh7D3R1LnpJTHtr9S68RUyXl19BF5V'
             ],
             /**
              * Product data structure. All commented line temporary not tested yet by API Provider.
@@ -76,7 +76,7 @@ class VSMarketplaceBackendController extends VSControllerBackend {
                      * Marketplace currently just allow adding products to lv2 category.
                      * If specified wrong or invalid category, product will be moved to Uncategorized category.
                      */
-                    'category_id' => 10,
+                    // 'category_id' => 10,
                     'images' => [
                         /**
                          * List of origin url of product's images
@@ -260,11 +260,33 @@ class VSMarketplaceBackendController extends VSControllerBackend {
             ]
         ];
 
+        $jsonData = VSJson::encode($postData);
+        $curl = curl_init();
+        // curl_setopt($this->handle, CURLOPT_ENCODING, '');
+        curl_setopt($curl, CURLOPT_POST, 1);
+        curl_setopt($curl, CURLOPT_URL, $apiURL);
+        curl_setopt($curl, CURLOPT_CUSTOMREQUEST, 'POST');
+        curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, 0);
+        curl_setopt($curl, CURLOPT_POSTFIELDS, $jsonData);
+        curl_setopt($curl, CURLOPT_HTTPHEADER, false);
+        $response = curl_exec($curl);
+        $httpcode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+        curl_close($curl);
         
-        $response = VSRequest::doPost(VSJson::encode($postData), $apiURL, [
-            'Content-Type: application/json'
-        ]);
-        echo $response->body;
+        // $ch = curl_init($apiURL);
+        // curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'POST');
+        // curl_setopt($ch, CURLOPT_POSTFIELDS,json_encode($postData));
+        // curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        // curl_setopt($ch, CURLOPT_HTTPHEADER, [
+        //     'Content-Type: application/json'
+        // ]);
+        
+        // $response = curl_exec($ch);
+        // $response = VSRequest::doPost(VSJson::encode($postData), $apiURL, [
+        //     'Content-Type: application/json'
+        // ]);
+        echo $response;
         ddd($response);
     }
 
