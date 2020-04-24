@@ -54,7 +54,9 @@ class VSAttributeType {
     const VALUE = [
         'text' => self::TEXT,
         'text_swatch' => self::TEXT_SWATCH,
+        'swatch_text' => self::TEXT_SWATCH,
         'color_swatch' => self::COLOR,
+        'swatch_color' => self::COLOR,
         'number' => self::NUMBER,
         'textarea' => self::TEXTAREA,
         'rte' => self::RTE,
@@ -62,7 +64,8 @@ class VSAttributeType {
         'dropdown' => self::DROPDOWN,
         'color' => self::COLOR,
         'image' => self::IMAGE,
-        'image_swatch' => self::IMAGE
+        'image_swatch' => self::IMAGE,
+        'swatch_image' => self::IMAGE
     ];
 
     /**

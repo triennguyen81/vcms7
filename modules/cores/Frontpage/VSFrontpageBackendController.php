@@ -82,20 +82,20 @@ class VSFrontpageBackendController extends VSControllerBackend
             //     $this->view->addGlobal('recentProduct', $recentProduct);
             // }
             // Get free ram
-            $freeRam = exec('free -m', $freeRam);
-            // Get info of Disk
-            $pathDisk     = getcwd();
-            $gettotalDisk = disk_total_space($pathDisk);
-            $getfreeDisk  = disk_free_space($pathDisk);
-            $size_prefix  = ['B', 'KB', 'MB', 'GB', 'TB', 'EB', 'ZB', 'YB'];
-            $base         = 1024;
-            $calTotalDisk = min((int) log($gettotalDisk, $base), count($size_prefix) - 1);
-            $calFreeDisk  = min((int) log($getfreeDisk, $base), count($size_prefix) - 1);
-            $freeDisk     = sprintf('%1.2f', $getfreeDisk / pow($base, $calFreeDisk)) . ' ' . $size_prefix[$calFreeDisk];
-            $totalDisk    = sprintf('%1.2f', $gettotalDisk / pow($base, $calTotalDisk)) . ' ' . $size_prefix[$calTotalDisk];
-            $usedDisk     = $totalDisk - $freeDisk . '' . $size_prefix[3];
-            $percentFree  = floor(($freeDisk / $totalDisk) * 100);
-            $percentUsed  = floor(($usedDisk / $totalDisk) * 100);
+            // $freeRam = exec('free -m', $freeRam);
+            // // Get info of Disk
+            // $pathDisk     = getcwd();
+            // $gettotalDisk = disk_total_space($pathDisk);
+            // $getfreeDisk  = disk_free_space($pathDisk);
+            // $size_prefix  = ['B', 'KB', 'MB', 'GB', 'TB', 'EB', 'ZB', 'YB'];
+            // $base         = 1024;
+            // $calTotalDisk = min((int) log($gettotalDisk, $base), count($size_prefix) - 1);
+            // $calFreeDisk  = min((int) log($getfreeDisk, $base), count($size_prefix) - 1);
+            // $freeDisk     = sprintf('%1.2f', $getfreeDisk / pow($base, $calFreeDisk)) . ' ' . $size_prefix[$calFreeDisk];
+            // $totalDisk    = sprintf('%1.2f', $gettotalDisk / pow($base, $calTotalDisk)) . ' ' . $size_prefix[$calTotalDisk];
+            // $usedDisk     = $totalDisk - $freeDisk . '' . $size_prefix[3];
+            // $percentFree  = floor(($freeDisk / $totalDisk) * 100);
+            // $percentUsed  = floor(($usedDisk / $totalDisk) * 100);
 
             $cpuload = floor(VSSystem::getServerLoad());
             // Get info admin member

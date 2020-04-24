@@ -848,6 +848,10 @@ class VSProductBackendController extends VSControllerBackend
     public function edit()
     {
         $product = $this->_checkRequestId();
+        if(null === $product) {
+            VSAlert::setError('No product id specified to edit');
+            VSRedirect::to(VSRequest::referrer());
+        }
 
         $rootCategory = $this->modelCategory->getModuleRoot($this->request->vs(0));
 
