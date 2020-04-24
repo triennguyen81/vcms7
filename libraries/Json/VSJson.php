@@ -25,7 +25,7 @@ class VSJson
     const DEFAULT_OPTIONS = 0;
 
     private static $__instance = null;
-    private static $__decoded  = array();
+    private static $__decoded  = [];
     /**
      * Path to json folder of VCMS.
      * @var string
@@ -86,7 +86,7 @@ class VSJson
     private static function __getError()
     {
         $constants   = get_defined_constants(true);
-        $json_errors = array();
+        $json_errors = [];
         foreach ($constants['json'] as $name => $value) {
             if (!strncmp($name, 'JSON_ERROR_', 11)) {
                 $json_errors[$value] = $name;

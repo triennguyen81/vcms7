@@ -37,228 +37,238 @@ class VSMarketplaceBackendController extends VSControllerBackend {
         $this->view->addNav($this->lang->t('marketplace_nav', 'Sàn thương mại'), VSRequest::vs(0));
     }
 
+    public function viewResponse() {
+        $data = VSJson::decodeFile(__DIR__.'/response.json');
+        echo $data['data'];
+    }
+
+    public function viewPostData() {
+        $data = VSJson::decodeFile(__DIR__.'/postdata.json');
+        ddd($data['products'][0]);
+    }
+
     public function postProducts() {
         // This is just local test URL
         // $apiURL = VSSetting::s('marketplace_pfs_api_url', 'http://gpf.me/rest/marketplace/').'pushproduct';
         $apiURL = 'http://pfs.demo.websiteviet.com/rest/marketplace/pushproduct';
-        $postData = [
-            /*
-             * Sign up marketplace account, then register seller and get API credential there.
-             */
-            'auth' => [
-                'code' => 'DMQH63YV',
-                'key' => 'dtYB5uPK6ZrChlmGvEHfqX5DzipmQ4cv76yh7D3R1LnpJTHtr9S68RUyXl19BF5V'
-            ],
-            /**
-             * Product data structure. All commented line temporary not tested yet by API Provider.
-             */
-            'products' => [
-                [
-                    'title' => 'Product 02',
-                    'type' => 'configurable',
-                    'sku' => 'ABC-02',
-                    'description' => 'This is a configurable product',
-                    'content' => 'detail description of a product',
-                    'quantity' => '1000', // Integer
-                    'price' => '1.99', // double, float
-                    'cost' => '1.00', // double, float (Optional)
-                    // 'msrp' => '1.80', // double, float (Optional)
-                    // 'special_price' => '1.99', // double, float (Optional)
-                    // 'special_from' => '2020-04-01 00:00:00', // Optional
-                    // 'special_to' => '2020-04-10 00:00:00', // Optional
-                    'lang' => 'en', // language code, if empty use default language `en`
-                    'has_weight' => true, // boolean | default: false
-                    'weight' => 450, // integer, gram unit  | default: 0
-                    'visibility' => 3, // Integer [0: Not individually, 1: catalog, 2: search, 3: catalog_search]
-                    // 'new_from' => '2020-04-01 00:00:00',  // suggested optional
-                    // 'new_to' => '2020-04-10 00:00:00', //  suggested optional
-                    /**
-                     * Marketplace currently just allow adding products to lv2 category.
-                     * If specified wrong or invalid category, product will be moved to Uncategorized category.
-                     */
-                    // 'category_id' => 10,
-                    'images' => [
-                        /**
-                         * List of origin url of product's images
-                         */
-                        'https://cdn.platfox.com/nda37r8r61/1582281179_trio_wireless_charging_pad-1582281178.jpg',
-                        'https://cdn.platfox.com/nda37r8r61/1582281182_trio_wireless_charging_pad-1582281181.jpg'
-                    ],
-                    /**
-                     * Optional. This is attribute group of main or simple product.
-                     */
-                    'attribute_group' => [
-                        // Parent product attributes
-                        'group_id' => 1, // Optional
-                        'group_key' => 't-shirt', // Optional. If not specified, system will generate from name
-                        'group_name' => 'T-Shirt', // required
-                        'attributes' => [
-                            /** 
-                             * attribute key or id => array.
-                             * If specified key, later post need to use key too for consistent.
-                             */
-                            'material' => [
-                                'key' => 'material', // Should be specified if key of this array using id
-                                'name' => 'Material', // If not specified, key will be used as name
-                                /**
-                                 * Supported types: text|text_swatch|image_swatch|image|dropdown|number|textarea|rte|yesno|color|color_swatch
-                                 * Some type has items, then the values should be specified as array. @see Sample of attributes in varants.
-                                 */
-                                'type' => 'text', // Required
-                                'value' => 'silk'
-                            ]
-                        ]
-                    ],
-                    'varants' => [
-                        /** 
-                         * If specified, system will search existed attributes to map data.
-                         * Otherwise, system will auto generate attribute group and attribute by varants' attributes
-                         */
-                        'attribute_group' => [
-                            // Parent product attributes
-                            'group_id' => 1,
-                            'group_key' => 't-shirt-varants',
-                            'group_name' => 'T-Shirt Varants',
-                            'attributes' => [
-                                // attribute key or id => value
-                                'color' => [
-                                    'name' => 'Color',
-                                    'type' => 'color_swatch',
-                                    'items' => [
-                                        [
-                                            'name' => 'Red',
-                                            'value' => '#f00',
-                                        ],
-                                        [
-                                            'name' => 'Green',
-                                            'value' => '#0f0',
-                                        ]
-                                    ]
-                                ],
-                                'size-is' => [
-                                    'name' => 'Size IS',
-                                    'type' => 'image_swatch',
-                                    'items' => [
-                                        [
-                                            'name' => 'XS',
-                                            'value' => 'https://cdn.platfox.com/nda37r8r61/1582281179_trio_wireless_charging_pad-1582281178.jpg',
-                                        ],
-                                        [
-                                            'name' => 'S',
-                                            'value' => 'https://cdn.platfox.com/nda37r8r61/1582281179_trio_wireless_charging_pad-1582281178.jpg',
-                                        ],
-                                        [
-                                            'name' => 'M',
-                                            'value' => 'https://cdn.platfox.com/nda37r8r61/1582281179_trio_wireless_charging_pad-1582281178.jpg',
-                                        ],
-                                        [
-                                            'name' => 'L',
-                                            'value' => 'https://cdn.platfox.com/nda37r8r61/1582281179_trio_wireless_charging_pad-1582281178.jpg',
-                                        ]
-                                    ]
-                                ]
-                            ]
-                        ],
-                        'items' => [
-                            [
-                                'title' => 'Varant 01',
-                                'sku' => 'ABC-02-Red-XL',
-                                'description' => 'This is a simple product act as configuration varant',
-                                'quantity' => 1000, // Integer
-                                'price' => '1.99', // double, float
-                                'visibility' => 1, // Integer [0: Not indiendually, 1: catalog, 2: search, 3: catalog_search]
-                                'attributes' => [
-                                    'color' => 'Red',
-                                    'size-is' => 'S'
-                                ]
-                            ],[
-                                'title' => 'Varant 02',
-                                'sku' => 'ABC-02-Green-XL',
-                                'description' => 'This is a simple product act as configuration varant',
-                                'quantity' => 1000, // Integer
-                                'price' => '1.99', // double, float
-                                'visibility' => 1, // Integer [0: Not indiendually, 1: catalog, 2: search, 3: catalog_search]
-                                'attributes' => [
-                                    'color' => 'Red',
-                                    'size-is' => 'M'
-                                ]
-                            ],[
-                                'title' => 'Varant 03',
-                                'sku' => 'ABC-02-Green-XL',
-                                'description' => 'This is a simple product act as configuration varant',
-                                'quantity' => 1000, // Integer
-                                'price' => '1.99', // double, float
-                                'has_weight' => true, // boolean 
-                                'weight' => 450, // integer, gram unit
-                                'visibility' => 1, // Integer [0: Not indiendually, 1: catalog, 2: search, 3: catalog_search]
-                                'attributes' => [
-                                    'color' => 'Red',
-                                    'size-is' => 'L'
-                                ]
-                            ],[
-                                'title' => 'Varant 04',
-                                'sku' => 'ABC-02-Green-XL',
-                                'description' => 'This is a simple product act as configuration varant',
-                                'quantity' => 1000, // Integer
-                                'price' => '1.99', // double, float
-                                'has_weight' => true, // boolean 
-                                'weight' => 450, // integer, gram unit
-                                'visibility' => 1, // Integer [0: Not indiendually, 1: catalog, 2: search, 3: catalog_search]
-                                'attributes' => [
-                                    'color' => 'Green',
-                                    'size-is' => 'L'
-                                ]
-                            ]
-                        ]
-                    ]
-                ],[
-                    'title' => 'Product 01',
-                    'type' => 'simple',
-                    'sku' => 'ABC-01',
-                    'description' => 'Just a simple product.',
-                    'content' => 'detail description of a product',
-                    'quantity' => '1000', // Integer
-                    'price' => '1.99', // double, float
-                    'cost' => '1.00', // double, float (Optional)
-                    // 'msrp' => '1.80', // double, float (Optional)
-                    // 'special_price' => '1.99', // double, float (Optional)
-                    // 'special_from' => '2020-04-01 00:00:00', // Optional
-                    // 'special_to' => '2020-04-20 00:00:00', // Optional
-                    'lang' => 'en', // language code, if empty use default language
-                    'has_weight' => true, // boolean 
-                    'weight' => 450, // integer, gram unit
-                    'visibility' => 3, // Integer [0: Not individually, 1: catalog, 2: search, 3: catalog_search]
-                    // 'new_from' => '2020-04-01 00:00:00',
-                    // 'new_to' => '2020-04-20 00:00:00',
-                    'category_id' => 10, // This is level 2, allow to add
-                    'images' => [
-                        'https://cdn.platfox.com/nda37r8r61/1582281179_trio_wireless_charging_pad-1582281178.jpg',
-                        'https://cdn.platfox.com/nda37r8r61/1582281182_trio_wireless_charging_pad-1582281181.jpg'
-                    ],
-                    'attribute_group' => [
-                        // Parent product attributes
-                        'group_id' => 1,
-                        'group_key' => 't-shirt',
-                        'group_name' => 'T-Shirt',
-                        'attributes' => [
-                            // attribute key => value
-                            'color' => [
-                                'key' => 'color',
-                                'name' => 'Color',
-                                'type' => 'color_swatch',
-                                'value' => [ 'Red' => 'rgba(255,0,0,0)' ]
-                            ],
-                            'material' => [
-                                'key' => 'material',
-                                'name' => 'Material',
-                                'type' => 'text',
-                                'value' => 'silk'
-                            ]
-                        ]
-                    ]
-                ]
-            ]
-        ];
+        // $postData = [
+        //     /*
+        //      * Sign up marketplace account, then register seller and get API credential there.
+        //      */
+        //     'auth' => [
+        //         'code' => 'DMQH63YV',
+        //         'key' => 'dtYB5uPK6ZrChlmGvEHfqX5DzipmQ4cv76yh7D3R1LnpJTHtr9S68RUyXl19BF5V'
+        //     ],
+        //     /**
+        //      * Product data structure. All commented line temporary not tested yet by API Provider.
+        //      */
+        //     'products' => [
+        //         [
+        //             'title' => 'Product 02',
+        //             'type' => 'configurable',
+        //             'sku' => 'ABC-02',
+        //             'description' => 'This is a configurable product',
+        //             'content' => 'detail description of a product',
+        //             'quantity' => '1000', // Integer
+        //             'price' => '1.99', // double, float
+        //             'cost' => '1.00', // double, float (Optional)
+        //             // 'msrp' => '1.80', // double, float (Optional)
+        //             // 'special_price' => '1.99', // double, float (Optional)
+        //             // 'special_from' => '2020-04-01 00:00:00', // Optional
+        //             // 'special_to' => '2020-04-10 00:00:00', // Optional
+        //             'lang' => 'en', // language code, if empty use default language `en`
+        //             'has_weight' => true, // boolean | default: false
+        //             'weight' => 450, // integer, gram unit  | default: 0
+        //             'visibility' => 3, // Integer [0: Not individually, 1: catalog, 2: search, 3: catalog_search]
+        //             // 'new_from' => '2020-04-01 00:00:00',  // suggested optional
+        //             // 'new_to' => '2020-04-10 00:00:00', //  suggested optional
+        //             /**
+        //              * Marketplace currently just allow adding products to lv2 category.
+        //              * If specified wrong or invalid category, product will be moved to Uncategorized category.
+        //              */
+        //             // 'category_id' => 10,
+        //             'images' => [
+        //                 /**
+        //                  * List of origin url of product's images
+        //                  */
+        //                 'https://cdn.platfox.com/nda37r8r61/1582281179_trio_wireless_charging_pad-1582281178.jpg',
+        //                 'https://cdn.platfox.com/nda37r8r61/1582281182_trio_wireless_charging_pad-1582281181.jpg'
+        //             ],
+        //             /**
+        //              * Optional. This is attribute group of main or simple product.
+        //              */
+        //             'attribute_group' => [
+        //                 // Parent product attributes
+        //                 'group_id' => 1, // Optional
+        //                 'group_key' => 't-shirt', // Optional. If not specified, system will generate from name
+        //                 'group_name' => 'T-Shirt', // required
+        //                 'attributes' => [
+        //                     /** 
+        //                      * attribute key or id => array.
+        //                      * If specified key, later post need to use key too for consistent.
+        //                      */
+        //                     'material' => [
+        //                         'key' => 'material', // Should be specified if key of this array using id
+        //                         'name' => 'Material', // If not specified, key will be used as name
+        //                         /**
+        //                          * Supported types: text|text_swatch|image_swatch|image|dropdown|number|textarea|rte|yesno|color|color_swatch
+        //                          * Some type has items, then the values should be specified as array. @see Sample of attributes in varants.
+        //                          */
+        //                         'type' => 'text', // Required
+        //                         'value' => 'silk'
+        //                     ]
+        //                 ]
+        //             ],
+        //             'varants' => [
+        //                 /** 
+        //                  * If specified, system will search existed attributes to map data.
+        //                  * Otherwise, system will auto generate attribute group and attribute by varants' attributes
+        //                  */
+        //                 'attribute_group' => [
+        //                     // Parent product attributes
+        //                     'group_id' => 1,
+        //                     'group_key' => 't-shirt-varants',
+        //                     'group_name' => 'T-Shirt Varants',
+        //                     'attributes' => [
+        //                         // attribute key or id => value
+        //                         'color' => [
+        //                             'name' => 'Color',
+        //                             'type' => 'color_swatch',
+        //                             'items' => [
+        //                                 [
+        //                                     'name' => 'Red',
+        //                                     'value' => '#f00',
+        //                                 ],
+        //                                 [
+        //                                     'name' => 'Green',
+        //                                     'value' => '#0f0',
+        //                                 ]
+        //                             ]
+        //                         ],
+        //                         'size-is' => [
+        //                             'name' => 'Size IS',
+        //                             'type' => 'image_swatch',
+        //                             'items' => [
+        //                                 [
+        //                                     'name' => 'XS',
+        //                                     'value' => 'https://cdn.platfox.com/nda37r8r61/1582281179_trio_wireless_charging_pad-1582281178.jpg',
+        //                                 ],
+        //                                 [
+        //                                     'name' => 'S',
+        //                                     'value' => 'https://cdn.platfox.com/nda37r8r61/1582281179_trio_wireless_charging_pad-1582281178.jpg',
+        //                                 ],
+        //                                 [
+        //                                     'name' => 'M',
+        //                                     'value' => 'https://cdn.platfox.com/nda37r8r61/1582281179_trio_wireless_charging_pad-1582281178.jpg',
+        //                                 ],
+        //                                 [
+        //                                     'name' => 'L',
+        //                                     'value' => 'https://cdn.platfox.com/nda37r8r61/1582281179_trio_wireless_charging_pad-1582281178.jpg',
+        //                                 ]
+        //                             ]
+        //                         ]
+        //                     ]
+        //                 ],
+        //                 'items' => [
+        //                     [
+        //                         'title' => 'Varant 01',
+        //                         'sku' => 'ABC-02-Red-XL',
+        //                         'description' => 'This is a simple product act as configuration varant',
+        //                         'quantity' => 1000, // Integer
+        //                         'price' => '1.99', // double, float
+        //                         'visibility' => 1, // Integer [0: Not indiendually, 1: catalog, 2: search, 3: catalog_search]
+        //                         'attributes' => [
+        //                             'color' => 'Red',
+        //                             'size-is' => 'S'
+        //                         ]
+        //                     ],[
+        //                         'title' => 'Varant 02',
+        //                         'sku' => 'ABC-02-Green-XL',
+        //                         'description' => 'This is a simple product act as configuration varant',
+        //                         'quantity' => 1000, // Integer
+        //                         'price' => '1.99', // double, float
+        //                         'visibility' => 1, // Integer [0: Not indiendually, 1: catalog, 2: search, 3: catalog_search]
+        //                         'attributes' => [
+        //                             'color' => 'Red',
+        //                             'size-is' => 'M'
+        //                         ]
+        //                     ],[
+        //                         'title' => 'Varant 03',
+        //                         'sku' => 'ABC-02-Green-XL',
+        //                         'description' => 'This is a simple product act as configuration varant',
+        //                         'quantity' => 1000, // Integer
+        //                         'price' => '1.99', // double, float
+        //                         'has_weight' => true, // boolean 
+        //                         'weight' => 450, // integer, gram unit
+        //                         'visibility' => 1, // Integer [0: Not indiendually, 1: catalog, 2: search, 3: catalog_search]
+        //                         'attributes' => [
+        //                             'color' => 'Red',
+        //                             'size-is' => 'L'
+        //                         ]
+        //                     ],[
+        //                         'title' => 'Varant 04',
+        //                         'sku' => 'ABC-02-Green-XL',
+        //                         'description' => 'This is a simple product act as configuration varant',
+        //                         'quantity' => 1000, // Integer
+        //                         'price' => '1.99', // double, float
+        //                         'has_weight' => true, // boolean 
+        //                         'weight' => 450, // integer, gram unit
+        //                         'visibility' => 1, // Integer [0: Not indiendually, 1: catalog, 2: search, 3: catalog_search]
+        //                         'attributes' => [
+        //                             'color' => 'Green',
+        //                             'size-is' => 'L'
+        //                         ]
+        //                     ]
+        //                 ]
+        //             ]
+        //         ],[
+        //             'title' => 'Product 01',
+        //             'type' => 'simple',
+        //             'sku' => 'ABC-01',
+        //             'description' => 'Just a simple product.',
+        //             'content' => 'detail description of a product',
+        //             'quantity' => '1000', // Integer
+        //             'price' => '1.99', // double, float
+        //             'cost' => '1.00', // double, float (Optional)
+        //             // 'msrp' => '1.80', // double, float (Optional)
+        //             // 'special_price' => '1.99', // double, float (Optional)
+        //             // 'special_from' => '2020-04-01 00:00:00', // Optional
+        //             // 'special_to' => '2020-04-20 00:00:00', // Optional
+        //             'lang' => 'en', // language code, if empty use default language
+        //             'has_weight' => true, // boolean 
+        //             'weight' => 450, // integer, gram unit
+        //             'visibility' => 3, // Integer [0: Not individually, 1: catalog, 2: search, 3: catalog_search]
+        //             // 'new_from' => '2020-04-01 00:00:00',
+        //             // 'new_to' => '2020-04-20 00:00:00',
+        //             'category_id' => 10, // This is level 2, allow to add
+        //             'images' => [
+        //                 'https://cdn.platfox.com/nda37r8r61/1582281179_trio_wireless_charging_pad-1582281178.jpg',
+        //                 'https://cdn.platfox.com/nda37r8r61/1582281182_trio_wireless_charging_pad-1582281181.jpg'
+        //             ],
+        //             'attribute_group' => [
+        //                 // Parent product attributes
+        //                 'group_id' => 1,
+        //                 'group_key' => 't-shirt',
+        //                 'group_name' => 'T-Shirt',
+        //                 'attributes' => [
+        //                     // attribute key => value
+        //                     'color' => [
+        //                         'key' => 'color',
+        //                         'name' => 'Color',
+        //                         'type' => 'color_swatch',
+        //                         'value' => [ 'Red' => 'rgba(255,0,0,0)' ]
+        //                     ],
+        //                     'material' => [
+        //                         'key' => 'material',
+        //                         'name' => 'Material',
+        //                         'type' => 'text',
+        //                         'value' => 'silk'
+        //                     ]
+        //                 ]
+        //             ]
+        //         ]
+        //     ]
+        // ];
 
         $jsonData = VSJson::encode($postData);
         $curl = curl_init();
