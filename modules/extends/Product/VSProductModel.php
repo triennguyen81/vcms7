@@ -701,7 +701,7 @@ class VSProductModel extends VSModelBackend
         return $productId;
     }
 
-    public function edit($productId = 0, $data = [])
+    public function edit($productId = 0, $data = [], $options = [])
     {
         $data['sku'] = $this->__validateSku($data['sku'], $productId);
 
@@ -711,7 +711,7 @@ class VSProductModel extends VSModelBackend
 
         $product = $this->getItem($productId);
         VSEvent::trigger('admin/product/beforeEdit', $product, $data);
-        $product = parent::edit($product->getId(), $data);
+        $product = parent::edit($product->getId(), $data, $options);
 
         if (!empty($data['product_tags'])) {
             $this->__addTags($productId, $data['product_tags']);
