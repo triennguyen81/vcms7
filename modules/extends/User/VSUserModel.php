@@ -478,11 +478,7 @@ class VSUserModel extends VSModelBackend
                 'user_login_error_email_not_exist'
             );
         }
-        if (!$user->getIsVerified()) {
-            throw new VSException(
-                'Tài Khoản của bạn chưa được xác nhận. Vui lòng kiểm tra email của bạn.','user_login_account_unverify'
-            );
-        }
+
         if (!$user->getStatus()) {
             throw new VSException(
                 'Tài khoản của bạn đang bị vô hiệu hóa, vui lòng liên hệ với quản trị website để kích hoạt lại.',
