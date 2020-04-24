@@ -63,14 +63,18 @@ class VSJson
         self::response($result);
     }
 
+    public static function inputFile($path) {
+        return file_get_contents($path);
+    }
+
     /**
      * Get JSON input data.
      * @param  string or integer $key - Key to fetch data.
      * @return mixed
      */
-    public static function getInput($key = null)
+    public static function input($key = null)
     {
-        $data = self::decode(file_get_contents('php://input'), true);
+        $data = self::decode(VSRequest::body(), true);
 
         if (null !== $key) {
             return $data[$key];
