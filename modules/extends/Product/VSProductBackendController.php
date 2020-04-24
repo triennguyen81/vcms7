@@ -863,14 +863,14 @@ class VSProductBackendController extends VSControllerBackend
 
         $this->view->addNav($this->lang->t('product_create_title', 'Tạo Sản phẩm mới'));
 
-        $vars = array(
+        $vars = [
             'categories'      => $categories,
             'categorySize'    => $rootCategory->size(),
             'product'         => $product,
             'hasWeight'       => $product->hasWeight(),
             'productType'     => $product->getType(),
             'optionInputType' => VSProductOptionInputType::getInstance(),
-        );
+        ];
 
         // Load configurable group id
         if ($product->getType() == VSProductType::CONFIGURABLE) {

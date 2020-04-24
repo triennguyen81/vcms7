@@ -1063,6 +1063,11 @@ class VSProductModel extends VSModelBackend
             $conditions[] = 'p.' . $this->_fieldPrefix . 'quantity >= ' . $this->doQuote($filters['min_quantity']);
         }
 
+        // Make configuration product default hidden
+        if(empty($filters['configuration'])) {
+            $conditions[] = 'p.'.$this->_fieldPrefix.'is_configuration = 0';
+        }
+
         // Simple filters
         if (isset($filters['simple'])) {
             foreach ($filters['simple'] as $field => $value) {

@@ -486,7 +486,7 @@ class VSOrderModel extends VSModelBackend
         return $order;
     }
 
-    public function add($data = [])
+    public function add($data = [],  $options = [])
     {
         // Beginning transaction
         $data['total']        = number_format($data['total'], 6, '.', '');
@@ -494,7 +494,7 @@ class VSOrderModel extends VSModelBackend
             $data['shipping_fee'] = number_format($data['shipping_fee'], 6, '.', '');
         }
 
-        $orderId              = parent::add($data);
+        $orderId              = parent::add($data, $options);
         // Edit order code
         $order = $this->getItem($orderId);
         // Combine code prefix with order id
