@@ -140,7 +140,7 @@ class VSModelBackend extends VSModel
             $entity->addParentIds($categoryIds);
             $modelCategoryObject->addItems($categoryIds, $entity);
         }
-
+       
         if ($options['add_file'] && !empty($data['files'])) {
             $modelFile = VSModel::load('File');
             $modelFile->addData($entity, $data['files']);
@@ -259,7 +259,7 @@ class VSModelBackend extends VSModel
             $item->addParentIds($categoryIds);
             $modelCategoryObject->addItems($categoryIds, $item);
         }
-
+        
         if ($options['add_file'] && !empty($data['files'])) {
             $modelFile = VSModel::load('File');
             $modelFile->addData($item, $data['files']);

@@ -201,7 +201,7 @@ class VSFileEntity extends VSEntity
         parent::init($data, $fieldPrefix);
         $this->__createdAt = VSDateTime::createFromFormat(VSDateTime::DB_DATETIME, $this->getCreatedAt());
 
-        if(!empty($data['file_url_url'])) {
+        if(isset($data['file_url_url'])) {
             $this->__externalUrl = $data['file_url_url'];
         }
 

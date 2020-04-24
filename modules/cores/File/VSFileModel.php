@@ -179,8 +179,14 @@ class VSFileModel extends VSFile
 
         $sql = 'SELECT * FROM ' . $this->_tableName . ' f
             LEFT JOIN ' . $this->_tableData . ' fd
-                ON fd.' . $this->_prefixData . 'file_id = f.' . $this->_primaryKey . '
-            WHERE fd.' . $this->_prefixData . 'object_type = ' . $this->doQuote($object) . '
+                ON fd.' . $this->_prefixData . 'file_id = f.' . $this->_primaryKey;
+        
+        VSModule::blockVersion('File', VSVersion::create('2.2'), function () use (&$sql) {
+            $sql .= ' LEFT JOIN ' . $this->_tableUrl . ' fu
+                ON fu.' . $this->_prefixUrl . 'file_id =  f.' . $this->_primaryKey;
+        });
+
+        $sql .= ' WHERE fd.' . $this->_prefixData . 'object_type = ' . $this->doQuote($object) . '
             AND fd.' . $this->_prefixData . 'object_id IN (' . VSString::implode(',', VSArray::parseInt($objectIds)) . ')';
 
         if (!defined('VS_ADMIN')) {
@@ -340,8 +346,14 @@ class VSFileModel extends VSFile
 
         $sql = 'SELECT * FROM ' . $this->_tableName . ' f
             LEFT JOIN ' . $this->_tableData . ' fd
-                ON fd.' . $this->_prefixData . 'file_id = f.' . $this->_primaryKey . '
-            WHERE ' . VSString::implode(' AND ', $conditions) . '
+                ON fd.' . $this->_prefixData . 'file_id = f.' . $this->_primaryKey;
+
+        VSModule::blockVersion('File', VSVersion::create('2.2'), function () use (&$sql) {
+            $sql .= ' LEFT JOIN ' . $this->_tableUrl . ' fu
+                ON fu.' . $this->_prefixUrl . 'file_id =  f.' . $this->_primaryKey;
+        });
+
+        $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions) . '
             ORDER BY fd.' . $this->_prefixData . 'order DESC';
 
         if (isset($filters['limit'])) {

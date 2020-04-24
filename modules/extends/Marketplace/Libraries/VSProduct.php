@@ -1,7 +1,7 @@
 <?php
 
 class VSProduct {
-    public static function generateSKU($title = '') {
+    public static function generateSKU($title = '', $hasRandom = true) {
         $words = VSString::explode($title, ' ');
         $sku = '';
         foreach($words as $word) {
@@ -12,7 +12,9 @@ class VSProduct {
             $sku .= $word[0];
         }
 
-        $sku .= '-'.strtoupper(VSString::randomText(6));
+        if($hasRandom) {
+            $sku .= '-'.strtoupper(VSString::randomText(6));
+        }
 
         return $sku;
     }
