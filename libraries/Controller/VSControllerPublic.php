@@ -216,10 +216,13 @@ class VSControllerPublic extends VSController
             }
 
             // clear breadcrumb when view page 404
-            $this->view->clearNav();
-            $this->view->render('Error/404', array(
+            $this->view->addNav(
+                $this->lang->t('error_404_nav', 'Nội dung không tìm thấy'), ''
+            );
+            $this->view->render('Error/404', [
                 'message' => $message,
-            ));
+                'NOT_FOUND' => true
+            ]);
 
             exit;
         }
