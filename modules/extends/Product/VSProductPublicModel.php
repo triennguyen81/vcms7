@@ -730,6 +730,12 @@ class VSProductPublicModel extends VSModelPublic
         }
 
         $conditions[] = $this->_fieldPrefix . 'status = ' . $status;
+        // Visibility filters
+        if (!empty($filters['visibility'])) {
+            $conditions[] = 'p.' . $this->_fieldPrefix . 'visibility IN(' . VSString::implode(',', $filters['visibility']) . ')';
+            unset($filters['visibility']);
+        }
+
         $sqlCondition = ' WHERE ' . VSString::implode(' AND ', $conditions);
 
         $sql = [];
