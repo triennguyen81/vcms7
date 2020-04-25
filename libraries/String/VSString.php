@@ -77,8 +77,8 @@ class VSString
     }
 
     public static function stripBr($string = '') {
-        $breaks = ['<br />','<br>','<br/>'];  
-        return str_replace($breaks, '', $string);  
+        $breaks = ['<br />','<br>','<br/>'];
+        return str_replace($breaks, '', $string);
     }
 
     public static function nl2br($string = '') {
@@ -113,7 +113,7 @@ class VSString
     public static function pageBreak($content = ''):array {
         $result = self::explode($content,'<p><!-- pagebreak --></p>');
         if(false === $result) return [$content];
-        
+
         return $result;
     }
 

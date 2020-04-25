@@ -514,10 +514,13 @@ class VSArticleBackendController extends VSControllerBackend
             VSFileHandler::request('Article', $this->request->post('id'));
             $categories = $this->modelCategory->getByModule($this->request->vs(0));
 
-            $this->view->render('Article/form', array(
-                'article'    => $this->model->parseInput($this->request->post()),
+            $article = $this->model->parseInput($this->request->post());
+            $article->setId($this->request->post('id'));
+
+            $this->view->render('Article/form', [
+                'article'    => $article,
                 'categories' => $categories,
-            ));
+            ]);
         }
     }
 
