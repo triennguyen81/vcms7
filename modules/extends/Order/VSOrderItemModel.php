@@ -38,18 +38,18 @@ class VSOrderItemModel extends VSModelBackend
      * @param  array   $data
      * @return VSOrderItemEntity
      */
-    public function edit($orderItemId = 0, $data = []) {
+    public function edit($orderItemId = 0, $data = [], $options = []) {
         $item = parent::getItem($orderItemId);
         // Calculate balance for order
-        $balance = $data['total']-$item->getTotal();
+        $balance = $data['total'] - $item->getTotal();
         $modelOrder = VSModel::load('Order');
         $order = $modelOrder->getItem($item->getOrderId());
         $orderTotal = $order->getTotal()+$balance;
 
         parent::edit($item->getId(), $data);
-        $modelOrder->edit($order->getId(), array(
+        $modelOrder->edit($order->getId(), [
             'total' => $orderTotal
-        ));
+        ], $options);
 
         return $item;
     }
