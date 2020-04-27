@@ -68,7 +68,7 @@
                         	<a class="vs-status" data-id="{{ review.getId }}" data-status={{ review.getStatus?'true':'false' }} href="#" title="{% if review.getStatus %}{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{review.getStatus?'on':'off' }}"></i></a>
                         </td>
                         <td>
-                        	<a href="{{ MODULE_URL }}detail/{{ review.getId }}"><i class="fa fa-eye"></i></a>
+                        	<a data-url="{{ MODULE_URL }}detail/{{ review.getId }}" data-toggle="modal" data-target="#modal-ajax"><i class="fa fa-eye"></i></a>
                         </td>
                         <td>
                             <a data-url="{{ MODULE_URL }}delete/{{ review.getId }}" data-title="{{ review.getName }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
@@ -89,20 +89,10 @@
 
 {% endblock %}
 {% block custom_js %}
-{% include 'Review/detail.tpl' %}
 {% include 'partials/confirm.tpl' %}
+{% include 'partials/ajax.modal.tpl' %}
 <script>
-$vsAdmin.initCheckAll('#form_multi_update_contacts', '#chkAllContact', '.chkContact');
+    $vsAdmin.initCheckAll('#form_multi_update_contacts', '#chkAllContact', '.chkContact');
 </script>
-{% if view %}
-<script>
-$('#view-detail').modal('show');
-</script>
-{% endif %}
-<script>
-    $( "#edit_info" ).click(function() {
-       $('#frm-contact').modal('show');
-    });
 
-</script>
 {% endblock custom_js %}
