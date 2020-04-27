@@ -618,8 +618,8 @@ class VSProductPublicController extends VSControllerPublic
             }
 
             $this->view->setTitle($product->getTitle());
-            $titleTag = $product->getTitleTag() ? $product->getTitleTag() : $product->getTitle();
-            $this->view->setTitleTag();
+            $titleTag = !empty($product->getTitleTag())? $product->getTitleTag() : $product->getTitle();
+            $this->view->setTitleTag($titleTag);
             // Generate meta description
             $metaDescription = $product->getMetaDescription();
             // If user not input meta description, get article introduction
