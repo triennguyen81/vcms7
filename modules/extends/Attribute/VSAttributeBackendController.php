@@ -288,14 +288,14 @@ class VSAttributeBackendController extends VSControllerBackend
 
         $this->view->addNav($this->lang->t('attribute_group_title', 'Nhóm thuộc tính'), 'attribute/group');
         $this->view->addNav($this->lang->t('attribute_group_edit_title', 'Sửa nhóm thuộc tính') . ' ' . $group->getTitle());
-        $this->view->render('Attribute/form.group', array(
+        $this->view->render('Attribute/form.group', [
             'group'      => $group,
             'groups'     => $group->children(),
             'attributes' => $this->model->getAll(['unlimit' => true]),
             'modules'    => $modelModule->getAll(false),
             'virtuals'   => $modelVirtual->all(),
             'categories' => $categories
-        ));
+        ]);
     }
 
     /**

@@ -154,6 +154,9 @@
 {% if not edit %}
 {% include 'partials/slug.tpl' %}
 {% endif %}
+{% set categoryPrefix = 'attribute_groups_' %}
+{% set data = group %}
+{% include 'Category/checklist.js.tpl' %}
 <script>
 $('#add-child').click(function(){
     var item = $('#children-container .child-item:first').clone();
@@ -194,6 +197,7 @@ $('.module-autosave').on('ifChecked ifUnchecked',function(e){
         notie.alert(3, "Request failed: " + textStatus,3 );
     });
 });
+
 $('.group-autosave').change(function(){
     var url = '{{ MODULE_URL }}updateGroupField';
     $.post(url,{ pk: $(this).data('id'), name: $(this).data('field'), value: $(this).val()})

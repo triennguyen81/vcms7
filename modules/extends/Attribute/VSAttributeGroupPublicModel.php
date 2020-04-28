@@ -35,7 +35,7 @@ class VSAttributeGroupPublicModel extends VSModelPublic
     public function __construct()
     {
         parent::__construct();
-        $this->_entity = VSEntity::getInstance()->load($this, 'VSAttributeGroupEntity');
+        $this->_entity = VSEntity::load($this);
     }
 
     /**
@@ -43,25 +43,28 @@ class VSAttributeGroupPublicModel extends VSModelPublic
      * @param  array  $objects - List of objects.
      * @return array          - List of objects with loaded group.
      */
-    public function loadByObjects($objects = [])
+    public function loadByObjects($objects = []):array
     {
         if (empty($objects)) {
-            return;
+            return [];
         }
 
         $moduleName = VSModule::parseName(current($objects));
-        $sql        = "SELECT g.*, gro." . $this->_objectPrefix . "object_id AS id FROM " . $this->_tableName . " g" .
-        " LEFT JOIN " . $this->_tableObject . " gro" .
-        " ON gro." . $this->_objectPrefix . "group_id=g." . $this->_primaryKey .
-        " WHERE gro." . $this->_objectPrefix . "object_type=" . $this->doQuote($moduleName) .
-        " AND gro." . $this->_objectPrefix . "object_id IN (" . VSString::implode(", ", VSArray::keys($objects)) . ")";
+        $sql        = 'SELECT g.*, gro.' . $this->_objectPrefix . 'object_id AS id FROM ' . $this->_tableName . ' g
+            LEFT JOIN ' . $this->_tableObject . ' gro
+                ON gro.' . $this->_objectPrefix . 'group_id = g.' . $this->_primaryKey .'
+            WHERE gro.' . $this->_objectPrefix . 'object_type = ' . $this->doQuote($moduleName) .'
+                AND gro.' . $this->_objectPrefix . 'object_id IN (' . VSString::implode(', ', VSArray::keys($objects)) . ')';
         $data = $this->query($sql);
+
+        $groups = [];
         foreach ($data as $row) {
-            $group = clone $this->_entity->init($row);
+            $group = $this->parseEntity($row);
             $objects[$row['id']]->setAttributeGroup($group);
+            $groups[$group->getId()] = $group;
         }
 
-        return $objects;
+        return $groups;
     }
 
     /**
@@ -101,78 +104,95 @@ class VSAttributeGroupPublicModel extends VSModelPublic
         return $ids;
     }
 
-    public function getByKeys($keys = [])
+    /**
+     * Get list of groups by specified keys.
+     *
+     * @param array $keys
+     * @return array
+     * @throws VSException
+     */
+    public function getByKeys($keys = []):array
     {
         if (empty($keys) || !is_array($keys)) {
-            throw new VSException(__METHOD__ . " - Keys are empty or not an array");
+            throw new VSException(__METHOD__ . ' - Keys are empty or not an array');
         }
 
-        $sql = "SELECT * FROM " . $this->_tableName .
-        " WHERE " . $this->_fieldPrefix . "key IN (" . VSString::implode(",", $keys, "'%s'") . ")" .
-        " AND " . $this->_fieldPrefix . "status=1";
-        $result = $this->query($sql);
+        $sql = 'SELECT * FROM ' . $this->_tableName .'
+            WHERE ' . $this->_fieldPrefix . 'key IN (' . VSString::implode(',', $keys, '\'%s\'') . ')
+            AND ' . $this->_fieldPrefix . 'status = 1';
+        $data = $this->query($sql);
 
         $groups = [];
-        foreach ($result as $data) {
-            $group                          = clone $this->_entity->init($data);
+        foreach ($data as $row) {
+            $group                          = $this->parseEntity($row);
             $groups[$group->getId()]        = $group;
+            // Assign to keys for later load from cache
             $this->__keys[$group->getKey()] = $group;
         }
-
-        $this->_items += $groups;
 
         return $groups;
     }
 
-    public function getByKey($key = '')
+    /**
+     * Get a group by specified key.
+     *
+     * @param string $key
+     * @return VSAttributeGroupEntity|null
+     */
+    public function getByKey($key = ''):?VSAttributeGroupEntity
     {
         if (empty($key)) {
-            return false;
+            return null;
         }
-
+        // If group already loaded, get from cache
         if (isset($this->__keys[$key])) {
             return $this->__keys[$key];
         }
 
-        $result = $this->first([],
-            array(
+        $data = $this->first([], [
                 $this->_fieldPrefix . 'key'    => $key,
                 $this->_fieldPrefix . 'status' => 1,
-            )
-        );
+        ]);
 
-        if ($result) {
-            $item                          = clone $this->_entity->init($result);
-            $this->__keys[$item->getKey()] = $this->_items[$item->getId()] = $item;
+        if ($data) {
+            $item                          = $this->parseEntity($data);
+            $this->__keys[$item->getKey()] = $item;
+
             return $item;
         }
 
-        return false;
+        return null;
     }
 
-    public function getByModule($object = '')
+    /**
+     * Get all group by specified module.
+     *
+     * @param mixed $object - object to identify module or name of module.
+     * @return array|null
+     */
+    public function getByModule($object = ''):?array
     {
         if (empty($object)) {
-            return false;
+            return null;
         }
 
         $moduleName = VSModule::parseName($object);
 
-        $joinSql = 'SELECT `' . $this->_tableName . '`.* FROM `' . $this->_tableName . '` ' .
-        'LEFT JOIN ' . $this->_tableObject . ' ON ' .
-        $this->_tableName . '.' . $this->_primaryKey . '=' . $this->_tableObject . '.' . $this->_objectPrefix . 'group_id ' .
-        'WHERE ' . $this->_objectPrefix . 'object_type = ? ' .
-        'AND ' . $this->_objectPrefix . 'object_id = 0 ' .
-        'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
+        $sql = 'SELECT g.* FROM ' . $this->_tableName . ' g
+            LEFT JOIN ' . $this->_tableObject . ' go
+                ON g.' . $this->_primaryKey . ' = go.' . $this->_objectPrefix . 'group_id
+            WHERE ' . $this->_objectPrefix . 'object_type = ?
+                AND ' . $this->_objectPrefix . 'object_id = 0
+            ORDER BY ' . $this->_fieldPrefix . 'order DESC, ' . $this->_primaryKey . ' DESC';
 
-        $list = $this->query($joinSql, [$moduleName]);
-        $data = [];
+        $data = $this->query($sql, [$moduleName]);
 
-        foreach ($list as $v) {
-            $item                 = clone $this->_entity->init($v);
-            $data[$item->getId()] = $this->_items[$item->getId()] = $item;
+        $groups = [];
+        foreach ($data as $row) {
+            $item                 = $this->parseEntity($row);
+            $groups[$item->getId()] = $item;
         }
 
-        return $data;
+        return $groups;
     }
 }

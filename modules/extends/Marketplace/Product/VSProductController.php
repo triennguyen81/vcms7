@@ -252,7 +252,11 @@ class VSMarketplaceProductController {
     public function create():void {
         $categoryId = $this->request->vs(3);
 
+        // Loading neccessary model
+        $modelAttribute = VSModel::load('Attribute');
+
         try {
+            // Load selected category
             $modelCategory = VSModel::load('Category');
             $category = $modelCategory->getItem($categoryId);
             // Only allow to create product in last level category
@@ -264,12 +268,20 @@ class VSMarketplaceProductController {
             }
 
             $categories = $modelCategory->getPath($categoryId);
-            $modelAttribute = VSModel::load('Attribute');
+            // Load categories attribute, especially SKU to generate SKU prefix for product
             $modelAttribute->loadByObjects($categories);
         }
         catch(VSException $e) {
             VSAlert::setError($e->message());
             VSRedirect::to('marketplace/product/selectcategory');
+        }
+
+        // Load attribute and group for products with selected category
+        try {
+            $modelAttributeGroup = VSModel::load($modelAttribute, 'Group');
+        }
+        catch(VSException $e) {
+
         }
 
         // View setting

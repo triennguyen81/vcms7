@@ -382,7 +382,7 @@ class VSArticleModel extends VSModelBackend
     public function __construct()
     {
         parent::__construct();
-        $this->_entity = VSEntity::getInstance()->load($this);
+        $this->_entity = VSEntity::load($this);
 
         if(VSModule::checkInstall('Profile')) $this->modelProfile = VSModel::load('Profile');
     }

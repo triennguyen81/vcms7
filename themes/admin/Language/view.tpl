@@ -62,7 +62,7 @@ $('.lang-group').click(function($e) {
 });
 
 $('#choose-language').change(function(){
-    var url = '{{ MODULE_URL }}view{{ langtype }}/' + $(this).val();
+    var url = '{{ MODULE_URL }}view{{ langType }}/' + $(this).val();
     $(location).attr('href',url);
 });
 
