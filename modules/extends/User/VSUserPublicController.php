@@ -305,13 +305,14 @@ class VSUserPublicController extends VSControllerPublic
      */
     public function index()
     {
-        VSUserLoginHandler::check();
+        $user = VSUserLoginHandler::check();
 
         if (empty(VSSetting::s('user_use_index', 1))) {
             // Some site don't use index page and use account page instead
             VSRedirect::to('user/account');
         }
 
+        $this->__verifyEmailCheck($user);
         VSEvent::trigger('user/info');
 
         $this->view->make();
@@ -357,9 +358,9 @@ class VSUserPublicController extends VSControllerPublic
         // Make captcha, just in case login form combined with register
         $captcha = VSCaptcha::create();
 
-        $this->view->make(array(
+        $this->view->make([
             'captcha' => $captcha->imageURL(),
-        ));
+        ]);
     }
 
     /**
@@ -604,29 +605,7 @@ class VSUserPublicController extends VSControllerPublic
          */
         if(VSSetting::s('user_register_require_verify_email',1)) {
             try {
-                // Create token
-                $token = VSString::random(64);
-                $dataVerify = [
-                    'user_id' => $user->getId(),
-                    'email' => $user->getEmail(),
-                    'token' => $token,
-                ];
-
-                $modelVerify = VSModel::load($this->model, 'Verify');
-                $modelVerify->add($dataVerify);
-
-                $mail = VSMail::getInstance();
-                $mail->addTo($user->getEmail(), $user->getName());
-                $mail->setSubject(
-                    '[' . VSSetting::s('global_website_name', 'Viet Solution') . '] ' .
-                    $this->lang->t('user_verify_email_title', 'Xác nhận email')
-                );
-
-                $mail->setMessage($this->view->render('User/verify.email', [
-                    'user' => $user,
-                    'token' => $token,
-                ], false));
-                $mail->send();
+                $this->__sendVerifyEmail($user);
 
                 VSAlert::setWarning(VSString::format(
                     $this->lang->t('user_register_verify_email', 'Bạn cần xác thực email để hoàn tất quá trình đăng ký. Chúng tôi đã gửi email đến <b>%s</b> để xác thực email của bạn.'),
@@ -663,6 +642,55 @@ class VSUserPublicController extends VSControllerPublic
 
         if ($returnURL = VSUserRegisterHandler::get('return')) {
             VSRedirect::to($returnURL);
+        }
+
+        VSRedirect::to(VSRequest::referrer());
+    }
+        
+    private function __sendVerifyEmail(VSUserEntity $user) {
+        // Create token
+        $token = VSString::random(64);
+        $dataVerify = [
+            'user_id' => $user->getId(),
+            'email' => $user->getEmail(),
+            'token' => $token,
+        ];
+
+        $modelVerify = VSModel::load($this->model, 'Verify');
+        $modelVerify->add($dataVerify);
+
+        $mail = VSMail::getInstance();
+        $mail->addTo($user->getEmail(), $user->getName());
+        $mail->setSubject(
+            '[' . VSSetting::s('global_website_name', 'Viet Solution') . '] ' .
+            $this->lang->t('user_verify_email_title', 'Xác nhận email')
+        );
+
+        $mail->setMessage($this->view->render('User/verify.email', [
+            'user' => $user,
+            'token' => $token,
+        ], false));
+
+        $mail->send();
+    } 
+
+    /**
+     * Action to resend verify email
+     *
+     * @return void
+     */
+    public function verifyResend():void {
+        $user = VSUserLoginHandler::check();
+
+        try {
+            $this->__sendVerifyEmail($user);
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('user_verify_email_resend_success', 'Email xác thực gửi đến địa chỉ <b>%s</b> thành công'),
+                $user->getEmail()
+            ));
+        }
+        catch(VSEXception $e) {
+            VSAlert::setError($e->message());
         }
 
         VSRedirect::to(VSRequest::referrer());
