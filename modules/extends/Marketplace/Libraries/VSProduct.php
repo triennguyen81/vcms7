@@ -13,9 +13,9 @@ class VSProduct {
         }
 
         if($hasRandom) {
-            $sku .= '-'.strtoupper(VSString::randomText(6));
+            $sku .= '-'.VSString::randomText(6);
         }
 
-        return $sku;
+        return strtoupper($sku);
     }
 }

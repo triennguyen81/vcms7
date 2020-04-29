@@ -231,9 +231,6 @@ class VSShippingBackendController extends VSProductBackendController
             $this->view->addGlobal('attributes', $modelAttribute->getByGroupId($attributeGroup->getId()));
             $this->view->addGlobal('types', $modelAttribute->getTypes());
             $this->view->addGlobal('attributeValues', $modelAttribute->getObjectValues($shipping));
-            // ddd('go here');
-            // $this->view->addGlobal('listAttributeItems', $attributeItemModel->getIdsByObject($this, $shipping->getId()));
-            // $this->view->addGlobal('listAttributeItemValues', $attributeItemModel->getValuesByObject($this, $shipping->getId()));
             return;
         }
 

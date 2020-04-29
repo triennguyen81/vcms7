@@ -1,6 +1,7 @@
 <?php
 
-class VSMarketplaceProductController {
+class VSMarketplaceProductController
+{
     private static $__instance = null;
 
     /**
@@ -11,16 +12,33 @@ class VSMarketplaceProductController {
     public $model;
     public $view;
 
+    public function postSelectAttributeGroup(): void
+    {
+        VSJson::process(function () {
+            $groupId = $this->request->post('group_id');
+
+            $modelAttribute = VSModel::load('Attribute');
+            $attributes = $modelAttribute->getByGroupId($groupId);
+
+            $result['html'] = $this->view->render('Marketplace/Product/Form/attributes.input', [
+                'attributes' => $attributes,
+            ], false);
+
+            return $result;
+        });
+    }
+
     /**
      * Delete a product
      *
      * @return void
      */
-    public function postDelete() {
-        VSJson::process(function() {
-            // Check login user but throw exception to return to json response 
+    public function postDelete()
+    {
+        VSJson::process(function () {
+            // Check login user but throw exception to return to json response
             VSUserLoginHandler::check('', true);
-            
+
             $productId = $this->request->post('product_id');
 
             $this->model->start();
@@ -36,10 +54,26 @@ class VSMarketplaceProductController {
         });
     }
 
-    public function edit():void {
+    public function postSaveAttributevalue()
+    {
+        VSJson::process(function () {
+            $productId = $this->request->post('product_id');
+            $attributeId = $this->request->post('id');
+            $value = $this->request->post('value');
+
+            $modelAttribute = VSModel::load('Attribute', '', true);
+
+            $modelAttribute->start();
+            $modelAttribute->editValue($attributeId, 'Product', $productId, $value);
+            $modelAttribute->end();
+        });
+    }
+
+    public function edit(): void
+    {
         try {
             $user = VSUserLoginHandler::check();
-            
+
             $modelSeller = VSModel::load('Marketplace');
             $sellerProfile = $modelSeller->loadSellerProfileByUser($user);
 
@@ -49,23 +83,46 @@ class VSMarketplaceProductController {
 
             $product = $this->model->getItem($productId);
 
-            $this->view->removeNavByIndex(1);
-            $this->view->render('Marketplace/Product/form', [
+            $vars = [
                 'returnURL' => VSString::replace($this->request->referrer(), VSURL::base()),
                 'productType' => $product->getType(),
-                'product' => $product
-            ]);
-        }
-        catch(VSException $e) {
+                'product' => $product,
+            ];
+
+            $modelAttribute = VSModel::load('Attribute');
+            $modelAttributeGroup = VSModel::load($modelAttribute, 'AttributeGroup');
+            $modelAttributeItem = VSModel::load($modelAttribute, 'AttributeItem');
+
+            $vars['attributeGroup'] = $attributeGroup = $modelAttributeGroup->getByObject($product);
+            // On adding action, group have been selected
+            if (null !== $attributeGroup) {
+                $attributeGroup->setObject($product);
+                $vars['attributes'] = $modelAttribute->getByGroupId($attributeGroup->getId());
+
+                $modelAttribute->loadByObjects([$product->getId() => $product]);
+            } else {
+                // Load attribute and group for products with selected category
+                try {
+                    $modelAttributeGroup = VSModel::load($modelAttribute, 'Group');
+                    $attributeGroups = $modelAttributeGroup->getByCategory($category);
+
+                    $vars['attributeSets'] = $attributeGroups;
+                } catch (VSException $e) {}
+            }
+
+            $this->view->removeNavByIndex(1);
+            $this->view->render('Marketplace/Product/form', $vars);
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
             VSRedirect::to('marketplace/product/mine');
         }
     }
 
-    public function postGenerateSku():void {
-        require_once VS_EXTEND_PATH.'Marketplace'.DS.'Libraries'.DS.'VSProduct'.PHP_EXT;
-        
-        VSJson::process(function() {
+    public function postGenerateSku(): void
+    {
+        require_once VS_EXTEND_PATH . 'Marketplace' . DS . 'Libraries' . DS . 'VSProduct' . PHP_EXT;
+
+        VSJson::process(function () {
             $title = $this->request->post('title');
             $sku = VSProduct::GenerateSKU($title);
 
@@ -107,28 +164,27 @@ class VSMarketplaceProductController {
         // Loading product, just in case this is edit process
         $modelPath = VSModel::load('Path');
         $product = null;
-        if(!empty($productId)) {
+        if (!empty($productId)) {
             try {
                 $product = $this->model->getItem($productId);
-            }
-            catch(VSException $e) {
+            } catch (VSException $e) {
                 $product = null;
             }
         }
 
         $this->validate->filterRules([
-            'title'            => 'sanitize_string',
-            'sku'              => 'sanitize_string',
-            'slug'             => 'sanitize_string',
-            'title_tag'        => 'sanitize_string',
-            'meta_keyword'     => 'sanitize_string',
+            'title' => 'sanitize_string',
+            'sku' => 'sanitize_string',
+            'slug' => 'sanitize_string',
+            'title_tag' => 'sanitize_string',
+            'meta_keyword' => 'sanitize_string',
             'meta_description' => 'sanitize_string',
-            'status'           => 'sanitize_numbers',
+            'status' => 'sanitize_numbers',
         ]);
 
         $valid = [
             'title' => 'required',
-            'sku'   => 'required',
+            'sku' => 'required',
         ];
 
         $data = $this->validate->run($this->request->post(), $valid, false);
@@ -140,7 +196,7 @@ class VSMarketplaceProductController {
         } else {
             // Check if user input too long SKU
             $data['sku'] = trim($sku);
-            $skuLength   = 50;
+            $skuLength = 50;
             if (strlen($data['sku'] > $skuLength)) {
                 $data['sku'] = substr($data['sku'], 0, $skuLength);
                 VSAlert::setWarning(VSString::format(
@@ -149,22 +205,25 @@ class VSMarketplaceProductController {
                 ));
             }
         }
-        
+
         if (empty($errors)) {
             try {
                 // Converting date
                 $data['special_from'] = empty($data['special_from']) ? date('Y-m-d h:i:s', time()) : VSDateTime::parseInputDate($data['special_from']);
-                $data['special_to']   = empty($data['special_to']) ? date('Y-m-d h:i:s', time()) : VSDateTime::parseInputDate($data['special_to']);
-                
+                $data['special_to'] = empty($data['special_to']) ? date('Y-m-d h:i:s', time()) : VSDateTime::parseInputDate($data['special_to']);
+
                 // Parse image data to file data for file auto add data
-                if(!empty($data['images'])) {
-                    foreach($data['images'] as $fileId) {
-                        if(empty(intval($fileId))) continue;
+                if (!empty($data['images'])) {
+                    foreach ($data['images'] as $fileId) {
+                        if (empty(intval($fileId))) {
+                            continue;
+                        }
+
                         $data['files']['object']['product']['image'][$fileId]['file_id'] = $fileId;
                     }
 
-                     // If user don't choose featured, set the first one
-                    if(empty($data['files']['featured']['product']['image'])) {
+                    // If user don't choose featured, set the first one
+                    if (empty($data['files']['featured']['product']['image'])) {
                         $data['files']['featured']['product']['image'] = VSArray::first($data['images']);
                     }
 
@@ -184,7 +243,7 @@ class VSMarketplaceProductController {
                         $product->getTitle(), $product->getId()
                     ));
                 } else {
-                    
+
                     $updatedProduct = $this->model->edit($productId, $data);
                     // Set real path of product
                     $realPath = $this->request->vs(0) . '/detail/' . $product->getId();
@@ -210,8 +269,10 @@ class VSMarketplaceProductController {
                 $this->model->end();
                 // Redirect to user product main page
                 $returnURL = $this->request->post('return');
-                if(empty($returnURL)) $returnURL = 'marketplace/product/mine';
-                
+                if (empty($returnURL)) {
+                    $returnURL = 'marketplace/product/mine';
+                }
+
                 VSRedirect::to($returnURL);
             } catch (VSException $e) {
                 // Rollback transaction if there is error
@@ -221,46 +282,85 @@ class VSMarketplaceProductController {
         }
 
         if (!empty($errors)) {
+            // Getting pure submited data
+            $data = $this->request->post();
+
+            $vars = [
+                'productType' => VSProductType::CONFIGURABLE,
+                'product' => $this->model->parseInput($data),
+                'returnURL' => $this->request->post('return'),
+            ];
+
             if (null === $product) {
+                $categoryId = VSArray::last($data['product_categories']);
+                $vars['categories'] = $this->__getCategoryPath($categoryId);
+                // Load attribute and group for products with selected category
+                try {
+                    $modelAttributeGroup = VSModel::load($modelAttribute, 'Group');
+                    $vars['attributeSets'] = $modelAttributeGroup->getByCategory($category);
+
+                    $groupSelectedId = empty($data['attribute_group_select']) ? 0 : $data['attribute_group_select'];
+                    // In case add form submited
+                    if ($groupSelectedId) {
+                        // Just make sure the group existed in database
+                        $groupSelected = $modelAttributeGroup->getItem($groupSelectedId);
+                        $attributes = $modelAttribute->getByGroupId($groupSelected->getId());
+
+                        $attributeValues = [];
+                        foreach ($attributes as $attribute) {
+                            if (!isset($data['attribute_' . $attribute->getId()])) {
+                                continue;
+                            }
+
+                            $attributeValues[$attribute->getId()] = $data['attribute_' . $attribute->getId()];
+                        }
+
+                        $vars['attributeGroupSelected'] = $groupSelectedId;
+                        $vars['attributes'] = $attributes;
+                        $vars['attributeValues'] = $attributeValues;
+                    }
+                } catch (VSException $e) {}
+
                 $this->view->addNav($this->lang->t('product_create_title', 'Tạo sản phẩm mới'));
             } else {
                 $this->view->addNav($this->lang->t('product_edit_title', 'Cập nhật sản phẩm'));
             }
 
             VSAlert::setError($errors);
-            $this->view->render('Marketplace/Product/form', [
-                'returnURL' => $this->request->post('return'),
-                'product'      => $this->model->parseInput($this->request->post())
-            ]);
+            $this->view->render('Marketplace/Product/form', $vars);
         }
     }
 
-    public function configuration() {
-        require_once VS_EXTEND_PATH.'Product'.DS.'Configurable'.DS.'VSProductConfigurable'.PHP_EXT;
-        
+    public function configuration()
+    {
+        require_once VS_EXTEND_PATH . 'Product' . DS . 'Configurable' . DS . 'VSProductConfigurable' . PHP_EXT;
+
         return VSProductConfigurable::getInstance($this, $this->model)->process(3);
     }
 
-    public function postConfiguration() {
-        VSJson::process(function() {
+    public function postConfiguration()
+    {
+        VSJson::process(function () {
             $result['html'] = $this->configuration();
-            
+
             return $result;
         });
     }
 
-    public function create():void {
-        $categoryId = $this->request->vs(3);
-
-        // Loading neccessary model
-        $modelAttribute = VSModel::load('Attribute');
-
+    /**
+     * Get category path of selected category.
+     *
+     * @param integer $categoryId
+     * @return array
+     */
+    private function __getCategoryPath($categoryId = 0): array
+    {
         try {
             // Load selected category
             $modelCategory = VSModel::load('Category');
             $category = $modelCategory->getItem($categoryId);
             // Only allow to create product in last level category
-            if(!$category->isLeaf()) {
+            if (!$category->isLeaf()) {
                 throw new VSException(
                     'Danh mục mà bạn chọn không được phép thêm sản phẩm',
                     'marketplace_product_create_category_not_permit'
@@ -269,41 +369,53 @@ class VSMarketplaceProductController {
 
             $categories = $modelCategory->getPath($categoryId);
             // Load categories attribute, especially SKU to generate SKU prefix for product
+            $modelAttribute = VSModel::load('Attribute');
             $modelAttribute->loadByObjects($categories);
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSAlert::setError($e->message());
             VSRedirect::to('marketplace/product/selectcategory');
         }
 
+        return $categories;
+    }
+
+    public function create(): void
+    {
+        $categoryId = $this->request->vs(3);
+        $categories = $this->__getCategoryPath($categoryId);
+
+        $vars = [
+            'productType' => VSProductType::CONFIGURABLE,
+            'categories' => $categories,
+        ];
+
         // Load attribute and group for products with selected category
         try {
+            $category = VSArray::last($categories);
+            $modelAttribute = VSModel::load('Attribute');
             $modelAttributeGroup = VSModel::load($modelAttribute, 'Group');
-        }
-        catch(VSException $e) {
+            $attributeGroups = $modelAttributeGroup->getByCategory($category);
 
-        }
+            $vars['attributeSets'] = $attributeGroups;
+        } catch (VSException $e) {}
 
         // View setting
         $this->view->setTitle($this->lang->t('product_add_title', 'Thêm sản phẩm'));
         $this->view->removeNavByIndex(1);
         $this->view->addNav($this->lang->t('product_nav_mine', 'Sản phẩm của tôi'), 'product/mine');
 
-        $this->view->render('Marketplace/Product/form', [
-            'categories' => $categories,
-            'productType' => VSProductType::CONFIGURABLE
-        ]);
+        $this->view->render('Marketplace/Product/form', $vars);
     }
 
-    public function selectCategory():void {
+    public function selectCategory(): void
+    {
         $categoryId = $this->request->vs(3);
         $modelCategory = VSModel::load('Category');
         $category = null;
-        if(!empty($categoryId)) {
+        if (!empty($categoryId)) {
             try {
                 $category = $modelCategory->getItem($categoryId);
-            }
-            catch(VSException $e) {
+            } catch (VSException $e) {
                 VSAlert::setError(
                     $this->lang->t('marketplace_select_category_not_found', 'Không tìm thấy danh mục mà bạn yêu cầu')
                 );
@@ -312,14 +424,13 @@ class VSMarketplaceProductController {
             }
 
             $categories = $modelCategory->getChildren($categoryId);
-        }
-        else {
+        } else {
             $categories = $modelCategory->getTopLevelOfModule('Product');
         }
-        
+
         $this->view->render('Marketplace/Product/add.selectcategory', [
             'categories' => $categories,
-            'selectedCategory' => $category
+            'selectedCategory' => $category,
         ]);
     }
 
@@ -328,9 +439,10 @@ class VSMarketplaceProductController {
      *
      * @return void
      */
-    public function search():void {
+    public function search(): void
+    {
         $params = VSArray::removeEmpty(VSArray::removeKeys($this->request->get(), ['vs', 'page']));
-        $title  = '';
+        $title = '';
 
         try {
             if (empty($params)) {
@@ -396,11 +508,11 @@ class VSMarketplaceProductController {
         // $modelTag = VSModel::load('Tag');
         // $tags     = $modelTag->getPopular(VSSetting::s(VSRequest::vs(0) . '_public_detail_tags_limit', 20), 'quantity');
 
-        $this->view->render('Marketplace/Product/add.search.result',[
-            'products'  => $products,
-            'keyword'   => $title,
+        $this->view->render('Marketplace/Product/add.search.result', [
+            'products' => $products,
+            'keyword' => $title,
             'totalRows' => $totalRows,
-            'tags'      => $tags,
+            'tags' => $tags,
         ]);
     }
 
@@ -410,7 +522,8 @@ class VSMarketplaceProductController {
      *
      * @return void
      */
-    public function postSearch():void {
+    public function postSearch(): void
+    {
         // Remove empty value
         $params = VSArray::removeEmpty($this->request->post(), true);
         VSRedirect::to('marketplace/product/search?' . VSURL::serialize($params));
@@ -421,12 +534,13 @@ class VSMarketplaceProductController {
      *
      * @return void
      */
-    public function add():void {
+    public function add(): void
+    {
         $modelCategory = VSModel::load('Category');
         $categories = $modelCategory->getTopLevelOfModule('Product');
-        
+
         $this->view->render('Marketplace/Product/add.search.form', [
-            'categories' => $categories
+            'categories' => $categories,
         ]);
     }
 
@@ -444,7 +558,8 @@ class VSMarketplaceProductController {
         return self::$__instance;
     }
 
-    public function __construct(VSControllerPublic $controller) {
+    public function __construct(VSControllerPublic $controller)
+    {
         $this->view = $controller->view;
         $this->model = VSModel::load($controller->model, 'Product');
         $this->request = $controller->request;

@@ -8,15 +8,16 @@
  * @version 1.0
  */
 
+require_once __DIR__ . DS . 'Trait' . DS . 'VSItem' . PHP_EXT;
+
 class VSAttributeItemModel extends VSModelBackend
 {
+    use VSAttributeItemModelTrait;
+
     protected $_tableName   = TABLE_PREFIX . 'attribute_items';
     protected $_primaryKey  = 'attribute_items_id';
     protected $_fieldPrefix = 'attribute_items_';
-
-    protected $_objectTableName   = TABLE_PREFIX . 'attributes_items_objects';
-    protected $_objectFieldPrefix = 'attributes_items_objects_';
-
+    
     public function __construct()
     {
         parent::__construct();
@@ -92,30 +93,6 @@ class VSAttributeItemModel extends VSModelBackend
     }
 
     /**
-     * Load item for list of attributes.
-     * @param  array  $attributes - List of attributes.
-     * @return boolean
-     */
-    public function loadByAttributes($attributes = [])
-    {
-        if (empty($attributes)) {
-            return false;
-        }
-
-        $sql = 'SELECT * FROM ' . $this->_tableName . '
-            WHERE ' . $this->_fieldPrefix . 'attribute_id IN(' . VSString::implode(',', VSArray::keys($attributes)) . ')
-            ORDER BY ' . $this->_fieldPrefix . 'order DESC';
-
-        $data = $this->query($sql);
-        foreach ($data as $row) {
-            $item = $this->parseEntity($row);
-            $attributes[$item->getAttributeId()]->addItem($item);
-        }
-
-        return true;
-    }
-
-    /**
      * get list item by attribute id
      * @param  integer $attributeId attribute id
      * @return array                return array of item entity
@@ -135,103 +112,6 @@ class VSAttributeItemModel extends VSModelBackend
         $items = $this->parseEntities($data);
 
         return $items;
-    }
-
-    public function getIdsByObject($object = '', $objectId = 0)
-    {
-        if (empty($object) || empty($objectId)) {
-            VSDebug::logError('Get attribute item ids by object error: object or objectId is empty.');
-            return;
-        }
-
-        // Identify class name
-        if (is_object($object)) {
-            $className = get_class($object);
-        } else {
-            $className = $object;
-        }
-
-        $moduleName = VSModule::parse($className);
-        $objectId   = intval($objectId);
-
-        $joinSql = 'SELECT ' . $this->_objectFieldPrefix . 'item_id FROM `' . $this->_objectTableName . '` ' .
-        'WHERE ' . $this->_objectFieldPrefix . 'object_type = ? ' .
-        'AND ' . $this->_objectFieldPrefix . 'object_id = ? ';
-
-        $list = $this->query($joinSql, [$moduleName, $objectId]);
-        $data = [];
-
-        foreach ($list as $k => $v) {
-            $data[] = $v[$this->_objectFieldPrefix . 'item_id'];
-        }
-
-        return $data;
-    }
-
-    public function getValuesByObject($object = '', $objectId = 0)
-    {
-        if (empty($object) || empty($objectId)) {
-            VSDebug::logError('Get attribute item values by object error: object or objectId is empty.');
-            return;
-        }
-
-        // Identify class name
-        if (is_object($object)) {
-            $className = get_class($object);
-        } else {
-            $className = $object;
-        }
-
-        $moduleName = VSModule::parse($className);
-        $objectId   = intval($objectId);
-
-        $joinSql = 'SELECT ' . $this->_objectFieldPrefix . 'item_id,' . $this->_objectFieldPrefix . 'value FROM `' . $this->_objectTableName . '` ' .
-        'WHERE ' . $this->_objectFieldPrefix . 'object_type = ? ' .
-        'AND ' . $this->_objectFieldPrefix . 'object_id = ? ';
-
-        $list = $this->query($joinSql, [$moduleName, $objectId]);
-        $data = [];
-
-        foreach ($list as $k => $v) {
-            $data[$v[$this->_objectFieldPrefix . 'item_id']] = $v[$this->_objectFieldPrefix . 'value'];
-        }
-
-        return $data;
-    }
-
-    public function getObjectIdByIds($object = '', $items = [])
-    {
-        if (empty($object) || empty($items)) {
-            return [];
-        }
-
-        // Identify class name
-        if (is_object($object)) {
-            $className = get_class($object);
-        } else {
-            $className = $object;
-        }
-
-        $moduleName = VSModule::parse($className);
-        $arrBind    = [];
-        foreach ($items as $v) {
-            $arrBind[] = '?';
-        }
-        array_unshift($items, $moduleName);
-
-        $sql = 'SELECT `' . $this->_objectFieldPrefix . 'object_id` ' .
-        'FROM `' . $this->_objectTableName . '` ' .
-        'WHERE ' . $this->_objectFieldPrefix . 'object_type = ? ' .
-        'AND ' . $this->_objectFieldPrefix . 'item_id IN (' . implode(',', VSArray::parseInt( $arrBind)) . ')';
-
-        $list = $this->query($sql, $items);
-        $data = [];
-
-        foreach ($list as $k => $v) {
-            $data[] = $v[$this->_objectFieldPrefix . 'object_id'];
-        }
-
-        return $data;
     }
 
     /**
@@ -315,77 +195,6 @@ class VSAttributeItemModel extends VSModelBackend
                 );
             }
         }
-    }
-
-    /**
-     * add data object link to attribute items
-     * @param string|object  $object         object link to attribute items
-     * @param integer $objectId       object id
-     * @param array   $listItems      array of attribute items id
-     * @param array   $listItemValues array of atrribute item values
-     * @return boolean|string return true if add success, otherwise empty string
-     */
-    public function addDataObject($object = '', $objectId = 0, $listItems = [], $listItemValues = [])
-    {
-        if (empty($object) || empty($objectId)) {
-            VSDebug::logError('Add attribute items object error: object or objectId is empty.');
-            return;
-        }
-
-        // Identify class name
-        if (is_object($object)) {
-            $className = get_class($object);
-        } else {
-            $className = $object;
-        }
-
-        $moduleName = VSModule::parse($className);
-        $objectId   = intval($objectId);
-
-        // Beginning transaction
-        $this->start();
-
-        // First deleting current relationship
-        $deleteSql = 'DELETE FROM `' . $this->_objectTableName . '` WHERE ' .
-        $this->_objectFieldPrefix . 'object_type = ? AND ' . $this->_objectFieldPrefix . 'object_id= ?';
-
-        $result = $this->query($deleteSql, [$moduleName, $objectId]);
-        if ($result === false) {
-            $this->back();
-            VSDebug::logError('Add attribute items object: delete current relationship error. SQL: ' . $deleteSql);
-            return;
-        }
-
-        if (!empty($listItems)) {
-            // Start building mass insert query
-            $data = array(
-                $this->_objectFieldPrefix . 'object_type' => $moduleName,
-                $this->_objectFieldPrefix . 'object_id'   => $objectId,
-            );
-            $arrValues = $arrBind = [];
-            foreach ($listItems as $itemId) {
-                $data[$this->_objectFieldPrefix . 'item_id'] = intval($itemId);
-                $data[$this->_objectFieldPrefix . 'value']   = isset($listItemValues[$itemId]) ? $listItemValues[$itemId] : '';
-
-                $arrValues = array_merge(array_values($data), $arrValues);
-                $arrBind[] = '(?,?,?,?)';
-            }
-
-            $insertSql = 'INSERT INTO `' . $this->_objectTableName . '` ' .
-            '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
-            ' VALUES ' . implode(',', $arrBind);
-            // ddd($listProductIds, $data, $arrValues, $arrBind, $insertSql);
-            $result = $this->query($insertSql, $arrValues);
-            if ($result === false) {
-                $this->back();
-                VSDebug::logError('Add attribute items object: insert into sql error. SQL: ' . $insertSql);
-                return;
-            }
-        }
-
-        $this->end();
-
-        return true;
     }
 
     public function updateTitle($itemId, $title)

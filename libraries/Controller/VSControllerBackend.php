@@ -183,7 +183,7 @@ class VSControllerBackend extends VSController
                 $groupSelected = $modelAttributeGroup->getItem($groupSelectedId);
                 $attributes    = $modelAttribute->getByGroupId($groupSelected->getId());
 
-                $attributeValues = array();
+                $attributeValues = [];
                 foreach ($attributes as $attribute) {
                     if (!isset($data['attribute_' . $attribute->getId()])) {
                         continue;
@@ -207,13 +207,14 @@ class VSControllerBackend extends VSController
             return;
         }
 
-        if ($this->request->vs(0) === 'category') {
+        // Category use its own init, or attribute won't need this process
+        if (in_array($this->request->vs(0), ['category','attribute'])) {
             return;
         }
 
         $modelAttribute      = VSModel::load('Attribute');
         $modelAttributeGroup = VSModel::load($modelAttribute, 'AttributeGroup');
-        $attributeItemModel  = VSModel::load($modelAttribute, 'AttributeItem');
+        $modelAttributeItem  = VSModel::load($modelAttribute, 'AttributeItem');
 
         $attributeGroup = $modelAttributeGroup->getByObject($item);
         

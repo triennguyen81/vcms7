@@ -27,21 +27,6 @@ trait VSAttributeModelTrait
     protected $_tableGroupObject       = TABLE_PREFIX . 'attribute_groups_objects';
     protected $_groupObjectPrefix = 'attribute_groups_objects_';
 
-    public $typeText       = 1;
-    public $typeNumber       = 2;
-    public $typeTextarea   = 5;
-    public $typeRte        = 10;
-    public $typeBoolean    = 15;
-    public $typeDate = 16;
-    public $typeDateTime = 17;
-    public $typeTime = 18;
-    public $typeList       = 20;
-    public $typeColor      = 25;
-    public $typeImageLabel = 30;
-    public $typeImage      = 35;
-    public $typeDoc        = 45;
-    public $typeVideo      = 50;
-
     /**
      * Load attributes and theirs value for list of objects.
      * @param  array  $objects - List of VSEntity objects.
@@ -53,7 +38,7 @@ trait VSAttributeModelTrait
             return;
         }
 
-        $moduleName = VSModule::parseName(current($objects));
+        $moduleName = VSArray::first($objects)->getModuleName();
         $objectIds  = VSArray::keys($objects);
 
         // If attributes of object type not loaded. Load it.

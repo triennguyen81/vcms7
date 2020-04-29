@@ -8,17 +8,16 @@
  * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
+
+require_once __DIR__ . DS . 'Trait' . DS . 'VSGroup' . PHP_EXT;
+
 class VSAttributeGroupModel extends VSModelBackend
 {
+    use VSAttributeGroupModelTrait;
+
     protected $_tableName   = TABLE_PREFIX . 'attribute_groups';
     protected $_primaryKey  = 'attribute_groups_id';
     protected $_fieldPrefix = 'attribute_groups_';
-
-    protected $_tableAttributeGroup  = TABLE_PREFIX . 'attributes_groups';
-    protected $_attributeGroupPrefix = 'attributes_groups_';
-
-    protected $_tableObject  = TABLE_PREFIX . 'attribute_groups_objects';
-    protected $_prefixObject = 'attribute_groups_objects_';
 
     protected $_useCategory = true;
 
@@ -77,24 +76,30 @@ class VSAttributeGroupModel extends VSModelBackend
 
     /**
      * Load all groups that an attribute belong to.
-     * @param  VSAttributeEntity $attribute - Attribute.
-     * @return [type]               [description]
-     * @author BabyWolf (Tony Nguyen)
+     *
+     * @param VSAttributeEntity $attribute
+     * @return array|null
      */
-    public function loadByAttribute(VSAttributeEntity $attribute)
+    public function loadByAttribute(VSAttributeEntity $attribute):?array
     {
         // Loading group
-        $sql = 'SELECT g.* FROM ' . $this->_tableAttributeGroup . ' ag ' .
-        'LEFT JOIN ' . $this->_tableName . ' g ' .
-        'ON g.' . $this->_fieldPrefix . 'id=ag.' . $this->_attributeGroupPrefix . 'group_id ' .
-        'WHERE ag.' . $this->_attributeGroupPrefix . 'attribute_id = ' . intval($attribute->getId());
-        $result = $this->query($sql);
+        $sql = 'SELECT g.* FROM ' . $this->_tableAttributeGroup . ' ag
+            LEFT JOIN ' . $this->_tableName . ' g
+            ON g.' . $this->_fieldPrefix . 'id = ag.' . $this->_prefixAttributeGroup . 'group_id
+            WHERE ag.' . $this->_prefixAttributeGroup . 'attribute_id = ' . intval($attribute->getId());
+        $data = $this->query($sql);
 
-        foreach ($result as $data) {
-            $attribute->addParent($this->parseEntity($data));
+        if(empty($data)) return null;
+
+        $groups = [];
+        foreach ($data as $row) {
+            $group = $this->parseEntity($row);
+            $attribute->addParent($group);
+
+            $groups[$group->getId()] = $group;
         }
 
-        return $attribute;
+        return $groups;
     }
 
     /**
@@ -250,48 +255,6 @@ class VSAttributeGroupModel extends VSModelBackend
     }
 
     /**
-     * Get a group by specified object.
-     * @param  string  $object   - Object type.
-     * @param  integer $objectId - Id of object.
-     * @return VSEntity            - Group of object.
-     */
-    public function getByObject($object = null, $objectId = 0)
-    {
-        if (empty($object)) {
-            return false;
-        }
-
-        if (empty($objectId) && $object instanceof VSEntity) {
-            $objectId = $object->getId();
-        }
-
-        if (empty($objectId)) {
-            return false;
-        }
-
-        $moduleName = VSModule::parseName($object);
-        $objectId   = intval($objectId);
-
-        if (isset($this->__objects[$moduleName][$objectId])) {
-            return $this->__objects[$moduleName][$objectId];
-        }
-
-        $result = $this->get([$this->_prefixObject . 'group_id'], [
-                $this->_prefixObject . 'object_type' => $moduleName,
-                $this->_prefixObject . 'object_id'   => $objectId,
-            ],'LIMIT 1', $this->_tableObject
-        );
-
-        if (isset($result[0][$this->_prefixObject . 'group_id'])) {
-            $item                                    = $this->getItem($result[0][$this->_prefixObject . 'group_id']);
-            $this->__objects[$moduleName][$objectId] = $item;
-            return $item;
-        }
-
-        return false;
-    }
-
-    /**
      * Get list of modules' classes by a group id.
      * @param  integer $groupId - Group id.
      * @return array           - List of module classes.
@@ -353,12 +316,12 @@ class VSAttributeGroupModel extends VSModelBackend
 
         $groupId = intval($groupId);
         $data    = array(
-            $this->_attributeGroupPrefix . 'group_id' => $groupId,
+            $this->_prefixAttributeGroup . 'group_id' => $groupId,
         );
 
         $arrValues = $arrBind = [];
         foreach ($attributeIds as $id) {
-            $data[$this->_attributeGroupPrefix . 'attribute_id'] = intval($id);
+            $data[$this->_prefixAttributeGroup . 'attribute_id'] = intval($id);
 
             $arrValues = VSArray::merge(VSArray::values($data), $arrValues);
             $arrBind[] = '(?,?)';

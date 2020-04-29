@@ -8,16 +8,20 @@
  * @version 1.0
  */
 
+require_once __DIR__ . DS . 'Trait' . DS . 'VSItem' . PHP_EXT;
+
 class VSAttributeItemPublicModel extends VSModelPublic
 {
+    use VSAttributeItemModelTrait;
+
     protected $_tableName   = TABLE_PREFIX . 'attribute_items';
     protected $_primaryKey  = 'attribute_items_id';
     protected $_fieldPrefix = 'attribute_items_';
-
+    
     public function __construct()
     {
         parent::__construct();
-        $this->_entity = VSEntity::getInstance()->load($this, 'VSAttributeItemEntity');
+        $this->_entity = VSEntity::load($this);
     }
 
     /**
@@ -111,30 +115,6 @@ class VSAttributeItemPublicModel extends VSModelPublic
         $this->_items += $items;
 
         return $items;
-    }
-
-    /**
-     * Load attribute items to list of attributes.
-     * @param  array  $attributes - List of attributes.
-     * @return array - List of VSAttributeEntity with loaded items.
-     */
-    public function loadByAttributes($attributes = [])
-    {
-        if (empty($attributes)) {
-            return;
-        }
-
-        $sql = "SELECT * FROM " . $this->_tableName .
-        " WHERE " . $this->_fieldPrefix . "attribute_id IN (" . VSString::implode(",", VSArray::keys($attributes)) . ")" .
-        " ORDER BY " . $this->_fieldPrefix . "order DESC";
-        $data = $this->query($sql);
-
-        foreach ($data as $row) {
-            $item = clone $this->_entity->init($row);
-            $attributes[$item->getAttributeId()]->addItem($item);
-        }
-
-        return $attributes;
     }
 
     /**

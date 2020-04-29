@@ -193,14 +193,21 @@ class VSAttributePublicModel extends VSModelPublic
             return [];
         }
 
-        $joinSql = 'SELECT `' . $this->_tableName . '`.* FROM `' . $this->_tableName . '` ' .
-        'LEFT JOIN ' . $this->_tableAttributeGroup . ' ON ' . $this->_tableName . '.' . $this->_primaryKey . '=' . $this->_tableAttributeGroup . '.' . $this->_attributeGroupPrefix . 'attribute_id ' .
-        'WHERE ' . $this->_attributeGroupPrefix . 'group_id = ' . intval($groupId) . ' ' .
-        'AND `' . $this->_tableName . '`.`' . $this->_fieldPrefix . 'status`=1';
+        $sql = 'SELECT a.* FROM ' . $this->_tableName . ' a
+            LEFT JOIN ' . $this->_tableAttributeGroup . ' ag
+                ON a.' . $this->_primaryKey . ' = ag.' . $this->_attributeGroupPrefix . 'attribute_id
+            WHERE ' . $this->_attributeGroupPrefix . 'group_id = ' . intval($groupId) . '
+                AND a.' . $this->_fieldPrefix . 'status = 1';
 
-        $list = $this->query($joinSql);
+        $data = $this->query($sql);
 
-        return $this->parseEntities($list);
+        $attributes = $this->parseEntities($data);
+
+        if (!isset($filters['load_item']) || $filters['load_item'] !== false) {
+            $this->modelItem->loadByAttributes($attributes);
+        }
+
+        return $attributes;
     }
 
     // /**

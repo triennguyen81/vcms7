@@ -166,7 +166,6 @@ class VSAttributeBackendController extends VSControllerBackend
             $objectId   = $this->request->post('objectId');
             $id         = $this->request->post('id');
             $value      = $this->request->post('value');
-            $result     = ['status' => true, 'message' => '', 'model' => $this->model];
 
             $this->model->start();
             $this->model->editValue($id, $objectType, $objectId, $value);

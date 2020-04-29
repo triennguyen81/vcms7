@@ -719,9 +719,6 @@ class VSProductBackendController extends VSControllerBackend
             $this->view->addGlobal('attributes', $modelAttribute->getByGroupId($attributeGroup->getId()));
             $this->view->addGlobal('types', $modelAttribute->getTypes());
             $this->view->addGlobal('attributeValues', $modelAttribute->getObjectValues($product));
-            // ddd('go here');
-            // $this->view->addGlobal('listAttributeItems', $attributeItemModel->getIdsByObject($this, $product->getId()));
-            // $this->view->addGlobal('listAttributeItemValues', $attributeItemModel->getValuesByObject($this, $product->getId()));
             return;
         }
     }
@@ -810,9 +807,6 @@ class VSProductBackendController extends VSControllerBackend
             $this->view->addGlobal('attributes', $modelAttribute->getByGroupId($attributeGroup->getId()));
             $this->view->addGlobal('types', $modelAttribute->getTypes());
             $this->view->addGlobal('attributeValues', $modelAttribute->getObjectValues($product));
-            // ddd('go here');
-            // $this->view->addGlobal('listAttributeItems', $attributeItemModel->getIdsByObject($this, $product->getId()));
-            // $this->view->addGlobal('listAttributeItemValues', $attributeItemModel->getValuesByObject($this, $product->getId()));
             return;
         }
 

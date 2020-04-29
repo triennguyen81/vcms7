@@ -145,7 +145,7 @@ class VSModelBackend extends VSModel
             $modelFile = VSModel::load('File');
             $modelFile->addData($entity, $data['files']);
         }
-
+        
         $this->__saveAttribute($itemId, $data);
         // Cache added item
         $this->_items[$itemId] = $entity;
@@ -165,8 +165,8 @@ class VSModelBackend extends VSModel
 
         $attributeGroupId    = $data['attribute_group_select'];
         $modelAttribute      = VSModel::load('Attribute', '', true);
-        $modelAttributeGroup = VSModel::load($modelAttribute, 'AttributeGroup', true);
-        $modelAttributeItem  = VSModel::load($modelAttribute, 'AttributeItem');
+        $modelAttributeGroup = VSModel::load($modelAttribute, 'Group', true);
+        $modelAttributeItem  = VSModel::load($modelAttribute, 'Item');
 
         // Link product to group
         $modelAttributeGroup->addObject($attributeGroupId, $item);

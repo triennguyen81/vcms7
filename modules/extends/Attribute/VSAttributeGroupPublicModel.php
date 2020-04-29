@@ -8,8 +8,13 @@
  * @copyright 2004-2018 VCMS Group
  * @version 1.0
  */
+
+require_once __DIR__ . DS . 'Trait' . DS . 'VSGroup' . PHP_EXT;
+
 class VSAttributeGroupPublicModel extends VSModelPublic
 {
+    use VSAttributeGroupModelTrait;
+    
     protected $_tableName   = TABLE_PREFIX . 'attribute_groups';
     protected $_primaryKey  = 'attribute_groups_id';
     protected $_fieldPrefix = 'attribute_groups_';
@@ -36,6 +41,32 @@ class VSAttributeGroupPublicModel extends VSModelPublic
     {
         parent::__construct();
         $this->_entity = VSEntity::load($this);
+    }
+    
+    /**
+     * Get attribute groups by specified category.
+     *
+     * @param VSCategoryEntity $category
+     * @return array|null
+     */
+    public function getByCategory(VSCategoryEntity $category):?array {
+        $modelCategory = VSModel::load('Category');
+        $modelCategoryObject = VSModel::load($modelCategory, 'Object');
+
+        $prefixCategoryObject = 'categories_objects_';
+        $data = $modelCategoryObject->get([], [
+            $prefixCategoryObject.'object_type' => 'AttributeGroup',
+            $prefixCategoryObject.'category_id' => $category->getId()
+        ]);
+
+        if(empty($data)) return [];
+        
+        $groupIds = [];
+        foreach($data as $row) {
+            $groupIds[] = $row[$prefixCategoryObject.'object_id'];
+        }
+        
+        return $this->getByIds($groupIds);
     }
 
     /**
