@@ -13,6 +13,12 @@ class VSAttribute
     private $__entity = null;
     private $__value  = null;
 
+    /**
+     * When treat attribute as string it will auto display value.
+     * @see value function.
+     *
+     * @return string
+     */
     public function __toString()
     {
         if (!VSString::valid($this->value())) {
@@ -22,10 +28,15 @@ class VSAttribute
         return $this->value();
     }
 
-    public function itemId()
+    /**
+     * Get item id of an attribute.
+     *
+     * @return integer|null
+     */
+    public function itemId():?integer
     {
         if (!$this->__entity->hasItems()) {
-            return false;
+            return null;
         }
 
         return $this->__value;

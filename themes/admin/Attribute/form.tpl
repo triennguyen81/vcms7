@@ -76,6 +76,11 @@
                             </option>
                         </select>
                     </div>
+                    <div class="form-group">
+                        <label for="attribute_suffix">{% lang attribute_suffix = 'Hậu tố' %}</label>
+                        <input type="text" class="form-control" name="suffix" placeholder="Nhập vào hậu tố" value="{{ attribute.getSuffix }}" />
+                        <p class="help-block">{% lang attribute_suffix_help = 'Hiển thị sau giá trị thuộc tính. Ví dụ: hours, kg...' %}</p>
+                    </div>
                 </div>
                 <div class="col-md-6">
                     <div class="form-group">
@@ -88,7 +93,7 @@
                         <textarea rows="3" class="form-control" name="intro">{{ attribute.getIntro }}</textarea>
                     </div>
                     <div class="row">
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <div class="form-group">
                                 <label>{% lang adminmenu_status = 'Trạng thái' %}</label>
                                 <div class="radio">
@@ -103,7 +108,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <div class="form-group">
                                 <label>{% lang attribute_apply_filter = 'Đưa vào bộ lọc' %}?</label>
                                 <div class="radio">
@@ -116,6 +121,22 @@
                                         <input id="no-filter" type="radio" name="apply_filter" value="0"{{ attribute.getApplyFilter is defined and attribute.getApplyFilter == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_no = 'Không' %}
                                     </label>
                                 </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>{% lang attribute_hidden = 'Thuộc tính ẩn' %}?</label>
+                                <div class="radio">
+                                    <label class="no-padding">
+                                        <input id="display" type="radio" name="hidden" value="1"{{ attribute.getHidden is defined and attribute.getHidden == 1? 'checked="checked"' }} class="minimal" /> {% lang global_yes = 'Có' %}
+                                    </label>
+                                </div>
+                                <div class="radio">
+                                    <label class="no-padding">
+                                        <input id="hidden" type="radio" name="hidden" value="0"{{ attribute.getHidden is not defined or attribute.getHidden == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_no = 'Không' %}
+                                    </label>
+                                </div>
+                                <p class="help-block">Loại thuộc tính chỉ dùng để xử lý ngầm.</p>
                             </div>
                         </div>
                     </div>
