@@ -9,8 +9,6 @@
  * @version 1.0
  */
 require_once __DIR__ . DS . 'Trait' . DS . 'VSModel.php';
-require_once 'VSAttribute.php';
-require_once 'VSAttributeType.php';
 
 class VSAttributePublicModel extends VSModelPublic
 {
@@ -59,8 +57,8 @@ class VSAttributePublicModel extends VSModelPublic
 
         $sql = "SELECT a.* FROM " . $this->_tableName . " a " .
         "WHERE " . $this->_primaryKey . " IN (" .
-        "SELECT DISTINCT(" . $this->_objectPrefix . "attribute_id) FROM " . $this->_tableObject .
-        " WHERE " . $this->_objectPrefix . "object_type=?)";
+        "SELECT DISTINCT(" . $this->_prefixObject . "attribute_id) FROM " . $this->_tableObject .
+        " WHERE " . $this->_prefixObject . "object_type=?)";
         $data = $this->query($sql, [$moduleName]);
 
         $attributes = $this->parseEntities($data);
@@ -84,10 +82,10 @@ class VSAttributePublicModel extends VSModelPublic
     //     }
     //
     //     $groupId = intval($groupId);
-    //     $sql = "SELECT ao.".$this->_groupObjectPrefix."object_id as id FROM ".$this->_tableGroupObject." go ".
-    //         "LEFT JOIN ".$this->_tableObject." ao ON ao.".$this->_objectPrefix."object_id=go.".$this->_groupObjectPrefix."object_id ".
-    //         "WHERE go.".$this->_groupObjectPrefix."group_id=".intval($groupId)." ".
-    //         "AND ao.".$this->_objectPrefix."value=".$this->doQuote($value);
+    //     $sql = "SELECT ao.".$this->_prefixGroupObject."object_id as id FROM ".$this->_tableGroupObject." go ".
+    //         "LEFT JOIN ".$this->_tableObject." ao ON ao.".$this->_prefixObject."object_id=go.".$this->_prefixGroupObject."object_id ".
+    //         "WHERE go.".$this->_prefixGroupObject."group_id=".intval($groupId)." ".
+    //         "AND ao.".$this->_prefixObject."value=".$this->doQuote($value);
     //
     //     $data = $this->getPagingByCustomSQL($sql, $limit);
     //
@@ -115,170 +113,29 @@ class VSAttributePublicModel extends VSModelPublic
         $limit      = intval($limit);
         $moduleName = VSModule::parseName($object);
         $conditions = array(
-            $this->_objectPrefix . 'attribute_id' => $attributeId,
-            $this->_objectPrefix . 'object_type'  => $moduleName,
+            $this->_prefixObject . 'attribute_id' => $attributeId,
+            $this->_prefixObject . 'object_type'  => $moduleName,
         );
 
         if (!empty($value)) {
-            $conditions[$this->_objectPrefix . 'value'] = $value;
+            $conditions[$this->_prefixObject . 'value'] = $value;
         }
 
         $data = $this->getPaging(array(
-            'columns'  => [$this->_objectPrefix . 'object_id'],
+            'columns'  => [$this->_prefixObject . 'object_id'],
             'where'    => $conditions,
-            'order'    => $this->_objectPrefix . "object_id DESC",
+            'order'    => $this->_prefixObject . "object_id DESC",
             'table'    => $this->_tableObject,
             'pagesize' => $limit,
         ));
 
         $ids = [];
         foreach ($data as $row) {
-            $ids[] = $row[$this->_objectPrefix . 'object_id'];
+            $ids[] = $row[$this->_prefixObject . 'object_id'];
         }
 
         return $ids;
     }
-
-    // /**
-    //  * Get list ids with specified object type.
-    //  * @param  mixed $object - Instance of object or string of object type.
-    //  * @return array         - List of ids.
-    //  */
-    // public function getObjectIdsByItemValue($object = '', $attributeId = "", $itemValue = "", $limit = 12)
-    // {
-    //     if (empty($object) || empty($attributeId) || empty($itemValue)) {
-    //         throw new VSException(__METHOD__ . " - Object, attribute id or item value is empty");
-    //     }
-    //
-    //     $moduleName = VSModule::parseName($object);
-    //     $attributeId = intval($attributeId);
-    //
-    //     $sql = "SELECT ao.".$this->_objectPrefix."object_id as id FROM " . $this->_tableObject ." ao ";
-    //     $condition = "";
-    //     if($groupIds = $this->__filters['attribute_groups']) {
-    //         $sql .= "LEFT JOIN ".$this->_tableGroupObject." gr ".
-    //             "ON gr.".$this->_groupObjectPrefix."object_id=ao.".$this->_objectPrefix."object_id ";
-    //         $condition = " AND ".$this->_groupObjectPrefix."group_id IN (".VSString::implode(",",$groupIds).")";
-    //         unset($this->__filters['attribute_groups']);
-    //     }
-    //
-    //     $sql .= "WHERE ao." . $this->_objectPrefix . "attribute_id=".$attributeId." ".
-    //         "AND ao." . $this->_objectPrefix . "object_type=" . $this->doQuote($moduleName)." ".
-    //         "AND ao.".$this->_objectPrefix."value=".$this->doQuote($itemValue).$subCondition;
-    //
-    //     $data = $this->getPagingByCustomSQL($sql,$limit);
-    //
-    //     $ids = [];
-    //     foreach ($data as $row) {
-    //         $ids[] = $row['id'];
-    //         // $attributeId = $row[$this->_objectPrefix.'attribute_id'];
-    //         // $key = $attributes[$attributeId]->getKey();
-    //         //
-    //         // $ids[] = $id;
-    //         // $this->__attributes[$moduleName][$id][$key] = $row[$this->_objectPrefix.'value'];
-    //     }
-    //
-    //     return $ids;
-    // }
-
-    /**
-     * get attribute by group attribute id
-     * @param  integer $groupId group attribute id
-     * @return array             return array object attribute entity, empty array if group attribute id empty
-     */
-    public function getByGroupId($groupId = 0)
-    {
-        if (empty($groupId)) {
-            VSDebug::logError('Get attributes by group id error: group id is empty');
-            return [];
-        }
-
-        $sql = 'SELECT a.* FROM ' . $this->_tableName . ' a
-            LEFT JOIN ' . $this->_tableAttributeGroup . ' ag
-                ON a.' . $this->_primaryKey . ' = ag.' . $this->_attributeGroupPrefix . 'attribute_id
-            WHERE ' . $this->_attributeGroupPrefix . 'group_id = ' . intval($groupId) . '
-                AND a.' . $this->_fieldPrefix . 'status = 1';
-
-        $data = $this->query($sql);
-
-        $attributes = $this->parseEntities($data);
-
-        if (!isset($filters['load_item']) || $filters['load_item'] !== false) {
-            $this->modelItem->loadByAttributes($attributes);
-        }
-
-        return $attributes;
-    }
-
-    // /**
-    //  * Get list of object id by specific values of an attribute.
-    //  * @param  mixed  $object - String of object name or instance of object.
-    //  * @param  integer $id     - Attribute id.
-    //  * @param  array   $values - List of values.
-    //  * @return array          - List of id.
-    //  */
-    // public function getObjectIdsByValue($object = null, $id = 0, $values = [], $limit = 12)
-    // {
-    //     if (empty($object) || empty($id) || empty($values)) {
-    //         throw new VSException(
-    //             "Không xác định được loại đối tượng và id thuộc tính để truy xuất id đối tượng",
-    //             'attribute_objectids_object_id_empty'
-    //         );
-    //     }
-    //
-    //     $moduleName = VSModule::parseName($object);
-    //     $sql = "SELECT ".$this->_objectPrefix."object_id AS id FROM ".$this->_tableObject.
-    //         " WHERE ".$this->_objectPrefix."object_type=".$this->doQuote($moduleName).
-    //         " AND ".$this->_objectPrefix."attribute_id=".intval($id).
-    //         " AND ".$this->_objectPrefix."value IN (".VSString::implode(",",$values,"'%s'").")";
-    //
-    //     if(empty($limit)) $limit = intval(VSSetting::s('attribute_object_limit',12));
-    //     $data = $this->getPagingByCustomSQL($sql,$limit);
-    //
-    //     $ids = [];
-    //     foreach ($data as $row) {
-    //         $ids[] = $row['id'];
-    //     }
-    //
-    //     return $ids;
-    // }
-
-    // /**
-    //  * get values of object link to attribute by object and object id
-    //  * @param  string|object  $object   string name of object or instance of object
-    //  * @param  integer        $objectId object id
-    //  * @return array                    return array of list values with keys are attribute id
-    //  */
-    // public function getValuesByObject($object = '', $objectId = 0)
-    // {
-    //     if (empty($object) || empty($objectId)) {
-    //         VSDebug::logError('Get attribute values by object error: object or objectId is empty.');
-    //         return;
-    //     }
-    //
-    //     // Identify class name
-    //     if (is_object($object)) {
-    //         $className = get_class($object);
-    //     } else {
-    //         $className = $object;
-    //     }
-    //
-    //     $moduleName = VSModule::parse($className);
-    //     $objectId   = intval($objectId);
-    //
-    //     $joinSql = 'SELECT `' . $this->_tableValueObject . '`.* FROM `' . $this->_tableValueObject . '` ' .
-    //     'WHERE ' . $this->_objectPrefix . 'object_type = ? ' .
-    //     'AND ' . $this->_objectPrefix . 'object_id = ? ';
-    //
-    //     $list = $this->query($joinSql, [$moduleName, $objectId]);
-    //     $data = [];
-    //
-    //     foreach ($list as $k => $v) {
-    //         $data[$v[$this->_objectPrefix . 'attribute_id']] = $v[$this->_objectPrefix . 'value'];
-    //     }
-    //
-    //     return $data;
-    // }
 
     /**
      * Get attributes by a list of keys.

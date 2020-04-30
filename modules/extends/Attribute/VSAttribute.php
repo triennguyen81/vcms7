@@ -33,13 +33,13 @@ class VSAttribute
      *
      * @return integer|null
      */
-    public function itemId():?integer
+    public function itemId():?int
     {
         if (!$this->__entity->hasItems()) {
             return null;
         }
 
-        return $this->__value;
+        return intval($this->__value);
     }
 
     public function name()

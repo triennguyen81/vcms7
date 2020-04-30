@@ -10,8 +10,6 @@
  */
 
 require_once __DIR__ . DS . 'Trait' . DS . 'VSModel' . PHP_EXT;
-require_once __DIR__ . DS . 'VSAttributeType' . PHP_EXT;
-require_once 'VSAttribute.php';
 
 class VSAttributeModel extends VSModelBackend
 {
@@ -57,8 +55,8 @@ class VSAttributeModel extends VSModelBackend
 
         $sql = 'SELECT a.* FROM ' . $this->_tableName . ' a ' .
         'WHERE ' . $this->_primaryKey . ' IN (' .
-        'SELECT DISTINCT(' . $this->_objectPrefix . 'attribute_id) FROM ' . $this->_tableObject .
-        ' WHERE ' . $this->_objectPrefix . 'object_type=?)';
+        'SELECT DISTINCT(' . $this->_prefixObject . 'attribute_id) FROM ' . $this->_tableObject .
+        ' WHERE ' . $this->_prefixObject . 'object_type=?)';
         $data = $this->query($sql, [$moduleName]);
 
         $attributes = $this->parseEntities($data);
@@ -77,8 +75,8 @@ class VSAttributeModel extends VSModelBackend
     public function removeObjectByItem($attributeId = 0, $itemId = 0)
     {
         $sql = 'DELETE FROM ' . $this->_tableObject .
-        ' WHERE ' . $this->_objectPrefix . 'attribute_id=?' .
-        ' AND ' . $this->_objectPrefix . 'value=?';
+        ' WHERE ' . $this->_prefixObject . 'attribute_id=?' .
+        ' AND ' . $this->_prefixObject . 'value=?';
 
         $result = $this->query($sql, [intval($attributeId), intval($itemId)]);
         if ($result === false) {
@@ -98,8 +96,8 @@ class VSAttributeModel extends VSModelBackend
 
         // Delete attributes' values
         $sql = 'DELETE FROM ' . $this->_tableObject .
-        ' WHERE ' . $this->_objectPrefix . 'object_type=?' .
-        ' AND ' . $this->_objectPrefix . 'object_id=?';
+        ' WHERE ' . $this->_prefixObject . 'object_type=?' .
+        ' AND ' . $this->_prefixObject . 'object_id=?';
 
         $result = $this->query($sql, [$moduleName, $objectId]);
         if ($result === false) {
@@ -241,41 +239,6 @@ class VSAttributeModel extends VSModelBackend
     }
 
     /**
-     * Get attribute by group attribute id
-     * @param  integer $groupId group attribute id
-     * @return array             return array object attribute entity, empty array if group attribute id empty
-     */
-    public function getByGroupId($groupId = 0, $filters = [])
-    {
-        if (empty($groupId)) {
-            VSDebug::logError('Get attributes by group id error: group id is empty');
-            return [];
-        }
-
-        $sql = 'SELECT a.* FROM `' . $this->_tableName . '` a ' .
-        'LEFT JOIN ' . $this->_tableAttributeGroup . ' ag ON a.' . $this->_primaryKey . '=ag.' . $this->_attributeGroupPrefix . 'attribute_id ';
-
-        $condition   = [];
-        $condition[] = 'ag.' . $this->_attributeGroupPrefix . 'group_id = ' . intval($groupId);
-        if (!empty($filters['types'])) {
-            $condition[] = 'a.' . $this->_fieldPrefix . 'type IN (' . VSString::implode(',', $filters['types']) . ')';
-        }
-
-        $sql .= 'WHERE ' . VSString::implode(' AND ', $condition) . '
-            ORDER BY ' . $this->_fieldPrefix . 'order DESC';
-
-        $data = $this->query($sql);
-
-        $attributes = $this->parseEntities($data);
-
-        if (!isset($filters['load_item']) || $filters['load_item'] !== false) {
-            $this->modelItem->loadByAttributes($attributes);
-        }
-
-        return $attributes;
-    }
-
-    /**
      * Get object id link to attribute by values
      * @param  string|object $object string name of object or instance of object
      * @param  array         $values array of values
@@ -348,9 +311,9 @@ class VSAttributeModel extends VSModelBackend
         // if attribute type is having item type
         if (VSArray::has($attribute->getType(), VSAttributeType::HAS_ITEM)) {
             $sql = 'DELETE FROM ' . $this->_tableObject . '
-                WHERE ' . $this->_objectPrefix . 'object_type = ?
-                    AND ' . $this->_objectPrefix . 'object_id = ?
-                    AND ' . $this->_objectPrefix . 'attribute_id = ?';
+                WHERE ' . $this->_prefixObject . 'object_type = ?
+                    AND ' . $this->_prefixObject . 'object_id = ?
+                    AND ' . $this->_prefixObject . 'attribute_id = ?';
 
             $result = $this->query($sql, [$moduleName, $objectId, $attribute->getId()]);
             if ($result === false) {
@@ -378,25 +341,25 @@ class VSAttributeModel extends VSModelBackend
             $this->addObjectValues($moduleName, $objectId, [$attribute->getId() => $values]);
         } else {
             $count = $this->count(
-                $this->_objectPrefix . 'object_type=' . $this->doQuote($moduleName) .
-                ' AND ' . $this->_objectPrefix . 'object_id=' . intval($objectId) .
-                ' AND ' . $this->_objectPrefix . 'attribute_id=' . $attribute->getId()
+                $this->_prefixObject . 'object_type=' . $this->doQuote($moduleName) .
+                ' AND ' . $this->_prefixObject . 'object_id=' . intval($objectId) .
+                ' AND ' . $this->_prefixObject . 'attribute_id=' . $attribute->getId()
                 , $this->_tableObject);
 
             if ($count < 1) {
                 $data = [
-                    $this->_objectPrefix . 'object_type'  => $moduleName,
-                    $this->_objectPrefix . 'object_id'    => $objectId,
-                    $this->_objectPrefix . 'attribute_id' => $id,
-                    $this->_objectPrefix . 'value'        => $values,
+                    $this->_prefixObject . 'object_type'  => $moduleName,
+                    $this->_prefixObject . 'object_id'    => $objectId,
+                    $this->_prefixObject . 'attribute_id' => $id,
+                    $this->_prefixObject . 'value'        => $values,
                 ];
 
                 $result = $this->insert($data, $this->_tableObject);
             } else {
-                $result = $this->update([$this->_objectPrefix . 'value' => $values], [
-                    $this->_objectPrefix . 'object_type'  => $moduleName,
-                    $this->_objectPrefix . 'object_id'    => $objectId,
-                    $this->_objectPrefix . 'attribute_id' => $id,
+                $result = $this->update([$this->_prefixObject . 'value' => $values], [
+                    $this->_prefixObject . 'object_type'  => $moduleName,
+                    $this->_prefixObject . 'object_id'    => $objectId,
+                    $this->_prefixObject . 'attribute_id' => $id,
                 ], '', $this->_tableObject);
             }
         }
@@ -432,22 +395,22 @@ class VSAttributeModel extends VSModelBackend
         $objectId = intval($objectId);
 
         $joinSql = 'SELECT * FROM `' . $this->_tableObject . '` ' .
-        'WHERE ' . $this->_objectPrefix . 'object_type = ? ' .
-        'AND ' . $this->_objectPrefix . 'object_id = ? ';
+        'WHERE ' . $this->_prefixObject . 'object_type = ? ' .
+        'AND ' . $this->_prefixObject . 'object_id = ? ';
 
         $data   = $this->query($joinSql, [$moduleName, $objectId]);
         $values = [];
 
         foreach ($data as $row) {
-            if (isset($values[$row[$this->_objectPrefix . 'attribute_id']])) {
-                if (!VSArray::valid($values[$row[$this->_objectPrefix . 'attribute_id']])) {
-                    $values[$row[$this->_objectPrefix . 'attribute_id']] = [$values[$row[$this->_objectPrefix . 'attribute_id']]];
+            if (isset($values[$row[$this->_prefixObject . 'attribute_id']])) {
+                if (!VSArray::valid($values[$row[$this->_prefixObject . 'attribute_id']])) {
+                    $values[$row[$this->_prefixObject . 'attribute_id']] = [$values[$row[$this->_prefixObject . 'attribute_id']]];
                 }
 
-                $values[$row[$this->_objectPrefix . 'attribute_id']][] = $row[$this->_objectPrefix . 'value'];
+                $values[$row[$this->_prefixObject . 'attribute_id']][] = $row[$this->_prefixObject . 'value'];
 
             } else {
-                $values[$row[$this->_objectPrefix . 'attribute_id']] = $row[$this->_objectPrefix . 'value'];
+                $values[$row[$this->_prefixObject . 'attribute_id']] = $row[$this->_prefixObject . 'value'];
             }
         }
 
@@ -485,8 +448,8 @@ class VSAttributeModel extends VSModelBackend
 
         // Start building mass insert query
         $data = array(
-            $this->_objectPrefix . 'object_type' => $moduleName,
-            $this->_objectPrefix . 'object_id'   => $objectId,
+            $this->_prefixObject . 'object_type' => $moduleName,
+            $this->_prefixObject . 'object_id'   => $objectId,
         );
         $arrValues = $arrBind = [];
 
@@ -497,15 +460,15 @@ class VSAttributeModel extends VSModelBackend
 
             if (VSArray::valid($value)) {
                 foreach ($value as $attrItemId) {
-                    $data[$this->_objectPrefix . 'attribute_id'] = intval($attributeId);
-                    $data[$this->_objectPrefix . 'value']        = $attrItemId;
+                    $data[$this->_prefixObject . 'attribute_id'] = intval($attributeId);
+                    $data[$this->_prefixObject . 'value']        = $attrItemId;
 
                     $arrValues = array_merge(array_values($data), $arrValues);
                     $arrBind[] = '(?,?,?,?)';
                 }
             } else {
-                $data[$this->_objectPrefix . 'attribute_id'] = intval($attributeId);
-                $data[$this->_objectPrefix . 'value']        = $value;
+                $data[$this->_prefixObject . 'attribute_id'] = intval($attributeId);
+                $data[$this->_prefixObject . 'value']        = $value;
 
                 $arrValues = array_merge(array_values($data), $arrValues);
                 $arrBind[] = '(?,?,?,?)';

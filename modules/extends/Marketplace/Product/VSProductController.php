@@ -41,7 +41,9 @@ class VSMarketplaceProductController
             $groupId = $this->request->post('group_id');
 
             $modelAttribute = VSModel::load('Attribute');
-            $attributes = $modelAttribute->getByGroupId($groupId);
+            $attributes = $modelAttribute->getByGroupId($groupId, [
+                'visibility' => VSAttributeVisibility::DISPLAY
+            ]);
 
             $result['html'] = $this->view->render('Marketplace/Product/Form/attributes.input', [
                 'attributes' => $attributes,
@@ -120,7 +122,9 @@ class VSMarketplaceProductController
             // On adding action, group have been selected
             if (null !== $attributeGroup) {
                 $attributeGroup->setObject($product);
-                $vars['attributes'] = $modelAttribute->getByGroupId($attributeGroup->getId());
+                $vars['attributes'] = $modelAttribute->getByGroupId($attributeGroup->getId(), [
+                    'visibility' => VSAttributeVisibility::DISPLAY
+                ]);
 
                 $modelAttribute->loadByObjects([$product->getId() => $product]);
             } else {
