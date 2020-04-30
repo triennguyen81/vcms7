@@ -31,7 +31,7 @@ class VSAttribute
     /**
      * Get item id of an attribute.
      *
-     * @return integer|null
+     * @return int|null
      */
     public function itemId():?int
     {
