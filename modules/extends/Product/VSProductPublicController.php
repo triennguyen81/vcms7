@@ -77,30 +77,6 @@ class VSProductPublicController extends VSControllerPublic
         });
     }
 
-    /**
-     * View detail of a product by it's owner.
-     * This is different than detail action for end-users.
-     */
-    public function view() {
-        $user = VSUserLoginHandler::check();
-        $productId = $this->request->vs(2);
-
-        try {
-            $modelUserProduct = VSModel::load($this->model, 'User');
-            $product = $modelUserProduct->getItem($productId);
-            
-            VSFileHandler::request('Product', [ $product->getId() ]);
-            
-            $this->view->render('Product/view', [
-                'product' => $product
-            ]);
-        }
-        catch(VSException $e) {
-            VSAlert::setError($e->messge());
-            VSRedirect::to('product/mine');
-        }
-    }
-
     public function postDeleteOption() {
         VSJson::process(function() {
             // Check login user but throw exception to return to json response 

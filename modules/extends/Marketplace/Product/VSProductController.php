@@ -12,6 +12,29 @@ class VSMarketplaceProductController
     public $model;
     public $view;
 
+    /**
+     * View detail of a product by it's owner.
+     * This is different than detail action for end-users.
+     */
+    public function view() {
+        $user = VSUserLoginHandler::check();
+        $productId = $this->request->vs(3);
+
+        try {
+            $product = $this->model->getItem($productId);
+            
+            VSFileHandler::request('Product', [ $product->getId() ]);
+            
+            $this->view->render('Marketplace/Product/view', [
+                'product' => $product
+            ]);
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to('marketplace/product/mine');
+        }
+    }
+
     public function postSelectAttributeGroup(): void
     {
         VSJson::process(function () {

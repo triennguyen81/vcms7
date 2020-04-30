@@ -15,7 +15,7 @@
             <th>Tác vụ</th>
         </tr>
     </thead>
-    <tbody>
+    <tbody id="configuration-body">
         {% for configurableProduct in product.configurableProducts %}
         {% set productIndex = loop.index %}
         <tr data-id="{{ configurableProduct.getId }}">
