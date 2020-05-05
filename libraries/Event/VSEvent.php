@@ -72,13 +72,16 @@ class VSEvent
     /**
      * Trigger an event.
      * @param  string $name - Name of event to trigger.
+     * @return mixed - Return the triggered function that's called.
      */
-    public static function trigger($name)
+    public static function trigger($name, ...$params)
     {
+        // If event name does not registered, nothing to do
         if (!isset(self::$__events[$name])) {
             return;
         }
 
+        // If event deprecated, throw exception or show warning
         if (isset(self::$__depreacatedEvents[$name])) {
             if (!DEBUG) {
                 throw new VSException(self::$__depreacatedEvents[$name]);
@@ -90,10 +93,7 @@ class VSEvent
 
         $results = [];
         foreach (self::$__events[$name] as $event => $callback) {
-            $arguments = func_get_args();
-            // Shift first arguments to remove trigger key
-            VSArray::shift($arguments);
-            $results[$name] = call_user_func_array($callback, $arguments);
+            $results[$name] = call_user_func_array($callback, $params);
         }
 
         return $results;

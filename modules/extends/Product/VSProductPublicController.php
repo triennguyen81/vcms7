@@ -635,6 +635,10 @@ class VSProductPublicController extends VSControllerPublic
                 }
             }
 
+            VSEvent::trigger('Product/loadDetail', $product);
+            // This is just for unit testing
+            // VSEVent::trigger('Order/payment');
+
             $this->view->make($vars);
         } catch (VSException $e) {
             VSRedirect::to(VSRequest::vs(0));

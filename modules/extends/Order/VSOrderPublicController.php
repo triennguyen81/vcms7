@@ -810,6 +810,8 @@ class VSOrderPublicController extends VSControllerPublic
                 $vars['promotionHandler'] = $promotionHandler;
             }
 
+            VSEvent::trigger('Order/payment');
+            
             $this->view->make($vars);
         } catch (VSException $e) {
             VSAlert::setError($e->message());

@@ -28,12 +28,12 @@ class VSPath extends VSModelBackend
      * Store loaded alias paths with values are real paths.
      * @var array
      */
-    private $__aliasPaths = array();
+    private $__aliasPaths = [];
     /**
      * Store loaded item slugs.
      * @var array
      */
-    private $__itemSlugs = array();
+    private $__itemSlugs = [];
 
     /**
      * Detail action name, for slug builder for item detail
@@ -255,7 +255,7 @@ class VSPath extends VSModelBackend
 
         $this->checkLanguage();
 
-        $data = $this->first(array(), array(
+        $data = $this->first([], array(
             $this->_fieldPrefix . 'alias'       => $alias,
             $this->_fieldPrefix . 'language_id' => $this->_language->getId(),
         ));
@@ -301,7 +301,7 @@ class VSPath extends VSModelBackend
             $conditions[$this->_fieldPrefix . 'redirect'] = $type;
         }
 
-        $data = $this->first(array(), $conditions);
+        $data = $this->first([], $conditions);
 
         if (empty($data)) {
             return false;

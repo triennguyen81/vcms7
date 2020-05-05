@@ -55,6 +55,7 @@ class VSPaymentType
     const BAOKIM          = 20;
     const ATM             = 25;
     const TRANSFER = 26;
+    const STRIPE = 30;
 
     const TYPE = [
         self::COD             => 'Thanh toán khi nhận hàng',
@@ -63,6 +64,7 @@ class VSPaymentType
         self::BAOKIM          => 'Thanh toán Bảo Kim',
         self::ATM             => 'Thanh toán tài khoản ngân hàng',
         self::TRANSFER => 'Thanh toán chuyển khoản',
+        self::STRIPE => 'Cổng thanh toán Stripe'
     ];
 
     const GATEWAY = [
@@ -72,5 +74,6 @@ class VSPaymentType
         self::BAOKIM          => 'Baokim',
         self::ATM             => 'Atm',
         self::TRANSFER => 'Transfer',
+        self::STRIPE => 'Stripe'
     ];
 }

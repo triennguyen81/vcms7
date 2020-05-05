@@ -23,6 +23,30 @@ class VSMarketplaceProductModel extends VSProductModel
     public $seller = null;
 
     /**
+     * Load seller of specified product
+     *
+     * @param VSProductEntity $product
+     * @return array|null
+     */
+    public function loadSellers(VSProductEntity $product):?array {
+        $data = $this->get([], [
+            $this->_prefixOwner.'product_id' => $product->getId()
+        ], '', $this->_tableOwner);
+
+        if(empty($data)) return null;
+        
+        $sellerIds = [];
+        foreach($data as $row) {
+            $sellerIds[] = $row[$this->_prefixOwner.'seller_id'];
+        }
+
+        $sellers = $this->modelSeller->getByIds($sellerIds);
+        $product->setSellers($sellers);
+
+        return $sellers;
+    }
+
+    /**
      * Get list of products by specified configuration of attributes and not added to parent product.
      *
      * @param int $productId
@@ -156,8 +180,8 @@ class VSMarketplaceProductModel extends VSProductModel
         parent::__construct();
         $this->_entity->setModuleName('Product');
         
-        $modelSeller = VSModel::load('Marketplace');
-        $this->seller = $modelSeller->loadSellerProfileByUser(VSUserLoginHandler::getUser());
+        $this->modelSeller = VSModel::load('Marketplace');
+        $this->seller = $this->modelSeller->loadSellerProfileByUser(VSUserLoginHandler::getUser());
         $this->modelOwner = VSModel::load($this, 'SellerProduct');
     }
 }

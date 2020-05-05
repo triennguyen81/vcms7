@@ -31,7 +31,7 @@ class VSOrderModel extends VSModelBackend
     public function __construct()
     {
         parent::__construct();
-        $this->_entity = VSEntity::getInstance()->load($this);
+        $this->_entity = VSEntity::load($this);
     }
 
     public function processFinishedStatus(VSOrderEntity $order, $items = [])
@@ -178,10 +178,10 @@ class VSOrderModel extends VSModelBackend
                 'order_checking_out_token_empty'
             );
         }
-        $condition = array(
+        $condition = [
             $this->_fieldPrefix . 'token'  => $token,
             $this->_fieldPrefix . 'status' => VSOrderStatus::CHECKING_OUT,
-        );
+        ];
 
         if (!empty($orderId)) {
             $condition[$this->_primaryKey] = $orderId;
@@ -198,7 +198,7 @@ class VSOrderModel extends VSModelBackend
             );
         }
 
-        $order = $this->parseEntity(current($data));
+        $order = $this->parseEntity(VSArray::first($data));
 
         return $order;
     }

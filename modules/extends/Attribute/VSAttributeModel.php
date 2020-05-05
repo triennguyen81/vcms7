@@ -25,7 +25,7 @@ class VSAttributeModel extends VSModelBackend
     public function __construct()
     {
         parent::__construct();
-        $this->_entity    = VSEntity::getInstance()->load($this);
+        $this->_entity    = VSEntity::load($this);
         $this->modelGroup = VSModel::load($this, 'Group');
         $this->modelItem = VSModel::load($this, 'Item');
     }

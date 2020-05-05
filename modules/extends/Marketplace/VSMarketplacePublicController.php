@@ -78,9 +78,9 @@ class VSMarketplacePublicController extends VSControllerPublic
     {
         $user = VSUserLoginHandler::check();
         $seller = $this->model->loadSellerProfileByUser($user);
-        //ddd($seller);
+        
         VSFileHandler::request('Marketplace', [$seller->getId()]);
-        //ddd($seller);
+        
         $this->view->render('Marketplace/Seller/myprofile', [
             'seller' => $user,
             'profile' => $seller,
