@@ -25,10 +25,18 @@ class VSPaymentStripeCardModel extends VSModelBackend
         return $this->parseEntity($data);
     }
 
-    public function loadByStripe(VSPaymentStripeEntity $paymentStripe) {
+    /**
+     * Load list of card by specified stripe account
+     *
+     * @param VSPaymentStripeEntity $paymentStripe
+     * @return array
+     */
+    public function loadByStripe(VSPaymentStripeEntity $paymentStripe):array {
         $data = $this->get([], [
             $this->_fieldPrefix.'stripe_id' => $paymentStripe->getId()
         ]);
+
+        if(empty($data)) return [];
 
         $cards = $this->parseEntities($data);
         $paymentStripe->addCards($cards);

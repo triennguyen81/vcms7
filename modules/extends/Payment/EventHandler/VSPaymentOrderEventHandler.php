@@ -21,14 +21,20 @@ class VSPaymentOrderEventHandler extends VSEventHandler implements VSEventHandle
         VSEvent::listen('Order/payment', 'VSPaymentOrderEventHandler::loadPayment');
     }
 
+    /**
+     * Loading neccessary info for payment page
+     *
+     * @return void
+     */
     public static function loadPayment() {
+        // Get current login user
         $user = VSUserLoginHandler::check();
-
+        // Load payment profile
         $modelPayment = VSModel::load('Payment');
         $modelPayment->start();
         $payment = $modelPayment->getByUser($user, true);
         $modelPayment->end();
-
+        // Load user saved cards
         $modelCard = VSModel::load($modelPayment, 'StripeCard');
         $modelCard->loadByStripe($payment->object());
         

@@ -21,13 +21,28 @@
     private $__card = null;
     private $__charge = null;
 
-    public function createChargeByCard() {
+    public function getCharge() {
+        return $this->__charge;
+    }
+
+    /**
+     * Create a charge by loaded card and customer.
+     *
+     * @return self
+     */
+    public function createChargeByCard(VSOrderEntity $order):self {
+        if(null === $this->__customer || null === $this->__card) {
+            throw new VSException(__METHOD__.' - Customer and card need to be loaded before create a charge');
+        }
+
         $this->__charge = \Stripe\Charge::create([
             'amount' => 100*100,
             'source' => $this->__card, // obtained with Stripe.js
             'customer' => $this->__customer,
             'currency' => 'usd',
-            'description' => 'Platfox charge user test@vietsol.net $100.00'
+            'description' => VSSetting::s('global_website_name').' charge user '.
+                $order->getBillingName().' <'.$order->getBillingEmail().'> $'.
+                number_format($order->getTotal(),2).' for order #'.$order->getCode()
         ]);
 
         return $this;
@@ -37,7 +52,18 @@
         return $this->__card;
     }
 
-    public function loadCard(VSPaymentStripeCardEntity $card) {
+    /**
+     * Load stripe card by specified card entity.
+     *
+     * @param VSPaymentStripeCardEntity $card
+     * @return self
+     * @throws VSException
+     */
+    public function loadCard(VSPaymentStripeCardEntity $card):self {
+        if(null === $this->__customer) {
+            throw new VSException(__METHOD__.' - Customer need to be loaded to load card');
+        }
+
         $this->__card = \Stripe\Customer::retrieveSource(
             $this->__customer->id,
             $card->getCardId()
@@ -55,7 +81,14 @@
         return $this;
     }
 
-    public function loadCustomer(VSPaymentStripeEntity $paymentStripe) {
+    /**
+     * Load customer by specified Stripe account.
+     * Need to check if customer is deleted. @see https://stripe.com/docs/api/customers/retrieve
+     *
+     * @param VSPaymentStripeEntity $paymentStripe
+     * @return self
+     */
+    public function loadCustomer(VSPaymentStripeEntity $paymentStripe):self {
         $this->__customer = \Stripe\Customer::retrieve($paymentStripe->getCustomerId());
 
         return $this;

@@ -16,11 +16,19 @@ class VSPaymentStripeModel extends VSModelBackend
     protected $_primaryKey         = 'payment_stripe_id';
     protected $_fieldPrefix        = 'payment_stripe_';
 
-    public function loadByPayment(VSPaymentEntity $payment = null) {
+    /**
+     * Load Stripe entity by specified payment.
+     *
+     * @param VSPaymentEntity $payment
+     * @return VSPaymentStripeEntity
+     */
+    public function loadByPayment(VSPaymentEntity $payment = null):?VSPaymentStripeEntity {
         $data = $this->first([], [
             $this->_fieldPrefix.'payment_id' => $payment->getId()
         ]);
-
+        
+        if(empty($data)) return null;
+        
         $stripe = $this->parseEntity($data);
         $payment->setObject($stripe);
         

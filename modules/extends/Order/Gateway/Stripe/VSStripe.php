@@ -42,7 +42,6 @@ class VSStripe extends VSPaymentGateway implements VSGatewayInterface
     public function process(VSOrderPublicController $controller)
     {
         $data = $controller->request->post();
-
         // Getting user payment profile
         $user = VSUserLoginHandler::check();
         $modelPayment = VSModel::load('Payment');
@@ -58,8 +57,7 @@ class VSStripe extends VSPaymentGateway implements VSGatewayInterface
                 throw new VSException('Card you selected does not exist', 'order_payment_stripe_card_not_existed');
             }
 
-            $stripe = VSPaymentStripe::getInstance()->loadCustomer($payment->object())->loadCard($card)
-                ->createChargeByCard();
+            $stripe = VSPaymentStripe::getInstance()->loadCustomer($payment->object())->loadCard($card);
         }
         elseif(is_array($data['card'])) {
             // Parsing credit card data
@@ -71,12 +69,11 @@ class VSStripe extends VSPaymentGateway implements VSGatewayInterface
 
 
             // Charging by input card
-            $card = VSPaymentStripe::createCardToken($payment, $dataCard)->createCardByToken()
-                ->createChargeByCard()->getCard();
+            $stripe = VSPaymentStripe::createCardToken($payment, $dataCard)->createCardByToken();
+            $card = $stripe->getCard();
             // Save card for later charge
-        
             $modelCard->start();
-            $modelCard->add([
+            $cardId = $modelCard->add([
                 'stripe_id' => $payment->object()->getId(),
                 'card_id' => $card->id,
                 'brand' => $card->brand,
@@ -84,6 +81,8 @@ class VSStripe extends VSPaymentGateway implements VSGatewayInterface
                 'is_default' => $modelCard->hasCard($payment->object()->getId())?0:1
             ]);
             $modelCard->end();
+
+            $card = $modelCard->getItem($cardId);
         }
         else {
             throw new VSException('Card input invalid', 'order_payment_stripe_card_invalid');
@@ -93,6 +92,21 @@ class VSStripe extends VSPaymentGateway implements VSGatewayInterface
         $orderId = intval($controller->request->vs(2));
         // Get last checking out
         $order = $controller->model->getLastCheckingOut($orderId);
+        $charge = $stripe->createChargeByCard($order)->getCharge();
+
+
+        // Load charge model to save charge
+        $modelCharge = VSModel::load($modelPayment,'StripeCharge');
+        $modelCharge->start();
+        $modelCharge->add([
+            'order_id' => $order->getId(),
+            'card_id' => $card->getId(),
+            'charge_id' => $charge->id,
+            'description' => 'Charge user '.$user->name().' <'.$user->getEmail().'> $'.
+                number_format($order->getTotal(),2).' for order #'.$order->getCode()
+        ]);
+        $modelCharge->end();
+        
         VSRedirect::to('order/paymentreturn/Stripe/' . $order->getCode());
     }
 

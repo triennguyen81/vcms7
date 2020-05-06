@@ -38,7 +38,8 @@ class VSPaymentModel extends VSModelBackend
         $data = $this->first([], [
             $this->_fieldPrefix.'user_id' => $user->getId()
         ]);
-
+        
+        // Create new payment if auto create flagged
         if(empty($data) && $autoCreate) {
             $paymentId = $this->add([
                 'user_id' => $user->getId(),

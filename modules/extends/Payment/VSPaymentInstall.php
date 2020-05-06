@@ -32,9 +32,9 @@ class VSPaymentInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Cổng thanh toán');
         $this->_setDescription('Module quản lý các cổng thanh toán');
         $this->_setClass($this);
-        $this->_setVersion('1.0'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.0.0.1'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5.4'); // Compatible version of CMS
-        $this->_setDependencies(['User']);
+        $this->_setDependencies(['User', 'Order']);
 
         parent::__construct();
     }
@@ -47,21 +47,29 @@ class VSPaymentInstall extends VSInstaller implements VSInstallerInterface
 
         // Table schema
         $this->_installerData->addVersion('1.0')
-            ->addTable('user_payments')->setPrimaryKey('id')->setInt(11)->unsigned()
+            ->addTable('user_payments')->setPrimaryKey('id')->setInt()->unsigned()
                 ->addColumn('user_id')->setInt()->unsigned()->addComment('Id user')
                 ->addColumn('gateway_object')->setVarchar(32)->addComment('Cổng thanh toán')
                 ->addForeignKey('user_id', 'id', 'users')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-            ->addTable('payment_stripe')->setPrimaryKey('id')->setInt(11)->unsigned()
+            ->addTable('payment_stripe')->setPrimaryKey('id')->setInt()->unsigned()
                 ->addColumn('payment_id')->setInt()->unsigned()->addComment('Id payment')
                 ->addColumn('customer_id')->setVarchar(32)->addComment('Stripe customer id')
                 ->addForeignKey('payment_id', 'id', 'user_payments')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-            ->addTable('payment_stripe_cards')->setPrimaryKey('id')->setInt(11)->unsigned()
+            ->addTable('payment_stripe_cards')->setPrimaryKey('id')->setInt()->unsigned()
                 ->addColumn('stripe_id')->setInt()->unsigned()->addComment('Stripe Id')
                 ->addColumn('card_id')->setVarchar(32)->addComment('Stripe Card id')
                 ->addColumn('brand')->setVarchar(32)->addComment('Thương hiệu')
                 ->addColumn('last_4')->setSmallInt()->unsigned()->addComment('4 ký tự cuối thẻ')
                 ->addColumn('is_default')->setTinyInt(1)->notNull()->defaultValue(0)->addComment('Card mặc định')
                 ->addForeignKey('stripe_id', 'id', 'payment_stripe')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        ->addVersion('1.0.0.1')
+            ->addTable('payment_stripe_charges')->setPrimaryKey('id')->setInt()->unsigned()
+                ->addColumn('order_id')->setInt()->unsigned()->addComment('Id đơn hàng')
+                ->addColumn('card_id')->setInt()->unsigned()->addComment('Card id entity')
+                ->addColumn('charge_id')->setVarchar(32)->addComment('Charge id từ Stripe')
+                ->addColumn('description')->setVarchar(255)->addComment('Mô tả')
+                ->addForeignKey('order_id', 'id', 'orders')->fkDelete('SET NULL')->fkUpdate('CASCADE')
+                ->addForeignKey('card_id', 'id', 'payment_stripe_cards')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
         parent::_init();
     }
