@@ -18,10 +18,10 @@ class VSPaymentOrderEventHandler extends VSEventHandler implements VSEventHandle
 
     public function init()
     {
-        VSEvent::listen('Order/payment', 'VSPaymentOrderEventHandler::createPaymentIntent');
+        VSEvent::listen('Order/payment', 'VSPaymentOrderEventHandler::loadPayment');
     }
 
-    public static function createPaymentIntent() {
+    public static function loadPayment() {
         $user = VSUserLoginHandler::check();
 
         $modelPayment = VSModel::load('Payment');

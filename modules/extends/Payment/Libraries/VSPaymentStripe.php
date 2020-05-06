@@ -114,14 +114,34 @@
         return $intent;
     }
 
+    /**
+     * Retrieve current customer
+     *
+     * @return void
+     */
     public function getCustomer() {
         return $this->__customer;
     }
 
-    public static function createCustomer() {
+    /**
+     * Creating stripe customer
+     *
+     * @return self
+     */
+    public static function createCustomer(VSUserEntity $user = null):self {
         $instance = self::getInstance();
         
-        $instance->__customer = \Stripe\Customer::create();
+        $dataCustomer = [];
+        if(null !== $user) {
+            $dataCustomer = [
+                'name' => $user->name(),
+                'phone' => $user->getPhone(),
+                'email' => $user->getEmail(),
+                'description' => 'Customer created on '.VSSetting::s('global_website_name')
+            ];
+        }
+
+        $instance->__customer = \Stripe\Customer::create($dataCustomer);
         
         return $instance;
     }

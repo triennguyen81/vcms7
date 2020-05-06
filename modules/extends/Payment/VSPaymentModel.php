@@ -20,26 +20,35 @@ class VSPaymentModel extends VSModelBackend
         $paymentId = parent::add($data, $options);
 
         $this->modelStripe->add([
-            'payment_id' => $paymentId
+            'payment_id' => $paymentId,
+            'user' => $data['user']
         ]);
 
         return $paymentId;
     }
 
-    public function getByUser(VSUserEntity $user, $autoCreate = false) {
-        $data = $this->get([], [
+    /**
+     * Get payment entity by specified user
+     *
+     * @param VSUserEntity $user
+     * @param boolean $autoCreate  If TRUE, payment entity will be auto created if there is no result.
+     * @return VSPaymentEntity
+     */
+    public function getByUser(VSUserEntity $user, $autoCreate = false):VSPaymentEntity {
+        $data = $this->first([], [
             $this->_fieldPrefix.'user_id' => $user->getId()
         ]);
 
         if(empty($data) && $autoCreate) {
             $paymentId = $this->add([
                 'user_id' => $user->getId(),
-                'gateway_object' => 'Stripe'
+                'gateway_object' => 'Stripe',
+                'user' => $user
             ]);
 
             $payment = $this->getItem($paymentId);
         }
-        else $payment = $this->parseEntity(VSArray::first($data));
+        else $payment = $this->parseEntity($data);
 
         $this->modelStripe->loadByPayment($payment);
 

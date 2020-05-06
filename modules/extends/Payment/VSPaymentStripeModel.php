@@ -27,12 +27,20 @@ class VSPaymentStripeModel extends VSModelBackend
         return $stripe;
     }
 
+    /**
+     * Override method of parent.
+     *
+     * @param array $data
+     * @param array $options
+     * @return void
+     */
     public function add($data = [], $options = []) {
         if(empty($data['payment_id'])) {
             throw new VSException(__METHOD__.' - Payment id is empty to add stripe data');
         }
 
-        $customer = VSPaymentStripe::createCustomer()->getCustomer();
+        // Creating stripe customer
+        $customer = VSPaymentStripe::createCustomer($data['user'])->getCustomer();
         $data['customer_id'] = $customer->id;
         $stripeId = parent::add($data);
 
