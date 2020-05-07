@@ -520,6 +520,7 @@ class VSProductModel extends VSModelBackend
                 continue;
             }
 
+            $dataProduct['lang'] = $data['lang'];
             $dataProduct['attribute_group_select'] = $data['configuration']['group'];
             $dataProduct['slug'] = VSPath::doSlug($dataProduct['title']);
             $dataProduct['type'] = VSProductType::SIMPLE;
