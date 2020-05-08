@@ -5,4 +5,7 @@
         cursor: grab; border-right: 0;
         &:active { cursor: grabbing;}
     }
+
+    $box-size: 22px;
+    .icon-color { min-width: $box-size; min-height: $box-size; display: block; }
 }

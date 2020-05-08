@@ -2,6 +2,7 @@
 
 {% block custom_css %}
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/css/bootstrap-iconpicker.min.css"/>
+<link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/colorpicker/bootstrap-colorpicker.min.css"/>
 <link rel="stylesheet" href="{{ ADMIN_THEME_URL }}Profile/assets/css/dist/style.css"/>
 {% endblock %}
 
@@ -117,6 +118,10 @@
                                             <i class="fa fa-bars"></i>
                                         </div>
                                         <input name="links[{{ loop.index }}][url]" class="link-url form-control" placeholder="https://www.facebook.com/username" value="{{ link.getUrl }}">
+                                        <div class="input-group-addon" style="padding: 5px; border-left: none; border-right: none">
+                                            <input type="hidden" class="color-value" name="links[{{ loop.index }}][url]" value="{{ link.getColor }}">
+                                            <i class="saved-color icon-color" style="background: {{ link.getColor }}"></i>
+                                        </div>
                                         <div class="input-group-btn">
                                             <button class="link-icon btn btn-info" name="links[{{ loop.index }}][icon]" role="iconpicker" data-icon="{{ link.getIcon }}" data-iconset="fontawesome" data-unselected-class="btn-info" data-cols="10"></button>
                                         </div>
@@ -131,6 +136,10 @@
                                             <i class="fa fa-bars"></i>
                                         </div>
                                         <input class="link-url form-control" placeholder="https://www.facebook.com/username">
+                                        <div class="input-group-addon" style="padding: 5px; border-left: none; border-right: none">
+                                            <input type="hidden" class="color-value">
+                                            <i class="icon-color"></i>
+                                        </div>
                                         <div class="input-group-btn">
                                             <button class="link-icon btn btn-info" name="icon" data-iconset="fontawesome" data-unselected-class="btn-info" data-cols="10"></button>
                                         </div>
@@ -170,6 +179,7 @@
 <script src="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/js/bootstrap-iconpicker-iconset-all.min.js"></script>
 <!-- Bootstrap-Iconpicker -->
 <script src="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/js/bootstrap-iconpicker.min.js"></script>
+<script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/colorpicker/bootstrap-colorpicker.min.js"></script>
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}jquery-ui/jquery-ui.min.js"></script>
 <script src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js" type="text/javascript"></script>
 {% include 'partials/slug.tpl' %}
@@ -195,7 +205,8 @@ $( function() {
 $isSlugModified = {{ profile.getSlug is empty?'false':'true' }};
 $(document).ready(function() {
     addURL();
-
+    makeColorPicker($('.saved-color'));
+    
     $('#profile-links').on('click','.btn-link-delete', function() {
         var $deleteBtn = $(this);
         
@@ -232,8 +243,19 @@ function addURL() {
     $linkItem.find('.link-url').attr('name', 'links['+ $itemCount +'][url]');
     $linkItem.find('.link-icon').attr('name', 'links['+ $itemCount +'][icon]')
         .iconpicker().iconpicker('setIcon', 'fa-globe');
+    $linkItem.find('.color-value').attr('name', 'links['+$itemCount+'][color]');
+    
+    makeColorPicker($linkItem.find('.icon-color'));
     
     $itemCount++;
+}
+
+function makeColorPicker($picker) {
+    $picker.colorpicker().on('changeColor', function($e) {
+        var $rgba = $e.color.toRGB();
+        var $value = 'rgba(' + $rgba.r + ',' + $rgba.g + ',' + $rgba.b + ',' + $rgba.a + ')';
+        $(this).css({ background: $value }).prev().val($value);
+    });
 }
 </script>
 {% endblock %}
