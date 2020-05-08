@@ -437,7 +437,7 @@ class VSEntity
                 return $this;
             }
 
-            if (is_string($args[0])) {
+            if (!is_object($args[0])) {
                 $this->__vars[$property] = strval($args[0]);
                 return $this;
             }
