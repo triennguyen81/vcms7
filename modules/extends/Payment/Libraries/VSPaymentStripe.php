@@ -34,9 +34,8 @@
         if(null === $this->__customer || null === $this->__card) {
             throw new VSException(__METHOD__.' - Customer and card need to be loaded before create a charge');
         }
-
         $this->__charge = \Stripe\Charge::create([
-            'amount' => 100*100,
+            'amount' => $order->getTotal()*100,
             'source' => $this->__card, // obtained with Stripe.js
             'customer' => $this->__customer,
             'currency' => 'usd',
@@ -44,7 +43,6 @@
                 $order->getBillingName().' <'.$order->getBillingEmail().'> $'.
                 number_format($order->getTotal(),2).' for order #'.$order->getCode()
         ]);
-
         return $this;
     }
 

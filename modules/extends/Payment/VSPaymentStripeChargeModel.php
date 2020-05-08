@@ -8,7 +8,7 @@
  * @since VCMS 7.5.4
  */
 
-class VSPaymentStripeCardModel extends VSModelBackend
+class VSPaymentStripeChargeModel extends VSModelBackend
 {
     protected $_tableName          = TABLE_PREFIX . 'payment_stripe_charges';
     protected $_primaryKey         = 'payment_stripe_charges_id';
