@@ -119,7 +119,7 @@
                                         </div>
                                         <input name="links[{{ loop.index }}][url]" class="link-url form-control" placeholder="https://www.facebook.com/username" value="{{ link.getUrl }}">
                                         <div class="input-group-addon" style="padding: 5px; border-left: none; border-right: none">
-                                            <input type="hidden" class="color-value" name="links[{{ loop.index }}][url]" value="{{ link.getColor }}">
+                                            <input type="hidden" class="color-value" name="links[{{ loop.index }}][color]" value="{{ link.getColor }}">
                                             <i class="saved-color icon-color" style="background: {{ link.getColor }}"></i>
                                         </div>
                                         <div class="input-group-btn">
