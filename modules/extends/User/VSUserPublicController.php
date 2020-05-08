@@ -1340,4 +1340,14 @@ class VSUserPublicController extends VSControllerPublic
 
         VSRedirect::to('user/address');
     }
+    public function getAddress()
+    {
+        $user = VSUserLoginHandler::check();
+        $addressId = $this->request->vs(2);
+        $modelAddress = VSModel::load($this->model, 'Address');
+        $address = $modelAddress->getItem($addressId);
+        $arr = $address->toArray();
+        VSJson::response($arr);
+        
+    }
 }

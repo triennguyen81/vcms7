@@ -126,4 +126,8 @@ class VSStripe extends VSPaymentGateway implements VSGatewayInterface
     private function __construct()
     {
     }
+    public function ipnProcess(VSOrderPublicController $controller)
+    {
+        
+    }
 }

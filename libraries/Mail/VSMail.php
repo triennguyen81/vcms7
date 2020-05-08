@@ -101,8 +101,8 @@ class VSMail
         $this->_mailer->isSMTP(); // Set mailer to use SMTP
         $this->_mailer->Host       = VSSetting::s('email_smtp_host', 'smtp.gmail.com'); // Specify main and backup SMTP servers
         $this->_mailer->SMTPAuth   = true; // Enable SMTP authentication
-        $this->_mailer->Username   = VSSetting::s('email_stmp_username', 'mailer@gmail.com'); // SMTP username
-        $this->_mailer->Password   = VSSetting::s('email_smtp_password', 'password'); // SMTP password
+        $this->_mailer->Username   = VSSetting::s('email_stmp_username', 'truyen.nq@vietsol.net'); // SMTP username
+        $this->_mailer->Password   = VSSetting::s('email_smtp_password', 'truyen1234'); // SMTP password
         $this->_mailer->SMTPSecure = VSSetting::s('email_smtp_encryption', 'tls'); // Enable TLS encryption, `ssl` also accepted
         $this->_mailer->Port       = VSSetting::s('email_smtp_port', '587'); // TCP port to connect to
 

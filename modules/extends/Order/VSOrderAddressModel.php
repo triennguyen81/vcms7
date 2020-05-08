@@ -42,10 +42,9 @@ class VSOrderAddressModel extends VSModelBackend
     public function loadByOrder(VSOrderEntity $order, $addressType ='')
     {
         $data = $this->get([], array(
-            $this->_fieldPrefix . "order_id" => $order->getId(),$this->_fieldPrefix.'address_type'=>$addressType,
+            $this->_fieldPrefix . "order_id" => $order->getId(),$this->_fieldPrefix.'type'=>$addressType,
         ));
-
-        $item=$this->parseEntity($data);
+        $item=$this->parseEntity($data[0]);
         return $item;
     }
 

@@ -865,7 +865,9 @@ class VSOrderPublicController extends VSControllerPublic
             $modelSubItem = VSModel::load($this->model, 'SubItem');
             $modelSubItem->loadSubItems($items);
             $order->addItems($items);
-
+            $modelOrderAddress=VSModel::load($this->model, 'Address');
+            $billingAddress = $modelOrderAddress->loadByOrder($order,2);
+            $shippingAddress = $modelOrderAddress->loadByOrder($order,1);
             // Adding promotion logs
             $cart = $this->modelCart->get();
             VSEvent::trigger('order/paymentreturn', $order, $user, $cart);
@@ -930,6 +932,8 @@ class VSOrderPublicController extends VSControllerPublic
             'userLoggedIn'     => $user,
             'cart'             => $cart,
             'promotionHandler' => VSModule::checkInstall('Promotion') ? VSPromotionHandler::getInstance() : '',
+            'billing' => $billingAddress,
+            'shipping' => $shippingAddress,
         ));
     }
 
@@ -1111,6 +1115,8 @@ class VSOrderPublicController extends VSControllerPublic
             if($key=='addressInstruction') $key='address_instruction';
             $dataRecive[$key]=$value;
         }
+        // Trim all elements
+        
         $data=[];
         $data['user_id']=$user->getId();
         $data['name']=$user->getName();
@@ -1124,25 +1130,40 @@ class VSOrderPublicController extends VSControllerPublic
         $data['status'] = VSOrderStatus::CHECKING_OUT;
         $data['total']  = $cart->total();
         $data['token'] = VSCookie::system();
+        $data['billing_name']=$dataBilling['full_name'];
+        $data['billing_phone']=$dataBilling['phone'];
+        $data['billing_email']=$user->getEmail();
+        $data['billing_address']=$dataBilling['address'];
+        $data['receiver_name']=$dataRecive['full_name'];
+        $data['receiver_email']=$user->getEmail();
+        $data['receiver_address']=$dataRecive['address'];
+        $data['receiver_phone']=$dataRecive['phone'];
+        //$data += $this->__compileInfo($billing, 'billing_');
+        //$data += $this->__compileInfo($receiver, 'receiver_');
+        //ddd($data);
         $this->model->start();
         $orderId = $this->model->add($data);
         $dataRecive['order_id']=$orderId;
-        $dataRecive['type']='1';
+        $dataRecive['type']= 1;
         $dataBilling['order_id']=$orderId;
-        $dataBilling['type']='2';
+        $dataBilling['type']= 2;
         $modelOrderAddress->add($dataRecive);
         $modelOrderAddress->add($dataBilling);
-        $this->modelCart->clear();
         VSSession::forget('order');
         $this->model->end();
-        VSRedirect::to('order/paymentselect/'.$orderId);
+        VSRedirect::to('order/payment');
     }
     public function paymentSelect(){
         $orderId=$this->request->vs(2);
-        $this->view->render('Order/payment.select', array(
-            'recive' => $recive,
-            'billing' => $billing,
-            'addressList' => $addressList,
+        $order = $this->model->getItem($orderId);
+        $modelOrderAddress=VSModel::load($this->model, 'Address');
+            $billingAddress = $modelOrderAddress->loadByOrder($order,2);
+            $shippingAddress = $modelOrderAddress->loadByOrder($order,1);
+        ddd($shippingAddress);
+        $this->view->render('Order/payment', array(
+            'order' => $order,
+            
         ));
     }
+    
 }
