@@ -33,7 +33,7 @@ class VSTagInstall extends VSInstaller implements VSInstallerInterface
         $this->_setDescription('Chức năng gắn thẻ để phân loại nội dung linh hoạt.');
         $this->_setClass($this);
         $this->_setVersion('1.0.2'); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion('7.0'); // Compatible version of CMS
+        $this->_setCMSVersion('7.5.4'); // Compatible version of CMS
         // ->_setParentClass('SampleClass');
         parent::__construct();
     }

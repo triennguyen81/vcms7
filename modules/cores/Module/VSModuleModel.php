@@ -374,18 +374,19 @@ class VSModuleModel extends VSModule
     private function __register($installer)
     {
         // Insert module data
-        $moduleData = array(
+        $moduleData = [
             'modules_class'        => $installer->getClass(),
             'modules_parent_class' => $installer->getParentClass(),
             'modules_version'      => $installer->getVersion(),
-        );
+        ];
 
-        $this->_entity->init($moduleData);
+        $module = clone $this->_entity;
+        $module->init($moduleData);
 
         try {
-            $this->_entity->setTitle($installer->getTitle());
-            $this->_entity->setDescription($installer->getDescription());
-            $moduleId = $this->insert($this->_entity->getMappingData());
+            $module->setTitle($installer->getTitle());
+            $module->setDescription($installer->getDescription());
+            $moduleId = $this->insert($module->getMappingData());
 
             if (!$moduleId) {
                 throw new VSException(
@@ -394,12 +395,12 @@ class VSModuleModel extends VSModule
                 );
             }
 
-            $this->_entity->setId($moduleId);
+            $module->setId($moduleId);
             $installer->end();
         } catch (VSException $e) {
             $installer->back();
-            $this->_entity->removeTitle();
-            $this->_entity->removeDescription();
+            $module->removeTitle();
+            $module->removeDescription();
             throw $e;
         }
     }

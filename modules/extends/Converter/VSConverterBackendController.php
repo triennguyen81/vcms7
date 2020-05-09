@@ -116,6 +116,30 @@ class VSConverterBackendController extends VSControllerBackend
         VSRedirect::to('converter');
     }
 
+    public function postUpload() {
+        $convertModule = $this->request->vs(2);
+        $file = VSRequest::files('file_upload');
+        if (empty($file['name'])) {
+            throw new VSException('Không có file nào được chọn để tải lên', 'file_upload_empty');
+        }
+
+        $directory = VS_UPLOAD_FILE_PATH . 'Convert'.DS;
+
+        // If file folders not exists then create it
+        if (!is_dir($directory) || !file_exists($directory)) {
+            mkdir($directory, 0777, true); // create files folders
+        }
+
+        $fileName = 'convert-'.VSDateTime::create()->format('Y-m-d-H.i.s.').VSString::getLast($file['name'],'.');
+        $filePath = $directory.$fileName;
+        if (!move_uploaded_file($file['tmp_name'], $filePath)) {
+            VSAlert::setError($file['name'] . ': Chuyển file từ thư mục tạm thất bại');
+            VSRedirect::to('converter/upload/'.$convertModule);
+        }
+
+        VSRedirect::to('converter/convert/' . $convertModule . '&page=1&file='.$fileName);
+    }
+
     public function postMap()
     {
         $convertModule = $this->request->vs(2);
@@ -214,42 +238,6 @@ class VSConverterBackendController extends VSControllerBackend
         VSRedirect::to('converter/convert');
     }
 
-    // /**
-    //  * Process selected columns and redirect to start converting.
-    //  */
-    // public function postColumns() {
-    //     $data = $this->request->post();
-    //
-    //     VSSession::set('import_data', $data);
-    //     VSRedirect::to('importer/convert');
-    // }
-    //
-    // public function getColumns() {
-    //     try {
-    //         $srcTableName = $this->request->vs(2);
-    //         $desTableName = $this->request->vs(3);
-    //
-    //         $this->model->setTableName($srcTableName);
-    //         $srcColumns = $this->model->getColumns();
-    //
-    //         $this->model->setTableName($desTableName);
-    //         $desColumns = $this->model->getColumns();
-    //
-    //         $this->view->render('Importer/columns',array(
-    //             'srcTableName' => $srcTableName,
-    //             'desTableName' => $desTableName,
-    //             'srcColumns' => $srcColumns,
-    //             'desColumns' => $desColumns
-    //         ));
-    //     }
-    //     catch(PDOException $e) {
-    //         echo $e->getMessage();
-    //     }
-    //     catch(VSException $e) {
-    //         echo $e->message();
-    //     }
-    // }
-
     public function chooseTool()
     {
         // Get tool name
@@ -275,79 +263,5 @@ class VSConverterBackendController extends VSControllerBackend
         }
         
         $this->view->make($vars);
-    }
-
-    public function convertVisitor()
-    {
-        $DB        = new VSConverterDB();
-        $sourceSql = 'SELECT * FROM `' . TABLE_PREFIX . 'visitors_old`';
-        $list      = $DB->query($sourceSql);
-        $logModel  = VSLog::getInstance();
-
-        $DB = null; // Close connection
-
-        foreach ($list as $v) {
-            $visitor = $logModel->getByIp($v['visitors_ip']);
-            if (!$visitor) {
-                try {
-                    $logModel->start();
-                    $logModel->add(['ip' => $v['visitors_ip']]);
-                    $logModel->end();
-                } catch (VSException $e) {
-                    $logModel->back();
-                    VSDebug::logError($e->message());
-                }
-            }
-        }
-    }
-
-    public function multiUpdateFile()
-    {
-        $module   = VSRequest::get('module');
-        $objectId = VSRequest::get('objectid');
-
-        if (empty($module) || empty($objectId)) {
-            return;
-        }
-
-        $realModule = $module;
-        $db         = new VSConverterDB();
-
-        $sql = 'SELECT modules_version FROM ' . TABLE_PREFIX . 'modules ' .
-            'WHERE modules_class="File" LIMIT 0,1';
-        $fileModule = $db->query($sql);
-
-        $fieldObjectId = 'file_data_item_id';
-        $fieldFileId   = 'file_data_files_id';
-        if (isset($fileModule[0]['modules_version']) && version_compare($fileModule[0]['modules_version'], '2.0') >= 0) {
-            $fieldObjectId = 'file_data_object_id';
-            $fieldFileId   = 'file_data_file_id';
-        }
-
-        $sql = 'SELECT * FROM ' . TABLE_PREFIX . 'file_data ' .
-            'WHERE file_data_object_type="' . $realModule . '" AND ' . $fieldObjectId . '=' . $objectId;
-        $dataTemplate = $db->query($sql);
-
-        $sql = 'SELECT * FROM ' . TABLE_PREFIX . 'file_data ' .
-            'WHERE file_data_object_type="' . $realModule . '" AND ' . $fieldObjectId . '!=' . $objectId . ' ORDER BY ' . $fieldObjectId;
-        $listData = $db->query($sql);
-
-        $listFileByObject = [];
-
-        foreach ($listData as $v) {
-            $listFileByObject[$v[$fieldObjectId]][] = $v[$fieldFileId];
-        }
-
-        foreach ($listFileByObject as $objId => $listFiles) {
-            foreach ($dataTemplate as $k => $fileData) {
-                if (isset($listFiles[$k])) {
-                    $sql = 'UPDATE ' . TABLE_PREFIX . 'file_data SET ' . $fieldFileId . '=' . $fileData[$fieldFileId] . ' WHERE file_data_object_type="' . $realModule . '" AND ' . $fieldObjectId . '=' . $objId . ' AND ' . $fieldFileId . '=' . $listFiles[$k];
-                    $db->query($sql);
-                }
-            }
-        }
-
-        $db = null; // Close connection
-
     }
 }

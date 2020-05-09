@@ -29,8 +29,8 @@ class VSConverterInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Chuyển đổi dữ liệu');
         $this->_setDescription('Module quản lý chuyển đổi (convert) dữ liệu');
         $this->_setClass($this);
-        $this->_setVersion('1.0'); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion('7.5'); // Compatible version of CMS
+        $this->_setVersion('1.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion('7.5.4'); // Compatible version of CMS
         // $this->_setDependencies('Product');
         // ->_setDependencies(['dep1','dep2']);
 
@@ -50,6 +50,9 @@ class VSConverterInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('to_object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng chứa dữ liệu đã chuyển xong')
                 ->addColumn('to_object_id')->setInt(11)->unsigned()->notNull()->addComment('ID đối tượng chứa dữ liệu đã chuyển xong')
                 ->addIndex(['from_object_type', 'from_object_id', 'to_object_type', 'to_object_id'])->unique()
+        ->addVersion('1.1')
+            ->addTable('convert_blogspots')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('url')->setVarchar(1024)->addComment('URL bài Blogspot')
         ;
 
         parent::_init();
