@@ -40,6 +40,8 @@ class VSPostConverter extends VSModelBackend
         }
         
         $modelArticle = VSModel::load('Article');
+        $modelPath = VSModel::load('Path');
+
         $savedCategories = VSSession::get('converter_blogspot_categories');
 
         // require_once __DIR__.DS.'VSBlogspotModel'.PHP_EXT;
@@ -61,13 +63,20 @@ class VSPostConverter extends VSModelBackend
             // ddd($strTime);
             $title = $matches[4][0];
             $time = VSDateTime::createFromFormat('Y-m-d\TH:i:sP',$strTime)->format(VSDateTime::DB_DATETIME);
+            $content = VSString::replace(VSHTML::decode($matches[5][0]),'div','p');
+            $content = VSString::replace($content,'<br />');
+            
+            $pattern = "/<p[^>]*><\\/p[^>]*>/"; 
+            $content = preg_replace($pattern,'',$content);
+            // ddd($content);
             $dataArticle = [
                 'virtual' => $moduleName,
                 'lang' => 'vi',
                 'status' => 1,
                 'title' => $title,
                 'slug' => VSString::slugify($title),
-                'content' => VSHTML::decode($matches[5][0]),
+                'intro' => VSString::safeTruncate(VSString::stripTags($content),512),
+                'content' => $content,
                 'published_at' => $time,
                 'created_at' => $time,
                 'author_id' => 1,
@@ -83,8 +92,19 @@ class VSPostConverter extends VSModelBackend
                 $dataArticle['articles_categories'][] = $savedCategories[$categorySlug];
             }
             
-            $modelArticle->add($dataArticle);
-            VSAlert::setSuccess('Thêm bài viết <b>'.$title.'</b> thành công!');
+            try {
+                $modelArticle->start();
+                $articleId = $modelArticle->add($dataArticle);
+                $article = $modelArticle->getItem($articleId);
+                // Adding article path
+                $modelPath->addPath($article);
+
+                $modelArticle->end();
+                VSAlert::setSuccess('Thêm bài viết <b>'.$title.'</b> thành công!');
+            } catch(VSException $e) {
+                $modelArticle->back();
+                VSAlert::setError($e->message());
+            }
         }
         // }
 
@@ -94,7 +114,6 @@ class VSPostConverter extends VSModelBackend
             'Post', 'Article'
         ));
 
-        VSSession::forget('converter_map_data');
         VSRedirect::to('converter/convert');
     }
 }

@@ -13,6 +13,7 @@ class VSConverterModule
 {
     const LIST_MODS = [
         'post'     => ['Article'],
-        'category' => ['Category']
+        'category' => ['Category'],
+        'image' => ['Image']
     ];
 }
