@@ -353,7 +353,7 @@ class VSPath extends VSModelBackend
         try {
             $path = $this->getByReal($realPath, self::NON_REDIRECT);
 
-            if ($path === false) {
+            if (null === $path) {
                 if ($returnModuleSlug) {
                     return $realPath;
                 }
@@ -488,7 +488,7 @@ class VSPath extends VSModelBackend
         try {
             $path = $this->getByAlias($alias);
 
-            if ($path === false) {
+            if (null === $path) {
                 if (substr_count(trim($alias, '/'), '/') < 1) {
                     return $alias;
                 }
@@ -496,7 +496,7 @@ class VSPath extends VSModelBackend
                 $noLast = VSString::removeLast($alias, '/');
                 $path   = $this->getByAlias($noLast);
 
-                if ($path === false) {
+                if (null === $path) {
                     return $alias;
                 }
 
