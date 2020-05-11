@@ -118,8 +118,8 @@
                                             <i class="fa fa-bars"></i>
                                         </div>
                                         <input name="links[{{ loop.index }}][url]" class="link-url form-control" placeholder="https://www.facebook.com/username" value="{{ link.getUrl }}">
-                                        <div class="input-group-addon" style="padding: 5px; border-left: none; border-right: none">
-                                            <input type="hidden" class="color-value" name="links[{{ loop.index }}][color]" value="{{ link.getColor }}">
+                                        <div class="input-group-addon" style="padding: 0; border-left: none; border-right: none">
+                                            <input type="text" class="color-value" name="links[{{ loop.index }}][color]" value="{{ link.getColor }}">
                                             <i class="saved-color icon-color" style="background: {{ link.getColor }}"></i>
                                         </div>
                                         <div class="input-group-btn">
@@ -136,8 +136,8 @@
                                             <i class="fa fa-bars"></i>
                                         </div>
                                         <input class="link-url form-control" placeholder="https://www.facebook.com/username">
-                                        <div class="input-group-addon" style="padding: 5px; border-left: none; border-right: none">
-                                            <input type="hidden" class="color-value">
+                                        <div class="input-group-addon" style="padding: 0; border-left: none; border-right: none">
+                                            <input type="text" class="color-value">
                                             <i class="icon-color"></i>
                                         </div>
                                         <div class="input-group-btn">
@@ -250,11 +250,14 @@ function addURL() {
     $itemCount++;
 }
 
+$('#profile-links').on('change', '.color-value', function() {
+    $(this).next().colorpicker('setValue',$(this).val());
+});
+
 function makeColorPicker($picker) {
     $picker.colorpicker().on('changeColor', function($e) {
-        var $rgba = $e.color.toRGB();
-        var $value = 'rgba(' + $rgba.r + ',' + $rgba.g + ',' + $rgba.b + ',' + $rgba.a + ')';
-        $(this).css({ background: $value }).prev().val($value);
+        var $color = $e.color.toHex();
+        $(this).css({ background: $color }).prev().val($color);
     });
 }
 </script>

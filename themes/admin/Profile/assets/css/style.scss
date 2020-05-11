@@ -7,5 +7,9 @@
     }
 
     $box-size: 22px;
-    .icon-color { min-width: $box-size; min-height: $box-size; display: block; }
+    .icon-color { vertical-align: middle; margin: 0 7px 5px 5px; min-width: $box-size; min-height: $box-size; display: inline-block; }
+    .color-value { 
+        height: 32px; width: 80px; vertical-align: bottom; border: none; border-right: 1px solid #d2d6de; padding: 6px 12px;
+        &:focus { outline: none; }
+    }
 }
