@@ -97,7 +97,8 @@ class VSCookie
      */
     public static function destroy($cookieName = '')
     {
-        setcookie($cookieName, '', 1, '/', $_SERVER['SERVER_NAME'], self::$__secure);
-        setcookie(self::ARRAY_PREFIX.$cookieName, '', 1, '/', $_SERVER['SERVER_NAME'], self::$__secure);
+        $domain = VSString::replace($_SERVER['SERVER_NAME'],'www');
+        setcookie($cookieName, '', 1, '/', $domain, self::$__secure);
+        setcookie(self::ARRAY_PREFIX.$cookieName, '', 1, '/', $domain, self::$__secure);
     }
 }

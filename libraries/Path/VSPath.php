@@ -358,14 +358,14 @@ class VSPath extends VSModelBackend
                     return $realPath;
                 }
 
-                return false;
+                return null;
             }
         } catch (VSException $e) {
             if ($returnModuleSlug) {
                 return $realPath;
             }
 
-            return false;
+            return null;
         }
 
         $itemSlug                        = $path->getAlias();
