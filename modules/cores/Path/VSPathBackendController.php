@@ -420,9 +420,9 @@ class VSPathBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t('path_nav_index', 'Danh sách'));
         $paths = $this->model->getAll();
 
-        $this->view->make(array(
+        $this->view->make([
             'paths' => $paths,
-        ));
+        ]);
     }
 
     public function postConflict() {

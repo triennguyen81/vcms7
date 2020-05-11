@@ -1063,8 +1063,8 @@ class VSPathModel extends VSPath
         $data  = $this->getPagingData($elms);
         $items = [];
         $reals = [];
-        foreach ($data as $k => $v) {
-            $item                  = clone $this->_entity->init($v);
+        foreach ($data as $row) {
+            $item                  = $this->parseEntity($row);
             $items[$item->getId()] = $item;
             if ($item->getRedirect() == self::REDIRECT) {
                 if (!isset($reals[$item->getReal()])) {
@@ -1073,7 +1073,9 @@ class VSPathModel extends VSPath
                         continue;
                     }
 
-                    $reals[$item->getReal()] = clone $path;
+                    $clonePath = clone $path;
+                    $clonePath->setId($path->getId());
+                    $reals[$item->getReal()] = $clonePath;
                 } else {
                     $path = $reals[$item->getReal()];
                 }
@@ -1082,8 +1084,6 @@ class VSPathModel extends VSPath
                 $item->setAltAlias($path->getAlias());
             }
         }
-
-        $this->_items += $items;
 
         return $items;
     }

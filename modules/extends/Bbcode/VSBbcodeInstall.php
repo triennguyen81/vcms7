@@ -33,7 +33,7 @@ class VSBbcodeInstall extends VSInstaller implements VSInstallerInterface
         $this->_setDescription('Chức năng quản lý mã BB code để tự động chuyển đổi hay thay thế trong nội dung.');
         $this->_setClass($this);
         $this->_setVersion('1.0'); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion('7.5'); // Compatible version of CMS
+        $this->_setCMSVersion('7.5.4'); // Compatible version of CMS
         parent::__construct();
     }
 

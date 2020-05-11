@@ -246,7 +246,7 @@ class VSPath extends VSModelBackend
     public function getByAlias($alias = '')
     {
         if (empty($alias)) {
-            return false;
+            return null;
         }
 
         if (isset($this->__aliasPaths[$alias])) {
@@ -255,13 +255,13 @@ class VSPath extends VSModelBackend
 
         $this->checkLanguage();
 
-        $data = $this->first([], array(
+        $data = $this->first([], [
             $this->_fieldPrefix . 'alias'       => $alias,
             $this->_fieldPrefix . 'language_id' => $this->_language->getId(),
-        ));
+        ]);
 
         if (empty($data)) {
-            return false;
+            return null;
         }
 
         $path = $this->parseEntity($data);
@@ -277,10 +277,10 @@ class VSPath extends VSModelBackend
      * @param  string   $languageCode   - Language code.
      * @return VSPathEntity or boolean false.
      */
-    public function getByReal($realPath = '', $type = null, $languageCode = '')
+    public function getByReal($realPath = '', $type = null, $languageCode = ''):?VSPathEntity
     {
         if (empty($realPath)) {
-            return false;
+            return null;
         }
 
         $this->checkLanguage();
@@ -292,10 +292,10 @@ class VSPath extends VSModelBackend
             $languageId = $language->getId();
         }
 
-        $conditions = array(
+        $conditions = [
             $this->_fieldPrefix . 'language_id' => $languageId,
             $this->_fieldPrefix . 'real'        => $realPath,
-        );
+        ];
 
         if (!empty($type)) {
             $conditions[$this->_fieldPrefix . 'redirect'] = $type;
@@ -304,7 +304,7 @@ class VSPath extends VSModelBackend
         $data = $this->first([], $conditions);
 
         if (empty($data)) {
-            return false;
+            return null;
         }
 
         $path = $this->parseEntity($data);
@@ -328,7 +328,7 @@ class VSPath extends VSModelBackend
         // Custom link special case
         if ($entity instanceof VSMenuCustomLinkEntity) {
             $path = $this->getByReal($entity->getUrl(), self::NON_REDIRECT);
-            if (false === $path) {
+            if (null === $path) {
                 $itemSlug = $entity->getUrl();
             } else {
                 $itemSlug = $path->getAlias();
@@ -454,15 +454,15 @@ class VSPath extends VSModelBackend
         $VSPath = self::getInstance();
         try {
             $path = $VSPath->getByReal($real, $type, $languageCode);
-            if (false === $path) {
+            if (null === $path) {
                 // The requested path might be redirected
                 $requestPath = $VSPath->getByAlias($real);
-                if (false === $requestPath) {
+                if (null === $requestPath) {
                     return $real;
                 }
                 // Get destination
                 $path = $VSPath->getByReal($requestPath->getReal(), self::NON_REDIRECT, $languageCode);
-                if (false === $path) {
+                if (null === $path) {
                     return $real;
                 }
             }
