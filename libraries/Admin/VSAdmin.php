@@ -53,7 +53,8 @@ class VSAdmin extends VSModelBackend
         VSCookie::destroy('admin_login_remember');
         VSCookie::destroy('admin_id');
         VSCookie::destroy('admin_login_token');
-
+        VSCookie::destroyAll();
+        
         return true;
     }
 

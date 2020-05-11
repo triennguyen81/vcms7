@@ -91,16 +91,27 @@ class VSCookie
         return setcookie($cookieName, $cookieValue, $mins, '/', $_SERVER['SERVER_NAME'], self::$__secure);
     }
 
+    public static function destroyAll() {
+        // unset cookies
+        if (isset($_SERVER['HTTP_COOKIE'])) {
+            $cookies = explode(';', $_SERVER['HTTP_COOKIE']);
+            foreach($cookies as $cookie) {
+                $parts = explode('=', $cookie);
+                $name = trim($parts[0]);
+                if($name == 'PHPSESSID') continue;
+                setcookie($name, '', time()-1000);
+                setcookie($name, '', time()-1000, '/');
+            }
+        }
+    }
+    
     /**
      * Destroy a cookie.
      * @param  string $cookieName - Name of cookie to destroy.
      */
     public static function destroy($cookieName = '')
     {
-        $domain = VSString::replace($_SERVER['SERVER_NAME'],'www');
-        setcookie($cookieName, '', 1, '/', $_SERVER['SERVER_NAME'], self::$__secure);
-        setcookie(self::ARRAY_PREFIX.$cookieName, '', 1, '/', $_SERVER['SERVER_NAME'], self::$__secure);
-        setcookie($cookieName, '', 1, '/', $domain, self::$__secure);
-        setcookie(self::ARRAY_PREFIX.$cookieName, '', 1, '/', $domain, self::$__secure);
+        setcookie($cookieName, '', time()-1000, '/');//, $_SERVER['SERVER_NAME'], self::$__secure);
+        setcookie(self::ARRAY_PREFIX.$cookieName, '', time()-1000);//, '/', $_SERVER['SERVER_NAME'], self::$__secure);
     }
 }
