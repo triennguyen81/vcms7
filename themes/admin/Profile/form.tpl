@@ -259,6 +259,10 @@ function makeColorPicker($picker) {
         var $color = $e.color.toHex();
         $(this).css({ background: $color }).prev().val($color);
     });
+
+    if($picker.prev().val() == '') {
+        $picker.colorpicker('setValue','#00c0ef');
+    }
 }
 </script>
 {% endblock %}
