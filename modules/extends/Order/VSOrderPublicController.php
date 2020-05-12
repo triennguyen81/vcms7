@@ -852,7 +852,6 @@ class VSOrderPublicController extends VSControllerPublic
     public function paymentReturn()
     {
         $user = $this->checkLogin();
-
         $order = null;
         try {
             $this->model->start();

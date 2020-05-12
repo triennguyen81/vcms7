@@ -309,7 +309,6 @@ class VSOrderModel extends VSModelBackend
 
         $data   = $this->getPagingByCustomSQL($sql, $limit, $paging);
         $orders = $this->parseEntities($data);
-
         return $orders;
     }
 
@@ -521,5 +520,21 @@ class VSOrderModel extends VSModelBackend
         }
 
         return true;
+    }
+    public function countByUser(VSUserEntity $user, $filters = [])
+    {
+        
+        $condition[] = $this->_fieldPrefix . 'user_id=' . $user->getId();
+
+        if (!empty($filters['order_from'])) {
+            $condition[] = 'AND ' . $this->_fieldPrefix . 'created_at>=' . $this->doQuote($filters['order_from']);
+        }
+
+        if (!empty($filters['order_to'])) {
+            $condition[] = 'AND ' . $this->_fieldPrefix . 'created_at<=' . $this->doQuote($filters['order_to']);
+        }
+
+        $where = VSString::implode(' ', $condition);
+        return $this->count($where);
     }
 }

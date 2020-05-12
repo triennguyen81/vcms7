@@ -200,7 +200,7 @@ class VSThemeLoader
 
         // Load news by categories
         $modelCategory      = VSModel::load('Category');
-        $topLevelCategories = $modelCategory->getTopLevelOfModule('Article');
+        $topLevelCategories = $modelCategory->getModuleTopLevelCategories('Article');
         $categorizedArticles = $this->modelArticle->loadByCategories($topLevelCategories, [
             'limit' => VSSetting::s('home_category_article_limit', 4)
         ]);
