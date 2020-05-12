@@ -34,7 +34,6 @@ $('#modal-ajax').on('show.bs.modal', function (event) {
         $('#modal-header').show();
     }
     else $('#modal-header').hide();
-
     $modal.find('#modal-body').html("Loading content...");
     // modal.find('#h4-title').text(title);
     $.get($url)

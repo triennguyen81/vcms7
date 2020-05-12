@@ -31,7 +31,7 @@ class VSReviewInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Đánh giá');
         $this->_setDescription('Module quản lý các đánh giá của người dùng');
         $this->_setClass($this);
-        $this->_setVersion('1.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.2'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5.4'); // Compatible version of CMS
         // $this->_setParentClass('Admin');
         // $this->_setDependencies(['Comment']);
@@ -64,6 +64,9 @@ class VSReviewInstall extends VSInstaller implements VSInstallerInterface
             // Just for easier to 
                 ->modifyColumn('cookie')->setVarchar(64)->addComment('Cookie định danh')
                 ->addColumn('object_title')->setVarchar(128)->notNull()->addComment('Tên đối tượng')
+        ->addVersion('1.2')
+            ->addTable('reviews')
+                ->addColumn('phone')->setVarchar(20)->addComment('Số đt')
         ;
 
         parent::_init();

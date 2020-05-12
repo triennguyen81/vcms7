@@ -1,13 +1,18 @@
-<div class="box-body">
+<div class="box-body" style="width:900px">
 	<div class="col-md-12">
 		<div class="row">
-			<div class="col-md-6">
-				<p>{% lang global_name = 'Tên ' %}:{{ item.getFirstName }}
+			<div class="col-md-4">
+				<p>{% lang global_name = 'Tên ' %}: {{ item.getFirstName }}
 				</p>
 				<p></p>
 			</div>
-			<div class="col-md-6">
-				<p>{% lang global_email = 'Email ' %}:{{ item.getEmail }}
+			<div class="col-md-4">
+				<p>{% lang global_phone = 'Số đt' %}: {{ item.getPhone }}
+				</p>
+				<p></p>
+			</div>
+			<div class="col-md-4">
+				<p>{% lang global_email = 'Email ' %}: {{ item.getEmail }}
 				</p>
 				<p></p>
 			</div>

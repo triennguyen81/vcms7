@@ -45,7 +45,8 @@
                         </td>
                         <td>
                             {{ review.getFirstName }}<br />
-                            <i>{{ review.getEmail }}</i>
+                            <i>{{ review.getEmail }}</i><br />
+                            {{ review.getPhone }}
                         </td>
                         <td>
                             {% if review.getRate > 0 %}
