@@ -49,7 +49,14 @@ class VSUserAddressModel extends VSModelBackend
         }
     }
 
-    public function isBelongTo($userId = 0, $addressId = 0) {
+    /**
+     * Check if an address is belong to a user with specified address id.
+     *
+     * @param integer $userId
+     * @param integer $addressId
+     * @return boolean
+     */
+    public function isBelongTo($userId = 0, $addressId = 0):boolean {
         return $this->count(
             $this->_primaryKey.' = '.intval($addressId).' AND '.
             $this->_fieldPrefix.'user_id = '.intval($userId)
@@ -66,10 +73,25 @@ class VSUserAddressModel extends VSModelBackend
         return parent::edit($addressId, $data, $options);
     }
 
+    /**
+     * Check if a user has any address yet.
+     *
+     * @param integer $userId
+     * @return boolean
+     */
+    public function hasAny($userId = 0):boolean  {
+        $this->count($this->_fieldPrefix.'user_id = '.intval($userId)) > 0;
+    }
+
     public function add($data = [], $options = []) {
         // There must be user id to add address
         if(empty($data['user_id'])) {
             throw new VSException(__METHOD__.' - User id is empty');
+        }
+
+        // If user don't have any address yet. Set first one as default
+        if(!$this->hasAny($data['user_id'])) {
+            $data['default'] = 1;
         }
 
         return parent::add($data);

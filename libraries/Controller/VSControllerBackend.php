@@ -219,7 +219,7 @@ class VSControllerBackend extends VSController
         $attributeGroup = $modelAttributeGroup->getByObject($item);
         
         // On adding action, group have been selected
-        if (false !== $attributeGroup) {
+        if (null !== $attributeGroup) {
             $attributeGroup->setObject($item);
             $attributes = $modelAttribute->getByGroupId($attributeGroup->getId());
             $this->view->addGlobal('attributeGroup', $attributeGroup);

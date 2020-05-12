@@ -383,11 +383,12 @@ class VSUserBackendController extends VSControllerBackend
 
         if (!empty($listErrors)) {
             VSAlert::setError($listErrors);
-            $this->view->render('User/form', array(
+            $this->view->render('User/form', [
                 'data' => $this->model->parseEntity(VSRequest::post()),
-            ));
+            ]);
             return;
         }
+
         if (empty($postData['password'])) {
             unset($postData['password']);
         } else {
@@ -413,9 +414,9 @@ class VSUserBackendController extends VSControllerBackend
                 $userId                  = $this->model->add($postData);
             } catch (VSException $e) {
                 VSAlert::setError($e->message());
-                $this->view->render('User/form', array(
+                $this->view->render('User/form', [
                     'data' => $this->model->parseEntity(VSRequest::post()),
-                ));
+                ]);
                 return;
             }
 
@@ -428,7 +429,7 @@ class VSUserBackendController extends VSControllerBackend
             VSAlert::setSuccess($this->lang->t(VSRequest::vs(0) . '_add_success', 'Thêm tài khoản thành viên thành công.'));
         }
 
-        VSRedirect::to(VSRequest::vs(0));
+        VSRedirect::to('user/all');
     }
 
     private function __exportToExcel($data = [])
