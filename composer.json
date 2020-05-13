@@ -30,7 +30,7 @@
         "google/cloud": "^0.118.0",
         "stripe/stripe-php": "^7.31",
         "voku/stringy": "^6.2",
-        "paquettg/php-html-parser": "1.7.0"
+        "paquettg/php-html-parser": "^2.2"
     },
     "scripts": {
         "post-package-install": [
