@@ -162,7 +162,7 @@
                             <td>
                             {% if FILE.getFeatured(article) is not empty %}
                                 <a href="{{ FILE.getFeatured(article).getURL }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ FILE.getFeatured(article).getFileName }}" title="{% lang noedit file_view_image = 'Xem hình đầy đủ' %}">
-                                    <img class="thumbnail" src="{{ FILE.getFeatured(article).getThumbURL(100, 90) }}" alt="{{ FILE.getFeatured(article).file.getName }}" />
+                                    <img style="max-width: 100px" class="thumbnail" src="{{ FILE.getFeatured(article).getThumbURL(100, 90) }}" alt="{{ FILE.getFeatured(article).file.getName }}" />
                                 </a>
                             {% endif %}
                             </td>

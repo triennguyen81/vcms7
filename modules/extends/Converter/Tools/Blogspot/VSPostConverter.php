@@ -62,7 +62,8 @@ class VSPostConverter extends VSModelBackend
             $strTime = VSString::getFirst($matches[1][0],'.').'+07:00';
             // ddd($strTime);
             $title = $matches[4][0];
-            $time = VSDateTime::createFromFormat('Y-m-d\TH:i:sP',$strTime)->format(VSDateTime::DB_DATETIME);
+
+            $dt = VSDateTime::createFromFormat('Y-m-d\TH:i:sP',$strTime);
             $content = VSString::replace(VSHTML::decode($matches[5][0]),'div','p');
             $content = VSString::replace($content,'<br />');
             
@@ -77,8 +78,11 @@ class VSPostConverter extends VSModelBackend
                 'slug' => VSString::slugify($title),
                 'intro' => VSString::safeTruncate(VSString::stripTags($content),512),
                 'content' => $content,
-                'published_at' => $time,
-                'created_at' => $time,
+                'published' => true,
+                'start_date' => $dt->format('d/m/Y'),
+                'hour'       => $dt->format('H'),
+                'minute'     => $dt->format('i'),
+                'created_at' => $dt->format(VSDateTime::DB_DATETIME),
                 'author_id' => 1,
                 'author_profile_id' => 1
             ];
