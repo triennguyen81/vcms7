@@ -26,6 +26,8 @@ class VSCategoryConverter extends VSModelBackend
         VSSession::forget('converter_blogspot_categories');
 
         $directory = VS_UPLOAD_FILE_PATH . 'Convert'.DS;
+        VSDir::make($directory);
+        
         $objects = VSDir::all($directory);
         
         $view = VSView::getInstance();

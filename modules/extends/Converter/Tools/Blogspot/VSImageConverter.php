@@ -137,7 +137,7 @@ class VSImageConverter extends VSModelBackend
         $page = intval(VSRequest::get('page'));
         if(empty($page)) $page = 1;
 
-        $pageSize    = 10;
+        $pageSize    = 5;
 
         $modelArticle = VSModel::load('Article');
         $articles = $modelArticle->getAll([

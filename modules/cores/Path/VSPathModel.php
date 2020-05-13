@@ -1042,7 +1042,7 @@ class VSPathModel extends VSPath
         // Get duplicated count for item slug
         $duplicatedCount          = $this->_getDuplicatedCount($itemSlug);
         $data['duplicated_count'] = $duplicatedCount + 1;
-        $data['redirect']         = self::NON_REDIRECT;
+        if(empty($data['redirect'])) $data['redirect']         = self::NON_REDIRECT;
 
         $pathId = parent::add($data);
 
