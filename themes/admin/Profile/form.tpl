@@ -30,7 +30,7 @@
             </div>
             <div class="box-body">
                 <div class="row">
-                    <div class="col-lg-9 col-md-7 col-sm-12 col-xs-12">
+                    <div class="col-lg-9 col-md-8 col-sm-12 col-xs-12">
                         <div class="row">
                             <div class="col-lg-3 col-xs-5">
                                 <div class="form-group">
@@ -88,7 +88,7 @@
                             </div>
                         </div>
                         <div class="row">
-                            <div class="col-md-6">
+                            <div class="col-lg-6">
                                 <h4>{% lang profile_seo = 'Tối ưu hóa kết quả tìm kiếm' %}</h4>
                                 <div class="form-group">
                                     <label for="title-tag">Tiêu đề</label>
@@ -106,7 +106,7 @@
                                     <p class="help-block">Nội dung xuất hiện trong thẻ meta description và mô tả trên kết quả tìm kiếm.</p>
                                 </div>
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-lg-6">
                                 <h4>{% lang profile_links = 'Hồ sơ liên kết' %}</h4>
                                 <p class="help-block">Các đường dẫn hồ sơ khác hoặc blog, mạng xã hội.</p>
                                 <div id="profile-links">
@@ -154,7 +154,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-lg-3">
+                    <div class="col-lg-3 col-md-4">
                         <div class="form-group">
                             <label>{% lang profile_status = 'Trạng thái' %}</label>
                             <div class="checkbox">

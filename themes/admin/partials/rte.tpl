@@ -1,5 +1,6 @@
 <!-- Tinymce -->
 <script src="{{ VENDOR_THEME_URL }}tinymce/tinymce.min.js"></script>
+{# <script src="{{ ADMIN_THEME_URL }}assets/js/tinymce/plugins/htmlEmbed.js"></script> #}
 <script>
 // if(typeof rteHeight === 'undefined') { var rteHeight = 300; }
 tinymce.init({
@@ -12,7 +13,7 @@ tinymce.init({
         'searchreplace wordcount visualblocks visualchars code fullscreen insertdatetime media nonbreaking',
         'save table contextmenu directionality emoticons template paste textcolor colorpicker'
     ],
-    toolbar: 'styleselect | fontselect | fontsizeselect | bold italic | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent code | link unlink image media | print preview fullpage | forecolor backcolor | save',
+    toolbar: 'styleselect | fontselect | fontsizeselect | bold italic | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent code | link unlink image media | preview | forecolor backcolor | save',
     toolbar_items_size: 'small',
     image_advtab: true,
     document_base_url: '{{ ROOT_URL }}',
