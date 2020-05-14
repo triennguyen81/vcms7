@@ -633,12 +633,12 @@ class VSBinaryTree extends VSModelBackend
         'WHERE `' . $this->_fieldPrefix . 'right` >= ? AND ' . $this->_primaryKey . ' <> ?';
 
         $result = $this->query($updateLeftQuery, array($greater, $node->getId()));
-        if ($result === false) {
+        if (false === $result) {
             throw new VSException(__METHOD__ . ' - There was an error while updating left+2');
         }
 
         $result = $this->query($updateRightQuery, array($greater, $node->getId()));
-        if ($result === false) {
+        if (false === $result) {
             throw new VSException(__METHOD__ . ' - There was an error while updating right+2');
         }
 
@@ -789,7 +789,7 @@ class VSBinaryTree extends VSModelBackend
         'AND ' . $this->_fieldPrefix . 'right <= ?';
         $result = $this->query($updateQuery, array($node->getLeft(), $node->getRight()));
 
-        if ($result === false) {
+        if (false === $result) {
             throw new VSException(__METHOD__ . ' - An error ooccur while trying to pushing node');
         }
         return $pushingNumber;
@@ -810,7 +810,7 @@ class VSBinaryTree extends VSModelBackend
 
         $greater = $this->getSize() * 2;
         $result  = $this->query($updateQuery, array($greater));
-        if ($result === false) {
+        if (false === $result) {
             throw new VSException(__METHOD__ . ' - An error ooccur while trying to pushing back');
         }
 
@@ -853,12 +853,12 @@ class VSBinaryTree extends VSModelBackend
         'WHERE ' . $this->_fieldPrefix . 'right >= ? AND ' . $this->_fieldPrefix . 'right < ?'; // < new left and > node left
 
         $result = $this->query($updateLeftQuery, array($greater, $lesser));
-        if ($result === false) {
+        if (false === $result) {
             throw new VSException(__METHOD__ . ' - An error ooccur while trying shift left');
         }
 
         $result = $this->query($updateRightQuery, array($greater, $lesser));
-        if ($result === false) {
+        if (false === $result) {
             throw new VSException(__METHOD__ . ' - An error ooccur while trying to shift right');
         }
 
@@ -909,12 +909,12 @@ class VSBinaryTree extends VSModelBackend
         'WHERE ' . $this->_fieldPrefix . 'right >= ? AND ' . $this->_fieldPrefix . 'right < ?'; // < new left and > node left
 
         $result = $this->query($updateLeftQuery, array($greater, $lesser));
-        if ($result === false) {
+        if (false === $result) {
             throw new VSException(__METHOD__ . ' - An error occur while trying shift left');
         }
 
         $result = $this->query($updateRightQuery, array($greater, $lesser));
-        if ($result === false) {
+        if (false === $result) {
             throw new VSException(__METHOD__ . ' - An error occur while trying to shift right');
         }
 
@@ -927,7 +927,7 @@ class VSBinaryTree extends VSModelBackend
             array($this->_primaryKey => $node->getId())
         );
 
-        if ($result === false) {
+        if (false === $result) {
             throw new VSException(__METHOD__ . ' - An error occur while updating parent id');
         }
 
@@ -983,12 +983,12 @@ class VSBinaryTree extends VSModelBackend
             'WHERE ' . $this->_fieldPrefix . 'right >= ? AND ' . $this->_fieldPrefix . 'right < ?'; // < new left and > node left
 
             $result = $this->query($updateLeftQuery, array($greater, $lesser));
-            if ($result === false) {
+            if (false === $result) {
                 throw new VSException(__METHOD__ . ' - An error occur while trying shift left');
             }
 
             $result = $this->query($updateRightQuery, array($greater, $lesser));
-            if ($result === false) {
+            if (false === $result) {
                 throw new VSException(__METHOD__ . ' - An error occur while trying to shift right');
             }
 
@@ -1001,7 +1001,7 @@ class VSBinaryTree extends VSModelBackend
                 array($this->_fieldPrefix . 'parent_id' => $parentNode->getId()),
                 array($this->_primaryKey => $node->getId())
             );
-            if ($result === false) {
+            if (false === $result) {
                 throw new VSException(__METHOD__ . ' - An error occur while updating new parent id');
             }
         } else {
@@ -1053,7 +1053,7 @@ class VSBinaryTree extends VSModelBackend
             'AND ' . $this->_fieldPrefix . 'right <=' => $node->getRight(),
         ]);
 
-        if ($result === false) {
+        if (false === $result) {
             throw new VSException('There were an error while deleting branch');
         }
 
@@ -1067,12 +1067,12 @@ class VSBinaryTree extends VSModelBackend
             WHERE ' . $this->_fieldPrefix . 'right > ?';
 
         $result = $this->query($updateLeftQuery, [$node->getLeft()]);
-        if ($result === false) {
+        if (false === $result) {
             throw new VSException('There were an error while updating structure');
         }
 
         $result = $this->query($updateRightQuery, [$node->getRight()]);
-        if ($result === false) {
+        if (false === $result) {
             throw new VSException('There were an error while updating structure');
         }
 
@@ -1097,7 +1097,7 @@ class VSBinaryTree extends VSModelBackend
         }
 
         $result = $this->delete($node->getId());
-        if ($result === false) {
+        if (false === $result) {
             throw new VSException(__METHOD__ . ' - Error while deleting');
         }
 
@@ -1110,12 +1110,12 @@ class VSBinaryTree extends VSModelBackend
         'WHERE ' . $this->_fieldPrefix . 'right > ?';
 
         $result = $this->query($updateLeftQuery, array($node->getLeft()));
-        if ($result === false) {
+        if (false === $result) {
             throw new VSException(__METHOD__ . ' - Error while updating left');
         }
 
         $result = $this->query($updateRightQuery, array($node->getRight()));
-        if ($result === false) {
+        if (false === $result) {
             throw new VSException(__METHOD__ . ' - Error while updating right');
         }
 

@@ -15,6 +15,17 @@ class VSCategoryModel extends VSCategory
 {
     use VSCategoryModelTrait;
 
+    public function toTag(VSCategoryEntity $category) {
+        $modelTag = VSModel::load('Tag');
+        $modelObject = VSModel::load($this, 'Object');
+
+        $objects = $modelObject->getByCategory($category);
+        foreach($objects as $object) {
+            $modelTag->save($object->getObjectType(), $object->getObjectId(), [$category->getTitle()]);
+        }
+
+        $this->remove($category->getId());
+    }
     /**
      * Get module by it's key
      * @param  string $key

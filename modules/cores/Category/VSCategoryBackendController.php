@@ -31,6 +31,33 @@ class VSCategoryBackendController extends VSControllerBackend
         $this->model = VSModel::load($this);
     }
 
+    /**
+     * Parsing a category to tag.
+     *
+     * @return void
+     */
+    public function toTag() {
+        $categoryId = $this->request->vs(2);
+
+        try {
+            $category = $this->model->getItem($categoryId);
+            $this->model->start();
+            $this->model->toTag($category);
+            $this->model->end();
+            
+            VSAlert::setSuccess(VSString::format(
+                $this->lang->t('category_convert_to_tag_success', 'Chuyển danh mục <b>%s</b> sang Tag thành công'),
+                $category->getTitle()
+            ));
+        }
+        catch(VSException $e) {
+            $this->model->back();
+            VSAlert::setError($e->message());
+        }
+
+        VSRedirect::to(VSRequest::referrer());
+    }
+
     public function suggest()
     {
         $keyword = $this->request->get('keyword');

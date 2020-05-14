@@ -241,6 +241,6 @@ trait VSCategoryModelTrait
     public function __construct()
     {
         parent::__construct();
-        $this->_entity = VSEntity::getInstance()->load($this);
+        $this->_entity = VSEntity::load($this);
     }
 }

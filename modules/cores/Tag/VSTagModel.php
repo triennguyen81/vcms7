@@ -96,13 +96,13 @@ class VSTagModel extends VSTag
 
         // First deleting current relationship
         $sqlDelete = 'DELETE FROM ' . $this->_tableObject . '
-            WHERE ' . $this->_prefixObject . 'object_type= ?
-            AND ' . $this->_prefixObject . 'item_id= ?';
+            WHERE ' . $this->_prefixObject . 'object_type = ?
+            AND ' . $this->_prefixObject . 'item_id = ?';
 
         $result = $this->query($sqlDelete, [$moduleName, $itemId]);
 
         if (false === $result) {
-            throw new VSException('Có lỗi xảy ra trong quá trình xóa tag cũ', 'tag_add_object_error_delete_current_relationship');
+            throw new VSException('Có lỗi xảy ra trong quá trình xóa tag cũ', 'tag_delete_current_relationship_error');
         }
 
         if (!empty($tags)) {

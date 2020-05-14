@@ -16,6 +16,16 @@ class VSCategoryObjectModel extends VSModelBackend
     protected $_primaryKey     = 'categories_objects_id';
     protected $_fieldPrefix    = 'categories_objects_';
 
+    public function getByCategory(VSCategoryEntity $category) {
+        $data = $this->get([],[
+            $this->_fieldPrefix.'category_id' => $category->getId()
+        ]);
+
+        if(empty($data)) return null;
+
+        return $this->parseEntities($data);
+    }
+
     public function getCategoryIdsByItem(VSEntity $object):array {
         $data = $this->get([ $this->_fieldPrefix.'category_id' ], [
             $this->_fieldPrefix.'object_type' => $object->getModuleName(),
