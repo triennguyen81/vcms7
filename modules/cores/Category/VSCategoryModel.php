@@ -18,12 +18,17 @@ class VSCategoryModel extends VSCategory
     public function toTag(VSCategoryEntity $category) {
         $modelTag = VSModel::load('Tag');
         $modelObject = VSModel::load($this, 'Object');
+        $modelPath = VSModel::load('Path');
 
+        $modelPath->removeByReal($category->getRealPath());
         $objects = $modelObject->getByCategory($category);
+        $objectType = '';
         foreach($objects as $object) {
             $modelTag->save($object->getObjectType(), $object->getObjectId(), [$category->getTitle()]);
+            $objectType = $object->getObjectType();
         }
 
+        
         $this->remove($category->getId());
     }
     /**

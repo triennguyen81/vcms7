@@ -49,10 +49,10 @@ class VSPathModel extends VSPath
 
     public function removeByReal($real = '')
     {
-        return $this->massDelete(array(
+        return $this->massDelete([
             $this->_fieldPrefix . 'real'        => $real,
-            $this->_fieldPrefix . 'language_id' => $this->_language->getId(),
-        ));
+            $this->_fieldPrefix . 'language_id' => $this->_language->getId()
+        ]);
     }
 
     /**
