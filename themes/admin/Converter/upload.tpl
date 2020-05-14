@@ -29,17 +29,3 @@
     </div>
 </div>
 {% endblock %}
-{% block custom_js %}
-<script>
-$('#btn-access-table').click(function(){
-    var $url = '{{ MODULE_URL }}getcolumns/'+$('#src-table-name').val()+'/'+$('#des-table-name').val();
-    $.get($url)
-    .done(function(data) {
-        $("#columns-container").html(data);
-    })
-    .fail(function( jqXHR, textStatus ) {
-        notie.alert(3, "Request failed: " + textStatus,3 );
-    });
-});
-</script>
-{% endblock %}

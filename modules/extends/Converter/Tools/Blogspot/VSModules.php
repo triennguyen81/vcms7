@@ -15,6 +15,8 @@ class VSConverterModule
         'post'     => ['Article'],
         'category' => ['Category'],
         'image' => ['Image'],
-        'url' => ['URL']
+        'url' => ['URL'],
+        'link' => ['Link'],
+        'slug' => ['Slug']
     ];
 }

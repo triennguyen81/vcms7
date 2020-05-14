@@ -51,6 +51,10 @@ class VSConverterBackendController extends VSControllerBackend
         }
     }
 
+    public function postDomain() {
+        VSRedirect::to(VSURL::base().'converter/convert/'.VSRequest::vs(2).'&domain='.VSRequest::post('domain'));
+    }
+
     public function parsing()
     {
         $moduleName  = VSString::toTitle($this->request->vs(2));

@@ -33,6 +33,26 @@ class VSArticleModel extends VSModelBackend
      */
     public $virtualFilter = true;
 
+    public function getByTitle($title = '') {
+        $data = $this->first([], [
+            $this->_fieldPrefix.'title' => $title
+        ]);
+        
+        if(empty($data)) return null;
+        
+        return $this->parseEntity($data);
+    }
+
+    public function getBySlug($slug = '') {
+        $data = $this->first([], [
+            $this->_fieldPrefix.'slug' => $slug
+        ]);
+        
+        if(empty($data)) return null;
+        
+        return $this->parseEntity($data);
+    }
+
     /**
      * Replace all content.
      * @param  string $from
