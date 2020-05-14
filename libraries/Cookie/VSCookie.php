@@ -101,6 +101,7 @@ class VSCookie
                 if($name == 'PHPSESSID') continue;
                 setcookie($name, '', time()-1000);
                 setcookie($name, '', time()-1000, '/');
+                setcookie($name,'',time()-1000,'/',VSString::replace($_SERVER['SERVER_NAME'],'www'));
             }
         }
     }
