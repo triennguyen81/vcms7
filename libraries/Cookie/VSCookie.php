@@ -102,6 +102,7 @@ class VSCookie
                 setcookie($name, '', time()-1000);
                 setcookie($name, '', time()-1000, '/');
                 setcookie($name,'',time()-1000,'/',VSString::replace($_SERVER['SERVER_NAME'],'www'));
+                setcookie($name,'',time()-1000,'/','.'.$_SERVER['SERVER_NAME']);
             }
         }
     }
