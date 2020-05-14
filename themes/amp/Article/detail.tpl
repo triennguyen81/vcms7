@@ -29,9 +29,9 @@
                     {% if review == 1 %}
                     <div class="col-lg-6 rating text-right">
                         {% if article.review.total < 1  %}
-                            <p>Chưa có đánh giá nào (<a id="link-review" href="{{ article.getItemSlug }}#review">
-                                    <i style="color:#38a6c1">Đánh giá của bạn</i>
-                                </a>)</p>
+                            <p>Chưa có đánh giá nào 
+                                <i>(<a id="link-review" href="{{ CANONICAL_ROOT_URL }}{{ article.getItemSlug }}#review">Đánh giá của bạn</a>)</i>
+                            </p>
                         {% else %}
                             {% set rate = article.review.average %}
                             {% set rateRound = rate|round(0, 'floor') %}
