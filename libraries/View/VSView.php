@@ -298,10 +298,12 @@ class VSView
             self::addGlobal('META_KEYWORD', self::$__metaKeyword);
 
             $canonicalDomain = VSSetting::s('google_amp_canonical_domain', '');
+            // In AMP app
             if (VSGoogleAmp::isValid() && !empty($canonicalDomain)) {
                 $ampDomain         = VSSetting::s('google_amp_domain');
                 self::$__ampURL    = self::$__canonical;
                 self::$__canonical = str_replace($ampDomain, $canonicalDomain, self::$__canonical);
+                self::addGlobal('CANONICAL_ROOT_URL','https://'. $canonicalDomain.'/');
             }
 
             if (VSGoogleAmp::isEnabled()) {

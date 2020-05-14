@@ -145,9 +145,9 @@ article {
     article {
         margin-bottom: 20px;
         amp-img, noscript img, .info { display: inline-block; }
-        amp-img, noscript img { vertical-align: top; width: 100px; margin-right: 15px; }
+        amp-img, noscript img { vertical-align: top; width: 100%; margin-right: 15px; }
         .info {
-            width: calc(100% - 119px);
+            width: auto;
             strong { display: block; }
         }
     }
@@ -280,11 +280,6 @@ article {
         iframe { max-width: 100%; }
         img { max-width: 100%; height: auto; }
     }
-}
-#btn-toc {
-    position: fixed;
-    bottom: 0;
-    right: 0;
 }
 
 #article-author {

@@ -2,8 +2,13 @@
 {% extends 'layout.tpl' %}
 {# The following redefined block to overwrite block that defined in layout.tpl #}
 {% block custom_css %}
-    
+{% if SETTING.s('google_amp_in_dev', 1) != 1 %}
+    {% include 'assets/css/'~SETTING.s('global_public_style','default')~'/dist/detail.css' %}
+{% else %}
+    <link href="{{ PUBLIC_ASSETS_URL }}css/{{ SETTING.s('global_public_style','default') }}/dist/detail.css" rel="stylesheet" />
+{% endif %}
 {% endblock custom_css %}
+
 {% block body_children %}
 <amp-sidebar id="article-toc-m" layout="nodisplay" side="right">
     <button class="btn btn-blue-skype btn-close" on="tap:article-toc-m.close"><i class="fa fa-close"></i></button>
@@ -44,7 +49,7 @@
                                         <i class="star-review fa fa-star-o"></i>
                                     {% endfor %}
                                 {% endif %}
-                                <a id="link-review" href="{{ article.getItemSlug }}#review">
+                                <a id="link-review" href="{{ CANONICAL_ROOT_URL }}{{ article.getItemSlug }}#review">
                                     <i style="color:#38a6c1">({{ article.review.total }} lượt)</i>
                                 </a>
                             </p>
