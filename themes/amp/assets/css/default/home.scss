@@ -4,11 +4,15 @@
 #home-top-articles {
     padding: 25px 0;
     article {
-        position: relative; margin-bottom: 2px;
-        amp-img, noscript img { width: 100%; }
+        position: relative;
+        img { width: 100%; }
         span {
             font-family: 'Caveat Brush', cursive; font-size: 1.125rem; color: #fff; padding: 0 13px; background: #f00; position: absolute; top: 0.875rem; right: -5px; display: block; text-align: center;
-            z-index: 1; box-shadow: 1px 1px 2px -1px #222;
+            box-shadow: 1px 1px 2px -1px #222; z-index: 1;
+            // &::before { content: '';
+            //     position: absolute; top: 0; left: 100%; border-left: 20px solid rgba(255,0,0,0.8);
+            //     border-bottom: 19px solid transparent;
+            // }
             &::after { content: '';
                 position: absolute; top: 100%; right: 0; border-left: 7px solid #b70b0b;
                 border-bottom: 10px solid transparent;
