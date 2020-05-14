@@ -4,6 +4,7 @@
 
 {% if SETTING.s('google_amp_in_dev', 1) != 1 %}
 <style amp-custom>
+
     {% if REQUEST.vs(0) is empty %}{% include 'assets/css/bootstrap/amp/dist/home.css' %}
     {% else %}
         {% include 'assets/css/bootstrap/amp/dist/'~REQUEST.vs(0)~(REQUEST.vs(1) is not empty and REQUEST.vs(1) != 'index'?'.'~REQUEST.vs(1))~'.css' %}

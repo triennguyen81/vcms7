@@ -1,4 +1,4 @@
-<div class="box-body" style="width:900px">
+<div class="box-body">
 	<div class="col-md-12">
 		<div class="row">
 			<div class="col-md-4">
@@ -26,7 +26,7 @@
 			{% lang global_content = 'Nội dung: ' %}:
 		</p>
 		<p>
-			{{ item.getComment }}
+			{{ item.getComment|raw }}
 		</p>
 
 	</div>
