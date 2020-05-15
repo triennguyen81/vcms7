@@ -25,7 +25,7 @@ class VSOrderModel extends VSModelBackend
             $condition = $this->_fieldPrefix . 'status=' . intval($status);
         }
 
-        return $this->count($condition);
+        return $this->count($conditions);
     }
 
     public function __construct()
@@ -161,7 +161,7 @@ class VSOrderModel extends VSModelBackend
             $this->_fieldPrefix . 'status' => VSOrderStatus::CHECKING_OUT,
         );
 
-        $result = $this->massDelete($condition);
+        $result = $this->massDelete($conditions);
 
         return $result;
     }
@@ -284,22 +284,30 @@ class VSOrderModel extends VSModelBackend
         return $orders;
     }
 
-    public function getByUser(VSUserEntity $user, $filters = [], $limit = 12)
+    /**
+     * Get orders by specified user.
+     *
+     * @param VSUserEntity $user
+     * @param array $filters
+     * @param integer $limit
+     * @return array
+     */
+    public function getByUser(VSUserEntity $user, $filters = [], $limit = 12):array
     {
         $sql = 'SELECT * FROM ' . $this->_tableName;
 
         $conditions   = [];
-        $conditions[] = $this->_fieldPrefix . 'user_id=' . $user->getId();
+        $conditions[] = $this->_fieldPrefix . 'user_id = ' . $user->getId();
 
         if (!empty($filters['order_from'])) {
-            $conditions[] = 'AND ' . $this->_fieldPrefix . 'created_at>=' . $this->doQuote($filters['order_from']);
+            $conditions[] = $this->_fieldPrefix . 'created_at >= ' . $this->doQuote($filters['order_from']);
         }
 
         if (!empty($filters['order_to'])) {
-            $conditions[] = 'AND ' . $this->_fieldPrefix . 'created_at<=' . $this->doQuote($filters['order_to']);
+            $conditions[] = $this->_fieldPrefix . 'created_at <= ' . $this->doQuote($filters['order_to']);
         }
 
-        $sql .= ' WHERE ' . VSString::implode(' ', $condition);
+        $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions);
         $sql .= ' ORDER BY ' . $this->_primaryKey . ' DESC';
 
         $paging = false;
@@ -308,8 +316,8 @@ class VSOrderModel extends VSModelBackend
         }
 
         $data   = $this->getPagingByCustomSQL($sql, $limit, $paging);
-        $orders = $this->parseEntities($data);
-        return $orders;
+        
+        return $this->parseEntities($data);
     }
 
     public function getObjectId($object, $listOrderIds = [])
@@ -513,7 +521,7 @@ class VSOrderModel extends VSModelBackend
         }
 
         try {
-            $this->updateField($orderId, $this->_fieldPrefix . 'status', self::STATUS_CANCEL);
+            $this->updateField($orderId, $this->_fieldPrefix . 'status', VSOrderStatus::CANCELED);
         } catch (VSException $e) {
             VSDebug::logError($e->message());
             return false;
@@ -521,7 +529,15 @@ class VSOrderModel extends VSModelBackend
 
         return true;
     }
-    public function countByUser(VSUserEntity $user, $filters = [])
+
+    /**
+     * Count orders by specified user
+     *
+     * @param VSUserEntity $user
+     * @param array $filters
+     * @return integer
+     */
+    public function countByUser(VSUserEntity $user, $filters = []):int
     {
         
         $conditions[] = $this->_fieldPrefix . 'user_id = ' . $user->getId();
@@ -534,7 +550,8 @@ class VSOrderModel extends VSModelBackend
             $conditions[] = $this->_fieldPrefix . 'created_at <= ' . $this->doQuote($filters['order_to']);
         }
 
-        $where = VSString::implode(' AND ', $condition);
+        $where = VSString::implode(' AND ', $conditions);
+
         return $this->count($where);
     }
 }
