@@ -156,7 +156,7 @@ class VSOrderModel extends VSModelBackend
             return;
         }
 
-        $condition = array(
+        $conditions = array(
             $this->_fieldPrefix . 'token'  => $token,
             $this->_fieldPrefix . 'status' => VSOrderStatus::CHECKING_OUT,
         );
@@ -178,13 +178,13 @@ class VSOrderModel extends VSModelBackend
                 'order_checking_out_token_empty'
             );
         }
-        $condition = [
+        $conditions = [
             $this->_fieldPrefix . 'token'  => $token,
             $this->_fieldPrefix . 'status' => VSOrderStatus::CHECKING_OUT,
         ];
 
         if (!empty($orderId)) {
-            $condition[$this->_primaryKey] = $orderId;
+            $conditions[$this->_primaryKey] = $orderId;
         }
 
         $data = $this->get([], $condition,
@@ -288,15 +288,15 @@ class VSOrderModel extends VSModelBackend
     {
         $sql = 'SELECT * FROM ' . $this->_tableName;
 
-        $condition   = [];
-        $condition[] = $this->_fieldPrefix . 'user_id=' . $user->getId();
+        $conditions   = [];
+        $conditions[] = $this->_fieldPrefix . 'user_id=' . $user->getId();
 
         if (!empty($filters['order_from'])) {
-            $condition[] = 'AND ' . $this->_fieldPrefix . 'created_at>=' . $this->doQuote($filters['order_from']);
+            $conditions[] = 'AND ' . $this->_fieldPrefix . 'created_at>=' . $this->doQuote($filters['order_from']);
         }
 
         if (!empty($filters['order_to'])) {
-            $condition[] = 'AND ' . $this->_fieldPrefix . 'created_at<=' . $this->doQuote($filters['order_to']);
+            $conditions[] = 'AND ' . $this->_fieldPrefix . 'created_at<=' . $this->doQuote($filters['order_to']);
         }
 
         $sql .= ' WHERE ' . VSString::implode(' ', $condition);
@@ -524,17 +524,17 @@ class VSOrderModel extends VSModelBackend
     public function countByUser(VSUserEntity $user, $filters = [])
     {
         
-        $condition[] = $this->_fieldPrefix . 'user_id=' . $user->getId();
+        $conditions[] = $this->_fieldPrefix . 'user_id = ' . $user->getId();
 
         if (!empty($filters['order_from'])) {
-            $condition[] = 'AND ' . $this->_fieldPrefix . 'created_at>=' . $this->doQuote($filters['order_from']);
+            $conditions[] = $this->_fieldPrefix . 'created_at >= ' . $this->doQuote($filters['order_from']);
         }
 
         if (!empty($filters['order_to'])) {
-            $condition[] = 'AND ' . $this->_fieldPrefix . 'created_at<=' . $this->doQuote($filters['order_to']);
+            $conditions[] = $this->_fieldPrefix . 'created_at <= ' . $this->doQuote($filters['order_to']);
         }
 
-        $where = VSString::implode(' ', $condition);
+        $where = VSString::implode(' AND ', $condition);
         return $this->count($where);
     }
 }
