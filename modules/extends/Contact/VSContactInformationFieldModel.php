@@ -105,9 +105,9 @@ class VSContactInformationFieldModel extends VSModelBackend
     /**
      * This just for locking parent processes
      */
-    public function add($data = [])
+    public function add($data = [], $options = [])
     {}
-    public function edit($id = 0, $data = [])
+    public function edit($id = 0, $data = [], $options = [])
     {}
 
     /**

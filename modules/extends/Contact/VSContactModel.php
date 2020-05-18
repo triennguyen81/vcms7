@@ -149,8 +149,13 @@ class VSContactModel extends VSModelBackend
         }
 
         $sql = 'SELECT ' . $select . ' FROM ' . $this->_tableName . '
-            WHERE ' . $this->_fieldPrefix . 'view = ' . $status .'
-            AND '.$this->_fieldPrefix.'is_spam != 1'. $groupBy;
+            WHERE ' . $this->_fieldPrefix . 'view = ' . $status;
+        VSModule::blockVersion('Contact', VSVersion::create('1.2.1'),
+        function() use($sql, &$conditions, &$isSearch) {
+            $sql .= ' AND '.$this->_fieldPrefix.'is_spam != 1';
+        });
+
+        $sql .= $groupBy;
 
         $data = $this->query($sql);
 
