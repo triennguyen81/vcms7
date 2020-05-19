@@ -35,7 +35,7 @@ class VSUserInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Thành Viên');
         $this->_setDescription('Module quản trị thành viên public');
         $this->_setClass($this);
-        $this->_setVersion('1.4'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.4.1'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5.4'); // Compatible version of CMS
         parent::__construct();
     }
@@ -134,7 +134,7 @@ class VSUserInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex('user_id')
         ->addVersion('1.3.2')
             ->addTable('user_address')
-                ->addColumn('default')->setTinyInt(1)->defaultValue(0)->addComment('set as default')
+                ->addColumn('default')->setTinyInt(1)->defaultValue(0)->addComment('Địa chỉ đặt hàng mặc định')
         ->addVersion('1.4')
             ->addTable('users')
                 ->addColumn('is_verified')->setTinyInt(1)->notNull()->defaultValue(0)->addComment('Xác thực email?')
@@ -148,6 +148,10 @@ class VSUserInstall extends VSInstaller implements VSInstallerInterface
                 ->addCreatedAt()
                 ->addIndex(['email','token'])
                 ->addForeignKey('user_id', 'id', 'users')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        ->addVersion('1.4.1')
+            ->addTable('user_address')
+                ->addColumn('default_billing')->setTinyInt(1)->defaultValue(0)->addComment('Địa chỉ thanh toán mặc định')
+                ->addColumn('default_shipping')->setTinyInt(1)->defaultValue(0)->addComment('Địa chỉ ship mặc định')
         ;
 
         parent::_init();

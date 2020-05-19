@@ -1321,12 +1321,13 @@ class VSUserPublicController extends VSControllerPublic
     public function setDefaultAddress()
     {
         $user = VSUserLoginHandler::check();
-        $addressId = $this->request->vs(2);
+        $field = $this->request->vs(2);
+        $addressId = $this->request->vs(3);
 
         try {
             $modelAddress = VSModel::load($this->model, 'Address');
             $modelAddress->start();
-            $address = $modelAddress->setDefault($user, $addressId);
+            $address = $modelAddress->setDefaultField($user, $field, $addressId);
             $modelAddress->end();
 
             VSAlert::setSuccess(VSString::format(
