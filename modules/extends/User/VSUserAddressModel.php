@@ -105,8 +105,8 @@ class VSUserAddressModel extends VSModelBackend
         $sql = 'SELECT * FROM '.$this->_tableName.'
             WHERE '.$this->_fieldPrefix.'user_id = '.$user->getId();
         
-        $limit = !empty(intval($filters['limit']))?$filters['limit']:VSSetting::s('user_public_address_pagesize', 20);
-        $paging = !empty(boolval($filters['paging']))?$filters['paging']:true;
+        $limit = !empty($filters['limit'])?intval($filters['limit']):intval(VSSetting::s('user_public_address_pagesize', 20));
+        $paging = !empty($filters['paging'])?boolval($filters['paging']):true;
 
         $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
 
