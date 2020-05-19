@@ -31,7 +31,7 @@ class VSBookmarkInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Sổ đánh dấu');
         $this->_setDescription('Chức năng dành cho public user đánh dấu các đối tượng ưa thích hay tìm hiểu sau.');
         $this->_setClass($this);
-        $this->_setVersion('1.0'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.0.1'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5.4'); // Compatible version of CMS
         $this->_setDependencies('User');
         parent::__construct();
@@ -62,6 +62,11 @@ class VSBookmarkInstall extends VSInstaller implements VSInstallerInterface
                 ->addCreatedAt()
                 ->addForeignKey('bookmark_id','id','bookmarks')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addIndex(['bookmark_id', 'object_type'])
+        ->addVersion('1.0.1')
+            ->addTable('bookmark_items')
+                // For easier to count by user id or select by user
+                ->addColumn('user_id')->setInt()->unsigned()->addComment('Id thành viên')
+                ->addIndex('user_id')
         ;
         parent::_init();
     }

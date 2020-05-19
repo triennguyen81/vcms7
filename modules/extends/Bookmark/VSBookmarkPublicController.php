@@ -121,17 +121,21 @@ class VSBookmarkPublicController extends VSControllerPublic
                 'object_id' => $this->request->post('id'),
             ];
 
+            $this->model->start();
             // Get bookmark list
             if (empty($bookmarkId)) {
-                $bookmark = $this->model->getDefaultOfLoggedUser();
+                $bookmark = $this->model->getDefaultOfLoggedInUser();
             } else {
                 $bookmark = $this->model->getItemByUser($user, $bookmarkId);
             }
 
             $result['itemId'] = $this->modelItem->addToBookmark($bookmark, $data);
-            $result['message'] = $this->lang->t('bookmark_add_item_success', 'Thêm bookmark thành công');
+            $this->model->end();
 
+            $result['message'] = $this->lang->t('bookmark_add_item_success', 'Thêm bookmark thành công');
+            $result['totalItems'] = $this->modelItem->countByUser($user);
+            
             return $result;
-        });
+        }, $this->model);
     }
 }

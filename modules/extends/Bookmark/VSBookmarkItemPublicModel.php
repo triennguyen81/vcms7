@@ -77,6 +77,10 @@ class VSBookmarkItemPublicModel extends VSModelBackend
         return $objectIds;
     }
 
+    public function countByUser(VSUserEntity $user) {
+        return $this->count($this->_fieldPrefix.'user_id = '.$user->getId());
+    }
+
     /**
      * Get list of bookmark items by specified user.
      * If there is no filters specified. Default sorting are created time.
@@ -178,6 +182,7 @@ class VSBookmarkItemPublicModel extends VSModelBackend
             throw new VSException(__METHOD__ . ' - Bookmark id is empty');
         }
 
+        $data['user_id'] = $bookmark->getUserId();
         $itemId = parent::add($data);
 
         return $itemId;
@@ -202,7 +207,8 @@ class VSBookmarkItemPublicModel extends VSModelBackend
     public function __construct()
     {
         parent::__construct();
-        $this->_entity = VSEntity::getInstance()->load($this);
+        
+        $this->_entity = VSEntity::load($this);
         $this->_user = VSUserLoginHandler::getUser();
     }
 }
