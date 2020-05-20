@@ -239,6 +239,9 @@ class VSMarketplaceProductController
                 $data['special_from'] = empty($data['special_from']) ? date('Y-m-d h:i:s', time()) : VSDateTime::parseInputDate($data['special_from']);
                 $data['special_to'] = empty($data['special_to']) ? date('Y-m-d h:i:s', time()) : VSDateTime::parseInputDate($data['special_to']);
 
+                // Add or edit product need to be moderated
+                $data['is_approved'] = VSProductApprove::AWAITING;
+                
                 // Parse image data to file data for file auto add data
                 if (!empty($data['images'])) {
                     foreach ($data['images'] as $fileId) {
@@ -258,6 +261,7 @@ class VSMarketplaceProductController
                 }
 
                 $this->model->start();
+                
                 if (null === $product) {
                     $data['slug'] = VSPath::doSlug($data['title']);
                     $product = $this->model->add($data, ['add_file' => true]);

@@ -444,6 +444,10 @@ class VSProductPublicModel extends VSModelPublic
         }
         $conditions[] = $status;
 
+        if(VSSetting::s('product_moderate', 0)) {
+            $conditions[] = 'p.'.$this->_fieldPrefix.'is_approved = '.VSProductApprove::YES;
+        }
+
         // Sku & title search
         $isSearch = false;
         if (!empty($filters['title'])) {
@@ -869,6 +873,11 @@ class VSProductPublicModel extends VSModelPublic
                 ON co.' . $this->_prefixCategory . 'object_id = p.' . $this->_primaryKey;
 
         $conditions   = [];
+
+        if(VSSetting::s('product_moderate', 0)) {
+            $conditions[] = 'p.'.$this->_fieldPrefix.'is_approved = '.VSProductApprove::YES;
+        }
+        
         $conditions[] = 'p.' . $this->_fieldPrefix . 'status > 0
             AND p.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote($this->lang->getLanguage()->getCode()) . '
             AND co.' . $this->_prefixCategory . 'object_type = ' . $this->doQuote('Product') . '

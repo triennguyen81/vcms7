@@ -43,3 +43,11 @@ $image-width: 60px;
 .attribute-image {
     width: $image-width; height: $image-width; border: 1px solid #ccc;
 }
+
+.table {
+    .btn-actions { display: none; }
+    
+    tr:hover {
+        .btn-actions { display: block;}
+    }
+}
