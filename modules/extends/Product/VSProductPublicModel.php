@@ -445,7 +445,7 @@ class VSProductPublicModel extends VSModelPublic
         $conditions[] = $status;
 
         if(VSSetting::s('product_moderate', 0)) {
-            $conditions[] = 'p.'.$this->_fieldPrefix.'is_approved = '.VSProductApprove::YES;
+            $conditions[] = 'p.'.$this->_fieldPrefix.'is_approved = '.VSProductModerate::APPROVED;
         }
 
         // Sku & title search
@@ -875,7 +875,7 @@ class VSProductPublicModel extends VSModelPublic
         $conditions   = [];
 
         if(VSSetting::s('product_moderate', 0)) {
-            $conditions[] = 'p.'.$this->_fieldPrefix.'is_approved = '.VSProductApprove::YES;
+            $conditions[] = 'p.'.$this->_fieldPrefix.'is_approved = '.VSProductModerate::APPROVED;
         }
         
         $conditions[] = 'p.' . $this->_fieldPrefix . 'status > 0
