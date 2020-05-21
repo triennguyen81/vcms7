@@ -97,8 +97,8 @@ class VSBookmarkItemPublicModel extends VSModelBackend
         $prefixBookmark = 'bookmarks_';
 
         $sql = 'SELECT fi.* FROM ' . $this->_tableName . ' fi
-                RIGHT JOIN ' . $favorTable . ' f ON f.' . $favorPrefix . 'id = fi.' . $this->_fieldPrefix . 'bookmark_id
-                WHERE f.' . $favorPrefix . 'user_id = ' . $user->getId();
+                RIGHT JOIN ' . $tableBookmark . ' f ON f.' . $prefixBookmark . 'id = fi.' . $this->_fieldPrefix . 'bookmark_id
+                WHERE f.' . $prefixBookmark . 'user_id = ' . $user->getId();
 
         /**
          * For sorting
@@ -106,7 +106,7 @@ class VSBookmarkItemPublicModel extends VSModelBackend
         $order = '';
         // Default sorting by creating time
         $orderSetting = 'created_at';
-        $order = 'ORDER BY a.' . $this->_fieldPrefix . $orderSetting . ' DESC';
+        $order = 'ORDER BY fi.' . $this->_fieldPrefix . $orderSetting . ' DESC';
         if (isset($filters['sort'])) {
             $filters['sort'] = VSArray::removeNull($filters['sort']);
         }
@@ -153,7 +153,7 @@ class VSBookmarkItemPublicModel extends VSModelBackend
             $model = VSModel::load($moduleName);
             $objects[$moduleName] = $model->getByIds($ids);
         }
-
+        
         // Map them
         foreach ($bookmarkItems as $key => $bookmarkItem) {
             if (!isset($objects[$bookmarkItem->getObjectType()][$bookmarkItem->getObjectId()])) {
@@ -163,7 +163,6 @@ class VSBookmarkItemPublicModel extends VSModelBackend
 
             $bookmarkItem->addObject($objects[$bookmarkItem->getObjectType()][$bookmarkItem->getObjectId()]);
         }
-
         return $bookmarkItems;
     }
 
