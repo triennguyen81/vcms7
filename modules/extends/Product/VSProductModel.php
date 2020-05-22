@@ -1275,6 +1275,17 @@ class VSProductModel extends VSModelBackend
 
         return $data;
     }
-
+    public function approveProduct($id){
+        return $this->updateField($id,'is_approved',VSProductModerate::APPROVED);
+    }
+    public function disapproveProduct($id){
+        return $this->updateField($id,'is_approved',VSProductModerate::AWAITING);
+    }
+    public function banProduct($id){
+        return $this->updateField($id,'is_approved',VSProductModerate::BANNED);
+    }
+    public function unbanProduct($id){
+        return $this->updateField($id,'is_approved',VSProductModerate::APPROVED);
+    }
     use VSProductModelTrait;
 }
