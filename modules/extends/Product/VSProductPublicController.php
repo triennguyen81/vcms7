@@ -1062,5 +1062,39 @@ class VSProductPublicController extends VSControllerPublic
             'products' => $products,
         ]);
     }
+    public function rss()
+    {
+        $moduleName = strtolower($this->request->vs(0));
+
+        $virtuals = [];
+        $rssLimit = VSSetting::s('product_rss_limit', 20);
+        if (!empty($moduleName)) {
+            $rssLimit   = VSSetting::s($moduleName . '_rss_limit', 20);
+            $virtuals[] = $moduleName;
+        }
+
+        if (VSRequest::vs(2) == 'category' && !empty(VSRequest::vs(3))) {
+            $category = $this->modelCategory->getItem(intval(VSRequest::vs(3)));
+            $products = $this->model->getCategoryRss($category, $rssLimit);
+        } else {
+            $products = $this->model->getRecent($rssLimit);
+        }
+
+        foreach($products as $product) {
+            $product->setIntro(VSString::safeTruncate(
+                VSString::replaceHiddenLinebreak(
+                    VSString::stripTags($product->getIntro())
+                ), 320, ''
+            ));
+        }
+        
+        VSFileHandler::requestFeatured('Product', VSArray::keys($products));
+        ddd($products);
+        $this->view->setMetaDescription($this->lang->t('home_meta_description', 'Viet Solution CMS'));
+
+        $this->view->pureRender('Product/rss', [
+            'products' => $products,
+        ]);
+    }
 
 }
