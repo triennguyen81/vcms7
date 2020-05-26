@@ -59,6 +59,7 @@ class VSBookmarkPublicController extends VSControllerPublic
             VSAlert::setError($e->message());
         }
 
+        $this->view->setTitle($this->lang->t('bookmark_page_title', 'Bookmark'));
         $this->view->render('Bookmark/index', [
             'bookmarkItems' => $bookmarkItems,
         ]);
