@@ -682,7 +682,7 @@ class VSProductPublicModel extends VSModelPublic
     {
         $filters = array(
             'sort'       => ['order' => 'DESC', 'updated_at' => 'DESC', 'created_at' => 'DESC'],
-            'visibility' => [VSProductVisibility::CATALOG_SEARCH, VSProductVisibility::CATALOG],
+            //'visibility' => [VSProductVisibility::CATALOG_SEARCH, VSProductVisibility::CATALOG],
         );
 
         if (!empty($limit)) {
@@ -1004,6 +1004,28 @@ class VSProductPublicModel extends VSModelPublic
         $modelArticle = VSModel::load('Article');
 
         return $modelArticle->virtualFilters($virtuals)->getByIds($ids);
+    }
+    public function getCategoryRss(VSCategoryEntity $category, $limit = 0)
+    {
+        // Make default limit
+        $limit = intval($limit);
+        if (empty($limit)) {
+            $limit = 20;
+        }
+
+        $langCode = VSLanguagePublic::getInstance()->getLanguage()->getCode();
+        $sql = 'SELECT * FROM ' . $this->_tableName . ' a
+            LEFT JOIN ' . $this->_tableCategory . ' co
+                ON co.' . $this->_prefixCategory . 'object_id = a.' . $this->_primaryKey . '
+            WHERE a.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote($langCode) . '
+            AND a.' . $this->_fieldPrefix . 'status = 1
+            AND a.' . $this->_fieldPrefix . 'updated_at <= ' . $this->doQuote(date('Y-m-d H:i:s')) . '
+            AND co.' . $this->_prefixCategory . 'object_type = ' . $this->doQuote('Article') . '
+            AND co.' . $this->_prefixCategory . 'category_id = ' . $category->getId() . '
+            ORDER BY a.' . $this->_fieldPrefix . 'updated_at DESC LIMIT 0,' . $limit;
+        $data = $this->query($sql);
+
+        return $this->parseEntities($data);
     }
 
     use VSProductModelTrait;
