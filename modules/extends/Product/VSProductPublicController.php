@@ -526,7 +526,7 @@ class VSProductPublicController extends VSControllerPublic
                     VSRedirect::r301($parentProduct->getItemSlug());
                 }
             }
-
+            $relateProduct=$product->getRelatedProducts();
             $vars['product'] = $product;
             // Request image for product
             VSFileHandler::request('Product', $productId);
@@ -1072,10 +1072,10 @@ class VSProductPublicController extends VSControllerPublic
             $rssLimit   = VSSetting::s($moduleName . '_rss_limit', 20);
             $virtuals[] = $moduleName;
         }
-
         if (VSRequest::vs(2) == 'category' && !empty(VSRequest::vs(3))) {
             $category = $this->modelCategory->getItem(intval(VSRequest::vs(3)));
             $products = $this->model->getCategoryRss($category, $rssLimit);
+            
         } else {
             $products = $this->model->getRecent($rssLimit);
         }

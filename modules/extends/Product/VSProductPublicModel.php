@@ -682,7 +682,7 @@ class VSProductPublicModel extends VSModelPublic
     {
         $filters = array(
             'sort'       => ['order' => 'DESC', 'updated_at' => 'DESC', 'created_at' => 'DESC'],
-            //'visibility' => [VSProductVisibility::CATALOG_SEARCH, VSProductVisibility::CATALOG],
+            'visibility' => [VSProductVisibility::CATALOG_SEARCH, VSProductVisibility::CATALOG],
         );
 
         if (!empty($limit)) {
@@ -1012,7 +1012,6 @@ class VSProductPublicModel extends VSModelPublic
         if (empty($limit)) {
             $limit = 20;
         }
-
         $langCode = VSLanguagePublic::getInstance()->getLanguage()->getCode();
         $sql = 'SELECT * FROM ' . $this->_tableName . ' a
             LEFT JOIN ' . $this->_tableCategory . ' co
@@ -1022,6 +1021,7 @@ class VSProductPublicModel extends VSModelPublic
             AND a.' . $this->_fieldPrefix . 'updated_at <= ' . $this->doQuote(date('Y-m-d H:i:s')) . '
             AND co.' . $this->_prefixCategory . 'object_type = ' . $this->doQuote('Article') . '
             AND co.' . $this->_prefixCategory . 'category_id = ' . $category->getId() . '
+            a.' . $this->_fieldPrefix . 'visibility IN (' . VSProductVisibility::CATALOG_SEARCH .','. VSProductVisibility::CATALOG .')
             ORDER BY a.' . $this->_fieldPrefix . 'updated_at DESC LIMIT 0,' . $limit;
         $data = $this->query($sql);
 
