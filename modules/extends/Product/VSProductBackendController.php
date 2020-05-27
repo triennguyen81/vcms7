@@ -1294,4 +1294,40 @@ class VSProductBackendController extends VSControllerBackend
 
         VSJson::response($data);
     }
+    public function approve(){
+        $get = $this->request->get();
+        $productId = $this->request->vs(2);
+        if($get['page']){
+            $page = '&page='.$get['page'];
+        }
+        $this->model->approveProduct($productId);
+        VSRedirect::to('product'.$page);
+    }
+    public function disapprove(){
+        $get = $this->request->get();
+        $productId = $this->request->vs(2);
+        if($get['page']){
+            $page = '&page='.$get['page'];
+        }
+        $this->model->disapproveProduct($productId);
+        VSRedirect::to('product'.$page);
+    }
+    public function ban(){
+        $get = $this->request->get();
+        $productId = $this->request->vs(2);
+        if($get['page']){
+            $page = '&page='.$get['page'];
+        }
+        $this->model->banProduct($productId);
+        VSRedirect::to('product'.$page);
+    }
+    public function unban(){
+        $get = $this->request->get();
+        $productId = $this->request->vs(2);
+        if($get['page']){
+            $page = '&page='.$get['page'];
+        }
+        $this->model->unbanProduct($productId);
+        VSRedirect::to('product'.$page);
+    }
 }

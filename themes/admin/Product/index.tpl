@@ -158,10 +158,13 @@ table img { max-width: 100px; }
                                 <div class="btn-actions btn-group">
                                     {% hasperm 'product/edit' %}
                                     {% if SETTING.s('product_moderate') %}
-                                        {% if row.getIsApproved == constant('VSProductApprove::AWAITING') %}
+                                        {% if row.getIsApproved == 20 %}
+                                            <a title="Disapprove this product" class="btn btn-default" href="{{ MODULE_URL }}disapprove/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ REQUEST.vs(1) != 'index' ? '&back=' ~ REQUEST.vs() }}"><i class="fa fa-check"></i></a>
+                                            
+                                        {% else %}
                                             <a title="Approve this product" class="btn btn-info" href="{{ MODULE_URL }}approve/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ REQUEST.vs(1) != 'index' ? '&back=' ~ REQUEST.vs() }}"><i class="fa fa-check"></i></a>
-                                        {% else %}<a title="Disapprove this product" class="btn btn-default" href="{{ MODULE_URL }}disapprove/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ REQUEST.vs(1) != 'index' ? '&back=' ~ REQUEST.vs() }}"><i class="fa fa-check"></i></a>{% endif %}
-                                        {% if row.getIsApproved != constant('VSProductApprove::BANNED') %}
+                                            {% endif %}
+                                        {% if row.getIsApproved != 10 %}
                                             <a title="Ban this product" class="btn btn-danger" href="{{ MODULE_URL }}ban/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ REQUEST.vs(1) != 'index' ? '&back=' ~ REQUEST.vs() }}"><i class="fa fa-ban"></i></a>
                                         {% else %}<a title="Unban this product" class="btn btn-default" href="{{ MODULE_URL }}unban/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ REQUEST.vs(1) != 'index' ? '&back=' ~ REQUEST.vs() }}"><i class="fa fa-ban"></i></a>{% endif %}
                                     {% endif %}
