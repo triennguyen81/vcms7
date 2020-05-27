@@ -1019,9 +1019,9 @@ class VSProductPublicModel extends VSModelPublic
             WHERE a.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote($langCode) . '
             AND a.' . $this->_fieldPrefix . 'status = 1
             AND a.' . $this->_fieldPrefix . 'updated_at <= ' . $this->doQuote(date('Y-m-d H:i:s')) . '
-            AND co.' . $this->_prefixCategory . 'object_type = ' . $this->doQuote('Article') . '
+            AND co.' . $this->_prefixCategory . 'object_type = ' . $this->doQuote('Product') . '
             AND co.' . $this->_prefixCategory . 'category_id = ' . $category->getId() . '
-            a.' . $this->_fieldPrefix . 'visibility IN (' . VSProductVisibility::CATALOG_SEARCH .','. VSProductVisibility::CATALOG .')
+            AND a.' . $this->_fieldPrefix . 'visibility IN (' . VSProductVisibility::CATALOG_SEARCH .','. VSProductVisibility::CATALOG .')
             ORDER BY a.' . $this->_fieldPrefix . 'updated_at DESC LIMIT 0,' . $limit;
         $data = $this->query($sql);
 

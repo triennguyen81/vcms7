@@ -1075,7 +1075,6 @@ class VSProductPublicController extends VSControllerPublic
         if (VSRequest::vs(2) == 'category' && !empty(VSRequest::vs(3))) {
             $category = $this->modelCategory->getItem(intval(VSRequest::vs(3)));
             $products = $this->model->getCategoryRss($category, $rssLimit);
-            
         } else {
             $products = $this->model->getRecent($rssLimit);
         }
@@ -1089,7 +1088,7 @@ class VSProductPublicController extends VSControllerPublic
         }
         
         VSFileHandler::requestFeatured('Product', VSArray::keys($products));
-        ddd($products);
+        
         $this->view->setMetaDescription($this->lang->t('home_meta_description', 'Viet Solution CMS'));
 
         $this->view->pureRender('Product/rss', [
