@@ -139,7 +139,7 @@ class VSCartPublicController extends VSControllerPublic
     private function __addItem($data = [])
     {
         $productId = intval($data['product_id']);
-        $quantity  = empty($data['quantity']) ? 1 : $data['quantity'];
+        $quantity  = empty($data['quantity']) ? 1 : intval($data['quantity']);
         $isAjax    = $data['is_ajax'];
 
         // Check if current request is from ajax

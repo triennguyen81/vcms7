@@ -146,6 +146,7 @@
             {% endif %}
             <div class="form-group">
                 <label>{% lang article_status = 'Trạng thái' %}</label>
+                {% if ADMIN.hasPermission(REQUEST.vs(0)~'/approve') %}
                 <div class="checkbox">
                     <input type="radio" name="status" class="minimal" value="0" {% if article.getStatus == 0 %} checked {% endif %}> {% lang article_hide = 'Ẩn' %}
                     <br/>
@@ -159,6 +160,12 @@
                         <input type="radio" name="status" class="minimal" value="3" {% if article.getStatus == constant('VSArticleStatus::HIGHLIGHT') %} checked {% endif %}> {% lang article_status_highlight = 'Nổi bật' %}
                     {% endif %}
                 </div>
+                {% else %}
+                <input type="hidden" name="status" value="0">
+                <div class="callout callout-warning">
+                    <p>Bài viết <b>cần được xét duyệt</b> sau khi đăng.</p>
+                </div>
+                {% endif %}
                 <button id="preview"  type="button" class="btn btn-primary"><i class="fa fa-eye"></i> {% lang global_preview = 'Preview' %}</button>
             </div>
         </div>
