@@ -22,9 +22,9 @@ class VSMarketplaceProductController
 
         try {
             $product = $this->model->getItem($productId);
-            
+            //ddd($this->model->getRelatedProducts($product));
             VSFileHandler::request('Product', [ $product->getId() ]);
-            
+            VSFileHandler::requestFeatured('Product', VSArray::keys($product->getRelatedProducts()));
             $this->view->render('Marketplace/Product/view', [
                 'product' => $product
             ]);
@@ -596,5 +596,56 @@ class VSMarketplaceProductController
         $this->request = $controller->request;
         $this->lang = $controller->lang;
         $this->validate = $controller->validate;
+    }
+    public function selectList(){
+        $user = VSUserLoginHandler::check();
+        $profile = VSSeller::checkProfile($user);
+
+        $limit = $this->request->get('limit');
+        if (empty(intval($limit))) {
+            $limit = VSSetting::s('marketplace_product_limit', 20);
+        }
+        
+        $products = $this->model->getBySeller($profile, [
+            'limit' => $limit,
+        ]);
+        VSFileHandler::requestFeatured('Product', VSArray::keys($products));
+        $this->view->render('Marketplace/Product/select.list',['products'=>$products]);
+    }
+    public function postSelectList()
+    {
+        VSJson::process(function() {
+            $itemIds = $this->request->post('chkId');
+            $items   = $this->model->getByIds($itemIds);
+
+            $customTemplate = $this->request->post('template');
+            if (empty($customTemplate)) {
+                $template = 'Marketplace/Product/list.relate';
+            } else {
+                $template = $customTemplate;
+            }
+
+            VSFileHandler::requestFeatured('Product', VSArray::keys($items));
+
+            $result['html'] = $this->view->render($template, [
+                'items' => $items
+            ], false);
+
+            return $result;
+        });
+    }
+    public function postDeleteRelated()
+    {
+        VSJson::process(function() {
+            $objectId   = $this->request->post('object_id');
+            $objectType = $this->request->post('object_type');
+            $relatedId  = $this->request->post('product_id');
+
+
+            $this->model->deleteRelated($objectType, $objectId, [$relatedId]);
+            $result['message'] = $this->lang->t('product_delete_related_success', 'Xoá sản phẩm liên quan thành công!');
+
+            return $result;
+        });
     }
 }

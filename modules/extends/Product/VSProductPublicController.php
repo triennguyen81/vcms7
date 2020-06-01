@@ -506,6 +506,7 @@ class VSProductPublicController extends VSControllerPublic
         // Get product
         try {
             $product         = $this->model->getItem($productId, true);
+            //ddd($product);
             // This product may be a child product and admin hide it 
             if($product->getVisibility() == VSProductVisibility::NOT_INDIVIDUALLY) {
                 VSCache::ignore();
@@ -526,7 +527,6 @@ class VSProductPublicController extends VSControllerPublic
                     VSRedirect::r301($parentProduct->getItemSlug());
                 }
             }
-            $relateProduct=$product->getRelatedProducts();
             $vars['product'] = $product;
             // Request image for product
             VSFileHandler::request('Product', $productId);
