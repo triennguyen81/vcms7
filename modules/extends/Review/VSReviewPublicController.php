@@ -67,9 +67,12 @@ class VSReviewPublicController extends VSControllerPublic
                 }
 
                 $this->model->start();
-                $this->model->add($data);
+                $reviewId=$this->model->add($data);
                 $this->model->end();
+                if (VSSetting::s(VSRequest::vs(0) . '_notify_admin_by_email', 1)) {
 
+                    $this->_notifyAdmin($reviewId);
+                }
                 $message = $this->lang->t('review_send_success', 'Bạn đã gửi đánh giá thành công');
                 if (!empty($this->request->get('ajax'))) {
                     VSJson::response([
@@ -94,5 +97,50 @@ class VSReviewPublicController extends VSControllerPublic
 
         VSAlert::setError($errors);
         VSRedirect::to(VSRequest::referrer());
+    }
+    public function _notifyAdmin($reviewId)
+    {
+        if (empty($reviewId)) {
+            return;
+        }
+
+        $review = $this->model->getItem($reviewId);
+        // Send notification to admin email
+        $mail = VSMail::getInstance();
+        // This for make custom sender for specific module
+        if (!empty(VSSetting::s('review_admin_email', ''))) {
+            $config = VSSetting::s('review_admin_email', '');
+
+        } else {
+            $config = VSSetting::s('email_admin_address', '');
+        }
+
+        $emails = [];
+        $list   = explode(PHP_EOL, $config);
+        foreach ($list as $line) {
+            $emails[] = [
+                'address' => VSString::getFirst($line, ' '),
+                'name'    => VSString::removeFirst($line, ' '),
+            ];
+        }
+
+        foreach ($emails as $email) {
+            $mail->addTo($email['address'], $email['name']);
+        }
+
+        // Just for developer debug
+        if (DEBUG) {
+            $toDevEmail = VSSetting::s('email_dev_address', 'tech@vietsol.net');
+            $toDevName  = VSSetting::s('email_dev_name', 'VS System Adminstrator');
+            $mail->addCc($toDevEmail, $toDevName);
+        }
+
+        $subject = $this->lang->t(VSRequest::vs(0) . '_email_notify_subject', 'Liên hệ từ website') . ' ' . VSSetting::s('global_website_name', 'Viet Solution');
+        $mail->setSubject($subject);
+        $mail->setMessage($this->view->render('Review/email.notify.admin', [
+            'review' => $review,
+        ], false));
+
+        return $mail->send();
     }
 }
