@@ -57,7 +57,7 @@ $("#sticker").sticky({topSpacing: 60, zIndex: 999});
 
 {% include 'File/Input/container.js.tpl' %}
 {% include 'partials/editable.tpl' %}
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 {% include 'Category/list.categories.js.tpl' %}
 {% include 'Category/category.dragdrop.js.tpl' %}
 
