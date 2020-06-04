@@ -118,20 +118,22 @@ class VSAttributeItemPublicModel extends VSModelPublic
     }
 
     /**
-     * Load item by list of id to a list of attributes.
+     * Load item by list of their ids to a list of attributes.
      * @param  array  $ids - List of id.
      * @param array $attributes - List of VSAttributeEntity.
      * @return array - List of VSAttributeItemEntity.
      */
     public function loadByIds($ids = [], $attributes = [])
     {
+        $ids = VSArray::removeEmpty($ids);
+        
         if (empty($ids)) {
             return [];
         }
 
         $ids = VSArray::unique($ids);
         $sql = 'SELECT * FROM ' . $this->_tableName .
-        ' WHERE ' . $this->_primaryKey . ' IN (' . VSString::implode(',', $ids) . ')';
+        ' WHERE ' . $this->_primaryKey . ' IN (' . VSString::implode(',', VSArray::parseInt($ids)) . ')';
 
         $data = $this->query($sql);
 

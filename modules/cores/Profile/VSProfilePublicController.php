@@ -93,8 +93,8 @@ class VSProfilePublicController extends VSControllerPublic
             // If user also not input introduction, cut it from the beginning of content
             if (empty($metaDescription)) {
                 $metaDescription = VSString::safeTruncate(VSString::replaceHiddenLinebreak(
-                    VSString::stripTags($profile->getContent()), 320, ''
-                ));
+                    VSString::stripTags($profile->getContent()), ''
+                ),320);
             }
 
             // Facebook open graph markup

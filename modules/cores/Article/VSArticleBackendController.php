@@ -403,12 +403,25 @@ class VSArticleBackendController extends VSControllerBackend
         $data = $this->validate->run($this->request->post(), [
             'title' => 'required',
             'slug'  => 'required',
+            'author_profile_id' => 'required'
         ], false);
 
         $errors = $this->validate->getErrors($this);
 
+        // Check if specified profile id existed
+        $modelProfile = VSModel::load('Profile');
+        $profileId = $this->request->post('author_profile_id');
+        if(!empty($profileId) && !$modelProfile->hasProfileId($profileId)) {
+            $errors[] = $this->lang->t('article_profile_id_not_existed', 'Tác giả mà bạn cung cấp không tồn tại');
+        }
+
         if (empty($errors)) {
             try {
+                // Force disabled status if no approve permission
+                if(!$this->admin->hasPermission(VSRequest::vs(0).'/approve')) {
+                    $data['status'] = 0;
+                }
+
                 $this->model->start();
 
                 $language     = $this->lang->getContentLanguage();

@@ -506,6 +506,7 @@ class VSProductPublicController extends VSControllerPublic
         // Get product
         try {
             $product         = $this->model->getItem($productId, true);
+            //ddd($product);
             // This product may be a child product and admin hide it 
             if($product->getVisibility() == VSProductVisibility::NOT_INDIVIDUALLY) {
                 VSCache::ignore();
@@ -526,7 +527,6 @@ class VSProductPublicController extends VSControllerPublic
                     VSRedirect::r301($parentProduct->getItemSlug());
                 }
             }
-
             $vars['product'] = $product;
             // Request image for product
             VSFileHandler::request('Product', $productId);
@@ -1059,6 +1059,39 @@ class VSProductPublicController extends VSControllerPublic
 
         $this->view->addNav($this->lang->t('product_wishlist_breadcrumb', 'Sản phẩm yêu thích'));
         $this->view->make([
+            'products' => $products,
+        ]);
+    }
+    public function rss()
+    {
+        $moduleName = strtolower($this->request->vs(0));
+
+        $virtuals = [];
+        $rssLimit = VSSetting::s('product_rss_limit', 20);
+        if (!empty($moduleName)) {
+            $rssLimit   = VSSetting::s($moduleName . '_rss_limit', 20);
+            $virtuals[] = $moduleName;
+        }
+        if (VSRequest::vs(2) == 'category' && !empty(VSRequest::vs(3))) {
+            $category = $this->modelCategory->getItem(intval(VSRequest::vs(3)));
+            $products = $this->model->getCategoryRss($category, $rssLimit);
+        } else {
+            $products = $this->model->getRecent($rssLimit);
+        }
+
+        foreach($products as $product) {
+            $product->setIntro(VSString::safeTruncate(
+                VSString::replaceHiddenLinebreak(
+                    VSString::stripTags($product->getIntro())
+                ), 320, ''
+            ));
+        }
+        
+        VSFileHandler::requestFeatured('Product', VSArray::keys($products));
+        
+        $this->view->setMetaDescription($this->lang->t('home_meta_description', 'Viet Solution CMS'));
+
+        $this->view->pureRender('Product/rss', [
             'products' => $products,
         ]);
     }

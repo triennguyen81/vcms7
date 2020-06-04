@@ -139,7 +139,7 @@ class VSCartPublicController extends VSControllerPublic
     private function __addItem($data = [])
     {
         $productId = intval($data['product_id']);
-        $quantity  = empty($data['quantity']) ? 1 : $data['quantity'];
+        $quantity  = empty($data['quantity']) ? 1 : intval($data['quantity']);
         $isAjax    = $data['is_ajax'];
 
         // Check if current request is from ajax
@@ -202,6 +202,7 @@ class VSCartPublicController extends VSControllerPublic
                 'method' => __METHOD__,
                 'line' => __FILE__.','.__LINE__
             ]);
+
             VSEvent::trigger('cart/postAddItem');
 
             // If request is not ajax calling, make redirection
@@ -212,7 +213,7 @@ class VSCartPublicController extends VSControllerPublic
                     VSRedirect::to($this->request->vs(0));
                 }
 
-                VSRedirect::to(VSRequest::referrer());
+                VSRedirect::to($data['return']);
             }
 
             // If request is ajax calling

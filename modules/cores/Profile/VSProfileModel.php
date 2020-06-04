@@ -20,6 +20,16 @@ class VSProfileModel extends VSModelBackend
     use VSProfileModelTrait;
 
     /**
+     * Check if profile id existed
+     *
+     * @param integer $profileId
+     * @return boolean
+     */
+    public function hasProfileId($profileId = 0) {
+        return $this->count($this->_primaryKey.' = '.intval($profileId)) > 0;
+    }
+
+    /**
      * Link a profile to admin.
      *
      * @param integer $adminId

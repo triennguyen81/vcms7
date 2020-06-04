@@ -77,6 +77,10 @@ class VSBookmarkItemPublicModel extends VSModelBackend
         return $objectIds;
     }
 
+    public function countByUser(VSUserEntity $user) {
+        return $this->count($this->_fieldPrefix.'user_id = '.$user->getId());
+    }
+
     /**
      * Get list of bookmark items by specified user.
      * If there is no filters specified. Default sorting are created time.
@@ -93,8 +97,8 @@ class VSBookmarkItemPublicModel extends VSModelBackend
         $prefixBookmark = 'bookmarks_';
 
         $sql = 'SELECT fi.* FROM ' . $this->_tableName . ' fi
-                RIGHT JOIN ' . $favorTable . ' f ON f.' . $favorPrefix . 'id = fi.' . $this->_fieldPrefix . 'bookmark_id
-                WHERE f.' . $favorPrefix . 'user_id = ' . $user->getId();
+                RIGHT JOIN ' . $tableBookmark . ' f ON f.' . $prefixBookmark . 'id = fi.' . $this->_fieldPrefix . 'bookmark_id
+                WHERE f.' . $prefixBookmark . 'user_id = ' . $user->getId();
 
         /**
          * For sorting
@@ -102,7 +106,7 @@ class VSBookmarkItemPublicModel extends VSModelBackend
         $order = '';
         // Default sorting by creating time
         $orderSetting = 'created_at';
-        $order = 'ORDER BY a.' . $this->_fieldPrefix . $orderSetting . ' DESC';
+        $order = 'ORDER BY fi.' . $this->_fieldPrefix . $orderSetting . ' DESC';
         if (isset($filters['sort'])) {
             $filters['sort'] = VSArray::removeNull($filters['sort']);
         }
@@ -149,7 +153,7 @@ class VSBookmarkItemPublicModel extends VSModelBackend
             $model = VSModel::load($moduleName);
             $objects[$moduleName] = $model->getByIds($ids);
         }
-
+        
         // Map them
         foreach ($bookmarkItems as $key => $bookmarkItem) {
             if (!isset($objects[$bookmarkItem->getObjectType()][$bookmarkItem->getObjectId()])) {
@@ -159,7 +163,6 @@ class VSBookmarkItemPublicModel extends VSModelBackend
 
             $bookmarkItem->addObject($objects[$bookmarkItem->getObjectType()][$bookmarkItem->getObjectId()]);
         }
-
         return $bookmarkItems;
     }
 
@@ -178,6 +181,7 @@ class VSBookmarkItemPublicModel extends VSModelBackend
             throw new VSException(__METHOD__ . ' - Bookmark id is empty');
         }
 
+        $data['user_id'] = $bookmark->getUserId();
         $itemId = parent::add($data);
 
         return $itemId;
@@ -202,7 +206,8 @@ class VSBookmarkItemPublicModel extends VSModelBackend
     public function __construct()
     {
         parent::__construct();
-        $this->_entity = VSEntity::getInstance()->load($this);
+        
+        $this->_entity = VSEntity::load($this);
         $this->_user = VSUserLoginHandler::getUser();
     }
 }

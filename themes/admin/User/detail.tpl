@@ -5,6 +5,6 @@
         <dt>{% lang user_gender = 'Giới tính' %}:</dt><dd>{{ user.gender }}</dd>
         <dt>Email:</dt><dd>{{ user.getEmail }}</dd>
         <dt>{% lang user_phone = 'Điện thoại' %}:</dt><dd>{{ user.getPhone }}</dd>
-        <dt>{% lang user_address = 'Địa chỉ' %}:</dt><dd>{{ user.getAddress }}, {{ user.ward }}, {{ user.district }}, {{ user.province }}</dd>
+        <dt>{% lang user_address = 'Địa chỉ' %}:</dt><dd>{{ user.getAddress }}</dd>
     </dl>
 </div>

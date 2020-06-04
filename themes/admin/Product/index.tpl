@@ -1,5 +1,6 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
+<link rel="stylesheet" href="{{ ADMIN_THEME_URL }}Product/assets/css/dist/style.css">
 <style type="text/css">
 #sticker, .product-index-sticky { float: left; width: 200px; }
 #search_title{
@@ -109,11 +110,11 @@ table img { max-width: 100px; }
                 <thead>
                     <tr>
                         {% hasperm 'product/edit' %}
-                        <th>&nbsp;</th>
+                        <th style="width: 30px">&nbsp;</th>
                         {% endperm %}
                         <th><a title="{% lang noedit global_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">ID</a></th>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
-                            <th>{% lang global_image = 'Hình ảnh' %}</th>
+                        <th style="width: 100px">{% lang global_image = 'Hình ảnh' %}</th>
                         {% endif %}
                         <th><a title="{% lang noedit global_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang global_title = 'Tiêu đề' %}</a></th>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_price', 1) %}<th>{% lang product_price = 'Giá bán' %}</th>{% endif %}
@@ -124,10 +125,6 @@ table img { max-width: 100px; }
                         {% hasperm 'product/edit' %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_order', 1) %}<th style="width: 100px"><hasperm><a title="{% lang noedit global_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}&sort=order{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang global_order = 'Thứ tự' %}</a></hasperm></th>{% endif %}
                         <th style="width: 80px"><hasperm>{% lang global_status = 'Trạng thái' %}</hasperm></th>
-                        <th style="width: 40px"><hasperm>{% lang global_edit = 'Sửa' %}</hasperm></th>
-                        {% endperm %}
-                        {% hasperm 'product/delete' %}
-                        <th style="width: 40px"><hasperm>{% lang global_delete = 'Xoá' %}</hasperm></th>
                         {% endperm %}
                     </tr>
                 </thead>
@@ -158,6 +155,29 @@ table img { max-width: 100px; }
                                 {% hasperm 'nolock' 'product/edit' %}<a href="#" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle|raw }}</a>{% noperm %}
                                 {{ row.getTitle|raw }}{% endperm %}
                                 <p class="help-block">{% lang product_sku = 'Mã' %}: {{ row.getSku }}</p>
+                                <div class="btn-actions btn-group">
+                                    {% hasperm 'product/edit' %}
+                                    {% if SETTING.s('product_moderate') %}
+                                        {% if row.getIsApproved == 20 %}
+                                            <a title="Disapprove this product" class="btn btn-default" href="{{ MODULE_URL }}disapprove/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ REQUEST.vs(1) != 'index' ? '&back=' ~ REQUEST.vs() }}"><i class="fa fa-check"></i></a>
+                                            
+                                        {% else %}
+                                            <a title="Approve this product" class="btn btn-info" href="{{ MODULE_URL }}approve/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ REQUEST.vs(1) != 'index' ? '&back=' ~ REQUEST.vs() }}"><i class="fa fa-check"></i></a>
+                                            {% endif %}
+                                        {% if row.getIsApproved != 10 %}
+                                            <a title="Ban this product" class="btn btn-danger" href="{{ MODULE_URL }}ban/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ REQUEST.vs(1) != 'index' ? '&back=' ~ REQUEST.vs() }}"><i class="fa fa-ban"></i></a>
+                                        {% else %}<a title="Unban this product" class="btn btn-default" href="{{ MODULE_URL }}unban/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ REQUEST.vs(1) != 'index' ? '&back=' ~ REQUEST.vs() }}"><i class="fa fa-ban"></i></a>{% endif %}
+                                    {% endif %}
+                                    <a class="btn btn-info" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ REQUEST.vs(1) != 'index' ? '&back=' ~ REQUEST.vs() }}">
+                                        <i class="fa fa-edit"></i>
+                                    </a>
+                                    {% endperm %}
+                                    {% hasperm 'product/delete' %}
+                                    <a class="btn btn-danger" data-url="{{ MODULE_URL }}delete/{{ row.getId }}" data-id="{{ row.getId }}" data-title="{{ row.getTitle }}" data-toggle="modal" data-target="#modal-confirm" href="#" data-confirm-title="{% lang product_delete_confirm_title = 'Bạn có chắc muốn xoá sản phẩm này' %}" data-message="{% lang product_delete_message = 'Toàn bộ dữ liệu sản phẩm sẽ bị xoá ngoại trừ tên, mã & các lịch sử thay đổi giá để lưu trong dữ liệu thống kê.' %}">
+                                        <i class="fa fa-close"></i>
+                                    </a>
+                                    {% endperm %}
+                                </div>
                             </td>
                             {% if SETTING.s(REQUEST.vs(0) ~ '_show_price', 1) %}<td>{% lang product_currency_default = 'đ' %} {{ row.getPrice|number_format(2) }}</td>{% endif %}
                             {% if SETTING.s(REQUEST.vs(0) ~ '_show_type', 0) %}<td>{{ row.getTypeName }}</td>{% endif %}
@@ -180,18 +200,6 @@ table img { max-width: 100px; }
                                 </td>
                                 {% endif %}
                                 <td><a class="vs-status" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a></td>
-                                <td>
-                                    <a href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ REQUEST.vs(1) != 'index' ? '&back=' ~ REQUEST.vs() }}">
-                                        <i class="fa fa-2x fa-edit">&nbsp;</i>
-                                    </a>
-                                </td>
-                            {% endperm %}
-                            {% hasperm 'nolock' 'product/delete' %}
-                                <td>
-                                    <a data-url="{{ MODULE_URL }}delete/{{ row.getId }}" data-id="{{ row.getId }}" data-title="{{ row.getTitle }}" data-toggle="modal" data-target="#modal-confirm" href="#" data-confirm-title="{% lang product_delete_confirm_title = 'Bạn có chắc muốn xoá sản phẩm này' %}" data-message="{% lang product_delete_message = 'Toàn bộ dữ liệu sản phẩm sẽ bị xoá ngoại trừ tên, mã & các lịch sử thay đổi giá để lưu trong dữ liệu thống kê.' %}">
-                                        <i class="text-red fa-2x fa fa-close">&nbsp;</i>
-                                    </a>
-                                </td>
                             {% endperm %}
                         </tr>
                     {% endfor %}

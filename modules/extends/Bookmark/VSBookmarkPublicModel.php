@@ -100,7 +100,8 @@ class VSBookmarkPublicModel extends VSModelBackend
     public function __construct()
     {
         parent::__construct();
-        $this->_entity = VSEntity::getInstance()->load($this);
-        $this->_user = VSModel::load('User')->getLoggedIn();
+        
+        $this->_entity = VSEntity::load($this);
+        $this->_user = VSUserLoginHandler::getUser();
     }
 }
