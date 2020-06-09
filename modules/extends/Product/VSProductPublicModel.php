@@ -1027,6 +1027,41 @@ class VSProductPublicModel extends VSModelPublic
 
         return $this->parseEntities($data);
     }
+    public function getHotNewArrivals($limit = 20, $ignoreIds = [], $loadCategory = false)
+    {
+        $filters = array(
+            'sort'       => ['order' => 'DESC', 'updated_at' => 'DESC', 'created_at' => 'DESC'],
+            'visibility' => [VSProductVisibility::CATALOG_SEARCH, VSProductVisibility::CATALOG],
+        );
+        $langCode = VSLanguagePublic::getInstance()->getLanguage()->getCode();
+        if (!empty($limit)) {
+            $filters['limit'] = $limit;
+        }
 
+        if (!empty($ignoreId)) {
+            $filters['ignore_ids'] = $ignoreIds;
+        }
+        $t = VSDateTime::create();
+        $sql = 'SELECT * FROM ' . $this->_tableName . ' a
+            INNER JOIN ' . $this->_tableCategory . ' co
+                ON co.' . $this->_prefixCategory . 'object_id = a.' . $this->_primaryKey . '
+            WHERE a.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote($langCode) . '
+            AND a.' . $this->_fieldPrefix . 'status = 1
+            AND a.' . $this->_fieldPrefix . 'new_from <= ' . $this->doQuote(date('Y-m-d')) . '
+            AND a.' . $this->_fieldPrefix . 'new_to >= ' . $this->doQuote(date('Y-m-d')) . '
+            AND co.' . $this->_prefixCategory . 'object_type = ' . $this->doQuote('Product') . '
+            AND a.' . $this->_fieldPrefix . 'visibility IN (' . VSProductVisibility::CATALOG_SEARCH .','. VSProductVisibility::CATALOG .')
+            ORDER BY a.' . $this->_fieldPrefix . 'bought DESC LIMIT 0,' . $limit;
+            $data = $this->query($sql);
+            $products= $this->parseEntities($data);
+        if ($loadCategory) {
+            $modelCategory       = VSModel::load('Category');
+            $modelCategoryObject = VSModel::load($modelCategory, 'Object');
+            $modelCategoryObject->mapItems($products, $modelCategory->getByModule($this));
+        }
+
+        return $products;
+    }
+    
     use VSProductModelTrait;
 }

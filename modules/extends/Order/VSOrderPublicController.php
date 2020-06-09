@@ -1137,9 +1137,6 @@ class VSOrderPublicController extends VSControllerPublic
         $data['receiver_email']=$user->getEmail();
         $data['receiver_address']=$dataRecive['address'];
         $data['receiver_phone']=$dataRecive['phone'];
-        //$data += $this->__compileInfo($billing, 'billing_');
-        //$data += $this->__compileInfo($receiver, 'receiver_');
-        //ddd($data);
         $this->model->start();
         $orderId = $this->model->add($data);
         $dataRecive['order_id']=$orderId;
@@ -1149,7 +1146,13 @@ class VSOrderPublicController extends VSControllerPublic
         $modelOrderAddress->add($dataRecive);
         $modelOrderAddress->add($dataBilling);
         VSSession::forget('order');
+        
+        foreach ($cart->items() as $item) {
+            $modelProduct = VSModel::load('Product','',true);
+            $modelProduct->increaseBought($item->product(),$item->quantity());
+        }
         $this->model->end();
+        
         VSRedirect::to('order/payment');
     }
     public function paymentSelect(){
