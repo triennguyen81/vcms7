@@ -14,7 +14,7 @@
 {% block custom_js %}
 {% include 'File/Input/container.js.tpl' %}
 <script src="{{ VENDOR_THEME_URL }}jquery-sortable-lists/jquery-sortable-lists.min.js"></script>
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 {% if ADMIN.isRoot %}
 {% include 'partials/binarytree.reset.tpl' %}
 {% endif %}

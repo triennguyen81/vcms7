@@ -42,7 +42,7 @@
 </div>
 {% endblock %}
 {% block custom_js %}
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 {% include 'Warehouse/lock.modal.tpl' %}
 {% include 'Warehouse/tracking.js.tpl' %}
 {% endblock custom_js %}

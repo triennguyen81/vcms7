@@ -80,7 +80,7 @@
 </div>
 {% endblock %}
 {% block custom_js %}
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 <script>
 $vsAdmin.initCheckAll('#frm-business-list','#chkAllBusinesses', '.chkBusiness');
 </script>

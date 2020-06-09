@@ -2,7 +2,7 @@
 {% if ADMIN.isRoot %}
 {% include 'partials/binarytree.reset.tpl' %}
 {% endif %}
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 {% include 'Menu/menuitem.html.js.tpl' %}
 {% include 'File/Input/container.js.tpl' %}
 <script>

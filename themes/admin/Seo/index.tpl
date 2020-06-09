@@ -108,7 +108,7 @@ tr:hover .btn-check { display: block }
 </div>
 {% endblock %}
 {% block custom_js %}
-    {% include 'partials/confirm.tpl' %}
+    {% include 'partials/modal.confirm.tpl' %}
     {% if view %}
 <script>
 $('#frm-project').modal('show');

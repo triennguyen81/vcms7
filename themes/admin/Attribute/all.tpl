@@ -117,7 +117,7 @@
 {% block custom_js %}
 {% include 'File/Input/container.js.tpl' %}
 {% include 'partials/editable.tpl' %}
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 <script>
 jQuery(function ($) {

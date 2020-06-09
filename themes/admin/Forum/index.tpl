@@ -98,7 +98,7 @@
 {% block custom_js %}
 {% include 'partials/daterange.picker.tpl' %}
 {% include 'partials/editable.tpl' %}
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 <script>
 jQuery(function ($) {
     $(document).ready(function() {
