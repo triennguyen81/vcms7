@@ -133,8 +133,11 @@ class VSOrderPublicController extends VSControllerPublic
             $items        = $this->modelItem->loadByOrder($order, true);
             $modelSubItem = VSModel::load($this->model, 'SubItem');
             $modelSubItem->loadSubItems($items);
+            $addressModel = VSModel::load('Order','Address');
+            $address = $addressModel->loadByOrder($order);
             $vars['order'] = $order;
-
+            $vars['address'] = $address;
+            //ddd($address);
             if (VSModule::checkInstall('Coin')) {
                 // Get coin account
                 $modelCoin           = VSModel::load('Coin');
@@ -146,7 +149,7 @@ class VSOrderPublicController extends VSControllerPublic
         } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
-
+        //ddd($order);
         $this->view->make($vars);
     }
 
