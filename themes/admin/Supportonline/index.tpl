@@ -76,7 +76,7 @@
 {% include 'Supportonline/form.tpl' %}
 {% endblock %}
 {% block custom_js %}
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 {% include 'partials/editable.tpl' %}
 {% if edit or error %}
 <script>

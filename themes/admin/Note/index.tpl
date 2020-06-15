@@ -30,7 +30,7 @@
 </div>
 {% endblock %}
 {% block custom_js %}
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 <script src="{{ VENDOR_THEME_URL }}tinymce/tinymce.min.js"></script>
 <script>
 tinymce.init({ selector: 'textarea.vcms-note', menubar: false, statusbar: false });

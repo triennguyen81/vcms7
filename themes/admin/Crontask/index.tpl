@@ -66,7 +66,7 @@
 </div>
 {% endblock %}
 {% block custom_js %}
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 <!-- Bootstrap-Iconpicker Iconset for Font Awesome -->
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/js/iconset/iconset-fontawesome-4.2.0.min.js"></script>
 <!-- Bootstrap-Iconpicker -->

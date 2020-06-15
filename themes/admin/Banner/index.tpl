@@ -148,7 +148,7 @@
 {% block custom_js %}
 
 {% include 'File/Input/container.js.tpl' %}
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 {% include 'partials/editable.tpl' %}
 {% include 'partials/stick_button_save.js.tpl' %}
 {% if not edit %}

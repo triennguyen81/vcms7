@@ -86,7 +86,7 @@
 {% endblock body %}
 
 {% block custom_js %}
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 {% include 'partials/editable.tpl' %}
 {% include 'File/Browser/index.js.tpl' %}
 {% endblock custom_js %}

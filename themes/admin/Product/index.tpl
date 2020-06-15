@@ -228,7 +228,7 @@ table img { max-width: 100px; }
 {% hasperm 'full' %}
 {% include 'Path/reset.modal.tpl' %}
 {% endperm %}
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 {% include 'partials/editable.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 <script>

@@ -101,6 +101,6 @@
 </form>
 {% endblock %}
 {% block custom_js %}
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 {% include 'Pos/Sale/form.js.tpl' %}
 {% endblock custom_js %}

@@ -35,7 +35,7 @@
 
 {% include 'File/Input/container.js.tpl' %}
 {% include 'partials/editable.tpl' %}
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 {% if ADMIN.isRoot %}
 {% include 'partials/binarytree.reset.tpl' %}
 {% include 'Category/migrate.modal.tpl' %}

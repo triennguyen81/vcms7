@@ -86,6 +86,6 @@
 </div>
 {% endblock body %}
 {% block custom_js %}
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 {% include 'Attendance/report.js.tpl' %}
 {% endblock custom_js %}

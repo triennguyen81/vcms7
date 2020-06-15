@@ -89,7 +89,7 @@
     </div>
 {% endblock %}
 {% block custom_js %}
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 {% include 'partials/daterange.picker.tpl' %}
 {% include 'File/Input/container.js.tpl' %}
 {% include 'partials/editable.tpl' %}

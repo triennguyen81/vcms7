@@ -37,7 +37,7 @@
 {% endblock %}
 
 {% block custom_js %}
-    {% include 'partials/confirm.tpl' %}
+    {% include 'partials/modal.confirm.tpl' %}
     {% set languageId = language.getId %}
     {% include 'Language/saveitem.js.tpl' %}
 

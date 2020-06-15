@@ -886,14 +886,14 @@ class VSPathModel extends VSPath
         // Add redirect for unsed aliases
         foreach ($addPaths as $addPath) {
             // Add destination path
-            $dataPath = array(
+            $dataPath = [
                 'language_id'      => $this->_language->getId(),
                 'real'             => $viewPath->getReal(),
                 'alias'            => $addPath,
                 'item_slug'        => VSString::getLast($data['input_alias']),
                 'duplicated_count' => $duplicatedCount,
                 'redirect'         => self::REDIRECT,
-            );
+            ];
 
             if($this->checkExistAlias($dataPath['alias'])) continue;
 
@@ -902,7 +902,7 @@ class VSPathModel extends VSPath
         }
 
         $destinationPath = $this->getByAlias($data['input_alias']);
-        if (false !== $destinationPath) {
+        if (null !== $destinationPath) {
             // ddd($destinationPath);
             $this->updateField($destinationPath->getId(), 'redirect', self::NON_REDIRECT);
             $this->replaceContent($data);

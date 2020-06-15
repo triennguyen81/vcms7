@@ -70,7 +70,7 @@ tr:hover .btn-group { display: block; }
 {% endblock %}
 {% block custom_js %}
 {% if SETTING.s('order_allow_export',0) %}{% include 'Order/export.form.tpl' %}{% endif %}
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 <script src="{{ VENDOR_THEME_URL }}x-editable/dist/bootstrap3-editable/js/bootstrap-editable.min.js"></script>
 <script>
 {% if (REQUEST.get('page') is empty or REQUEST.get('page') < 2) and REQUEST.vs(1) != 'search' %}

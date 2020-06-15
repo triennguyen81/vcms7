@@ -153,7 +153,7 @@
 {% block custom_js %}
 {% include 'partials/ajax.modal.tpl'%}
 {% include 'partials/editable.tpl' %}
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 {% set categoryPrefix = 'newsletter_contents_' %}
 {% set data = item %}
 {% include 'Category/checklist.js.tpl' %}
