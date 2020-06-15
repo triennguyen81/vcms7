@@ -131,7 +131,7 @@ class VSMarketplaceProductController
                 // Load attribute and group for products with selected category
                 try {
                     $modelAttributeGroup = VSModel::load($modelAttribute, 'Group');
-                    $attributeGroups = $modelAttributeGroup->getByCategory($category);
+                    //$attributeGroups = $modelAttributeGroup->getByCategory($category);
 
                     $vars['attributeSets'] = $attributeGroups;
                 } catch (VSException $e) {}
@@ -600,14 +600,15 @@ class VSMarketplaceProductController
     public function selectList(){
         $user = VSUserLoginHandler::check();
         $profile = VSSeller::checkProfile($user);
-
+        $dataFilter               = $this->request->get();
+        $dataFilter['ignore_ids'] = $this->request->get('i_ids');
         $limit = $this->request->get('limit');
         if (empty(intval($limit))) {
             $limit = VSSetting::s('marketplace_product_limit', 20);
         }
-        
         $products = $this->model->getBySeller($profile, [
             'limit' => $limit,
+            'ignore_ids' =>$dataFilter['ignore_ids']
         ]);
         VSFileHandler::requestFeatured('Product', VSArray::keys($products));
         $this->view->render('Marketplace/Product/select.list',['products'=>$products]);
@@ -644,8 +645,8 @@ class VSMarketplaceProductController
 
             $this->model->deleteRelated($objectType, $objectId, [$relatedId]);
             $result['message'] = $this->lang->t('product_delete_related_success', 'Xoá sản phẩm liên quan thành công!');
-
             return $result;
         });
     }
+    
 }

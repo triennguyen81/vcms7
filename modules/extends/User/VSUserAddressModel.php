@@ -83,8 +83,8 @@ class VSUserAddressModel extends VSModelBackend
      * @param integer $userId
      * @return boolean
      */
-    public function hasAny($userId = 0):boolean  {
-        $this->count($this->_fieldPrefix.'user_id = '.intval($userId)) > 0;
+    public function hasAny($userId = 0):bool  {
+        return $this->count($this->_fieldPrefix.'user_id = '.intval($userId)) > 0;
     }
 
     public function add($data = [], $options = []) {

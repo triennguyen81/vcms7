@@ -1286,5 +1286,8 @@ class VSProductModel extends VSModelBackend
     public function unbanProduct($id){
         return $this->updateField($id,'is_approved',VSProductModerate::APPROVED);
     }
+    public function increaseBought($item,$quantity){
+        return $this->updateField($item->getId(),'bought',$item->getBought()+$quantity);
+    }
     use VSProductModelTrait;
 }

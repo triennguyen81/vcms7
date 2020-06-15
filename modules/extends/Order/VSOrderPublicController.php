@@ -133,8 +133,11 @@ class VSOrderPublicController extends VSControllerPublic
             $items        = $this->modelItem->loadByOrder($order, true);
             $modelSubItem = VSModel::load($this->model, 'SubItem');
             $modelSubItem->loadSubItems($items);
+            $addressModel = VSModel::load('Order','Address');
+            $address = $addressModel->loadByOrder($order);
             $vars['order'] = $order;
-
+            $vars['address'] = $address;
+            //ddd($address);
             if (VSModule::checkInstall('Coin')) {
                 // Get coin account
                 $modelCoin           = VSModel::load('Coin');
@@ -146,7 +149,7 @@ class VSOrderPublicController extends VSControllerPublic
         } catch (VSException $e) {
             VSAlert::setError($e->message());
         }
-
+        //ddd($order);
         $this->view->make($vars);
     }
 
@@ -865,8 +868,15 @@ class VSOrderPublicController extends VSControllerPublic
             $modelSubItem->loadSubItems($items);
             $order->addItems($items);
             $modelOrderAddress=VSModel::load($this->model, 'Address');
-            $billingAddress = $modelOrderAddress->loadByOrder($order,2);
-            $shippingAddress = $modelOrderAddress->loadByOrder($order,1);
+            $address = $modelOrderAddress->loadByOrder($order);
+            foreach ($address as $value) {
+                if ($value->getType()==1) {
+                    $shippingAddress = $value;
+                }
+                else{
+                    $billingAddress=$value;
+                }
+            }
             // Adding promotion logs
             $cart = $this->modelCart->get();
             VSEvent::trigger('order/paymentreturn', $order, $user, $cart);
@@ -1104,6 +1114,7 @@ class VSOrderPublicController extends VSControllerPublic
         foreach ($billingAddress->toArray(true) as $key => $value) {
             if($key=='fullName') $key='full_name';
             if($key=='zipCode') $key='zip_code';
+            if($key=='address2') $key='address_2';
             if($key=='addressInstruction') $key='address_instruction';
             $dataBilling[$key]=$value;
         }
@@ -1111,6 +1122,7 @@ class VSOrderPublicController extends VSControllerPublic
         foreach ($reciveAddress->toArray(true) as $key => $value) {
             if($key=='fullName') $key='full_name';
             if($key=='zipCode') $key='zip_code';
+            if($key=='address2') $key='address_2';
             if($key=='addressInstruction') $key='address_instruction';
             $dataRecive[$key]=$value;
         }
@@ -1137,9 +1149,6 @@ class VSOrderPublicController extends VSControllerPublic
         $data['receiver_email']=$user->getEmail();
         $data['receiver_address']=$dataRecive['address'];
         $data['receiver_phone']=$dataRecive['phone'];
-        //$data += $this->__compileInfo($billing, 'billing_');
-        //$data += $this->__compileInfo($receiver, 'receiver_');
-        //ddd($data);
         $this->model->start();
         $orderId = $this->model->add($data);
         $dataRecive['order_id']=$orderId;
@@ -1149,7 +1158,13 @@ class VSOrderPublicController extends VSControllerPublic
         $modelOrderAddress->add($dataRecive);
         $modelOrderAddress->add($dataBilling);
         VSSession::forget('order');
+        
+        foreach ($cart->items() as $item) {
+            $modelProduct = VSModel::load('Product','',true);
+            $modelProduct->increaseBought($item->product(),$item->quantity());
+        }
         $this->model->end();
+        
         VSRedirect::to('order/payment');
     }
     public function paymentSelect(){

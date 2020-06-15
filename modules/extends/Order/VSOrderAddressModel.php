@@ -39,15 +39,22 @@ class VSOrderAddressModel extends VSModelBackend
         return $item;
     }
 
-    public function loadByOrder(VSOrderEntity $order, $addressType ='')
+    public function loadByOrder(VSOrderEntity $order)
     {
         $data = $this->get([], array(
-            $this->_fieldPrefix . "order_id" => $order->getId(),$this->_fieldPrefix.'type'=>$addressType,
+            $this->_fieldPrefix . "order_id" => $order->getId()
         ));
-        $item=$this->parseEntity($data[0]);
-        return $item;
+        $items=$this->parseEntities($data);
+        return $items;
     }
-
+    public function loadByOrderId($id)
+    {
+        $data = $this->get([], array(
+            $this->_fieldPrefix . "order_id" => $id
+        ));
+        $items=$this->parseEntities($data);
+        return $items;
+    }
     public function __construct()
     {
         parent::__construct();
