@@ -20,6 +20,27 @@
     private $__cardToken = null;
     private $__card = null;
     private $__charge = null;
+    private $__event = null;
+
+    public function getEvent() {
+        return $this->__event;
+    }
+    
+    public static function createEvent($payload = null) {
+        try {
+            $event = \Stripe\Event::constructFrom($payload);
+        }
+        catch(\UnexpedtedValueException $e) {
+            // Invalid payload
+            http_response_code(400);
+            exit();
+        }
+
+        $instance  = self::getInstance();
+        $instance->__event = $event;
+
+        return $instance;
+    }
 
     public function getCharge() {
         return $this->__charge;

@@ -13,6 +13,32 @@ class VSStripe extends VSPaymentGateway implements VSGatewayInterface
 {
     private static $__instance = null;
 
+    public function ipnProcess(VSOrderPublicController $controller)
+    {
+        $payload = VSJson::input();
+        $event = VSPaymentStripe::createEvent($payload)->getEvent();
+        
+        if(null === $event) {
+            // Unexpected event type
+            echo 'Unhandled error';
+            http_response_code(400);
+            exit();
+        }
+
+        switch($event->type) {
+            case 'charge.refunded':
+                echo 'Refunded';
+                break;
+                
+            default:
+            // Unexpected event type
+            http_response_code(400);
+            exit();
+        }
+    
+        http_response_code(200);
+    }
+
     /**
      * Process response data from Stripe and response to end-users.
      * @param  VSOrderPublicController $controller
@@ -125,9 +151,5 @@ class VSStripe extends VSPaymentGateway implements VSGatewayInterface
 
     private function __construct()
     {
-    }
-    public function ipnProcess(VSOrderPublicController $controller)
-    {
-        
     }
 }
