@@ -399,12 +399,15 @@ class VSArticleBackendController extends VSControllerBackend
         if (!empty($articleId)) {
             $article = $this->model->getItem($articleId);
         }
+        $valid=['title' => 'required','slug' => 'required'];
+        $virtualModel = VSModel::load('Virtual');
+        $modules      = $virtualModel->getByParentClass('Article');
 
-        $data = $this->validate->run($this->request->post(), [
-            'title' => 'required',
-            'slug'  => 'required',
-            'author_profile_id' => 'required'
-        ], false);
+        $moduleName = VSString::toLower(VSRequest::vs(0));
+        if (VSSetting::s($moduleName.'_allow_edit_profile ')==1) {
+            $valid['author_profile_id']='required';
+        }
+        $data = $this->validate->run($this->request->post(), $valid, false);
 
         $errors = $this->validate->getErrors($this);
 
