@@ -40,6 +40,9 @@ class VSNoteBackendController extends VSControllerBackend
         
         try {
             $note = $this->model->getItem($noteId);
+            if($note->getAdminId() != $this->admin->getId()) {
+                throw new VSException('Bạn không thể xem được ghi chú của người khác','note_detail_not_owner');
+            }
         }
         catch(VSException $e) {
             VSAlert::setError($e->message());
@@ -96,6 +99,10 @@ class VSNoteBackendController extends VSControllerBackend
         }
         else {
             $currentList = $this->modelList->getItem($listId);
+            if($currentList->getAdminId() != $this->admin->getId()) {
+                VSAlert::setError($this->lang->t('note_view_list_not_owner', 'Bạn không thể xem danh sách ghi chú của người khác'));
+                VSRedirect::to('note');
+            }
         }
 
         $notes = $this->model->getAll([
