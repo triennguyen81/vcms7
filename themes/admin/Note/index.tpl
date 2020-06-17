@@ -26,7 +26,8 @@
     </div>
 </div>
 <div id="notes" class="col-md-8">
-{% include 'Note/notes.tpl' %}
+    {% include 'Note/form.tpl' %}
+    {% include 'Note/notes.tpl' %}
 </div>
 {% endblock %}
 {% block custom_js %}
