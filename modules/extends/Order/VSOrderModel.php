@@ -183,7 +183,7 @@ class VSOrderModel extends VSModelBackend
             $this->_fieldPrefix . 'status' => VSOrderStatus::CHECKING_OUT,
         ];
 
-        if (!empty($orderId)) {
+        if (!empty($orderId) && $orderId > 0) {
             $conditions[$this->_primaryKey] = $orderId;
         }
 

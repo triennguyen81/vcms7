@@ -117,10 +117,8 @@ class VSStripe extends VSPaymentGateway implements VSGatewayInterface
         // Get order id from url
         $orderId = intval($controller->request->vs(2));
         // Get last checking out
-        $order = $controller->model->getLastCheckingOut($orderId);
+        $order = $controller->model->getItem($orderId);
         $charge = $stripe->createChargeByCard($order)->getCharge();
-
-
         // Load charge model to save charge
         $modelCharge = VSModel::load($modelPayment,'StripeCharge');
         $modelCharge->start();
