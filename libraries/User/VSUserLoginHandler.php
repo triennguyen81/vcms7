@@ -322,7 +322,7 @@ class VSUserLoginHandler
     }
 
     /**
-     * Retrieve register data by specified key.
+     * Retrieve login data by specified key.
      *
      * @param string $key
      * @return mixed
