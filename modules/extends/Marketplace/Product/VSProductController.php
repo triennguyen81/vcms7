@@ -123,7 +123,7 @@ class VSMarketplaceProductController
             if (null !== $attributeGroup) {
                 $attributeGroup->setObject($product);
                 $vars['attributes'] = $modelAttribute->getByGroupId($attributeGroup->getId(), [
-                    'visibility' => VSAttributeVisibility::DISPLAY
+                    // 'visibility' => VSAttributeVisibility::DISPLAY
                 ]);
 
                 $modelAttribute->loadByObjects([$product->getId() => $product]);
@@ -261,7 +261,6 @@ class VSMarketplaceProductController
                 }
 
                 $this->model->start();
-                
                 if (null === $product) {
                     $data['slug'] = VSPath::doSlug($data['title']);
                     $product = $this->model->add($data, ['add_file' => true]);
