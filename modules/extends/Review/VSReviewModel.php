@@ -15,6 +15,30 @@ class VSReviewModel extends VSModelBackend {
     protected $_primaryKey = 'reviews_id';
     protected $_fieldPrefix = 'reviews_';
 
+    public function loadByObjects($objects = []) {
+        $moduleName = VSModule::parseName(VSArray::first($objects));
+        $objectIds = VSArray::removeEmpty(VSArray::parseInt(VSArray::keys($objects)));
+
+        $conditionString = ' WHERE '.$this->_fieldPrefix.'object_type = '.$this->doQuote($moduleName).'
+            AND '.$this->_fieldPrefix.'object_id IN ('.VSString::implode(',',$objectIds).')
+            AND '.$this->_fieldPrefix.'status = 1';
+
+        $sumSql = 'SELECT AVG('.$this->_fieldPrefix.'rate) AS avg_rate, COUNT(*) as sum_total,'.
+            $this->_fieldPrefix.'object_id
+            FROM '.$this->_tableName.$conditionString.'
+            GROUP BY '.$this->_fieldPrefix.'object_id';
+        $data = $this->query($sumSql);
+        
+        if(empty($data)) return;
+
+        foreach($data as $row) {
+            if(!isset($objects[$row[$this->_fieldPrefix.'object_id']])) continue;
+            $object = $objects[$row[$this->_fieldPrefix.'object_id']];
+            $review = new VSReview($row);
+            $object->setReview($review);
+        }
+    }
+
     public function loadByObject(VSEntity $object) {
         $moduleName = VSModule::parseName($object);
 
