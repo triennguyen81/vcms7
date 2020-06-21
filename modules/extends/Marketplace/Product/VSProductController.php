@@ -428,6 +428,10 @@ class VSMarketplaceProductController
             $attributeGroups = $modelAttributeGroup->getByCategory($category);
 
             $vars['attributeSets'] = $attributeGroups;
+
+            if(count($attributeGroups) == 1) {
+                $vars['attributes'] = $modelAttribute->getByGroupId($attributeGroup->getId());
+            }
         } catch (VSException $e) {}
 
         // View setting
