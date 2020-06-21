@@ -430,6 +430,7 @@ class VSMarketplaceProductController
             $vars['attributeSets'] = $attributeGroups;
 
             if(count($attributeGroups) == 1) {
+                $attributeGroup = VSArray::first($attributeGroups);
                 $vars['attributes'] = $modelAttribute->getByGroupId($attributeGroup->getId());
             }
         } catch (VSException $e) {}
