@@ -738,7 +738,7 @@ class VSElearningBackendController extends VSControllerBackend
     public function postUpdateClassLessonTime()
     {
         VSJson::process(function () {
-            $time          = VSDateTime::createFromFormat('d/m/Y', $this->request->post('time'));
+            $time          = VSDateTime::createFromFormat('d/m/Y', $this->request->post('time'))->setTime(0,0,0);
             $type          = $this->request->post('type');
             $classLessonId = $this->request->post('id');
 
@@ -749,13 +749,13 @@ class VSElearningBackendController extends VSControllerBackend
             if ($type == 'start') {
                 $data['start_time'] = $time->format(VSDateTime::DB_DATETIME);
                 if ($time->isLater($classLesson->endtime())) {
-                    $data['end_time'] = $time->format(VSDateTime::DB_DATETIME);
+                    $data['end_time'] = $time->addDay(1)->setTime(0,0,0)->format(VSDateTime::DB_DATETIME);
                 }
             } else {
-                $data['end_time'] = $time->format(VSDateTime::DB_DATETIME);
                 if ($time->isEarlier($classLesson->startTime())) {
                     $data['start_time'] = $time->format(VSDateTime::DB_DATETIME);
                 }
+                $data['end_time'] = $time->addDay(1)->setTime(0,0,0)->format(VSDateTime::DB_DATETIME);
             }
 
             if (!empty($data['start_time'])) {
