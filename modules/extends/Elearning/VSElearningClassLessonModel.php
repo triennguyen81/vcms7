@@ -55,9 +55,9 @@ class VSElearningClassLessonModel extends VSModelBackend
 
             $inputEndTime = $inputData['end_time'];;
             if (empty($inputEndTime)) {
-                $endTime = VSDateTime::create()->addDay(1)->setTime(0,0,0)->format(VSDateTime::DB_DATETIME);
+                $endTime = VSDateTime::create()->setTime(23,59,59)->format(VSDateTime::DB_DATETIME);
             } else {
-                $endTime = VSDateTime::createFromFormat('d/m/Y', $inputEndTime)->addDay(1)->setTime(0,0,0)->format(VSDateTime::DB_DATETIME);
+                $endTime = VSDateTime::createFromFormat('d/m/Y', $inputEndTime)->setTime(23,59,59)->format(VSDateTime::DB_DATETIME);
             }
 
             $dataLesson[$this->_fieldPrefix . 'end_time'] = $endTime;

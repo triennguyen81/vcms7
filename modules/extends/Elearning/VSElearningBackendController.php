@@ -749,13 +749,13 @@ class VSElearningBackendController extends VSControllerBackend
             if ($type == 'start') {
                 $data['start_time'] = $time->format(VSDateTime::DB_DATETIME);
                 if ($time->isLater($classLesson->endtime())) {
-                    $data['end_time'] = $time->addDay(1)->setTime(0,0,0)->format(VSDateTime::DB_DATETIME);
+                    $data['end_time'] = $time->setTime(23,59,59)->format(VSDateTime::DB_DATETIME);
                 }
             } else {
                 if ($time->isEarlier($classLesson->startTime())) {
                     $data['start_time'] = $time->format(VSDateTime::DB_DATETIME);
                 }
-                $data['end_time'] = $time->addDay(1)->setTime(0,0,0)->format(VSDateTime::DB_DATETIME);
+                $data['end_time'] = $time->setTime(23,59,59)->format(VSDateTime::DB_DATETIME);
             }
 
             if (!empty($data['start_time'])) {
