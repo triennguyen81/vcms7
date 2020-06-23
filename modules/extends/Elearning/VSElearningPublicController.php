@@ -249,6 +249,11 @@ class VSElearningPublicController extends VSControllerPublic
             $modelClassLesson = VSModel::load($this->model, 'ClassLesson');
 
             $classLesson      = $modelClassLesson->getItem($classLessonId);
+
+            // if(!$classLesson->isStarted()) {
+            //     throw new VSException('Bài học mà bạn đang xem chưa được mở, vui lòng quay lại vào lúc %s', 'elearning_class_lesson_not_started', $classLesson->startTime()->format('d/m/Y H:i:s'));
+            // }
+
             if($classLesson->isExpired()) {
                 throw new VSException('Bài học mà bạn muốn xem đã hết hạn để xem. Vui lòng lên hệ Quản trị viên để được hỗ trợ.', 'elearning_class_lesson_expired');
             }
