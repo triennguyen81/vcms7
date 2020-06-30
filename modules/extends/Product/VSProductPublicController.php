@@ -1123,7 +1123,7 @@ class VSProductPublicController extends VSControllerPublic
     }
     public function hotNewarrivals()
     {
-        $products = $this->model->getHotNewArrivals(0,[paging => true, VSSetting::s('product_hot_new_arrivals_page_limit',20)]);
+        $products = $this->model->getHotNewArrivals([paging => true, VSSetting::s('product_hot_new_arrivals_page_limit',20)]);
         if (VSModule::checkInstall('Attribute')) {
             $modelAttribute = VSModel::load('Attribute');
             $modelAttributeItem  = VSModel::load($modelAttribute, 'Item');
