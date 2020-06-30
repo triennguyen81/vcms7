@@ -1032,13 +1032,10 @@ class VSProductPublicModel extends VSModelPublic
     }
     public function getHotNewArrivals($filters = [])
     {
-        $filters = array(
-            'sort'       => ['order' => 'DESC', 'updated_at' => 'DESC', 'created_at' => 'DESC'],
-            'visibility' => [VSProductVisibility::CATALOG_SEARCH, VSProductVisibility::CATALOG],
-        );
+        
         $langCode = VSLanguagePublic::getInstance()->getLanguage()->getCode();
-        if (!empty($limit)) {
-            $filters['limit'] = $limit;
+        if (!empty($filters['limit'])) {
+            $limit=$filters['limit'];
         }
 
         if (!empty($ignoreId)) {
