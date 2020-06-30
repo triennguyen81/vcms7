@@ -81,6 +81,7 @@ class VSAttributeGroupPublicModel extends VSModelPublic
         }
 
         $moduleName = VSModule::parseName(current($objects));
+
         $sql        = 'SELECT g.*, gro.' . $this->_objectPrefix . 'object_id AS id FROM ' . $this->_tableName . ' g
             LEFT JOIN ' . $this->_tableObject . ' gro
                 ON gro.' . $this->_objectPrefix . 'group_id = g.' . $this->_primaryKey .'

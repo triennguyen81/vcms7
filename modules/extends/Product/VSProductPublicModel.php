@@ -31,6 +31,9 @@ class VSProductPublicModel extends VSModelPublic
     protected $_tableUserGroupPrice  = TABLE_PREFIX . 'product_user_group_price';
     protected $_prefixUserGroupPrice = 'product_user_group_price_';
 
+    protected $_tableReview  = TABLE_PREFIX . 'reviews';
+    protected $_prefixReview = 'reviews_';
+
     const VIEWED = 'viewed_products';
 
     protected $_useCategory    = true;
@@ -495,7 +498,10 @@ class VSProductPublicModel extends VSModelPublic
 
             unset($filters['categories']);
         }
-
+        if (!empty($filters['review'])) {
+            $sql .= 'LEFT JOIN ' . $this->_tableReview . ' r ON p. ' . $this->_primaryKey . ' = r.' . $this->_prefixReview . 'object_id ';
+            $conditions[] = 'r.' . $this->_prefixReview . 'object_type = ' . $this->doQuote('product') . ' AND r.' . $this->_prefixReview . 'rate >= ' . $filters['review'][0];
+        }
         // Add attribute group filters
         if (!empty($filters['attribute_groups']) && $groupIds = $filters['attribute_groups']) {
             $sql .= 'LEFT JOIN ' . $this->_tableAttributeGroupObject . ' gr ' .
@@ -541,19 +547,19 @@ class VSProductPublicModel extends VSModelPublic
 
             if (!empty($priceFrom) || !empty($priceTo)) {
                 $priceSql   = '((p.' . $this->_fieldPrefix . 'price >= ' . $priceFrom;
-                $specialSql = 'OR (p.' . $this->_fieldPrefix . 'special_from <= NOW() ' .
+                /*$specialSql = 'OR (p.' . $this->_fieldPrefix . 'special_from <= NOW() ' .
                 'AND (p.' . $this->_fieldPrefix . 'special_to >= NOW() ' .
-                'OR p.' . $this->_fieldPrefix . 'special_to = ' . $this->doQuote('0000-00-00 00:00:00') . ') ' .
-                'AND p.' . $this->_fieldPrefix . 'special_price > ' . $priceFrom;
+                'OR p.' . $this->_fieldPrefix . 'special_to  IS NULL ) ' .
+                'AND p.' . $this->_fieldPrefix . 'special_price > ' . $priceFrom;*/
 
                 if (!empty($priceTo)) {
                     $priceSql .= ' AND p.' . $this->_fieldPrefix . 'price <= ' . $priceTo;
-                    $specialSql .= ' AND p.' . $this->_fieldPrefix . 'special_price <= ' . $priceTo;
+                    //$specialSql .= ' AND p.' . $this->_fieldPrefix . 'special_price <= ' . $priceTo;
                 }
 
-                $priceSql .= ') ';
+                $priceSql .= ')) ';
                 $specialSql .= '))';
-                $conditions[] = $priceSql . $specialSql;
+                $conditions[] = $priceSql;// . $specialSql;
             }
 
             unset($filters['price_range']);
@@ -595,7 +601,6 @@ class VSProductPublicModel extends VSModelPublic
             $paging = $filters['paging'];
             unset($filters['paging']);
         }
-
         // Attribute filters
         $subSql       = [];
         $subSqlString = '';
@@ -663,11 +668,9 @@ class VSProductPublicModel extends VSModelPublic
                 $sql .= ' ' . $this->_buildSortQuery($sort);
             }
         }
-
         $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
 
         $products = $this->parseEntities($data);
-
         return $products;
     }
 
