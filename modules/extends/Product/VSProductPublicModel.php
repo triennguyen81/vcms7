@@ -1030,7 +1030,7 @@ class VSProductPublicModel extends VSModelPublic
 
         return $this->parseEntities($data);
     }
-    public function getHotNewArrivals($limit = 0, $ignoreIds = [], $loadCategory = false)
+    public function getHotNewArrivals($filters = [])
     {
         $filters = array(
             'sort'       => ['order' => 'DESC', 'updated_at' => 'DESC', 'created_at' => 'DESC'],
@@ -1044,6 +1044,11 @@ class VSProductPublicModel extends VSModelPublic
         if (!empty($ignoreId)) {
             $filters['ignore_ids'] = $ignoreIds;
         }
+        // Paging flag
+        $paging = false;
+        if (isset($filters['paging'])) {
+            $paging = $filters['paging'];
+        }
         $sql = 'SELECT DISTINCT a.*  FROM ' . $this->_tableName . ' a
             INNER JOIN ' . $this->_tableCategory . ' co
                 ON co.' . $this->_prefixCategory . 'object_id = a.' . $this->_primaryKey . '
@@ -1054,8 +1059,8 @@ class VSProductPublicModel extends VSModelPublic
             AND a.' . $this->_fieldPrefix . 'new_to >= ' . $this->doQuote(date('Y-m-d')) . '
             AND co.' . $this->_prefixCategory . 'object_type = ' . $this->doQuote('Product') . '
             AND a.' . $this->_fieldPrefix . 'visibility IN (' . VSProductVisibility::CATALOG_SEARCH .','. VSProductVisibility::CATALOG .')
-            ORDER BY a.' . $this->_fieldPrefix . 'bought DESC LIMIT 0,' . $limit;
-            $data = $this->query($sql);
+            ORDER BY a.' . $this->_fieldPrefix . 'bought DESC';
+            $data     = $this->getPagingByCustomSQL($sql, $limit, $paging);
             $products= $this->parseEntities($data);
         if ($loadCategory) {
             $modelCategory       = VSModel::load('Category');

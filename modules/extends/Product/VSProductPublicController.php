@@ -1121,5 +1121,24 @@ class VSProductPublicController extends VSControllerPublic
             'products' => $products,
         ]);
     }
+    public function hotNewarrivals()
+    {
+        $products = $this->model->getHotNewArrivals(0,[paging => true, VSSetting::s('product_hot_new_arrivals_page_limit',20)]);
+        if (VSModule::checkInstall('Attribute')) {
+            $modelAttribute = VSModel::load('Attribute');
+            $modelAttributeItem  = VSModel::load($modelAttribute, 'Item');
+           
+            
+            $colorAttribute = $modelAttribute->getByKey('color');
+            $colorAttributeItems = $modelAttributeItem->getByAttributeId($colorAttribute->getId());
+            $colorAttribute->addItems($colorAttributeItems);
+            $sizeAttribute = $modelAttribute->getByKey('shirt-size');
+            $sizeAttributeItems = $modelAttributeItem->getByAttributeId($sizeAttribute->getId());
+            $sizeAttribute->addItems($sizeAttributeItems);
+            
+        }
+        VSFileHandler::requestFeatured('Product', VSArray::keys($products));
+        $this->view->render('Product/hotnewarrivals',['products'=>$products,'colorItems' => $colorAttribute->getItems(),'sizeItems'=>$sizeAttribute->getItems()]);
+    }
 
 }
