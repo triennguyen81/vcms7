@@ -1030,7 +1030,7 @@ class VSProductPublicModel extends VSModelPublic
 
         return $this->parseEntities($data);
     }
-    public function getHotNewArrivals($limit = 20, $ignoreIds = [], $loadCategory = false)
+    public function getHotNewArrivals($limit = 0, $ignoreIds = [], $loadCategory = false)
     {
         $filters = array(
             'sort'       => ['order' => 'DESC', 'updated_at' => 'DESC', 'created_at' => 'DESC'],
@@ -1044,7 +1044,7 @@ class VSProductPublicModel extends VSModelPublic
         if (!empty($ignoreId)) {
             $filters['ignore_ids'] = $ignoreIds;
         }
-        $sql = 'SELECT * FROM ' . $this->_tableName . ' a
+        $sql = 'SELECT DISTINCT a.*  FROM ' . $this->_tableName . ' a
             INNER JOIN ' . $this->_tableCategory . ' co
                 ON co.' . $this->_prefixCategory . 'object_id = a.' . $this->_primaryKey . '
             WHERE a.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote($langCode) . '
