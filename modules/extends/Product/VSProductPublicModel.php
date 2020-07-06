@@ -1055,7 +1055,7 @@ class VSProductPublicModel extends VSModelPublic
         if (isset($filters['paging'])) {
             $paging = $filters['paging'];
         }
-        $sql = 'SELECT DISTINCT a.*  FROM ' . $this->_tableName . ' a
+        $sql = 'SELECT a.*  FROM ' . $this->_tableName . ' a
             INNER JOIN ' . $this->_tableCategory . ' co
                 ON co.' . $this->_prefixCategory . 'object_id = a.' . $this->_primaryKey . '
             WHERE a.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote($langCode) . '
