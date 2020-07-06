@@ -75,6 +75,9 @@ class VSProductPublicModel extends VSModelPublic
         $conditions = [];
         $conditions[] = 'p.'.$this->_fieldPrefix.'lang = '.$this->doQuote($this->lang->getLanguage()->getCode()).'
             AND p.'.$this->_fieldPrefix.'visibility IN ('.VSProductVisibility::CATALOG.','.VSProductVisibility::CATALOG_SEARCH.')';
+        if(VSSetting::s('product_moderate', 0)) {
+            $conditions[] = 'p.'.$this->_fieldPrefix.'is_approved = '.VSProductModerate::APPROVED;
+        }
         // Add category filters
         if (!empty($filters['categories']) && VSArray::valid($filters['categories'])) {
             $sql .= ' LEFT JOIN ' . $this->_tableCategory . ' co
@@ -170,7 +173,9 @@ class VSProductPublicModel extends VSModelPublic
         }
 
         $sql .= ')';
-
+        if(VSSetting::s('product_moderate', 0)) {
+            $conditions[] = 'p.'.$this->_fieldPrefix.'is_approved = '.VSProductModerate::APPROVED;
+        }
         // Visibility filters
         if (!empty($filters['visibility'])) {
             $conditions[] = 'p.' . $this->_fieldPrefix . 'visibility IN(' . VSString::implode(',', $filters['visibility']) . ')';
@@ -236,7 +241,9 @@ class VSProductPublicModel extends VSModelPublic
 
             unset($filters['categories']);
         }
-
+        if(VSSetting::s('product_moderate', 0)) {
+            $conditions[] = 'p.'.$this->_fieldPrefix.'is_approved = '.VSProductModerate::APPROVED;
+        }
         // Visibility filters
         if (!empty($filters['visibility'])) {
             $conditions[] = 'p.' . $this->_fieldPrefix . 'visibility IN(' . VSString::implode(',', $filters['visibility']) . ')';
@@ -742,7 +749,9 @@ class VSProductPublicModel extends VSModelPublic
             $conditions[] = 'p.' . $this->_fieldPrefix . 'visibility IN(' . VSString::implode(',', $filters['visibility']) . ')';
             unset($filters['visibility']);
         }
-
+        if(VSSetting::s('product_moderate', 0)) {
+            $conditions[] = 'p.'.$this->_fieldPrefix.'is_approved = '.VSProductModerate::APPROVED;
+        }
         $sqlCondition = ' WHERE ' . VSString::implode(' AND ', $conditions);
 
         $sql = [];
