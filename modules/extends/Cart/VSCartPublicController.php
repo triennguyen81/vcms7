@@ -159,7 +159,7 @@ class VSCartPublicController extends VSControllerPublic
                     // Ajax pop up to choose configurable attribute
                     if ($isAjax) {
                         $result['config'] = true;
-                        $result['html']   = $this->view->render('Cart/configure', [
+                        $result['html']   = $this->view->render('Product/Configurable/products.select', [
                             'product' => $product,
                         ], false);
 

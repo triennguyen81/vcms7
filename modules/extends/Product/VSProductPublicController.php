@@ -476,22 +476,30 @@ class VSProductPublicController extends VSControllerPublic
         // Get attribute
         if (VSModule::checkInstall('Attribute')) {
             $modelAttribute = VSModel::load('Attribute');
+            $modelAttributeItem  = VSModel::load($modelAttribute, 'Item');
             $modelAttribute->loadByObjects($products);
             $modelAttribute->loadByObjects([$category->getId() => $category]);
+            
+            $colorAttribute = $modelAttribute->getByKey('color');
+            $colorAttributeItems = $modelAttributeItem->getByAttributeId($colorAttribute->getId());
+            $colorAttribute->addItems($colorAttributeItems);
+            $sizeAttribute = $modelAttribute->getByKey('shirt-size');
+            $sizeAttributeItems = $modelAttributeItem->getByAttributeId($sizeAttribute->getId());
+            $sizeAttribute->addItems($sizeAttributeItems);
+            
         }
-
-        // Get tags
         $tags = [];
         if(VSSetting::s('product_public_category_load_tags',0)) {
             $modelTag = VSModel::load('Tag');
             $tags     = $modelTag->getPopular(VSSetting::s(VSRequest::vs(0) . '_public_category_tag_limit', 10));
         }
-        
         $this->view->make([
             'products'        => $products,
             'productCategory' => $category,
             'categories'      => $categories,
             'tags'            => $tags,
+            'colorItems' => $colorAttribute->getItems(),
+            'sizeItems' => $sizeAttribute->getItems(),
         ]);
     }
 
@@ -638,7 +646,8 @@ class VSProductPublicController extends VSControllerPublic
             VSEvent::trigger('Product/loadDetail', $product);
             // This is just for unit testing
             // VSEVent::trigger('Order/payment');
-
+            //ddd($vars['product']->review()->rate3());
+            $vars['review']=$product->review();
             $this->view->make($vars);
         } catch (VSException $e) {
             VSRedirect::to(VSRequest::vs(0));
@@ -769,16 +778,25 @@ class VSProductPublicController extends VSControllerPublic
         $data = $this->request->post();
 
         if (!empty($data['price_range'])) {
+
             $priceFrom = floatval(@$data['price_range'][0]);
             $priceTo   = floatval(@$data['price_range'][1]);
 
-            if (empty($priceFrom) && empty($priceTo)) {
-                VSArray::removeKeys($data, ['price_range']);
+            if ($priceFrom == 0 && $priceTo == 0) {
+                unset($data['price_range']);
             }
         }
-
         $filters = $this->_buildFiltersFromUrl(2);
+
+        foreach ($filters as $key => $value) {
+            if (!empty($data[$key])) {
+                echo($key) . "<br />";
+                unset($filters[$key]);
+            }
+        }
+        
         $filters = VSArray::add($filters, $data);
+
         $filters = VSArray::removeNull($filters, true);
 
         if (isset($filters['special_price']) && isset($filters['no_special_price'])) {
@@ -850,11 +868,18 @@ class VSProductPublicController extends VSControllerPublic
 
         // Get attributes that allow filters
         $attributes = [];
-        if (isset($this->modelAttribute) && VSSetting::s(VSRequest::vs(0) . '_public_filter_load_attributes', 1)) {
-            $this->modelAttribute->loadByObjects($products);
-            $attributes = $this->modelAttribute->getByFilter();
-        }
-
+        //if (isset($this->modelAttribute) && VSSetting::s(VSRequest::vs(0) . '_public_filter_load_attributes', 1)) {
+            //$this->modelAttribute->loadByObjects($products);
+            //$attributes = $this->modelAttribute->getByFilter();
+            $modelAttribute = VSModel::load('Attribute');
+            $modelAttributeItem  = VSModel::load($modelAttribute, 'Item');
+            $colorAttribute = $modelAttribute->getByKey('color');
+            $colorAttributeItems = $modelAttributeItem->getByAttributeId($colorAttribute->getId());
+            $colorAttribute->addItems($colorAttributeItems);
+            $sizeAttribute = $modelAttribute->getByKey('shirt-size');
+            $sizeAttributeItems = $modelAttributeItem->getByAttributeId($sizeAttribute->getId());
+            $sizeAttribute->addItems($sizeAttributeItems);
+        //}
         // Load categories
         if (VSSetting::s(VSRequest::vs(0) . '_public_filter_load_categories', 0)) {
             $categories = $this->modelCategory->getByModule(VSRequest::vs(0));
@@ -893,15 +918,16 @@ class VSProductPublicController extends VSControllerPublic
             $modelTag = VSModel::load('Tag');
             $tags     = $modelTag->getPopular(VSSetting::s(VSRequest::vs(0) . '_public_filter_tag_limit', 10));
         }
-
         $this->view->addNav($this->lang->t('product_filter_title_tag'));
         $this->view->render('Product/' . $template, array(
             'products'    => $products,
-            'filters'     => $attributes,
+            'filterAtrributes'     => $attributes,
             'filterItems' => $filters,
             'filterPath'  => $filterPath,
             'totalRows'   => $this->model->getTotalRows(),
             'tags'        => $tags,
+            'colorItems' => $colorAttribute->getItems(),
+            'sizeItems' => $sizeAttribute->getItems(),
         ));
     }
 
@@ -1094,6 +1120,25 @@ class VSProductPublicController extends VSControllerPublic
         $this->view->pureRender('Product/rss', [
             'products' => $products,
         ]);
+    }
+    public function hotNewarrivals()
+    {
+        $products = $this->model->getHotNewArrivals([paging => true, 'limit' => VSSetting::s('product_hot_new_arrivals_page_limit',20)]);
+        if (VSModule::checkInstall('Attribute')) {
+            $modelAttribute = VSModel::load('Attribute');
+            $modelAttributeItem  = VSModel::load($modelAttribute, 'Item');
+           
+            
+            $colorAttribute = $modelAttribute->getByKey('color');
+            $colorAttributeItems = $modelAttributeItem->getByAttributeId($colorAttribute->getId());
+            $colorAttribute->addItems($colorAttributeItems);
+            $sizeAttribute = $modelAttribute->getByKey('shirt-size');
+            $sizeAttributeItems = $modelAttributeItem->getByAttributeId($sizeAttribute->getId());
+            $sizeAttribute->addItems($sizeAttributeItems);
+            
+        }
+        VSFileHandler::requestFeatured('Product', VSArray::keys($products));
+        $this->view->render('Product/hotnewarrivals',['products'=>$products,'colorItems' => $colorAttribute->getItems(),'sizeItems'=>$sizeAttribute->getItems()]);
     }
 
 }
