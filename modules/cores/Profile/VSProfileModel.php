@@ -78,6 +78,8 @@ class VSProfileModel extends VSModelBackend
         return $profiles;
     }
 
+    
+
     /**
      * Add a profile by specified admin.
      *
