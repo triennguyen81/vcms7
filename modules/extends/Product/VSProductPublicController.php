@@ -787,10 +787,15 @@ class VSProductPublicController extends VSControllerPublic
             }
         }
         $filters = $this->_buildFiltersFromUrl(2);
-
+        if (empty($data['color'])) {
+            unset($filters['color']);
+        }
+        if (empty($data['size'])) {
+            unset($filters['size']);
+        }
+        //ddd($filters);
         foreach ($filters as $key => $value) {
             if (!empty($data[$key])) {
-                echo($key) . "<br />";
                 unset($filters[$key]);
             }
         }

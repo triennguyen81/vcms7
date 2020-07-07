@@ -1056,14 +1056,11 @@ class VSProductPublicModel extends VSModelPublic
             $paging = $filters['paging'];
         }
         $sql = 'SELECT a.*  FROM ' . $this->_tableName . ' a
-            INNER JOIN ' . $this->_tableCategory . ' co
-                ON co.' . $this->_prefixCategory . 'object_id = a.' . $this->_primaryKey . '
             WHERE a.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote($langCode) . '
             AND a.' . $this->_fieldPrefix . 'status = 1
-            AND a.' . $this->_fieldPrefix . 'is_approved = 20
+            AND a.' . $this->_fieldPrefix . 'is_approved = ' . VSProductModerate::APPROVED . '
             AND a.' . $this->_fieldPrefix . 'new_from <= ' . $this->doQuote(date('Y-m-d')) . '
             AND a.' . $this->_fieldPrefix . 'new_to >= ' . $this->doQuote(date('Y-m-d')) . '
-            AND co.' . $this->_prefixCategory . 'object_type = ' . $this->doQuote('Product') . '
             AND a.' . $this->_fieldPrefix . 'visibility IN (' . VSProductVisibility::CATALOG_SEARCH .','. VSProductVisibility::CATALOG .')
             ORDER BY a.' . $this->_fieldPrefix . 'bought DESC';
             $data     = $this->getPagingByCustomSQL($sql, $limit, $paging);
