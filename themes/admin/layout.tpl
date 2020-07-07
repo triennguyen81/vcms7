@@ -9,7 +9,7 @@
     <!-- Tell the browser to be responsive to screen width -->
     <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
     {% include 'partials/header.css.tpl' %}
-    {% if SETTING.s('global_favicon_url')is not empty %}
+    {% if SETTING.s('global_favicon_url') is not empty %}
         <link rel="shortcut icon" href="{{ SETTING.s('global_favicon_url') }}" type="{{ SETTING.s('global_favicon_type', 'image/x-icon') }}">
     {% endif %}
     {% block custom_css %}{% endblock %}
