@@ -333,7 +333,7 @@ class VSArticlePublicModel extends VSModelPublic
         if (!empty($filters['status'])) {
             $conditions[] = 'a.' . $this->_fieldPrefix . 'status = ' . intval($filters['status']);
         } else {
-            $conditions[] = 'a.' . $this->_fieldPrefix . 'status = 1';
+            $conditions[] = 'a.' . $this->_fieldPrefix . 'status > 0';
         }
 
         $conditions[] = 'a.' . $this->_fieldPrefix . 'published_at <= '
