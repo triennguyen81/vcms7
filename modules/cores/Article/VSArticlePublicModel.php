@@ -457,13 +457,13 @@ class VSArticlePublicModel extends VSModelPublic
             $limit = VSSetting::s('article_recent_limit', 15);
         }
 
-        $filters = array(
+        $filters = [
             'limit' => $limit,
             'load_category' => $loadCategory,
             'ignore_ids' => $ignoreIds,
             'sort' => ['published_at' => 'DESC'],
             'paging' => $paging,
-        );
+        ];
 
         if (!empty($this->__virtualFilters)) {
             $filters['modules'] = $this->__virtualFilters;

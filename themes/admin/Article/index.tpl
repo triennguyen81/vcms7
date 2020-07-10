@@ -110,14 +110,14 @@
                 <thead>
                     <tr>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_checklist', 1) %}
-                            <th>
+                            <th style="width: 50px">
                                 <div id="sticker" class="input-group">
                                     <input name="chkAll" id="chkAllArticles" class="minimal" type="checkbox">
                                 </div>
                             </th>
                         {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_id', 1) %}
-                            <th><a title="{% lang noedit article_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">ID</a></th>
+                            <th style="width: 50px"><a title="{% lang noedit article_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">ID</a></th>
                         {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
                             <th style="width: 120px">{% lang article_picture = 'Hình' %}</th>
