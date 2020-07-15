@@ -480,14 +480,15 @@ class VSProductPublicController extends VSControllerPublic
             $modelAttribute->loadByObjects($products);
             $modelAttribute->loadByObjects([$category->getId() => $category]);
             
-            $colorAttribute = $modelAttribute->getByKey('color');
-            $colorAttributeItems = $modelAttributeItem->getByAttributeId($colorAttribute->getId());
-            $colorAttribute->addItems($colorAttributeItems);
-            $sizeAttribute = $modelAttribute->getByKey('shirt-size');
-            $sizeAttributeItems = $modelAttributeItem->getByAttributeId($sizeAttribute->getId());
-            $sizeAttribute->addItems($sizeAttributeItems);
+            // $colorAttribute = $modelAttribute->getByKey('color');
+            // $colorAttributeItems = $modelAttributeItem->getByAttributeId($colorAttribute->getId());
+            // $colorAttribute->addItems($colorAttributeItems);
+            // $sizeAttribute = $modelAttribute->getByKey('shirt-size');
+            // $sizeAttributeItems = $modelAttributeItem->getByAttributeId($sizeAttribute->getId());
+            // $sizeAttribute->addItems($sizeAttributeItems);
             
         }
+
         $tags = [];
         if(VSSetting::s('product_public_category_load_tags',0)) {
             $modelTag = VSModel::load('Tag');
@@ -498,8 +499,8 @@ class VSProductPublicController extends VSControllerPublic
             'productCategory' => $category,
             'categories'      => $categories,
             'tags'            => $tags,
-            'colorItems' => $colorAttribute->getItems(),
-            'sizeItems' => $sizeAttribute->getItems(),
+            // 'colorItems' => $colorAttribute->getItems(),
+            // 'sizeItems' => $sizeAttribute->getItems(),
         ]);
     }
 

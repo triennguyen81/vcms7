@@ -733,14 +733,12 @@ class VSProductPublicModel extends VSModelPublic
         }
 
         $conditions = [];
+        $status = 1;
         if (isset($filters['status'])) {
             $status = intval($filters['status']);
             if ($status < 1) {
                 $status = 1;
             }
-
-        } else {
-            $status = 1;
         }
 
         $conditions[] = $this->_fieldPrefix . 'status = ' . $status;
