@@ -45,8 +45,8 @@ class VSImage
         // create images cache folders
         VSDir::make(self::CACHE_PATH);
         $this->__tool = new Zebra_Image();
-        $this->__tool->jpeg_quality = 80;
-        $this->__tool->png_compression = 8;
+        $this->__tool->jpeg_quality = intval(VSSetting::s('image_resize_jpeg_quality', 80));
+        $this->__tool->png_compression = intval(VSSetting::s('image_resize_png_compress', 8));
     }
 
     public static function getWebpURL($sourcePath) {
