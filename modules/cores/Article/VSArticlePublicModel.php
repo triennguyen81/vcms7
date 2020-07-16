@@ -731,7 +731,6 @@ class VSArticlePublicModel extends VSModelPublic
 
         $langCode = VSLanguagePublic::getInstance()->getLanguage()->getCode();
         $conditions[] = 'a.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote($langCode) . '
-            AND a.' . $this->_fieldPrefix . 'status > 0
             AND a.' . $this->_fieldPrefix . 'published_at <= ' . $this->doQuote(VSDateTime::create()->format(VSDateTime::DB_DATETIME));
 
         if (!empty($filters['date'])) {
@@ -740,6 +739,15 @@ class VSArticlePublicModel extends VSModelPublic
 
         // Get request module
         $requestModule = VSRequest::vs(0);
+
+        if(!empty($filters['status'])) {
+            $status = intval($filters['status']);
+            if($status < 1) $status = 1;
+            $conditions[] = 'a.' . $this->_fieldPrefix . 'status = '.$status;
+        }
+        else {
+            $conditions[] = 'a.' . $this->_fieldPrefix . 'status > 0';
+        }
 
         if (!empty($filters['ignore_ids'])) {
             $conditions[] = 'a.' . $this->_primaryKey . ' NOT IN (' . VSString::implode(',', $filters['ignore_ids']) . ')';
