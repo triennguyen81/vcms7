@@ -54,7 +54,8 @@ class VSProfilePublicModel extends VSModelPublic {
     public function loadByStatus($status = 1)
     {
         $sql = 'SELECT * FROM ' . $this->_tableName . '
-                WHERE  ' . $this->_fieldPrefix . 'status = ' . $status;
+                WHERE  ' . $this->_fieldPrefix . 'status = ' . $status . ' 
+                ORDER BY ' . $this->_fieldPrefix . 'order DESC ';
         $data = $this->query($sql);
 
         if (empty($data)) {
