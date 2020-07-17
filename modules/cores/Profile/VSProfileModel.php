@@ -93,7 +93,8 @@ class VSProfileModel extends VSModelBackend
             'last_name' => $admin->getLastName(),
             'phone' => $admin->getPhone(),
             'email' => $admin->getEmail(),
-            'address' => $admin->getAddress()
+            'address' => $admin->getAddress(),
+            'status' => 0
         ]);
 
         return $this->linkToAdmin($admin, $profileId);
