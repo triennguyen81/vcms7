@@ -461,7 +461,6 @@ class VSArticlePublicModel extends VSModelPublic
             'limit' => $limit,
             'load_category' => $loadCategory,
             'ignore_ids' => $ignoreIds,
-            'sort' => ['published_at' => 'DESC'],
             'paging' => $paging,
         ];
 
