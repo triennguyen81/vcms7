@@ -772,14 +772,23 @@ class VSArticlePublicModel extends VSModelPublic
         /**
          * For sorting
          */
-        $order = '';
-        if ($isSearch === false) {
-            // Default sorting
-            $order = 'ORDER BY a.' . $this->_fieldPrefix . 'order DESC, a.' . $this->_fieldPrefix . 'published_at DESC';
-            if (!empty($filters['sort'])) {
-                $order = $this->_buildSortQuery($filters['sort']);
-            }
-        }
+         $order = '';
+         if ($isSearch === false) {
+             // Default sorting
+             $orderSetting = 'published_at';
+             if (!empty(VSRequest::vs(0))) {
+                 $orderSetting = VSSetting::s(VSRequest::vs(0) . '_order_by', 'published_at');
+             }
+ 
+             $order = 'ORDER BY a.' . $this->_fieldPrefix . $orderSetting . ' DESC';
+             if (isset($filters['sort'])) {
+                 $filters['sort'] = VSArray::removeNull($filters['sort']);
+             }
+ 
+             if (!empty($filters['sort'])) {
+                 $order = $this->_buildSortQuery($filters['sort']);
+             }
+         }
 
         if ($needCategoryJoin) {
             $sql .= 'LEFT JOIN ' . $this->_tableCategory . ' co
