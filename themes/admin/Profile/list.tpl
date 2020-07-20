@@ -34,6 +34,7 @@
                             <th><a title="{% lang noedit profile_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}all&sort=last_name{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang profile_fullname = 'Họ Tên' %}</a></th>
                             <th><a title="{% lang noedit profile_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}all&sort=email{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang profile_email = 'Email' %}</a></th>
                             <th>{% lang profile_phone = 'Điện thoại' %}</th>
+                            <th style="width: 80px">{% lang profile_order = 'Thứ tự' %}</th>
                             {% hasperm 'profile/edit' %}
                             <th style="width: 80px"><hasperm><a title="{% lang noedit profile_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}all&sort=status{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang global_status = 'Trạng thái' %}</a></hasperm></th>
                             {% endperm %}
@@ -62,6 +63,10 @@
                             </td>
                             <td>{{ row.getEmail }}</td>
                             <td>{{ row.getPhone }}</td>
+                            <td>
+                                <input tabindex="{{ loop.index}}" name="chkOrder[]" type="text" class="form-control" value="{{ row.getOrder }}" />
+                                <input name="hdId[]" type="hidden" class="form-control" value="{{ row.getId }}" />
+                            </td>
                             {% hasperm 'profile/edit' %}
                             <td>
                                 <hasperm>
