@@ -234,7 +234,11 @@ class VSProfileModel extends VSModelBackend
         if (!empty($conditions)) {
             $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions);
         }
-
+        $order = '';
+        if (VSSetting::s('profile_publish_order', 'order') == 'order') {
+            $order =' ORDER BY ' . $this->_fieldPrefix .'order DESC';
+        }
+        $sql .= $order;
         $paging = false;
         if (!empty($filters['paging'])) {
             $paging = $filters['paging'];
