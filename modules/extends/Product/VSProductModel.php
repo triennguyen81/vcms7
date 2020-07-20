@@ -1034,7 +1034,7 @@ class VSProductModel extends VSModelBackend
          * Build condition
          */
         $conditions = [];
-        $conditions[] = 'p.' . $this->_fieldPrefix . 'lang=' . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
+        $conditions[] = 'p.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
 
         $isSearch = false;
         if (!empty($filters['search'])) {
