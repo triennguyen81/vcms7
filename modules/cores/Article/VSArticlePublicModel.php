@@ -333,7 +333,7 @@ class VSArticlePublicModel extends VSModelPublic
         if (!empty($filters['status'])) {
             $conditions[] = 'a.' . $this->_fieldPrefix . 'status = ' . intval($filters['status']);
         } else {
-            $conditions[] = 'a.' . $this->_fieldPrefix . 'status = 1';
+            $conditions[] = 'a.' . $this->_fieldPrefix . 'status > 0';
         }
 
         $conditions[] = 'a.' . $this->_fieldPrefix . 'published_at <= '
@@ -457,13 +457,12 @@ class VSArticlePublicModel extends VSModelPublic
             $limit = VSSetting::s('article_recent_limit', 15);
         }
 
-        $filters = array(
+        $filters = [
             'limit' => $limit,
             'load_category' => $loadCategory,
             'ignore_ids' => $ignoreIds,
-            'sort' => ['published_at' => 'DESC'],
             'paging' => $paging,
-        );
+        ];
 
         if (!empty($this->__virtualFilters)) {
             $filters['modules'] = $this->__virtualFilters;
@@ -731,7 +730,6 @@ class VSArticlePublicModel extends VSModelPublic
 
         $langCode = VSLanguagePublic::getInstance()->getLanguage()->getCode();
         $conditions[] = 'a.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote($langCode) . '
-            AND a.' . $this->_fieldPrefix . 'status > 0
             AND a.' . $this->_fieldPrefix . 'published_at <= ' . $this->doQuote(VSDateTime::create()->format(VSDateTime::DB_DATETIME));
 
         if (!empty($filters['date'])) {
@@ -740,6 +738,15 @@ class VSArticlePublicModel extends VSModelPublic
 
         // Get request module
         $requestModule = VSRequest::vs(0);
+
+        if(!empty($filters['status'])) {
+            $status = intval($filters['status']);
+            if($status < 1) $status = 1;
+            $conditions[] = 'a.' . $this->_fieldPrefix . 'status = '.$status;
+        }
+        else {
+            $conditions[] = 'a.' . $this->_fieldPrefix . 'status > 0';
+        }
 
         if (!empty($filters['ignore_ids'])) {
             $conditions[] = 'a.' . $this->_primaryKey . ' NOT IN (' . VSString::implode(',', $filters['ignore_ids']) . ')';
@@ -764,14 +771,23 @@ class VSArticlePublicModel extends VSModelPublic
         /**
          * For sorting
          */
-        $order = '';
-        if ($isSearch === false) {
-            // Default sorting
-            $order = 'ORDER BY a.' . $this->_fieldPrefix . 'order DESC, a.' . $this->_fieldPrefix . 'published_at DESC';
-            if (!empty($filters['sort'])) {
-                $order = $this->_buildSortQuery($filters['sort']);
-            }
-        }
+         $order = '';
+         if ($isSearch === false) {
+             // Default sorting
+             $orderSetting = 'published_at';
+             if (!empty(VSRequest::vs(0))) {
+                 $orderSetting = VSSetting::s(VSRequest::vs(0) . '_order_by', 'published_at');
+             }
+ 
+             $order = 'ORDER BY a.' . $this->_fieldPrefix . $orderSetting . ' DESC';
+             if (isset($filters['sort'])) {
+                 $filters['sort'] = VSArray::removeNull($filters['sort']);
+             }
+ 
+             if (!empty($filters['sort'])) {
+                 $order = $this->_buildSortQuery($filters['sort']);
+             }
+         }
 
         if ($needCategoryJoin) {
             $sql .= 'LEFT JOIN ' . $this->_tableCategory . ' co

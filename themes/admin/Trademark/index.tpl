@@ -139,7 +139,7 @@
 {% block custom_js %}
 
 {% include 'File/Input/container.js.tpl' %}
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 {% include 'partials/editable.tpl' %}
 {% if not edit %}
 {% include 'partials/slug.tpl' %}

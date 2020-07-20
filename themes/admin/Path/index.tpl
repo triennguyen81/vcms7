@@ -61,5 +61,5 @@
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/editable.tpl' %}
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 {% endblock %}

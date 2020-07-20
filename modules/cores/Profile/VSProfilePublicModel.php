@@ -38,4 +38,31 @@ class VSProfilePublicModel extends VSModelPublic {
 
          return $profiles;
      }
+    public function loadByCreatorId($creator_id)
+    {
+        $sql = 'SELECT * FROM ' . $this->_tableName . '
+                WHERE  ' . $this->_fieldPrefix . 'creator_id = ' . $creator_id;
+        $data = $this->query($sql);
+
+        if (empty($data)) {
+            return [];
+        }
+
+        $profiles = $this->parseEntities($data);
+        return $profiles;
+    }
+    public function loadByStatus($status = 1)
+    {
+        $sql = 'SELECT * FROM ' . $this->_tableName . '
+                WHERE  ' . $this->_fieldPrefix . 'status = ' . $status . ' 
+                ORDER BY ' . $this->_fieldPrefix . 'order DESC ';
+        $data = $this->query($sql);
+
+        if (empty($data)) {
+            return [];
+        }
+
+        $profiles = $this->parseEntities($data);
+        return $profiles;
+    }
 }

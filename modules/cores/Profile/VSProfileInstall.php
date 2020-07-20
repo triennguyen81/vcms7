@@ -31,7 +31,7 @@ class VSProfileInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Hồ sơ cá nhân');
         $this->_setDescription('Module quản lý hồ sơ cá nhân');
         $this->_setClass($this);
-        $this->_setVersion('1.1.4'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.1.5'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5.4'); // Compatible version of CMS
         // $this->_setParentClass('Admin');
         $this->_setDependencies(['Language', 'Admin']);
@@ -104,7 +104,12 @@ class VSProfileInstall extends VSInstaller implements VSInstallerInterface
         ->addVersion('1.1.4')
             ->addTable('profile_links')
                 ->addColumn('color')->setVarchar(20)->addComment('Màu profile links')
-        ;  
+        
+        ->addVersion('1.1.5')
+            ->addTable('profiles')
+                ->addColumn('order')->setInt()->addComment()
+                ->addColumn('status')->setInt(1)->defaultValue(0)
+        ;   
 
         parent::_init();
     }

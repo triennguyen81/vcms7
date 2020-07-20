@@ -97,6 +97,6 @@
 </form>
 {% endblock %}
 {% block custom_js %}
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 {% include 'Accounting/Transaction/form.js.tpl' %}
 {% endblock custom_js %}

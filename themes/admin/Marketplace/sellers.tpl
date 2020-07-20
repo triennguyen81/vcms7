@@ -72,7 +72,7 @@ Người bán hàng
 </div>
 {% endblock %}
 {% block custom_js %}
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 <script>
 $vsAdmin.initCheckAll('#frm-seller-list','#chkAllSellers', '.chkSeller');
 </script>

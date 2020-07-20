@@ -112,7 +112,7 @@
 {% include 'partials/daterange.picker.tpl' %}
 {% include 'File/Input/container.js.tpl' %}
 {% include 'partials/editable.tpl' %}
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 <script>
 $vsAdmin.initCheckAll('#form_multi_update_articles', '#chkAllArticles', '.chkArticle');

@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/iCheck/all.css">
     <!-- JqueryValidation -->
     <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}jquery-validation/demo/css/cmxform.css">
-    {% if SETTING.s('global_favicon_url')is not empty %}
+    {% if SETTING.s('global_favicon_url') is not empty %}
         <link rel="shortcut icon" href="{{ SETTING.s('global_favicon_url') }}" type="{{ SETTING.s('global_favicon_type', 'image/x-icon') }}">
     {% endif %}
     {% block custom_css %}{% endblock %}

@@ -38,10 +38,10 @@ class VSReviewPublicController extends VSControllerPublic
     public function postSend()
     {
         $postData = $this->request->post();
-        $valid    = [
-            'rate'        => 'required|integer|max_numeric,5',
+        $valid = [
+            'rate' => 'required|integer|max_numeric,5',
             'object_type' => 'required|alpha',
-            'object_id'   => 'required|integer',
+            'object_id' => 'required|integer',
         ];
 
         $moduleName = 'Review';
@@ -53,27 +53,31 @@ class VSReviewPublicController extends VSControllerPublic
             $valid['email'] = 'required|valid_email';
         }
 
-        $data   = $this->validate->run($this->request->post(), $valid, false);
+        $data = $this->validate->run($this->request->post(), $valid, false);
         $errors = $this->validate->getErrors($this);
-        
+
         if (empty($errors)) {
             try {
                 if (!empty($data['name'])) {
                     $data['first_name'] = $data['name'];
                 }
-                
-                if(VSSetting::s('review_comment_input_nl2br', 1)) {
+
+                if (VSSetting::s('review_comment_input_nl2br', 1)) {
                     $data['comment'] = nl2br($data['comment']);
                 }
 
                 $this->model->start();
-                $this->model->add($data);
+                $reviewId = $this->model->add($data);
                 $this->model->end();
+
+                if (VSSetting::s('review_notify_admin_by_email', 1)) {
+                    $this->_notifyAdmin($reviewId);
+                }
 
                 $message = $this->lang->t('review_send_success', 'Bạn đã gửi đánh giá thành công');
                 if (!empty($this->request->get('ajax'))) {
                     VSJson::response([
-                        'status'  => true,
+                        'status' => true,
                         'message' => $message,
                     ]);
                 }
@@ -87,12 +91,58 @@ class VSReviewPublicController extends VSControllerPublic
 
         if (!empty($this->request->get('ajax'))) {
             VSJson::response([
-                'status'  => false,
+                'status' => false,
                 'message' => $errors,
             ]);
         }
 
         VSAlert::setError($errors);
         VSRedirect::to(VSRequest::referrer());
+    }
+
+    public function _notifyAdmin($reviewId)
+    {
+        if (empty($reviewId)) {
+            return;
+        }
+
+        $review = $this->model->getItem($reviewId);
+        // Send notification to admin email
+        $mail = VSMail::getInstance();
+        // This for make custom sender for specific module
+        if (!empty(VSSetting::s('review_admin_email', ''))) {
+            $config = VSSetting::s('review_admin_email', '');
+
+        } else {
+            $config = VSSetting::s('email_admin_address', '');
+        }
+
+        $emails = [];
+        $list = explode(PHP_EOL, $config);
+        foreach ($list as $line) {
+            $emails[] = [
+                'address' => VSString::getFirst($line, ' '),
+                'name' => VSString::removeFirst($line, ' '),
+            ];
+        }
+
+        foreach ($emails as $email) {
+            $mail->addTo($email['address'], $email['name']);
+        }
+
+        // Just for developer debug
+        if (DEBUG) {
+            $toDevEmail = VSSetting::s('email_dev_address', 'tech@vietsol.net');
+            $toDevName = VSSetting::s('email_dev_name', 'VS System Adminstrator');
+            $mail->addCc($toDevEmail, $toDevName);
+        }
+
+        $subject = $this->lang->t(VSRequest::vs(0) . '_email_notify_subject', '[' . VSSetting::s('global_website_name', 'Viet Solution') . '] Đánh giá từ người dùng');
+        $mail->setSubject($subject);
+        $mail->setMessage($this->view->render('Review/email.notify.admin', [
+            'review' => $review,
+        ], false));
+
+        return $mail->send();
     }
 }

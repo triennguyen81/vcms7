@@ -110,14 +110,14 @@
                 <thead>
                     <tr>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_checklist', 1) %}
-                            <th>
+                            <th style="width: 50px">
                                 <div id="sticker" class="input-group">
                                     <input name="chkAll" id="chkAllArticles" class="minimal" type="checkbox">
                                 </div>
                             </th>
                         {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_id', 1) %}
-                            <th><a title="{% lang noedit article_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">ID</a></th>
+                            <th style="width: 50px"><a title="{% lang noedit article_sort = 'Sắp xếp theo cột này' %}" href="{{ MODULE_URL }}index&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">ID</a></th>
                         {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
                             <th style="width: 120px">{% lang article_picture = 'Hình' %}</th>
@@ -206,7 +206,7 @@
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
                             <td>
                                 {% for category in article.getParents %}
-                                {% if not category.isRoot %}<a href="{{ ROOT_URL }}{{ languageBase }}{{ category.getItemSlug }}" target="_blank" title="{% lang noedit article_view_public_title = 'Xem nội dung ngoài website' %}"><i class="fa fa-external-link"></i></a>{% endif %}
+                                {% if not category.isRoot %}<a href="{{ ROOT_URL }}{{ languageBase }}{{ category.getPath }}" target="_blank" title="{% lang noedit article_view_public_title = 'Xem nội dung ngoài website' %}"><i class="fa fa-external-link"></i></a>{% endif %}
                                 <a title="{% lang noedit article_view_category = 'Xem bài viết thuộc danh mục' %} {{ category.getTitle }}" href="{{ MODULE_URL }}search&categories[]={{ category.getId }}">
                                     <span class="label label-default">{{ category.getTitle }}</span>
                                 </a><br>
@@ -236,7 +236,7 @@
                             {% endperm %}
                             {% hasperm REQUEST.vs(0)~'/delete' %}
                                 {% if ADMIN.hasPermission(REQUEST.vs(0)~'/deleteAll') or ADMIN.getId == article.getAuthorId %}
-                                    <a class="btn btn-danger" title="{% lang noedit article_btn_delete_hint = 'Xoá bài này' %}" data-url="{{ MODULE_URL }}delete/{{ article.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="fa fa-close"></i></a>
+                                    <a class="btn btn-danger" title="{% lang noedit article_btn_delete_hint = 'Xoá bài này' %}" data-name="{{ article.getTitle }}" data-url="{{ MODULE_URL }}delete/{{ article.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="fa fa-close"></i></a>
                                 {% endif %}
                             {% endperm %}
                         </td>
@@ -263,7 +263,7 @@
 {% include 'partials/daterange.picker.tpl' %}
 {% include 'File/Input/container.js.tpl' %}
 {% include 'partials/editable.tpl' %}
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 {% if SETTING.s(REQUEST.vs(0) ~ '_show_checklist', 1) %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 {% endif %}

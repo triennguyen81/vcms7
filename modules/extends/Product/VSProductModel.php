@@ -665,7 +665,7 @@ class VSProductModel extends VSModelBackend
         $this->__addNewBundleOptions($productId, $data);
         // Adding related product processing
         if (!empty($data['product_ids'])) {
-            $this->addToObject($this, $productId, $data['product_ids']);
+            $this->addToObject('Product', $productId, $data['product_ids']);
         }
 
         // User price processing
@@ -843,7 +843,7 @@ class VSProductModel extends VSModelBackend
 
         $moduleName = VSModule::parseName($object);
         $objectId = intval($objectId);
-
+        if($moduleName == 'MarketplaceProduct') $moduleName = 'Product';
         // Start building mass insert query
         $data = [
             $this->_prefixObject . 'object_id' => $objectId,
@@ -880,10 +880,9 @@ class VSProductModel extends VSModelBackend
         if (empty($object) || empty($objectId)) {
             throw new VSExeption(__METHOD__ . ' - Object or object id is empty');
         }
-
         $moduleName = VSModule::parseName($object);
         $objectId = intval($objectId);
-
+        if($moduleName == 'MarketplaceProduct') $moduleName = 'Product';
         $sql = 'SELECT p.* FROM ' . $this->_tableName . ' p ' .
         'LEFT JOIN ' . $this->_tableObject . ' o ' .
         'ON p.' . $this->_primaryKey . '=o.' . $this->_prefixObject . 'product_id ' .
@@ -894,7 +893,7 @@ class VSProductModel extends VSModelBackend
         $data = $this->query($sql, [$moduleName, $objectId]);
 
         $products = $this->parseEntities($data);
-
+        VSFileHandler::requestFeatured('Product', VSArray::keys($products));
         return $products;
     }
 
@@ -971,7 +970,7 @@ class VSProductModel extends VSModelBackend
         }
 
         if (VSSetting::s('product_has_related_product', 0)) {
-            $item->addRelatedProducts($this->getRelatedProducts($this, $item->getId()));
+            $item->addRelatedProducts($this->getRelatedProducts($item, $item->getId()));
         }
 
         if ($item->getType() == VSProductType::CONFIGURABLE) {
@@ -1286,6 +1285,9 @@ class VSProductModel extends VSModelBackend
     }
     public function unbanProduct($id){
         return $this->updateField($id,'is_approved',VSProductModerate::APPROVED);
+    }
+    public function increaseBought($item,$quantity){
+        return $this->updateField($item->getId(),'bought',$item->getBought()+$quantity);
     }
     use VSProductModelTrait;
 }

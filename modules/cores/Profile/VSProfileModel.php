@@ -78,6 +78,8 @@ class VSProfileModel extends VSModelBackend
         return $profiles;
     }
 
+    
+
     /**
      * Add a profile by specified admin.
      *
@@ -91,7 +93,8 @@ class VSProfileModel extends VSModelBackend
             'last_name' => $admin->getLastName(),
             'phone' => $admin->getPhone(),
             'email' => $admin->getEmail(),
-            'address' => $admin->getAddress()
+            'address' => $admin->getAddress(),
+            'status' => 0
         ]);
 
         return $this->linkToAdmin($admin, $profileId);
@@ -231,7 +234,11 @@ class VSProfileModel extends VSModelBackend
         if (!empty($conditions)) {
             $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions);
         }
-
+        $order = '';
+        if (VSSetting::s('profile_publish_order', 'order') == 'order') {
+            $order =' ORDER BY ' . $this->_fieldPrefix .'order DESC';
+        }
+        $sql .= $order;
         $paging = false;
         if (!empty($filters['paging'])) {
             $paging = $filters['paging'];

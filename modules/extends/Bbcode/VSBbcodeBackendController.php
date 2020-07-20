@@ -68,7 +68,7 @@ class VSBbcodeBackendController extends VSControllerBackend
                 $data['name'] = VSString::toLower($name);
 
                 $bbcodeId = null;
-                if(false !== $bbcode) $bbcodeId = $bbcode->getId();
+                if(null !== $bbcode) $bbcodeId = $bbcode->getId();
                 if($this->model->has($data['name'], $bbcodeId)) {
                     throw new VSException(
                         'Mã BBcode <b>[%s]</b>mà bạn nhập đã tồn tại. Vui lòng nhập vào mã khác.',
@@ -77,7 +77,7 @@ class VSBbcodeBackendController extends VSControllerBackend
                 }
 
                 $this->model->start();
-                if ($bbcode === false) {
+                if (null === $bbcode) {
                     $bbcodeId = $this->model->add($data);
                     $bbcode = $this->model->getItem($bbcodeId);
                     $message = VSString::format(
@@ -107,10 +107,10 @@ class VSBbcodeBackendController extends VSControllerBackend
             $bbcodes = $this->model->getAll();
             $bbcode  = $this->model->parseInput($this->request->post());
 
-            $this->view->render('Bbcode/index', array(
+            $this->view->render('Bbcode/index', [
                 'bbcode' => $bbcode,
                 'bbcodes'     => $bbcodes
-            ));
+            ]);
         }
     }
 

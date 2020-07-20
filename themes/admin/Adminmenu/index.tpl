@@ -19,7 +19,7 @@
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/editable.tpl' %}
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 <!-- Bootstrap-Iconpicker Iconset All -->
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/js/bootstrap-iconpicker-iconset-all.min.js"></script>
 <!-- Bootstrap-Iconpicker -->

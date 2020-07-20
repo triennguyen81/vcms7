@@ -163,6 +163,10 @@
                             </div>
                         </div>
                         <div class="form-group">
+                            <label for = "order">{% lang profile_order = 'Thứ tự' %}</label>
+                            <input  id="order" class ="form-control " type="number"  name="order" value="{{ profile.getOrder }}" >
+                        </div>
+                        <div class="form-group">
                             {% fileinput 'profile' = profile.getId group='image' %}
                         </div>
                     </div>

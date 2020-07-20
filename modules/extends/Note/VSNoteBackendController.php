@@ -29,10 +29,28 @@ class VSNoteBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model = VSModel::load($this);
-        $this->modelList = VSModel::load($this->model,"List");
+        $this->modelList = VSModel::load($this->model,'List');
         $this->admin = VSAdmin::getAuthenticated();
 
-        $this->view->addNav($this->lang->t('project_nav',"Ghi chú"),'note');
+        $this->view->addNav($this->lang->t('note_nav','Ghi chú'),'note');
+    }
+
+    public function detail() {
+        $noteId = $this->request->vs(2);
+        
+        try {
+            $note = $this->model->getItem($noteId);
+            if($note->getAdminId() != $this->admin->getId()) {
+                throw new VSException('Bạn không thể xem được ghi chú của người khác','note_detail_not_owner');
+            }
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
+        $this->view->make([
+            'note' => $note
+        ]);
     }
 
     public function postSave() {
@@ -40,13 +58,13 @@ class VSNoteBackendController extends VSControllerBackend
 
         try {
             $this->model->add($data);
-            VSAlert::setSuccess($this->lang->t('note_add_success', "Thêm ghi chú mới thành công!"));
+            VSAlert::setSuccess($this->lang->t('note_add_success', 'Thêm ghi chú mới thành công!'));
         }
         catch(VSException $e) {
             VSAlert::setError($e->message());
         }
 
-        VSRedirect::to('note');
+        VSRedirect::to('note/index/'.$this->request->vs(2));
     }
 
     public function postSaveGroup() {
@@ -55,14 +73,14 @@ class VSNoteBackendController extends VSControllerBackend
 
         try {
             if(empty($name)) {
-                throw new VSException("Tên danh mục không được rỗng",'note_add_list_empty');
+                throw new VSException('Tên danh mục không được rỗng','note_add_list_empty');
             }
 
             $listId = $this->modelList->add(['name' => $name]);
             $list = $this->modelList->getItem($listId);
-            $result['html'] = $this->view->render('Note/list', array(
+            $result['html'] = $this->view->render('Note/list', [
                 'lists' => [$list->getId() => $list]
-            ), false);
+            ], false);
         }
         catch(VSException $e) {
             $result['status'] = false;
@@ -75,13 +93,27 @@ class VSNoteBackendController extends VSControllerBackend
     public function index()
     {
         $lists = $this->modelList->getAll();
-        $currentList = $this->modelList->getDefault($this->admin->getId());
-        $notes = $this->model->getAll();
+        $listId = intval($this->request->vs(2));
+        if(empty($listId)) {
+            $currentList = $this->modelList->getDefault($this->admin->getId());
+        }
+        else {
+            $currentList = $this->modelList->getItem($listId);
+            if($currentList->getAdminId() != $this->admin->getId()) {
+                VSAlert::setError($this->lang->t('note_view_list_not_owner', 'Bạn không thể xem danh sách ghi chú của người khác'));
+                VSRedirect::to('note');
+            }
+        }
 
-        $this->view->make(array(
+        $notes = $this->model->getAll([
+            'paging' => true,
+            'list' => $listId
+        ]);
+
+        $this->view->make([
             'lists' => $lists,
             'currentList' => $currentList,
             'notes' => $notes
-        ));
+        ]);
     }
 }

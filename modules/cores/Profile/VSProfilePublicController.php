@@ -52,7 +52,6 @@ class VSProfilePublicController extends VSControllerPublic
         $this->view->setTitleTag($this->lang->t('profile_public_title_tag', 'Hồ sơ'));
         $this->view->setMetaDescription($this->lang->t('profile_public_meta_description', 'Hồ sơ'));
         $this->view->setMetaKeyword($this->lang->t('profile_public_meta_keyword', 'Hồ sơ'));
-
         $this->view->make([ 'profiles' => $profiles ]);
     }
 

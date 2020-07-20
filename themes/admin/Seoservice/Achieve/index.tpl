@@ -15,5 +15,5 @@
 {% block custom_js %}
 {% include 'Seoservice/Achieve/index.js.tpl' %}
 
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 {% endblock %}

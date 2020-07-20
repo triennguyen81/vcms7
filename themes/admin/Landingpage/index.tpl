@@ -11,7 +11,7 @@
 </div>
 {% endblock %}
 {% block custom_js %}
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 {% include 'partials/editable.tpl' %}
 {% include 'Landingpage/list.js.tpl' %}
 {% endblock %}

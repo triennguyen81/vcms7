@@ -82,7 +82,7 @@ class VSProfileBackendController extends VSControllerBackend
         ]);
 
         $errors = $this->validate->getErrors($this);
-
+        $creator = $this->admin;
         if (empty($errors)) {
             try {
                 $data = $this->request->post();
@@ -91,6 +91,18 @@ class VSProfileBackendController extends VSControllerBackend
                 $this->model->start();
                 if (null === $profile) {
                     // New creating
+                    $data['creator_id'] = $creator->getId();
+                    $profileId = $this->model->add($data);
+                    if (VSSetting::s('path_auto_add', 1)) {
+                        $modelPath = VSModel::load('Path');
+                        $profile = $this->model->getItem($profileId);
+                        $modelPath->addPath($profile);
+                    }
+                    VSAlert::setSuccess(VSString::format(
+                        $this->lang->t('profile_add_success', 'Hồ sơ <b>%s</b> (#%d) đã được thêm vào thành công!'),
+                        $profile->fullname(), $profile->getId()
+                    ));
+
                 } else {
                     $updatedProfile = $this->model->edit($profile->getId(), $data);
                     VSAlert::setSuccess(VSString::format(

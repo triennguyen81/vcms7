@@ -8,9 +8,9 @@
 <link rel="icon" href="{{ ROOT_URL }}{{ SETTING.s('global_favicon', '') }}" type="image/png">
 {% endif %}
 <link href="{{ CANONICAL }}" rel="canonical">
-{# Uncomment this if there is AMP version enabled
-<link href="{{ AMP_URL }}" rel="amphtml">
-#}
+{# Uncomment this if there is AMP version enabled #}
+{# <link href="{{ AMP_URL }}" rel="amphtml"> #}
+
 {# for prev & next #}
 {% if PAGING.hasBuilt is not empty %}
     {% set currentPage = PAGING.getCurrentPage %}

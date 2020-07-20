@@ -69,7 +69,7 @@
     {% include 'Tag/attribute.js.tpl' %}
 {% endif %}
 
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 {% include 'partials/editable.tpl' %}
 {% if not edit %}
 {% include 'partials/slug.tpl' %}

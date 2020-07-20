@@ -301,12 +301,12 @@ class VSContactPublicController extends VSControllerPublic
 
             $captcha = VSCaptcha::create();
 
-            $this->view->render('Contact/index', array(
+            $this->view->render('Contact/index', [
                 'contactContent' => VSString::htmlDecode(VSLanguagePublic::getInstance()->t('contact_content')),
                 'contact'        => $this->model->parseEntity($this->request->post(), $this->model->getFieldPrefix()),
                 'captcha'        => $captcha->imageURL(),
                 'informations'   => $informations,
-            ));
+            ]);
         }
     }
 

@@ -90,7 +90,7 @@
 
 {% endblock %}
 {% block custom_js %}
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 {% include 'partials/ajax.modal.tpl' %}
 <script>
     $vsAdmin.initCheckAll('#form_multi_update_contacts', '#chkAllContact', '.chkContact');

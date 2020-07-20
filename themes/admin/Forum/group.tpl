@@ -56,7 +56,7 @@
 </div>
 {% endblock %}
 {% block custom_js %}
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 <script>
 function setStatus(itemId, status, suffix) {
     $vsAdmin.blockPage();

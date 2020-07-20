@@ -116,6 +116,6 @@
 </div>
 {% endblock body %}
 {% block custom_js %}
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 {% include 'Attendance/list.js.tpl' %}
 {% endblock custom_js %}

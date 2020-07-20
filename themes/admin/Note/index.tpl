@@ -26,11 +26,12 @@
     </div>
 </div>
 <div id="notes" class="col-md-8">
-{% include 'Note/notes.tpl' %}
+    {% include 'Note/form.tpl' %}
+    {% include 'Note/notes.tpl' %}
 </div>
 {% endblock %}
 {% block custom_js %}
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 <script src="{{ VENDOR_THEME_URL }}tinymce/tinymce.min.js"></script>
 <script>
 tinymce.init({ selector: 'textarea.vcms-note', menubar: false, statusbar: false });

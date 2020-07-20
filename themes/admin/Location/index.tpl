@@ -28,7 +28,7 @@
 {% if not area.getId %}{% include 'partials/slug.tpl' %}{% endif %}
 {% if SETTING.s('location_area_enable_intro',0) %}{% endif %}
 {% if SETTING.s('location_area_file_image' , '0') %}{% include 'File/Input/container.js.tpl' %}{% endif %}
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 {% include 'Location/list.areas.js.tpl' %}
 <script>
 $("#sticker").sticky({topSpacing: 60, zIndex: 999});

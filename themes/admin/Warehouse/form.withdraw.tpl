@@ -101,7 +101,7 @@
 {% endblock %}
 {% block custom_js %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric-min.js"></script>
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 {% include 'Warehouse/form.input.js.tpl' %}
 {% include 'Warehouse/product.modal.tpl' %}
 {% include 'Warehouse/product.modal.js.tpl' %}

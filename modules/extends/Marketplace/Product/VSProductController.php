@@ -22,9 +22,9 @@ class VSMarketplaceProductController
 
         try {
             $product = $this->model->getItem($productId);
-            
+            //ddd($this->model->getRelatedProducts($product));
             VSFileHandler::request('Product', [ $product->getId() ]);
-            
+            VSFileHandler::requestFeatured('Product', VSArray::keys($product->getRelatedProducts()));
             $this->view->render('Marketplace/Product/view', [
                 'product' => $product
             ]);
@@ -123,7 +123,7 @@ class VSMarketplaceProductController
             if (null !== $attributeGroup) {
                 $attributeGroup->setObject($product);
                 $vars['attributes'] = $modelAttribute->getByGroupId($attributeGroup->getId(), [
-                    'visibility' => VSAttributeVisibility::DISPLAY
+                    // 'visibility' => VSAttributeVisibility::DISPLAY
                 ]);
 
                 $modelAttribute->loadByObjects([$product->getId() => $product]);
@@ -131,7 +131,7 @@ class VSMarketplaceProductController
                 // Load attribute and group for products with selected category
                 try {
                     $modelAttributeGroup = VSModel::load($modelAttribute, 'Group');
-                    $attributeGroups = $modelAttributeGroup->getByCategory($category);
+                    //$attributeGroups = $modelAttributeGroup->getByCategory($category);
 
                     $vars['attributeSets'] = $attributeGroups;
                 } catch (VSException $e) {}
@@ -261,7 +261,6 @@ class VSMarketplaceProductController
                 }
 
                 $this->model->start();
-                
                 if (null === $product) {
                     $data['slug'] = VSPath::doSlug($data['title']);
                     $product = $this->model->add($data, ['add_file' => true]);
@@ -428,6 +427,11 @@ class VSMarketplaceProductController
             $attributeGroups = $modelAttributeGroup->getByCategory($category);
 
             $vars['attributeSets'] = $attributeGroups;
+
+            if(count($attributeGroups) == 1) {
+                $attributeGroup = VSArray::first($attributeGroups);
+                $vars['attributes'] = $modelAttribute->getByGroupId($attributeGroup->getId());
+            }
         } catch (VSException $e) {}
 
         // View setting
@@ -597,4 +601,56 @@ class VSMarketplaceProductController
         $this->lang = $controller->lang;
         $this->validate = $controller->validate;
     }
+    public function selectList(){
+        $user = VSUserLoginHandler::check();
+        $profile = VSSeller::checkProfile($user);
+        $dataFilter               = $this->request->get();
+        $dataFilter['ignore_ids'] = $this->request->get('i_ids');
+        $limit = $this->request->get('limit');
+        if (empty(intval($limit))) {
+            $limit = VSSetting::s('marketplace_product_limit', 20);
+        }
+        $products = $this->model->getBySeller($profile, [
+            'limit' => $limit,
+            'ignore_ids' =>$dataFilter['ignore_ids']
+        ]);
+        VSFileHandler::requestFeatured('Product', VSArray::keys($products));
+        $this->view->render('Marketplace/Product/select.list',['products'=>$products]);
+    }
+    public function postSelectList()
+    {
+        VSJson::process(function() {
+            $itemIds = $this->request->post('chkId');
+            $items   = $this->model->getByIds($itemIds);
+
+            $customTemplate = $this->request->post('template');
+            if (empty($customTemplate)) {
+                $template = 'Marketplace/Product/list.relate';
+            } else {
+                $template = $customTemplate;
+            }
+
+            VSFileHandler::requestFeatured('Product', VSArray::keys($items));
+
+            $result['html'] = $this->view->render($template, [
+                'items' => $items
+            ], false);
+
+            return $result;
+        });
+    }
+    public function postDeleteRelated()
+    {
+        VSJson::process(function() {
+            $objectId   = $this->request->post('object_id');
+            $objectType = $this->request->post('object_type');
+            $relatedId  = $this->request->post('product_id');
+
+
+            $this->model->deleteRelated($objectType, $objectId, [$relatedId]);
+            $result['message'] = $this->lang->t('product_delete_related_success', 'Xoá sản phẩm liên quan thành công!');
+            return $result;
+        });
+    }
+    
 }

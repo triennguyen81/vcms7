@@ -1,31 +1,20 @@
-<div class="box box-info">
+<div class="box box-success">
         <div class="box-header width-border">
             <i class="fa fa-bars text-light-blue"></i>
-            <h3 class="box-title">{% lang note_recent = 'Những ghi chú gần đây' %}</h3>
+            <h3 class="box-title">{% lang note_list_items = 'Danh sách ghi chú' %}</h3>
         </div>
-        <div class="box-body no-padding">
-            <div class="col-md-12">
-                <form action="{{ MODULE_URL }}save" method="post">
-                <input type="hidden" name="list_id" value="{{ currentList.getId }}" />
-                <div class="row">
-                    <div class="col-md-12 form-group">
-                        <textarea placeholder="New note" name="content" class="vcms-note form-control"></textarea>
-                    </div>
+        <div class="box-body list-group">
+            {% for note in notes %}
+            {% set noteContent = STRING.htmlDecode((note.getContent|raw)|striptags) %}
+            <div class="list-group-item">
+                <div class="pull-right btn-group">
+                    <button title="Xem chi tiết ghi chú này" class="btn btn-xs btn-info" data-toggle="lightbox" data-remote="{{ MODULE_URL }}detail/{{ note.getId }}" data-title="{% lang note_detail_title = 'Nội dung ghi chú' %}: {{ note.getCreatedAt|date('d/m/Y H:i') }}" data-width="600"><i class="fa fa-sticky-note"></i></button>
+                    <a title="Xóa ghi chú này" class="btn btn-xs btn-danger" data-name="{{ STRING.safeTruncate(noteContent,50) }}" data-url="{{ MODULE_URL }}delete/{{ note.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="fa fa-close"></i></a>
                 </div>
-                <div class="row">
-                    <div class="col-md-12 form-group">
-                        <div class="pull-right">
-                            <button class="btn btn-primary">Lưu</button>
-                        </div>
-                    </div>
-                </div>
-                </form>
-                <ul class="col-md-12 list-group">
-                    {% for note in notes %}
-                    <li class="list-group-item">{{ STRING.safeTruncate(STRING.htmlDecode((note.getContent|raw)|striptags),100) }}</li>
-                    {% endfor %}
-                </ul>
+                {{ STRING.safeTruncate(noteContent,100) }}
+                <div class="clearfix"></div>
             </div>
+            {% endfor %}
         </div>
         <div class="box-footer"></div>
 </div>

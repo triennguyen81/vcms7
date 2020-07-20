@@ -58,28 +58,54 @@ class VSNoteModel extends VSModelBackend {
      public function __construct()
      {
          parent::__construct();
-         $this->modelList = VSModel::load($this, "List");
-         $this->_entity = VSEntity::getInstance()->load($this);
+         $this->modelList = VSModel::load($this, 'List');
+         $this->_entity = VSEntity::load($this);
          $this->admin = VSAdmin::getAuthenticated();
      }
 
-     public function getAll()
+     public function getAll($filters = [])
      {
-         $elements = array(
-             'where' => array(
-                 $this->_fieldPrefix.'admin_id' => $this->admin->getId()
-             )
-         );
+        $sql = 'SELECT * FROM '.$this->_tableName;
 
-         $data     = $this->getPagingData($elements);
-         $items = [];
-         foreach ($data as $k => $v) {
-             $item                     = clone $this->_entity->init($v);
-             $items[$item->getId()] = $item;
-         }
+        $conditions = [];
+        $conditions[] = $this->_fieldPrefix.'admin_id = '.$this->admin->getId();
+        if(!empty($filters['list'])) {
+            $conditions[] = $this->_fieldPrefix.'list_id = '.intval($filters['list']);
+        }
 
-         $this->_items = array_merge($items, $this->_items);
+        $isSearch = false;
 
-         return $items;
+        /**
+         * For sorting
+         */
+        $order = '';
+        if ($isSearch === false) {
+            // Default sorting
+            $order = 'ORDER BY ' . $this->_fieldPrefix . 'created_at DESC';
+            if (isset($filters['sort'])) {
+                $filters['sort'] = VSArray::removeNull($filters['sort']);
+            }
+
+            if (!empty($filters['sort'])) {
+                $order = $this->_buildSortQuery($filters['sort']);
+            }
+        }
+
+        $limit = VSSetting::s(VSRequest::vs(0) . '_admin_limit', 15);
+        if (!empty($filters['limit'])) {
+            $limit = $filters['limit'];
+        }
+
+        $paging = false;
+        if (!empty($filters['paging'])) {
+            $paging = $filters['paging'];
+        }
+
+        $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions) . ' ' . $order;
+        $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
+
+        $items = $this->parseEntities($data);
+
+        return $items;
      }
 }

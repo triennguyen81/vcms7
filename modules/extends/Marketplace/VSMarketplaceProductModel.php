@@ -105,12 +105,15 @@ class VSMarketplaceProductModel extends VSProductModel
         $sql = 'SELECT p.* FROM '.$this->_tableName.' p
             RIGHT JOIN '.$this->_tableOwner.' o
                 ON o.'.$this->_prefixOwner.'product_id = p.'.$this->_primaryKey.'
-            WHERE o.'.$this->_prefixOwner.'seller_id = '.$profile->getId().'
-            ORDER BY p.'.$this->_primaryKey.' DESC';
-
+            WHERE o.'.$this->_prefixOwner.'seller_id = '.$profile->getId();
+        if (isset($filters['ignore_ids']) && !empty($filters['ignore_ids'])) {
+                $sql .= " AND p." . $this->_primaryKey . ' NOT IN(' . VSString::implode(',', $filters['ignore_ids']) . ')';
+            }
+        $sql .= ' ORDER BY p.'.$this->_primaryKey.' DESC';
+        
         $limit = !empty(intval($filters['limit']))?$filters['limit']:VSSetting::s('marketplace_product_public_pagesize', 12);
         $paging = !empty(boolval($filters['paging']))?$filters['paging']:true;
-
+        //echo($sql);exit;
         $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
 
         if(empty($data)) return [];

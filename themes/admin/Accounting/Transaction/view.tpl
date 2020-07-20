@@ -102,7 +102,7 @@
 </div>
 {% endblock %}
 {% block custom_js %}
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 {% include 'Accounting/lock.modal.tpl' %}
 {% include 'Accounting/Transaction/view.js.tpl' %}
 {% endblock custom_js %}

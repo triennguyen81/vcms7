@@ -1,0 +1,26 @@
+<div class="box box-primary">
+    <div class="box-header width-border">
+        <i class="fa fa-bars text-light-blue"></i>
+        <h3 class="box-title">{% lang note_form = 'Ghi chú mới' %}</h3>
+    </div>
+    <div class="box-body no-padding">
+        <div class="col-md-12">
+            <form action="{{ MODULE_URL }}save" method="post">
+            <input type="hidden" name="list_id" value="{{ currentList.getId }}" />
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    <textarea placeholder="New note" name="content" class="vcms-note form-control"></textarea>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    <div class="pull-right">
+                        <button class="btn btn-primary">Lưu</button>
+                    </div>
+                </div>
+            </div>
+            </form>
+        </div>
+    </div>
+    <div class="box-footer"></div>
+</div>

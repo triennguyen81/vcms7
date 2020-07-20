@@ -1,4 +1,4 @@
-{% include 'partials/confirm.tpl' %}
+{% include 'partials/modal.confirm.tpl' %}
 <script>
 /* Add website to client */
 var $websiteIndex = 0;
