@@ -14,7 +14,7 @@ class VSVideoEntity extends VSEntity
     public function getYoutubeId() {
         $url = $this->getUrl();
         if(VSString::has($url, 'v=')) {
-            return VSString::getLast($url, 'v=');
+            return VSString::removeLast(VSString::getLast($url, 'v='),'&');
         }
 
         return VSString::getLast($url);
