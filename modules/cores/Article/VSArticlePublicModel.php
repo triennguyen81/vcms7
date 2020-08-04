@@ -297,7 +297,7 @@ class VSArticlePublicModel extends VSModelPublic
         $sql = 'SELECT a.* FROM ' . $this->_tableName . ' a
             LEFT JOIN ' . $this->_tableCategory . ' co
             ON co.' . $this->_prefixCategory . 'object_id = a.' . $this->_primaryKey . '
-            WHERE co.' . $this->_prefixCategory . 'category_id = ' . $category->getId() . '
+            WHERE co.' . $this->_prefixCategory . 'category_id = ' . $category->getId() . ' AND a.status > 0
             ORDER BY a.' . $this->_fieldPrefix . 'published_at DESC LIMIT 0,' . $limit;
         $data = $this->query($sql);
 
@@ -577,18 +577,14 @@ class VSArticlePublicModel extends VSModelPublic
         if (empty($ids)) {
             throw new VSException(__METHOD__ . ' - No specified categories to get articles');
         }
-        $status = '';
-        if (is_null($this->admin)) {
-            $status = 'AND a.' . $this->_fieldPrefix . 'status > 0';
-        }
+        
         $objectType = empty($filters['object']) ? 'Article' : $filters['object'];
         $sql = 'SELECT a.* FROM ' . $this->_tableName . ' a ' .
         'LEFT JOIN ' . $this->_tableCategory . ' co ' .
         'ON co.' . $this->_prefixCategory . 'object_id = a.' . $this->_primaryKey . ' ' .
         'AND co.' . $this->_prefixCategory . 'object_type = ' . $this->doQuote($objectType) . ' ' .
         'WHERE co.' . $this->_prefixCategory . 'category_id IN (' . VSString::implode(',', VSArray::parseInt($ids)) . ') ' .
-        'AND ' . $this->_fieldPrefix . 'published_at <= ' . $this->doQuote(date('Y-m-d H:i:s')) . ' ' .
-            $status;
+        'AND ' . $this->_fieldPrefix . 'published_at <= ' . $this->doQuote(date('Y-m-d H:i:s'));
 
         if (!empty($filters['ignore_id'])) {
             $sql .= ' AND a.' . $this->_primaryKey . ' != ' . intval($filters['ignore_id']);
@@ -600,6 +596,9 @@ class VSArticlePublicModel extends VSModelPublic
 
         if (!empty($filters['status'])) {
             $sql .= ' AND a.' . $this->_fieldPrefix . 'status = ' . intval($filters['status']);
+        }
+        else{
+            $sql .= ' AND a.' . $this->_fieldPrefix . 'status > 0 ';
         }
 
         $sql .= ' GROUP BY a.' . $this->_primaryKey;
@@ -618,7 +617,6 @@ class VSArticlePublicModel extends VSModelPublic
         if (isset($filters['paging'])) {
             $paging = $filters['paging'];
         }
-
         $data = $this->getPagingByCustomSQL($sql, $filters['limit'], $paging);
         $articles = [];
 
