@@ -95,11 +95,11 @@ class VSTag extends VSModelBackend
             ORDER BY t.' . $this->_fieldPrefix . 'name DESC LIMIT 0,' . intval($limit);
 
         $data        = $this->query($sql);
-        $tags        = array();
+        $tags        = [];
         $maxQuantity = 0;
         $minQuantity = 1000000;
         foreach ($data as $row) {
-            $tag                 = clone $this->_entity->init($row);
+            $tag                 = $this->parseEntity($row);
             $tags[$tag->getId()] = $tag;
 
             if ($tag->quantity() < $minQuantity) {
@@ -138,7 +138,7 @@ class VSTag extends VSModelBackend
      * @param  array  $objects - List of VSEntity objects.
      * @return array          - VSEntity objects with loaded tags.
      */
-    public function loadByObjects($objects = array())
+    public function loadByObjects($objects = [])
     {
         if (empty($objects)) {
             return;

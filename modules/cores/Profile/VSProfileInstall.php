@@ -108,7 +108,7 @@ class VSProfileInstall extends VSInstaller implements VSInstallerInterface
         ->addVersion('1.1.5')
             ->addTable('profiles')
                 ->addColumn('order')->setInt()->addComment()
-                ->addColumn('status')->setInt(1)->defaultValue(0)
+                ->modifyColumn('status')->setTinyInt(1)->defaultValue(0)
         ;   
 
         parent::_init();

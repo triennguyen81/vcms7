@@ -153,7 +153,6 @@ class VSArticlePublicController extends VSControllerPublic
         }
 
         $this->view->setCanonical($canonical);
-
         $this->view->render('Article/home', array(
             'articles'   => $articles,
             'categories' => $categories,
