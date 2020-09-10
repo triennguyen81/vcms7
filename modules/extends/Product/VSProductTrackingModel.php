@@ -16,7 +16,8 @@ class VSProductTrackingModel extends VSModelBackend {
      protected $_fieldPrefix    = 'product_tracking_';
      //protected $_multipleCategory = true;
 
-     public function increaseBought(VSProductEntity $product, $quantity = 0) {
+     public function increaseBought(?VSProductEntity $product, $quantity = 0) {
+         if(null === $product) return;
          $tracking = $this->getTodayByProduct($product);
          $tracking->setBought($tracking->getBought()+VSNumber::parseInt($quantity));
          $this->edit($tracking->getId(), ['bought' => $tracking->getBought()]);
