@@ -61,7 +61,6 @@ class VSFormquestionInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('phone')->setVarchar(25)->addComment('sđt người trả lời')
                 ->addColumn('content')->setText()->addComment('nội dung câu trả lời')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
-                ->addIndex('question_id')->unique()
                 ->addForeignKey('question_id', 'id', 'questions')->fkDelete('SET NULL')->fkUpdate('CASCADE');
 
         parent::_init();

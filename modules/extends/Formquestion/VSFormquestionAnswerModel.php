@@ -17,10 +17,64 @@ class VSFormquestionAnswerModel extends VSModelBackend {
     protected $_primaryKey  = 'question_answers_id';
     protected $_fieldPrefix = 'question_answers_';
 
-    public function getAll()
+    public function getAll($filter = [])
     {
-        $data     = $this->getPagingData($elements);
+        $sql = 'SELECT * FROM ' . $this->_tableName;
+
+        $conditions = [];
+
+        if (!empty($filters['name'])) {
+            $conditions[] = 'MATCH(' . $this->_fieldPrefix . 'name)
+                AGAINST(' . $this->doQuote($filters['name']) . ' IN NATURAL LANGUAGE MODE)';
+            $isSearch = true;
+        }
+
+        if (!empty($filters['email'])) {
+            $conditions[] = $this->_fieldPrefix . 'email LIKE ' . $this->doQuote('%' . $filters['email'] . '%');
+            $isSearch     = true;
+        }
+
+        if (!empty($filters['phone'])) {
+            $conditions[] = $this->_fieldPrefix . 'phone LIKE ' . $this->doQuote('%' . $filters['phone'] . '%');
+            $isSearch     = true;
+        }
+        
+        $paging = true;
+        if (isset($filters['paging']) && false === $filters['paging']) {
+            $paging = false;
+        }
+
+        $limit = 20;
+        if (!empty($filters['limit'])) {
+            $limit = $filters['limit'];
+        }
+
+        if (!empty($conditions)) {
+            $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions);
+        }
+        // Default order
+        $order = ' ORDER BY ' . $this->_primaryKey . ' DESC';
+        $sql .= $order;
+        if (!empty($filters['sort'])) {
+            $orderString = '';
+            foreach ($filters['sort'] as $field => $type) {
+                if ($this->_entity->hasField($field)) {
+                    $orderString .= $this->_fieldPrefix . $field . ' ' . $type . ',';
+                }
+            }
+
+            if (!empty($orderString)) {
+                $order = trim($orderString, ',');
+            }
+        }
+        if (false === $paging) {
+            $data = $this->query($sql);
+        } else {
+            $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
+        }
+
         $items = $this->parseEntities($data);
+
         return $items;
     }
 
