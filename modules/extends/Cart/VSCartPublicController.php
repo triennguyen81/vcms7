@@ -1,11 +1,12 @@
 <?php
 /**
  * Class VSCartPublicController
- * @category Module
- * @package Cart
- * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ *
+ * @category  Module
+ * @package   Cart
+ * @author    BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @since VCMS 7.1, Cart 1.0
+ * @since     VCMS 7.1, Cart 1.0
  */
 class VSCartPublicController extends VSControllerPublic
 {
@@ -13,6 +14,7 @@ class VSCartPublicController extends VSControllerPublic
 
     /**
      * getInstance
+     *
      * @return $instance
      */
     public static function getInstance()
@@ -134,14 +136,15 @@ class VSCartPublicController extends VSControllerPublic
     /**
      * Add an item to cart. This is pool function use array of data to process
      * for both get and post method.
-     * @param  array $data
+     *
+     * @param array $data
      */
     private function __addItem($data = [])
     {
         $productId = intval($data['product_id']);
         $quantity  = empty($data['quantity']) ? 1 : intval($data['quantity']);
         $isAjax    = $data['is_ajax'];
-
+        
         // Check if current request is from ajax
         if ($isAjax) {
             $result = ['status' => true, 'message' => ''];
@@ -159,9 +162,11 @@ class VSCartPublicController extends VSControllerPublic
                     // Ajax pop up to choose configurable attribute
                     if ($isAjax) {
                         $result['config'] = true;
-                        $result['html']   = $this->view->render('Product/Configurable/products.select', [
+                        $result['html']   = $this->view->render(
+                            'Product/Configurable/products.select', [
                             'product' => $product,
-                        ], false);
+                            ], false
+                        );
 
                         VSJson::response($result);
                     } else {
@@ -173,7 +178,7 @@ class VSCartPublicController extends VSControllerPublic
                 $configurableProduct                         = $this->modelProduct->getItem($configurableId);
                 $productItems[$configurableProduct->getId()] = $configurableProduct;
             }
-
+           
             $cart         = $this->model->get();
             $item         = $cart->item($product->getId());
             $itemQuantity = 0;
@@ -182,11 +187,14 @@ class VSCartPublicController extends VSControllerPublic
             }
 
             if (intval(VSSetting::s('cart_quantity_product_limit', 20)) > 0
-            && ($itemQuantity + $quantity) > VSSetting::s('cart_quantity_product_limit', 20)) {
-                VSAlert::setError($this->lang->t(
-                    'cart_add_quantity_over_limit',
-                    'Bạn đã mua quá số lượng cho phép của mỗi sản phẩm trong một đơn hàng. Số lượng được điều chỉnh thành số lượng tối đa cho phép.'
-                ));
+                && ($itemQuantity + $quantity) > VSSetting::s('cart_quantity_product_limit', 20)
+            ) {
+                VSAlert::setError(
+                    $this->lang->t(
+                        'cart_add_quantity_over_limit',
+                        'Bạn đã mua quá số lượng cho phép của mỗi sản phẩm trong một đơn hàng. Số lượng được điều chỉnh thành số lượng tối đa cho phép.'
+                    )
+                );
                 VSRedirect::to('cart');
             }
 
@@ -197,15 +205,18 @@ class VSCartPublicController extends VSControllerPublic
                 $quantity, $product->getTitle()
             );
             // Trigger post add to cart
-            VSEvent::deprecated('cart/postAdd', [
+            VSEvent::deprecated(
+                'cart/postAdd', [
                 'alternate' => 'cart/addItem',
                 'method' => __METHOD__,
                 'line' => __FILE__.','.__LINE__
-            ]);
+                ]
+            );
 
             VSEvent::trigger('cart/postAddItem');
 
             // If request is not ajax calling, make redirection
+            //ddd($cart);
             if (!$isAjax) {
                 VSAlert::setSuccess($successMsg);
                 // If return parameter is not passed
@@ -235,7 +246,7 @@ class VSCartPublicController extends VSControllerPublic
                 VSJson::response($result);
             }
         }
-
+        
         VSAlert::setError($errorMsg);
         // If return parameter is not passed
         if (empty($data['return'])) {
@@ -247,24 +258,28 @@ class VSCartPublicController extends VSControllerPublic
 
     public function add()
     {
-        $this->__addItem([
+        $this->__addItem(
+            [
             'product_id'      => $this->request->vs(2),
             'configurable_id' => $this->request->get('configurable_id'),
             'quantity'        => $this->request->vs(3),
             'is_ajax'         => empty($this->request->get('ajax')) ? false : true,
             'return'          => $this->request->get('return'),
-        ]);
+            ]
+        );
     }
 
     public function postAdd()
     {
-        $this->__addItem([
+        $this->__addItem(
+            [
             'product_id'      => $this->request->post('product_id'),
             'configurable_id' => $this->request->post('configurable_id'),
             'quantity'        => $this->request->post('quantity'),
             'is_ajax'         => empty($this->request->post('ajax')) ? false : true,
             'return'          => $this->request->post('return'),
-        ]);
+            ]
+        );
     }
 
     /**
@@ -297,18 +312,22 @@ class VSCartPublicController extends VSControllerPublic
             $modelProduct = VSModel::load('Product');
             $product = $modelProduct->getItem($itemId);
             
-            VSAlert::setSuccess(VSString::format(
-                $this->lang->t('cart_item_remove_success', 'Sản phẩm <b>%s</b> đã được xóa khỏi giỏ hàng'),
-                $product->getTitle()
-            ));
+            VSAlert::setSuccess(
+                VSString::format(
+                    $this->lang->t('cart_item_remove_success', 'Sản phẩm <b>%s</b> đã được xóa khỏi giỏ hàng'),
+                    $product->getTitle()
+                )
+            );
 
             // Clear applied coupon code if cart total is not valid.
             // Trigger post add to cart
-            VSEvent::deprecated('cart/remove', [
+            VSEvent::deprecated(
+                'cart/remove', [
                 'alternate' => 'cart/removeItem',
                 'method' => __METHOD__,
                 'line' => __FILE__.','.__LINE__
-            ]);
+                ]
+            );
 
             VSEvent::trigger('cart/removeItem');
 

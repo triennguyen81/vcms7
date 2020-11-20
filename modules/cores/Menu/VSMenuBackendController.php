@@ -240,7 +240,7 @@ class VSMenuBackendController extends VSControllerBackend
             $this->model->end();
 
             $result['message'] = $this->lang->t('menu_move_success', 'Vị trí mới đã được lưu');
-
+            $result['data'] = $data;
             return $result;
         });
     }

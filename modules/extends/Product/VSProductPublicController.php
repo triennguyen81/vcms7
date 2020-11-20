@@ -915,7 +915,7 @@ class VSProductPublicController extends VSControllerPublic
         $this->view->setCanonical(VSURL::base() . $canonicalPath);
         // Build language key
         $languageKey = str_replace(['/', ':', ','], '_', $filterPath);
-        $this->view->setTitleTag($this->lang->t('product_filter_title_tag' . $languageKey, 'Lọc sản phẩm'));
+        $this->view->setTitleTag($this->lang->t('product_filter_title_tag', 'Lọc sản phẩm'));
         $this->view->setMetaDescription($this->lang->t('product_filter_desc_tag' . $languageKey, 'Lọc sản phẩm'));
 
         // Get tags

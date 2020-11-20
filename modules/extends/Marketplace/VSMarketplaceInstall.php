@@ -43,7 +43,6 @@ class VSMarketplaceInstall extends VSInstaller implements VSInstallerInterface {
 		$this->addMenu('Sàn giao dịch', 'marketplace')->setIcon('balance-scale')
 			->addMenu('Người bán', 'marketplace/sellers')->setIcon('users');
 		// Adding settings
-
         // Table schema
         $this->_installerData->addVersion('1.0')
             ->addTable('sellers')->setPrimaryKey('id')->setInt()->unsigned()

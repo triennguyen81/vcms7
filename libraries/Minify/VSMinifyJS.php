@@ -17,7 +17,7 @@ class VSMinifyJS {
     private static $__js = null;
 
     private function __construct() {
-        $this->__js = new Minify\JS();
+        self::$__js = new Minify\JS();
     }
 
     public static function getInstance() {
@@ -30,13 +30,13 @@ class VSMinifyJS {
 
     public static function add($content = '') {
         $jsMinify = self::getInstance();
-        $jsMinify->__js->add($content);
+        $jsMinify::$__js->add($content);
 
         return $jsMinify;
     }
 
     public static function createFile($path = '') {
         $jsMinify = self::getInstance();
-        $jsMinify->__js->minify($path);
+        $jsMinify::$__js->minify($path);
     }
 }

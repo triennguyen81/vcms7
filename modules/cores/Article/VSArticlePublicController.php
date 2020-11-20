@@ -455,7 +455,6 @@ class VSArticlePublicController extends VSControllerPublic
         try {
             // Getting item to view detail
             $article = $this->model->getItem($articleId);
-
             if (!empty($this->request->get('page'))) {
                 VSRedirect::r301($article->getItemSlug());
             }
@@ -668,7 +667,6 @@ class VSArticlePublicController extends VSControllerPublic
                 }
 
             }
-
             $this->view->make($vars);
         } catch (VSException $e) {
             VSAlert::setError($e->message());

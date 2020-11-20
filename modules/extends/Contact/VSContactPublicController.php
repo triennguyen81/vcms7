@@ -1,12 +1,13 @@
 <?php
 /**
  * Class VSContactPublicController
- * @category Module
- * @package Contact
- * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ *
+ * @category  Module
+ * @package   Contact
+ * @author    BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.1
- * @since VCMS 7.0, Contact 1.0
+ * @version   1.1
+ * @since     VCMS 7.0, Contact 1.0
  */
 
 class VSContactPublicController extends VSControllerPublic
@@ -31,13 +32,17 @@ class VSContactPublicController extends VSControllerPublic
     public function route()
     {
         $modelInformation = VSModel::load($this->model, 'Information');
-        $informations     = $modelInformation->getAll([
+        $informations     = $modelInformation->getAll(
+            [
             'status' => 1,
-        ]);
+            ]
+        );
 
-        $this->view->make([
+        $this->view->make(
+            [
             'informations' => $informations,
-        ]);
+            ]
+        );
     }
 
     private function __initAttribute()
@@ -185,7 +190,8 @@ class VSContactPublicController extends VSControllerPublic
 
         $spamText = '';
         if (VSSetting::s(VSRequest::vs(0) . '_require_captcha', 1) == 0
-            && VSSetting::s(VSRequest::vs(0) . '_enable_spamcheck_captcha_input', 1)) {
+            && VSSetting::s(VSRequest::vs(0) . '_enable_spamcheck_captcha_input', 1)
+        ) {
             if (!empty($data['captcha'])) {
                 $spamText = $this->lang->t('error_spamcheck', 'Hệ thống nhận diện dữ liệu bạn gửi là spam');
             }
@@ -233,9 +239,11 @@ class VSContactPublicController extends VSControllerPublic
     
                         $data = [
                             'due_date'     => VSDateTime::create()->addDay(1)->format(VSDateTime::DB_DATE),
-                            'description'  => $this->view->render('Contact/gitlab.issue', [
+                            'description'  => $this->view->render(
+                                'Contact/gitlab.issue', [
                                 'contact' => $this->model->parseInput($postData),
-                            ], false),
+                                ], false
+                            ),
                             'assignee_ids' => 39, // Doan Cong Hau
                         ];
     
@@ -301,12 +309,14 @@ class VSContactPublicController extends VSControllerPublic
 
             $captcha = VSCaptcha::create();
 
-            $this->view->render('Contact/index', [
+            $this->view->render(
+                'Contact/index', [
                 'contactContent' => VSString::htmlDecode(VSLanguagePublic::getInstance()->t('contact_content')),
                 'contact'        => $this->model->parseEntity($this->request->post(), $this->model->getFieldPrefix()),
                 'captcha'        => $captcha->imageURL(),
                 'informations'   => $informations,
-            ]);
+                ]
+            );
         }
     }
 
@@ -344,12 +354,16 @@ class VSContactPublicController extends VSControllerPublic
             $toDevName  = VSSetting::s('email_dev_name', 'VS System Adminstrator');
             $mail->addCc($toDevEmail, $toDevName);
         }
-
+        //VSRequest::referrer()
         $subject = $this->lang->t(VSRequest::vs(0) . '_email_notify_gitlab_error_subject', 'Gửi thông tin đến Gitlab thất bại') . ' ' . VSSetting::s('global_website_name', 'Viet Solution');
         $mail->setSubject($subject);
-        $mail->setMessage($this->view->render('Contact/gitlab.issue.error', [
-            'contact' => $contact,
-        ], false));
+        $mail->setMessage(
+            $this->view->render(
+                'Contact/gitlab.issue.error', [
+                'contact' => $contact,
+                ], false
+            )
+        );
 
         return $mail->send();
     }
@@ -398,9 +412,13 @@ class VSContactPublicController extends VSControllerPublic
 
         $subject = $this->lang->t(VSRequest::vs(0) . '_email_notify_subject', 'Liên hệ từ website') . ' ' . VSSetting::s('global_website_name', 'Viet Solution');
         $mail->setSubject($subject);
-        $mail->setMessage($this->view->render('Contact/email.notify.admin', [
-            'contact' => $contact,
-        ], false));
+        $mail->setMessage(
+            $this->view->render(
+                'Contact/email.notify.admin', [
+                'contact' => $contact,
+                ], false
+            )
+        );
 
         return $mail->send();
     }

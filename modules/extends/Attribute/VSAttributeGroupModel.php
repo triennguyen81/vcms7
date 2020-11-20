@@ -1,12 +1,13 @@
 <?php
 /**
  * Class VSAttributeGroupModel
- * @category Module
- * @package Attribute
- * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @author asmking <nguyen.nd@vietsol.net>
+ *
+ * @category  Module
+ * @package   Attribute
+ * @author    BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @author    asmking <nguyen.nd@vietsol.net>
  * @copyright 2004-2018 VCMS Group
- * @version 1.0
+ * @version   1.0
  */
 
 require_once __DIR__ . DS . 'Trait' . DS . 'VSGroup' . PHP_EXT;
@@ -23,12 +24,14 @@ class VSAttributeGroupModel extends VSModelBackend
 
     /**
      * Store retrieved attribute group already loaded for object.
+     *
      * @var array
      */
     private $__objects = [];
 
     /**
      * Store retrieved attribute group already loaded by keys.
+     *
      * @var array
      */
     private $__keys = [];
@@ -36,15 +39,19 @@ class VSAttributeGroupModel extends VSModelBackend
     /**
      * Get a group by key
      *
-     * @param string $key
+     * @param  string $key
      * @return VSAttributeGroupEntity|null
      */
-    public function getByKey($key = ''):?VSAttributeGroupEntity {
-        $data = $this->first([], [
+    public function getByKey($key = ''):?VSAttributeGroupEntity
+    {
+        $data = $this->first(
+            [], [
             $this->_fieldPrefix.'key' => $key
-        ]);
+            ]
+        );
 
-        if(empty($data)) return null;
+        if(empty($data)) { return null;
+        }
 
         return $this->parseEntity($data);
     }
@@ -58,11 +65,13 @@ class VSAttributeGroupModel extends VSModelBackend
             throw new VSException(__METHOD__ . ' - Group id, object type or object id is empty');
         }
 
-        $result = $this->massDelete([
+        $result = $this->massDelete(
+            [
             $this->_prefixObject . 'group_id'    => $groupId,
             $this->_prefixObject . 'object_type' => $objectType,
             $this->_prefixObject . 'object_id'   => $objectId,
-        ], $this->_tableObject);
+            ], $this->_tableObject
+        );
 
         if (false === $result) {
             throw new VSException(__METHOD__ . ' - There was an error while unpluging group from object');
@@ -77,7 +86,7 @@ class VSAttributeGroupModel extends VSModelBackend
     /**
      * Load all groups that an attribute belong to.
      *
-     * @param VSAttributeEntity $attribute
+     * @param  VSAttributeEntity $attribute
      * @return array|null
      */
     public function loadByAttribute(VSAttributeEntity $attribute):?array
@@ -89,7 +98,8 @@ class VSAttributeGroupModel extends VSModelBackend
             WHERE ag.' . $this->_prefixAttributeGroup . 'attribute_id = ' . intval($attribute->getId());
         $data = $this->query($sql);
 
-        if(empty($data)) return null;
+        if(empty($data)) { return null;
+        }
 
         $groups = [];
         foreach ($data as $row) {
@@ -104,6 +114,7 @@ class VSAttributeGroupModel extends VSModelBackend
 
     /**
      * Get children by group id.
+     *
      * @param  integer $groupId - Group id.
      * @return array           - List of VSAttributeGroupEntity.
      */
@@ -114,7 +125,8 @@ class VSAttributeGroupModel extends VSModelBackend
         }
 
         $groupId = intval($groupId);
-        $data    = $this->get([], array(
+        $data    = $this->get(
+            [], array(
             $this->_fieldPrefix . 'parent_id' => $groupId),
             'ORDER BY ' . $this->_fieldPrefix . 'order'
         );
@@ -130,8 +142,9 @@ class VSAttributeGroupModel extends VSModelBackend
 
     /**
      * Edit a group. Override method of parent.
-     * @param  integer $id   - Group id.
-     * @param  array   $data - Data to edit.
+     *
+     * @param integer $id   - Group id.
+     * @param array   $data - Data to edit.
      */
     public function edit($id = 0, $data = [], $options = [])
     {
@@ -169,6 +182,7 @@ class VSAttributeGroupModel extends VSModelBackend
 
     /**
      * Add a group. Override method of parent.
+     *
      * @param  array $data
      * @return integer - Group id.
      */
@@ -196,6 +210,7 @@ class VSAttributeGroupModel extends VSModelBackend
 
     /**
      * Get list of objects' id has same attribute group.
+     *
      * @param  integer $groupId - Specified group Id to get objects' id.
      * @return array           - List of objects' id.
      */
@@ -223,13 +238,15 @@ class VSAttributeGroupModel extends VSModelBackend
 
     public function getAll()
     {
-        $data = $this->get([], [
+        $data = $this->get(
+            [], [
             $this->_fieldPrefix . 'parent_id' => 0,
-        ],
+            ],
             'ORDER BY ' . $this->_primaryKey . ' DESC'
         );
 
-        if(empty($data)) return [];
+        if(empty($data)) { return [];
+        }
         
         return $this->parseEntities($data);
     }
@@ -256,6 +273,7 @@ class VSAttributeGroupModel extends VSModelBackend
 
     /**
      * Get list of modules' classes by a group id.
+     *
      * @param  integer $groupId - Group id.
      * @return array           - List of module classes.
      */
@@ -281,6 +299,7 @@ class VSAttributeGroupModel extends VSModelBackend
 
     /**
      * Get attribute group default
+     *
      * @return VSAttributeGroupEntity false if group is empty
      */
     public function getDefault()
@@ -301,8 +320,9 @@ class VSAttributeGroupModel extends VSModelBackend
 
     /**
      * Add attributes to a group.
-     * @param  integer $groupId      - Group id.
-     * @param  array   $attributeIds - List of attributes' id.
+     *
+     * @param integer $groupId      - Group id.
+     * @param array   $attributeIds - List of attributes' id.
      */
     public function addAttributes($groupId = 0, $attributeIds = [])
     {
@@ -343,6 +363,7 @@ class VSAttributeGroupModel extends VSModelBackend
 
     /**
      * Check if an object has attribute group yet.
+     *
      * @param  string  $object   - Object type.
      * @param  integer $objectId - Id of object.
      * @param  integer $groupId  - Id of group.
@@ -374,8 +395,9 @@ class VSAttributeGroupModel extends VSModelBackend
 
     /**
      * Remove all data related to object. Using with remove function of object.
-     * @param  string  $object   - Object instance or name to identify module name.
-     * @param  integer $objectId - Id of object.
+     *
+     * @param string  $object   - Object instance or name to identify module name.
+     * @param integer $objectId - Id of object.
      */
     public function removeObject($object = null, $objectId = 0)
     {
@@ -400,9 +422,10 @@ class VSAttributeGroupModel extends VSModelBackend
 
     /**
      * Add an object to attribute group.
-     * @param  string  $object   - Object type.
-     * @param  integer $objectId - Id of object.
-     * @param  integer $groupId  - Group id.
+     *
+     * @param string  $object   - Object type.
+     * @param integer $objectId - Id of object.
+     * @param integer $groupId  - Group id.
      */
     public function addObject($groupId = 0, $object = '', $objectId = 0)
     {
@@ -465,7 +488,8 @@ class VSAttributeGroupModel extends VSModelBackend
 
     /**
      * Remove a group and its children.
-     * @param  integer $id - Id of group.
+     *
+     * @param integer $id - Id of group.
      */
     public function remove($id = 0)
     {
@@ -482,8 +506,9 @@ class VSAttributeGroupModel extends VSModelBackend
     }
     /**
      * Add list of modules to group.
-     * @param  integer $groupId       - Group id.
-     * @param  array   $moduleClasses - List of module's classes.
+     *
+     * @param integer $groupId       - Group id.
+     * @param array   $moduleClasses - List of module's classes.
      */
     public function addModules($groupId = 0, $moduleClasses = [])
     {

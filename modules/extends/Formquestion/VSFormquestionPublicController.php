@@ -55,8 +55,8 @@ class VSFormquestionPublicController extends VSControllerPublic
             try {
                 $this->modelAnswer->start();
                 $id=$this->modelAnswer->add($data);
-                if (VSSetting::s('question_notify_admin', 1)) {
-                    //$this->_notifyAdmin($id);
+                if (VSSetting::s('formquestion_notify_admin', 1)) {
+                    $this->_notifyAdmin($id);
                 }
                 $this->modelAnswer->end();
                 if (!empty($this->request->get('ajax'))) {
@@ -90,8 +90,8 @@ class VSFormquestionPublicController extends VSControllerPublic
         // Send notification to admin email
         $mail = VSMail::getInstance();
         // This for make custom sender for specific module
-        if (!empty(VSSetting::s('question_admin_email', 'truyen.nq@vietsol.net'))) {
-            $config = VSSetting::s('question_admin_email', '');
+        if (!empty(VSSetting::s('formquestion_admin_email', 'truyen.nq@vietsol.net'))) {
+            $config = VSSetting::s('formquestion_admin_email', '');
 
         } else {
             $config = VSSetting::s('email_admin_address', '');
