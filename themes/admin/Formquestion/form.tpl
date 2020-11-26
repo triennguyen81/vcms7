@@ -20,15 +20,20 @@
                     <label>{% lang question_desc = 'Mô tả' %}</label>
                     <textarea name="description" class="form-control" row="5">{{ item.getDescription }}</textarea>
                 </div>
+                <div class="form-group w-25">
+                    <label>{% lang adminmenu_order = 'Thứ tự' %}</label>
+                    <input type="text" class="form-control " name="order" value="{{ item.getOrder }}" />
+                    <p class="help-block">{% lang question_order_help = 'Nhập vào số thứ tự để sắp xếp. Thứ tự càng cao sẽ được ưu tiên sắp xếp trước.' %}</p>
+                </div>
                 <div class="form-group">
                     <label>{% lang global_status = 'Trạng thái' %}</label>
                         <div class="checkbox">
-                        <input value="1" class="minimal" type="checkbox" name="status"{% if item.getStatus %} checked{% endif %} /> {% lang global_active = 'Kích hoạt' %}
+                        <input value="1" class="minimal" type="checkbox" name="status"{% if item.getStatus or item.getStatus is null %} checked{% endif %} /> {% lang global_active = 'Kích hoạt' %}
                     </div>
                 </div>
             </div>
             <div class="box-footer">
-                <button type="submit" name="submit" class="btn btn-primary">
+                <button type="submit" name="submit" class="btn btn-primary pull-right">
                     {% if not item.getId %}{% lang global_add_btn = 'Thêm' %}
                     {% else %}{% lang global_edit_btn = 'Sửa' %}{% endif %}
                 </button>

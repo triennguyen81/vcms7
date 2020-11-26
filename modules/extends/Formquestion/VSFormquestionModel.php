@@ -17,9 +17,10 @@ class VSFormquestionModel extends VSModelBackend {
     protected $_primaryKey  = 'questions_id';
     protected $_fieldPrefix = 'questions_';
 
-    public function getAll()
+    public function getAll($filters = [])
     {
-        $data     = $this->getPagingData($elements);
+        $sql = 'SELECT * FROM ' . $this->_tableName . ' WHERE ' . $this->_fieldPrefix . 'status > 0 ORDER BY ' . $this->_fieldPrefix . 'order DESC';
+        $data     = $this->query($sql);
         $items = $this->parseEntities($data);
         return $items;
     }

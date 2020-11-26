@@ -35,7 +35,7 @@ class VSFormquestionInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle("Form question");
         $this->_setDescription("Module quản lý câu hỏi.");
         $this->_setClass($this);
-        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion("1.1"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.5.4"); // Compatible version of CMS
         parent::__construct();
     }
@@ -61,8 +61,10 @@ class VSFormquestionInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('phone')->setVarchar(25)->addComment('sđt người trả lời')
                 ->addColumn('content')->setText()->addComment('nội dung câu trả lời')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
-                ->addForeignKey('question_id', 'id', 'questions')->fkDelete('SET NULL')->fkUpdate('CASCADE');
-
+                ->addForeignKey('question_id', 'id', 'questions')->fkDelete('CASCADE')->fkUpdate('NO ACTIVE')
+        ->addVersion("1.1")
+            ->addTable('questions')
+                ->addColumn('order')->setInt(11)->defaultValue(0)->addComment('Thứ tự');
         parent::_init();
     }
 

@@ -26,6 +26,7 @@
                     </th>
                     <th>{% lang global_title = 'Tiêu đề' %}</th>
                     <th>{% lang global_description = 'Mô tả' %}</th>
+                    <th style="width: 100px">{% lang global_order = 'Thứ tự' %}</th>
                     <th style="width: 80px">{% lang global_status = 'Trạng thái' %}</th>
                     <th style="width: 40px">{% lang global_edit = 'Sửa' %}</th>
                     <th style="width: 40px">{% lang global_delete = 'Xoá' %}</th>
@@ -37,6 +38,10 @@
                         </td>
                         <td>{{ item.getTitle }}</td>
                         <td>{{ item.getDescription }}</td>
+                        <td>
+                            <input tabindex="{{ count }}" name="chkOrder[]" type="text" class="form-control" value="{{ item.getOrder }}" />
+                            <input name="hdId[]" type="hidden" class="form-control" value="{{ item.getId }}" />
+                        </td>
                         <td>
                         <a class="vs-status" data-id="{{ item.getId }}" data-status={{ item.getStatus?'true':'false' }} href="#" title="{% if item.getStatus %}{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ item.getStatus?'on':'off' }}"></i></a>
                     </td>
