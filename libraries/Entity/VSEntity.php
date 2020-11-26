@@ -436,7 +436,10 @@ class VSEntity
                 $this->__vars[$property] = intval($args[0]);
                 return $this;
             }
-
+            if (is_array($args[0])) {
+                $this->__vars[$property] = $args[0];
+                return $this;
+            }
             if (!is_object($args[0])) {
                 $this->__vars[$property] = strval($args[0]);
                 return $this;

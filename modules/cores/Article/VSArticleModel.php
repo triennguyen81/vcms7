@@ -33,23 +33,29 @@ class VSArticleModel extends VSModelBackend
      */
     public $virtualFilter = true;
 
-    public function getByTitle($title = '') {
+    public function getByTitle($title = '')
+    {
         $data = $this->first([], [
-            $this->_fieldPrefix.'title' => $title
+            $this->_fieldPrefix . 'title' => $title,
         ]);
-        
-        if(empty($data)) return null;
-        
+
+        if (empty($data)) {
+            return null;
+        }
+
         return $this->parseEntity($data);
     }
 
-    public function getBySlug($slug = '') {
+    public function getBySlug($slug = '')
+    {
         $data = $this->first([], [
-            $this->_fieldPrefix.'slug' => $slug
+            $this->_fieldPrefix . 'slug' => $slug,
         ]);
-        
-        if(empty($data)) return null;
-        
+
+        if (empty($data)) {
+            return null;
+        }
+
         return $this->parseEntity($data);
     }
 
@@ -298,7 +304,7 @@ class VSArticleModel extends VSModelBackend
         $data['author_id'] = VSAdmin::getAuthenticated()->getId();
 
         // Determine author
-        if(empty(VSSetting::s(VSRequest::vs(0).'_allow_edit_profile'))) {
+        if (empty(VSSetting::s(VSRequest::vs(0) . '_allow_edit_profile'))) {
             // Auto load current login admin profile
             $data['author_profile_id'] = $this->modelProfile->loadByAdmin(VSAdmin::getAuthenticated(), true)->getId();
         }
@@ -320,7 +326,7 @@ class VSArticleModel extends VSModelBackend
         $data['published_at'] = $datetime->format(VSDateTime::DB_DATETIME);
         $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
 
-        $itemId = parent::add($data,$options);
+        $itemId = parent::add($data, $options);
 
         if (!empty($data['article_tags'])) {
             $this->__addTags($itemId, $data['article_tags']);
@@ -336,7 +342,10 @@ class VSArticleModel extends VSModelBackend
             && !empty($data['article_ids'])) {
             $this->addToObject('Article', $itemId, $data['article_ids']);
         }
-
+        if (VSSetting::s(VSRequest::vs(0) . '_show_faqs', 0)
+            && !empty($data['faqs_id'])) {
+            $this->addToObject('FAQs', $itemId, $data['faqs_id']);
+        }
         return $itemId;
     }
 
@@ -352,7 +361,6 @@ class VSArticleModel extends VSModelBackend
         if (empty($articleIds)) {
             return;
         }
-
         if (empty($object) || empty($objectId)) {
             throw new VSException(__METHOD__ . ' - Object or item id is empty.');
         }
@@ -404,7 +412,10 @@ class VSArticleModel extends VSModelBackend
         parent::__construct();
         $this->_entity = VSEntity::load($this);
 
-        if(VSModule::checkInstall('Profile')) $this->modelProfile = VSModel::load('Profile');
+        if (VSModule::checkInstall('Profile')) {
+            $this->modelProfile = VSModel::load('Profile');
+        }
+
     }
 
     public function search($title = '', $cateIds = [], $extra = [])
@@ -605,7 +616,6 @@ class VSArticleModel extends VSModelBackend
         if (!empty($filters['module'])) {
             $requestModule = $filters['module'];
         }
-
         // Virtual filter
         // Custom filter
         if ($this->virtualFilter && !empty($requestModule) && $this->_entity->hasField('virtual')) {
@@ -656,7 +666,7 @@ class VSArticleModel extends VSModelBackend
 
         $sql .= 'WHERE ' . VSString::implode(' AND ', $condition) . ' ' . $order;
         $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
-        
+
         $articles = $this->parseEntities($data);
 
         $categories = [];
@@ -732,7 +742,11 @@ class VSArticleModel extends VSModelBackend
             // Get article images
             VSFileHandler::requestFeatured('Article', VSArray::keys($article->articles()));
         }
-
+        if (VSSetting::s(VSRequest::vs(0) . '_show_faqs', 0)) {
+            $modelFAQs = VSModel::load('Faqs');
+            $modelQuestion = VSModel::load($modelFAQs,'Question');
+            $modelQuestion->loadByObject($article);
+        }
         $this->loadLogs($article);
 
         return $article;
@@ -792,4 +806,5 @@ class VSArticleModel extends VSModelBackend
         return $this->count($condition);
 
     }
+    
 }

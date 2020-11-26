@@ -432,13 +432,19 @@ class VSArticleBackendController extends VSControllerBackend
                 if (!$language->isDefault()) {
                     $languageCode = $language->getCode() . '/';
                 }
-
                 if (null !== $article) {
                     // Assign for later use
                     $articleId      = $article->getId();
                     $oldArticle     = clone $article;
                     $oldArticle->setId($articleId);
                     $updatedArticle = $this->model->edit($articleId, $data);
+                    //add $modelFAQs
+                    if (VSSetting::s(VSRequest::vs(0) . '_show_faqs', 0)) {
+                        $dataFAQs = $data['faqs'];
+                        $modelFAQs = VSModel::load('FAQs');
+                        $modelQuestion = VSModel::load($modelFAQs, 'Question');
+                        $modelQuestion->addQuestion($dataFAQs,$articleId);
+                    }
                     // Set real path of article
                     $realPath = $this->request->vs(0) . '/detail/' . $articleId;
                     // Deleting cache
@@ -467,7 +473,12 @@ class VSArticleBackendController extends VSControllerBackend
                 } else {
                     $articleId = $this->model->add($data);
                     $article   = $this->model->getItem($articleId);
-
+                    if (VSSetting::s(VSRequest::vs(0) . '_show_faqs', 0)) {
+                        $dataFAQs = $data['faqs'];
+                        $modelFAQs = VSModel::load('FAQs');
+                        $modelQuestion = VSModel::load($modelFAQs, 'Question');
+                        $modelQuestion->addQuestion($dataFAQs,$articleId);
+                    }
                     $publicURL = $languageCode . VSPath::getAlias($this->request->vs(0) . '/detail/' . $articleId, VSPath::NON_REDIRECT);
                     VSAlert::setSuccess(VSString::format(
                         $this->lang->t('article_add_success', 'Thêm bài viết mới <b>%s (#%d)</b> thành công! <a href=\'%s\' target=\'_blank\'>Xem nội dung ngoài website</a>.'),
@@ -740,7 +751,7 @@ class VSArticleBackendController extends VSControllerBackend
                 // Saving actions
                 VSAction::save('Article', [$article->getId() => $this->admin->getId()]);
             }
-
+            //ddd($data['article']->getQuestions());
             $this->view->render('Article/form', $data);
         } catch (VSException $e) {
             VSAlert::setError($e->message());

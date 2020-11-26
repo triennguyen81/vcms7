@@ -41,6 +41,11 @@
                     <li class="active">
                         <a id="tab-article-info" href="#article-info" data-toggle="tab">{% lang article_tab_detail = 'Nội dung chính' %}</a>
                     </li>
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_show_faqs_by_tab', 0) and SETTING.s(REQUEST.vs(0) ~ '_show_faqs', 0) %}
+                        <li>
+                            <a id="tab-article-faqs" href="#article-faqs" data-toggle="tab">{% lang article_tab_faqs = 'FAQs' %}</a>
+                        </li>
+                    {% endif %}
                     {% if SETTING.s(REQUEST.vs(0) ~ '_show_image_by_tab', 0) and SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
                         <li>
                             <a id="tab-article-images" href="#article-images" data-toggle="tab">{% lang article_tab_image = 'Hình ảnh' %}</a>
@@ -74,6 +79,9 @@
                 </ul>
                 <div class="tab-content">
                     {% include 'Article/form.tab.info.tpl' %}
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_show_faqs_by_tab', 0) %}
+                        {% include 'Article/form.tab.faqs.tpl' %}
+                    {% endif %}
                     {% if SETTING.s(REQUEST.vs(0) ~ '_show_image_by_tab', 0) %}
                         {% include 'Article/form.tab.image.tpl' %}
                     {% endif %}
@@ -107,7 +115,8 @@
 {% block custom_js %}
 {% include 'partials/modal.confirm.tpl' %}
 {% include 'Article/form.js.tpl' %}
-
+{% include 'FAQs/faqs.js.tpl' %}
+{% include 'partials/editable.tpl' %}
 <script>
     $('#preview').click(function() {
         var title = $('#title').val();

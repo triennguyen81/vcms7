@@ -135,6 +135,14 @@
                     {% include 'Category/checklist.tpl' %}
                 </div>
             {% endif %}
+            {# {% if SETTING.s(REQUEST.vs(0) ~ '_show_faqs',1) %}
+                <div class="form-group">
+                    <label>{% lang article_faqs = 'FAQs' %}</label>
+                    <select data-placeholder="{% lang article_add_faqs = 'Nhập tên FAQs' %}" name="faqs_id" style="width: 100%;" class="article-faqs select2">
+                        <option></option>
+                    </select>
+                </div>
+            {% endif %} #}
             {% if SETTING.s(REQUEST.vs(0) ~ '_show_tags', 0) %}
                 {% taginput article = article.getId %}
             {% endif %}
