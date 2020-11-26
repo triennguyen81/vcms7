@@ -441,7 +441,7 @@ class VSArticleBackendController extends VSControllerBackend
                     //add $modelFAQs
                     if (VSSetting::s(VSRequest::vs(0) . '_show_faqs', 0)) {
                         $dataFAQs = $data['faqs'];
-                        $modelFAQs = VSModel::load('FAQs');
+                        $modelFAQs = VSModel::load('Faqs');
                         $modelQuestion = VSModel::load($modelFAQs, 'Question');
                         $modelQuestion->addQuestion($dataFAQs,$articleId);
                     }
