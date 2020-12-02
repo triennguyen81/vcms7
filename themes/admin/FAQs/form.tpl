@@ -24,10 +24,10 @@
                 <table class="table table-responsive table-hover table-striped">
                     <thead>
                         <tr>
-                            <th style="width: 30px;">{% lang credential_share_no = 'STT' %}</th>
-                            <th>{% lang faqs_question = 'Câu hỏi' %}</th>
-                            <th>{% lang faqs_answer = 'Trả hỏi' %}</th>
-                            <th style="width: 50px;">&nbsp;</th>
+                            <th style="width: 4%;">{% lang credential_share_no = 'STT' %}</th>
+                            <th style="width: 45%;">{% lang faqs_question = 'Câu hỏi' %}</th>
+                            <th style="width: 45%;">{% lang faqs_answer = 'Trả hỏi' %}</th>
+                            <th style="width: 6%;">&nbsp;</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -48,13 +48,13 @@
                             <td class="question-no">{{ questionCount+1 }}</td>
                             <td>
                                 <div class="form-group">
-                                    <input type="text" name="faqs[question][]" class="form-control faqs-question" >
+                                <textarea name="faqs[question][]" class="form-control faqs-question" rows="3" ></textarea>
                                 </div>
                                 
                             </td>
                             <td>
                                 <div class="form-group">
-                                    <input type="text" name="faqs[answer][]" class="form-control faqs-answer" >
+                                    <textarea name="faqs[answer][]" class="form-control faqs-answer" rows="3"></textarea>
                                 </div>
                             </td>
                             <td><button title="{% lang noedit question_btn_add_title = 'Thêm câu hỏi' %}" type="button" class="faqs-btn-add btn btn-info"><i class="fa fa-plus"></i></button></td>
@@ -75,7 +75,7 @@
                     {% else %}{% lang global_edit_btn = 'Sửa' %}{% endif %}
                 </button>
                 {% if not item.getId %}<button type="reset" class="btn btn-default pull-right">{% lang global_cancel_btn = 'Bỏ qua' %}</button>
-                {% else %}<button type="submit" name="cancel" value="1" class="btn btn-default pull-right">{% lang global_cancel_btn = 'Bỏ qua' %}</button>{% endif %}
+                {% else %}<button type="button" onclick="location.href='{{ MODULE_URL }}'" name="cancel" value="1" class="btn btn-default pull-right">{% lang global_cancel_btn = 'Bỏ qua' %}</button>{% endif %}
             </div>
         </form>
     </div>

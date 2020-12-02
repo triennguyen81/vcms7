@@ -584,13 +584,18 @@ class VSArticlePublicController extends VSControllerPublic
                 $modelReview = VSModel::load('Review');
                 $modelReview->loadByObject($article);
             }
-
+            if (VSSetting::s(VSRequest::vs(0) . '_show_faqs', 0)) {
+                $modelFAQs = VSModel::load('Faqs');
+                $faqs = $modelFAQs->loadByObject('Article', $article->getId());
+                $faqsQuestions = $modelFAQs->loadItems($faqs);
+            }
             $vars = [
                 'article'              => $article,
                 'sameCategoryArticles' => $sameCategoryArticles,
                 'recentArticles'       => $recentArticles,
                 'newerArticles'        => $newerArticles,
                 'olderArticles'        => $olderArticles,
+                'faqsQuestions' => $faqsQuestions,
             ];
 
             VSFileHandler::requestFeatured('Article', VSArray::keys($this->model->getItems()))->request('Article', $article->getId());

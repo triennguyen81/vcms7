@@ -16,6 +16,8 @@ class VSFaqsModel extends VSModelBackend {
     protected $_tableName   = TABLE_PREFIX . 'faqs';
     protected $_primaryKey  = 'faqs_id';
     protected $_fieldPrefix = 'faqs_';
+    protected $_tableObject = TABLE_PREFIX . 'faqs_objects';
+    protected $_objectPrefix = 'faqs_objects_';
     /**
      * GetInstance
      * @return $__instance
@@ -45,7 +47,7 @@ class VSFaqsModel extends VSModelBackend {
     {
         $items = $this->modelQuestion->getByObjectId($faqs->getId());
         $faqs->setItems($items);
-        return;
+        return $items;
     }
     
     public function getItem($id = 0, $reload= false)
@@ -68,5 +70,94 @@ class VSFaqsModel extends VSModelBackend {
         $data = $this->query($sql);
 
         return $this->parseEntities($data);
+    }
+    public function addObject($object = null, $objectId = 0, $faqsId)
+    {
+        // No need to do anything if there is no id.
+        if (empty($faqsId)) {
+            return;
+        }
+        if (empty($object) || empty($objectId)) {
+            throw new VSException(__METHOD__ . ' - Object or item id is empty.');
+        }
+
+        $moduleName = VSModule::parseName($object);
+        $objectId = intval($objectId);
+        if ($this->checkObject($object,$objectId)) {
+            $this->updateObject($moduleName,$objectId,$faqsId);
+            return true;
+        }
+        // Start building mass insert query
+        $data = array(
+            $this->_objectPrefix . 'object_id' => $objectId,
+            $this->_objectPrefix . 'object_type' => $moduleName,
+        );
+
+        $arrValues = $arrBind = [];
+            $data[$this->_objectPrefix . 'faqs_id'] = intval($faqsId);
+
+            $arrValues = array_merge(array_values($data), $arrValues);
+
+        $insertSql = 'INSERT INTO `' . $this->_tableObject . '` ' .
+        '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
+        ' VALUES(?,?,?)';
+
+        $result = $this->query($insertSql, $arrValues);
+        if ($result === false) {
+            throw new VSException(__METHOD__ . ' - Add faqs to object error. SQL: ' . $insertSql);
+        }
+
+        return true;
+    }
+    public function loadByObject($object , $objectId)
+    {
+        if (empty($object) || empty($objectId)) {
+            throw new VSException(__METHOD__ . ' - Object or item id is empty.');
+        }
+        $moduleName = VSModule::parseName($object);
+        $sql = "SELECT f.* FROM " . $this->_tableName . " f INNER JOIN " . $this->_tableObject . 
+        " o ON f." . $this->_fieldPrefix . "id = o." . $this->_objectPrefix . "faqs_id 
+        WHERE o." . $this->_objectPrefix . "object_id = " . $objectId . 
+        ' AND o.' . $this->_objectPrefix . 'object_type = '. $this->doQuote($moduleName);
+        $data = $this->query($sql);
+        $item = $this->parseEntity(VSArray::first($data));
+        return $item;
+    }
+    public function updateObject($object = null, $objectId = 0, $faqsId)
+    {
+        // No need to do anything if there is no id.
+        if (empty($faqsId)) {
+            return;
+        }
+        if (empty($object) || empty($objectId)) {
+            throw new VSException(__METHOD__ . ' - Object or item id is empty.');
+        }
+
+        $moduleName = VSModule::parseName($object);
+        $objectId = intval($objectId);
+
+        $updateSql = "UPDATE " . $this->_tableObject . " SET " . $this->_objectPrefix . "faqs_id = " . $faqsId . 
+        " WHERE " .$this->_objectPrefix . 'object_id = ' . $objectId . " AND " . $this->_objectPrefix . 'object_type = ' . $this->doQuote($moduleName);
+
+        $result = $this->query($updateSql);
+        if ($result === false) {
+            throw new VSException(__METHOD__ . ' - Add faqs to object error. SQL: ' . $insertSql);
+        }
+
+        return true;
+    }
+    public function checkObject($object = null, $objectId = 0)
+    {
+        // No need to do anything if there is no id.
+        
+        if (empty($object) || empty($objectId)) {
+            throw new VSException(__METHOD__ . ' - Object or item id is empty.');
+        }
+
+        $moduleName = VSModule::parseName($object);
+        $objectId = intval($objectId);
+        $where = $this->_objectPrefix . 'object_id = ' . $objectId . " AND " . $this->_objectPrefix . 'object_type = ' . $this->doQuote($moduleName);
+        $result = $this->count($where, $this->_tableObject);
+        return $result;
     }
 }

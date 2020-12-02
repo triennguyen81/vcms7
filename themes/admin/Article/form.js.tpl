@@ -97,6 +97,12 @@ var $allowUpdate = {{ editingPerson is not empty?'false':'true' }};
 // Flag to check if user has input any data
 var $hasInput = false;
 $(document).ready(function(){
+    $vsAdmin.selectSearch({
+            container: $('.article-faqs'),
+            url: '{{ BASE_URL }}faqs/suggest',
+            tags: false,
+            multiple: false
+        });
     $('.form-control').keyup(function() {
         $hasInput = true;
     });

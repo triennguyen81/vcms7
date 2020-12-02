@@ -35,7 +35,7 @@ class VSFAQsInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle("FAQs");
         $this->_setDescription("Module quản lý FAQs.");
         $this->_setClass($this);
-        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion("1.1"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.5.4"); // Compatible version of CMS
         parent::__construct();
     }
@@ -43,7 +43,7 @@ class VSFAQsInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Quản lý câu hỏi', 'faqs')->setIcon('form')
+        $this->addMenu('Quản lý FAQs', 'faqs')->setIcon('form')
             ->addMenu('Danh sách câu hỏi', 'faqs/index')->setIcon('list');
         // Adding settings
 
@@ -55,12 +55,20 @@ class VSFAQsInstall extends VSInstaller implements VSInstallerInterface
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addIndex('name')->fulltext()
             ->addTable('faqs_questions')->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addColumn('object_id')->setInt(11)->addComment("Câu hỏi")
-                ->addColumn('object_type')->setVarchar(32)->addComment("Câu hỏi")
-                ->addColumn('question')->setVarchar(255)->addComment('Câu trả lời')
-                ->addColumn('answer')->setVarchar(255)->addComment('Câu trả lời')
+                ->addColumn('faqs_id')->setInt(11)->unsigned()->addComment("Câu hỏi")
+                ->addColumn('question')->setText()->addComment('Câu trả lời')
+                ->addColumn('answer')->setText()->addComment('Câu trả lời')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
-                ->addIndex('question')->fulltext();
+                ->addIndex('question')->fulltext()
+                ->addForeignKey('faqs_id', 'id', 'faqs')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        ->addVersion("1.1")
+            ->addTable('faqs_objects')
+                ->addColumn('faqs_id')->setInt(11)->unsigned()->addComment('FAQs Id')
+                ->addColumn('object_id')->setInt(11)->unsigned()->addComment('object id')
+                ->addColumn('object_type')->setVarchar(20)->addComment("object type")
+                ->addIndex(['faqs_id', 'object_type', 'object_id'])->unique()
+                ->addForeignKey('faqs_id','id','faqs')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ;
         parent::_init();
     }
 

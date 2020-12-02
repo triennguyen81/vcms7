@@ -52,7 +52,7 @@ class VSFaqsQuestionModel extends VSModelBackend {
         if ($object == null) {
             throw new VSException(__METHOD__ . ' - Object not exist.');
         }
-        $sql = "SELECT * FROM " . $this->_tableName . ' WHERE ' . $this->_fieldPrefix . 'object_id = ' . $object->getId();
+        $sql = "SELECT * FROM " . $this->_tableName . ' WHERE ' . $this->_fieldPrefix . 'faqs_id = ' . $object->getId();
         $data = $this->query($sql);
         $items = $this->parseEntities($data);
         $object->setQuestions($items);

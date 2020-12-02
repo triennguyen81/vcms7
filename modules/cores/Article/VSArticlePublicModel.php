@@ -428,11 +428,7 @@ class VSArticlePublicModel extends VSModelPublic
         }
 
         $this->__addCategories($item);
-        if (VSSetting::s(VSRequest::vs(0) . '_show_faqs', 0)) {
-            $modelFAQs = VSModel::load('Faqs');
-            $modelQuestion = VSModel::load($modelFAQs,'Question');
-            $modelQuestion->loadByObject($item);
-        }
+        
         return $item;
     }
 

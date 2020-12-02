@@ -440,10 +440,12 @@ class VSArticleBackendController extends VSControllerBackend
                     $updatedArticle = $this->model->edit($articleId, $data);
                     //add $modelFAQs
                     if (VSSetting::s(VSRequest::vs(0) . '_show_faqs', 0)) {
-                        $dataFAQs = $data['faqs'];
                         $modelFAQs = VSModel::load('Faqs');
-                        $modelQuestion = VSModel::load($modelFAQs, 'Question');
-                        $modelQuestion->addQuestion($dataFAQs,$articleId);
+                        $faqs = $modelFAQs->loadByObject('Article',$articleId);
+                        if (intval($data['faqs_id']) != intval($faqs->getId())) {
+                            $modelFAQs = VSModel::load('Faqs');
+                            $modelFAQs->addObject('Article',$articleId,$data['faqs_id']);
+                        }
                     }
                     // Set real path of article
                     $realPath = $this->request->vs(0) . '/detail/' . $articleId;
@@ -473,18 +475,15 @@ class VSArticleBackendController extends VSControllerBackend
                 } else {
                     $articleId = $this->model->add($data);
                     $article   = $this->model->getItem($articleId);
-                    if (VSSetting::s(VSRequest::vs(0) . '_show_faqs', 0)) {
-                        $dataFAQs = $data['faqs'];
-                        $modelFAQs = VSModel::load('FAQs');
-                        $modelQuestion = VSModel::load($modelFAQs, 'Question');
-                        $modelQuestion->addQuestion($dataFAQs,$articleId);
-                    }
                     $publicURL = $languageCode . VSPath::getAlias($this->request->vs(0) . '/detail/' . $articleId, VSPath::NON_REDIRECT);
                     VSAlert::setSuccess(VSString::format(
                         $this->lang->t('article_add_success', 'Thêm bài viết mới <b>%s (#%d)</b> thành công! <a href=\'%s\' target=\'_blank\'>Xem nội dung ngoài website</a>.'),
                         $data['title'], $articleId, $publicURL
                     ));
-
+                    if (VSSetting::s(VSRequest::vs(0) . '_show_faqs', 0) && !empty($data['faqs_id'])) {
+                        $modelFAQs = VSModel::load('Faqs');
+                        $modelFAQs->addObject('Article',$articleId,$data['faqs_id']);
+                    }
                     VSLog::save(VSString::format(
                         $this->lang->t('article_log_add', 'Bài viết <b>%s (#%d)</b> được tạo bởi <b>%s</b>'),
                         $data['title'], $articleId, $this->admin->getFullname()
@@ -696,6 +695,11 @@ class VSArticleBackendController extends VSControllerBackend
 
         try {
             $article = $this->model->getItem($articleId);
+            if (VSSetting::s(VSRequest::vs(0) . '_show_faqs', 0)) {
+                $modelFAQs = VSModel::load('Faqs');
+                $faqs = $modelFAQs->loadByObject('Article',$articleId);
+                $article->setFaqs($faqs);
+            }
             if(VSSetting::s($this->request->vs(0).'_allow_edit_profile')) {
                 $modelProfile = VSModel::load('Profile');
                 
