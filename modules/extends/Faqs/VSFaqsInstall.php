@@ -11,7 +11,7 @@
  * @since     VCMS 7.4.1, Formbuilder 1.0
  */
 
-class VSFAQsInstall extends VSInstaller implements VSInstallerInterface
+class VSFaqsInstall extends VSInstaller implements VSInstallerInterface
 {
     private static $__instance = null;
 
