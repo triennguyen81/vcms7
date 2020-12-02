@@ -11,7 +11,7 @@
  */
 
 
-class VSFAQsBackendController extends VSControllerBackend {
+class VSFaqsBackendController extends VSControllerBackend {
     private static $__instance = null;
     
     /**
