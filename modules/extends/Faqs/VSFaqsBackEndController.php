@@ -33,13 +33,17 @@ class VSFaqsBackendController extends VSControllerBackend {
         $this->model = VSModel::load($this);
         $this->modelQuestion = VSModel::load($this->model,'Question');
     }
+    public function index()
+    {
+        echo'a';
+    }
     public function add() {
-        $this->view->render('FAQs/form');
+        $this->view->render('Faqs/form');
     }
     public function edit() {
         $id = $this->request->vs(2);
         $item = $this->model->getItem($id);
-        $this->view->render('FAQs/form',['item' => $item]);
+        $this->view->render('Faqs/form',['item' => $item]);
     }
     public function postSave()
     {
