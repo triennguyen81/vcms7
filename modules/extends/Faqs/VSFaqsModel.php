@@ -11,7 +11,6 @@
 
 class VSFaqsModel extends VSModelBackend {
     private static $__instance = null;
-
     // Schema config
     protected $_tableName   = TABLE_PREFIX . 'faqs';
     protected $_primaryKey  = 'faqs_id';

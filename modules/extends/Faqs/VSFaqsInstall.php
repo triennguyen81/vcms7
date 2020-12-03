@@ -39,7 +39,6 @@ class VSFaqsInstall extends VSInstaller implements VSInstallerInterface
         $this->_setCMSVersion("7.5.4"); // Compatible version of CMS
         parent::__construct();
     }
-
     public function init()
     {
         // Adding menu
