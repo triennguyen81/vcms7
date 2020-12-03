@@ -82,6 +82,6 @@
 </div>
 {% endblock %}
 {% block custom_js %}
-    {% include 'FAQs/faqs.js.tpl' %}
+    {% include 'Faqs/faqs.js.tpl' %}
     {% include 'partials/editable.tpl' %}
 {% endblock %}
