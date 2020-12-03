@@ -97,6 +97,7 @@ class VSFaqsBackendController extends VSControllerBackend {
             $this->modelQuestion->end();
         });
     }
+    
     public function suggest()
     {
         $keyword = $this->request->get('keyword');
