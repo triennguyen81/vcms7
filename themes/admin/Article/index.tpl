@@ -215,7 +215,7 @@
                         {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
                         <td>
-                            <input tabindex="{{ loop.index}}" name="chkOrder[]" type="text" class="form-control" value="{{ article.getOrder }}" />
+                            <input readonly tabindex="{{ loop.index}}" name="chkOrder[]" type="text" class="form-control" value="{{ article.getOrder }}" />
                             <input name="hdId[]" type="hidden" class="form-control" value="{{ article.getId }}" />
                         </td>
                         {% endif %}

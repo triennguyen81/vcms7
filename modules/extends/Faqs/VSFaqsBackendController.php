@@ -117,4 +117,17 @@ class VSFaqsBackendController extends VSControllerBackend {
 
         VSJson::response($result);
     }
+    public function editQuestion()
+    {
+        $id = $this->request->vs(2);
+        $qustion = $this->modelQuestion->getItem($id);
+        $this->view->render('Faqs/form.question',['question' => $qustion, 'urlReturn' => VSRequest::referrer()]);
+    }
+    public function postSaveQuestion()
+    {
+        $id = $this->request->vs(2);
+        $data = $this->request->post();
+        $this->modelQuestion->edit($id,$data);
+        VSRedirect::to($data['url_return']);
+    }
 }

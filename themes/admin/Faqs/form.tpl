@@ -12,6 +12,7 @@
         </div>
         <form action="{{ MODULE_URL }}save/{{ item.getId }}" method="post">
             <div class="box-body">
+                
                 <div class="form-group">
                     <label>{% lang faqs_name = 'Tên' %}  <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                     <input type="text" class="form-control" name="name" value="{{ item.getName }}" required />
@@ -27,7 +28,8 @@
                             <th style="width: 4%;">{% lang credential_share_no = 'STT' %}</th>
                             <th style="width: 45%;">{% lang faqs_question = 'Câu hỏi' %}</th>
                             <th style="width: 45%;">{% lang faqs_answer = 'Trả hỏi' %}</th>
-                            <th style="width: 6%;">&nbsp;</th>
+                            <th style="width: 3%;">&nbsp;</th>
+                            <th style="width: 3%;">&nbsp;</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -41,7 +43,9 @@
                             <td>
                                 {{ faqs.getAnswer }}
                             </td>
-                            <td><button data-id="{{ faqs.getId }}" title="{% lang noedit credential_share_btn_delete_title = 'Xoá chia sẻ này' %}" type="button" class="faqs-question-btn-delete btn btn-danger"><i class="fa fa-close"></i></button></td>
+                            <td><a data-toggle="modal" data-target="#modal-ajax" href="{{ MODULE_URL }}editquestion/{{ faqs.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
+                            <td><a data-id="{{ faqs.getId }}" title="{% lang noedit credential_share_btn_delete_title = 'Xoá chia sẻ này' %}" class="faqs-question-btn-delete"><i class="text-red fa-2x fa fa-close"></i></a></td>
+                            
                         </tr>
                         {% endfor %}
                         <tr>
@@ -84,4 +88,5 @@
 {% block custom_js %}
     {% include 'Faqs/faqs.js.tpl' %}
     {% include 'partials/editable.tpl' %}
+    {% include "partials/ajax.modal.tpl" %}
 {% endblock %}
