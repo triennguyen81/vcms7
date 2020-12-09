@@ -50,7 +50,7 @@ class VSFaqsBackendController extends VSControllerBackend {
         $faqsPost = $this->request->post('faqs');
         $faqsData= [];
         foreach ($faqsPost['question'] as $key => $value) {
-            if($value !='' && $faqsPost['answer'][$key] !=''){
+            if($value !=''){
                 $item['question'] = $value;
                 $item['answer'] = $faqsPost['answer'][$key];
                 $faqsData[] = $item;

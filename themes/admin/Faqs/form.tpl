@@ -76,7 +76,7 @@
             <div class="box-footer">
                 <button type="submit" name="submit" class="btn btn-primary pull-right">
                     {% if not item.getId %}{% lang global_add_btn = 'Thêm' %}
-                    {% else %}{% lang global_edit_btn = 'Sửa' %}{% endif %}
+                    {% else %}{% lang global_save_btn = 'Lưu' %}{% endif %}
                 </button>
                 {% if not item.getId %}<button type="reset" class="btn btn-default pull-right">{% lang global_cancel_btn = 'Bỏ qua' %}</button>
                 {% else %}<button type="button" onclick="location.href='{{ MODULE_URL }}'" name="cancel" value="1" class="btn btn-default pull-right">{% lang global_cancel_btn = 'Bỏ qua' %}</button>{% endif %}
