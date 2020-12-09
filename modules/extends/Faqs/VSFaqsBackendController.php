@@ -97,7 +97,10 @@ class VSFaqsBackendController extends VSControllerBackend {
             $this->modelQuestion->end();
         });
     }
-    
+    public function deleteQuestion()
+    {
+        $this->delete($this->modelQuestion);
+    }
     public function suggest()
     {
         $keyword = $this->request->get('keyword');

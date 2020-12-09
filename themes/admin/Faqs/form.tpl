@@ -44,7 +44,10 @@
                                 {{ faqs.getAnswer }}
                             </td>
                             <td><a data-toggle="modal" data-target="#modal-ajax" href="{{ MODULE_URL }}editquestion/{{ faqs.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                            <td><a data-id="{{ faqs.getId }}" title="{% lang noedit credential_share_btn_delete_title = 'Xoá chia sẻ này' %}" class="faqs-question-btn-delete"><i class="text-red fa-2x fa fa-close"></i></a></td>
+                            <td>
+                                {# <a title="{% lang noedit article_btn_delete_hint = 'Xoá bài này' %}" data-name="{{ item.getName }}" data-url="{{ MODULE_URL }}deletequestion/{{ faqs.getId }}?urlReturn={{ MODULE_URL }}faqs/edit/{{ item.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="fa fa-2x fa-close text-red "></i></a> #}
+                                <a data-id="{{ faqs.getId }}" title="{% lang noedit credential_share_btn_delete_title = 'Xoá chia sẻ này' %}" class="faqs-question-btn-delete"><i class="text-red fa-2x fa fa-close"></i></a>
+                            </td>
                             
                         </tr>
                         {% endfor %}
@@ -89,4 +92,5 @@
     {% include 'Faqs/faqs.js.tpl' %}
     {% include 'partials/editable.tpl' %}
     {% include "partials/ajax.modal.tpl" %}
+    {% include "partials/modal.confirm.tpl" %}
 {% endblock %}

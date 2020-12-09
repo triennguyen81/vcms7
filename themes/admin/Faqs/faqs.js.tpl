@@ -36,7 +36,8 @@ $('body').on('click','.faqs-btn-add',function(){
 });
 $('body').on('click','.faqs-question-btn-delete', function() {
     var $btnDelete = $(this);
-    $vsAdmin.post('{{ MODULE_URL }}deletequestion', {
+    if (confirm('Bạn chắc chắn muốn xóa')) {
+        $vsAdmin.post('{{ MODULE_URL }}deletequestion', {
         data: { questionId: $(this).data('id') },
         success: function($response) {
             $btnDelete.parents('tr').remove();
@@ -44,7 +45,12 @@ $('body').on('click','.faqs-question-btn-delete', function() {
         fail: function($response) {
             $vsAdmin.showError($response.message);
         }
-    });
-    $vsAdmin.resetNumber('.question-no');
+        });
+        $vsAdmin.resetNumber('.question-no');
+    }
+    else{
+        return false;
+    }
+    
 });
 </script>
