@@ -1,7 +1,7 @@
 {% extends 'layout.tpl' %}
 {% block header %}{% lang user_group_index_header = 'Quản lý câu hỏi' %} {% endblock %}
 {% block body %}
-<div class="container">
+<div class="col-md-12">
     <div class="box box-info">
         <div class="box-header with-border">
             {% if not item.getId %}<i class="fa fa-plus-circle text-light-blue"></i>
