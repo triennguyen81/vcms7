@@ -31,6 +31,15 @@ class VSStockBackendController extends VSControllerERP
         $this->model             = VSModel::load($this);
     }
 
+    public function importFinancialReport() {
+
+    }
+
+    /**
+     * Listing all stock codes
+     *
+     * @return void
+     */
     public function allCodes() {
         $modelCode = VSModel::load($this->model, 'Code');
         $stockCodes = $modelCode->getAll();
@@ -40,6 +49,11 @@ class VSStockBackendController extends VSControllerERP
         ]);
     }
 
+    /**
+     * Import all stock codes of Vietnam exchanges
+     *
+     * @return void
+     */
     public function importCode() {
         $url = 'https://iboard.ssi.com.vn/dchart/api/1.1/defaultAllStocks';
 		$rawData = VSRequest::doGet($url);
