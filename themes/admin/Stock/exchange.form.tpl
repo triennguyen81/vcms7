@@ -20,7 +20,7 @@
         </div>
         <div class="form-group">
             <label>{% lang stock_exchange_description = 'Mô tả' %}</label>
-            <textarea type="text" class="form-control" name="description" value="{{ exchange.getDescription }}"></textarea>
+            <textarea type="text" class="form-control" name="description">{{ exchange.getDescription }}</textarea>
             <p class="help-block">Mô tả ngắn gọn.</p>
         </div>
     </div><!-- .box-body -->

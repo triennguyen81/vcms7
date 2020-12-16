@@ -152,4 +152,30 @@ class VSStockBackendController extends VSControllerERP
             'exchanges' => $exchanges
         ]);
     }
+    public function edit()
+    {
+        $item = $this->_checkRequestId();
+        $exchanges = $this->model->getAll();
+        $this->view->render('Stock/index',[
+            'exchanges' => $exchanges,
+            'exchange' => $item
+        ]);
+    }
+    public function postSearchCode()
+    {
+        $action = $this->request->vs(2);
+        if (empty($action)) {
+            $action = 'searchcode';
+        }
+
+        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), array('vs', 'page')));
+        VSRedirect::to(VSRequest::vs(0) . '/' . $action . '&' . $paramsString);
+    }
+    public function searchCode()
+    {
+        $filters = $this->request->get();
+        $modelCode = VSModel::load($this->model, 'Code');
+        $results = $modelCode->getAll($filters);
+        $this->view->render('Stock/code.list',['stockCodes' => $results]);
+    }
 }
