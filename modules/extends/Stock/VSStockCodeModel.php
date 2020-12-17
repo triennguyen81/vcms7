@@ -42,10 +42,41 @@ class VSStockCodeModel extends VSModelBackend {
 
     public function getAll($filters = [])
     {
-        $sql = 'SELECT * FROM '.$this->_tableName;
-        $sql .= ' ORDER BY '.$this->_primaryKey;
+        $sql = 'SELECT * FROM ' . $this->_tableName;
+        $conditions = [];
+        if ($filters['type'] == 1) {
+            if (!empty($filters['keyword'])) {
+                $conditions[] = $this->_fieldPrefix . 'code LIKE ' . $this->doQuote('%' . $filters['keyword'] . '%');
+            }
+        }
+        if ($filters['type'] == 2) {
+            if (!empty($filters['keyword'])) {
+                $cleanKeyword = VSString::unicodeAlphaNumeric($filters['keyword']);
+                $conditions[] = 'MATCH(' . $this->_fieldPrefix . 'client_name, ' . $this->_fieldPrefix . 'client_name_en)
+                AGAINST(' . $this->doQuote($cleanKeyword) . ' IN NATURAL LANGUAGE MODE)';
+            }
+        }
+        $paging = true;
+        if (isset($filters['paging']) && false === $filters['paging']) {
+            $paging = false;
+        }
 
-        $data     = $this->query($sql);
+        $limit = 30;
+        if (!empty($filters['limit'])) {
+            $limit = $filters['limit'];
+        }
+
+        if (!empty($conditions)) {
+            $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions);
+        }
+        // Default order
+        $order = ' ORDER BY ' . $this->_fieldPrefix . 'code ';
+        $sql .= $order;
+        if (false === $paging) {
+            $data = $this->query($sql);
+        } else {
+            $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
+        }
 
         $exchanges = $this->parseEntities($data);
 

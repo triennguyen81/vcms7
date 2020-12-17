@@ -29,7 +29,7 @@ class VSStockInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Stock');
         $this->_setDescription('Thị trường chứng khoán.');
         $this->_setClass($this);
-        $this->_setVersion('1.0'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.1'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5.4'); // Compatible version of CMS
         $this->_setDependencies('Admin');
         // ->_setDependencies(['dep1','dep2']);
@@ -62,7 +62,10 @@ class VSStockInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex('code')
                 ->addIndex('exchange_id')
                 ->addForeignKey('exchange_id','id','stock_exchanges')->fkDelete('SET NULL')->fkUpdate('CASCADE')
-        ->addVersion('1.0.1')
+        ->addVersion('1.1')
+            ->addTable('stock_codes')
+                ->addIndex(['client_name','client_name_en'],'stock_code_ft_search')->fullText()
+        ->addVersion('1.1.1')
             ->addTable('stock_financial_reports')->setInt()->unsigned()
                 ->addColumn('code_id')->setInt()->unsigned()->addComment('Mã CK')
                 ->addColumn('year')->setSmallInt()->unsigned()->addComment('Năm')
@@ -261,6 +264,8 @@ class VSStockInstall extends VSInstaller implements VSInstallerInterface
             //     ->addColumn('cf_invest_divestment')
             //     ->addColumn('cf_invest_receive_divindend')
             //     ->addColumn('cf_finance_')
+            // ->addTable('stock_code_financial_reports')
+        
                 ;
         parent::_init();
     }
