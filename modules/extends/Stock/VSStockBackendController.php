@@ -31,8 +31,23 @@ class VSStockBackendController extends VSControllerERP
         $this->model             = VSModel::load($this);
     }
 
-    public function importFinancialReport() {
+    /**
+     * Import financial report of specified stock code
+     *
+     * @return void
+     */
+    public function importAccountingReport() {
+        $inputCode = $this->request->vs(2);
+        $modelCode = VSModel::load($this->model, 'Code');
 
+        try {
+            $code = $modelCode->getByCode($inputCode);
+            ddd($code);
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to('stock/allcodes');
+        }
     }
 
     /**
