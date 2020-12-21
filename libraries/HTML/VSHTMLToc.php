@@ -72,7 +72,10 @@ class VSHTMLToc
 
             $headingLevel = $matches[1][$i];
             if($previousHeadingLevel < $headingLevel) $tagLevel++;
-            if($previousHeadingLevel > $headingLevel) $tagLevel--;
+            if($previousHeadingLevel > $headingLevel) {
+                $temp = $previousHeadingLevel-$headingLevel;
+                $tagLevel = $tagLevel-$temp;
+            }
 
             $toc->addHeading(
                 VSHTMLTocHeading::create([
