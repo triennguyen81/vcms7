@@ -2,10 +2,11 @@
 /**
  * Class VSStockInstall
  * @category Module
- * @package Note
+ * @package Stock
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2018 VCMS Group
  * @version 1.0
+ * @since VCMS 7.5.4
  */
 class VSStockInstall extends VSInstaller implements VSInstallerInterface
 {
@@ -29,7 +30,7 @@ class VSStockInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Stock');
         $this->_setDescription('Thị trường chứng khoán.');
         $this->_setClass($this);
-        $this->_setVersion('1.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.1.1'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5.4'); // Compatible version of CMS
         $this->_setDependencies('Admin');
         // ->_setDependencies(['dep1','dep2']);
@@ -66,7 +67,7 @@ class VSStockInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('stock_codes')
                 ->addIndex(['client_name','client_name_en'],'stock_code_ft_search')->fullText()
         ->addVersion('1.1.1')
-            ->addTable('stock_financial_reports')->setInt()->unsigned()
+            ->addTable('stock_annual_reports')->setPrimaryKey('id')->setInt()->unsigned()
                 ->addColumn('code_id')->setInt()->unsigned()->addComment('Mã CK')
                 ->addColumn('year')->setSmallInt()->unsigned()->addComment('Năm')
                 /**
@@ -79,20 +80,22 @@ class VSStockInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('asset_st_cash')->setBigInt() // Cash
                 ->addColumn('asset_st_equivalent')->setBigInt() // Cash equivalents
                 // Short-term investments
-                ->addColumn('asset_st_investment')->setBigInt()
-                ->addColumn('asset_st_trading_sec')->setBigInt() // Trading securities
-                ->addColumn('asset_st_provision_trading_sec')->setBigInt() // Provision for diminution in value of trading securities
-                ->addColumn('asset_st_investment_held')->setBigInt() // Investment held to maturity, this field is missing in excel
+                ->addColumn('asset_st_invest')->setBigInt()
+                ->addColumn('asset_st_invest_investment')->setBigInt() // <= 2014
+                ->addColumn('asset_st_invest_provision')->setBigInt() // <= 2014 Provision for diminution in value of trading securities
+                ->addColumn('asset_st_invest_trading')->setBigInt() // >= 2015, Trading securities
+                ->addColumn('asset_st_invest_trading_provision')->setBigInt() // >= 2015, Provision for diminution in value of trading securities
+                ->addColumn('asset_st_invest_held')->setBigInt() // >= 2015, Investment held to maturity, this field is missing in excel
                 // Short-term receivables
                 ->addColumn('asset_st_receivable')->setBigInt()
                 ->addColumn('asset_st_trade')->setBigInt() // Short-term trade accounts receivable
                 ->addColumn('asset_st_prepayment')->setBigInt() // Short-term prepayments to suppliers
                 ->addColumn('asset_st_intercompany')->setBigInt() // Short-term intercompany receivables
                 ->addColumn('asset_st_construction')->setBigInt() // Construction contract-in-progress receivables
-                ->addColumn('asset_st_lending')->setBigInt() // Short-term lendings
+                ->addColumn('asset_st_lending')->setBigInt() // >= 2015, Short-term lendings
                 ->addColumn('asset_st_other')->setBigInt() // Other short-term receivables
                 ->addColumn('asset_st_provision')->setBigInt() // Provision for doubtful debts - short-term
-                ->addColumn('asset_st_shortage')->setBigInt() // Shortage of assets awaiting resolution
+                ->addColumn('asset_st_shortage')->setBigInt() // >= 2015, Shortage of assets awaiting resolution
                 // Inventory
                 ->addColumn('asset_st_inventory_total')->setBigInt()
                 ->addColumn('asset_st_inventory')->setBigInt() // Inventories
@@ -109,11 +112,11 @@ class VSStockInstall extends VSInstaller implements VSInstallerInterface
                 // Long-term receivables
                 ->addColumn('asset_lt_receivable')->setBigInt()
                 ->addColumn('asset_lt_trade')->setBigInt() // Long-term trade accounts receivable
-                ->addColumn('asset_lt_prepayment')->setBigInt() // Long-term prepayments to suppliers
+                ->addColumn('asset_lt_prepayment')->setBigInt() // >= 2015, Long-term prepayments to suppliers
                 ->addColumn('asset_lt_dependent_unit')->setBigInt() // Capital provided to dependent units
                 ->addColumn('asset_lt_intercompany')->setBigInt() // Long-term intercompany receivables
-                ->addColumn('asset_lt_lending')->setBigInt() // Long-term lendings
-                ->addColumn('asset_lt_other')->setBigInt() // Other long-term receivables
+                ->addColumn('asset_lt_lending')->setBigInt() // >= 2015, Long-term lendings
+                ->addColumn('asset_lt_receivable_other')->setBigInt() // Other long-term receivables
                 ->addColumn('asset_lt_provision')->setBigInt() // Provision for doubtful debts - long-term
                 // Fixed assets
                 ->addColumn('asset_lt_fixed')->setBigInt()
@@ -126,21 +129,23 @@ class VSStockInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('asset_lt_fixed_intangible')->setBigInt() // Tangible fixed assets
                 ->addColumn('asset_lt_fixed_intangible_cost')->setBigInt() // Historical cost
                 ->addColumn('asset_lt_fixed_intangible_depreciation')->setBigInt() // Accumulated depreciation
+                // Advantages
+                ->addColumn('asset_lt_advantage')->setBigInt() // <= 2014, from 2015 it's end of asset_lt_other
                 // Investment properties
                 ->addColumn('asset_lt_property')->setBigInt()
                 ->addColumn('asset_lt_property_cost')->setBigInt() // Historical cost
                 ->addColumn('asset_lt_property_depreciation')->setBigInt() // Accumulated depreciation 
                 // Long-term assets in progress
-                ->addColumn('asset_lt_ip')
+                ->addColumn('asset_lt_ip')->setBigInt()
                 ->addColumn('asset_lt_ip_work')->setBigInt() // Long-term work in progress
-                ->addColumn('asset_lt_ip_construction')->setBigInt() // Construction in progress
+                ->addColumn('asset_lt_ip_construction')->setBigInt() // <= 2015, this above asset_lt_advantage, Construction in progress
                 // Long-term investments
                 ->addColumn('asset_lt_investment')->setBigInt()
                 ->addColumn('asset_lt_investment_subsidiaries')->setBigInt() // Investments in subsidiaries
                 ->addColumn('asset_lt_investment_associates')->setBigInt() // Investments in associates and joint ventures
                 ->addColumn('asset_lt_investment_other')->setBigInt() // Investments in other entities
                 ->addColumn('asset_lt_investment_provision')->setBigInt() // Provision for long-term investments
-                ->addColumn('asset_lt_investment_held')->setBigInt() // Investments held-to-maturity
+                ->addColumn('asset_lt_investment_held')->setBigInt() // >= 2015, Investments held-to-maturity
                 // Other long-term assets
                 ->addColumn('asset_lt_other')->setBigInt()
                 ->addColumn('asset_lt_other_prepaid')->setBigInt() // Long-term prepaid expenses
@@ -161,8 +166,8 @@ class VSStockInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('liability_st_intercompany')->setBigInt() // Short-term intercompany payables
                 ->addColumn('liability_st_construction')->setBigInt() // Construction contract-in-progress payables
                 ->addColumn('liability_st_unearned')->setBigInt() // Short-term unearned revenue
-                ->addColumn('liability_st_other')->setBigInt() // Other short-term payables
-                ->addColumn('liability_st_borrow')->setBigInt() // Short-term borrowings and finance lease liabilities
+                ->addColumn('liability_st_other')->setBigInt() // <= 2015, this one above liability_st_unearned, Other short-term payables
+                ->addColumn('liability_st_borrow')->setBigInt() // <= 2015, this one below liability_st, Short-term borrowings and finance lease liabilities
                 ->addColumn('liability_st_provision')->setBigInt() // Provision for short-term liabilities
                 ->addColumn('liability_st_bonus')->setBigInt() // Bonus and welfare fund
                 ->addColumn('liability_st_stable')->setBigInt() // Price stabilisation fund
@@ -180,6 +185,7 @@ class VSStockInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('liability_lt_bond')->setBigInt() // Convertible bonds
                 ->addColumn('liability_lt_share')->setBigInt() // Preference shares
                 ->addColumn('liability_lt_deferred_tax')->setBigInt() // Deferred income tax liabilities
+                ->addColumn('liability_lt_jobloss_provision')->setBigInt() // <= 2014, Job loss provision
                 ->addColumn('liability_lt_provision')->setBigInt() // Provision for long-term liabilities
                 ->addColumn('liability_lt_dev_fund')->setBigInt() // Fund for scientific and technological development
                 // OWNER'S EQUITY
@@ -187,24 +193,29 @@ class VSStockInstall extends VSInstaller implements VSInstallerInterface
                 // Capital and reserves
                 ->addColumn('owner_reserve')->setBigInt()
                 ->addColumn('owner_capital')->setBigInt() // Owners’ capital 
-                ->addColumn('owner_capital_ordinary')->setBigInt() // - Ordinary shares with voting rights
-                ->addColumn('owner_capital_preference')->setBigInt() // - Preference shares
+                ->addColumn('owner_capital_ordinary')->setBigInt() // >= 2015, - Ordinary shares with voting rights
+                ->addColumn('owner_capital_preference')->setBigInt() // >= 2015, - Preference shares
                 ->addColumn('owner_share_premium')->setBigInt() // Share premium
-                ->addColumn('owner_share_bond')->setBigInt() // Share conversion options on convertible bonds
+                ->addColumn('owner_share_bond')->setBigInt() // >= 2015, Share conversion options on convertible bonds
                 ->addColumn('owner_other')->setBigInt() // Owners’ other capital
                 ->addColumn('owner_share_treasury')->setBigInt() // Treasury shares
                 ->addColumn('owner_asset_revaluation')->setBigInt() // Differences upon asset revaluation
                 ->addColumn('owner_foreign_exchange')->setBigInt() // Foreign exchange differences
                 ->addColumn('owner_fund_dev')->setBigInt() // Investment and development fund
+                ->addColumn('owner_fund_provision')->setBigInt() // Financial provision
                 ->addColumn('owner_fund_assistance')->setBigInt() // Enterprise reorganisation assistance fund
                 ->addColumn('owner_fund_other')->setBigInt() // Other funds
                 ->addColumn('owner_earning')->setBigInt() // Undistributed earnings/(Accumulated losses)
                 ->addColumn('owner_earning_previous')->setBigInt() // - Undistributed post-tax profits/ (Accumulated losses) of previous years 
                 ->addColumn('owner_earning_current')->setBigInt() // - Post-tax profit/(post-tax loss) of current period/year
                 ->addColumn('owner_capital_fund')->setBigInt() // Capital expenditure fund
+                ->addColumn('owner_uncontrol_shareholder')->setBigInt() // Benefit of uncontrol share holders
+                ->addColumn('owner_subsidiary_consolidation')->setBigInt() // Subsidiary consolidation
                 ->addColumn('owner_other_source')->setBigInt() // Budget sources and other funds
+                ->addColumn('owner_fund_bonus')->setBigInt() // <= 2014, Fund for bonus and benefit
                 ->addColumn('owner_budget')->setBigInt() // Budget sources
                 ->addColumn('owner_fixed_asset')->setBigInt() // Funds used to form fixed assets
+                ->addColumn('minor_shareholder_benefit')->setBigInt() // Benefit of minor shareholders 
                 ->addColumn('total_resource')->setBigInt() // TOTAL RESOURCES
                 // INCOME STATEMENT
                 ->addColumn('income_sale_revenue')->setBigInt() // Revenue from sales of goods and rendering of services

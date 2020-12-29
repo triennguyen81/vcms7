@@ -130,7 +130,7 @@ class VSDatabase
      * @param $columns (array) - array of column name.
      * @return string - String of columns as `prefix_field1`, `prefix_field2`,...
      */
-    public static function getColumnString($prefix = "", $columns = array())
+    public static function getColumnString($prefix = "", $columns = [])
     {
         $string = VSString::implode(", ", $columns, "`" . $prefix . "%s`");
 
@@ -187,7 +187,7 @@ class VSDatabase
     public function getColumns($tableName = "")
     {
         if (empty($tableName)) {
-            return array();
+            return [];
         }
 
         return self::$__db->describe($tableName);
@@ -199,7 +199,7 @@ class VSDatabase
      * @param $properties (array) - Column properties: name, type, unsigned, zerofill, notnull, after, index, unique
      * @return boolean - false if error
      */
-    public function addColumn($tableName = "", $properties = array())
+    public function addColumn($tableName = "", $properties = [])
     {
         $sqlString = "ALTER TABLE " . $tableName . " ADD COLUMN `" . $properties['name'] . "` " . $properties['type'] .
             (!empty($properties['unsigned']) ? " UNSIGNED" : "") .
@@ -217,7 +217,7 @@ class VSDatabase
      * @param  array  $bindParams - List of parameters to bind.
      * @return mixed
      */
-    public function query($sql, $bindParams = array())
+    public function query($sql, $bindParams = [])
     {
         $operation = strtoupper(VSString::getFirst($sql, ' '));
 
@@ -250,7 +250,7 @@ class VSDatabase
     {
         // Limit number of record to prevent big data table
         $limit = 500;
-        return self::$__db->select($table, array(), array(), "LIMIT 0," . $limit)->results();
+        return self::$__db->select($table, [], [], "LIMIT 0," . $limit)->results();
     }
 
     /**
@@ -261,7 +261,7 @@ class VSDatabase
      * @param  string $sql
      * @return array
      */
-    public function get($table, $columns = array(), $where = array(), $sql = '')
+    public function get($table, $columns = [], $where = [], $sql = '')
     {
         $result = self::$__db->select($table, $columns, $where, $sql)->results();
 
@@ -329,9 +329,24 @@ class VSDatabase
      * @param  array  $where
      * @return array
      */
-    public function first($table, $primaryKey, $columns = array(), $where = array())
+    public function first($table, $primaryKey, $columns = [], $where = [])
     {
         return self::$__db->select($table, $columns, $where, 'ORDER BY ' . $primaryKey . ' DESC LIMIT 1')->result();
+    }
+
+    /**
+     * Get next record by specified id.
+     *
+     * @param integer $currentId
+     * @param string $table
+     * @param string $primaryKey
+     * @param array $columns
+     * @return array
+     */
+    public function next($currentId, $table, $primaryKey, $columns = []) {
+        return self::$__db->select($table, $columns, [
+            $primaryKey.' >' => $currentId
+        ], 'ORDER BY ' . $primaryKey . ' ASC LIMIT 1')->result();
     }
 
     /**
@@ -368,7 +383,7 @@ class VSDatabase
      * @param array $where sql where array
      * @return array
      */
-    public function max($table, $field, $where = array())
+    public function max($table, $field, $where = [])
     {
         if ($field) {
             $maxData = self::$__db->select($table, array("MAX(" . $field . ") as maxno"), $where)->results();
@@ -425,7 +440,7 @@ class VSDatabase
      * @param  array $data
      * @return integer
      */
-    public function insert($table, $data = array())
+    public function insert($table, $data = [])
     {
         return self::$__db->insert($table, $data)->getLastInsertId();
     }
@@ -438,7 +453,7 @@ class VSDatabase
      * @param  string $sql
      * @return integer
      */
-    public function update($table, $data = array(), $where = array(), $sql = '')
+    public function update($table, $data = [], $where = [], $sql = '')
     {
         return self::$__db->update($table, $data, $where, $sql)->affectedRows();
     }

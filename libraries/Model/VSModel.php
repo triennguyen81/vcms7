@@ -661,6 +661,22 @@ class VSModel
     }
 
     /**
+     * Get the next record by current id.
+     *
+     * @param integer $currentId
+     * @param array $columns
+     * @param string $tableName
+     * @return array
+     */
+    protected function next($currentId = 0, $columns = [], $tableName = '') {
+        if (empty($tableName)) {
+            $tableName = $this->_tableName;
+        }
+
+        return $this->__db->next($currentId, $tableName, $this->_primaryKey, $columns);
+    }
+
+    /**
      * Find method
      * @param  integer $id
      * @return array

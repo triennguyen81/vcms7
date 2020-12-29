@@ -1,0 +1,52 @@
+<?php
+/**
+ * Class VSStockAnnualReportModel
+ * @category Module
+ * @package Stock
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2020 VCMS Team
+ * @version 1.0
+ * @since 
+ */
+
+class VSStockAnnualReportModel extends VSModelBackend {
+    protected $_tableName  = TABLE_PREFIX . 'stock_annual_reports';
+    protected $_primaryKey = 'stock_annual_reports_id';
+    protected $_fieldPrefix = 'stock_annual_reports_';
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->_entity = VSEntity::load($this);
+    }
+
+    /**
+     * Retrieve a report by year.
+     *
+     * @param integer $stockCodeId
+     * @param integer $year
+     * @return VSEntity
+     */
+    public function getByYear($stockCodeId = 0, $year = 0) {
+        $data = $this->first([],[
+            $this->_fieldPrefix.'code_id' => $stockCodeId,
+            $this->_fieldPrefix.'year' => $year
+        ]);
+        
+        if(empty($data)) return null;
+
+        return $this->parseEntity($data);
+    }
+
+    public function getAll($filters = [])
+    {
+        $sql = 'SELECT * FROM '.$this->_tableName;
+        $sql .= ' ORDER BY '.$this->_primaryKey;
+
+        $data     = $this->query($sql);
+
+        $exchanges = $this->parseEntities($data);
+
+        return $exchanges;
+    }
+}
