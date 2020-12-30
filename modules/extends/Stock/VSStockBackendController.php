@@ -166,9 +166,9 @@ class VSStockBackendController extends VSControllerBackend
             $modelCode = VSModel::load($this->model, 'Code');
             $code = $modelCode->getItem($inputId);
             // If code is bank, just ignore and crawl next code
-            if($code->isBank()) {
+            if(!$code->isNormal()) {
                 VSAlert::setWarning(VSString::format(
-                    $this->lang->t('stock_crawl_isbank_warning', 'Mã <b>%s</b> thuộc dạng báo cáo lĩnh vực ngân hàng. Hệ thống sẽ bỏ qua việc quét mã này.'),
+                    $this->lang->t('stock_crawl_abnormal_warning', 'Mã <b>%s</b> thuộc dạng báo cáo lĩnh vực tài chính & ngân hàng. Hệ thống sẽ bỏ qua việc quét mã này.'),
                     $code->getCode()
                 ));
 

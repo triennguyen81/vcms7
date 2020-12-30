@@ -245,8 +245,8 @@ class VSStockInstall extends VSInstaller implements VSInstallerInterface
                 ->addForeignKey('code_id','id','stock_codes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ->addVersion('1.1.2')
             ->addTable('stock_codes')
-                ->addColumn('is_bank')->setTinyInt(1)->unsigned()->notNull()->defaultValue(0) // Specify if code is bank or not
-                ->addIndex('is_bank')
+                ->addColumn('format')->setTinyInt(1)->unsigned()->notNull()->defaultValue(0) // Specify if code is bank or not
+                ->addIndex('format')
             ->addTable('stock_annual_reports')
                 ->addColumn('income_joint_venture')->setBigInt() // Profit/loss from joint venture
             // ->addTable('stock_cash_flows')

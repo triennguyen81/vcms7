@@ -380,3 +380,10 @@ class VSStock
         ];
     }
 }
+
+
+class VSStockFinancialReportingFormat {
+    const NORMAL = 0;
+    const BANK = 1;
+    const INSURRANCE = 2;
+}

@@ -10,7 +10,11 @@
  */
 
  class VSStockCodeEntity extends VSEntity {
+     public function isNormal() {
+        return $this->getFormat() == VSStockFinancialReportingFormat::NORMAL;
+     }
+
      public function isBank() {
-         return $this->getIsBank() == 1;
+        return $this->getFormat() == VSStockFinancialReportingFormat::BANK;
      }
  }
