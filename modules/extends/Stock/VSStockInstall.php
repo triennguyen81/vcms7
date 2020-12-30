@@ -30,7 +30,7 @@ class VSStockInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Stock');
         $this->_setDescription('Thị trường chứng khoán.');
         $this->_setClass($this);
-        $this->_setVersion('1.1.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.1.2'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5.4'); // Compatible version of CMS
         $this->_setDependencies('Admin');
         // ->_setDependencies(['dep1','dep2']);
@@ -243,6 +243,12 @@ class VSStockInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('income_dividend')->setBigInt() // Dividends
                 ->addIndex(['code_id','year'])->unique()
                 ->addForeignKey('code_id','id','stock_codes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        ->addVersion('1.1.2')
+            ->addTable('stock_codes')
+                ->addColumn('is_bank')->setTinyInt(1)->unsigned()->notNull()->defaultValue(0) // Specify if code is bank or not
+                ->addIndex('is_bank')
+            ->addTable('stock_annual_reports')
+                ->addColumn('income_joint_venture')->setBigInt() // Profit/loss from joint venture
             // ->addTable('stock_cash_flows')
             //     ->addColumn('cf_operating_profit')
             //     ->addColumn('cf_operating_depreciation')

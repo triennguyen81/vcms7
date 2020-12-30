@@ -36,7 +36,7 @@ class VSStockBackendController extends VSControllerBackend
         $inputYear = intval($this->request->get('year'));
         
 
-        $crawlFromYear = 2004;
+        $crawlFromYear = 2007;
         $maxCrawlYear = VSDateTime::create()->format('Y') - 1;
         
         try {
@@ -54,7 +54,7 @@ class VSStockBackendController extends VSControllerBackend
                 VSRedirect::to('stock/allcodes');
             }
 
-            $url = 'https://s.cafef.vn/bao-cao-tai-chinh/'.$code->getCode().'/IncSta/'.$year.'/0/0/0/ket-qua-hoat-dong-kinh-doanh-cong-ty-co-phan-tap-doan-hoa-phat.chn';
+            $url = 'https://s.cafef.vn/bao-cao-tai-chinh/vic/IncSta/'.$year.'/0/0/0/ket-qua-hoat-dong-kinh-doanh-cong-ty-co-phan-tap-doan-hoa-phat.chn';
             $rawData = VSRequest::doGet($url);
             $domHTML = VSHTML::domLoad($rawData->body);
             $nodeTableContent = $domHTML->getElementById('tableContent');
@@ -78,19 +78,12 @@ class VSStockBackendController extends VSControllerBackend
                 
                 $row = $rows[$count];
                 if(null === $row) break;
-                ddd($row);
-                $count += 2;
-                $class = trim($row->getAttribute('class'));
-                if($field == 'asset_st_investment_held'
-                && $class != 'r_item_a') {
-                    $data[$field] = '';
-                    continue;
-                }
                 
-                // $data[$field] = $row->getChildren()[9]->innerHTml();
-                $data[$field] = VSString::replace($row->getChildren()[9]->innerHTml(), ',');
+                $count += 2;
+                $data[$field] = $row->getChildren()[9]->innerHTml();
+                // $data[$field] = VSString::replace($row->getChildren()[9]->innerHTml(), ',');
             }
-            
+            ddd($data);
             if(!empty($data) && !empty($data['total_resource'])) {
                 $modelStockReport = VSModel::load($this->model,'StockAnnualReport');
 
@@ -172,6 +165,21 @@ class VSStockBackendController extends VSControllerBackend
         try {
             $modelCode = VSModel::load($this->model, 'Code');
             $code = $modelCode->getItem($inputId);
+            // If code is bank, just ignore and crawl next code
+            if($code->isBank()) {
+                VSAlert::setWarning(VSString::format(
+                    $this->lang->t('stock_crawl_isbank_warning', 'Mã <b>%s</b> thuộc dạng báo cáo lĩnh vực ngân hàng. Hệ thống sẽ bỏ qua việc quét mã này.'),
+                    $code->getCode()
+                ));
+
+                $nextCode = $modelCode->getNextId($code->getId());
+                VSAlert::setInfo(VSString::format(
+                    $this->lang->t('stock_crawl_isbank_info', 'Mã <b>%s</b> sẽ được xử lý kế tiếp.'),
+                    $nextCode->getCode()
+                ));
+
+                VSRedirect::to('stock/importaccountingreport/'.$nextCode->getId());
+            }
 
             $year = empty($inputYear)?$crawlFromYear:$inputYear;
 
