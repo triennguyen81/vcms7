@@ -41,6 +41,36 @@ class VSStock
         return $code;
     }
 
+    public static function getBusinessReportFieldsAfter2014() {
+        return [
+            // INCOME STATEMENT
+            'income_sale_revenue', // Revenue from sales of goods and rendering of services
+            'income_deduction', // Less deductions 
+            'income_sale_revenue_net', // Net revenue from sales of goods and rendering of services
+            'income_cost', // Cost of goods sold and services rendered 
+            'income_gross_profit', // Gross profit/(loss) from sales of goods and rendering of services
+            'income_financial', // Financial income
+            'income_expense', // Financial expenses
+            'income_expense_interest', // - Including: Interest expense
+            'income_expense_selling', // Selling expenses
+            'income_expense_general', // General and administration expenses
+            'income_operating_profit', // Net operating profit/(loss) 
+            'income_other_income', // Other income
+            'income_other_expense', // Other expenses
+            'income_net_other', // Net other income/(expenses)
+            'income_joint_venture', // Profit/loss from joint venture
+            'income_net_profit', // Net accounting profit/(loss) before tax
+            'income_tax', // Business income tax (“BIT”) - current
+            'income_deferred', // BIT - deferred
+            'income_net_profit_after_tax', // Net profit/(loss) after tax
+            'income_non_control_interest', // Non-Controlling Interests
+            'income_holding_company', // Profit after tax from holding company
+            'income_net_profit_per_share', // Net profit per share
+            'income_dividend', // Dividends
+            'income_deluted_earning_per_share', // Diluted earnings per share
+        ];
+    }
+
     public static function getBusinessReportFields() {
         return [
             // INCOME STATEMENT
