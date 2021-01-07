@@ -301,6 +301,14 @@ class VSStockBackendController extends VSControllerBackend
         $modelCode = VSModel::load($this->model,'Code');
         
         $nextCode = $modelCode->getNextId($code->getId());
+        if(null === $nextCode) {
+            VSAlert::setInfo(
+                $this->lang->t('stock_crawl_over', 'Hiện tại không có mã để quét tiếp. Có thể toàn bộ mã đã được cập nhật.')
+            );
+
+            VSRedirect::to('stock/allcodes');
+        }
+
         VSAlert::setInfo(VSString::format(
             $this->lang->t('stock_crawl_isbank_info', 'Mã <b>%s</b> sẽ được xử lý kế tiếp.'),
             $nextCode->getCode()
