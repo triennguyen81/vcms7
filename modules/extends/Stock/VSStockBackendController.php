@@ -242,7 +242,7 @@ class VSStockBackendController extends VSControllerBackend
                 $data[$field] = VSString::replace($row->getChildren()[9]->innerHTml(), ',');
             }
             
-            if(!empty($data) && !empty($data['total_resource'])) {
+            if(!empty($data)) {
                 $modelStockReport = VSModel::load($this->model,'StockAnnualReport');
 
                 $data['code_id'] = $code->getId();
