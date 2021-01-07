@@ -191,7 +191,17 @@ class VSStockBackendController extends VSControllerBackend
                 VSRedirect::to('stock/importbusinessreport/'.$nextCode->getId());
             }
 
-            $year = empty($inputYear)?$crawlFromYear:$inputYear;
+            if(empty($inputYear)) {
+                // Get the first year
+                $modelAnnualReport = VSModel::load($this->model, 'AnnualReport');
+                $firstYear = $modelAnnualReport->getFirstYear($code);
+                
+                if(null === $firstYear) $year = $crawlFromYear;
+                else $year = $firstYear->getYear();
+            }
+            else {
+                $year = $inputYear;
+            }
 
             if($year > $maxCrawlYear) {
                 VSAlert::setSuccess(VSString::format(

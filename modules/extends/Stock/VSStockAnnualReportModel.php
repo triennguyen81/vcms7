@@ -14,10 +14,15 @@ class VSStockAnnualReportModel extends VSModelBackend {
     protected $_primaryKey = 'stock_annual_reports_id';
     protected $_fieldPrefix = 'stock_annual_reports_';
 
-    public function __construct()
-    {
-        parent::__construct();
-        $this->_entity = VSEntity::load($this);
+    public function getFirstYear(VSStockCodeEntity $code) {
+        $sql = 'SELECT * FROM '.$this->_tableName.'
+            WHERE '.$this->_fieldPrefix.'code_id = '.$code->getId().'
+            ORDER BY '.$this->_fieldPrefix.'year ASC
+            LIMIT 0,1';
+        $data = $this->query($sql);
+        if(empty($data)) return null;
+
+        return $this->parseEntity(VSArray::first($data));
     }
 
     /**
@@ -36,6 +41,12 @@ class VSStockAnnualReportModel extends VSModelBackend {
         if(empty($data)) return null;
 
         return $this->parseEntity($data);
+    }
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->_entity = VSEntity::load($this);
     }
 
     public function getAll($filters = [])
