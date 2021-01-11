@@ -8,7 +8,7 @@
 $(document).ready(function(){
   setInterval(function(){
     $(location).attr('href', '{{ MODULE_URL }}{{ toLocation|raw }}&year={{ year + 1 }}');
-}, {{ REQUEST.get('refresh')*3000 }});
+}, {{ REQUEST.get('refresh')*1000 }});
 });
 </script>
 {% endblock %} 
