@@ -252,7 +252,8 @@ class VSStockInstall extends VSInstaller implements VSInstallerInterface
         ->addVersion('1.1.3')
         ->addTable('stock_quarter_reports')->setPrimaryKey('id')->setInt()->unsigned()
             ->addColumn('code_id')->setInt()->unsigned()->addComment('Mã CK')
-            ->addColumn('quarter')->setSmallInt()->unsigned()->addComment('Quý') // Ví dụ: 20201
+            ->addColumn('year')->setSmallInt(4)->unsigned()->addComment('Năm')
+            ->addColumn('quarter')->setTinyInt(1)->unsigned()->addComment('Quý') // Ví dụ: 20201
             /**
              * ASSETS
              */ 
@@ -424,7 +425,7 @@ class VSStockInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('income_net_profit_per_share')->setBigInt() // Net profit per share
             ->addColumn('income_deluted_earning_per_share')->setBigInt() // Diluted earnings per share
             ->addColumn('income_dividend')->setBigInt() // Dividends
-            ->addIndex(['code_id','quarter'])->unique()
+            ->addIndex(['code_id','year','quarter'])->unique()
             ->addForeignKey('code_id','id','stock_codes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             // ->addTable('stock_cash_flows')
             //     ->addColumn('code_id')->setInt()->unsigned()->addComment('Mã CK')
