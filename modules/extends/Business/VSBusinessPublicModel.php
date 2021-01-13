@@ -15,6 +15,9 @@ class VSBusinessPublicModel extends VSModelPublic
     protected $_primaryKey  = 'businesses_id';
     protected $_fieldPrefix = 'businesses_';
 
+    protected $_tableService   = TABLE_PREFIX . 'business_services';
+    protected $_fieldServicePrefix = 'business_services_';
+
     protected $_tableCategory  = TABLE_PREFIX . 'categories_objects';
     protected $_prefixCategory = 'categories_objects_';
 
@@ -66,7 +69,19 @@ class VSBusinessPublicModel extends VSModelPublic
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
     }
+    public function getItem($id = 0, $reload = false)
+    {
+        $business = parent::getItem($id);
+        // Location
+        if (VSModule::checkInstall('Location') && VSSetting::s('business_use_location', 0)) {
+            $modelLocation = VSModel::load('Location');
+            $modelLocation->loadByObject($business);
+        }
+        $serviceModel = VSModel::load($this,'Service',true);
+        $serviceModel->loadByBusiness($business);
+        return $business;
 
+    }
     public function getAll($filters = [])
     {
         $sql          = 'SELECT b.* FROM ' . $this->_tableName . ' b ';
@@ -227,10 +242,46 @@ class VSBusinessPublicModel extends VSModelPublic
         }
 
         $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions) . $order;
-
+        //ddd($sql);
         $data       = $this->getPagingByCustomSQL($sql, $limit, $paging);
         $businesses = $this->parseEntities($data);
 
         return $businesses;
+    }
+    public function loadByService(VSEntity $service)
+    {
+        $sql = 'select b.*  from ' . $this->_tableName . ' b inner join ' . $this->_tableObject . ' o on b.' .
+                $this->_primaryKey . ' = o.' . $this->_prefixObject .'business_id where o.' . $this->_prefixObject . 'object_id = ' . $service->getId() .
+                ' and o.' . $this->_prefixObject . 'object_type = ' . $this->doQuote('Service'). " order by b." .$this->_fieldPrefix . 'name asc';
+        $data = $this->query($sql);
+        $business = $this->parseEntities($data);
+        $service->setBusiness($business);
+        return;
+    }
+    public function searchService($filters = [])
+    {   
+        $conditions =[];
+        $sql = 'select b.' . $this->_primaryKey . ' as b_id, b.'. $this->_fieldPrefix . 'name as b_name, s.' . $this->_fieldServicePrefix . 'id as s_id, s.' . $this->_fieldServicePrefix . 'name as s_name, ' .
+         $this->_fieldServicePrefix . 'year as year, ' . $this->_fieldServicePrefix . 'market as market, ' . $this->_fieldServicePrefix . 'description as description, ' . $this->_fieldServicePrefix . 'customer as customer
+         ,s.' . $this->_fieldServicePrefix . 'type as type from ' . $this->_tableName .' b inner join ' . $this->_tableObject . ' o on b.' . $this->_primaryKey . ' = o.' . $this->_prefixObject .'business_id 
+         inner join ' . $this->_tableService .' s on o.' . $this->_prefixObject . 'object_id = s.' . $this->_fieldServicePrefix . 'id';
+         if (isset($filters['name']) && !empty($filters['name'])) {
+            $conditions[] = 'MATCH(' . $this->_fieldServicePrefix . 'name) ' .
+            'AGAINST(' . $this->doQuote($filters['name']) . ' IN NATURAL LANGUAGE MODE)';
+            
+        }
+        else{
+            if (!empty($filters['services'])) {
+                $conditions[] = 's.' . $this->_fieldServicePrefix . 'id in('. $filters['services'].')';
+            }
+        }
+        
+        if (!empty($conditions)) {
+            $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions);
+        }
+        $order = ' order by b_name asc';
+        $sql .= $order;
+        $data = $this->getPagingByCustomSQL($sql, 15, true);
+        return $data;
     }
 }

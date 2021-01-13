@@ -1,0 +1,125 @@
+<?php
+/**
+ * Class VSBusinessModel
+ * @category Module
+ * @package Business
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2018 VCMS Group
+ * @version 1.0.1
+ * @since VCMS 7.2, Business 1.0
+ */
+
+class VSBusinessServiceModel extends VSModelBackend
+{
+    protected $_tableName   = TABLE_PREFIX . 'business_services';
+    protected $_primaryKey  = 'business_services_id';
+    protected $_fieldPrefix = 'business_services_';
+
+    protected $_tableObject  = TABLE_PREFIX . 'businesses_objects';
+    protected $_prefixObject = 'businesses_objects_';
+    //protected $_businessId   = 'business_id';
+    public function __construct()
+    {
+        parent::__construct();
+        $this->_entity = VSEntity::getInstance()->load($this);
+    }
+
+    
+    /**
+     * Overwrite method of VSModelBackend::add().
+     * @param  array $data
+     */
+    public function add($data = [], $option = '')
+    {
+        $language     = VSLanguageBackend::getInstance()->getContentLanguage();
+        $data['lang'] = $language->getCode();
+        $serviceId   = parent::add($data);
+
+        return $serviceId;
+    }
+
+    
+
+    public function getAll($filters = [])
+    {
+        $sql = 'SELECT * FROM ' . $this->_tableName;
+
+        $conditions   = [];
+        $conditions[] = $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
+
+        $isSearch = false;
+        if (isset($filters['search']) && !empty($filters['search'])) {
+            $conditions[] = 'MATCH(' . $this->_fieldPrefix . 'name) ' .
+            'AGAINST(' . $this->doQuote($filters['search']) . ' IN NATURAL LANGUAGE MODE)';
+            $isSearch = true;
+        }
+
+        if (!empty($filters['ignore_ids'])) {
+            $conditions[] = $this->_primaryKey . ' NOT IN(' . VSString::implode(',', $filters['ignore_ids']) . ')';
+        }
+        if (!empty($filters['type'])) {
+            $conditions[] = $this->_fieldPrefix . 'type= ' . intval($filters['type']);
+        }
+        $limit = VSSetting::s('business_admin_service_pagesize', 20);
+        if (!empty($filters['limit'])) {
+            $limit = $filters['limit'];
+        }
+
+        $paging = false;
+        if (isset($filters['paging'])) {
+            $paging = $filters['paging'];
+        }
+
+        if (!empty($conditions)) {
+            $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions);
+        }
+
+        // Sorting
+        // Default sort
+        $order = '';
+        if ($isSearch === false) {
+            // Default sorting
+            $order = ' ORDER BY ' . $this->_fieldPrefix . 'name ASC, ' . $this->_primaryKey . ' DESC';
+            if (!empty($filters['sort'])) {
+                $orderString = '';
+                foreach ($filters['sort'] as $field => $type) {
+                    if ($this->_entity->hasField($field)) {
+                        $orderString .= $this->_fieldPrefix . $field . ' ' . $type . ',';
+                    }
+                }
+
+                if (!empty($orderString)) {
+                    $order = ' ORDER BY ' . trim($orderString, ',');
+                }
+            }
+        }
+
+        $sql .= $order;
+        $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
+
+        $businesses = $this->parseEntities($data);
+
+        return $businesses;
+    }
+    public function loadByBusiness(VSBusinessEntity $business)
+    {
+        if ($business == null) {
+            throw new VSExeption(__METHOD__ . ' - Object is empty');
+        }
+        $sql = 'SELECT s.* FROM ' . $this->_tableName . ' s
+            LEFT JOIN ' . $this->_tableObject . ' o
+            ON s.' . $this->_primaryKey . ' = o.' . $this->_prefixObject . 'object_id' . '
+            WHERE o.' . $this->_prefixObject . 'object_type = ' . $this->doQuote('Service') . '
+            AND o.' . $this->_prefixObject . 'business_id = ' . $business->getId() . '
+            ORDER BY s.' . $this->_fieldPrefix . 'name DESC, s.' . $this->_primaryKey . ' DESC';
+
+        $data = $this->query($sql);
+
+        $services = $this->parseEntities($data);
+        $business->setServices($services);
+
+        return $services;
+    }
+    
+    
+}

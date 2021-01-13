@@ -113,10 +113,14 @@ class VSBusinessBackendController extends VSControllerBackend
     {
         $business   = $this->_checkRequestId();
         $categories = $this->modelCategory->getByModule($this->request->vs(0));
-
+        $serviceModel = VSModel::load($this->model, 'Service');
+        $services = $serviceModel->getAll(['type' => 1,'status' => 1]);
+        $products = $serviceModel->getAll(['type' => 2,'status' => 1]);
         $this->view->render('Business/form', array(
             'business'   => $business,
             'categories' => $categories,
+            'services' => $services,
+            'products' => $products,
         ));
     }
 
@@ -126,9 +130,13 @@ class VSBusinessBackendController extends VSControllerBackend
     public function add()
     {
         $categories = $this->modelCategory->getByModule($this->request->vs(0));
-
+        $serviceModel = VSModel::load($this->model, 'Service');
+        $services = $serviceModel->getAll(['type' => 1,'status' => 1]);
+        $products = $serviceModel->getAll(['type' => 2,'status' => 1]);
         $this->view->render('Business/form', array(
             'categories' => $categories,
+            'services' => $services,
+            'products' => $products,
         ));
     }
 
@@ -235,5 +243,127 @@ class VSBusinessBackendController extends VSControllerBackend
             VSAlert::setError($e->message());
             VSRedirect::to(VSRequest::vs(0));
         }
+    }
+    public function address()
+    {
+        $addressModel = VSModel::load($this->model, 'Address');
+        $items = $addressModel->getAll();
+        $this->view->render('Business/address',['items' => $items]);
+    }
+    public function editAddress()
+    {
+        $addressModel = VSModel::load($this->model, 'Address');
+        $address = $this->_checkRequestId($addressModel);
+        $items = $addressModel->getAll();
+        $this->view->render('Business/address',['items' => $items, 'address' => $address]);
+    }
+    public function postSaveAddress()
+    {
+        $data = $this->request->post();
+        $addressModel = VSModel::load($this->model, 'Address');
+        $addressModel->add($data);
+        VSRedirect::to('business/address');
+    }
+    public function deleteAddress()
+    {
+        $addressModel = VSModel::load($this->model, 'Address');
+        $this->delete($addressModel);
+    }
+    public function service()
+    {
+        $serviceModel = VSModel::load($this->model,'Service');
+        $services = $serviceModel->getAll(['type' => 1]);
+        $this->view->render('Business/service',['services' => $services, 'type'=>1]);
+    }
+    public function product()
+    {
+        $serviceModel = VSModel::load($this->model,'Service');
+        $services = $serviceModel->getAll(['type' => 2]);
+        $this->view->render('Business/service',['services' => $services, 'type'=>2]);
+    }
+    public function addService()
+    {
+        $this->view->render('Business/service.form',['type' => 1]);
+    }
+    public function addProduct()
+    {
+        $this->view->render('Business/service.form',['type' => 2]);
+    }
+    public function editService()
+    {
+        $serviceModel = VSModel::load($this->model, 'Service');
+        $service = $this->_checkRequestId($serviceModel);
+        if ($service->getType() == 2) {
+            VSRedirect::to('business/editproduct/'. $service->getId());
+        }
+        $this->view->render('Business/service.form',['type' => 1, 'item' => $service]);
+    }
+    public function editProduct()
+    {
+        $serviceModel = VSModel::load($this->model, 'Service');
+        $service = $this->_checkRequestId($serviceModel);
+        $this->view->render('Business/service.form',['type' => 2, 'item'=>$service]);
+    }
+    public function postSaveService()
+    {
+        $serviceModel = VSModel::load($this->model, 'Service');
+        $service = $this->_checkRequestId($serviceModel);
+        $data = $this->request->post();
+        if ($data['type'] == 1) {
+            $typeText = 'service';
+        }
+        else{
+            $typeText = 'product';
+        }
+        try {
+            if ($service == false) {
+                $serviceId = $serviceModel->add($data);
+                $service   = $serviceModel->getItem($serviceId);
+                    VSAlert::setSuccess(VSString::format(
+                        $this->lang->t('business_add_service_success', 'Thêm dịch vụ mới <b>%s (#%d)</b> thành công!'),
+                        $service->getName(), $service->getId()
+                    ));
+                
+            }
+            else {
+                $serviceModel->edit($service->getId(), $data);
+                VSAlert::setSuccess(VSString::format(
+                    $this->lang->t('business_edit_service_success', 'Sửa dịch vụ  <b>%s (#%d)</b> thành công!'),
+                    $service->getName(), $service->getId()
+                ));
+            }
+            VSRedirect::to('business/' . $typeText);
+        } catch (VSException $e) {
+            $errors[] = $e->message();
+        }
+        if (!empty($errors)) {
+            VSAlert::setError($errors);
+            $this->view->render('Business/service.form', ['item' => $serviceModel->parseInput($this->request->post()), 'type'=>$data['type']]);
+        }
+    }
+    public function deleteService()
+    {
+        $serviceModel = VSModel::load($this->model,'Service');
+        $this->delete($serviceModel);
+    }
+    public function postRemoveObject()
+    {
+        VSJson::process(function() {
+            $object     = $this->request->post('object');
+            $businessId = $this->request->post('businessId');
+            $objectId         = $this->request->post('objectId');
+
+            $this->model->removeObject($object, $objectId, $businessId);
+        });
+    }
+
+    public function postAddObject()
+    {
+        VSJson::process(function () {
+            $object     = $this->request->post('object');
+            $businessId = $this->request->post('businessId');
+            $objectId         = $this->request->post('objectId');
+            $this->model->addToObject($object, $objectId, [$businessId]);
+        });
     }
 }

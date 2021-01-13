@@ -33,7 +33,7 @@ class VSLabelInstall extends VSInstaller implements VSInstallerInterface
         $this->_setDescription('Chức năng tương tự như category nhưng tinh giản dữ liệu. Thường dành cho các hệ thống quản lý nội bộ.');
         $this->_setClass($this);
         $this->_setVersion('1.0.1'); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion('7.5'); // Compatible version of CMS
+        $this->_setCMSVersion('7.5.4'); // Compatible version of CMS
         // ->_setParentClass('SampleClass');
         parent::__construct();
     }

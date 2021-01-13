@@ -144,13 +144,13 @@ class VSBusinessModel extends VSModelBackend
     public function getItem($businessId = 0, $reload = false)
     {
         $business = parent::getItem($businessId);
-
         // Location
         if (VSModule::checkInstall('Location') && VSSetting::s('business_use_location', 0)) {
             $modelLocation = VSModel::load('Location');
             $modelLocation->loadByObject($business);
         }
-
+        $serviceModel = VSModel::load($this,'Service');
+        $serviceModel->loadByBusiness($business);
         return $business;
     }
 
@@ -194,7 +194,9 @@ class VSBusinessModel extends VSModelBackend
 
             parent::updateField($businessId, 'address', $location->getFullAddress());
         }
-
+        foreach ($data['services'] as  $value) {
+            $this->addToObject('Service', $value, [$businessId]);
+        }
         return $businessId;
     }
 
@@ -263,5 +265,13 @@ class VSBusinessModel extends VSModelBackend
         $businesses = $this->parseEntities($data);
 
         return $businesses;
+    }
+    public function removeObject($object = '', $objectId =0, $businessId)
+    {
+        $sql = "DELETE FROM " . $this->_tableObject . " WHERE " . $this->_prefixObject . 'object_type = ' . 
+                $this->doQuote($object) . " AND " . $this->_prefixObject . "object_id = " . $objectId . 
+                " AND " . $this->_prefixObject . "business_id = " . $businessId;
+        $this->query($sql);
+        return;
     }
 }

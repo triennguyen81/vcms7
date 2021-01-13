@@ -31,8 +31,8 @@ class VSBusinessInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Doanh nghiệp');
         $this->_setDescription('Module quản lý thông tin doanh nghiệp hoặc chi nhánh, văn phòng của một doanh nghiệp');
         $this->_setClass($this);
-        $this->_setVersion('1.0.3'); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion('7.5'); // Compatible version of CMS
+        $this->_setVersion('1.1.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion('7.5.4'); // Compatible version of CMS
         parent::__construct();
     }
 
@@ -82,6 +82,23 @@ class VSBusinessInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('businesses')
                 ->addColumn('lang')->setChar(5)->defaultValue('vi')->addComment('Mã ngôn ngữ')
                 ->addIndex('lang')
+        ->addVersion('1.1')
+            ->addTable('business_address')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('address')->setVarchar(255)->addComment('địa chỉ')
+                ->addOrder()->addStatus()
+                ->addIndex('address')->fulltext()
+        ->addVersion('1.1.1')
+            ->addTable('business_services')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('type')->setTinyInt(2)->addComment('Loại dv - sp')
+                ->addName('tên dv-sp',255)
+                ->addDescription('mô tả')
+                ->addColumn('year')->setInt(4)->addComment('Năm phát hành')
+                ->addColumn('market')->setTinyInt(1)->defaultValue('1')->addComment('Mục tiêu thị trường')
+                ->addColumn('customer')->setVarchar(255)->addComment('khách hang tiêu biểu')
+                ->addColumn('lang')->setChar(5)->defaultValue('vi')->addComment('Mã ngôn ngữ')
+                ->addOrder()->addStatus()
+                ->addIndex('name')->fulltext()
+            
         ;
 
         parent::_init();

@@ -24,7 +24,7 @@ class VSBusinessEntity extends VSEntity
     private $__attributeGroup = null;
 
     private $__location = null;
-
+    //private $__services = [];
     public function location() {
         return $this->__location;
     }
@@ -82,5 +82,10 @@ class VSBusinessEntity extends VSEntity
 
     public function __construct()
     {
+    }
+    public function hasService($serviceId = 0)
+    {
+        $services = $this->getServices();
+        return VSArray::hasKey($serviceId,$services);
     }
 }
