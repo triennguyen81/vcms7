@@ -24,8 +24,8 @@
                     </li>
                 </ul>
                 <div class="tab-content">
-                    {% include "business/form.tab.info.tpl" %}
-                    {% include "business/form.tab.service.tpl" %}
+                    {% include "Business/form.tab.info.tpl" %}
+                    {% include "Business/form.tab.service.tpl" %}
                 </div>
             </div>
             

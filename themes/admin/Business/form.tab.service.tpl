@@ -20,7 +20,6 @@ ul.check-list input{
             {% endfor %}
             </ul>
         </div>
-        
         <div class ="col-md-4">
             <strong style="margin-bottom:20px">{% lang business_product = " SP CNTT" %}</strong>
             <ul class="check-list">
