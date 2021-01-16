@@ -296,8 +296,9 @@ class VSArticlePublicModel extends VSModelPublic
     {
         $sql = 'SELECT a.* FROM ' . $this->_tableName . ' a
             LEFT JOIN ' . $this->_tableCategory . ' co
-            ON co.' . $this->_prefixCategory . 'object_id = a.' . $this->_primaryKey . '
-            WHERE co.' . $this->_prefixCategory . 'category_id = ' . $category->getId() . ' AND a.status > 0
+                ON co.' . $this->_prefixCategory . 'object_id = a.' . $this->_primaryKey . '
+            WHERE co.' . $this->_prefixCategory . 'category_id = ' . $category->getId() . '
+                AND a.'.$this->_fieldPrefix.'status > 0
             ORDER BY a.' . $this->_fieldPrefix . 'published_at DESC LIMIT 0,' . $limit;
         $data = $this->query($sql);
 
