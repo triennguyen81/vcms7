@@ -210,13 +210,10 @@ class VSBusinessPublicController extends VSControllerPublic
     }
     public function service()
     {
-        $id = $this->request->vs(2);
-        
-        $serviceModel = VSModel::load($this->model, 'Service', true);
-        $service = $serviceModel->getItem($id);
-        $this->model->loadByService($service);
-        $this->view->render('Business/service.detail',array(
-                            'service' => $service));
+        $modelService = VSModel::load($this->model,'Service', true);
+        $services = $modelService->getAll();
+        $this->view->render('Business/service',array(
+                            'services' => $services));
     }
     public function postSearchService()
     {
@@ -231,23 +228,11 @@ class VSBusinessPublicController extends VSControllerPublic
     {
         $params = VSArray::removeKeys($this->request->get(), ['vs', 'page']);
         $items = $this->model->searchService($params);
-        $modelAddress = VSModel::load($this->model, 'Address', true);
-        $address = $modelAddress->getAll(1);
         $modelService = VSModel::load($this->model,'Service', true);
         $services = $modelService->getAll();
-        $categories = [];
-        if (VSSetting::s('business_public_index_load_categories', 0)) {
-            $modelCategory = VSModel::load('Category');
-            $categories    = $modelCategory->getByModule('Business');
-            VSArray::shift($categories);
-        }
         $serArray = VSString::explode($this->request->get('services'),',');
-        //ddd($serArray);
-        $this->view->render('Business/index',array(
+        $this->view->render('Business/service',array(
                             'services' => $services,
-                            'searchService' => 1,
-                            'address' => $address,
-                            'categories' => $categories,
                             'items' => $items,
                             'serArray' =>$serArray,
         ));

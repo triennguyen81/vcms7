@@ -25,6 +25,7 @@
             {% endif %}
             </h3>
             <div class="pull-right">
+                <a class="btn btn-info" title="{% lang housing_import_excel = 'Nhập sản phẩm qua file Excel' %}" data-toggle="modal" data-target="#modal-import" href="#"><i class="fa fa-upload"></i> Import</a>
                 {% if type == 1 %}
                     <a href="{{ MODULE_URL }}addservice" class="btn btn-primary"><i class="fa fa-plus"></i> 
                     {% lang business_service_add = 'Thêm DV CNTT' %}
@@ -71,6 +72,7 @@
     </div><!-- .box-info -->
     </form>
 </div>
+{% include "Business/form.import.tpl" %}
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/modal.confirm.tpl' %}

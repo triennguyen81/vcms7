@@ -366,4 +366,77 @@ class VSBusinessBackendController extends VSControllerBackend
             $this->model->addToObject($object, $objectId, [$businessId]);
         });
     }
+    public function postImportService()
+    {
+        // Getting submit data
+        $file = $this->request->files('import_file');
+        $modelService = VSModel::load($this->model, 'Service');
+        try {
+            $excel = VSFileTypeSpreadsheet::read($file['tmp_name']);
+            $excel->setActiveSheetIndex(0);
+            $currentRow              = 0;
+            $processedRow            = 0;
+            foreach ($excel->getWorksheetIterator() as $worksheet) {
+                foreach ($worksheet->getRowIterator() as $row) {
+                    $currentRow++;
+                    // Ignore first row
+                    if ($currentRow === 1) {
+                        continue;
+                    }
+                    $cellIterator = $row->getCellIterator();
+                    $cellIterator->setIterateOnlyExistingCells(false); // Loop all cells, even if it is not set
+                    $currentCell = 1;
+                    $rowData = [];
+                    //$rowData['admin_id'] = $seller->getId();
+                    foreach ($cellIterator as $cell) {
+                        if ($currentCell == 1) {
+                            $rowData['name'] = trim($cell->getCalculatedValue());
+                        }
+                        if ($currentCell == 2) {
+                            $rowData['type'] = intval($cell->getCalculatedValue());
+                        }
+                        if ($currentCell == 3) {
+                            $rowData['year'] = intval($cell->getCalculatedValue());
+                        }
+                        if ($currentCell == 4) {
+                            $rowData['market'] = intval($cell->getCalculatedValue());
+                        }
+                        if ($currentCell == 5) {
+                            $rowData['description'] = trim($cell->getCalculatedValue());
+                        }
+                        if ($currentCell == 6) {
+                            $rowData['customer'] = trim($cell->getCalculatedValue());
+                            break;
+                        }
+                        $currentCell++;
+                        if ($currentCell > 6) {
+                            break;
+                        }
+                    }
+
+                    if (empty($rowData)) {
+                        break;
+                    }
+                    $modelService->add($rowData);
+
+                    $processedRow++;
+                }
+                // Just process first sheet
+                break;
+            }
+
+            $msg = $this->lang->t('business_import_success', 'Cập nhật dữ liệu thành công');
+            VSAlert::setSuccess($msg);
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
+        VSRedirect::to('business/service');
+    }
+    public function test()
+    {
+        $url = 'https://price-cmc-04.vndirect.com.vn/realtime/websocket';
+        $t = VSRequest::doGet($url,[],['transport' => VSRequest::TRANSPORT_SOCKET]);
+        ddd($t);
+    }
 }
