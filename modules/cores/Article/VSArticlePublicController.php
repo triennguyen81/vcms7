@@ -125,7 +125,7 @@ class VSArticlePublicController extends VSControllerPublic
                 'modules'       => [$moduleName],
                 'limit'         => $limit,
                 'load_category' => $loadCategory,
-                'sort'          => ['order' => 'DESC'],
+                'sort'          => ['order' => 'DESC', 'publised_at' => 'DESC'],
                 'paging'        => true,
             ]);
         }
