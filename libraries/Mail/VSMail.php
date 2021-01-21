@@ -58,7 +58,7 @@ class VSMail
     /**
      * @var array $_headers
      */
-    protected $_headers = array();
+    protected $_headers = [];
 
     /**
      * @var string $_parameters
@@ -68,7 +68,7 @@ class VSMail
     /**
      * @var array $_attachments
      */
-    protected $_attachments = array();
+    protected $_attachments = [];
 
     /**
      * @var string $_uid
@@ -365,7 +365,7 @@ class VSMail
      */
     public function assembleAttachmentHeaders()
     {
-        $head   = array();
+        $head   = [];
         $head[] = "MIME-Version: 1.0";
         $head[] = "Content-Type: multipart/mixed; boundary=\"{$this->_uid}\"";
 
@@ -379,7 +379,7 @@ class VSMail
      */
     public function assembleAttachmentBody()
     {
-        $body   = array();
+        $body   = [];
         $body[] = "This is a multi-part message in MIME format.";
         $body[] = "--{$this->_uid}";
         $body[] = "Content-type:text/html; charset=\"utf-8\"";
@@ -408,7 +408,7 @@ class VSMail
         $file = $attachment['file'];
         $data = $attachment['data'];
 
-        $head   = array();
+        $head   = [];
         $head[] = "Content-Type: application/octet-stream; name=\"{$file}\"";
         $head[] = "Content-Transfer-Encoding: base64";
         $head[] = "Content-Disposition: attachment; filename=\"{$file}\"";
@@ -680,7 +680,7 @@ class VSMail
     public function encodeUtf8Words($value)
     {
         $words   = explode(' ', $value);
-        $encoded = array();
+        $encoded = [];
         foreach ($words as $word) {
             $encoded[] = $this->encodeUtf8Word($word);
         }

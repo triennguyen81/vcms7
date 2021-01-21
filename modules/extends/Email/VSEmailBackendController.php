@@ -94,7 +94,7 @@ class VSEmailBackendController extends VSControllerBackend
                     $mail = VSMail::getInstance();
 
                     if (!empty($data['from_name'])) {
-                        $mail->setFromName($data['from_name']);
+                        // $mail->setFromName($data['from_name']);
                     }
 
                     $mail->setSubject($data['title']);
