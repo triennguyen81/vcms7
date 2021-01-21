@@ -178,7 +178,7 @@ class VSNewsletterModel extends VSModelBackend
      * Overwrite add method of parent.
      * @param  array $data - Data to add.
      */
-    public function add($data = [])
+    public function add($data = [], $options = [])
     {
         $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
 

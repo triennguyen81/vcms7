@@ -170,7 +170,7 @@ class VSEmailModel extends VSModelBackend
      * Overwrite add method of parent.
      * @param  array $data - Data to add.
      */
-    public function add($data = [])
+    public function add($data = [], $options = [])
     {
         $itemId = parent::add($data);
 
