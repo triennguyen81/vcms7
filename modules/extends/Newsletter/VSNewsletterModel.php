@@ -209,7 +209,7 @@ class VSNewsletterModel extends VSModelBackend
      * @param  array   $data   - Data to update.
      * @return boolean
      */
-    public function edit($itemId = 0, $data = [])
+    public function edit($itemId = 0, $data = [], $options = [])
     {
         $newsletter = parent::edit($itemId, $data);
 
