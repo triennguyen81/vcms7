@@ -198,6 +198,7 @@ class VSBusinessPublicController extends VSControllerPublic
         $address = [];
         $modelAddress = VSModel::load($this->model, 'Address', true);
         $address = $modelAddress->getAll(1);
+        //ddd($address);
         $this->view->setTitle($this->lang->t($moduleName . '_public_title', 'Doanh nghiệp'));
         $this->view->setTitleTag($this->lang->t($moduleName . '_public_title_tag', 'Doanh nghiệp'));
         $this->view->setMetaDescription($this->lang->t($moduleName . '_public_meta_description', 'Thông tin doanh nghiệp'));

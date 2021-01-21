@@ -28,13 +28,12 @@ class VSBusinessAddressModel extends VSModelBackend
     }
     public function getAll($getActive = false, $setActive = false)
     {
-        //$conditions[] = $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
+        $condition = [$this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode()];
         if ($getActive) {
-            $condition = [$this->_fieldPrefix . 'status' => 1];
+            $condition += [$this->_fieldPrefix . 'status' => 1];
         }
-
         $list = $this->get([], $condition,
-            'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC');
+            'ORDER BY ' . $this->_fieldPrefix . 'address ASC,' . $this->_primaryKey . ' DESC');
         $address = $this->parseEntities($list);
 
         return $address;
