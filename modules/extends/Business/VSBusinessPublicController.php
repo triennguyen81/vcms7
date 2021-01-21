@@ -249,7 +249,7 @@ class VSBusinessPublicController extends VSControllerPublic
         $data = VSArray::removeNull($this->request->post());
         $params = VSString::implode(',',$data['services']);
         
-        VSRedirect::to('business/filterservice?service=' . $params );
+        VSRedirect::to('business/filterservice?services=' . $params );
     }
     public function filterService()
     {

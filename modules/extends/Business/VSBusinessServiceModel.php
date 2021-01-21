@@ -58,7 +58,7 @@ class VSBusinessServiceModel extends VSModelBackend
             $conditions[] = $this->_primaryKey . ' NOT IN(' . VSString::implode(',', $filters['ignore_ids']) . ')';
         }
         if (!empty($filters['services'])) {
-            $conditions[] = $this->_primaryKey . ' NOT IN(' . $filters['ignore_ids'] . ')';
+            $conditions[] = $this->_fieldPrefix . 'group_id IN(' . $filters['services'] . ')';
         }
         if (!empty($filters['supplier_id'])) {
             $conditions[] = $this->_fieldPrefix .'supplier_id = ' . intval($filters['supplier_id']);
