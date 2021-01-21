@@ -386,9 +386,6 @@ class VSBusinessBackendController extends VSControllerBackend
                         if ($currentCell == 1) {
                             $name = trim($cell->getCalculatedValue());
                             $item = $this->model->getByName($name);
-                            if ($item == null) {
-                                break;
-                            }
                             $rowData['supplier_id'] = $item->getId(); 
                         }
                         if ($currentCell == 2) {
@@ -397,9 +394,6 @@ class VSBusinessBackendController extends VSControllerBackend
                         if ($currentCell == 3) {
                             $code = intval($cell->getCalculatedValue());
                             $item = $modelGroup->getByCode($code);
-                            if ($item == null) {
-                                break;
-                            }
                             $rowData['group_id'] = $item->getId();
                         }
                         if ($currentCell == 4) {
