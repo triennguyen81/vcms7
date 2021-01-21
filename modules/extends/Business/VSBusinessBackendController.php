@@ -425,7 +425,6 @@ class VSBusinessBackendController extends VSControllerBackend
                 // Just process first sheet
                 break;
             }
-
             $msg = $this->lang->t('business_import_success', 'Cập nhật dữ liệu thành công');
             VSAlert::setSuccess($msg);
         } catch (VSException $e) {
