@@ -50,9 +50,11 @@ class VSBusinessPublicController extends VSControllerPublic
                 $modelAttribute = VSModel::load('Attribute');
                 $modelAttribute->loadByObjects([$business->getId() => $business]);
             }
-
+            $serviceModel = VSModel::load($this->model,'Service',true);
+            $services = $serviceModel->getAll(['supplier_id' => $business->getId()]);
             $vars = array(
                 'business' => $business,
+                'services' => $services,
             );
 
             VSFileHandler::requestFeatured('Business', VSArray::keys($this->model->getItems()))
@@ -210,31 +212,62 @@ class VSBusinessPublicController extends VSControllerPublic
     }
     public function service()
     {
-        $modelService = VSModel::load($this->model,'Service', true);
+        
+        $modelService = VSModel::load($this->model,'ServiceGroup', true);
         $services = $modelService->getAll();
+        $this->view->setTitleTag($this->lang->t('business_service_page_title_tag', 'DV & SP CNTT'));
+        $this->view->addNav($this->lang->t('business_service_page_title_tag', 'DV & SP CNTT'));
         $this->view->render('Business/service',array(
-                            'services' => $services));
+                            'groups' => $services));
     }
     public function postSearchService()
     {
         $data = VSArray::removeNull($this->request->post());
-        $services = $data['services'];
-        $servicesStr = VSString::implode(',' , $services);
-        $data['services'] = $servicesStr;
-        $params = VSURL::serialize($data);
         VSRedirect::to('business/searchservice?' . VSURL::serialize($data));
     }
     public function searchService()
     {
         $params = VSArray::removeKeys($this->request->get(), ['vs', 'page']);
-        $items = $this->model->searchService($params);
+        $filters['search'] = $params['name'];
         $modelService = VSModel::load($this->model,'Service', true);
-        $services = $modelService->getAll();
-        $serArray = VSString::explode($this->request->get('services'),',');
+        $services = $modelService->getAll($filters);
+        foreach ($services as $key => $value) {
+            $business = $this->model->getItem($value->getSupplierId());
+            $services[$key]->setBusiness($business);
+        }
+        $modelGroup = VSModel::load($this->model,'ServiceGroup', true);
+        $groups = $modelGroup->getAll();
+        $this->view->setTitleTag($this->lang->t('business_service_page_title_tag', 'DV & SP CNTT'));
+        $this->view->addNav($this->lang->t('business_service_page_title_tag', 'DV & SP CNTT'));
         $this->view->render('Business/service',array(
                             'services' => $services,
-                            'items' => $items,
-                            'serArray' =>$serArray,
+                            'groups' => $groups,
         ));
+    }
+    public function postFilterService()
+    {
+        $data = VSArray::removeNull($this->request->post());
+        $params = VSString::implode(',',$data['services']);
+        
+        VSRedirect::to('business/filterservice?service=' . $params );
+    }
+    public function filterService()
+    {
+        $params = VSArray::removeKeys($this->request->get(), ['vs', 'page']);
+        $modelService = VSModel::load($this->model,'Service', true);
+        $services = $modelService->getAll($params);
+        foreach ($services as $key => $value) {
+            $business = $this->model->getItem($value->getSupplierId());
+            $services[$key]->setBusiness($business);
+        }
+        $modelGroup = VSModel::load($this->model,'ServiceGroup', true);
+        $groups = $modelGroup->getAll();
+        $this->view->setTitleTag($this->lang->t('business_service_page_title_tag', 'DV & SP CNTT'));
+        $this->view->addNav($this->lang->t('business_service_page_title_tag', 'DV & SP CNTT'));
+        $this->view->render('Business/service',array(
+                            'services' => $services,
+                            'groups' => $groups,
+        ));
+        
     }
 }

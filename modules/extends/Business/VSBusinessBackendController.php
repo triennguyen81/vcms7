@@ -1,4 +1,7 @@
 <?php
+
+use GPBMetadata\Google\Monitoring\V3\Group;
+
 /**
  * Class VSBusinessBackendController
  * @category Module
@@ -272,49 +275,39 @@ class VSBusinessBackendController extends VSControllerBackend
     public function service()
     {
         $serviceModel = VSModel::load($this->model,'Service');
-        $services = $serviceModel->getAll(['type' => 1]);
-        $this->view->render('Business/service',['services' => $services, 'type'=>1]);
+        $services = $serviceModel->getAll();
+        $items=[];
+        foreach ($services as $value) {
+            $supplier = $this->model->getItem($value->getSupplierId());
+            $value->setSupplier($supplier);
+            $items[] = $value;
+        }
+        $this->view->render('Business/service',['services' => $items]);
     }
-    public function product()
-    {
-        $serviceModel = VSModel::load($this->model,'Service');
-        $services = $serviceModel->getAll(['type' => 2]);
-        $this->view->render('Business/service',['services' => $services, 'type'=>2]);
-    }
+    
     public function addService()
     {
-        $this->view->render('Business/service.form',['type' => 1]);
+        $groupModel = VSModel::load($this->model,'ServiceGroup');
+        $groups = $groupModel->getAll();
+        $this->view->render('Business/service.form',['groups' => $groups]);
     }
-    public function addProduct()
-    {
-        $this->view->render('Business/service.form',['type' => 2]);
-    }
+    
     public function editService()
     {
         $serviceModel = VSModel::load($this->model, 'Service');
         $service = $this->_checkRequestId($serviceModel);
-        if ($service->getType() == 2) {
-            VSRedirect::to('business/editproduct/'. $service->getId());
-        }
-        $this->view->render('Business/service.form',['type' => 1, 'item' => $service]);
+        $groupModel = VSModel::load($this->model,'ServiceGroup');
+        $supplier = $this->model->getItem($service->getSupplierId());
+        $service->setSupplier($supplier);
+        $groups = $groupModel->getAll();
+        $this->view->render('Business/service.form',['item' => $service,'groups'=>$groups]);
     }
-    public function editProduct()
-    {
-        $serviceModel = VSModel::load($this->model, 'Service');
-        $service = $this->_checkRequestId($serviceModel);
-        $this->view->render('Business/service.form',['type' => 2, 'item'=>$service]);
-    }
+    
     public function postSaveService()
     {
         $serviceModel = VSModel::load($this->model, 'Service');
         $service = $this->_checkRequestId($serviceModel);
         $data = $this->request->post();
-        if ($data['type'] == 1) {
-            $typeText = 'service';
-        }
-        else{
-            $typeText = 'product';
-        }
         try {
             if ($service == false) {
                 $serviceId = $serviceModel->add($data);
@@ -332,7 +325,7 @@ class VSBusinessBackendController extends VSControllerBackend
                     $service->getName(), $service->getId()
                 ));
             }
-            VSRedirect::to('business/' . $typeText);
+            VSRedirect::to('business/service');
         } catch (VSException $e) {
             $errors[] = $e->message();
         }
@@ -371,6 +364,7 @@ class VSBusinessBackendController extends VSControllerBackend
         // Getting submit data
         $file = $this->request->files('import_file');
         $modelService = VSModel::load($this->model, 'Service');
+        $modelGroup = VSModel::load($this->model, 'ServiceGroup');
         try {
             $excel = VSFileTypeSpreadsheet::read($file['tmp_name']);
             $excel->setActiveSheetIndex(0);
@@ -390,26 +384,33 @@ class VSBusinessBackendController extends VSControllerBackend
                     //$rowData['admin_id'] = $seller->getId();
                     foreach ($cellIterator as $cell) {
                         if ($currentCell == 1) {
-                            $rowData['name'] = trim($cell->getCalculatedValue());
+                            $name = trim($cell->getCalculatedValue());
+                            $item = $this->model->getByName($name);
+                            $rowData['supplier_id'] = $item->getId(); 
                         }
                         if ($currentCell == 2) {
-                            $rowData['type'] = intval($cell->getCalculatedValue());
+                            $rowData['name'] = trim($cell->getCalculatedValue());
                         }
                         if ($currentCell == 3) {
-                            $rowData['year'] = intval($cell->getCalculatedValue());
+                            $code = intval($cell->getCalculatedValue());
+                            $item = $modelGroup->getByCode($code);
+                            $rowData['group_id'] = $item->getId();
                         }
                         if ($currentCell == 4) {
-                            $rowData['market'] = intval($cell->getCalculatedValue());
+                            $rowData['year'] = intval($cell->getCalculatedValue());
                         }
                         if ($currentCell == 5) {
-                            $rowData['description'] = trim($cell->getCalculatedValue());
+                            $rowData['market'] = intval($cell->getCalculatedValue());
                         }
                         if ($currentCell == 6) {
+                            $rowData['description'] = trim($cell->getCalculatedValue());
+                        }
+                        if ($currentCell == 7) {
                             $rowData['customer'] = trim($cell->getCalculatedValue());
                             break;
                         }
                         $currentCell++;
-                        if ($currentCell > 6) {
+                        if ($currentCell > 7) {
                             break;
                         }
                     }
@@ -433,10 +434,68 @@ class VSBusinessBackendController extends VSControllerBackend
 
         VSRedirect::to('business/service');
     }
-    public function test()
+    public function serviceGroup()
     {
-        $url = 'https://price-cmc-04.vndirect.com.vn/realtime/websocket';
-        $t = VSRequest::doGet($url,[],['transport' => VSRequest::TRANSPORT_SOCKET]);
-        ddd($t);
+        $groupModel = VSModel::load($this->model,'ServiceGroup');
+        $group = $groupModel->getAll();
+        $this->view->render('Business/service/group',array('items'=>$group));
+    }
+    public function postSaveServiceGroup()
+    {
+        $group = false;
+        $data = $this->request->post();
+        $groupModel = VSModel::load($this->model,'ServiceGroup');
+        $group = $this->_checkRequestId($groupModel);
+        try {
+            if ($group == false ) {
+                $id = $groupModel->add($data);
+                $group = $groupModel->getItem($id);
+                VSAlert::setSuccess(VSString::format(
+                    $this->lang->t('business_service_group_add_success', 'Thêm nhóm mới <b>%s (#%d)</b> thành công!'),
+                    $group->getName(), $group->getId()
+                ));
+            }
+            else {
+                $groupModel->edit($group->getId(),$data);
+                VSAlert::setSuccess(VSString::format(
+                    $this->lang->t('business_service_group_edit_success', 'câp nhât nhóm <b>%s (#%d)</b> thành công!'),
+                    $group->getName(), $group->getId()
+                ));
+            }
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+        }
+        VSRedirect::to('business/servicegroup');
+    }
+    public function deleteServiceGroup()
+    {
+        $groupModel = VSModel::load($this->model,'ServiceGroup');
+        $this->delete($groupModel);
+    }
+    public function editServiceGroup()
+    {
+        $groupModel = VSModel::load($this->model, 'ServiceGroup');
+        $group = $this->_checkRequestId($groupModel);
+        $items = $groupModel->getAll();
+        $this->view->render('Business/service/group',['items' => $items, 'group' => $group]);
+    }
+    public function suggest()
+    {
+        $keyword = $this->request->get('keyword');
+
+        if (strlen($keyword) < 3) {
+            return [];
+        }
+
+        $subjects     = $this->model->suggest($keyword, '', VSSetting::s('business_suggest_limit', 10));
+
+        foreach ($subjects as $subject) {
+            $result[] = [
+                'id'   => $subject->getId(),
+                'text' => $subject->getName(),
+            ];
+        }
+
+        VSJson::response($result);
     }
 }

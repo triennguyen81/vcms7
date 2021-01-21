@@ -31,7 +31,7 @@ class VSBusinessInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Doanh nghiệp');
         $this->_setDescription('Module quản lý thông tin doanh nghiệp hoặc chi nhánh, văn phòng của một doanh nghiệp');
         $this->_setClass($this);
-        $this->_setVersion('1.1.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.2'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5.4'); // Compatible version of CMS
         parent::__construct();
     }
@@ -85,11 +85,12 @@ class VSBusinessInstall extends VSInstaller implements VSInstallerInterface
         ->addVersion('1.1')
             ->addTable('business_address')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('address')->setVarchar(255)->addComment('địa chỉ')
+                ->addColumn('lang')->setChar(5)->defaultValue('vi')->addComment('Mã ngôn ngữ')
                 ->addOrder()->addStatus()
                 ->addIndex('address')->fulltext()
         ->addVersion('1.1.1')
             ->addTable('business_services')->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addColumn('type')->setTinyInt(2)->addComment('Loại dv - sp')
+                ->addColumn('group_id')->setTinyInt(11)->addComment('Loại dv - sp')
                 ->addName('tên dv-sp',255)
                 ->addDescription('mô tả')
                 ->addColumn('year')->setInt(4)->addComment('Năm phát hành')
@@ -98,7 +99,18 @@ class VSBusinessInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('lang')->setChar(5)->defaultValue('vi')->addComment('Mã ngôn ngữ')
                 ->addOrder()->addStatus()
                 ->addIndex('name')->fulltext()
-            
+        ->addVersion('1.2')
+            ->addTable('business_service_groups')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('type')->setTinyInt(2)->addComment('Loại dv - sp')
+                ->addColumn('code')->setTinyInt(2)->addComment('mã sp & dv')
+                ->addName('tên dv-sp',255)
+                ->addDescription('mô tả',255)
+                ->addColumn('lang')->setChar(5)->defaultValue('vi')->addComment('Mã ngôn ngữ')
+                ->addOrder()->addStatus()
+                ->addIndex('name')->fulltext()
+            ->addTable('business_services')
+                ->addColumn('supplier_id')->setInt(11)->unsigned()->addComment('nhà cung cấp')
+                ->addForeignKey('supplier_id','id','businesses')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
 
         parent::_init();

@@ -153,7 +153,6 @@ class VSBusinessModel extends VSModelBackend
         $serviceModel->loadByBusiness($business);
         return $business;
     }
-
     /**
      * Overwrite method of VSModelBackend::edit().
      * @param  integer $businessId
@@ -179,7 +178,7 @@ class VSBusinessModel extends VSModelBackend
      * Overwrite method of VSModelBackend::add().
      * @param  array $data
      */
-    public function add($data = [])
+    public function add($data = [], $option ='')
     {
         $language     = VSLanguageBackend::getInstance()->getContentLanguage();
         $data['lang'] = $language->getCode();
@@ -273,5 +272,30 @@ class VSBusinessModel extends VSModelBackend
                 " AND " . $this->_prefixObject . "business_id = " . $businessId;
         $this->query($sql);
         return;
+    }
+    public function suggest($keyword = '', $ignoreIds = '', $limit = 20)
+    {
+        $conditions = [];
+        $conditions[] = $this->_fieldPrefix . 'name LIKE ' . $this->doQuote('%' . $keyword . '%');
+        $conditions[] = $this->_fieldPrefix . 'status = 1';
+
+        if (!empty($ignoreIds)) {
+            $conditions[] = $this->_primaryKey . ' NOT IN(' . $ignoreIds . ')';
+        }
+
+        $sql = 'SELECT * FROM ' . $this->_tableName . ' WHERE ' . VSString::implode(' AND ', $conditions) . ' LIMIT 0,' . $limit;
+        $data = $this->query($sql);
+
+        return $this->parseEntities($data);
+    }
+    public function getByName($name = '')
+    {
+        $conditions = [];
+        $conditions[] = $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
+        $conditions[] = $this->_fieldPrefix . 'name = ' . $this->doQuote($name);
+        $sql = 'SELECT * FROM ' . $this->_tableName . ' WHERE ' . VSString::implode(' AND ', $conditions) . ' LIMIT 1';
+        $data = $this->query($sql);
+        $item = $this->parseEntity($data[0]);
+        return $item;
     }
 }

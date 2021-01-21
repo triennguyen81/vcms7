@@ -57,15 +57,18 @@ class VSBusinessServiceModel extends VSModelBackend
         if (!empty($filters['ignore_ids'])) {
             $conditions[] = $this->_primaryKey . ' NOT IN(' . VSString::implode(',', $filters['ignore_ids']) . ')';
         }
-        if (!empty($filters['type'])) {
-            $conditions[] = $this->_fieldPrefix . 'type= ' . intval($filters['type']);
+        if (!empty($filters['services'])) {
+            $conditions[] = $this->_primaryKey . ' NOT IN(' . $filters['ignore_ids'] . ')';
+        }
+        if (!empty($filters['supplier_id'])) {
+            $conditions[] = $this->_fieldPrefix .'supplier_id = ' . intval($filters['supplier_id']);
         }
         $limit = VSSetting::s('business_admin_service_pagesize', 20);
         if (!empty($filters['limit'])) {
             $limit = $filters['limit'];
         }
 
-        $paging = false;
+        $paging = true;
         if (isset($filters['paging'])) {
             $paging = $filters['paging'];
         }
@@ -76,7 +79,7 @@ class VSBusinessServiceModel extends VSModelBackend
 
         // Sorting
         // Default sort
-        $order = '';
+        $order = ' ORDER BY ' . $this->_fieldPrefix . 'name ASC, ' . $this->_primaryKey . ' DESC';
         if ($isSearch === false) {
             // Default sorting
             $order = ' ORDER BY ' . $this->_fieldPrefix . 'name ASC, ' . $this->_primaryKey . ' DESC';
@@ -98,8 +101,15 @@ class VSBusinessServiceModel extends VSModelBackend
         $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
 
         $businesses = $this->parseEntities($data);
-
-        return $businesses;
+        $services = [];
+        $model = VSModel::load('Business');
+        $modelGroup = VSModel::load($model,'ServiceGroup');
+        foreach ($businesses as $value) {
+            $group = $modelGroup->getItem($value->getGroupId());
+            $value->setGroup($group);
+            $services[] = $value;
+        }
+        return $services;
     }
     public function loadByBusiness(VSBusinessEntity $business)
     {
@@ -120,6 +130,9 @@ class VSBusinessServiceModel extends VSModelBackend
 
         return $services;
     }
-    
+    public function search($keyword = '', $col =[], $extra=[] )
+    {
+        
+    }
     
 }

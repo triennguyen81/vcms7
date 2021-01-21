@@ -22,12 +22,13 @@ class VSBusinessAddressModel extends VSModelBackend
     }
     public function add($data = [], $option = '')
     {
-        parent::add($data);
+        $language     = VSLanguageBackend::getInstance()->getContentLanguage();
+        $data['lang'] = $language->getCode();
+        return parent::add($data);
     }
     public function getAll($getActive = false, $setActive = false)
     {
-
-        $condition = [];
+        //$conditions[] = $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
         if ($getActive) {
             $condition = [$this->_fieldPrefix . 'status' => 1];
         }

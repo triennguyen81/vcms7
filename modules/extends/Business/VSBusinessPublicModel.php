@@ -77,8 +77,7 @@ class VSBusinessPublicModel extends VSModelPublic
             $modelLocation = VSModel::load('Location');
             $modelLocation->loadByObject($business);
         }
-        $serviceModel = VSModel::load($this,'Service',true);
-        $serviceModel->loadByBusiness($business);
+        
         return $business;
 
     }
