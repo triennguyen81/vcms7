@@ -45,7 +45,17 @@
                     <td><b>{{ row.getName }}</b></td>
                     <td>{{ row.getGroup.getName }}</td>
                     <td>{{ row.getYear }}</td>
-                    <td>{{ row.getMarket == 1 ? 'trong nước':'nước ngoài' }}</td>
+                    <td>
+                        {% if row.getMarket == 1 %}
+                            {% lang business_market_national = 'trong nước' %}
+                        {% endif %}
+                        {% if row.getMarket == 2 %}
+                            {% lang business_market_international = 'Nước ngoài' %}
+                        {% endif %}
+                        {% if row.getMarket == 3 %}
+                            {% lang business_market_worldwide = 'Toàn cầu' %}
+                        {% endif %}
+                    </td>
                     <td>{{ row.getSupplier.getName }}</td>
                     <td>{{ row.getDescription }}</td>
                     <td>{{ row.getCustomer }}</td>

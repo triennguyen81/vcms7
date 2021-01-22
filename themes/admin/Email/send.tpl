@@ -35,7 +35,7 @@
                 <div class="col-md-4">
                     {% include 'Email/send.form.tpl' %}
                 </div>
-                <div class="col-md-8">
+                 <div class="col-md-8">
                     <div class="nav-tabs-custom">
                         <ul class="nav nav-tabs">
                         {% if newsletterInstalled %}
@@ -58,7 +58,7 @@
                             </div>
                         </div>
                     </div>
-                </div>
+                </div>  
             </div>
         </div><!-- .box-body -->
         <div class="box-footer">
@@ -116,9 +116,7 @@ function sendMail() {
     $.post($url,$('#frm-send').serialize())
     .done(function(data){
         $('#send-result').html(data.html);
-
         $vsAdmin.unblockPage();
-
         $vsAdmin.post('{{ MODULE_URL }}select', {
             success: function($response) {
                 $('#list-selected').html($response.data);
@@ -134,6 +132,7 @@ function sendMail() {
     })
     .fail(function(jqXHR, textStatus) {
         notie.alert(3, "Request failed: " + textStatus,3 );
+        
         $vsAdmin.unblockPage();
     });
 }

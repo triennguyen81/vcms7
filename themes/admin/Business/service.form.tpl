@@ -76,8 +76,8 @@
 										</label>
 										<select name="market" id="market" class="form-control">
 											<option value="1" {{ item.getMarket == 1 ? 'selected' : '' }}>{% lang business_market_national = 'Trong nước' %}</option>
-											<option value="2" {{ item.getMarket == 2 ? 'selected' : '' }}>
-												{% lang business_market_international = 'Nước ngoài' %}</option>
+											<option value="2" {{ item.getMarket == 2 ? 'selected' : '' }}>{% lang business_market_international = 'Nước ngoài' %}</option>
+											<option value="3" {{ item.getMarket == 3 ? 'selected' : '' }}>{% lang business_market_worldwide = 'Toàn cầu' %}</option>
 										</select>
 									</div>
 								</div>
