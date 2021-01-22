@@ -348,11 +348,14 @@ class VSStockBackendController extends VSControllerBackend
             $domHTML = VSHTML::domLoad($rawData->body);
             $nodeTableContent = $domHTML->getElementById('tableContent');
             if(null === $nodeTableContent) {
-                throw new VSException(VSString::format(
-                    'There were an error while getting Table data for year <b>%d</b>',
-                    $year
+                VSAlert::setWarning(VSString::format(
+                    $this->lang->t('stock_crawl_report_data_empty', 'Mã <b>%s</b> không có dữ liệu.'),
+                    $code->getCode()
                 ));
+                
+                $this->__crawlNextCode($code,'importbusinessreport');
             }
+
 
             // ddd($year,str_replace(',','', $nodeTableContent->getChildren()[3]->getChildren()[9]->innerHTml()));
             // ddd(VSStock::getFinancialReportFields());
