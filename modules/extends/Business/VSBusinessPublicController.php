@@ -263,11 +263,13 @@ class VSBusinessPublicController extends VSControllerPublic
         }
         $modelGroup = VSModel::load($this->model,'ServiceGroup', true);
         $groups = $modelGroup->getAll();
+        $serArr = VSString::explode($params['services'],',');
         $this->view->setTitleTag($this->lang->t('business_service_page_title_tag', 'DV & SP CNTT'));
         $this->view->addNav($this->lang->t('business_service_page_title_tag', 'DV & SP CNTT'));
         $this->view->render('Business/service',array(
                             'services' => $services,
                             'groups' => $groups,
+                            'serArray' => $serArr,
         ));
         
     }
