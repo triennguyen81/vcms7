@@ -14,16 +14,16 @@ class VSStockQuarterReportModel extends VSModelBackend {
     protected $_primaryKey = 'stock_quarter_reports_id';
     protected $_fieldPrefix = 'stock_quarter_reports_';
 
-    // public function getFirstYear(VSStockCodeEntity $code) {
-    //     $sql = 'SELECT * FROM '.$this->_tableName.'
-    //         WHERE '.$this->_fieldPrefix.'code_id = '.$code->getId().'
-    //         ORDER BY '.$this->_fieldPrefix.'year ASC
-    //         LIMIT 0,1';
-    //     $data = $this->query($sql);
-    //     if(empty($data)) return null;
+    public function getFirstYear(VSStockCodeEntity $code) {
+        $sql = 'SELECT * FROM '.$this->_tableName.'
+            WHERE '.$this->_fieldPrefix.'code_id = '.$code->getId().'
+            ORDER BY '.$this->_fieldPrefix.'year ASC
+            LIMIT 0,1';
+        $data = $this->query($sql);
+        if(empty($data)) return null;
 
-    //     return $this->parseEntity(VSArray::first($data));
-    // }
+        return $this->parseEntity(VSArray::first($data));
+    }
 
     /**
      * Retrieve a report by year.
