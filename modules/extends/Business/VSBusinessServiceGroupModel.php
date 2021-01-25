@@ -26,14 +26,16 @@ class VSBusinessServiceGroupModel extends VSModelBackend
         $data['lang'] = $language->getCode();
         return parent::add($data);
     }
-    public function getAll($getActive = false)
+    public function getAll($filters=[])
     {
 
-        $condition[] = $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
-        if ($getActive) {
-            $condition = [$this->_fieldPrefix . 'status' => 1];
+        $condition = [$this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode()];
+        if (!empty($filters['status'])) {
+            $condition += [$this->_fieldPrefix . 'status' => $filters['status']];
         }
-
+        if (!empty($filters['type'])) {
+            $condition +=[$this->_fieldPrefix . 'type' => $filters['type']];
+        }
         $list = $this->get([], $condition,
             'ORDER BY ' . $this->_fieldPrefix . 'name ASC,' . $this->_primaryKey . ' DESC');
         $address = $this->parseEntities($list);

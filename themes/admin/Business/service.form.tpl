@@ -61,8 +61,9 @@
 							</div>
 							<div class="form-group">
 								<label for="supplier">{% lang business_service_supplier = 'Nhà cung cấp' %}
+								<small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small>
 								</label>
-								<select data-placeholder="{% lang business_supplier_lable = 'Nhập tên nhà cung cấp' %}" name="supplier_id" style="width: 100%;" class="select2 select-supplier">
+								<select required data-placeholder="{% lang business_supplier_lable = 'Nhập tên nhà cung cấp' %}" name="supplier_id" style="width: 100%;" class="select2 select-supplier">
                                     {% if item.getSupplier %}
                                         <option value="{{ item.getSupplier.getId }}">{{item.getSupplier.getName}}</option>
                                     {% endif %}

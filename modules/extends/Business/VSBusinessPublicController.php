@@ -215,7 +215,8 @@ class VSBusinessPublicController extends VSControllerPublic
     {
         
         $modelGroup = VSModel::load($this->model,'ServiceGroup', true);
-        $groups = $modelGroup->getAll();
+        $groupSer = $modelGroup->getAll(['type'=>1]);
+        $groupPro = $modelGroup->getAll(['type'=>2]);
         $modelService = VSModel::load($this->model,'Service', true);
         $services = $modelService->getByGroupType(1);
         $products = $modelService->getByGroupType(2);
@@ -227,7 +228,8 @@ class VSBusinessPublicController extends VSControllerPublic
             $services[$key]->setBusiness($business);
         }
         $this->view->render('Business/service',array(
-                            'groups' => $groups,
+                            'groupPro' => $groupPro,
+                            'groupSer' => $groupSer,
                             'services' => $services));
     }
     public function postSearchService()
@@ -246,12 +248,14 @@ class VSBusinessPublicController extends VSControllerPublic
             $services[$key]->setBusiness($business);
         }
         $modelGroup = VSModel::load($this->model,'ServiceGroup', true);
-        $groups = $modelGroup->getAll();
+        $groupSer = $modelGroup->getAll(['type'=>1]);
+        $groupPro = $modelGroup->getAll(['type'=>2]);
         $this->view->setTitleTag($this->lang->t('business_service_page_title_tag', 'DV & SP CNTT'));
         $this->view->addNav($this->lang->t('business_service_page_title_tag', 'DV & SP CNTT'));
         $this->view->render('Business/service',array(
                             'services' => $services,
-                            'groups' => $groups,
+                            'groupPro' => $groupPro,
+                            'groupSer' => $groupSer,
         ));
     }
     public function postFilterService()
@@ -271,13 +275,15 @@ class VSBusinessPublicController extends VSControllerPublic
             $services[$key]->setBusiness($business);
         }
         $modelGroup = VSModel::load($this->model,'ServiceGroup', true);
-        $groups = $modelGroup->getAll();
+        $groupSer = $modelGroup->getAll(['type'=>1]);
+        $groupPro = $modelGroup->getAll(['type'=>2]);
         $serArr = VSString::explode($params['services'],',');
         $this->view->setTitleTag($this->lang->t('business_service_page_title_tag', 'DV & SP CNTT'));
         $this->view->addNav($this->lang->t('business_service_page_title_tag', 'DV & SP CNTT'));
         $this->view->render('Business/service',array(
                             'services' => $services,
-                            'groups' => $groups,
+                            'groupPro' => $groupPro,
+                            'groupSer' => $groupSer,
                             'serArray' => $serArr,
         ));
         
