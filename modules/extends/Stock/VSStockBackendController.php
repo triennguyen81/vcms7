@@ -346,7 +346,7 @@ class VSStockBackendController extends VSControllerBackend
                     $code->getCode()
                 ));
 
-                $this->__crawlNextCode($code,'importbusinessreport');
+                $this->__crawlNextCode($code,'importbusinessquarterreport');
             }
 
             if(empty($inputYear)) {
@@ -380,7 +380,7 @@ class VSStockBackendController extends VSControllerBackend
                     $code->getCode()
                 ));
 
-                $this->__crawlNextCode($code,'importbusinessreport');
+                $this->__crawlNextCode($code,'importbusinessquarterreport');
             }
 
             // ddd($year,str_replace(',','', $nodeTableContent->getChildren()[3]->getChildren()[9]->innerHTml()));
@@ -440,7 +440,7 @@ class VSStockBackendController extends VSControllerBackend
                 ));
             }
 
-            $toLocation = 'importbusinessreport/';
+            $toLocation = 'importbusinessquarterreport/';
             if($year < $maxCrawlYear) {
                 VSAlert::setInfo(VSString::format(
                     $this->lang->t('stock_crawl_annual_report_info', 'Vui lòng chờ giây lát! Hệ thống sẽ <b>tiếp tục quét cho năm %d</b>'),
