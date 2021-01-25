@@ -41,6 +41,83 @@ class VSStock
         return $code;
     }
 
+    public static function getCashFlowReportFields() {
+        return [
+            // OPERATING ACTIVITIES
+            'operating_activities',
+            'operating_profit', // Lợi nhuận/(lỗ) kế toán trước thuế
+            'adjustment',
+            'operating_depreciation', // Khấu hao tài sản cố định ("TSCĐ") và bất động sản đầu tư
+            'operating_provision', // Các khoản dự phòngCác khoản dự phòng
+            'operating_linked_investing', // Lãi/lỗ  đầu tư vào công ty liên kết
+            'operating_foreign_exchange', // (Lãi)/lỗ chênh lệch tỷ giá hối đoái do đánh giá lại các khoản mục tiền tệ có gốc ngoại tệ
+            'operating_investing', // (Lãi)/lỗ từ hoạt động đầu tư
+            'operating_interest_expense', // Chi phí lãi vay
+            'operating_other_adjustment', // Các khoản điều chỉnh khác
+            'operating_income_interest', // Thu nhập từ lãi tiền gửi
+            'operating_distribution', // Phân bổ lợi thế thương mại
+            'operating_asset_liquidation', // Lãi/lỗ thanh lý tài sản cố định
+            'operating_profit_before_change', // Lợi nhuận/(lỗ) từ hoạt động kinh doanh trước những thay đổi vốn lưu động
+            'operating_receivable', // (Tăng)/giảm các khoản phải thu
+            'operating_trading_security', // (Tăng)/giảm chứng khoán kinh doanh
+            'operating_inventory', // (Tăng)/giảm hàng tồn kho
+            'operating_payable', // Tăng/(giảm) các khoản phải trả [không kể lãi vay phải trả, thuế TNDN phải nộp]
+            'operating_prepaid_expense', // (Tăng)/giảm chi phí trả trước
+            // 'operating_trading_security', // Not found on cafef
+            'operating_interest_paid', // Tiền lãi vay đã trả
+            'operating_bit_paid', // Thuế TNDN đã nộp
+            'operating_activity_receipt', // Tiền thu khác từ hoạt động kinh doanh
+            'operating_activity_payment', // Tiền chi khác từ hoạt động kinh doanh
+            'operating_other_st_assets', // Tăng tài sản ngắn hạn khác
+            'operating_dif_foreign_exchange', // Chênh lệch tỷ giá trong giai đoạn đầu tư
+            'operating_cashflow', // Lưu chuyển tiền thuần từ hoạt động kinh doanh
+            // INVESTMENT
+            'invest_cashflow', // LƯU CHUYỂN TIỀN TỪ HOẠT ĐỘNG ĐẦU TƯ
+            'invest_purchase_fixed_lt_assets', // Tiền chi để mua sắm, xây dựng TSCĐ và các tài sản dài hạn khác
+            'invest_disposal_fixed_lt_assets', // Tiền thu từ thanh lý, nhượng bán TSCĐ và tài sản dài hạn khác
+            'invest_loan_granted', // Tiền chi cho vay, mua các công cụ nợ của đơn vị khác
+            'invest_loan_collection', // Tiền thu hồi cho vay, bán lại các công cụ nợ của đơn vị khác
+            'invest_investment', // Tiền chi đầu tư góp vốn vào đơn vị khác
+            'invest_divestment', // Tiền thu hồi đầu tư góp vốn vào đơn vị khác
+            'invest_receive_divindend', // Tiền thu lãi cho vay, cổ tức và lợi nhuận được chia
+            'invest_building_facility', // Tiền đầu tư xây dựng nhà xưởng
+            'invest_minor_shareholder_increased', // Tăng lợi ích cổ đông thiểu số khi hợp nhất công ty con
+            'invest_minor_shareholder_deducted', // Loại trừ lợi ích của cổ đông thiểu số khi thanh lý công ty con
+            'invest_subsidiaries_cash', // Tiền mặt tại công ty con mua trong năm
+            'invest_subsidiaries_receive', // Tiền thu do nhượng bán các khoản đầu tư vào công ty con
+            'invest_st_payment', // Tiền chi gửi ngắn hạn
+            'invest_st_receipt', // Tiền thu lãi từ gửi ngắn hạn
+            'invest_assets_others', // Tiền chi mua tài sản khác
+            'invest_bank_decreased', // Giảm tiền gửi ngân hàng có kỳ hạn
+            'invest_subsidiaries_buy_stock', // Tiền chi để mua thêm cổ phần của công ty con
+            'invest_lt_fund_receipt', // Tiền thu từ các khoản ký gửi, ký quỹ dài hạn 
+            'invest_st_bank', // Tiền gửi ngắn hạn
+            'invest_st_bank_withdraw', // Rút tiền gửi ngắn hạn
+            'invest_project_funding_income', // Tiền thu từ chuyển quyền góp vốn vào dự án
+            'invest_net_cashflow', // Lưu chuyển tiền thuần từ hoạt động đầu tư
+            // FINANCING ACTIVITIES
+            'finance_cashflow_title',
+            'finance_share_issuance_receipt', // Tiền thu từ phát hành cổ phiếu, nhận vốn góp của chủ sở hữu
+            'finance_share_return', // Tiền chi trả vốn góp cho các chủ sở hữu, mua lại cổ phiếu đã phát hành
+            'finance_funding_venture', // Tiền thu từ nhận góp vốn liên doanh
+            'finance_loan_receivable', // Tiền vay ngắn hạn, dài hạn nhận được
+            'finance_borrowing_repayment', // Tiền chi trả nợ gốc vay
+            'finance_principal_repayment', // Tiền chi trả nợ gốc thuê tài chính
+            'finance_st_invest_payment', // Tiền chi cho đầu tư ngắn hạn
+            'finance_dividend_paid', // Tiền cổ tức, lợi nhuận đã trả cho chủ sở hữu
+            'finance_major_shareholder_paid', // Cổ tức, lợi nhuận đã trả cho cổ đông thiểu số
+            'finance_major_shareholder_receive', // Nhận vốn góp của cổ đông thiểu số
+            'finance_undistributed_paid', // Chi khác từ lợi nhuận chưa phân phối 
+            'finance_receive_bank_interest', // Tiền thu từ lãi tiền gửi
+            'finance_cashflow', // Lưu chuyển tiền thuần từ hoạt động tài chính
+            'net_cashflow', // Lưu chuyển tiền thuần trong [kỳ/năm]
+            'beginning_cash_equivalent', // Tiền và tương đương tiền đầu [kỳ/năm]
+            'foreign_exchange_effect', // Ảnh hưởng của thay đổi tỷ giá hối đoái quy đổi ngoại tệ 
+            'foreign_exchange_dif', // Chênh lệch tỷ giá chuyển đối báo cáo tài chính
+            'end_cash_equivalent', // Tiền và tương đương tiền cuối [kỳ/năm]
+        ];
+    }
+
     public static function getBusinessReportFieldsAfter2014() {
         return [
             // INCOME STATEMENT

@@ -22,6 +22,10 @@ class VSStockCodeModel extends VSModelBackend {
         $this->_entity = VSEntity::load($this);
     }
 
+    public function getFirst() {
+        return $this->getNextId(0);
+    }
+
     public function getNextId($currentId = 0) {
         $data = $this->next($currentId);
 
