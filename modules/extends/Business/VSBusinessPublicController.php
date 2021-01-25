@@ -214,12 +214,21 @@ class VSBusinessPublicController extends VSControllerPublic
     public function service()
     {
         
-        $modelService = VSModel::load($this->model,'ServiceGroup', true);
-        $services = $modelService->getAll();
+        $modelGroup = VSModel::load($this->model,'ServiceGroup', true);
+        $groups = $modelGroup->getAll();
+        $modelService = VSModel::load($this->model,'Service', true);
+        $services = $modelService->getByGroupType(1);
+        $products = $modelService->getByGroupType(2);
         $this->view->setTitleTag($this->lang->t('business_service_page_title_tag', 'DV & SP CNTT'));
         $this->view->addNav($this->lang->t('business_service_page_title_tag', 'DV & SP CNTT'));
+        $services += $products;
+        foreach ($services as $key => $value) {
+            $business = $this->model->getItem($value->getSupplierId());
+            $services[$key]->setBusiness($business);
+        }
         $this->view->render('Business/service',array(
-                            'groups' => $services));
+                            'groups' => $groups,
+                            'services' => $services));
     }
     public function postSearchService()
     {

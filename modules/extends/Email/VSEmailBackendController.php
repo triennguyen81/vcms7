@@ -549,7 +549,7 @@ class VSEmailBackendController extends VSControllerBackend
 
                 $taskModel->start();
 
-                if ($task !== false) {
+                if ($task !== null) {
                     $taskModel->edit($task->getId(), $data);
 
                     VSAlert::setSuccess(VSString::format(

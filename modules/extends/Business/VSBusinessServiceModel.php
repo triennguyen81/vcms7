@@ -17,6 +17,8 @@ class VSBusinessServiceModel extends VSModelBackend
 
     protected $_tableObject  = TABLE_PREFIX . 'businesses_objects';
     protected $_prefixObject = 'businesses_objects_';
+    protected $_tableGroup  = TABLE_PREFIX . 'business_service_groups';
+    protected $_prefixGroup = 'business_service_groups_';
     //protected $_businessId   = 'business_id';
     public function __construct()
     {
@@ -63,6 +65,7 @@ class VSBusinessServiceModel extends VSModelBackend
         if (!empty($filters['supplier_id'])) {
             $conditions[] = $this->_fieldPrefix .'supplier_id = ' . intval($filters['supplier_id']);
         }
+        
         $limit = VSSetting::s('business_admin_service_pagesize', 20);
         if (!empty($filters['limit'])) {
             $limit = $filters['limit'];
@@ -130,9 +133,28 @@ class VSBusinessServiceModel extends VSModelBackend
 
         return $services;
     }
-    public function search($keyword = '', $col =[], $extra=[] )
+    public function getByGroupType($type = 1)
     {
-        
+        $sql = 'select s.* from ' . $this->_tableName . ' s inner join ' . $this->_tableGroup . ' g on s.' . 
+                $this->_fieldPrefix . 'group_id = g.' . $this->_prefixGroup . 'id where g.' . $this->_prefixGroup . 'type = ' . $type . ' order by s.' . $this->_fieldPrefix . 'name asc';
+        $limit = VSSetting::s('business_service_public_pagesize', 10);
+        if (!empty($filters['limit'])) {
+            $limit = $filters['limit'];
+        }
+        $paging = true;
+        if (isset($filters['paging'])) {
+            $paging = $filters['paging'];
+        }
+        $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
+
+        $services = $this->parseEntities($data);
+        $model = VSModel::load('Business');
+        $modelGroup = VSModel::load($model,'ServiceGroup');
+        foreach ($services as $key => $value) {
+            $group = $modelGroup->getItem($value->getGroupId());
+            $services[$key]->setGroup($group);
+        }
+        return $services;
     }
     
 }
