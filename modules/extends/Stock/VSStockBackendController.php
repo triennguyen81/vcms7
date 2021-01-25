@@ -337,7 +337,7 @@ class VSStockBackendController extends VSControllerBackend
         $maxCrawlYear = VSDateTime::create()->format('Y') - 1;
         
         try {
-            $this->__getCrawlingCode($inputId);
+            $code = $this->__getCrawlingCode($inputId);
 
             // If code is bank, just ignore and crawl next code
             if(!$code->isNormal()) {
