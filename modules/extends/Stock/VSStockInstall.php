@@ -583,135 +583,271 @@ class VSStockInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('year')->setSmallInt()->unsigned()->addComment('Năm')
                 // ASSETS
                 // ->addColumn('assets')
-                ->addColumn('assets_cash') // Tiền mặt, vàng bạc, đá quý
-                ->addColumn('assets_state_bank_balance') // Cam kết cho vay chưa giải ngân
-                ->addColumn('assets_credit_payment') // Tiền gửi tại các TCTD khác 
-                ->addColumn('assets_credit_placement_loan') // Tiền gửi và cho vay các tổ chức tín dụng khác
-                ->addColumn('assets_credit_placement') // Tiền gửi tại các TCTD khác 
-                ->addColumn('assets_credit_loan') // Cho vay các TCTD khác
-                ->addColumn('assets_credit_provision') // Dự phòng rủi ro tiền gửi và cho vay các TCTD khác
-                ->addColumn('assets_customer_total') // Cho vay khách hàng
-                ->addColumn('assets_customer') // Cho vay khách hàng, fucking same name
-                // ->addColumn('assets_customer_group') // Cơ cấu nợ theo nhóm
-                ->addColumn('assets_customer_group_above_standard') // Nợ đủ tiêu chuẩn
-                ->addColumn('assets_customer_group_attention') // Nợ cần chú ý
-                ->addColumn('assets_customer_group_below_standard') // Nợ dưới tiêu chuẩn
-                ->addColumn('assets_customer_group_doubt') // Nợ nghi ngờ
-                ->addColumn('assets_customer_group_lostable') // Nợ có khả năng mất vốn
-                // ->addColumn('assets_customer_period') // Cơ cấu nợ theo kỳ hạn
-                ->addColumn('assets_customer_period_shorterm') // Ngắn hạn
-                ->addColumn('assets_customer_period_midterm') // Trung hạn
-                ->addColumn('assets_customer_period_longterm') // Dài hạn
-                ->addColumn('assets_customer_provision') // Dự phòng rủi ro cho vay khách hàng
-                ->addColumn('assets_trading_sec_total') // Chứng khoán kinh doanh
-                ->addColumn('assets_trading_sec') // Chứng khoán kinh doanh 
-                ->addColumn('assets_trading_sec_provision') // Dự phòng giảm giá chứng khoán kinh doanh
-                ->addColumn('assets_investment_sec') // Chứng khoán đầu tư
-                ->addColumn('assets_investment_sec_sale') // Chứng khoán đầu tư sẵn sàng để bán
-                ->addColumn('assets_investment_sec_held') // Chứng khoán đầu tư giữ đến ngày đáo hạn
-                ->addColumn('assets_investment_sec_provision') // Dự phòng giảm giá chứng khoán đầu tư
-                ->addColumn('assets_financial_instrument') // Các công cụ tài chính phái sinh và các tài sản tài chính khác
-                ->addColumn('assets_lt_investment') // Góp vốn, đầu tư dài hạn
-                ->addColumn('assets_lt_investment_associate') // Đầu tư vào công ty liên kết
-                ->addColumn('assets_lt_investment_other') // Đầu tư dài hạn khác
-                ->addColumn('assets_lt_investment_provision') // Dự phòng giảm giá đầu tư dài hạn
-                ->addColumn('assets_lt_investment_joint_venture') // Góp vốn liên doanh
-                ->addColumn('assets_fixed') // Tài sản cố định
-                ->addColumn('assets_fixed_tangible') // Tài sản cố định hữu hình
-                ->addColumn('assets_fixed_tangible_cost') // Nguyên giá 
-                ->addColumn('assets_fixed_tangible_depreciation') // Giá trị hao mòn lũy kế
-                ->addColumn('assets_fixed_flease') // Tài sản cố định thuê tài chính
-                ->addColumn('assets_fixed_flease_cost') // Nguyên giá     
-                ->addColumn('assets_fixed_flease_depreciation') // Giá trị hao mòn lũy kế
-                ->addColumn('assets_fixed_intangible') // Tài sản cố định vô hình
-                ->addColumn('assets_fixed_intangible_cost') // Nguyên giá 
-                ->addColumn('assets_fixed_intangible_depreciation') // Giá trị hao mòn lũy kế
-                ->addColumn('assets_fixed_inprogress_building') // XDCB dở dang và mua sắm TSCĐ
-                ->addColumn('assets_property') // Bất động sản đầu tư
-                ->addColumn('assets_property_cost') // Nguyên giá     
-                ->addColumn('assets_property_depreciation') // Giá trị hao mòn lũy kế
-                ->addColumn('assets_other') // Tài sản Có khác
-                ->addColumn('assets_total') // TỔNG TÀI SẢN CÓ
-                // ->addColumn('resource') // NGUỒN VỐN
-                ->addColumn('liability_gov_borrowing') // Các khoản nợ Chính phủ và Ngân hàng Nhà nước Việt Nam
-                ->addColumn('liability_gov_deposit') // Tiền gửi của KBNN
-                ->addColumn('liability_gov_borrowing_statebank') // Vay NHNN
-                ->addColumn('liability_credit') // Tiền gửi và vay các tổ chức tín dụng khác
-                ->addColumn('liability_credit_placement') // Tiền gửi của các TCTD khác
-                ->addColumn('liability_credit_borrowing') // Vay các TCTD khác
-                ->addColumn('liability_customer_deposit') // Tiền gửi của khách hàng
-                ->addColumn('liability_financial_liability') // Các công cụ tài chính phái sinh và các khoản nợ tài chính khác
-                ->addColumn('liability_capital') // Vốn tài trợ, ủy thác đầu tư, cho vay TCTD chịu rủi ro
-                ->addColumn('liability_paper_issue') // Phát hành giấy tờ có giá
-                ->addColumn('liability_paper_issue_tax') // Thuể TNDN
-                ->addColumn('liability_other') // Các khoản nợ khác
-                ->addColumn('liability_other_fee') // Các khoản lãi, phí phải trả 
-                ->addColumn('liability_other_payment') // Các khoản phải trả và công nợ khác
-                ->addColumn('liability_other_provision') // Dự phòng rủi ro khác
-                ->addColumn('liability_other_tax') // Dự phòng rủi ro khác 
-                ->addColumn('liability_other_tax_deferred') // Thuế TNDN hoãn lại phải trả
-                ->addColumn('liability_other_total') // TỔNG NỢ PHẢI TRẢ
-                ->addColumn('equity') // VỐN CHỦ SỞ HỮU
-                ->addColumn('equity_capital') // Vốn của TCTD
-                ->addColumn('equity_charter_capital') // Vốn điều lệ
-                ->addColumn('equity_investment_construction') // Vốn đầu tư XDCB
-                ->addColumn('equity_share_premium') // Thặng dư vốn cổ phần
-                ->addColumn('equity_share_treasury') // Cổ phiếu quỹ
-                ->addColumn('equity_share_preference') // Cổ phiếu ưu đãi 
-                ->addColumn('equity_capital_other') // Vốn khác
-                ->addColumn('equity_credit_fund') // Quỹ của TCTD
-                ->addColumn('equity_credit_fund_reserve') // Các quỹ dự trữ
-                ->addColumn('equity_undistributed_earning') // Lợi nhuận chưa phân phối/(Lỗ lũy kế)
-                ->addColumn('equity_period_profit') // Lợi nhuận năm nay
-                ->addColumn('equity_exchange_diff') // Chênh lệch tỷ giá hối đoái 
-                ->addColumn('equity_major_shareholder_benefit') // Lợi ích của cổ đông thiểu số
-                ->addColumn('equity_total') // TỔNG VỐN
-                // ->addColumn('memorial') // Các khoản mục ghi nhớ
-                ->addColumn('memorial_credit_letter_immediate') // Thư tin dụng trả ngay
-                ->addColumn('memorial_credit_letter_deffered') // Thư tín dụng trả chậm
-                ->addColumn('memorial_guarantee_payment') // Bảo lãnh thanh toán
-                ->addColumn('memorial_guarantee_borrowing') // Bảo lãnh vốn vay
-                ->addColumn('memorial_guarantee_other') // Bảo lãnh khác
-                ->addColumn('memorial_undisbursed_loan') // Cam kết cho vay chưa giải ngân
-                ->addColumn('net_interest_income') // Thu nhập lãi ròng
-                ->addColumn('net_similar_income') // Thu nhập lãi và các khoản thu nhập tương tự
-                ->addColumn('net_similar_expense') // Chi phí lãi và các chi phí tương tự
-                ->addColumn('service') // Lãi/(lỗ) ròng từ hoạt động dịch vụ
-                ->addColumn('service_income') // Thu nhập từ hoạt động dịch vụ 
-                ->addColumn('service_expense') // Chi phí hoạt động dịch vụ
-                ->addColumn('foreign_currency') // Lãi/ (lỗ) ròng từ hoạt động kinh doanh ngoại hối và vàng
-                ->addColumn('trading_security') // Lãi/(lỗ) thuần từ mua bán chứng khoán kinh doanh
-                ->addColumn('investment_security') // Lãi/(lỗ) thuần từ mua bán chứng khoán đầu tư
-                ->addColumn('other_activity') // Lãi/(lỗ) thuần từ hoạt động khác
-                ->addColumn('other_activity_income') // Thu nhập hoạt động khác 
-                ->addColumn('other_activity_expense') // Chi phí hoạt động khác
-                ->addColumn('investment_income') // Thu nhập từ góp vốn, mua cổ phần
-                ->addColumn('total_income') // Tổng thu nhập kinh doanh
-                ->addColumn('associated_income') // Lãi/lỗ công ty liên kết, liên doanh
-                ->addColumn('activity_expense') // Chi phí hoạt động
-                ->addColumn('activity_expense_employee') // Chi phí nhân viên
-                ->addColumn('activity_expense_depreciation') // Chi phí khấu hao
-                ->addColumn('activity_expense_other') // Chi phí hoạt động khác
-                ->addColumn('profit_before_provision') // Lợi nhuận ròng từ hoạt động kinh doanh trước chi phí dự phòng rủi ro tín dụng
-                ->addColumn('profit_before_provision_expense') // Chi phí dự phòng
-                ->addColumn('profit_before_provision_credit') // Chi phí dự phòng rủi ro tín dụng
-                ->addColumn('profit_before_provision_structure') // Các khoản xử lý theo đề tài cấu trúc Ngân hàng
-                ->addColumn('profit_before_provision_commitment') // Dự phòng chung cho các khoản cam kết và nợ tiềm tàng
-                ->addColumn('profit_before_provision_security') // Dự phòng giảm giá chứng khoán
-                ->addColumn('profit_before_provision_loan') // Thu hồi nợ đã xử lý bằng nguồn dự phòng
-                ->addColumn('accounting_profit') // Tổng lợi nhuận kế toán
-                ->addColumn('accounting_profit_doubtful_debt') // Thu nhập từ các khoản nợ khó đòi
-                ->addColumn('accounting_profit_associate') // Lợi nhuận được hưởng từ các công ty liên kết và liên doanh
-                ->addColumn('profit_before_tax') // Tổng lợi nhuận trước thuế
-                ->addColumn('profit_before_tax_expense') // Chi phí thuế TNDN
-                ->addColumn('profit_before_tax_expense_current') // Chi phí thuế TNDN hiện hành
-                ->addColumn('profit_before_tax_expense_deffered') // Chi phí thuế TNDN hoãn lại
-                ->addColumn('profit_after_tax') // Lợi nhuận/(lỗ) sau thuế
-                ->addColumn('profit_after_tax_major_shareholder') // Lợi ích cổ đông thiểu số
-                ->addColumn('profit_after_tax_holding') // Lợi nhuận sau thuế của cổ đông công ty mẹ
-                ->addColumn('profit_after_tax_holding_share') // Lãi cơ bản trên cổ phiếu
-                ->addColumn('profit_after_tax_holding_decline') // Lãi suy giảm trên cổ phiếu
+                ->addColumn('assets_cash')->setBigInt() // Tiền mặt, vàng bạc, đá quý
+                ->addColumn('assets_state_bank_balance')->setBigInt() // Cam kết cho vay chưa giải ngân
+                ->addColumn('assets_credit_payment')->setBigInt() // Tiền gửi tại các TCTD khác 
+                ->addColumn('assets_credit_placement_loan')->setBigInt() // Tiền gửi và cho vay các tổ chức tín dụng khác
+                ->addColumn('assets_credit_placement')->setBigInt() // Tiền gửi tại các TCTD khác 
+                ->addColumn('assets_credit_loan')->setBigInt() // Cho vay các TCTD khác
+                ->addColumn('assets_credit_provision')->setBigInt() // Dự phòng rủi ro tiền gửi và cho vay các TCTD khác
+                ->addColumn('assets_customer_total')->setBigInt() // Cho vay khách hàng
+                ->addColumn('assets_customer')->setBigInt() // Cho vay khách hàng, fucking same name
+                // ->addColumn('assets_customer_group')->setBigInt() // Cơ cấu nợ theo nhóm
+                ->addColumn('assets_customer_group_above_standard')->setBigInt() // Nợ đủ tiêu chuẩn
+                ->addColumn('assets_customer_group_attention')->setBigInt() // Nợ cần chú ý
+                ->addColumn('assets_customer_group_below_standard')->setBigInt() // Nợ dưới tiêu chuẩn
+                ->addColumn('assets_customer_group_doubt')->setBigInt() // Nợ nghi ngờ
+                ->addColumn('assets_customer_group_lostable')->setBigInt() // Nợ có khả năng mất vốn
+                // ->addColumn('assets_customer_period')->setBigInt() // Cơ cấu nợ theo kỳ hạn
+                ->addColumn('assets_customer_period_shorterm')->setBigInt() // Ngắn hạn
+                ->addColumn('assets_customer_period_midterm')->setBigInt() // Trung hạn
+                ->addColumn('assets_customer_period_longterm')->setBigInt() // Dài hạn
+                ->addColumn('assets_customer_provision')->setBigInt() // Dự phòng rủi ro cho vay khách hàng
+                ->addColumn('assets_trading_sec_total')->setBigInt() // Chứng khoán kinh doanh
+                ->addColumn('assets_trading_sec')->setBigInt() // Chứng khoán kinh doanh 
+                ->addColumn('assets_trading_sec_provision')->setBigInt() // Dự phòng giảm giá chứng khoán kinh doanh
+                ->addColumn('assets_investment_sec')->setBigInt() // Chứng khoán đầu tư
+                ->addColumn('assets_investment_sec_sale')->setBigInt() // Chứng khoán đầu tư sẵn sàng để bán
+                ->addColumn('assets_investment_sec_held')->setBigInt() // Chứng khoán đầu tư giữ đến ngày đáo hạn
+                ->addColumn('assets_investment_sec_provision')->setBigInt() // Dự phòng giảm giá chứng khoán đầu tư
+                ->addColumn('assets_financial_instrument')->setBigInt() // Các công cụ tài chính phái sinh và các tài sản tài chính khác
+                ->addColumn('assets_lt_investment')->setBigInt() // Góp vốn, đầu tư dài hạn
+                ->addColumn('assets_lt_investment_associate')->setBigInt() // Đầu tư vào công ty liên kết
+                ->addColumn('assets_lt_investment_other')->setBigInt() // Đầu tư dài hạn khác
+                ->addColumn('assets_lt_investment_provision')->setBigInt() // Dự phòng giảm giá đầu tư dài hạn
+                ->addColumn('assets_lt_investment_joint_venture')->setBigInt() // Góp vốn liên doanh
+                ->addColumn('assets_fixed')->setBigInt() // Tài sản cố định
+                ->addColumn('assets_fixed_tangible')->setBigInt() // Tài sản cố định hữu hình
+                ->addColumn('assets_fixed_tangible_cost')->setBigInt() // Nguyên giá 
+                ->addColumn('assets_fixed_tangible_depreciation')->setBigInt() // Giá trị hao mòn lũy kế
+                ->addColumn('assets_fixed_flease')->setBigInt() // Tài sản cố định thuê tài chính
+                ->addColumn('assets_fixed_flease_cost')->setBigInt() // Nguyên giá     
+                ->addColumn('assets_fixed_flease_depreciation')->setBigInt() // Giá trị hao mòn lũy kế
+                ->addColumn('assets_fixed_intangible')->setBigInt() // Tài sản cố định vô hình
+                ->addColumn('assets_fixed_intangible_cost')->setBigInt() // Nguyên giá 
+                ->addColumn('assets_fixed_intangible_depreciation')->setBigInt() // Giá trị hao mòn lũy kế
+                ->addColumn('assets_fixed_inprogress_building')->setBigInt() // XDCB dở dang và mua sắm TSCĐ
+                ->addColumn('assets_property')->setBigInt() // Bất động sản đầu tư
+                ->addColumn('assets_property_cost')->setBigInt() // Nguyên giá     
+                ->addColumn('assets_property_depreciation')->setBigInt() // Giá trị hao mòn lũy kế
+                ->addColumn('assets_other')->setBigInt() // Tài sản Có khác
+                ->addColumn('assets_total')->setBigInt() // TỔNG TÀI SẢN CÓ
+                // ->addColumn('resource')->setBigInt() // NGUỒN VỐN
+                ->addColumn('liability_gov_borrowing')->setBigInt() // Các khoản nợ Chính phủ và Ngân hàng Nhà nước Việt Nam
+                ->addColumn('liability_gov_deposit')->setBigInt() // Tiền gửi của KBNN
+                ->addColumn('liability_gov_borrowing_statebank')->setBigInt() // Vay NHNN
+                ->addColumn('liability_credit')->setBigInt() // Tiền gửi và vay các tổ chức tín dụng khác
+                ->addColumn('liability_credit_placement')->setBigInt() // Tiền gửi của các TCTD khác
+                ->addColumn('liability_credit_borrowing')->setBigInt() // Vay các TCTD khác
+                ->addColumn('liability_customer_deposit')->setBigInt() // Tiền gửi của khách hàng
+                ->addColumn('liability_financial_liability')->setBigInt() // Các công cụ tài chính phái sinh và các khoản nợ tài chính khác
+                ->addColumn('liability_capital')->setBigInt() // Vốn tài trợ, ủy thác đầu tư, cho vay TCTD chịu rủi ro
+                ->addColumn('liability_paper_issue')->setBigInt() // Phát hành giấy tờ có giá
+                ->addColumn('liability_paper_issue_tax')->setBigInt() // Thuể TNDN
+                ->addColumn('liability_other')->setBigInt() // Các khoản nợ khác
+                ->addColumn('liability_other_fee')->setBigInt() // Các khoản lãi, phí phải trả 
+                ->addColumn('liability_other_payment')->setBigInt() // Các khoản phải trả và công nợ khác
+                ->addColumn('liability_other_provision')->setBigInt() // Dự phòng rủi ro khác
+                ->addColumn('liability_other_tax')->setBigInt() // Dự phòng rủi ro khác 
+                ->addColumn('liability_other_tax_deferred')->setBigInt() // Thuế TNDN hoãn lại phải trả
+                ->addColumn('liability_other_total')->setBigInt() // TỔNG NỢ PHẢI TRẢ
+                ->addColumn('equity')->setBigInt() // VỐN CHỦ SỞ HỮU
+                ->addColumn('equity_capital')->setBigInt() // Vốn của TCTD
+                ->addColumn('equity_charter_capital')->setBigInt() // Vốn điều lệ
+                ->addColumn('equity_investment_construction')->setBigInt() // Vốn đầu tư XDCB
+                ->addColumn('equity_share_premium')->setBigInt() // Thặng dư vốn cổ phần
+                ->addColumn('equity_share_treasury')->setBigInt() // Cổ phiếu quỹ
+                ->addColumn('equity_share_preference')->setBigInt() // Cổ phiếu ưu đãi 
+                ->addColumn('equity_capital_other')->setBigInt() // Vốn khác
+                ->addColumn('equity_credit_fund')->setBigInt() // Quỹ của TCTD
+                ->addColumn('equity_credit_fund_reserve')->setBigInt() // Các quỹ dự trữ
+                ->addColumn('equity_undistributed_earning')->setBigInt() // Lợi nhuận chưa phân phối/(Lỗ lũy kế)
+                ->addColumn('equity_period_profit')->setBigInt() // Lợi nhuận năm nay
+                ->addColumn('equity_exchange_diff')->setBigInt() // Chênh lệch tỷ giá hối đoái 
+                ->addColumn('equity_major_shareholder_benefit')->setBigInt() // Lợi ích của cổ đông thiểu số
+                ->addColumn('equity_total')->setBigInt() // TỔNG VỐN
+                // ->addColumn('memorial')->setBigInt() // Các khoản mục ghi nhớ
+                ->addColumn('memorial_credit_letter_immediate')->setBigInt() // Thư tin dụng trả ngay
+                ->addColumn('memorial_credit_letter_deffered')->setBigInt() // Thư tín dụng trả chậm
+                ->addColumn('memorial_guarantee_payment')->setBigInt() // Bảo lãnh thanh toán
+                ->addColumn('memorial_guarantee_borrowing')->setBigInt() // Bảo lãnh vốn vay
+                ->addColumn('memorial_guarantee_other')->setBigInt() // Bảo lãnh khác
+                ->addColumn('memorial_undisbursed_loan')->setBigInt() // Cam kết cho vay chưa giải ngân
+                ->addColumn('net_interest_income')->setBigInt() // Thu nhập lãi ròng
+                ->addColumn('net_similar_income')->setBigInt() // Thu nhập lãi và các khoản thu nhập tương tự
+                ->addColumn('net_similar_expense')->setBigInt() // Chi phí lãi và các chi phí tương tự
+                ->addColumn('service')->setBigInt() // Lãi/(lỗ) ròng từ hoạt động dịch vụ
+                ->addColumn('service_income')->setBigInt() // Thu nhập từ hoạt động dịch vụ 
+                ->addColumn('service_expense')->setBigInt() // Chi phí hoạt động dịch vụ
+                ->addColumn('foreign_currency')->setBigInt() // Lãi/ (lỗ) ròng từ hoạt động kinh doanh ngoại hối và vàng
+                ->addColumn('trading_security')->setBigInt() // Lãi/(lỗ) thuần từ mua bán chứng khoán kinh doanh
+                ->addColumn('investment_security')->setBigInt() // Lãi/(lỗ) thuần từ mua bán chứng khoán đầu tư
+                ->addColumn('other_activity')->setBigInt() // Lãi/(lỗ) thuần từ hoạt động khác
+                ->addColumn('other_activity_income')->setBigInt() // Thu nhập hoạt động khác 
+                ->addColumn('other_activity_expense')->setBigInt() // Chi phí hoạt động khác
+                ->addColumn('investment_income')->setBigInt() // Thu nhập từ góp vốn, mua cổ phần
+                ->addColumn('total_income')->setBigInt() // Tổng thu nhập kinh doanh
+                ->addColumn('associated_income')->setBigInt() // Lãi/lỗ công ty liên kết, liên doanh
+                ->addColumn('activity_expense')->setBigInt() // Chi phí hoạt động
+                ->addColumn('activity_expense_employee')->setBigInt() // Chi phí nhân viên
+                ->addColumn('activity_expense_depreciation')->setBigInt() // Chi phí khấu hao
+                ->addColumn('activity_expense_other')->setBigInt() // Chi phí hoạt động khác
+                ->addColumn('profit_before_provision')->setBigInt() // Lợi nhuận ròng từ hoạt động kinh doanh trước chi phí dự phòng rủi ro tín dụng
+                ->addColumn('profit_before_provision_expense')->setBigInt() // Chi phí dự phòng
+                ->addColumn('profit_before_provision_credit')->setBigInt() // Chi phí dự phòng rủi ro tín dụng
+                ->addColumn('profit_before_provision_structure')->setBigInt() // Các khoản xử lý theo đề tài cấu trúc Ngân hàng
+                ->addColumn('profit_before_provision_commitment')->setBigInt() // Dự phòng chung cho các khoản cam kết và nợ tiềm tàng
+                ->addColumn('profit_before_provision_security')->setBigInt() // Dự phòng giảm giá chứng khoán
+                ->addColumn('profit_before_provision_loan')->setBigInt() // Thu hồi nợ đã xử lý bằng nguồn dự phòng
+                ->addColumn('accounting_profit')->setBigInt() // Tổng lợi nhuận kế toán
+                ->addColumn('accounting_profit_doubtful_debt')->setBigInt() // Thu nhập từ các khoản nợ khó đòi
+                ->addColumn('accounting_profit_associate')->setBigInt() // Lợi nhuận được hưởng từ các công ty liên kết và liên doanh
+                ->addColumn('profit_before_tax')->setBigInt() // Tổng lợi nhuận trước thuế
+                ->addColumn('profit_before_tax_expense')->setBigInt() // Chi phí thuế TNDN
+                ->addColumn('profit_before_tax_expense_current')->setBigInt() // Chi phí thuế TNDN hiện hành
+                ->addColumn('profit_before_tax_expense_deffered')->setBigInt() // Chi phí thuế TNDN hoãn lại
+                ->addColumn('profit_after_tax')->setBigInt() // Lợi nhuận/(lỗ) sau thuế
+                ->addColumn('profit_after_tax_major_shareholder')->setBigInt() // Lợi ích cổ đông thiểu số
+                ->addColumn('profit_after_tax_holding')->setBigInt() // Lợi nhuận sau thuế của cổ đông công ty mẹ
+                ->addColumn('profit_after_tax_holding_share')->setBigInt() // Lãi cơ bản trên cổ phiếu
+                ->addColumn('profit_after_tax_holding_decline')->setBigInt() // Lãi suy giảm trên cổ phiếu
                 ->addIndex(['code_id','year'])->unique()
+                ->addForeignKey('code_id','id','stock_codes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ->addTable('stock_bank_quarter_reports')->setPrimaryKey('id')->setInt()->unsigned()
+                ->addColumn('code_id')->setInt()->unsigned()->addComment('Mã CK')
+                ->addColumn('year')->setSmallInt()->unsigned()->addComment('Năm')
+                ->addColumn('quarter')->setTinyInt(1)->unsigned()->addComment('Quý')
+                // ASSETS
+                // ->addColumn('assets')
+                ->addColumn('assets_cash')->setBigInt() // Tiền mặt, vàng bạc, đá quý
+                ->addColumn('assets_state_bank_balance')->setBigInt() // Cam kết cho vay chưa giải ngân
+                ->addColumn('assets_credit_payment')->setBigInt() // Tiền gửi tại các TCTD khác 
+                ->addColumn('assets_credit_placement_loan')->setBigInt() // Tiền gửi và cho vay các tổ chức tín dụng khác
+                ->addColumn('assets_credit_placement')->setBigInt() // Tiền gửi tại các TCTD khác 
+                ->addColumn('assets_credit_loan')->setBigInt() // Cho vay các TCTD khác
+                ->addColumn('assets_credit_provision')->setBigInt() // Dự phòng rủi ro tiền gửi và cho vay các TCTD khác
+                ->addColumn('assets_customer_total')->setBigInt() // Cho vay khách hàng
+                ->addColumn('assets_customer')->setBigInt() // Cho vay khách hàng, fucking same name
+                // ->addColumn('assets_customer_group')->setBigInt() // Cơ cấu nợ theo nhóm
+                ->addColumn('assets_customer_group_above_standard')->setBigInt() // Nợ đủ tiêu chuẩn
+                ->addColumn('assets_customer_group_attention')->setBigInt() // Nợ cần chú ý
+                ->addColumn('assets_customer_group_below_standard')->setBigInt() // Nợ dưới tiêu chuẩn
+                ->addColumn('assets_customer_group_doubt')->setBigInt() // Nợ nghi ngờ
+                ->addColumn('assets_customer_group_lostable')->setBigInt() // Nợ có khả năng mất vốn
+                // ->addColumn('assets_customer_period')->setBigInt() // Cơ cấu nợ theo kỳ hạn
+                ->addColumn('assets_customer_period_shorterm')->setBigInt() // Ngắn hạn
+                ->addColumn('assets_customer_period_midterm')->setBigInt() // Trung hạn
+                ->addColumn('assets_customer_period_longterm')->setBigInt() // Dài hạn
+                ->addColumn('assets_customer_provision')->setBigInt() // Dự phòng rủi ro cho vay khách hàng
+                ->addColumn('assets_trading_sec_total')->setBigInt() // Chứng khoán kinh doanh
+                ->addColumn('assets_trading_sec')->setBigInt() // Chứng khoán kinh doanh 
+                ->addColumn('assets_trading_sec_provision')->setBigInt() // Dự phòng giảm giá chứng khoán kinh doanh
+                ->addColumn('assets_investment_sec')->setBigInt() // Chứng khoán đầu tư
+                ->addColumn('assets_investment_sec_sale')->setBigInt() // Chứng khoán đầu tư sẵn sàng để bán
+                ->addColumn('assets_investment_sec_held')->setBigInt() // Chứng khoán đầu tư giữ đến ngày đáo hạn
+                ->addColumn('assets_investment_sec_provision')->setBigInt() // Dự phòng giảm giá chứng khoán đầu tư
+                ->addColumn('assets_financial_instrument')->setBigInt() // Các công cụ tài chính phái sinh và các tài sản tài chính khác
+                ->addColumn('assets_lt_investment')->setBigInt() // Góp vốn, đầu tư dài hạn
+                ->addColumn('assets_lt_investment_associate')->setBigInt() // Đầu tư vào công ty liên kết
+                ->addColumn('assets_lt_investment_other')->setBigInt() // Đầu tư dài hạn khác
+                ->addColumn('assets_lt_investment_provision')->setBigInt() // Dự phòng giảm giá đầu tư dài hạn
+                ->addColumn('assets_lt_investment_joint_venture')->setBigInt() // Góp vốn liên doanh
+                ->addColumn('assets_fixed')->setBigInt() // Tài sản cố định
+                ->addColumn('assets_fixed_tangible')->setBigInt() // Tài sản cố định hữu hình
+                ->addColumn('assets_fixed_tangible_cost')->setBigInt() // Nguyên giá 
+                ->addColumn('assets_fixed_tangible_depreciation')->setBigInt() // Giá trị hao mòn lũy kế
+                ->addColumn('assets_fixed_flease')->setBigInt() // Tài sản cố định thuê tài chính
+                ->addColumn('assets_fixed_flease_cost')->setBigInt() // Nguyên giá     
+                ->addColumn('assets_fixed_flease_depreciation')->setBigInt() // Giá trị hao mòn lũy kế
+                ->addColumn('assets_fixed_intangible')->setBigInt() // Tài sản cố định vô hình
+                ->addColumn('assets_fixed_intangible_cost')->setBigInt() // Nguyên giá 
+                ->addColumn('assets_fixed_intangible_depreciation')->setBigInt() // Giá trị hao mòn lũy kế
+                ->addColumn('assets_fixed_inprogress_building')->setBigInt() // XDCB dở dang và mua sắm TSCĐ
+                ->addColumn('assets_property')->setBigInt() // Bất động sản đầu tư
+                ->addColumn('assets_property_cost')->setBigInt() // Nguyên giá     
+                ->addColumn('assets_property_depreciation')->setBigInt() // Giá trị hao mòn lũy kế
+                ->addColumn('assets_other')->setBigInt() // Tài sản Có khác
+                ->addColumn('assets_total')->setBigInt() // TỔNG TÀI SẢN CÓ
+                // ->addColumn('resource')->setBigInt() // NGUỒN VỐN
+                ->addColumn('liability_gov_borrowing')->setBigInt() // Các khoản nợ Chính phủ và Ngân hàng Nhà nước Việt Nam
+                ->addColumn('liability_gov_deposit')->setBigInt() // Tiền gửi của KBNN
+                ->addColumn('liability_gov_borrowing_statebank')->setBigInt() // Vay NHNN
+                ->addColumn('liability_credit')->setBigInt() // Tiền gửi và vay các tổ chức tín dụng khác
+                ->addColumn('liability_credit_placement')->setBigInt() // Tiền gửi của các TCTD khác
+                ->addColumn('liability_credit_borrowing')->setBigInt() // Vay các TCTD khác
+                ->addColumn('liability_customer_deposit')->setBigInt() // Tiền gửi của khách hàng
+                ->addColumn('liability_financial_liability')->setBigInt() // Các công cụ tài chính phái sinh và các khoản nợ tài chính khác
+                ->addColumn('liability_capital')->setBigInt() // Vốn tài trợ, ủy thác đầu tư, cho vay TCTD chịu rủi ro
+                ->addColumn('liability_paper_issue')->setBigInt() // Phát hành giấy tờ có giá
+                ->addColumn('liability_paper_issue_tax')->setBigInt() // Thuể TNDN
+                ->addColumn('liability_other')->setBigInt() // Các khoản nợ khác
+                ->addColumn('liability_other_fee')->setBigInt() // Các khoản lãi, phí phải trả 
+                ->addColumn('liability_other_payment')->setBigInt() // Các khoản phải trả và công nợ khác
+                ->addColumn('liability_other_provision')->setBigInt() // Dự phòng rủi ro khác
+                ->addColumn('liability_other_tax')->setBigInt() // Dự phòng rủi ro khác 
+                ->addColumn('liability_other_tax_deferred')->setBigInt() // Thuế TNDN hoãn lại phải trả
+                ->addColumn('liability_other_total')->setBigInt() // TỔNG NỢ PHẢI TRẢ
+                ->addColumn('equity')->setBigInt() // VỐN CHỦ SỞ HỮU
+                ->addColumn('equity_capital')->setBigInt() // Vốn của TCTD
+                ->addColumn('equity_charter_capital')->setBigInt() // Vốn điều lệ
+                ->addColumn('equity_investment_construction')->setBigInt() // Vốn đầu tư XDCB
+                ->addColumn('equity_share_premium')->setBigInt() // Thặng dư vốn cổ phần
+                ->addColumn('equity_share_treasury')->setBigInt() // Cổ phiếu quỹ
+                ->addColumn('equity_share_preference')->setBigInt() // Cổ phiếu ưu đãi 
+                ->addColumn('equity_capital_other')->setBigInt() // Vốn khác
+                ->addColumn('equity_credit_fund')->setBigInt() // Quỹ của TCTD
+                ->addColumn('equity_credit_fund_reserve')->setBigInt() // Các quỹ dự trữ
+                ->addColumn('equity_undistributed_earning')->setBigInt() // Lợi nhuận chưa phân phối/(Lỗ lũy kế)
+                ->addColumn('equity_period_profit')->setBigInt() // Lợi nhuận năm nay
+                ->addColumn('equity_exchange_diff')->setBigInt() // Chênh lệch tỷ giá hối đoái 
+                ->addColumn('equity_major_shareholder_benefit')->setBigInt() // Lợi ích của cổ đông thiểu số
+                ->addColumn('equity_total')->setBigInt() // TỔNG VỐN
+                // ->addColumn('memorial')->setBigInt() // Các khoản mục ghi nhớ
+                ->addColumn('memorial_credit_letter_immediate')->setBigInt() // Thư tin dụng trả ngay
+                ->addColumn('memorial_credit_letter_deffered')->setBigInt() // Thư tín dụng trả chậm
+                ->addColumn('memorial_guarantee_payment')->setBigInt() // Bảo lãnh thanh toán
+                ->addColumn('memorial_guarantee_borrowing')->setBigInt() // Bảo lãnh vốn vay
+                ->addColumn('memorial_guarantee_other')->setBigInt() // Bảo lãnh khác
+                ->addColumn('memorial_undisbursed_loan')->setBigInt() // Cam kết cho vay chưa giải ngân
+                ->addColumn('net_interest_income')->setBigInt() // Thu nhập lãi ròng
+                ->addColumn('net_similar_income')->setBigInt() // Thu nhập lãi và các khoản thu nhập tương tự
+                ->addColumn('net_similar_expense')->setBigInt() // Chi phí lãi và các chi phí tương tự
+                ->addColumn('service')->setBigInt() // Lãi/(lỗ) ròng từ hoạt động dịch vụ
+                ->addColumn('service_income')->setBigInt() // Thu nhập từ hoạt động dịch vụ 
+                ->addColumn('service_expense')->setBigInt() // Chi phí hoạt động dịch vụ
+                ->addColumn('foreign_currency')->setBigInt() // Lãi/ (lỗ) ròng từ hoạt động kinh doanh ngoại hối và vàng
+                ->addColumn('trading_security')->setBigInt() // Lãi/(lỗ) thuần từ mua bán chứng khoán kinh doanh
+                ->addColumn('investment_security')->setBigInt() // Lãi/(lỗ) thuần từ mua bán chứng khoán đầu tư
+                ->addColumn('other_activity')->setBigInt() // Lãi/(lỗ) thuần từ hoạt động khác
+                ->addColumn('other_activity_income')->setBigInt() // Thu nhập hoạt động khác 
+                ->addColumn('other_activity_expense')->setBigInt() // Chi phí hoạt động khác
+                ->addColumn('investment_income')->setBigInt() // Thu nhập từ góp vốn, mua cổ phần
+                ->addColumn('total_income')->setBigInt() // Tổng thu nhập kinh doanh
+                ->addColumn('associated_income')->setBigInt() // Lãi/lỗ công ty liên kết, liên doanh
+                ->addColumn('activity_expense')->setBigInt() // Chi phí hoạt động
+                ->addColumn('activity_expense_employee')->setBigInt() // Chi phí nhân viên
+                ->addColumn('activity_expense_depreciation')->setBigInt() // Chi phí khấu hao
+                ->addColumn('activity_expense_other')->setBigInt() // Chi phí hoạt động khác
+                ->addColumn('profit_before_provision')->setBigInt() // Lợi nhuận ròng từ hoạt động kinh doanh trước chi phí dự phòng rủi ro tín dụng
+                ->addColumn('profit_before_provision_expense')->setBigInt() // Chi phí dự phòng
+                ->addColumn('profit_before_provision_credit')->setBigInt() // Chi phí dự phòng rủi ro tín dụng
+                ->addColumn('profit_before_provision_structure')->setBigInt() // Các khoản xử lý theo đề tài cấu trúc Ngân hàng
+                ->addColumn('profit_before_provision_commitment')->setBigInt() // Dự phòng chung cho các khoản cam kết và nợ tiềm tàng
+                ->addColumn('profit_before_provision_security')->setBigInt() // Dự phòng giảm giá chứng khoán
+                ->addColumn('profit_before_provision_loan')->setBigInt() // Thu hồi nợ đã xử lý bằng nguồn dự phòng
+                ->addColumn('accounting_profit')->setBigInt() // Tổng lợi nhuận kế toán
+                ->addColumn('accounting_profit_doubtful_debt')->setBigInt() // Thu nhập từ các khoản nợ khó đòi
+                ->addColumn('accounting_profit_associate')->setBigInt() // Lợi nhuận được hưởng từ các công ty liên kết và liên doanh
+                ->addColumn('profit_before_tax')->setBigInt() // Tổng lợi nhuận trước thuế
+                ->addColumn('profit_before_tax_expense')->setBigInt() // Chi phí thuế TNDN
+                ->addColumn('profit_before_tax_expense_current')->setBigInt() // Chi phí thuế TNDN hiện hành
+                ->addColumn('profit_before_tax_expense_deffered')->setBigInt() // Chi phí thuế TNDN hoãn lại
+                ->addColumn('profit_after_tax')->setBigInt() // Lợi nhuận/(lỗ) sau thuế
+                ->addColumn('profit_after_tax_major_shareholder')->setBigInt() // Lợi ích cổ đông thiểu số
+                ->addColumn('profit_after_tax_holding')->setBigInt() // Lợi nhuận sau thuế của cổ đông công ty mẹ
+                ->addColumn('profit_after_tax_holding_share')->setBigInt() // Lãi cơ bản trên cổ phiếu
+                ->addColumn('profit_after_tax_holding_decline')->setBigInt() // Lãi suy giảm trên cổ phiếu
+                ->addIndex(['code_id','year','quarter'])->unique()
                 ->addForeignKey('code_id','id','stock_codes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             // ->addTable('stock_code_financial_reports')
         

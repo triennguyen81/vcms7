@@ -492,5 +492,7 @@ class VSStock
 class VSStockFinancialReportingFormat {
     const NORMAL = 0;
     const BANK = 1;
-    const INSURRANCE = 2;
+    const LIFE_INSURRANCE = 2;
+    const NLIFE_INSURRANCE = 3;
+    const SECURITY = 4;
 }

@@ -9,6 +9,8 @@
  * @since VCMS 7.5, Stock 1.0
  */
 
+require_once __DIR__.DS.'Library'.DS.'VSStock'.PHP_EXT;
+
 class VSStockModel extends VSModelBackend {
     protected $_tableName  = TABLE_PREFIX . 'stock_exchanges';
     protected $_primaryKey = 'stock_exchanges_id';

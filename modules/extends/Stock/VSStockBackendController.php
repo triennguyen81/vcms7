@@ -32,7 +32,135 @@ class VSStockBackendController extends VSControllerBackend
     }
 
     public function importBankReport() {
+        $inputId = $this->request->vs(2);
+        $inputYear = intval($this->request->get('year'));
         
+
+        $crawlFromYear = 2004;
+        $maxCrawlYear = VSDateTime::create()->format('Y') - 1;
+        
+        try {
+            $code = $this->__getCrawlingCode($inputId, VSStockFinancialReportingFormat::BANK);
+
+            // If code is bank, just ignore and crawl next code
+            if(!$code->isBank()) {
+                VSAlert::setWarning(VSString::format(
+                    $this->lang->t('stock_crawl_notbank_warning', 'Mã <b>%s</b> không thuộc dạng báo cáo lĩnh vực ngân hàng. Hệ thống sẽ bỏ qua việc quét mã này.'),
+                    $code->getCode()
+                ));
+
+                $this->__crawlNextCode($code, 'importbankreport', VSStockFinancialReportingFormat::BANK);
+            }
+
+            $year = empty($inputYear)?$crawlFromYear:$inputYear;
+
+            if($year > $maxCrawlYear) {
+                VSAlert::setSuccess(VSString::format(
+                    $this->lang->t('stock_crawl_annual_complete', 'Hệ thống đã hoàn thành quét toàn bộ báo cáo cho mã <b>%s</b>.'),
+                    $code->getCode()
+                ));
+
+                VSRedirect::to('stock/allcodes');
+            }
+
+            $url = 'https://s.cafef.vn/bao-cao-tai-chinh/'.$code->getCode().'/BSheet/'.$year.'/0/0/0/ket-qua-hoat-dong-kinh-doanh-cong-ty-co-phan-tap-doan-hoa-phat.chn';
+            $rawData = VSRequest::doGet($url);
+            $domHTML = VSHTML::domLoad($rawData->body);
+            $nodeTableContent = $domHTML->getElementById('tableContent');
+            if(null === $nodeTableContent) {
+                $this->__crawlNextCode($code, 'importbankreport', VSStockFinancialReportingFormat::BANK);
+            }
+
+            // ddd($year,str_replace(',','', $nodeTableContent->getChildren()[3]->getChildren()[9]->innerHTml()));
+            // ddd(VSStock::getFinancialReportFields());
+            $fields = VSStock::getBankFinancialReportFields();
+
+            $data = [];
+            $count = 1;
+            $rows = $nodeTableContent->getChildren();
+            foreach($fields as $field) {
+                if(!isset($rows[$count])) break;
+                
+                $row = $rows[$count];
+                if(null === $row) break;
+                
+                $count += 2;
+                $class = trim($row->getAttribute('class'));
+                if($field == 'asset_st_investment_held'
+                && $class != 'r_item_a') {
+                    $data[$field] = '';
+                    continue;
+                }
+                
+                // $data[$field] = $row->getChildren()[9]->innerHTml();
+                $data[$field] = VSString::replace($row->getChildren()[9]->innerHTml(), ',');
+            }
+            // Working here
+            ddd($data);
+            if(!empty($data) && !empty($data['total_resource'])) {
+                $modelStockReport = VSModel::load($this->model,'StockAnnualReport');
+
+                $data['code_id'] = $code->getId();
+                $data['year'] = $year;
+
+                if($report = $modelStockReport->getByYear($code->getId(), $year)) {
+                    $modelStockReport->edit($report->getId(), $data);
+                }
+                else {
+                    $modelStockReport->add($data);
+                }
+                
+                VSAlert::setSuccess(VSString::format(
+                    $this->lang->t('stock_crawl_annual_report_success', 'BCTC năm <b>%d</b> cho mã <b>%s</b> đã được cập nhật thành công!'),
+                    $year, $code->getCode()
+                ));
+            }
+            else {
+                VSAlert::setWarning(VSString::format(
+                    $this->lang->t('stock_crawl_annual_report_empty', 'BCTC năm <b>%d</b> cho mã <b>%s</b> không có dữ liệu.'),
+                    $year, $code->getCode()
+                ));
+            }
+
+            $toLocation = 'importaccountingreport/';
+            if($year < $maxCrawlYear) {
+                VSAlert::setInfo(VSString::format(
+                    $this->lang->t('stock_crawl_annual_report_info', 'Vui lòng chờ giây lát! Hệ thống sẽ <b>tiếp tục quét cho năm %d</b>'),
+                    $year+1
+                ));
+
+                $toLocation .= $code->getId();
+            }
+            else {
+                $modelCode = VSModel::load($this->model, 'Code');
+                $nextCode = $modelCode->getNextId($code->getId());
+                if(null === $nextCode) {
+                    VSAlert::setSuccess(VSString::format(
+                        $this->lang->t('stock_crawl_annual_complete_all', 'Hệ thống đã hoàn thành quét toàn bộ báo cáo tất cả các mã.'),
+                        $code->getCode()
+                    ));
+    
+                    VSRedirect::to('stock/allcodes');
+                }
+
+                VSAlert::setInfo(VSString::format(
+                    $this->lang->t('stock_crawl_annual_report_info_next', 'Vui lòng chờ giây lát! Hệ thống sẽ <b>tiếp tục quét cho mã %s</b>'),
+                    $nextCode->getCode()
+                ));
+
+                $toLocation .= $nextCode->getId();
+                $year = $crawlFromYear;
+            }
+
+            $this->view->render('Stock/crawl', [
+                'toLocation' => $toLocation,
+                'year' => $year
+            ]);
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to('stock/allcodes');
+        }
     }
 
     public function importCashflowQuarterReport() {
@@ -481,10 +609,10 @@ class VSStockBackendController extends VSControllerBackend
         }
     }
 
-    private function __getCrawlingCode($codeId = null) {
+    private function __getCrawlingCode($codeId = null, $format = VSStockFinancialReportingFormat::NORMAL) {
         $modelCode = VSModel::load($this->model, 'Code');
         if(empty($codeId)) {
-            return $modelCode->getFirst();
+            return $modelCode->getFirstByFormat($format);
         }
 
         return $code = $modelCode->getItem($codeId);
@@ -631,10 +759,10 @@ class VSStockBackendController extends VSControllerBackend
         }
     }
 
-    private function __crawlNextCode(VSStockCodeEntity $code, $location = 'importaccountingreport') {
+    private function __crawlNextCode(VSStockCodeEntity $code, $location = 'importaccountingreport', $format = VSStockFinancialReportingFormat::NORMAL) {
         $modelCode = VSModel::load($this->model,'Code');
         
-        $nextCode = $modelCode->getNextId($code->getId());
+        $nextCode = $modelCode->getNextIdByFormat($code->getId(), $format);
         if(null === $nextCode) {
             VSAlert::setInfo(
                 $this->lang->t('stock_crawl_over', 'Hiện tại không có mã để quét tiếp. Có thể toàn bộ mã đã được cập nhật.')
@@ -648,11 +776,7 @@ class VSStockBackendController extends VSControllerBackend
             $nextCode->getCode()
         ));
 
-        $toLocation = $location.'/'.$nextCode->getId();
-        $this->view->render('Stock/crawl', [
-            'toLocation' => $toLocation,
-            'year' => $year
-        ]);
+        VSRedirect::to('stock/'.$location.'/'.$nextCode->getId().'&refresh='.VSRequest::get('refresh'));
     }
 
     /**
@@ -818,7 +942,7 @@ class VSStockBackendController extends VSControllerBackend
         
 
         $crawlFromYear = 2004;
-        $maxCrawlYear = VSDateTime::create()->format('Y') - 1;
+        $maxCrawlYear = 2019;
         
         try {
             $code = $this->__getCrawlingCode($inputId);

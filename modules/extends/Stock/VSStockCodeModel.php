@@ -9,8 +9,6 @@
  * @since VCMS 7.5, Stock 1.0
  */
 
-require_once __DIR__.DS.'Library'.DS.'VSStock'.PHP_EXT;
-
 class VSStockCodeModel extends VSModelBackend {
     protected $_tableName  = TABLE_PREFIX . 'stock_codes';
     protected $_primaryKey = 'stock_codes_id';
@@ -20,6 +18,22 @@ class VSStockCodeModel extends VSModelBackend {
     {
         parent::__construct();
         $this->_entity = VSEntity::load($this);
+    }
+
+    public function getFirstByFormat($format = VSStockFinancialReportingFormat::NORMAL) {
+        return $this->getNextIdByFormat(0, $format);
+    }
+
+    public function getNextIdByFormat($currentId = 0, $format = VSStockFinancialReportingFormat::NORMAL) {
+        $sql = 'SELECT * FROM '.$this->_tableName.'
+            WHERE '.$this->_primaryKey.' > '.intval($currentId).'
+                AND '.$this->_fieldPrefix.'format = '.intval($format).'
+            ORDER BY '.$this->_primaryKey.' ASC LIMIT 0,1';
+        $data = $this->query($sql);
+
+        if(empty($data)) return null;
+
+        return $this->parseEntity(VSArray::first($data));
     }
 
     public function getFirst() {
