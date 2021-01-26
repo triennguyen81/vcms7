@@ -1054,7 +1054,7 @@ class VSStockBackendController extends VSControllerBackend
                 ));
 
                 $toLocation .= $nextCode->getId();
-                $year = $crawlFromYear;
+                $year = null;
             }
 
             $this->view->render('Stock/crawl', [
