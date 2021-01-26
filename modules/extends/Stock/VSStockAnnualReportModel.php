@@ -20,6 +20,7 @@ class VSStockAnnualReportModel extends VSModelBackend {
             ORDER BY '.$this->_fieldPrefix.'year ASC
             LIMIT 0,1';
         $data = $this->query($sql);
+        
         if(empty($data)) return null;
 
         return $this->parseEntity(VSArray::first($data));

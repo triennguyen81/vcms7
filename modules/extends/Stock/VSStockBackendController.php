@@ -609,6 +609,13 @@ class VSStockBackendController extends VSControllerBackend
         }
     }
 
+    /**
+     * Get stock code to crawl. If code id is empy, get the first one by specified format.
+     *
+     * @param integer $codeId
+     * @param integer $format - Specified format to determined the first code.
+     * @return VSStockCodeEntity
+     */
     private function __getCrawlingCode($codeId = null, $format = VSStockFinancialReportingFormat::NORMAL) {
         $modelCode = VSModel::load($this->model, 'Code');
         if(empty($codeId)) {
@@ -745,7 +752,7 @@ class VSStockBackendController extends VSControllerBackend
                 ));
 
                 $toLocation .= $nextCode->getId();
-                $year = $crawlFromYear;
+                $year = null;
             }
 
             $this->view->render('Stock/crawl', [
@@ -805,7 +812,18 @@ class VSStockBackendController extends VSControllerBackend
                 $this->__crawlNextCode($code, 'importaccountingquarterreport');
             }
 
-            $year = empty($inputYear)?$crawlFromYear:$inputYear;
+            if(empty($inputYear)) {
+                // Get the first year
+                $modelAnnualReport = VSModel::load($this->model, 'AnnualReport');
+                $firstYear = $modelAnnualReport->getFirstYear($code);
+                
+                if(null === $firstYear) $year = $crawlFromYear;
+                else $year = $firstYear->getYear();
+            }
+            else {
+                $year = $inputYear;
+            }
+            
             if($year > $maxCrawlYear) {
                 VSAlert::setSuccess(VSString::format(
                     $this->lang->t('stock_crawl_annual_complete', 'Hệ thống đã hoàn thành quét toàn bộ báo cáo cho mã <b>%s</b>.'),
@@ -917,7 +935,7 @@ class VSStockBackendController extends VSControllerBackend
                 ));
 
                 $toLocation .= $nextCode->getId();
-                $year = $crawlFromYear;
+                $year = null;
             }
 
             $this->view->render('Stock/crawl', [
