@@ -264,13 +264,17 @@ class VSBusinessPublicController extends VSControllerPublic
     public function filterService()
     {
         $params = VSArray::removeKeys($this->request->get(), ['vs', 'page']);
+        $groupIds = VSString::explode($params['services'],',');
+        $modelGroup = VSModel::load($this->model,'ServiceGroup', true);
         $modelService = VSModel::load($this->model,'Service', true);
-        $services = $modelService->getAll($params);
-        foreach ($services as $key => $value) {
+        $groups = $modelGroup->getByIds($groupIds);
+        foreach ($groups as $key => $value) {
+            $modelService->getByGroup($groups[$key]);
+        }
+        /*foreach ($services as $key => $value) {
             $business = $this->model->getItem($value->getSupplierId());
             $services[$key]->setBusiness($business);
-        }
-        $modelGroup = VSModel::load($this->model,'ServiceGroup', true);
+        }*/
         $groupSer = $modelGroup->getAll(['type'=>1]);
         $groupPro = $modelGroup->getAll(['type'=>2]);
         $serArr = VSString::explode($params['services'],',');
@@ -281,6 +285,8 @@ class VSBusinessPublicController extends VSControllerPublic
                             'groupPro' => $groupPro,
                             'groupSer' => $groupSer,
                             'serArray' => $serArr,
+                            'groups'  => $groups,
+                            
         ));
         
     }

@@ -156,5 +156,21 @@ class VSBusinessServiceModel extends VSModelBackend
         }
         return $services;
     }
+    public function getByGroup(VSEntity $group)
+    {
+        $condition = [$this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode()];
+        $condition += [$this->_fieldPrefix . 'status' => 1];
+        $condition +=[$this->_fieldPrefix . 'group_id' => $group->getId()];
+        $list = $this->get([], $condition,
+            'ORDER BY ' . $this->_fieldPrefix . 'name ASC,' . $this->_primaryKey . ' DESC');
+        $services = $this->parseEntities($list);
+        $model = VSModel::load('Business');
+        foreach ($services as $key => $value) {
+            $business = $model->getItem($value->getSupplierId());
+            $services[$key]->setSupplierName($business->getName());
+        }
+        $group->setServices($services);
+        return $services;
+    }
     
 }

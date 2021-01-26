@@ -52,4 +52,5 @@ class VSBusinessServiceGroupModel extends VSModelBackend
         $item = $this->parseEntity($data[0]);
         return $item;
     }
+    
 }
