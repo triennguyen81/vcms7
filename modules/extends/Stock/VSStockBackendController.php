@@ -477,9 +477,9 @@ class VSStockBackendController extends VSControllerBackend
                 $this->__crawlNextCode($code,'importbusinessquarterreport');
             }
 
+            $modelQuarterReport = VSModel::load($this->model, 'QuarterReport');
             if(empty($inputYear)) {
                 // Get the first year
-                $modelQuarterReport = VSModel::load($this->model, 'QuarterReport');
                 $firstYear = $modelQuarterReport->getFirstYear($code);
                 
                 if(null === $firstYear) $year = $crawlFromYear;
@@ -496,6 +496,16 @@ class VSStockBackendController extends VSControllerBackend
                 ));
 
                 VSRedirect::to('stock/allcodes');
+            }
+
+            // Check if code has report of input year
+            if(!$modelQuarterReport->hasYear($code, $year)) {
+                $nextYearReport = $modelQuarterReport->getNextYear($code, $year);
+                if(null === $nextYearReport) {
+                    $this->__crawlNextCode($code,'importbusinessquarterreport');
+                }
+                
+                $year = $nextYearReport->getYear();
             }
 
             $url = 'https://s.cafef.vn/bao-cao-tai-chinh/'.$code->getCode().'/IncSta/'.$year.'/4/1/0/bao-cao-tai-chinh-cong-ty-co-phan-tap-doan-hoa-phat.chn';
@@ -735,7 +745,7 @@ class VSStockBackendController extends VSControllerBackend
                 $modelStockReport = VSModel::load($this->model,'QuarterReport');
 
                 foreach($data as $quarter => $dataQuarter) {
-                    if(empty($dataQuarter['total_resource'] && empty($dataQuarter['asset_st']))) {
+                    if(empty($dataQuarter['total_resource']) && empty($dataQuarter['asset_st'])) {
                         VSAlert::setWarning(VSString::format(
                             $this->lang->t('stock_crawl_quarter_report_empty', 'BCTC Quý <b>%d</b> năm <b>%d</b> cho mã <b>%s</b> không có dữ liệu!'),
                             $quarter, $year, $code->getCode()

@@ -14,6 +14,32 @@ class VSStockQuarterReportModel extends VSModelBackend {
     protected $_primaryKey = 'stock_quarter_reports_id';
     protected $_fieldPrefix = 'stock_quarter_reports_';
 
+    public function getNextYear(VSStockCodeEntity $code, $year) {
+        $sql = 'SELECT * FROM '.$this->_tableName.'
+            WHERE '.$this->_fieldPrefix.'code_id = '.$code->getId().'
+                AND '.$this->_fieldPrefix.'year > '.intval($year).'
+            LIMIT 0,1';
+        $data = $this->query($sql);
+
+        if(empty($data)) return null;
+
+        return $this->parseEntity(VSArray::first($data));
+    }
+
+    /**
+     * Check if a stock code has year reported
+     *
+     * @param VSStockCodeEntity $code
+     * @param integer $year
+     * @return boolean
+     */
+    public function hasYear(VSStockCodeEntity $code, $year) {
+        $this->count(
+            $this->_fieldPrefix.'code_id = '.$code->getId().'
+            AND '.$this->_fieldPrefix.'year = '.intval($year)
+        ) > 0;
+    }
+
     public function getFirstYear(VSStockCodeEntity $code) {
         $sql = 'SELECT * FROM '.$this->_tableName.'
             WHERE '.$this->_fieldPrefix.'code_id = '.$code->getId().'
