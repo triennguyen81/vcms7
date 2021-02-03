@@ -34,7 +34,7 @@ class VSStockQuarterReportModel extends VSModelBackend {
      * @return boolean
      */
     public function hasYear(VSStockCodeEntity $code, $year) {
-        $this->count(
+        return $this->count(
             $this->_fieldPrefix.'code_id = '.$code->getId().'
             AND '.$this->_fieldPrefix.'year = '.intval($year)
         ) > 0;
