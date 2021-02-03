@@ -735,7 +735,7 @@ class VSStockBackendController extends VSControllerBackend
                 $modelStockReport = VSModel::load($this->model,'QuarterReport');
 
                 foreach($data as $quarter => $dataQuarter) {
-                    if(empty($dataQuarter['total_resource'])) {
+                    if(empty($dataQuarter['total_resource'] && empty($dataQuarter['asset_st']))) {
                         VSAlert::setWarning(VSString::format(
                             $this->lang->t('stock_crawl_quarter_report_empty', 'BCTC Quý <b>%d</b> năm <b>%d</b> cho mã <b>%s</b> không có dữ liệu!'),
                             $quarter, $year, $code->getCode()
