@@ -14,6 +14,14 @@ class VSStockAnnualReportModel extends VSModelBackend {
     protected $_primaryKey = 'stock_annual_reports_id';
     protected $_fieldPrefix = 'stock_annual_reports_';
 
+    public function getNextId($currentId = 0) {
+        $data = $this->next($currentId);
+
+        if(empty($data)) return null;
+
+        return $this->parseEntity($data);
+    }
+
     public function getFirstYear(VSStockCodeEntity $code) {
         $sql = 'SELECT * FROM '.$this->_tableName.'
             WHERE '.$this->_fieldPrefix.'code_id = '.$code->getId().'
@@ -55,7 +63,13 @@ class VSStockAnnualReportModel extends VSModelBackend {
         $sql = 'SELECT * FROM '.$this->_tableName;
         $sql .= ' ORDER BY '.$this->_primaryKey;
 
-        $data     = $this->query($sql);
+        // Limited
+        $limit = null;
+        if (!empty($filters['limit'])) {
+            $limit = $filters['limit'];
+        }
+
+        $data     = $this->getPagingByCustomSQL($sql, $limit, $paging);
 
         $exchanges = $this->parseEntities($data);
 
