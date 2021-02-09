@@ -41,7 +41,10 @@ class VSStockInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Stock', 'stock')->setIcon('line-chart');
+        $this->addMenu('Stock', 'stock')->setIcon('line-chart')
+            ->addMenu('Sàn chứng khoán','stock/index')->setIcon('bank')
+            ->addMenu('Mã chứng khoán','stock/allcodes')->setIcon('bars')
+        ;
         // Adding settings
         // Table schema
         // Note folders

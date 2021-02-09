@@ -71,8 +71,8 @@ class VSStockAnnualReportModel extends VSModelBackend {
 
         $data     = $this->getPagingByCustomSQL($sql, $limit, $paging);
 
-        $exchanges = $this->parseEntities($data);
+        $reports = $this->parseEntities($data);
 
-        return $exchanges;
+        return $reports;
     }
 }

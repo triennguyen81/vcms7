@@ -14,6 +14,20 @@ class VSStockQuarterReportModel extends VSModelBackend {
     protected $_primaryKey = 'stock_quarter_reports_id';
     protected $_fieldPrefix = 'stock_quarter_reports_';
 
+    public function getNextYearOfReport($report) {
+        $sql = 'SELECT * FROM '.$this->_tableName.'
+            WHERE '.$this->_primaryKey.' > '.$report->getId().'
+                AND (('.$this->_fieldPrefix.'year > '.$report->getYear().'
+                    AND '.$this->_fieldPrefix.'code_id = '.$report->getCodeId().')
+                    OR '.$this->_fieldPrefix.'code_id <> '.$report->getCodeId().')
+            LIMIT 0,1';
+        $data = $this->query($sql);
+
+        if(empty($data)) return null;
+
+        return $this->parseEntity(VSArray::first($data));
+    }
+
     public function getNextYear(VSStockCodeEntity $code, $year) {
         $sql = 'SELECT * FROM '.$this->_tableName.'
             WHERE '.$this->_fieldPrefix.'code_id = '.$code->getId().'
@@ -81,10 +95,16 @@ class VSStockQuarterReportModel extends VSModelBackend {
         $sql = 'SELECT * FROM '.$this->_tableName;
         $sql .= ' ORDER BY '.$this->_primaryKey;
 
-        $data     = $this->query($sql);
+        // Limited
+        $limit = null;
+        if (!empty($filters['limit'])) {
+            $limit = $filters['limit'];
+        }
 
-        $exchanges = $this->parseEntities($data);
+        $data     = $this->getPagingByCustomSQL($sql, $limit, $paging);
 
-        return $exchanges;
+        $reports = $this->parseEntities($data);
+
+        return $reports;
     }
 }
