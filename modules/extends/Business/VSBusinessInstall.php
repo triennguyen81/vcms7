@@ -31,7 +31,7 @@ class VSBusinessInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Doanh nghiệp');
         $this->_setDescription('Module quản lý thông tin doanh nghiệp hoặc chi nhánh, văn phòng của một doanh nghiệp');
         $this->_setClass($this);
-        $this->_setVersion('1.2.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.2.2'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5.4'); // Compatible version of CMS
         parent::__construct();
     }
@@ -112,12 +112,12 @@ class VSBusinessInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('supplier_id')->setInt(11)->unsigned()->addComment('nhà cung cấp')
                 ->addForeignKey('supplier_id','id','businesses')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ->addVersion('1.2.1')
-            ->addTable('business_services')
-                ->addForeignKey('group_id','id','business_service_groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-            ->addTable('business_address')->setPrimaryKey('id')->setInt(11)->unsigned()
+            ->addTable('business_address')
                 ->addColumn('lang')->setChar(5)->defaultValue('vi')->addComment('Mã ngôn ngữ')
+        ->addVersion('1.2.2')
+                ->addTable('business_services')
+                ->addForeignKey('group_id','id','business_service_groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
-
         parent::_init();
     }
 

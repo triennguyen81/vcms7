@@ -51,10 +51,21 @@ class VSBusinessPublicController extends VSControllerPublic
                 $modelAttribute->loadByObjects([$business->getId() => $business]);
             }
             $serviceModel = VSModel::load($this->model,'Service',true);
-            $services = $serviceModel->getAll(['supplier_id' => $business->getId()]);
+            $servicesList = $serviceModel->getAll(['supplier_id' => $business->getId()]);
+            $services=[];
+            $products=[];
+            foreach ($servicesList as $value) {
+                if ($value->getGroup()->getType() == 1) {
+                    $services[]=$value;
+                }
+                else{
+                    $products[]=$value;
+                }
+            }
             $vars = array(
                 'business' => $business,
                 'services' => $services,
+                'products' => $products,
             );
 
             VSFileHandler::requestFeatured('Business', VSArray::keys($this->model->getItems()))
