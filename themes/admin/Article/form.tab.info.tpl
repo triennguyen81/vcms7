@@ -79,7 +79,7 @@
                     {% set profile = ADMIN.profile %}
                 {% endif %}
                 <label>Tác giả</label>
-                <select data-placeholder="{% lang profile_input_name = 'Nhập tên hồ sơ' %}" name="author_profile_id" style="width: 100%;" class="profile-select-user">
+                <select data-placeholder="{% lang profile_input_name = 'Nhập tên hồ sơ' %}" name="author_profile_id" style="width: 100%;" class="profile-select-user" required>
                     {% if profile is not empty %}
                     <option value="{{ profile.getId }}" selected>{{ profile.fullname }}</option>
                     {% else %}
