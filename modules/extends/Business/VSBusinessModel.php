@@ -276,6 +276,7 @@ class VSBusinessModel extends VSModelBackend
     public function suggest($keyword = '', $ignoreIds = '', $limit = 20)
     {
         $conditions = [];
+        $conditions[] = $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
         $conditions[] = $this->_fieldPrefix . 'name LIKE ' . $this->doQuote('%' . $keyword . '%');
         $conditions[] = $this->_fieldPrefix . 'status = 1';
 
