@@ -71,11 +71,10 @@ class VSNewsletterModel extends VSModelBackend
             $arrWhere[$this->_fieldPrefix . 'status'] = 1;
         }
 
-        $data = $this->getPaging([
+        $data = $this->getPagingData([
             'where' => $arrWhere,
             'order' => $this->_primaryKey . ' DESC',
         ]);
-
         return $this->parseEntities($data);
     }
 

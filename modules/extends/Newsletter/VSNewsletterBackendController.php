@@ -71,7 +71,7 @@ class VSNewsletterBackendController extends VSControllerBackend
             try {
                 $this->model->start();
 
-                if ($item !== false) {
+                if ($item !== null) {
                     $this->model->edit($item->getId(), $data);
 
                     VSAlert::setSuccess(VSString::format(
@@ -183,7 +183,7 @@ class VSNewsletterBackendController extends VSControllerBackend
             try {
                 $this->modelContent->start();
 
-                if ($item !== false) {
+                if ($item !== null) {
                     $this->modelContent->edit($item->getId(), $data);
 
                     VSAlert::setSuccess(VSString::format($this->lang->t('newsletter_contents_edit_success', 'Nội dung <b>%s (#%d)</b> của bản tin <b>%s (#%d)</b> được cập nhật thành công!'),
