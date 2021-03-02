@@ -275,21 +275,20 @@ class VSEmailBackendController extends VSControllerBackend
             $ids = VSSession::get(self::IDS);
 
             if (!empty($id)) {
-                if (empty($ids)) {
-                    $ids = [$id];
-                } else {
-                    $ids[] = $id;
-                }
+                //if (empty($ids)) {
+                    $ids[$id] = $id;
+                
+                //}
             }
 
             $idsSelected = $this->model->getByIds($ids);
 
-            VSSession::set(self::IDS, VSArray::keys($idsSelected));
+            VSSession::set(self::IDS, $ids);
 
             $dataHTML = $this->view->pureRender('Email/list.selected', array(
                 'list' => $idsSelected,
             ), false);
-
+            //VSSession::forget(self::IDS);
             return ['data' => $dataHTML];
         });
     }
@@ -304,8 +303,8 @@ class VSEmailBackendController extends VSControllerBackend
                 return ['data' => ''];
             }
 
-            VSArray::removeKeys($ids, VSArray::keys($ids, $id));
-
+            VSArray::remove($id, $ids);
+            
             $idsSelected = $this->model->getByIds($ids);
 
             VSSession::set(self::IDS, $ids);
@@ -313,8 +312,7 @@ class VSEmailBackendController extends VSControllerBackend
             $dataHTML = $this->view->pureRender('Email/list.selected', [
                 'list' => $idsSelected,
             ], false);
-
-            return ['data' => $dataHTML];
+            return ['data' => $dataHTML,'ids' => $ids];
         });
     }
 
