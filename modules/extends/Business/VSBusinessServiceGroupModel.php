@@ -36,11 +36,18 @@ class VSBusinessServiceGroupModel extends VSModelBackend
         if (!empty($filters['type'])) {
             $condition +=[$this->_fieldPrefix . 'type' => $filters['type']];
         }
-        $list = $this->get([], $condition,
-            'ORDER BY ' . $this->_fieldPrefix . 'name ASC,' . $this->_primaryKey . ' DESC');
-        $address = $this->parseEntities($list);
+        $order = $this->_fieldPrefix . 'name ASC,' . $this->_primaryKey . ' DESC';
+        if ($filters['paging'] == true) {
+            $list = $this->getPagingData(['where'=>$condition, 'order'=>$order]);
+        }
+        else{
+            $list = $this->get([], $condition,
+            'ORDER BY ' . $order);
+        }
+        
+        $groups = $this->parseEntities($list);
 
-        return $address;
+        return $groups;
     }
     public function getByCode($code = 0)
     {

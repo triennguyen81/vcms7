@@ -225,19 +225,26 @@ class VSBusinessPublicController extends VSControllerPublic
         $groupSer = $modelGroup->getAll(['type'=>1]);
         $groupPro = $modelGroup->getAll(['type'=>2]);
         $modelService = VSModel::load($this->model,'Service', true);
-        $services = $modelService->getByGroupType(1);
-        $products = $modelService->getByGroupType(2);
+        //$services = $modelService->getByGroupType(1);
+        //$products = $modelService->getByGroupType(2);
         $this->view->setTitleTag($this->lang->t('business_service_page_title_tag', 'DV & SP CNTT'));
         $this->view->addNav($this->lang->t('business_service_page_title_tag', 'DV & SP CNTT'));
-        $services += $products;
-        foreach ($services as $key => $value) {
-            $business = $this->model->getItem($value->getSupplierId());
-            $services[$key]->setBusiness($business);
+        $groups = VSArray::merge($groupSer,$groupPro);
+        $last = null;
+        foreach ($groups as $key => $value) {
+            
+            $modelService->getBygroup($groups[$key]);
+            if ($value->getCode()==0) {
+                $last =$groups[$key];
+                unset($groups[$key]);
+                continue;
+            }
         }
+        $groups[]=$last;
         $this->view->render('Business/service',array(
                             'groupPro' => $groupPro,
                             'groupSer' => $groupSer,
-                            'services' => $services));
+                            'groups' => $groups));
     }
     public function postSearchService()
     {
@@ -279,9 +286,17 @@ class VSBusinessPublicController extends VSControllerPublic
         $modelGroup = VSModel::load($this->model,'ServiceGroup', true);
         $modelService = VSModel::load($this->model,'Service', true);
         $groups = $modelGroup->getByIds($groupIds);
+        $last = null;
         foreach ($groups as $key => $value) {
-            $modelService->getByGroup($groups[$key]);
+            
+            $modelService->getBygroup($groups[$key]);
+            if ($value->getCode()==0) {
+                $last =$groups[$key];
+                unset($groups[$key]);
+                continue;
+            }
         }
+        $groups[]=$last;
         /*foreach ($services as $key => $value) {
             $business = $this->model->getItem($value->getSupplierId());
             $services[$key]->setBusiness($business);
