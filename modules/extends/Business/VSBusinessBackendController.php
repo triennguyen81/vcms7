@@ -400,7 +400,7 @@ class VSBusinessBackendController extends VSControllerBackend
                             $rowData['year'] = intval($cell->getCalculatedValue());
                         }
                         if ($currentCell == 5) {
-                            $rowData['market'] = intval($cell->getCalculatedValue());
+                            $rowData['market'] = trim($cell->getCalculatedValue());
                         }
                         if ($currentCell == 6) {
                             $rowData['description'] = trim($cell->getCalculatedValue());

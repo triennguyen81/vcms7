@@ -34,11 +34,11 @@
                     <th>{% lang business_year_make = 'Năm phát hành' %}</th>
                     <th>{% lang business_market = 'Thị trường' %}</th>
                     <th>{% lang business_supplier = 'Nhà cung cấp' %}</th>
-                    <th>{% lang global_description = 'Mô tả' %}</th>
-                    <th>{% lang business_customer = 'Khách hàng tiêu biểu' %}</th>
-                    <th style="width: 80px">{% lang business_status = 'Trạng thái' %}</th>
-                    <th style="width: 40px">{% lang business_edit_action = 'Sửa' %}</th>
-                    <th style="width: 40px">{% lang business_delete_action = 'Xoá' %}</th>
+                    <th style="width:30%">{% lang global_description = 'Mô tả' %}</th>
+                    <th style="width:15%">{% lang business_customer = 'Khách hàng tiêu biểu' %}</th>
+                    <th style="width: 60px">{% lang business_status = 'Trạng thái' %}</th>
+                    <th style="width: 20px">{% lang business_edit_action = 'Sửa' %}</th>
+                    <th style="width: 20px">{% lang business_delete_action = 'Xoá' %}</th>
                 </tr>
                 {% for row in services %}
                 <tr>
