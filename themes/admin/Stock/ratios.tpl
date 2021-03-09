@@ -37,7 +37,7 @@
                 <table class="table table-responsive table-hover table-striped">
                     <tr>
                         <th>Name</th>
-                        <th>Base ratios</th>
+                        <th class="text-right">Ratios</th>
                         <th style="width: 100px">Operators</th>
                         <th>
                             Points
@@ -48,7 +48,7 @@
                     {% if key|length < 2 %}<tr><td colspan="5"><strong>Income Statement</strong></td></tr>
                     {% else %}<tr>
                         <td>{{ ratio }}</td>
-                        <td>{{ report.displayByKey(key) }}</td>
+                        <td class="text-right">{{ report.displayByKey(key) }}</td>
                         <td>
                             <select name="operators[{{ key }}]" class="form-control">
                                 <option value="=" {{ config['operators'][key] == '='?'selected' }}>=</option>
