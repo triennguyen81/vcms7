@@ -48,7 +48,7 @@
                     {% if key|length < 2 %}<tr><td colspan="5"><strong>Income Statement</strong></td></tr>
                     {% else %}<tr>
                         <td>{{ ratio }}</td>
-                        <td>{{ (report.getByKey(key)|number_format(4))*100 }}%</td>
+                        <td>{{ report.displayByKey(key) }}</td>
                         <td>
                             <select name="operators[{{ key }}]" class="form-control">
                                 <option value="=" {{ config['operators'][key] == '='?'selected' }}>=</option>

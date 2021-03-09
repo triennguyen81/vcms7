@@ -3,8 +3,14 @@
 class VSStockAnnualReportEntity extends VSEntity {
     private $__cashflow = null;
 
-    public function getByKey($key) {
-        return $this->{VSStock::getRatioFunctions()[$key]}();
+    public function displayByKey($key) {
+        $string = VSStock::getRatioFunctions()[$key];
+        list($function,$type) = VSString::explode($string,',');
+
+        $value = $this->$function();
+        if($type == 'percent') return number_format($value*100,2).'%';
+
+        return number_format($value,2);
     }
 
     // Note need to check last 10 ratios

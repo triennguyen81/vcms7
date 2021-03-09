@@ -12,47 +12,49 @@
 
 class VSStock
 {
-    public static function getRatioFunctions() {
+    public static function getRatioFunctions()
+    {
         return [
-            'gross_profit'=>'getGrossProfitRatio',
-            'operating_profit'=>'getOperatingProfitRatio',
-            'net_profit'=>'getNetProfitRatio',
-            'tax'=>'getTaxRatio',
-            'interest_coverage'=>'getInterestCoverageRatio',
-            'sga'=>'getSGARatio',
-            'rd'=>'getRDRatio',
-            'dep_amort'=>'getDARatio',
-            'unusual_expense'=>'getUnusualExpenseRatio',
-            'other'=>'getOtherOperatingExpenseRatio',
-            'interest'=>'getInterestRatio',
-            'extraordinary_items'=>'getExtraordinaryItems',
-            'quick'=>'getQuickRatio',
-            'current'=>'getCurrentRatio',
-            'total_asset_turnover'=>'getTotalAssetTurnoverRatio',
-            'net_asset_turnover'=>'getNetAssetTurnoverRatio',
-            'inventory_turnover'=>'getInventoryTurnoverRatio',
-            'inventory_days'=>'getInventoryDaysRatio',
-            'accounts_receivable'=>'getAccountsReceivableRatio',
-            'accounts_receivable_days'=>'getAccountsReceivableDaysRatio',
-            'accounts_payable'=>'getAccountsPayableRatio',
-            'accounts_payable_days'=>'getAccountsPayableDaysRatio',
-            'ppe_turnover'=>'getPPETurnoverRatio',
-            'working_capital_turnover'=>'getWorkingCapitalTurnoverRatio',
-            'cash_turnover'=>'getCashTurnoverRatio',
-            'debt_to_equity'=>'getDebtEquityRatio',
-            'debt_to_capital'=>'getDebtCapitalRatio',
-            'deb_to_tangible_net_worth'=>'getDebtTangibleNetWorthRatio',
-            'total_liabilities_to_equity'=>'getTotalLiabilitiesEquityRatio',
-            'total_assets_to_equity'=>'getTotalAssetsEquityRatio',
-            'debt_to_ebitda'=>'getDebtEbitdaRatio',
-            'capital_structure_impact'=>'getCapitalStructureImpactRatio',
-            'acid_test'=>'getAcidTestRatio',
-            'return_on_equity'=>'getReturnEquityRatio',
-            'return_on_assets'=>'getReturnAssetsRatio'
+            'gross_profit' => 'getGrossProfitRatio,percent',
+            'operating_profit' => 'getOperatingProfitRatio,percent',
+            'net_profit' => 'getNetProfitRatio,percent',
+            'tax' => 'getTaxRatio,percent',
+            'interest_coverage' => 'getInterestCoverageRatio,number',
+            'sga' => 'getSGARatio,percent',
+            'rd' => 'getRDRatio,percent',
+            'dep_amort' => 'getDARatio,percent',
+            'unusual_expense' => 'getUnusualExpenseRatio,percent',
+            'other' => 'getOtherOperatingExpenseRatio,percent',
+            'interest' => 'getInterestRatio,percent',
+            'extraordinary_items' => 'getExtraordinaryItems,percent',
+            'quick' => 'getQuickRatio,number',
+            'current' => 'getCurrentRatio,number',
+            'total_asset_turnover' => 'getTotalAssetTurnoverRatio,number',
+            'net_asset_turnover' => 'getNetAssetTurnoverRatio,number',
+            'inventory_turnover' => 'getInventoryTurnoverRatio,number',
+            'inventory_days' => 'getInventoryDaysRatio,number',
+            'accounts_receivable' => 'getAccountsReceivableRatio,number',
+            'accounts_receivable_days' => 'getAccountsReceivableDaysRatio,number',
+            'accounts_payable' => 'getAccountsPayableRatio,number',
+            'accounts_payable_days' => 'getAccountsPayableDaysRatio,number',
+            'ppe_turnover' => 'getPPETurnoverRatio,number',
+            'working_capital_turnover' => 'getWorkingCapitalTurnoverRatio,number',
+            'cash_turnover' => 'getCashTurnoverRatio,number',
+            'debt_to_equity' => 'getDebtEquityRatio,percent',
+            'debt_to_capital' => 'getDebtCapitalRatio,percent',
+            'deb_to_tangible_net_worth' => 'getDebtTangibleNetWorthRatio,percent',
+            'total_liabilities_to_equity' => 'getTotalLiabilitiesEquityRatio,percent',
+            'total_assets_to_equity' => 'getTotalAssetsEquityRatio,percent',
+            'debt_to_ebitda' => 'getDebtEbitdaRatio,number',
+            'capital_structure_impact' => 'getCapitalStructureImpactRatio,percent',
+            'acid_test' => 'getAcidTestRatio,number',
+            'return_on_equity' => 'getReturnEquityRatio,percent',
+            'return_on_assets' => 'getReturnAssetsRatio,percent',
         ];
     }
 
-    public static function getRatioFields() {
+    public static function getRatioFields()
+    {
         return [
             'Income Statement',
             'gross_profit' => 'Gross Profit Ratio',
@@ -93,7 +95,7 @@ class VSStock
             'acid_test' => 'Acid Test',
             'Rates of Return',
             'return_on_equity' => 'Return on Equity',
-            'return_on_assets' => 'Return on Assets'
+            'return_on_assets' => 'Return on Assets',
         ];
     }
 
@@ -126,7 +128,8 @@ class VSStock
         return $code;
     }
 
-    public static function getCashFlowReportFields() {
+    public static function getCashFlowReportFields()
+    {
         return [
             // OPERATING ACTIVITIES
             'operating_activities',
@@ -175,7 +178,7 @@ class VSStock
             'invest_assets_others', // Tiền chi mua tài sản khác
             'invest_bank_decreased', // Giảm tiền gửi ngân hàng có kỳ hạn
             'invest_subsidiaries_buy_stock', // Tiền chi để mua thêm cổ phần của công ty con
-            'invest_lt_fund_receipt', // Tiền thu từ các khoản ký gửi, ký quỹ dài hạn 
+            'invest_lt_fund_receipt', // Tiền thu từ các khoản ký gửi, ký quỹ dài hạn
             'invest_st_bank', // Tiền gửi ngắn hạn
             'invest_st_bank_withdraw', // Rút tiền gửi ngắn hạn
             'invest_project_funding_income', // Tiền thu từ chuyển quyền góp vốn vào dự án
@@ -192,24 +195,25 @@ class VSStock
             'finance_dividend_paid', // Tiền cổ tức, lợi nhuận đã trả cho chủ sở hữu
             'finance_major_shareholder_paid', // Cổ tức, lợi nhuận đã trả cho cổ đông thiểu số
             'finance_major_shareholder_receive', // Nhận vốn góp của cổ đông thiểu số
-            'finance_undistributed_paid', // Chi khác từ lợi nhuận chưa phân phối 
+            'finance_undistributed_paid', // Chi khác từ lợi nhuận chưa phân phối
             'finance_receive_bank_interest', // Tiền thu từ lãi tiền gửi
             'finance_cashflow', // Lưu chuyển tiền thuần từ hoạt động tài chính
             'net_cashflow', // Lưu chuyển tiền thuần trong [kỳ/năm]
             'beginning_cash_equivalent', // Tiền và tương đương tiền đầu [kỳ/năm]
-            'foreign_exchange_effect', // Ảnh hưởng của thay đổi tỷ giá hối đoái quy đổi ngoại tệ 
+            'foreign_exchange_effect', // Ảnh hưởng của thay đổi tỷ giá hối đoái quy đổi ngoại tệ
             'foreign_exchange_dif', // Chênh lệch tỷ giá chuyển đối báo cáo tài chính
             'end_cash_equivalent', // Tiền và tương đương tiền cuối [kỳ/năm]
         ];
     }
 
-    public static function getBusinessReportFieldsAfter2014() {
+    public static function getBusinessReportFieldsAfter2014()
+    {
         return [
             // INCOME STATEMENT
             'income_sale_revenue', // Revenue from sales of goods and rendering of services
-            'income_deduction', // Less deductions 
+            'income_deduction', // Less deductions
             'income_sale_revenue_net', // Net revenue from sales of goods and rendering of services
-            'income_cost', // Cost of goods sold and services rendered 
+            'income_cost', // Cost of goods sold and services rendered
             'income_gross_profit', // Gross profit/(loss) from sales of goods and rendering of services
             'income_financial', // Financial income
             'income_expense', // Financial expenses
@@ -217,7 +221,7 @@ class VSStock
             'income_joint_venture', // Profit/loss from joint venture
             'income_expense_selling', // Selling expenses
             'income_expense_general', // General and administration expenses
-            'income_operating_profit', // Net operating profit/(loss) 
+            'income_operating_profit', // Net operating profit/(loss)
             'income_other_income', // Other income
             'income_other_expense', // Other expenses
             'income_net_other', // Net other income/(expenses)
@@ -233,20 +237,21 @@ class VSStock
         ];
     }
 
-    public static function getBusinessReportFields() {
+    public static function getBusinessReportFields()
+    {
         return [
             // INCOME STATEMENT
             'income_sale_revenue', // Revenue from sales of goods and rendering of services
-            'income_deduction', // Less deductions 
+            'income_deduction', // Less deductions
             'income_sale_revenue_net', // Net revenue from sales of goods and rendering of services
-            'income_cost', // Cost of goods sold and services rendered 
+            'income_cost', // Cost of goods sold and services rendered
             'income_gross_profit', // Gross profit/(loss) from sales of goods and rendering of services
             'income_financial', // Financial income
             'income_expense', // Financial expenses
             'income_expense_interest', // - Including: Interest expense
             'income_expense_selling', // Selling expenses
             'income_expense_general', // General and administration expenses
-            'income_operating_profit', // Net operating profit/(loss) 
+            'income_operating_profit', // Net operating profit/(loss)
             'income_other_income', // Other income
             'income_other_expense', // Other expenses
             'income_net_other', // Net other income/(expenses)
@@ -263,11 +268,12 @@ class VSStock
         ];
     }
 
-    public static function getFinancialReportFieldsAfter2014() {
+    public static function getFinancialReportFieldsAfter2014()
+    {
         return [
             /**
              * ASSETS
-             */ 
+             */
             // SHORT TERM ASSETS
             'asset_st', // Asset
             // Cash and cash equivalents
@@ -325,7 +331,7 @@ class VSStock
             // Investment properties
             'asset_lt_property',
             'asset_lt_property_cost', // Historical cost
-            'asset_lt_property_depreciation', // Accumulated depreciation 
+            'asset_lt_property_depreciation', // Accumulated depreciation
             // Long-term assets in progress
             'asset_lt_ip',
             'asset_lt_ip_work', // Long-term work in progress
@@ -353,7 +359,7 @@ class VSStock
             'liability_st',
             'liability_st_trade_account', // Short-term trade accounts payable
             'liability_st_from_customer', // Short-term advances from customers
-            'liability_st_tax_other', // Tax and other payables to the State 
+            'liability_st_tax_other', // Tax and other payables to the State
             'liability_st_employee', // Payables to employees
             'liability_st_expense', // Short-term accrued expenses
             'liability_st_intercompany', // Short-term intercompany payables
@@ -369,7 +375,7 @@ class VSStock
             'liability_lt',
             'liability_lt_trade_account', // Long-term trade accounts payable
             'liability_lt_from_customer', // Long-term advances from customers
-            'liability_lt_expense', // Long-term accrued expenses 
+            'liability_lt_expense', // Long-term accrued expenses
             'liability_lt_contribution', // Intercompany payables on capital contributions
             'liability_lt_intercompany', // Long-term intercompany payables
             'liability_lt_unearned', // Long-term unearned revenue
@@ -384,7 +390,7 @@ class VSStock
             'owner',
             // Capital and reserves
             'owner_reserve',
-            'owner_capital', // Owners’ capital 
+            'owner_capital', // Owners’ capital
             'owner_capital_ordinary', // >= 2015, - Ordinary shares with voting rights
             'owner_capital_preference', // >= 2015, - Preference shares
             'owner_capital_preference1', // Just for shifting
@@ -398,7 +404,7 @@ class VSStock
             'owner_fund_assistance', // Enterprise reorganisation assistance fund
             'owner_fund_other', // Other funds
             'owner_earning', // Undistributed earnings/(Accumulated losses)
-            'owner_earning_previous', // - Undistributed post-tax profits/ (Accumulated losses) of previous years 
+            'owner_earning_previous', // - Undistributed post-tax profits/ (Accumulated losses) of previous years
             'owner_earning_current', // - Post-tax profit/(post-tax loss) of current period/year
             'owner_capital_fund', // Capital expenditure fund
             'owner_uncontrol_shareholder', // Benefit of uncontrol shareholders
@@ -406,7 +412,7 @@ class VSStock
             'owner_other_source', // Budget sources and other funds
             'owner_budget', // Budget sources
             'owner_fixed_asset', // Funds used to form fixed assets
-            'minor_shareholder_benefit', // Benefit of minor shareholders 
+            'minor_shareholder_benefit', // Benefit of minor shareholders
             'total_resource', // TOTAL RESOURCES
         ];
     }
@@ -504,7 +510,7 @@ class VSStock
             'liability_st_govbond', // Government bonds under repurchase agreements
             'liability_st_unearned', // Short-term unearned revenue
             'liability_st_stable', // Price stabilisation fund
-            
+
             // Long-term liabilities
             'liability_lt',
             'liability_lt_trade_account', // Long-term trade accounts payable
@@ -516,7 +522,7 @@ class VSStock
             'liability_lt_provision', // Provision for long-term liabilities
             'liability_lt_unearned', // Long-term unearned revenue
             'liability_lt_dev_fund', // Fund for scientific and technological development
-            
+
             // OWNER'S EQUITY
             'owner',
             // Capital and reserves
@@ -573,7 +579,8 @@ class VSStock
     }
 }
 
-class VSStockFinancialReportingFormat {
+class VSStockFinancialReportingFormat
+{
     const NORMAL = 0;
     const BANK = 1;
     const LIFE_INSURRANCE = 2;
