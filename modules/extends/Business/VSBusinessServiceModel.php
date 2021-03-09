@@ -158,8 +158,8 @@ class VSBusinessServiceModel extends VSModelBackend
     }
     public function getByGroup(VSEntity $group)
     {
-        $condition = [$this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode()];
-        $condition += [$this->_fieldPrefix . 'status' => 1];
+        //$condition = [$this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode()];
+        $condition = [$this->_fieldPrefix . 'status' => 1];
         $condition +=[$this->_fieldPrefix . 'group_id' => $group->getId()];
         $list = $this->get([], $condition,
             'ORDER BY ' . $this->_fieldPrefix . 'name ASC,' . $this->_primaryKey . ' DESC');
