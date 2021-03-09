@@ -12,6 +12,91 @@
 
 class VSStock
 {
+    public static function getRatioFunctions() {
+        return [
+            'gross_profit'=>'getGrossProfitRatio',
+            'operating_profit'=>'getOperatingProfitRatio',
+            'net_profit'=>'getNetProfitRatio',
+            'tax'=>'getTaxRatio',
+            'interest_coverage'=>'getInterestCoverageRatio',
+            'sga'=>'getSGARatio',
+            'rd'=>'getRDRatio',
+            'dep_amort'=>'getDARatio',
+            'unusual_expense'=>'getUnusualExpenseRatio',
+            'other'=>'getOtherOperatingExpenseRatio',
+            'interest'=>'getInterestRatio',
+            'extraordinary_items'=>'getExtraordinaryItems',
+            'quick'=>'getQuickRatio',
+            'current'=>'getCurrentRatio',
+            'total_asset_turnover'=>'getTotalAssetTurnoverRatio',
+            'net_asset_turnover'=>'getNetAssetTurnoverRatio',
+            'inventory_turnover'=>'getInventoryTurnoverRatio',
+            'inventory_days'=>'getInventoryDaysRatio',
+            'accounts_receivable'=>'getAccountsReceivableRatio',
+            'accounts_receivable_days'=>'getAccountsReceivableDaysRatio',
+            'accounts_payable'=>'getAccountsPayableRatio',
+            'accounts_payable_days'=>'getAccountsPayableDaysRatio',
+            'ppe_turnover'=>'getPPETurnoverRatio',
+            'working_capital_turnover'=>'getWorkingCapitalTurnoverRatio',
+            'cash_turnover'=>'getCashTurnoverRatio',
+            'debt_to_equity'=>'getDebtEquityRatio',
+            'debt_to_capital'=>'getDebtCapitalRatio',
+            'deb_to_tangible_net_worth'=>'getDebtTangibleNetWorthRatio',
+            'total_liabilities_to_equity'=>'getTotalLiabilitiesEquityRatio',
+            'total_assets_to_equity'=>'getTotalAssetsEquityRatio',
+            'debt_to_ebitda'=>'getDebtEbitdaRatio',
+            'capital_structure_impact'=>'getCapitalStructureImpactRatio',
+            'acid_test'=>'getAcidTestRatio',
+            'return_on_equity'=>'getReturnEquityRatio',
+            'return_on_assets'=>'getReturnAssetsRatio'
+        ];
+    }
+
+    public static function getRatioFields() {
+        return [
+            'Income Statement',
+            'gross_profit' => 'Gross Profit Ratio',
+            'operating_profit' => 'Operating Profit Ratio',
+            'net_profit' => 'Net Profit Ratio',
+            'tax' => 'Tax Ratio',
+            'interest_coverage' => 'Interest Coverage Ratio',
+            'sga' => 'SG & A',
+            'rd' => 'R & D',
+            'dep_amort' => 'Dep. & Amort.',
+            'unusual_expense' => 'Unusual Expenses',
+            'other' => 'Other',
+            'interest' => 'Interest',
+            'extraordinary_items' => 'Extraordinary Items',
+            'Balance Sheet',
+            'quick' => 'Quick Ratio',
+            'current' => 'Current Ratio',
+            'total_asset_turnover' => 'Total Asset Turnover Ratio',
+            'net_asset_turnover' => 'Net Asset Turnover Ratio',
+            'Efficiency',
+            'inventory_turnover' => 'Inventory Turnover Ratio',
+            'inventory_days' => 'Inventory Days',
+            'accounts_receivable' => 'Accounts Receivable Ratio',
+            'accounts_receivable_days' => 'Accounts Receivable Days',
+            'accounts_payable' => 'Accounts Payable Ratio',
+            'accounts_payable_days' => 'Accounts Payable Days',
+            'ppe_turnover' => 'PP&E Turnover Ratio',
+            'working_capital_turnover' => 'Working Capital Turnover',
+            'cash_turnover' => 'Cash Turnover',
+            'Leverage & Solvency',
+            'debt_to_equity' => 'Debt to Equity',
+            'debt_to_capital' => 'Debt to Capital',
+            'deb_to_tangible_net_worth' => 'Debt to Tangible Net Worth',
+            'total_liabilities_to_equity' => 'Total Liabilities to Equity',
+            'total_assets_to_equity' => 'Total Assets to Equity',
+            'debt_to_ebitda' => 'Debt to EBITDA',
+            'capital_structure_impact' => 'Capital Structure Impact',
+            'acid_test' => 'Acid Test',
+            'Rates of Return',
+            'return_on_equity' => 'Return on Equity',
+            'return_on_assets' => 'Return on Assets'
+        ];
+    }
+
     /**
      * Validate stock code if it is valid.
      *
@@ -129,13 +214,13 @@ class VSStock
             'income_financial', // Financial income
             'income_expense', // Financial expenses
             'income_expense_interest', // - Including: Interest expense
+            'income_joint_venture', // Profit/loss from joint venture
             'income_expense_selling', // Selling expenses
             'income_expense_general', // General and administration expenses
             'income_operating_profit', // Net operating profit/(loss) 
             'income_other_income', // Other income
             'income_other_expense', // Other expenses
             'income_net_other', // Net other income/(expenses)
-            'income_joint_venture', // Profit/loss from joint venture
             'income_net_profit', // Net accounting profit/(loss) before tax
             'income_tax', // Business income tax (“BIT”) - current
             'income_deferred', // BIT - deferred
@@ -487,7 +572,6 @@ class VSStock
         ];
     }
 }
-
 
 class VSStockFinancialReportingFormat {
     const NORMAL = 0;

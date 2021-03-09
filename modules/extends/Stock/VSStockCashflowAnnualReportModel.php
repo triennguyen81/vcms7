@@ -14,6 +14,20 @@ class VSStockCashflowAnnualReportModel extends VSModelBackend {
     protected $_primaryKey = 'stock_annual_cashflows_id';
     protected $_fieldPrefix = 'stock_annual_cashflows_';
 
+    public function loadByReport(VSStockAnnualReportEntity $report) {
+        $data = $this->first([],[
+            $this->_fieldPrefix.'code_id' => $report->getCodeId(),
+            $this->_fieldPrefix.'year' => $report->getYear()
+        ]);
+
+        if(empty($data)) return null;
+
+        $cashflowReport = $this->parseEntity($data);
+        $report->setCashflow($cashflowReport);
+
+        return $cashflowReport;
+    }
+
     public function getNextId($currentId = 0) {
         $data = $this->next($currentId);
 

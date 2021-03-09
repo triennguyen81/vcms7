@@ -31,6 +31,50 @@ class VSStockBackendController extends VSControllerBackend
         $this->model             = VSModel::load($this);
     }
 
+    public function postSaveRatios() {
+        try {
+            $data = $this->request->post();
+            $path = VS_ROOT_PATH.DS.'customdata'.DS.'Stock'.DS.'Config'.DS.'ratios.json';
+            VSJson::encodeFile($path, $data);
+            VSAlert::setSuccess('Lưu công thức thành công!');
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+        }
+
+        VSRedirect::to('stock/ratios');
+    }
+
+    public function ratios() {
+        $year = empty($this->request->get('year'))?2019:$this->request->get('year');
+
+        try {
+            $modelCode = VSModel::load($this->model, 'Code');
+            $code = $modelCode->getByCode('VNM');
+
+            $modelReport = VSModel::load($this->model, 'AnnualReport');
+            $report = $modelReport->getYearByCode($code, $year);
+
+            if(null !== $report) {
+                $modelCashflow = VSModel::load($this->model, 'CashflowAnnualReport');
+                $cashflowReport = $modelCashflow->loadByReport($report);
+            }
+            // ddd($report->getGrossProfitRatio());
+            // ddd($report->getByKey('gross_profit'));
+            $path = VS_ROOT_PATH.DS.'customdata'.DS.'Stock'.DS.'Config'.DS.'ratios.json';
+            $config = VSJson::decodeFile($path);
+            // ddd($data);
+        }
+        catch(VSException $e) {}
+
+        $this->view->render('Stock/ratios', [
+            'code' => $code,
+            'report' => $report,
+            'ratios' => VSStock::getRatioFields(),
+            'config' => $config
+        ]);
+    }
+
     public function importBankReport() {
         $inputId = $this->request->vs(2);
         $inputYear = intval($this->request->get('year'));

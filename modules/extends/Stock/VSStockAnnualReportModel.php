@@ -14,6 +14,19 @@ class VSStockAnnualReportModel extends VSModelBackend {
     protected $_primaryKey = 'stock_annual_reports_id';
     protected $_fieldPrefix = 'stock_annual_reports_';
 
+    public function getYearByCode(VSStockCodeEntity $code, $year = 2004) {
+        $data = $this->first([],[
+            $this->_fieldPrefix.'code_id' => $code->getId(),
+            $this->_fieldPrefix.'year' => $year
+        ]);
+
+        if(empty($data)) return null;
+
+        $report = $this->parseEntity($data);
+
+        return $report;
+    }
+
     public function getNextId($currentId = 0) {
         $data = $this->next($currentId);
 
