@@ -173,7 +173,11 @@
                         <input type="radio" name="status" class="minimal" value="3" {% if article.getStatus == constant('VSArticleStatus::HIGHLIGHT') %} checked {% endif %}> {% lang article_status_highlight = 'Nổi bật' %}
                     {% endif %}
                 </div>
+                {% if SETTING.s(REQUEST.vs(0) ~ '_show_highlight_attribute', 0) %}
+                    {% include 'Article/form.tab.attribute.tpl' %}
+                {% endif %}
                 {% else %}
+                
                 <input type="hidden" name="status" value="0">
                 <div class="callout callout-warning">
                     <p>Bài viết <b>cần được xét duyệt</b> sau khi đăng.</p>

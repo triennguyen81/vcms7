@@ -96,15 +96,15 @@ class VSBusinessPublicController extends VSControllerPublic
     public function search()
     {
         $params = VSArray::removeKeys($this->request->get(), ['vs', 'page']);
-
+        
         try {
             // Filter parameter with empty value
             $params = VSArray::removeNull($params);
-
+            
             if (empty($params)) {
                 throw new VSException('Không có giá trị tìm kiếm nào được yêu cầu', 'product_search_empty_parameter');
             }
-
+            $params['paging'] = true;
             if (!empty($params['category'])) {
                 if (!isset($params['categories'])) {
                     $params['categories'] = [];
@@ -112,13 +112,11 @@ class VSBusinessPublicController extends VSControllerPublic
 
                 $params['categories'] += [$params['category']];
             }
-
             $businesses = $this->model->getAll($params);
             $totalRows  = $this->model->getTotalRows();
-
             $businessesQuantity = count($businesses);
             if ($businessesQuantity > 0) {
-                VSAlert::setSuccess(sprintf($this->lang->t('business_search_success', 'Tìm được <strong>%d</strong> doanh nghiệp.'), $businessesQuantity));
+                VSAlert::setSuccess(sprintf($this->lang->t('business_search_success', 'Tìm được <strong>%d</strong> doanh nghiệp.'), $totalRows));
             } else {
                 VSAlert::setInfo($this->lang->t('business_find_not_found', 'Không có doanh nghiệp nào phù hợp với điều kiện tìm kiếm.'));
             }
@@ -261,13 +259,27 @@ class VSBusinessPublicController extends VSControllerPublic
             $business = $this->model->getItem($value->getSupplierId());
             $services[$key]->setBusiness($business);
         }
+        
         $modelGroup = VSModel::load($this->model,'ServiceGroup', true);
         $groupSer = $modelGroup->getAll(['type'=>1]);
         $groupPro = $modelGroup->getAll(['type'=>2]);
+        $groups = VSArray::merge($groupPro,$groupSer);
+        $a=[];
+        foreach ($groups as $key => $value) {
+            $modelService->inGroup($groups[$key],$services);
+        }
+        foreach ($groups as $key => $value) {
+            if (count($value->services())<1) {
+                unset($groups[$key]);
+            }
+        }
+        if ($groups==null) {
+            VSAlert::setInfo($this->lang->t('business_service_find_not_found', 'Không có DV & SP nào phù hợp với điều kiện tìm kiếm.'));
+        }
         $this->view->setTitleTag($this->lang->t('business_service_page_title_tag', 'DV & SP CNTT'));
         $this->view->addNav($this->lang->t('business_service_page_title_tag', 'DV & SP CNTT'));
         $this->view->render('Business/service',array(
-                            'services' => $services,
+                            'groups' => $groups,
                             'groupPro' => $groupPro,
                             'groupSer' => $groupSer,
         ));
@@ -290,24 +302,32 @@ class VSBusinessPublicController extends VSControllerPublic
         foreach ($groups as $key => $value) {
             
             $modelService->getBygroup($groups[$key]);
-            if ($value->getCode()==0) {
+            if ($value->getCode() == 0 && count($value->services()) > 0) {
                 $last =$groups[$key];
                 unset($groups[$key]);
                 continue;
             }
+            if (count($value->services())<1) {
+                unset($groups[$key]);
+            }
         }
-        $groups[]=$last;
+        if ($last != null) {
+            $groups[]=$last;
+        }
+        
         /*foreach ($services as $key => $value) {
             $business = $this->model->getItem($value->getSupplierId());
             $services[$key]->setBusiness($business);
         }*/
+        if ($groups == null) {
+            VSAlert::setInfo($this->lang->t('business_service_find_not_found', 'Không có DV & SP nào phù hợp với điều kiện tìm kiếm.'));
+        }
         $groupSer = $modelGroup->getAll(['type'=>1]);
         $groupPro = $modelGroup->getAll(['type'=>2]);
         $serArr = VSString::explode($params['services'],',');
         $this->view->setTitleTag($this->lang->t('business_service_page_title_tag', 'DV & SP CNTT'));
         $this->view->addNav($this->lang->t('business_service_page_title_tag', 'DV & SP CNTT'));
         $this->view->render('Business/service',array(
-                            'services' => $services,
                             'groupPro' => $groupPro,
                             'groupSer' => $groupSer,
                             'serArray' => $serArr,

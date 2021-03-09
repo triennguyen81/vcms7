@@ -14,11 +14,11 @@ class VSBusinessServiceGroupModel extends VSModelBackend
     protected $_tableName   = TABLE_PREFIX . 'business_service_groups';
     protected $_primaryKey  = 'business_service_groups_id';
     protected $_fieldPrefix = 'business_service_groups_';
-    
+    private $__entity          = null;
     public function __construct()
     {
         parent::__construct();
-        $this->_entity = VSEntity::getInstance()->load($this);
+        $this->_entity = VSEntity::load($this);
     }
     public function add($data = [], $option = '')
     {
@@ -29,6 +29,7 @@ class VSBusinessServiceGroupModel extends VSModelBackend
     public function getAll($filters=[])
     {
 
+        
         $condition = [$this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode()];
         if (!empty($filters['status'])) {
             $condition += [$this->_fieldPrefix . 'status' => $filters['status']];
@@ -38,7 +39,7 @@ class VSBusinessServiceGroupModel extends VSModelBackend
         }
         $order = $this->_fieldPrefix . 'name ASC,' . $this->_primaryKey . ' DESC';
         if ($filters['paging'] == true) {
-            $list = $this->getPagingData(['where'=>$condition, 'order'=>$order]);
+            $list = $this->getPagingData(['where'=>$condition, 'order'=>$order,'pagesize'=>$filters['pagesize']]);
         }
         else{
             $list = $this->get([], $condition,

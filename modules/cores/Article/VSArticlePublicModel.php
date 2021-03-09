@@ -133,7 +133,7 @@ class VSArticlePublicModel extends VSModelPublic
         $condition = [];
         // Main condition filter
         $condition[] = 'a.' . $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) .
-        ' AND a.' . $this->_fieldPrefix . 'status = 1 AND ao.' . $this->_attributeObjectPrefix . 'attribute_id = ' . $attribute->getId() .
+        ' AND a.' . $this->_fieldPrefix . 'status > 0 AND ao.' . $this->_attributeObjectPrefix . 'attribute_id = ' . $attribute->getId() .
         ' AND ao.' . $this->_attributeObjectPrefix . 'value = ' . $this->doQuote($attributeValue) .
         ' AND ao.' . $this->_attributeObjectPrefix . 'object_type = ' . $this->doQuote('Article');
 
@@ -154,7 +154,7 @@ class VSArticlePublicModel extends VSModelPublic
 
         // Ordering
         if (empty($filters['sort'])) {
-            $sql .= 'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_fieldPrefix . 'published_at DESC';
+            $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_fieldPrefix . 'published_at DESC';
         } else {
             $sql .= $this->_buildSortQuery($filters['sort']);
         }

@@ -56,7 +56,7 @@
                             <a id="tab-article-images" href="#article-documents" data-toggle="tab">{% lang article_tab_doc = 'Tài liệu' %}</a>
                         </li>
                     {% endif %}
-                    {% if SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 0) %}
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 0) and SETTING.s(REQUEST.vs(0) ~ '_show_attribute_by_tab', 0) %}
                         <li>
                             <a id="tab-article-attributes" href="#article-attributes" data-toggle="tab">{{ LANG.t(REQUEST.vs(0) ~ '_tab_attribute', 'Thuộc tính') }}</a>
                         </li>
@@ -88,7 +88,7 @@
                     {% if SETTING.s(REQUEST.vs(0) ~ '_show_docs_by_tab', 0) %}
                         {% include 'Article/form.tab.doc.tpl' %}
                     {% endif %}
-                    {% if SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 0) %}
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 0) and SETTING.s(REQUEST.vs(0) ~ '_show_attribute_by_tab', 0) %}
                         {% include 'Article/form.tab.attribute.tpl' %}
                     {% endif %}
                     {% if SETTING.s(REQUEST.vs(0) ~ '_has_related_article',0) %}

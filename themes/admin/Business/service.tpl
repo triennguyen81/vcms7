@@ -11,7 +11,26 @@
 {% endblock %}
 
 {% block body %}
+<div class="col-md-12">
+    <div class="box ">
+        
+        <div class="box-body">
+            <form action="{{ MODULE_URL }}searchservice" method="post">
+                <div class="row">
+                    <div class="col-md-3">
+                        <input name="title" type="text" class="form-control" placeholder="{% lang noedit business_service_search_name_placeholder = 'Nhập vào tên doanh nghiệp' %}" value="{{ REQUEST.get('title') }}" />
+                    </div>
+                    <div class="col-md-1">
+                        <div class="btn-group">
+                            <button type="submit" class="btn btn-primary btn-search">{% lang business_search_button = 'Tìm' %}</button>
+                        </div>
+                    </div>
+                </div>
+                </form>
 
+        </div>
+    </div>
+</div>
 <div class="col-md-12">
     <form id="frm-business-list" action="{{ MODULE_URL }}MultiUpdate" method="post">
     <div class="box box-info">
@@ -29,12 +48,12 @@
         <div class="box-body table-responsive no-padding">
             <table class="table table-responsive table-hover table-striped">
                 <tr>
-                    <th>{% lang global_name = 'Tên' %}</th>
-                    <th>{% lang business_service_group = 'Nhóm' %}</th>
+                    <th style="width:15%">{% lang global_name = 'Tên' %}</th>
+                    <th style="width:10%">{% lang business_service_group = 'Nhóm' %}</th>
                     <th>{% lang business_year_make = 'Năm phát hành' %}</th>
                     <th>{% lang business_market = 'Thị trường' %}</th>
-                    <th>{% lang business_supplier = 'Nhà cung cấp' %}</th>
-                    <th style="width:30%">{% lang global_description = 'Mô tả' %}</th>
+                    <th style="width:15%">{% lang business_supplier = 'Nhà cung cấp' %}</th>
+                    <th style="width:20%">{% lang global_description = 'Mô tả' %}</th>
                     <th style="width:15%">{% lang business_customer = 'Khách hàng tiêu biểu' %}</th>
                     <th style="width: 60px">{% lang business_status = 'Trạng thái' %}</th>
                     <th style="width: 20px">{% lang business_edit_action = 'Sửa' %}</th>

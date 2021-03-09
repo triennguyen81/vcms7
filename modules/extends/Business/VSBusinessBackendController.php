@@ -247,6 +247,7 @@ class VSBusinessBackendController extends VSControllerBackend
             VSRedirect::to(VSRequest::vs(0));
         }
     }
+    
     public function address()
     {
         $addressModel = VSModel::load($this->model, 'Address');
@@ -284,7 +285,37 @@ class VSBusinessBackendController extends VSControllerBackend
         }
         $this->view->render('Business/service',['services' => $items]);
     }
-    
+    public function postSearchService()
+    {
+        $paramsString = VSURL::serialize(VSArray::removeKeys($this->request->post(), ['vs', 'page']));
+        VSRedirect::to(VSRequest::vs(0) . '/searchservice&' . $paramsString);
+    }
+
+    public function searchService()
+    {
+        $title = VSRequest::get('title');
+        $modelService = VSModel::load($this->model,'Service');
+        $services=[];
+        try {
+
+            $list = $modelService->getAll([
+                'paging' => true,
+                'search' => $title,
+            ]);
+            foreach ($list as $value) {
+                $supplier = $this->model->getItem($value->getSupplierId());
+                $value->setSupplier($supplier);
+                $services[] = $value;
+            }
+            $this->view->render('Business/service', [
+                'services'        => $services,
+                'paramsReturn' => VSString::replace(VSURL::serialize(VSArray::removeKeys($this->request->get(), ['page'])), 'vs=', 'return='),
+            ]);
+        } catch (VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to(VSRequest::vs(0));
+        }
+    }
     public function addService()
     {
         $groupModel = VSModel::load($this->model,'ServiceGroup');

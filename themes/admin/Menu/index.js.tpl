@@ -108,4 +108,5 @@ $('#btn-article-search').click(function() {
         }
     });
 });
+
 </script>

@@ -169,8 +169,16 @@ class VSBusinessServiceModel extends VSModelBackend
             $business = $model->getItem($value->getSupplierId());
             $services[$key]->setSupplierName($business->getName());
         }
-        $group->setServices($services);
+        $group->addServices($services);
         return $services;
     }
-    
+    public function inGroup(VSBusinessServiceGroupEntity $group ,$services = null)
+    {
+        foreach ($services as $key => $value) {
+            if ($value->getGroupId() == $group->getId()) {
+                $group->addService($value);
+                break;
+            }
+        }
+    }
 }

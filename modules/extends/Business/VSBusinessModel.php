@@ -159,7 +159,7 @@ class VSBusinessModel extends VSModelBackend
      * @param  array   $data
      * @return VSBusinessEntity
      */
-    public function edit($businessId = 0, $data = [])
+    public function edit($businessId = 0, $data = [],$option =[])
     {
         $business = parent::edit($businessId, $data);
 

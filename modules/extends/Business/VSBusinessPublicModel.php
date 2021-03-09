@@ -241,6 +241,7 @@ class VSBusinessPublicModel extends VSModelPublic
         }
 
         $sql .= ' WHERE ' . VSString::implode(' AND ', $conditions) . $order;
+        //ddd($sql);
         $data       = $this->getPagingByCustomSQL($sql, $limit, $paging);
         $businesses = $this->parseEntities($data);
 
