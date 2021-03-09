@@ -45,12 +45,18 @@ class VSStockBackendController extends VSControllerBackend
         VSRedirect::to('stock/ratios');
     }
 
+    public function postCodeRatio() {
+        VSRedirect::to(
+            'stock/ratios&code='.$this->request->post('code').'&year='.$this->request->post('year')
+        );
+    }
+
     public function ratios() {
         $year = empty($this->request->get('year'))?2019:$this->request->get('year');
-
+        $code = empty($this->request->get('code'))?'VNM':$this->request->get('code');
         try {
             $modelCode = VSModel::load($this->model, 'Code');
-            $code = $modelCode->getByCode('VNM');
+            $code = $modelCode->getByCode($code);
 
             $modelReport = VSModel::load($this->model, 'AnnualReport');
             $report = $modelReport->getYearByCode($code, $year);

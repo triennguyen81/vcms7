@@ -10,14 +10,23 @@
         <div class="box-header width-border">
             <i class="fa fa-bars text-light-blue"></i>
             {% if code is not empty %}<h3 class="box-title">{{ code.getCode }}: {{ code.getClientName }} - {{ report.getYear }} report</h3>{% endif %}
-            <div class="col-md-4 box-tools pull-right">
-                <form method="post" action="{{ MODULE_URL }}searchcode">
-                    <div class="form-inline pull-right">
-                        <div class="input-group">
-                            <input name="keyword" class="form-control" placeholder="{% lang noedit stock_code_search_placeholder = 'Nhập mã chứng khoán cần tìm' %}" value="{{ REQUEST.get('code') }}" />
-                            <span class="input-group-btn">
-                                <button class="btn btn-default"><i class="fa fa-search"></i></button>
-                            </span>
+            <div class="col-md-6 pull-right">
+                <form method="post" action="{{ MODULE_URL }}coderatio">
+                    <div class="row">
+                        <div class="col-md-5 form-group">
+                            <select name="year" class="form-control">
+                                {% for i in 2004..now|date('Y') %}
+                                <option value="{{ i }}">{{ i }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-7 form-group">
+                            <div class="pull-right input-group">
+                                <input name="code" class="form-control" placeholder="{% lang noedit stock_code_search_placeholder = 'Nhập mã chứng khoán cần tìm' %}" value="{{ REQUEST.get('code') }}" />
+                                <span class="input-group-btn">
+                                    <button class="btn btn-default"><i class="fa fa-search"></i></button>
+                                </span>
+                            </div>
                         </div>
                     </div>
                 </form>
