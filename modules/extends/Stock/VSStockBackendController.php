@@ -1059,7 +1059,6 @@ class VSStockBackendController extends VSControllerBackend
                 ));
             }
             else {
-                ddd($data, $year);
                 VSAlert::setWarning(VSString::format(
                     $this->lang->t('stock_crawl_annual_report_empty', 'BCTC năm <b>%d</b> cho mã <b>%s</b> không có dữ liệu.'),
                     $year, $code->getCode()
