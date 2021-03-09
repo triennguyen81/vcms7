@@ -29,8 +29,13 @@ class VSBusinessServiceGroupModel extends VSModelBackend
     public function getAll($filters=[])
     {
 
-        
-        $condition = [$this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode()];
+        if (!empty($filters['lang'])) {
+            $lang = $filters['lang'];
+        }
+        else{
+            $lang = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+        }
+        $condition = [$this->_fieldPrefix . 'lang' => $lang];
         if (!empty($filters['status'])) {
             $condition += [$this->_fieldPrefix . 'status' => $filters['status']];
         }

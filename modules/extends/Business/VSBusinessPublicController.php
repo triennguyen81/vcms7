@@ -31,7 +31,6 @@ class VSBusinessPublicController extends VSControllerPublic
     public function __construct()
     {
         parent::__construct();
-
         $this->model = VSModel::load($this);
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
@@ -220,8 +219,8 @@ class VSBusinessPublicController extends VSControllerPublic
     {
         
         $modelGroup = VSModel::load($this->model,'ServiceGroup', true);
-        $groupSer = $modelGroup->getAll(['type'=>1]);
-        $groupPro = $modelGroup->getAll(['type'=>2]);
+        $groupSer = $modelGroup->getAll(['type'=>1,'lang'=>$this->lang->getLanguage()->getCode()]);
+        $groupPro = $modelGroup->getAll(['type'=>2,'lang'=>$this->lang->getLanguage()->getCode()]);
         $modelService = VSModel::load($this->model,'Service', true);
         //$services = $modelService->getByGroupType(1);
         //$products = $modelService->getByGroupType(2);
@@ -238,7 +237,10 @@ class VSBusinessPublicController extends VSControllerPublic
                 continue;
             }
         }
-        $groups[]=$last;
+        if ($last !=null) {
+            $groups[]=$last;
+        }
+        
         $this->view->render('Business/service',array(
                             'groupPro' => $groupPro,
                             'groupSer' => $groupSer,
@@ -261,10 +263,9 @@ class VSBusinessPublicController extends VSControllerPublic
         }
         
         $modelGroup = VSModel::load($this->model,'ServiceGroup', true);
-        $groupSer = $modelGroup->getAll(['type'=>1]);
-        $groupPro = $modelGroup->getAll(['type'=>2]);
+        $groupSer = $modelGroup->getAll(['type'=>1,'lang'=>$this->lang->getLanguage()->getCode()]);
+        $groupPro = $modelGroup->getAll(['type'=>2,'lang'=>$this->lang->getLanguage()->getCode()]);
         $groups = VSArray::merge($groupPro,$groupSer);
-        $a=[];
         foreach ($groups as $key => $value) {
             $modelService->inGroup($groups[$key],$services);
         }
@@ -322,8 +323,8 @@ class VSBusinessPublicController extends VSControllerPublic
         if ($groups == null) {
             VSAlert::setInfo($this->lang->t('business_service_find_not_found', 'Không có DV & SP nào phù hợp với điều kiện tìm kiếm.'));
         }
-        $groupSer = $modelGroup->getAll(['type'=>1]);
-        $groupPro = $modelGroup->getAll(['type'=>2]);
+        $groupSer = $modelGroup->getAll(['type'=>1,'lang'=>$this->lang->getLanguage()->getCode()]);
+        $groupPro = $modelGroup->getAll(['type'=>2,'lang'=>$this->lang->getLanguage()->getCode()]);
         $serArr = VSString::explode($params['services'],',');
         $this->view->setTitleTag($this->lang->t('business_service_page_title_tag', 'DV & SP CNTT'));
         $this->view->addNav($this->lang->t('business_service_page_title_tag', 'DV & SP CNTT'));
