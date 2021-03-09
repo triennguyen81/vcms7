@@ -30,7 +30,7 @@ class VSStockInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Stock');
         $this->_setDescription('Thị trường chứng khoán.');
         $this->_setClass($this);
-        $this->_setVersion('1.1.4'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.1.5'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5.4'); // Compatible version of CMS
         $this->_setDependencies('Admin');
         // ->_setDependencies(['dep1','dep2']);
@@ -706,7 +706,7 @@ class VSStockInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('accounting_profit_doubtful_debt')->setBigInt() // Thu nhập từ các khoản nợ khó đòi
                 ->addColumn('accounting_profit_associate')->setBigInt() // Lợi nhuận được hưởng từ các công ty liên kết và liên doanh
                 ->addColumn('profit_before_tax')->setBigInt() // Tổng lợi nhuận trước thuế
-                ->addColumn('profit_before_tax_expense')->setBigInt() // Chi phí thuế TNDN
+                ->addColumn('profit_before_tax_expense')->setBigInt() // Chi phí thu����������� TNDN
                 ->addColumn('profit_before_tax_expense_current')->setBigInt() // Chi phí thuế TNDN hiện hành
                 ->addColumn('profit_before_tax_expense_deffered')->setBigInt() // Chi phí thuế TNDN hoãn lại
                 ->addColumn('profit_after_tax')->setBigInt() // Lợi nhuận/(lỗ) sau thuế
