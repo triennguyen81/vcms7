@@ -135,7 +135,7 @@
                     {% include 'Category/checklist.tpl' %}
                 </div>
             {% endif %}
-            {% if SETTING.s(REQUEST.vs(0) ~ '_show_faqs',1) %}
+            {% if SETTING.s(REQUEST.vs(0) ~ '_show_faqs',0) %}
             {% set faqs = article.getFaqs %}
                 <div class="form-group">
                     <label>{% lang article_faqs = 'FAQs' %}</label>
