@@ -45,14 +45,18 @@ class VSBusinessServiceModel extends VSModelBackend
     public function getAll($filters = [])
     {
         $sql = 'SELECT * FROM ' . $this->_tableName;
-
+        if (!empty($filters['lang'])) {
+            $lang = $filters['lang'];
+        }
+        else{
+            $lang = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+        }
         $conditions   = [];
-        $conditions[] = $this->_fieldPrefix . 'lang = ' . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
+        $conditions[] = $this->_fieldPrefix . 'lang = ' . $this->doQuote($lang);
 
         $isSearch = false;
         if (isset($filters['search']) && !empty($filters['search'])) {
-            $conditions[] = 'MATCH(' . $this->_fieldPrefix . 'name) ' .
-            'AGAINST(' . $this->doQuote($filters['search']) . ' IN NATURAL LANGUAGE MODE)';
+            $conditions[] = $this->_fieldPrefix . 'name like "%' . $filters['search'] .'%"';
             $isSearch = true;
         }
 
@@ -101,8 +105,12 @@ class VSBusinessServiceModel extends VSModelBackend
         }
 
         $sql .= $order;
-        $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
-
+        if ($paging == true) {
+            $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
+        }
+        else{
+            $data = $this->query($sql);
+        }
         $businesses = $this->parseEntities($data);
         $services = [];
         $model = VSModel::load('Business');
@@ -177,7 +185,6 @@ class VSBusinessServiceModel extends VSModelBackend
         foreach ($services as $key => $value) {
             if ($value->getGroupId() == $group->getId()) {
                 $group->addService($value);
-                break;
             }
         }
     }
