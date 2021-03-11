@@ -258,6 +258,7 @@ class VSBusinessPublicController extends VSControllerPublic
         $modelService = VSModel::load($this->model,'Service', true);
         $filters['lang'] = $this->lang->getLanguage()->getCode();
         $filters['paging'] = false;
+        $filters['status'] = 1;
         $services = $modelService->getAll($filters);
         foreach ($services as $key => $value) {
             $business = $this->model->getItem($value->getSupplierId());

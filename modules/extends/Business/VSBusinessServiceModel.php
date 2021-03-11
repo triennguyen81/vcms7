@@ -55,6 +55,9 @@ class VSBusinessServiceModel extends VSModelBackend
         $conditions[] = $this->_fieldPrefix . 'lang = ' . $this->doQuote($lang);
 
         $isSearch = false;
+        if (!empty($filters['status'])) {
+            $this->_fieldPrefix . 'status = ' . $filters['status'];
+        }
         if (isset($filters['search']) && !empty($filters['search'])) {
             $conditions[] = $this->_fieldPrefix . 'name like "%' . $filters['search'] .'%"';
             $isSearch = true;
