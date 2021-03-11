@@ -219,8 +219,8 @@ class VSBusinessPublicController extends VSControllerPublic
     {
         
         $modelGroup = VSModel::load($this->model,'ServiceGroup', true);
-        $groupSer = $modelGroup->getAll(['type'=>1,'lang'=>$this->lang->getLanguage()->getCode()]);
-        $groupPro = $modelGroup->getAll(['type'=>2,'lang'=>$this->lang->getLanguage()->getCode()]);
+        $groupSer = $this->__getGroup(1,0,44);
+        $groupPro = $this->__getGroup(2,0,44);
         $modelService = VSModel::load($this->model,'Service', true);
         //$services = $modelService->getByGroupType(1);
         //$products = $modelService->getByGroupType(2);
@@ -265,8 +265,8 @@ class VSBusinessPublicController extends VSControllerPublic
         }
         
         $modelGroup = VSModel::load($this->model,'ServiceGroup', true);
-        $groupSer = $modelGroup->getAll(['type'=>1,'lang'=>$this->lang->getLanguage()->getCode()]);
-        $groupPro = $modelGroup->getAll(['type'=>2,'lang'=>$this->lang->getLanguage()->getCode()]);
+        $groupSer = $groupPro = $this->__getGroup(1,0,44);
+        $groupPro = $groupPro = $this->__getGroup(2,0,44);
         $groups = VSArray::merge($groupPro,$groupSer);
         foreach ($groups as $key => $value) {
             $modelService->inGroup($groups[$key],$services);
@@ -325,8 +325,8 @@ class VSBusinessPublicController extends VSControllerPublic
         if ($groups == null) {
             VSAlert::setInfo($this->lang->t('business_service_find_not_found', 'Không có DV & SP nào phù hợp với điều kiện tìm kiếm.'));
         }
-        $groupSer = $modelGroup->getAll(['type'=>1,'lang'=>$this->lang->getLanguage()->getCode()]);
-        $groupPro = $modelGroup->getAll(['type'=>2,'lang'=>$this->lang->getLanguage()->getCode()]);
+        $groupSer = $this->__getGroup(1,0,44);
+        $groupPro = $this->__getGroup(2,0,44);
         $serArr = VSString::explode($params['services'],',');
         $this->view->setTitleTag($this->lang->t('business_service_page_title_tag', 'DV & SP CNTT'));
         $this->view->addNav($this->lang->t('business_service_page_title_tag', 'DV & SP CNTT'));
@@ -338,5 +338,22 @@ class VSBusinessPublicController extends VSControllerPublic
                             
         ));
         
+    }
+    private function __getGroup($type = 0, $codeVi=0, $codeEn=0, $codeJp=0)
+    {
+        $lang = $this->lang->getLanguage()->getCode();
+        $modelGroup = VSModel::load($this->model,'ServiceGroup', true);
+        $groups = $modelGroup->getAll(['type'=>$type,'lang'=>$lang]);
+        $last= null;
+        foreach ($groups as $key => $value) {
+            if ($value->getCode() == $codeVi || $value->getCode()==$codeEn || $value->getCode()==$codeJp) {
+                $last = $value;
+                unset($groups[$key]);
+            }
+        }
+        if ($last !=null) {
+            $groups[] = $last;
+        }
+        return $groups;
     }
 }
