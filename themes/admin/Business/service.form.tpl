@@ -90,7 +90,7 @@
 								<div class="col-md-8">
 									<div class="form-group">
 										<label>{% lang global_description = 'Mô tả' %}</label>
-										<textarea name="description" id="description" cols="30" rows="3" class="form-control">{{ item.getDescription }}</textarea>
+										<textarea name="description" id="description" cols="30" rows="5" class="form-control">{{ item.getDescription }}</textarea>
 									</div>
 
 								</div>

@@ -70,7 +70,7 @@
                     <td>{{ row.getSupplier.getName }}</td>
                     <td>{{ row.getDescription }}</td>
                     <td>{{ row.getCustomer }}</td>
-                    <td><a class="vs-status" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a></td>
+                    <td><a class="vs-status" data-extend="service" data-id="{{ row.getId }}" data-status={{ row.getStatus?'true':'false' }} href="#" title="{% if row.getStatus %}{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ row.getStatus?'on':'off' }}"></i></a></td>
                     <td><a href="{{ MODULE_URL }}editservice/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                     <td>
                     <a data-url="{{ MODULE_URL }}deleteservice/{{ row.getId }}" data-title="{{ row.getAddress }}" data-toggle="modal" data-target="#modal-confirm" href="#" class="btn btn-danger"><i class="fa fa-close"></i></a>
