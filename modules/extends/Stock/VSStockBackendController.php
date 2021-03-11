@@ -54,14 +54,15 @@ class VSStockBackendController extends VSControllerBackend
     }
 
     public function ratios() {
-        $year = empty($this->request->get('year'))?2019:$this->request->get('year');
-        $code = empty($this->request->get('code'))?'VNM':$this->request->get('code');
+        $inputYear = empty($this->request->get('year'))?2019:$this->request->get('year');
+        $inputCode = empty($this->request->get('code'))?'VNM':$this->request->get('code');
+
         try {
             $modelCode = VSModel::load($this->model, 'Code');
-            $code = $modelCode->getByCode($code);
+            $code = $modelCode->getByCode($inputCode);
 
             $modelReport = VSModel::load($this->model, 'AnnualReport');
-            $report = $modelReport->getYearByCode($code, $year);
+            $report = $modelReport->getYearByCode($code, $inputYear);
 
             if(null !== $report) {
                 $modelCashflow = VSModel::load($this->model, 'CashflowAnnualReport');
@@ -75,9 +76,12 @@ class VSStockBackendController extends VSControllerBackend
             // ddd($report->calculatePointByKey('gross_profit'));
             // ddd($config);
         }
-        catch(VSException $e) {}
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+        }
 
         $this->view->render('Stock/ratios', [
+            'year' => $inputYear,
             'code' => $code,
             'report' => $report,
             'ratios' => VSStock::getRatioFields(),

@@ -14,18 +14,18 @@
                     {% if code is not empty %}<h3 class="box-title">{{ code.getCode }}: {{ code.getClientName }} - {{ report.getYear }} report</h3>{% endif %}
                 </div>
                 <div class="col-md-6">
-                    <form method="post" action="{{ MODULE_URL }}coderatio">
+                    <form id="frm-search" method="post" action="{{ MODULE_URL }}coderatio">
                         <div class="row">
                             <div class="col-md-5 form-group">
-                                <select name="year" class="form-control">
+                                <select id="select-year" name="year" class="form-control">
                                     {% for i in 2004..now|date('Y') %}
-                                    <option value="{{ i }}">{{ i }}</option>
+                                    <option value="{{ i }}" {{ i == year ? 'selected' }}>{{ i }}</option>
                                     {% endfor %}
                                 </select>
                             </div>
                             <div class="col-md-7 form-group">
                                 <div class="pull-right input-group">
-                                    <input name="code" class="form-control" placeholder="{% lang noedit stock_code_search_placeholder = 'Nhập mã chứng khoán cần tìm' %}" value="{{ REQUEST.get('code') }}" />
+                                    <input name="code" class="form-control" placeholder="{% lang noedit stock_code_search_placeholder = 'Nhập mã chứng khoán cần tìm' %}" value="{{ code.getCode }}" />
                                     <span class="input-group-btn">
                                         <button class="btn btn-default"><i class="fa fa-search"></i></button>
                                     </span>
@@ -92,5 +92,9 @@
 {% endblock %}
 
 {% block custom_js %}
-
+<script>
+$('#select-year').change(function() {
+    $('#frm-search').submit();
+});
+</script>
 {% endblock %}
