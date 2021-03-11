@@ -40,6 +40,10 @@
                         <th class="text-right">Ratios</th>
                         <th style="width: 100px">Operators</th>
                         <th>
+                            Compare Values
+                            <button class="btn btn-primary pull-right"><i class="fa fa-save"></i> Lưu</button>
+                        </th>
+                        <th>
                             Points
                             <button class="btn btn-primary pull-right"><i class="fa fa-save"></i> Lưu</button>
                         </th>
@@ -58,6 +62,7 @@
                                 <option value=">=" {{ config['operators'][key] == '>='?'selected' }}>&gt;=</option>
                             </select>
                         </td>
+                        <td><input name="values[{{ key }}]" type="text" class="form-control" value="{{ config['values'][key] is not empty?config['values'][key]:1 }}"></td>
                         <td><input name="points[{{ key }}]" type="text" class="form-control" value="{{ config['points'][key] is not empty?config['points'][key]:1 }}"></td>
                     </tr>
                     {% endif %}
