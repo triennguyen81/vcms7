@@ -34,8 +34,10 @@ class VSStockBackendController extends VSControllerBackend
     public function postSaveRatios() {
         try {
             $data = $this->request->post();
+            
             $path = VS_ROOT_PATH.DS.'customdata'.DS.'Stock'.DS.'Config'.DS.'ratios.json';
             VSJson::encodeFile($path, $data);
+
             VSAlert::setSuccess('Lưu công thức thành công!');
         }
         catch(VSException $e) {
@@ -69,7 +71,9 @@ class VSStockBackendController extends VSControllerBackend
             // ddd($report->displayByKey('gross_profit'));
             $path = VS_ROOT_PATH.DS.'customdata'.DS.'Stock'.DS.'Config'.DS.'ratios.json';
             $config = VSJson::decodeFile($path);
-            // ddd($data);
+            $report->setConfig($config);
+            // ddd($report->calculatePointByKey('gross_profit'));
+            // ddd($config);
         }
         catch(VSException $e) {}
 

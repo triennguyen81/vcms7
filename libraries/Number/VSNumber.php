@@ -10,7 +10,7 @@
 
 class VSNumber
 {
-    public static function format($number = 0, $decimals = 0, $decPoint = ".", $thousandsSep = ",")
+    public static function format($number = 0, $decimals = 0, $decPoint = '.', $thousandsSep = ',')
     {
         return number_format($number, $decimals, $decPoint, $thousandsSep);
     }
@@ -22,7 +22,7 @@ class VSNumber
 
     public static function parseInt($number = 0)
     {
-        return intval(VSString::replace($number, ","));
+        return intval(VSString::replace($number, ','));
     }
 
     public static function roundUp($number = 0)
