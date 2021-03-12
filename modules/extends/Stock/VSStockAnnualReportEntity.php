@@ -17,6 +17,8 @@ class VSStockAnnualReportEntity extends VSEntity {
         $string = VSStock::getRatioFunctions()[$key];
         list($function,$type) = VSString::explode($string,',');
 
+        if(null === $this->__config) return 0;
+        
         $value = number_format($this->$function(),3);
         $compareValue = $this->__config['values'][$key];
         $operator = $this->__config['operators'][$key];

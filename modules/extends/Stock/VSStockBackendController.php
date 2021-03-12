@@ -63,11 +63,16 @@ class VSStockBackendController extends VSControllerBackend
 
             $modelReport = VSModel::load($this->model, 'AnnualReport');
             $report = $modelReport->getYearByCode($code, $inputYear);
-
-            if(null !== $report) {
-                $modelCashflow = VSModel::load($this->model, 'CashflowAnnualReport');
-                $cashflowReport = $modelCashflow->loadByReport($report);
+            if(null === $report) {
+                throw new VSException(VSString::format(
+                    'Không tìm thấy báo cáo cho năm <b>%d</b> của mã chứng khoán <b>%s</b>.',
+                    $inputYear, $code->getCode()
+                ));
             }
+
+            $modelCashflow = VSModel::load($this->model, 'CashflowAnnualReport');
+            $cashflowReport = $modelCashflow->loadByReport($report);
+
             // ddd($report->getGrossProfitRatio());
             // ddd($report->displayByKey('gross_profit'));
             $path = VS_ROOT_PATH.DS.'customdata'.DS.'Stock'.DS.'Config'.DS.'ratios.json';
