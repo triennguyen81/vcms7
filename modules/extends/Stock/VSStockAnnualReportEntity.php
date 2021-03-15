@@ -6,11 +6,45 @@ class VSStockAnnualReportEntity extends VSEntity {
     private $__totalPoint = null;
 
     public function totalPoint() {
+        if(null === $this->__totalPoint) {
+
+        }
+
         return $this->__totalPoint;
     }
 
     public function setConfig($config) {
         $this->__config = $config;
+    }
+
+    public function calculateTotalPoint() {
+        $strings = VSStock::getRatioFunctions();
+
+        foreach($strings as $key => $string) {
+            list($function, $type) = VSString::explode($string,',');
+            // ddd($function,$type);
+            $value = number_format($this->$function(),3,'.','');
+            $compareValue = $this->__config['values'][$key];
+            $operator = $this->__config['operators'][$key];
+            $point = $this->__config['points'][$key];
+            // ddd($type,$compareValue, $this->__config['values'][$key]);
+            if($type == 'percent') {
+                $compareValue = $compareValue / 100;
+                // ddd($compareValue);
+            }
+
+            try {
+                $expression = '$result = '.$value.$operator.$compareValue.'?'.$point.':0;';
+                eval($expression);
+            }
+            catch(ParseError $e) {
+                ddd($expression);
+            }
+            
+            $this->__totalPoint += $result;
+        }
+
+        return $this->__totalPoint;
     }
 
     public function calculatePointByKey($key) {

@@ -31,6 +31,48 @@ class VSStockBackendController extends VSControllerBackend
         $this->model             = VSModel::load($this);
     }
 
+    public function rebuildRatioIndex() {
+        $inputCodeId = $this->request->vs(2);
+
+        try {
+            $code = $this->__getCrawlingCode($inputCodeId, null, true);
+
+            $modelReport = VSModel::load($this->model,'AnnualReport');
+            $reports = $modelReport->getAll(['code_id' => $code->getId()]);
+
+            $modelRatio = VSModel::load($this->model,'AnnualRatio');
+            $modelRatio->build($reports);
+            
+            VSAlert::setSuccess(VSString::format(
+                'Mã <b>%s</b> đã được cập nhật thành công.',
+                $code->getCode()
+            ));
+
+            $modelCode = VSModel::load($this->model,'Code');
+            $nextCode = $modelCode->getNextIdByFormat($code->getId(), null, true);
+            if(null === $nextCode) {
+                VSAlert::setInfo(
+                    $this->lang->t('stock_build_ratio_over', 'Hiện tại không có mã để xử lý tiếp. Có thể toàn bộ mã đã được cập nhật.')
+                );
+
+                VSRedirect::to('stock/ratios');
+            }
+
+            VSAlert::setInfo(VSString::format(
+                $this->lang->t('stock_build_ratio_info', 'Mã <b>%s</b> sẽ được xử lý kế tiếp. Vui lòng chờ giây lát.'),
+                $nextCode->getCode()
+            ));
+
+            $this->view->render('Stock/ratios.build',[
+                'code' => $nextCode
+            ]);
+        }
+        catch(VSException $e) {
+            VSAlert::setError($e->message());
+            VSRedirect::to('stock/ratios');
+        }
+    }
+
     public function postSaveRatios() {
         try {
             $data = $this->request->post();
@@ -644,19 +686,19 @@ class VSStockBackendController extends VSControllerBackend
      * @param integer $format - Specified format to determined the first code.
      * @return VSStockCodeEntity
      */
-    private function __getCrawlingCode($codeId = null, $format = VSStockFinancialReportingFormat::NORMAL) {
+    private function __getCrawlingCode($codeId = null, $format = VSStockFinancialReportingFormat::NORMAL, $isTest = false) {
         $modelCode = VSModel::load($this->model, 'Code');
         if(empty($codeId)) {
-            return $modelCode->getFirstByFormat($format);
+            return $modelCode->getFirstByFormat($format, $isTest);
         }
 
         return $code = $modelCode->getItem($codeId);
     }
 
-    private function __crawlNextCode(VSStockCodeEntity $code, $location = 'importaccountingreport', $format = VSStockFinancialReportingFormat::NORMAL) {
+    private function __crawlNextCode(VSStockCodeEntity $code, $location = 'importaccountingreport', $format = VSStockFinancialReportingFormat::NORMAL, $isTest = false) {
         $modelCode = VSModel::load($this->model,'Code');
         
-        $nextCode = $modelCode->getNextIdByFormat($code->getId(), $format);
+        $nextCode = $modelCode->getNextIdByFormat($code->getId(), $format, $isTest);
         if(null === $nextCode) {
             VSAlert::setInfo(
                 $this->lang->t('stock_crawl_over', 'Hiện tại không có mã để quét tiếp. Có thể toàn bộ mã đã được cập nhật.')

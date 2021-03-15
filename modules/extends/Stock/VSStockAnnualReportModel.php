@@ -74,6 +74,16 @@ class VSStockAnnualReportModel extends VSModelBackend {
     public function getAll($filters = [])
     {
         $sql = 'SELECT * FROM '.$this->_tableName;
+
+        $conditions = [];
+        if(!empty($filters['code_id'])) {
+            $conditions[] = $this->_fieldPrefix.'code_id = '.intval($filters['code_id']);
+        }
+
+        if(!empty($conditions)) {
+            $sql .= ' WHERE '.VSString::implode(' AND ', $conditions);
+        }
+
         $sql .= ' ORDER BY '.$this->_primaryKey;
 
         // Limited

@@ -20,15 +20,18 @@ class VSStockCodeModel extends VSModelBackend {
         $this->_entity = VSEntity::load($this);
     }
 
-    public function getFirstByFormat($format = VSStockFinancialReportingFormat::NORMAL) {
-        return $this->getNextIdByFormat(0, $format);
+    public function getFirstByFormat($format = VSStockFinancialReportingFormat::NORMAL, $isTest = false) {
+        return $this->getNextIdByFormat(0, $format, $isTest);
     }
 
-    public function getNextIdByFormat($currentId = 0, $format = VSStockFinancialReportingFormat::NORMAL) {
+    public function getNextIdByFormat($currentId = 0, $format = VSStockFinancialReportingFormat::NORMAL, $isTest = false) {
         $sql = 'SELECT * FROM '.$this->_tableName.'
             WHERE '.$this->_primaryKey.' > '.intval($currentId).'
-                AND '.$this->_fieldPrefix.'format = '.intval($format).'
-            ORDER BY '.$this->_primaryKey.' ASC LIMIT 0,1';
+                AND '.$this->_fieldPrefix.'format = '.intval($format);
+        
+        if($isTest) $sql .= ' AND '.$this->_fieldPrefix.'is_test = 1';
+
+        $sql .= ' ORDER BY '.$this->_primaryKey.' ASC LIMIT 0,1';
         $data = $this->query($sql);
 
         if(empty($data)) return null;

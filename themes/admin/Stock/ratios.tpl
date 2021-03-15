@@ -5,6 +5,19 @@
 {% block header %}{% lang stock_ratios_header = 'Stock code ratios' %}{% endblock %}
 
 {% block body %}
+<div class="col-md-12">
+    <div class="box box-info">
+        <div class="box-header width-border">
+            <i class="fa fa-sort-alpha-asc text-purple"></i>
+            <h3 class="box-title">Các mã hàng đầu</h3>
+            <div class="col-md-6 pull-right text-right">
+                <a href="{{ MODULE_URL }}rebuildratioindex" class="btn btn-primary">Rebuild</a>
+            </div>
+        </div>
+        <div class="box-body">
+        </div>
+    </div>
+</div>
 <div class="col-md-12" style="max-width:1200px">
     <div class="box box-info">
         <div class="box-header width-border">

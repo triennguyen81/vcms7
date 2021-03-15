@@ -126,10 +126,10 @@ class VSCategoryObjectModel extends VSModelBackend
         }
 
         // Start building mass insert query
-        $data = array(
+        $data = [
             $this->_fieldPrefix . 'object_type' => $moduleName,
             $this->_fieldPrefix . 'object_id'   => $objectId,
-        );
+        ];
 
         $stringValues = [];
         $values       = [];
