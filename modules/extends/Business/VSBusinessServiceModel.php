@@ -178,7 +178,7 @@ class VSBusinessServiceModel extends VSModelBackend
         $model = VSModel::load('Business');
         foreach ($services as $key => $value) {
             $business = $model->getItem($value->getSupplierId());
-            $services[$key]->setSupplierName($business->getName());
+            $services[$key]->setBusiness($business);
         }
         $group->addServices($services);
         return $services;
