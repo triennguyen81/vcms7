@@ -10,11 +10,21 @@
         <div class="box-header width-border">
             <i class="fa fa-sort-alpha-asc text-purple"></i>
             <h3 class="box-title">Các mã hàng đầu</h3>
+            
             <div class="col-md-6 pull-right text-right">
                 <a href="{{ MODULE_URL }}rebuildratioindex" class="btn btn-primary">Rebuild</a>
             </div>
         </div>
         <div class="box-body">
+            <div class="row">
+            {% for item in topCode %}
+            {% if loop.index % 10 == 0 %}
+                    </div><div class="row">
+            {% endif %}
+                    <div class="col-md-1">
+                        {{item.code}}({{item.point}})
+                    </div>
+            {% endfor %}
         </div>
     </div>
 </div>

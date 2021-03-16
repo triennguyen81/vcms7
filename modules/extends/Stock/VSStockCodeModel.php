@@ -14,6 +14,8 @@ class VSStockCodeModel extends VSModelBackend {
     protected $_primaryKey = 'stock_codes_id';
     protected $_fieldPrefix = 'stock_codes_';
 
+    protected $_tableRatios =TABLE_PREFIX . 'stock_annual_ratios';
+    protected $_fieldPrefixRatios = 'stock_annual_ratios_';
     public function __construct()
     {
         parent::__construct();
@@ -110,5 +112,13 @@ class VSStockCodeModel extends VSModelBackend {
         $exchanges = $this->parseEntities($data);
 
         return $exchanges;
+    }
+    public function getTopPoint($year = 2019)
+    {
+        $sql = 'select  c.' . $this->_fieldPrefix .'code as code, r.' . $this->_fieldPrefixRatios . 'point as point  from ' . $this->_tableName . ' c inner join '. $this->_tableRatios . ' r on
+                c.' . $this->_fieldPrefix . 'id = r.' . $this->_fieldPrefixRatios . 'code_id 
+                where r.' . $this->_fieldPrefixRatios . 'year = ' . $year . ' and c.' . $this->_fieldPrefix . 'is_test =1 order by point DESC limit 100';
+        $data = $this->query($sql);
+        return$data;
     }
 }

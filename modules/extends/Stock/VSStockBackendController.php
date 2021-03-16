@@ -111,7 +111,8 @@ class VSStockBackendController extends VSControllerBackend
                     $inputYear, $code->getCode()
                 ));
             }
-
+            
+            $topCode = $modelCode->getTopPoint($inputYear);
             $modelCashflow = VSModel::load($this->model, 'CashflowAnnualReport');
             $cashflowReport = $modelCashflow->loadByReport($report);
 
@@ -132,7 +133,8 @@ class VSStockBackendController extends VSControllerBackend
             'code' => $code,
             'report' => $report,
             'ratios' => VSStock::getRatioFields(),
-            'config' => $config
+            'config' => $config,
+            'topCode' => $topCode
         ]);
     }
 
@@ -1306,5 +1308,12 @@ class VSStockBackendController extends VSControllerBackend
         $modelCode = VSModel::load($this->model, 'Code');
         $results = $modelCode->getAll($filters);
         $this->view->render('Stock/code.list',['stockCodes' => $results]);
+    }
+    public function getTop()
+    {
+        $inputYear = empty($this->request->get('year'))?2019:$this->request->get('year');
+        $modelCode = VSModel::load($this->model, 'Code');
+        $data = $modelCode->getTopPoint($inputYear);
+        ddd($data);
     }
 }
