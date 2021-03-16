@@ -18,9 +18,6 @@
         <div class="box-body">
             <div class="row">
             {% for item in topCode %}
-            {% if loop.index % 10 == 0 %}
-                    </div><div class="row">
-            {% endif %}
                     <div class="col-md-1">
                         {{item.code}}({{item.point}})
                     </div>
