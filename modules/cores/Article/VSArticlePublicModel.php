@@ -292,13 +292,19 @@ class VSArticlePublicModel extends VSModelPublic
      * @param  integer          $limit
      * @return array - List of VSArticleEntity
      */
-    public function loadByCategory(VSCategoryEntity $category, $limit = 5)
+    public function loadByCategory(VSCategoryEntity $category, $limit = 5, $status = 1)
     {
+        if ($status ==1 ) {
+            $str = 'status > 0';
+        }
+        else{
+            $str = 'status = ' . intval($status);
+        }
         $sql = 'SELECT a.* FROM ' . $this->_tableName . ' a
             LEFT JOIN ' . $this->_tableCategory . ' co
                 ON co.' . $this->_prefixCategory . 'object_id = a.' . $this->_primaryKey . '
             WHERE co.' . $this->_prefixCategory . 'category_id = ' . $category->getId() . '
-                AND a.'.$this->_fieldPrefix.'status > 0
+                AND a.'.$this->_fieldPrefix . $str . '
             ORDER BY a.' . $this->_fieldPrefix . 'published_at DESC LIMIT 0,' . $limit;
         $data = $this->query($sql);
 
