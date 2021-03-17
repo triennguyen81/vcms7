@@ -36,10 +36,8 @@ class VSStockBackendController extends VSControllerBackend
 
         try {
             $code = $this->__getCrawlingCode($inputCodeId, null, true);
-
             $modelReport = VSModel::load($this->model,'AnnualReport');
             $reports = $modelReport->getAll(['code_id' => $code->getId()]);
-
             $modelRatio = VSModel::load($this->model,'AnnualRatio');
             $modelRatio->build($reports);
             
@@ -1309,11 +1307,5 @@ class VSStockBackendController extends VSControllerBackend
         $results = $modelCode->getAll($filters);
         $this->view->render('Stock/code.list',['stockCodes' => $results]);
     }
-    public function getTop()
-    {
-        $inputYear = empty($this->request->get('year'))?2019:$this->request->get('year');
-        $modelCode = VSModel::load($this->model, 'Code');
-        $data = $modelCode->getTopPoint($inputYear);
-        ddd($data);
-    }
+    
 }

@@ -91,9 +91,15 @@ class VSStockAnnualReportModel extends VSModelBackend {
         if (!empty($filters['limit'])) {
             $limit = $filters['limit'];
         }
-
-        $data     = $this->getPagingByCustomSQL($sql, $limit, $paging);
-
+        if (!empty($filters['paging'])) {
+            $paging = $filters['paging'];
+        }
+        if ($paging == true) {
+            $data     = $this->getPagingByCustomSQL($sql, $limit, $paging);
+        }
+        else{
+            $data=$this->query($sql);
+        }
         $reports = $this->parseEntities($data);
 
         return $reports;
