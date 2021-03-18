@@ -57,16 +57,27 @@ class VSStockAnnualReportEntity extends VSEntity {
         $compareValue = $this->__config['values'][$key];
         $operator = $this->__config['operators'][$key];
         $point = $this->__config['points'][$key];
-        // ddd($type,$compareValue, $this->__config['values'][$key]);
+        $unitCompareValue = $compareValue/$point;
+        // ddd($value, $type,$unitCompareValue, $this->__config['values'][$key],$point);
+        
         if($type == 'percent') {
-            $compareValue = $compareValue / 100;
-            // ddd($compareValue);
+            $unitCompareValue = $unitCompareValue / 100;
+            // ddd($unitCompareValue);
         }
 
-        eval('$result = '.$value.$operator.$compareValue.'?'.$point.':0;');
-        $this->__totalPoint += $result;
+        $exec = '$resultPoint = 0;
+            for($i = 1; $i <= $point; $i++) {
+                $tierValue = $i*$unitCompareValue;
+                if('.$value.$operator.'$tierValue) $resultPoint += 1;
+            }
+            
+            if($resultPoint > $point) $resultPoint = $point;';
+        // ddd($exec);
+        eval($exec);
+        // ddd($exec,$resultPoint);
+        $this->__totalPoint += $resultPoint ;
 
-        return $result;
+        return $resultPoint;
     }
 
     public function displayByKey($key) {
