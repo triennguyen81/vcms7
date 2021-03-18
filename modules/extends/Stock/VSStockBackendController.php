@@ -994,7 +994,7 @@ class VSStockBackendController extends VSControllerBackend
             }
             else {
                 $modelCode = VSModel::load($this->model, 'Code');
-                $nextCode = $modelCode->getNextId($code->getId());
+                $nextCode = $modelCode->getNextIdByFormat($code->getId(),null,true);
                 if(null === $nextCode) {
                     VSAlert::setSuccess(VSString::format(
                         $this->lang->t('stock_crawl_annual_complete_all', 'Hệ thống đã hoàn thành quét toàn bộ báo cáo tất cả các mã.'),
@@ -1008,7 +1008,7 @@ class VSStockBackendController extends VSControllerBackend
                     $this->lang->t('stock_crawl_annual_report_info_next', 'Vui lòng chờ giây lát! Hệ thống sẽ <b>tiếp tục quét cho mã %s</b>'),
                     $nextCode->getCode()
                 ));
-
+                
                 $toLocation .= $nextCode->getId();
                 $year = null;
             }
