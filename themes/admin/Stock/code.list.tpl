@@ -31,6 +31,7 @@
             <table class="table table-responsive table-hover table-striped">
                 <tr>
                     <th style="width: 20px">
+                        ID
                     </th>
                     <th>{% lang global_code = 'Mã' %}</th>
                     <th>{% lang global_description = 'Mô tả' %}</th>
@@ -39,7 +40,7 @@
                 </tr>
                 {% for item in stockCodes %}
                     <tr>
-                        <td></td>
+                        <td>{{ item.getId }}</td>
                         <td>{{ item.getCode }}</td>
                         <td>{{ item.getDescription }}</td>
                         <td>{{ item.getClientName }}</td>

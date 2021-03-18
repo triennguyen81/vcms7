@@ -892,7 +892,7 @@ class VSStockBackendController extends VSControllerBackend
         $maxCrawlYear = VSDateTime::create()->format('Y') - 1;
         
         try {
-            $code = $this->__getCrawlingCode($inputId);
+            $code = $this->__getCrawlingCode($inputId,null,true);
 
             // If code is bank, just ignore and crawl next code
             if(!$code->isNormal()) {
@@ -901,7 +901,7 @@ class VSStockBackendController extends VSControllerBackend
                     $code->getCode()
                 ));
 
-                $this->__crawlNextCode($code,'importbusinessreport');
+                $this->__crawlNextCode($code,'importbusinessreport',null,true);
             }
 
             if(empty($inputYear)) {
@@ -935,7 +935,7 @@ class VSStockBackendController extends VSControllerBackend
                     $code->getCode()
                 ));
 
-                $this->__crawlNextCode($code,'importbusinessreport');
+                $this->__crawlNextCode($code,'importbusinessreport',null,true);
             }
 
 
