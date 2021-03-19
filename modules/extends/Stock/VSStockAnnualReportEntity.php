@@ -102,6 +102,10 @@ class VSStockAnnualReportEntity extends VSEntity {
         return $this->getNetIncome() / $this->getTotalShareholdersEquity();
     }
 
+    public function getAcidTestRatio() {
+        return ($this->getCurrentAssets() - $this->getInventories())/$this->getCurrentLiabilities();
+    }
+
     /**
      * Capital Structure Impact
      *
