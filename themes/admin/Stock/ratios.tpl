@@ -19,9 +19,10 @@
             <div class="row">
             {% for item in topCode %}
                     <div class="col-md-1">
-                        {{item.code}}({{item.point}})
+                        {{item.code}} ({{item.point}})
                     </div>
             {% endfor %}
+            </div>
         </div>
     </div>
 </div>
