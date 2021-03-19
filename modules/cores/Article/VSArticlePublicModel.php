@@ -159,7 +159,7 @@ class VSArticlePublicModel extends VSModelPublic
             $sql .= $this->_buildSortQuery($filters['sort']);
         }
 
-        $paging = true;
+        $paging = false;
         if (isset($filters['paging'])) {
             $paging = $filters['paging'];
         }

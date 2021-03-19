@@ -729,7 +729,7 @@ class VSArticlePublicController extends VSControllerPublic
             } else {
                 throw new VSException('Vui lòng nhập từ khóa tìm kiếm', 'article_search_empty_keyword');
             }
-
+            $filters['paging']=true;
             $articles = $this->model->getAll($filters);
 
             $articleQuantity = $this->model->getTotalRows();
