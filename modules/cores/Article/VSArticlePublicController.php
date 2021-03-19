@@ -732,7 +732,7 @@ class VSArticlePublicController extends VSControllerPublic
 
             $articles = $this->model->getAll($filters);
 
-            $articleQuantity = count($articles);
+            $articleQuantity = $this->model->getTotalRows();
             if ($articleQuantity > 0) {
                 VSAlert::setSuccess(sprintf($this->lang->t('article_search_success', 'Tìm được <strong>%d</strong> bài viết với từ khoá <strong>%s</strong>.'), $articleQuantity, $filters['keyword']));
             } else {
