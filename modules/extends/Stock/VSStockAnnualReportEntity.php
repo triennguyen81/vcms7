@@ -31,7 +31,7 @@ class VSStockAnnualReportEntity extends VSEntity {
     public function calculatePoint($function, $key, $type) {
         if(null === $this->__config) return 0;
 
-        $value = number_format($this->$function(),3);
+        $value = number_format($this->$function(),3,'.','');
         $compareValue = $this->__config['values'][$key];
         $operator = $this->__config['operators'][$key];
         $point = $this->__config['points'][$key];
@@ -51,7 +51,13 @@ class VSStockAnnualReportEntity extends VSEntity {
             
             if($resultPoint > $point) $resultPoint = $point;';
         // ddd($exec);
-        eval($exec);
+        try {
+            eval($exec);
+        }
+        catch(ParseError $e) {
+            ddd($exec);
+        }
+
         // ddd($exec,$resultPoint);
 
         return $resultPoint;
