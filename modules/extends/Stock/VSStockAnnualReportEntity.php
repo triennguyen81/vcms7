@@ -511,9 +511,14 @@ class VSStockAnnualReportEntity extends VSEntity {
      * @return integer
      */
     public function getTotalExpense() {
-        return $this->getIncomeExpenseGeneral() + $this->getIncomeOperatingProfit();
+        return $this->getIncomeExpenseGeneral() + $this->getIncomeExpenseSelling();
     }
 
+    /**
+     * Gross profit
+     *
+     * @return integer
+     */
     public function getGrossProfit() {
         return $this->getRevenue() - $this->getTotalCostOfRevenue();
     }

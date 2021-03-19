@@ -18,9 +18,9 @@
         <div class="box-body">
             <div class="row">
             {% for item in topCode %}
-                    <div class="col-md-1">
-                        {{item.code}} ({{item.point}})
-                    </div>
+                <div class="col-md-1">
+                    {{item.code}} ({{item.point}})
+                </div>
             {% endfor %}
             </div>
         </div>
