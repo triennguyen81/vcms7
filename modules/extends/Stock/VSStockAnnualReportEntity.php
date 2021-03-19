@@ -67,7 +67,7 @@ class VSStockAnnualReportEntity extends VSEntity {
         $string = VSStock::getRatioFunctions()[$key];
         list($function,$type) = VSString::explode($string,',');
        
-        $this->__totalPoint += $this->calculatePoint($function, $key, $type);
+        $this->__totalPoint += $resultPoint = $this->calculatePoint($function, $key, $type);
 
         return $resultPoint;
     }
