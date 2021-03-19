@@ -22,37 +22,15 @@ class VSStockAnnualReportEntity extends VSEntity {
 
         foreach($strings as $key => $string) {
             list($function, $type) = VSString::explode($string,',');
-            // ddd($function,$type);
-            $value = number_format($this->$function(),3,'.','');
-            $compareValue = $this->__config['values'][$key];
-            $operator = $this->__config['operators'][$key];
-            $point = $this->__config['points'][$key];
-            // ddd($type,$compareValue, $this->__config['values'][$key]);
-            if($type == 'percent') {
-                $compareValue = $compareValue / 100;
-                // ddd($compareValue);
-            }
-
-            try {
-                $expression = '$result = '.$value.$operator.$compareValue.'?'.$point.':0;';
-                eval($expression);
-            }
-            catch(ParseError $e) {
-                ddd($expression);
-            }
-            
-            $this->__totalPoint += $result;
+            $this->__totalPoint += $this->calculatePoint($function, $key, $type);
         }
 
         return $this->__totalPoint;
     }
 
-    public function calculatePointByKey($key) {
-        $string = VSStock::getRatioFunctions()[$key];
-        list($function,$type) = VSString::explode($string,',');
-
+    public function calculatePoint($function, $key, $type) {
         if(null === $this->__config) return 0;
-        
+
         $value = number_format($this->$function(),3);
         $compareValue = $this->__config['values'][$key];
         $operator = $this->__config['operators'][$key];
@@ -75,7 +53,15 @@ class VSStockAnnualReportEntity extends VSEntity {
         // ddd($exec);
         eval($exec);
         // ddd($exec,$resultPoint);
-        $this->__totalPoint += $resultPoint ;
+
+        return $resultPoint;
+    }
+
+    public function calculatePointByKey($key) {
+        $string = VSStock::getRatioFunctions()[$key];
+        list($function,$type) = VSString::explode($string,',');
+       
+        $this->__totalPoint += $this->calculatePoint($function, $key, $type);
 
         return $resultPoint;
     }
