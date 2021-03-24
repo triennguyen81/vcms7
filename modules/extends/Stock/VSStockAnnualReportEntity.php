@@ -463,7 +463,7 @@ class VSStockAnnualReportEntity extends VSEntity {
          * - Depreciation/Amortization
          * - Unusual Expenses (Income)
          */
-        return $this->getOperatingIncome() / $this->getRevenue();
+        return $this->getIncomeOperatingProfit() / $this->getRevenue();
     }
 
     public function getGrossProfitRatio() {
