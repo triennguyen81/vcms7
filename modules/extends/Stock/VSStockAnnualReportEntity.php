@@ -453,7 +453,7 @@ class VSStockAnnualReportEntity extends VSEntity {
      * @return integer
      */
     public function getIncomeBeforeTax() {
-        return $this->getOperatingIncome() + $this->getInterestExpense();
+        return $this->getIncomeOperatingProfit() + $this->getIncomeNetOther();
     }
 
     public function getOperatingProfitRatio() {
