@@ -53,10 +53,8 @@ class VSBusinessServiceModel extends VSModelBackend
         }
         $conditions   = [];
         $conditions[] = $this->_fieldPrefix . 'lang = ' . $this->doQuote($lang);
-
-        $isSearch = false;
         if (!empty($filters['status'])) {
-            $this->_fieldPrefix . 'status = ' . $filters['status'];
+            $conditions[]=$this->_fieldPrefix . 'status = ' . $filters['status'];
         }
         if (isset($filters['search']) && !empty($filters['search'])) {
             $conditions[] = $this->_fieldPrefix . 'name like "%' . $filters['search'] .'%"';
@@ -135,6 +133,7 @@ class VSBusinessServiceModel extends VSModelBackend
             ON s.' . $this->_primaryKey . ' = o.' . $this->_prefixObject . 'object_id' . '
             WHERE o.' . $this->_prefixObject . 'object_type = ' . $this->doQuote('Service') . '
             AND o.' . $this->_prefixObject . 'business_id = ' . $business->getId() . '
+            AND s.' . $this->_fieldPrefix . 'status = 1 
             ORDER BY s.' . $this->_fieldPrefix . 'name DESC, s.' . $this->_primaryKey . ' DESC';
 
         $data = $this->query($sql);

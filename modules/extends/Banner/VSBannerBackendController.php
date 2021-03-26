@@ -101,7 +101,7 @@ class VSBannerBackendController extends VSControllerBackend
 
         try {
             $this->model->start();
-            if (false === $banner) {
+            if (null === $banner) {
                 $bannerId = $this->model->add($data);
                 $msg      = $this->lang->t('banner_add_success', "Thêm Banners mới thành công!");
             } else {
@@ -137,7 +137,6 @@ class VSBannerBackendController extends VSControllerBackend
             $data = $this->model->getItem($id);
 
             VSFileHandler::request('Banner', $data->getId());
-
             $this->view->render('Banner/form', array(
                 'banner' => $data,
             ));

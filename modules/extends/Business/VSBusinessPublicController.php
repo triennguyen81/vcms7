@@ -50,7 +50,7 @@ class VSBusinessPublicController extends VSControllerPublic
                 $modelAttribute->loadByObjects([$business->getId() => $business]);
             }
             $serviceModel = VSModel::load($this->model,'Service',true);
-            $servicesList = $serviceModel->getAll(['supplier_id' => $business->getId()]);
+            $servicesList = $serviceModel->getAll(['supplier_id' => $business->getId(),'status'=>1]);
             $services=[];
             $products=[];
             foreach ($servicesList as $value) {
