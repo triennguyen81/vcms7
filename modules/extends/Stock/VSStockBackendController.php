@@ -74,6 +74,12 @@ class VSStockBackendController extends VSControllerBackend
     public function postSaveRatios() {
         try {
             $data = $this->request->post();
+            // Sorting data
+            foreach($data as $key => $formulaData) {
+                sort($formulaData['values']);
+                sort($formulaData['points']);
+                $data[$key] = $formulaData;
+            }
             
             $path = VS_ROOT_PATH.DS.'customdata'.DS.'Stock'.DS.'Config'.DS.'ratios.json';
             VSJson::encodeFile($path, $data);

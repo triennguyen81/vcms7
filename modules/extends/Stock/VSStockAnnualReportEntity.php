@@ -32,24 +32,28 @@ class VSStockAnnualReportEntity extends VSEntity {
         if(null === $this->__config) return 0;
 
         $value = number_format($this->$function(),3,'.','');
-        $compareValue = $this->__config['values'][$key];
-        $operator = $this->__config['operators'][$key];
-        $point = $this->__config['points'][$key];
-        $unitCompareValue = $compareValue/$point;
-        // ddd($value, $type,$unitCompareValue, $this->__config['values'][$key],$point);
+        $compareValues = $this->__config[$key]['values'];
+        $operator = $this->__config[$key]['operator'];
+        $points = $this->__config[$key]['points'];
+        // $unitCompareValue = $compareValue/$point;
+        
+        if(empty($points)) return 0;
         
         if($type == 'percent') {
-            $unitCompareValue = $unitCompareValue / 100;
+            $value = $value*100;
+            // $unitCompareValue = $unitCompareValue / 100;
             // ddd($unitCompareValue);
         }
 
+        // ddd($value, $type,$compareValues,$points);
+
         $exec = '$resultPoint = 0;
-            for($i = 1; $i <= $point; $i++) {
-                $tierValue = $i*$unitCompareValue;
-                if('.$value.$operator.'$tierValue) $resultPoint += 1;
+            foreach($compareValues as $key => $compareValue) {
+                $point = $points[$key];
+                if('.$value.$operator.'$compareValue) $resultPoint = $point;
+                else break;
             }
-            
-            if($resultPoint > $point) $resultPoint = $point;';
+            ';
         // ddd($exec);
         try {
             eval($exec);

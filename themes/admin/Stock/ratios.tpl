@@ -1,5 +1,8 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
+<style>
+.formula-template { display: none; }
+</style>
 {% endblock %}
 
 {% block header %}{% lang stock_ratios_header = 'Stock code ratios' %}{% endblock %}
@@ -59,38 +62,48 @@
         </div>
         <form action="{{ MODULE_URL }}saveratios" method="post">
             <div class="box-body table-responsive">
-                <table class="table table-responsive table-hover table-striped">
+                <table class="table table-bordered table-hover table-striped">
                     <thead>
                         <tr>
                             <th>Name</th>
                             <th class="text-right">Ratios</th>
-                            <th style="width: 100px">Operators</th>
-                            <th>
-                                Compare Values
-                            </th>
-                            <th>
-                                Points
-                            </th>
+                            <th>Operators</th>
+                            <th style="width: 200px">Compare values</th>
+                            <th style="width: 200px">Points</th>
+                            <th></th>
                             <th>Results</th>
                         </tr>
                     </thead>
                     <tbody>
                 {% for key, ratio in ratios %}
-                    {% if key|length < 2 %}<tr><td colspan="6"><strong>Income Statement</strong></td></tr>
+                    {% if key|length < 2 %}<tr><td colspan="7"><strong>Income Statement</strong></td></tr>
                     {% else %}<tr>
                         <td>{{ ratio }}</td>
                         <td class="text-right">{{ report.displayByKey(key) }}</td>
                         <td>
-                            <select name="operators[{{ key }}]" class="form-control">
-                                <option value="==" {{ config['operators'][key] == '='?'selected' }}>=</option>
-                                <option value="<" {{ config['operators'][key] == '<'?'selected' }}>&lt;</option>
-                                <option value=">" {{ config['operators'][key] == '>'?'selected' }}>&gt;</option>
-                                <option value="<=" {{ config['operators'][key] == '<='?'selected' }}>&lt;=</option>
-                                <option value=">=" {{ config['operators'][key] == '>='?'selected' }}>&gt;=</option>
+                            <select name="{{ key }}[operator]" class="form-control">
+                                <option value="==" {{ config[key]['operator'] == '='?'selected' }}>=</option>
+                                <option value="<" {{ config[key]['operator'] == '<'?'selected' }}>&lt;</option>
+                                <option value=">" {{ config[key]['operator'] == '>'?'selected' }}>&gt;</option>
+                                <option value="<=" {{ config[key]['operator'] == '<='?'selected' }}>&lt;=</option>
+                                <option value=">=" {{ config[key]['operator'] == '>='?'selected' }}>&gt;=</option>
                             </select>
                         </td>
-                        <td><input name="values[{{ key }}]" type="number" class="form-control" value="{{ config['values'][key] is not empty?config['values'][key]:0 }}"></td>
-                        <td><input name="points[{{ key }}]" type="number" class="form-control" value="{{ config['points'][key] is not empty?config['points'][key]:0 }}"></td>
+                        <td colspan="2">
+                            <table class="table table-hover">
+                                <tbody class="{{ key }}-body">
+                                    {% set index = 0 %}
+                                    {% for configKey, configValue in config[key]['values'] %}
+                                    {% set index = loop.index %}
+                                    <tr>
+                                        <td><input name="{{ key }}[values][{{ configKey }}]" type="text" class="form-control" value="{{ configValue is not empty ? configValue:0 }}"></td>
+                                        <td colspan="2"><input name="{{ key }}[points][{{ configKey }}]" type="number" class="form-control" value="{{ config[key]['points'][configKey] is not empty ? config[key]['points'][configKey]:0 }}"></td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </td>
+                        <td class="text-center"><button data-key="{{ key }}" data-length="{{ config[key]|length }}" type="button" class="btn-plus btn btn-xs btn-info"><i class="fa fa-plus"></i></button></td>
                         <td>{{ report.calculatePointByKey(key) }}</td>
                     </tr>
                     {% endif %}
@@ -98,7 +111,7 @@
                     </tbody>
                     <tfoot>
                         <tr>
-                            <td colspan="5" class="text-right"><b>Tổng điểm:</b></td>
+                            <td colspan="6" class="text-right"><b>Tổng điểm:</b></td>
                             <td><b class="text-red">{{ report.totalPoint }}</b></td>
                         </tr>
                     </tfoot>
@@ -113,6 +126,7 @@
 {% endblock %}
 
 {% block custom_js %}
+{% include 'Stock/ratios.formula.template.tpl' %}
 <script>
 $('#select-year').change(function() {
     $('#frm-search').submit();
