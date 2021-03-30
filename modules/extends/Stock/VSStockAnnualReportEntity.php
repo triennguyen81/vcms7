@@ -94,6 +94,146 @@ class VSStockAnnualReportEntity extends VSEntity {
         return number_format($value,2);
     }
 
+    public function getReturnAssetsGrowth3Ratio() {
+        $totalRevenue = 0;
+        $totalYear = 0;
+        foreach($this->__previous as $previousReport) {
+            $totalRevenue += $previousReport->getReturnAssetsRatio();
+            $totalYear++;
+        }
+        
+        if(empty($totalYear)) return 1;
+
+        return $this->getReturnAssetsRatio()/($totalRevenue/$totalYear);
+    }
+
+    public function getReturnEquityGrowth3Ratio() {
+        $totalRevenue = 0;
+        $totalYear = 0;
+        foreach($this->__previous as $previousReport) {
+            $totalRevenue += $previousReport->getReturnEquityRatio();
+            $totalYear++;
+        }
+        
+        if(empty($totalYear)) return 1;
+
+        return $this->getReturnEquityRatio()/($totalRevenue/$totalYear);
+    }
+
+    public function getAccountsReceivableGrowth3Ratio() {
+        $totalRevenue = 0;
+        $totalYear = 0;
+        foreach($this->__previous as $previousReport) {
+            $totalRevenue += $previousReport->getAccountsReceivableRatio();
+            $totalYear++;
+        }
+        
+        if(empty($totalYear)) return 1;
+
+        return $this->getAccountsReceivableRatio()/($totalRevenue/$totalYear);
+    }
+
+    public function getInventoryTurnoverGrowth3Ratio() {
+        $totalRevenue = 0;
+        $totalYear = 0;
+        foreach($this->__previous as $previousReport) {
+            $totalRevenue += $previousReport->getInventoryTurnoverRatio();
+            $totalYear++;
+        }
+        
+        if(empty($totalYear)) return 1;
+
+        return $this->getInventoryTurnoverRatio()/($totalRevenue/$totalYear);
+    }
+
+    public function getQuickGrowth3Ratio() {
+        $totalRevenue = 0;
+        $totalYear = 0;
+        foreach($this->__previous as $previousReport) {
+            $totalRevenue += $previousReport->getQuickRatio();
+            $totalYear++;
+        }
+        
+        if(empty($totalYear)) return 1;
+
+        return $this->getQuickRatio()/($totalRevenue/$totalYear);
+    }
+
+    public function getOperatingProfitGrowth3Ratio() {
+        $totalRevenue = 0;
+        $totalYear = 0;
+        foreach($this->__previous as $previousReport) {
+            $totalRevenue += $previousReport->getOperatingProfitRatio();
+            $totalYear++;
+        }
+        
+        if(empty($totalYear)) return 1;
+
+        return $this->getOperatingProfitRatio()/($totalRevenue/$totalYear);
+    }
+
+    public function getGrossProfitGrowth3Ratio() {
+        $totalRevenue = 0;
+        $totalYear = 0;
+        foreach($this->__previous as $previousReport) {
+            $totalRevenue += $previousReport->getGrossProfitRatio();
+            $totalYear++;
+        }
+        
+        if(empty($totalYear)) return 1;
+
+        return $this->getGrossProfitRatio()/($totalRevenue/$totalYear);
+    }
+
+    public function getReturnAssetsGrowthRatio() {
+        $previousReport = VSArray::first($this->__previous);
+        if(empty($previousReport)) return 1;
+
+        return $this->getReturnAssetsRatio()/$previousReport->getReturnAssetsRatio();
+    }
+
+    public function getReturnEquityGrowthRatio() {
+        $previousReport = VSArray::first($this->__previous);
+        if(empty($previousReport)) return 1;
+
+        return $this->getReturnEquityRatio()/$previousReport->getReturnEquityRatio();
+    }
+
+    public function getAccountsReceivableGrowthRatio() {
+        $previousReport = VSArray::first($this->__previous);
+        if(empty($previousReport)) return 1;
+
+        return $this->getAccountsReceivableRatio()/$previousReport->getAccountsReceivableRatio();
+    }
+
+    public function getInventoryTurnoverGrowthRatio() {
+        $previousReport = VSArray::first($this->__previous);
+        if(empty($previousReport)) return 1;
+
+        return $this->getInventoryTurnoverRatio()/$previousReport->getInventoryTurnoverRatio();
+    }
+
+    public function getQuickGrowthRatio() {
+        $previousReport = VSArray::first($this->__previous);
+        if(empty($previousReport)) return 1;
+
+        return $this->getQuickRatio()/$previousReport->getQuickRatio();
+    }
+    
+    public function getOperatingProfitGrowthRatio() {
+        $previousReport = VSArray::first($this->__previous);
+        if(empty($previousReport)) return 1;
+
+        return $this->getOperatingProfitRatio()/$previousReport->getOperatingProfitRatio();
+    }
+
+    public function getGrossProfitGrowthRatio() {
+        $previousReport = VSArray::first($this->__previous);
+        if(empty($previousReport)) return 1;
+
+        return $this->getGrossProfitRatio()/$previousReport->getGrossProfitRatio();
+    }
+
     public function getRevenueGrowthPrevious3Ratio() {
         $totalRevenue = 0;
         $totalYear = 0;
@@ -103,7 +243,7 @@ class VSStockAnnualReportEntity extends VSEntity {
         }
         
         if(empty($totalYear)) return 1;
-        
+
         return $this->getIncomeSaleRevenue()/($totalRevenue/$totalYear);
     }
 
