@@ -23,8 +23,18 @@ class VSStockAnnualRatioModel extends VSModelBackend {
         $codeId = 0;
         foreach($reports as $report) {
             $codeId = $report->getCodeId();
-
             $report->setConfig($config);
+
+            $previousReports = [];
+            foreach($reports as $previousReport) {
+                if($previousReport->getYear() < $report->getYear()
+                && $previousReport->getYear() > ($report->getYear() - 4)) $previousReports[] = $previousReport;
+            }
+
+            krsort($previousReports);
+            // if($report->getYear() == 2019) ddd($previousReports);
+            $report->setPreviousReports($previousReports);
+
             $totalPoint = $report->calculateTotalPoint();
             $dataPoint = [
                 $this->_fieldPrefix.'code_id' => $report->getCodeId(),
@@ -34,6 +44,8 @@ class VSStockAnnualRatioModel extends VSModelBackend {
 
             $values                                    = VSArray::merge(array_values($dataPoint), $values);
             $stringValues[]                            = '(?,?,?)';
+
+            $count++;
         }
 
         $this->massDelete([

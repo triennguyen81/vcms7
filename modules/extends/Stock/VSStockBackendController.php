@@ -123,7 +123,7 @@ class VSStockBackendController extends VSControllerBackend
             $previousReports = $modelReport->getPreviousByRangeOfYear($code, $inputYear-1, 3);
             // ddd($previousReports);
             $report->setPreviousReports($previousReports);
-// ddd($report);
+
             $topCode = $modelCode->getTopPoint($inputYear);
             $modelCashflow = VSModel::load($this->model, 'CashflowAnnualReport');
             $cashflowReport = $modelCashflow->loadByReport($report);
