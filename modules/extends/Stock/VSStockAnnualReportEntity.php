@@ -86,7 +86,9 @@ class VSStockAnnualReportEntity extends VSEntity {
         return number_format($value,2);
     }
 
-    // Note need to check last 10 ratios
+    public function getLngVcshRatio() {
+        return $this->getIncomeGrossProfit()/$this->getOwner();
+    }
     
     /**
      * Return on Assets

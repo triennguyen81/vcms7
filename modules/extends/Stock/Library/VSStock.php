@@ -15,6 +15,7 @@ class VSStock
     public static function getRatioFunctions()
     {
         return [
+            'lng_vcsh' => 'getLngVcshRatio,percent',
             'gross_profit' => 'getGrossProfitRatio,percent',
             'operating_profit' => 'getOperatingProfitRatio,percent',
             'net_profit' => 'getNetProfitRatio,percent',
@@ -57,6 +58,7 @@ class VSStock
     {
         return [
             'Income Statement',
+            'lng_vcsh' => 'LNG/VCSH',
             'gross_profit' => 'Gross Profit Ratio',
             'operating_profit' => 'Operating Profit Ratio',
             'net_profit' => 'Net Profit Ratio',
