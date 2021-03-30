@@ -14,6 +14,17 @@ class VSStockAnnualReportModel extends VSModelBackend {
     protected $_primaryKey = 'stock_annual_reports_id';
     protected $_fieldPrefix = 'stock_annual_reports_';
 
+    public function getPreviousByRangeOfYear(VSStockCodeEntity $code, $year, $range) {
+        $sql = 'SELECT * FROM '.$this->_tableName.'
+            WHERE '.$this->_fieldPrefix.'code_id = '.$code->getId().'
+                AND ('.$this->_fieldPrefix.'year BETWEEN '.(intval($year) - intval($range) + 1).'
+                AND '.intval($year).')
+            ORDER BY '.$this->_fieldPrefix.'year DESC';
+        $data = $this->query($sql);
+
+        return $this->parseEntities($data);
+    }
+
     public function getYearByCode(VSStockCodeEntity $code, $year = 2004) {
         $data = $this->first([],[
             $this->_fieldPrefix.'code_id' => $code->getId(),

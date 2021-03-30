@@ -4,6 +4,12 @@ class VSStockAnnualReportEntity extends VSEntity {
     private $__cashflow = null;
     private $__config = null;
     private $__totalPoint = null;
+    private $__previous = [];
+
+    public function setPreviousReports($previousReports) {
+        $this->__previous = $previousReports;
+        return $this;
+    }
 
     public function totalPoint() {
         if(null === $this->__totalPoint) {
@@ -15,6 +21,8 @@ class VSStockAnnualReportEntity extends VSEntity {
 
     public function setConfig($config) {
         $this->__config = $config;
+        
+        return $this;
     }
 
     public function calculateTotalPoint() {
@@ -86,6 +94,28 @@ class VSStockAnnualReportEntity extends VSEntity {
         return number_format($value,2);
     }
 
+    public function getRevenueGrowthPrevious3Ratio() {
+        $totalRevenue = 0;
+        $totalYear = 0;
+        foreach($this->__previous as $previousReport) {
+            $totalRevenue += $previousReport->getIncomeSaleRevenue();
+            $totalYear++;
+        }
+        
+        return $this->getIncomeSaleRevenue()/($totalRevenue/$totalYear);
+    }
+
+    public function getRevenueGrowthPreviousRatio() {
+        $previousReport = VSArray::first($this->__previous);
+
+        return $this->getIncomeSaleRevenue()/$previousReport->getIncomeSaleRevenue();
+    }
+
+    /**
+     * Lợi nhuận gộp/Vốn chủ sở hữu
+     *
+     * @return void
+     */
     public function getLngVcshRatio() {
         return $this->getIncomeGrossProfit()/$this->getOwner();
     }

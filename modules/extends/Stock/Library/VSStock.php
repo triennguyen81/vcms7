@@ -15,6 +15,8 @@ class VSStock
     public static function getRatioFunctions()
     {
         return [
+            'revenue_growth_previous' => 'getRevenueGrowthPreviousRatio,percent',
+            'revenue_growth_previous3' => 'getRevenueGrowthPrevious3Ratio,percent',
             'lng_vcsh' => 'getLngVcshRatio,percent',
             'gross_profit' => 'getGrossProfitRatio,percent',
             'operating_profit' => 'getOperatingProfitRatio,percent',
@@ -58,6 +60,8 @@ class VSStock
     {
         return [
             'Income Statement',
+            'revenue_growth_previous' => 'Revenue Growth from Previous Period',
+            'revenue_growth_previous3' => 'Avg. Revenue Growth by 4 years',
             'lng_vcsh' => 'LNG/VCSH',
             'gross_profit' => 'Gross Profit Ratio',
             'operating_profit' => 'Operating Profit Ratio',
