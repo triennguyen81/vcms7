@@ -97,7 +97,8 @@
                                     {% set index = loop.index %}
                                     <tr>
                                         <td><input name="{{ key }}[values][{{ configKey }}]" type="text" class="form-control" value="{{ configValue is not empty ? configValue:0 }}"></td>
-                                        <td colspan="2"><input name="{{ key }}[points][{{ configKey }}]" type="number" class="form-control" value="{{ config[key]['points'][configKey] is not empty ? config[key]['points'][configKey]:0 }}"></td>
+                                        <td><input name="{{ key }}[points][{{ configKey }}]" type="number" class="form-control" value="{{ config[key]['points'][configKey] is not empty ? config[key]['points'][configKey]:0 }}"></td>
+                                        <td><button type="button" class="btn-remove btn btn-xs btn-default"><i class="fa fa-close"></i></button></td>
                                     </tr>
                                     {% endfor %}
                                 </tbody>

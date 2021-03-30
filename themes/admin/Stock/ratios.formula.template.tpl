@@ -15,4 +15,9 @@ $('.btn-plus').click(function() {
     $('.'+$key+'-body').append($html);
     $(this).data('length', $length + 1);
 });
+
+$('.btn-remove').click(function(){
+    console.log($(this).parentsUntil('tr'));
+    $(this).parentsUntil('tbody').remove();
+});
 </script>
