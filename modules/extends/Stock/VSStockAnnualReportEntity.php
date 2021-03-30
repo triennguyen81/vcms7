@@ -94,6 +94,31 @@ class VSStockAnnualReportEntity extends VSEntity {
         return number_format($value,2);
     }
 
+    public function getCostManagementGrowth3Ratio() {
+        $totalRevenue = 0;
+        $totalYear = 0;
+        foreach($this->__previous as $previousReport) {
+            $totalRevenue += $previousReport->getCostManagementRatio();
+            $totalYear++;
+        }
+        
+        if(empty($totalYear)) return 1;
+
+        return $this->getCostManagementRatio()/($totalRevenue/$totalYear);
+    }
+
+    public function getCostManagementGrowthRatio() {
+        $previousReport = VSArray::first($this->__previous);
+        if(empty($previousReport)) return 1;
+
+        return $this->getCostManagementRatio()/$previousReport->getCostManagementRatio();
+    }
+
+    public function getCostManagementRatio() {
+        return $this->getIncomeSaleRevenueNet() 
+        / ($this->getIncomeExpenseSelling() + $this->getIncomeExpenseGeneral());
+    }
+
     public function getReturnAssetsGrowth3Ratio() {
         $totalRevenue = 0;
         $totalYear = 0;

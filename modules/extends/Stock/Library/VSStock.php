@@ -15,6 +15,9 @@ class VSStock
     public static function getRatioFunctions()
     {
         return [
+            'cost_management' => 'getCostManagementRatio',
+            'cost_management_growth' => 'getCostManagementGrowthRatio',
+            'cost_management_growth3' => 'getCostManagementGrowth3Ratio',
             'revenue_growth_previous' => 'getRevenueGrowthPreviousRatio,percent',
             'revenue_growth_previous3' => 'getRevenueGrowthPrevious3Ratio,percent',
             'lng_vcsh' => 'getLngVcshRatio,percent',
@@ -74,6 +77,9 @@ class VSStock
     {
         return [
             'Income Statement',
+            'cost_management' => 'Cost Management',
+            'cost_management_growth' => 'Cost Management Growth from Previous Period',
+            'cost_management_growth3' => 'Cost Management Growth by 4 years',
             'revenue_growth_previous' => 'Revenue Growth from Previous Period',
             'revenue_growth_previous3' => 'Avg. Revenue Growth by 4 years',
             'lng_vcsh' => 'LNG/VCSH',
