@@ -103,7 +103,7 @@
                                 </tbody>
                             </table>
                         </td>
-                        <td class="text-center"><button data-key="{{ key }}" data-length="{{ config[key]|length }}" type="button" class="btn-plus btn btn-xs btn-info"><i class="fa fa-plus"></i></button></td>
+                        <td class="text-center"><button data-key="{{ key }}" data-length="{{ config[key]['values']|length }}" type="button" class="btn-plus btn btn-xs btn-info"><i class="fa fa-plus"></i></button></td>
                         <td>{{ report.calculatePointByKey(key) }}</td>
                     </tr>
                     {% endif %}

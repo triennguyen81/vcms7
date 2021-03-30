@@ -74,7 +74,7 @@ class VSStockBackendController extends VSControllerBackend
     public function postSaveRatios() {
         try {
             $data = $this->request->post();
-            // ddd($data);
+            ddd($data);
             // Sorting data
             foreach($data as $key => $formulaData) {
                 if(VSString::has($formulaData['operator'],'<')) rsort($formulaData['values']);
@@ -82,6 +82,7 @@ class VSStockBackendController extends VSControllerBackend
 
                 sort($formulaData['points']);
                 $data[$key] = $formulaData;
+                // ddd($data);
             }
             
             $path = VS_ROOT_PATH.DS.'customdata'.DS.'Stock'.DS.'Config'.DS.'ratios.json';
@@ -123,7 +124,7 @@ class VSStockBackendController extends VSControllerBackend
             $modelCashflow = VSModel::load($this->model, 'CashflowAnnualReport');
             $cashflowReport = $modelCashflow->loadByReport($report);
 
-            // ddd($report, number_format($report->getOperatingIncome()));
+            // ddd($report, number_format($report->getAccountsPayable()));
             // ddd($report->displayByKey('gross_profit'));
             $path = VS_ROOT_PATH.DS.'customdata'.DS.'Stock'.DS.'Config'.DS.'ratios.json';
             $config = VSJson::decodeFile($path);
