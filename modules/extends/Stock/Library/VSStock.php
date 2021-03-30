@@ -15,9 +15,9 @@ class VSStock
     public static function getRatioFunctions()
     {
         return [
-            'cost_management' => 'getCostManagementRatio',
-            'cost_management_growth' => 'getCostManagementGrowthRatio',
-            'cost_management_growth3' => 'getCostManagementGrowth3Ratio',
+            'cost_management' => 'getCostManagementRatio,percent',
+            'cost_management_growth' => 'getCostManagementGrowthRatio,percent',
+            'cost_management_growth3' => 'getCostManagementGrowth3Ratio,percent',
             'revenue_growth_previous' => 'getRevenueGrowthPreviousRatio,percent',
             'revenue_growth_previous3' => 'getRevenueGrowthPrevious3Ratio,percent',
             'lng_vcsh' => 'getLngVcshRatio,percent',
