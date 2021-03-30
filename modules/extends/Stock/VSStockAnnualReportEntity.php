@@ -102,11 +102,14 @@ class VSStockAnnualReportEntity extends VSEntity {
             $totalYear++;
         }
         
+        if(empty($totalYear)) return 1;
+        
         return $this->getIncomeSaleRevenue()/($totalRevenue/$totalYear);
     }
 
     public function getRevenueGrowthPreviousRatio() {
         $previousReport = VSArray::first($this->__previous);
+        if(empty($previousReport)) return 1;
 
         return $this->getIncomeSaleRevenue()/$previousReport->getIncomeSaleRevenue();
     }
