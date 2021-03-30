@@ -74,7 +74,7 @@ class VSStockBackendController extends VSControllerBackend
     public function postSaveRatios() {
         try {
             $data = $this->request->post();
-            ddd($data);
+            // ddd($data);
             // Sorting data
             foreach($data as $key => $formulaData) {
                 if(VSString::has($formulaData['operator'],'<')) rsort($formulaData['values']);
