@@ -115,7 +115,7 @@ class VSStockAnnualReportEntity extends VSEntity {
     }
 
     public function getCostManagementRatio() {
-        return $this->getIncomeSaleRevenueNet() 
+        return $this->getIncomeGrossProfit() 
         / ($this->getIncomeExpenseSelling() + $this->getIncomeExpenseGeneral());
     }
 
@@ -277,6 +277,26 @@ class VSStockAnnualReportEntity extends VSEntity {
         if(empty($previousReport)) return 1;
 
         return $this->getIncomeSaleRevenue()/$previousReport->getIncomeSaleRevenue();
+    }
+
+    public function getLngVcshGrowth3Ratio() {
+        $totalRevenue = 0;
+        $totalYear = 0;
+        foreach($this->__previous as $previousReport) {
+            $totalRevenue += $previousReport->getIncomeGrossProfit();
+            $totalYear++;
+        }
+        
+        if(empty($totalYear)) return 1;
+
+        return $this->getIncomeGrossProfit()/($totalRevenue/$totalYear);
+    }
+
+    public function getLngVcshGrowthRatio() {
+        $previousReport = VSArray::first($this->__previous);
+        if(empty($previousReport)) return 1;
+
+        return $this->getIncomeGrossProfit()/$previousReport->getIncomeGrossProfit();
     }
 
     /**
