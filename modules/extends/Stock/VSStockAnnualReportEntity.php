@@ -283,20 +283,20 @@ class VSStockAnnualReportEntity extends VSEntity {
         $totalRevenue = 0;
         $totalYear = 0;
         foreach($this->__previous as $previousReport) {
-            $totalRevenue += $previousReport->getIncomeGrossProfit();
+            $totalRevenue += $previousReport->getLngVcshRatio();
             $totalYear++;
         }
         
         if(empty($totalYear)) return 1;
 
-        return $this->getIncomeGrossProfit()/($totalRevenue/$totalYear);
+        return $this->getLngVcshRatio()/($totalRevenue/$totalYear);
     }
 
     public function getLngVcshGrowthRatio() {
         $previousReport = VSArray::first($this->__previous);
         if(empty($previousReport)) return 1;
 
-        return $this->getIncomeGrossProfit()/$previousReport->getIncomeGrossProfit();
+        return $this->getLngVcshRatio()/$previousReport->getLngVcshRatio();
     }
 
     /**
