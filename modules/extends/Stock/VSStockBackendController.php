@@ -128,7 +128,7 @@ class VSStockBackendController extends VSControllerBackend
             $modelCashflow = VSModel::load($this->model, 'CashflowAnnualReport');
             $cashflowReport = $modelCashflow->loadByReport($report);
 
-            // ddd($report, number_format($report->getAccountsPayable()));
+            ddd($report, number_format($report->getAccountsPayable()));
             // ddd($report->displayByKey('gross_profit'));
             $path = VS_ROOT_PATH.DS.'customdata'.DS.'Stock'.DS.'Config'.DS.'ratios.json';
             $config = VSJson::decodeFile($path);

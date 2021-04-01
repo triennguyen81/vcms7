@@ -839,9 +839,8 @@ class VSStockAnnualReportEntity extends VSEntity {
     }
 
     public function getAccountsReceivable() {
-        return $this->getAssetStTrade() + $this->getAssetStPrepayment() + $this->getAssetStIntercompany()
-        + $this->getAssetStConstruction() + $this->getAssetStProvision() + $this->getAssetStShortage()
-        + $this->getAssetStOther() + $this->getAssetStLending();
+        return $this->getAssetStReceivable() - $this->getAssetStPrepayment()
+        + $this->getAssetLtReceivable() - $this->getAssetLtPrepayment();
     }
 
     public function getCash() {
