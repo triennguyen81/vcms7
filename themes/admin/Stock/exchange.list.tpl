@@ -15,8 +15,8 @@
             <tr>
                 <td>{{ item.getId }}</td>
                 <td>
-                    <b><a title="{% lang noedit stock_exhcnage_code_edit_hint = 'Bấm vào đây để chỉnh sửa mã sàn' %}" data-name="code" class="editable-text" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getCode }}" data-url="{{ MODULE_URL }}exchangequickedit/code" href="javascript:void(0);">{{ item.getCode }}</a></b> / 
-                    <b><a title="{% lang noedit stock_exhcnage_name_edit_hint = 'Bấm vào đây để chỉnh sửa tên' %}" data-name="name" class="editable-text" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getName }}" data-url="{{ MODULE_URL }}exchangequickedit/name" href="javascript:void(0);">{{ item.getName }}</a></b><br />
+                    <b><a title="{% lang noedit stock_exhcnage_code_edit_hint = 'Bấm vào đây để chỉnh sửa mã sàn' %}" data-name="code" class="editable-text" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getCode }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ item.getCode }}</a></b> / 
+                    <b><a title="{% lang noedit stock_exhcnage_name_edit_hint = 'Bấm vào đây để chỉnh sửa tên' %}" data-name="name" class="editable-text" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getName }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ item.getName }}</a></b><br />
                     <p class="help-block">{{ item.getDescription }}</p>
                 </td>
                 <td class="btn-group">
