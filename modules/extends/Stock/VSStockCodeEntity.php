@@ -9,12 +9,52 @@
  * @since VCMS 7.5.4
  */
 
- class VSStockCodeEntity extends VSEntity {
-     public function isNormal() {
-        return $this->getFormat() == VSStockFinancialReportingFormat::NORMAL;
-     }
+class VSStockCodeEntity extends VSEntity {
+   private $__currentPrice = null;
+   private $__currentStock = null;
+   private $__report = null;
 
-     public function isBank() {
-        return $this->getFormat() == VSStockFinancialReportingFormat::BANK;
-     }
- }
+   public function getPE() {
+      $eps = $this->getEPS();
+      if(null === $eps || null === $this->__currentPrice) return null;
+      
+      return $this->__currentPrice/$eps;
+   }
+
+   public function getEPS() {
+      if(null === $this->__report || null === $this->__currentStock) return null;
+
+      return $this->__report->getIncomeHoldingCompany()/$this->__currentStock;
+   }
+
+   public function setReport($report) {
+      $this->__report = $report;
+      return $this;
+   }
+
+   public function getCurrentStock() {
+      return $this->__currentStock;
+   }
+
+   public function setCurrentStock($currentStock = 0) {
+      $this->__currentStock = $currentStock;
+      return $this;
+   }
+
+   public function getCurrentPrice() {
+      return $this->__currentPrice;
+   }
+
+   public function setCurrentPrice($currentPrice = 0) {
+      $this->__currentPrice = $currentPrice;
+      return $this;
+   }
+
+   public function isNormal() {
+      return $this->getFormat() == VSStockFinancialReportingFormat::NORMAL;
+   }
+
+   public function isBank() {
+      return $this->getFormat() == VSStockFinancialReportingFormat::BANK;
+   }
+}

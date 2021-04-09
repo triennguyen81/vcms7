@@ -62,6 +62,17 @@
         </div>
         <form action="{{ MODULE_URL }}saveratios" method="post">
             <div class="box-body table-responsive">
+                <div class="row">
+                    <div class="order-info col-md-4">
+                        <h5 class="bg-aqua-active" style="padding: 5px 10px"><b>Thông tin cổ phiếu</b></h5>
+                        <dl class="dl-horizontal">
+                            <dt>Giá hiện tại:</dt><dd><h3 style="margin-top:0" class="text-purple"><b>{{ code.getCurrentPrice }}</b></h3></dd>
+                            <dt>KLCP đang lưu hành:</dt><dd>{{ code.getCurrentStock|number_format }}</dd>
+                            <dt>EPS:</dt><dd>{{ (code.getEPS / 1000)|number_format(2) }}</dd>
+                            <dt>PE:</dt><dd>{{ (code.getPE * 1000)|number_format(2) }}</dd>
+                        </dl>
+                    </div>
+                </div>
                 <table class="table table-bordered table-hover table-striped">
                     <thead>
                         <tr>

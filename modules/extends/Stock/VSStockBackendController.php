@@ -135,6 +135,24 @@ class VSStockBackendController extends VSControllerBackend
             $report->setConfig($config);
             // ddd($report->calculatePointByKey('gross_profit'));
             // ddd($config);
+            // Crawl volume
+            $url = 'https://s.cafef.vn/hose/VNM-.chn';
+            $rawData = VSRequest::doGet($url);
+            $domHTML = VSHTML::domLoad($rawData->body);
+            $currentPrice = VSArray::first(VSArray::first($domHTML->getElementsByClass('dltlu-point')))->text();
+            $nodeCurrentStock = VSArray::slice(
+                // Extract second child of ddtl-other class
+                VSArray::slice(
+                    // Extract dltl-other class
+                    VSArray::first(VSArray::first($domHTML->getElementsByClass('dltl-other')))->getChildren()
+                ,1,1)[0]->getChildren(),
+            11,1)[0];
+            $currentStock = VSString::trim(VSString::replace(
+                VSArray::slice($nodeCurrentStock->getChildren(),3,1)[0]->text(),','
+            ));
+
+            $code->setReport($report)->setCurrentPrice($currentPrice)->setCurrentStock($currentStock);
+            // ddd($eps,$pe);
         }
         catch(VSException $e) {
             VSAlert::setError($e->message());
