@@ -82,6 +82,7 @@ class VSNewsletterModel extends VSModelBackend
     {
         $data = $this->get([], array(
             $this->_fieldPrefix . 'lang' => $langCode,
+            $this->_fieldPrefix . 'status' => 1,
         ), 'ORDER BY ' . $this->_primaryKey . ' DESC LIMIT 0,1');
 
         if (empty($data)) {
@@ -315,7 +316,6 @@ class VSNewsletterModel extends VSModelBackend
         'ORDER BY ' . $this->_prefixObjects . 'order DESC';
 
         $data = $this->query($sql, [$moduleName]);
-
         if (empty($data)) {
             return;
         }

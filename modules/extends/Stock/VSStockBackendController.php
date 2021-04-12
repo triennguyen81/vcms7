@@ -136,7 +136,7 @@ class VSStockBackendController extends VSControllerBackend
             // ddd($report->calculatePointByKey('gross_profit'));
             // ddd($config);
             // Crawl volume
-            $url = 'https://s.cafef.vn/hose/VNM-.chn';
+            $url = 'https://s.cafef.vn/hose/'.$code->getCode().'-.chn';
             $rawData = VSRequest::doGet($url);
             $domHTML = VSHTML::domLoad($rawData->body);
             $currentPrice = VSArray::first(VSArray::first($domHTML->getElementsByClass('dltlu-point')))->text();
