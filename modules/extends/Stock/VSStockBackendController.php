@@ -31,6 +31,16 @@ class VSStockBackendController extends VSControllerBackend
         $this->model             = VSModel::load($this);
     }
 
+    public function crawlCurrentPrice() {
+        $inputCodeId = $this->request->vs(2);
+        try {
+            $code = $this->__getTopCode($inputCodeId);
+        }
+        catch(VSException $e) {
+
+        }
+    }
+
     public function rebuildRatioIndex() {
         $inputCodeId = $this->request->vs(2);
 
@@ -124,7 +134,7 @@ class VSStockBackendController extends VSControllerBackend
             // ddd($previousReports);
             $report->setPreviousReports($previousReports);
 
-            $topCode = $modelCode->getTopPoint($inputYear);
+            $topCodes = $modelCode->getTopPoint($inputYear);
             $modelCashflow = VSModel::load($this->model, 'CashflowAnnualReport');
             $cashflowReport = $modelCashflow->loadByReport($report);
 
@@ -135,21 +145,7 @@ class VSStockBackendController extends VSControllerBackend
             $report->setConfig($config);
             // ddd($report->calculatePointByKey('gross_profit'));
             // ddd($config);
-            // Crawl volume
-            $url = 'https://s.cafef.vn/hose/VNM-.chn';
-            $rawData = VSRequest::doGet($url);
-            $domHTML = VSHTML::domLoad($rawData->body);
-            $currentPrice = VSArray::first(VSArray::first($domHTML->getElementsByClass('dltlu-point')))->text();
-            $nodeCurrentStock = VSArray::slice(
-                // Extract second child of ddtl-other class
-                VSArray::slice(
-                    // Extract dltl-other class
-                    VSArray::first(VSArray::first($domHTML->getElementsByClass('dltl-other')))->getChildren()
-                ,1,1)[0]->getChildren(),
-            11,1)[0];
-            $currentStock = VSString::trim(VSString::replace(
-                VSArray::slice($nodeCurrentStock->getChildren(),3,1)[0]->text(),','
-            ));
+            
 
             $code->setReport($report)->setCurrentPrice($currentPrice)->setCurrentStock($currentStock);
             // ddd($eps,$pe);
@@ -164,7 +160,7 @@ class VSStockBackendController extends VSControllerBackend
             'report' => $report,
             'ratios' => VSStock::getRatioFields(),
             'config' => $config,
-            'topCode' => $topCode
+            'topCodes' => $topCodes
         ]);
     }
 

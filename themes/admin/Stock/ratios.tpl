@@ -15,14 +15,17 @@
             <h3 class="box-title">Các mã hàng đầu</h3>
             
             <div class="col-md-6 pull-right text-right">
-                <a href="{{ MODULE_URL }}rebuildratioindex" class="btn btn-primary">Rebuild</a>
+                <div class="btn-group">
+                    <a href="{{ MODULE_URL }}rebuildratioindex" class="btn btn-primary"><i class="fa fa-gears"></i> Rebuild</a>
+                    <a href="{{ MODULE_URL }}crawlcurrentprice" class="btn btn-primary"><i class="fa fa-download"></i> Crawl</a>
+                </div>
             </div>
         </div>
         <div class="box-body">
             <div class="row">
-            {% for item in topCode %}
+            {% for item in topCodes %}
                 <div class="col-md-1">
-                    {{item.code}} ({{item.point}})
+                    {{ item.getCode }} ({{ item.getPoint }})
                 </div>
             {% endfor %}
             </div>

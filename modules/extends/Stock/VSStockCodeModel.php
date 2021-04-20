@@ -113,12 +113,24 @@ class VSStockCodeModel extends VSModelBackend {
 
         return $exchanges;
     }
+
     public function getTopPoint($year = 2019)
     {
-        $sql = 'select  c.' . $this->_fieldPrefix .'code as code, r.' . $this->_fieldPrefixRatios . 'point as point  from ' . $this->_tableName . ' c left join '. $this->_tableRatios . ' r on
-                c.' . $this->_fieldPrefix . 'id = r.' . $this->_fieldPrefixRatios . 'code_id 
-                where r.' . $this->_fieldPrefixRatios . 'year = ' . $year . ' and c.' . $this->_fieldPrefix . 'is_test =1 order by point DESC limit 100';
+        $sql = 'SELECT  c.*, r.' . $this->_fieldPrefixRatios . 'point AS point
+            FROM ' . $this->_tableName . ' c
+            LEFT JOIN '. $this->_tableRatios . ' r
+                ON c.' . $this->_fieldPrefix . 'id = r.' . $this->_fieldPrefixRatios . 'code_id 
+            WHERE r.' . $this->_fieldPrefixRatios . 'year = ' . $year . '
+            ORDER BY point DESC LIMIT 0,100';
         $data = $this->query($sql);
-        return$data;
+
+        $codes = [];
+        foreach($data as $row) {
+            $code = $this->parseEntity($row);
+            $code->setPoint($row['point']);
+            $codes[$code->getId()] = $code;
+        }
+
+        return $codes;
     }
 }

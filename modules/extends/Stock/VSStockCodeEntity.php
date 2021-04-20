@@ -13,6 +13,16 @@ class VSStockCodeEntity extends VSEntity {
    private $__currentPrice = null;
    private $__currentStock = null;
    private $__report = null;
+   private $__point = null;
+
+   public function getPoint() {
+      return $this->__point;
+   }
+   
+   public function setPoint($point = 0) {
+      $this->__point = $point;
+      return $this;
+   }
 
    public function getPE() {
       $eps = $this->getEPS();
