@@ -17,7 +17,7 @@
             <div class="col-md-6 pull-right text-right">
                 <div class="btn-group">
                     <a href="{{ MODULE_URL }}rebuildratioindex" class="btn btn-primary"><i class="fa fa-gears"></i> Rebuild</a>
-                    <a href="{{ MODULE_URL }}crawlgeneralinfo&refresh=2" class="btn btn-primary"><i class="fa fa-download"></i> Crawl</a>
+                    <a href="{{ MODULE_URL }}crawlgeneralinfo&refresh=1" class="btn btn-primary"><i class="fa fa-download"></i> Crawl</a>
                 </div>
             </div>
         </div>
