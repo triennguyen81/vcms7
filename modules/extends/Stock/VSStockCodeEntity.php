@@ -25,11 +25,11 @@ class VSStockCodeEntity extends VSEntity {
    }
 
    public function calculatePE() {
-      $eps = $this->getEPS();
+      $eps = $this->calculateEPS();
       $currentPrice = $this->getCurrentPrice();
       if(null === $eps || null === $currentPrice) return null;
       
-      return $currentPrice/($eps*1000);
+      return $currentPrice/$eps;
    }
 
    public function calculateEPS() {
