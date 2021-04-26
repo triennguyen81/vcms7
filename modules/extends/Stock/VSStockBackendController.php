@@ -39,9 +39,16 @@ class VSStockBackendController extends VSControllerBackend
             $info = VSStock::crawlStockGeneralInfo($code);
             // ddd(number_format($info->getCurrentPrice()), number_format($info->getCurrentStock()));
             $modelCode = VSModel::load($this->model, 'Code');
+
+            $modelReport = VSModel::load($this->model, 'AnnualReport');
+            $report = $modelReport->getYearByCode($code, 2019);
+            $code->setReport($report);
+
             $modelCode->edit($code->getId(), [
                 'current_price' => $info->getCurrentPrice(),
-                'current_stock' => $info->getCurrentStock()
+                'current_stock' => $info->getCurrentStock(),
+                'eps' => $code->getEPS(),
+                'pe' => $code->getPE()
             ]);
 
             VSAlert::setSuccess(VSString::format(
