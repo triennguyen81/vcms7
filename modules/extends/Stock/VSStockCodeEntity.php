@@ -24,7 +24,7 @@ class VSStockCodeEntity extends VSEntity {
       return $this;
    }
 
-   public function getPE() {
+   public function calculatePE() {
       $eps = $this->getEPS();
       $currentPrice = $this->getCurrentPrice();
       if(null === $eps || null === $currentPrice) return null;
@@ -32,7 +32,7 @@ class VSStockCodeEntity extends VSEntity {
       return $currentPrice/($eps*1000);
    }
 
-   public function getEPS() {
+   public function calculateEPS() {
       $currentStock = $this->getCurrentStock();
       if(null === $this->__report || null === $currentStock) return null;
 

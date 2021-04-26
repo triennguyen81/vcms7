@@ -47,8 +47,8 @@ class VSStockBackendController extends VSControllerBackend
             $modelCode->edit($code->getId(), [
                 'current_price' => $info->getCurrentPrice(),
                 'current_stock' => $info->getCurrentStock(),
-                'eps' => $code->getEPS(),
-                'pe' => $code->getPE()
+                'eps' => $code->calculateEPS(),
+                'pe' => $code->calculatePE()
             ]);
 
             VSAlert::setSuccess(VSString::format(

@@ -25,7 +25,7 @@
             <div class="row">
             {% for item in topCodes %}
                 <div class="col-md-2">
-                    {{ item.getCode }} ({{ item.getPoint }} - PE: {{ item.getEPS }})
+                    {{ item.getCode }} ({{ item.getPoint }} - PE: {{ item.getPe }})
                 </div>
             {% endfor %}
             </div>
