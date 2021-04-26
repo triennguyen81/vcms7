@@ -168,7 +168,7 @@ class VSStockBackendController extends VSControllerBackend
             // ddd($previousReports);
             $report->setPreviousReports($previousReports);
 
-            $topCode = $modelCode->getByTopPoint($inputYear);
+            $topCodes = $modelCode->getByTopPoint($inputYear);
             $modelCashflow = VSModel::load($this->model, 'CashflowAnnualReport');
             $cashflowReport = $modelCashflow->loadByReport($report);
 
@@ -195,7 +195,7 @@ class VSStockBackendController extends VSControllerBackend
             'report' => $report,
             'ratios' => VSStock::getRatioFields(),
             'config' => $config,
-            'topCode' => $topCode
+            'topCodes' => $topCodes
         ]);
     }
 

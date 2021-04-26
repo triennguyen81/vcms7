@@ -865,6 +865,8 @@ class VSStockInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('stock_codes')
                 ->addColumn('current_price')->setMediumInt()->unsigned()->addComment('Giá cp hiện tại')
                 ->addColumn('current_stock')->setBigInt()->unsigned()->addComment('KLCP đang lưu hành')
+                ->addColumn('eps')->setDecimal()->unsigned()->addComment('Chỉ số EPS')
+                ->addColumn('pe')->setDecimal()->unsigned()->addComment('Chỉ số PE')
                 ;
         parent::_init();
     }
