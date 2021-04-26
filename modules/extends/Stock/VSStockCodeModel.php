@@ -114,7 +114,7 @@ class VSStockCodeModel extends VSModelBackend {
         return $exchanges;
     }
 
-    public function getTopPoint($year = 2019)
+    public function getByTopPoint($year = 2019)
     {
         $sql = 'SELECT  c.*, r.' . $this->_fieldPrefixRatios . 'point AS point
             FROM ' . $this->_tableName . ' c

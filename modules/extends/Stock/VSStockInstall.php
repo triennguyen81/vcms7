@@ -30,9 +30,9 @@ class VSStockInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle('Stock');
         $this->_setDescription('Thị trường chứng khoán.');
         $this->_setClass($this);
-        $this->_setVersion('1.1.6.1'); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion('1.1.6.2'); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion('7.5.4'); // Compatible version of CMS
-        $this->_setDependencies('Admin');
+        // $this->_setDependencies('Admin');
         // ->_setDependencies(['dep1','dep2']);
 
         parent::__construct();
@@ -861,6 +861,10 @@ class VSStockInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('year')->setSmallInt()->unsigned()->addComment('Năm')
                 ->addColumn('point')->setSmallInt()->addComment('Điểm')
                 ->addForeignKey('code_id','id','stock_codes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        ->addVersion('1.1.6.2')
+            ->addTable('stock_codes')
+                ->addColumn('current_price')->setMediumInt()->unsigned()->addComment('Giá cp hiện tại')
+                ->addColumn('current_stock')->setBigInt()->unsigned()->addComment('KLCP đang lưu hành')
                 ;
         parent::_init();
     }

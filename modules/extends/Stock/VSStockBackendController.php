@@ -31,13 +31,47 @@ class VSStockBackendController extends VSControllerBackend
         $this->model             = VSModel::load($this);
     }
 
-    public function crawlCurrentPrice() {
+    public function crawlGeneralInfo() {
         $inputCodeId = $this->request->vs(2);
+
         try {
-            $code = $this->__getTopCode($inputCodeId);
+            $code = $this->__getCrawlingCode($inputCodeId, null, true);
+            $info = VSStock::crawlStockGeneralInfo($code);
+            // ddd(number_format($info->getCurrentPrice()), number_format($info->getCurrentStock()));
+            $modelCode = VSModel::load($this->model, 'Code');
+            $modelCode->edit($code->getId(), [
+                'current_price' => $info->getCurrentPrice(),
+                'current_stock' => $info->getCurrentStock()
+            ]);
+
+            VSAlert::setSuccess(VSString::format(
+                'Hệ thống đã cập nhật giá <b>%s</b> và <b>%s</b> KLCP lưu hành cho mã <b>%s</b>.',
+                number_format($info->getCurrentPrice()), number_format($info->getCurrentStock()), $code->getCode()
+            ));
+
+            $nextCode = $modelCode->getNextIdByFormat($code->getId(), null, true);
+            if(null === $nextCode) {
+                VSAlert::setSuccess('Hệ thống đã hoàn tất quét toàn bộ giá và KLCP lưu hành cho các mã.');
+
+                VSRedirect::to('stock/ratios');
+            }
+
+            VSAlert::setInfo(VSString::format(
+                'Vui lòng chờ giây lát! Hệ thống sẽ <b>tiếp tục quét cho mã %s</b>',
+                $nextCode->getCode()
+            ));
+
+            $toLocation = 'crawlgeneralinfo/'.$nextCode->getId();
+            $year = null;
+
+            $this->view->render('Stock/crawl', [
+                'toLocation' => $toLocation,
+                'year' => $year
+            ]);
         }
         catch(VSException $e) {
-
+            VSAlert::setError($e->message());
+            VSRedirect::to('stock/ratios');
         }
     }
 
@@ -134,7 +168,7 @@ class VSStockBackendController extends VSControllerBackend
             // ddd($previousReports);
             $report->setPreviousReports($previousReports);
 
-            $topCodes = $modelCode->getTopPoint($inputYear);
+            $topCode = $modelCode->getByTopPoint($inputYear);
             $modelCashflow = VSModel::load($this->model, 'CashflowAnnualReport');
             $cashflowReport = $modelCashflow->loadByReport($report);
 
@@ -145,9 +179,10 @@ class VSStockBackendController extends VSControllerBackend
             $report->setConfig($config);
             // ddd($report->calculatePointByKey('gross_profit'));
             // ddd($config);
-            
-
-            $code->setReport($report)->setCurrentPrice($currentPrice)->setCurrentStock($currentStock);
+            // Crawl volume
+            $info = VSStock::crawlStockGeneralInfo($code);
+            // ddd($info);
+            $code->setReport($report)->setCurrentPrice($info->getCurrentPrice())->setCurrentStock($info->getCurrentStock());
             // ddd($eps,$pe);
         }
         catch(VSException $e) {
@@ -160,7 +195,7 @@ class VSStockBackendController extends VSControllerBackend
             'report' => $report,
             'ratios' => VSStock::getRatioFields(),
             'config' => $config,
-            'topCodes' => $topCodes
+            'topCode' => $topCode
         ]);
     }
 

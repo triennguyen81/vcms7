@@ -12,22 +12,33 @@
 
 class VSStock
 {
-    public static function crawlStockGeneralInfo() {
+    public static function crawlStockGeneralInfo(VSStockCodeEntity $code) {
         // Crawl volume
-        $url = 'https://s.cafef.vn/hose/VNM-.chn';
+        $url = 'https://finance.vietstock.vn/'.$code->getCode().'/ho-so-doanh-nghiep.htm';
         $rawData = VSRequest::doGet($url);
         $domHTML = VSHTML::domLoad($rawData->body);
-        $currentPrice = VSArray::first(VSArray::first($domHTML->getElementsByClass('dltlu-point')))->text();
-        $nodeCurrentStock = VSArray::slice(
-            // Extract second child of ddtl-other class
-            VSArray::slice(
-                // Extract dltl-other class
-                VSArray::first(VSArray::first($domHTML->getElementsByClass('dltl-other')))->getChildren()
-            ,1,1)[0]->getChildren(),
-        11,1)[0];
-        $currentStock = VSString::trim(VSString::replace(
-            VSArray::slice($nodeCurrentStock->getChildren(),3,1)[0]->text(),','
-        ));
+        // ddd($domHTML);
+        // ddd($domHTML->find('p.i-b')[0]->getChildren()[2]->find('.pull-right')[3]->text());
+        $currentPrice = VSString::replace($domHTML->getElementsByClass('price')->text(),',');
+        $currentStock = VSString::replace($domHTML->find('p.i-b')[0]->getChildren()[2]->find('.pull-right')[3]->text(),',');
+
+        return new class($currentPrice, $currentStock) {
+            private $__currentPrice;
+            private $__currentStock;
+
+            public function getCurrentPrice() {
+                return $this->__currentPrice;
+            }
+
+            public function getCurrentStock() {
+                return $this->__currentStock;
+            }
+
+            public function __construct($currentPrice, $currentStock) {
+                $this->__currentPrice = $currentPrice;
+                $this->__currentStock = $currentStock;
+            }
+        };
     }
 
     public static function getRatioFunctions()

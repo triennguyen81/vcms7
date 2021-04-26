@@ -236,7 +236,7 @@ class VSPathModel extends VSPath
             }
 
             $path = $this->getByReal($moduleName, self::NON_REDIRECT);
-            if ($path !== false) {
+            if ($path !== null) {
                 $moduleName = $path->getAlias();
             }
 

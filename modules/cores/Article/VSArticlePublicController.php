@@ -312,6 +312,10 @@ class VSArticlePublicController extends VSControllerPublic
         try {
             $categoryId = intval($this->request->vs(2));
             $category   = $this->modelCategory->getItem($categoryId);
+            if (VSSetting::s('category_has_reviews', 0)) {
+                $modelReview = VSModel::load('Review');
+                $modelReview->loadByObject($category);
+            }
             $moduleName = $this->request->vs(0);
 
             if ($category->getStatus() == 0) {
@@ -589,6 +593,7 @@ class VSArticlePublicController extends VSControllerPublic
                 $faqs = $modelFAQs->loadByObject('Article', $article->getId());
                 $faqsQuestions = $modelFAQs->loadItems($faqs);
             }
+            //ddd($article->attributes());
             $vars = [
                 'article'              => $article,
                 'sameCategoryArticles' => $sameCategoryArticles,

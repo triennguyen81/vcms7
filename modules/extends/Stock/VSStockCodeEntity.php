@@ -10,8 +10,8 @@
  */
 
 class VSStockCodeEntity extends VSEntity {
-   private $__currentPrice = null;
-   private $__currentStock = null;
+   // private $__currentPrice = null;
+   // private $__currentStock = null;
    private $__report = null;
    private $__point = null;
 
@@ -26,15 +26,17 @@ class VSStockCodeEntity extends VSEntity {
 
    public function getPE() {
       $eps = $this->getEPS();
-      if(null === $eps || null === $this->__currentPrice) return null;
+      $currentPrice = $this->getCurrentPrice();
+      if(null === $eps || null === $currentPrice) return null;
       
-      return $this->__currentPrice/$eps;
+      return $currentPrice/($eps*1000);
    }
 
    public function getEPS() {
-      if(null === $this->__report || null === $this->__currentStock) return null;
+      $currentStock = $this->getCurrentStock();
+      if(null === $this->__report || null === $currentStock) return null;
 
-      return $this->__report->getIncomeHoldingCompany()/$this->__currentStock;
+      return $this->__report->getIncomeHoldingCompany()/$currentStock;
    }
 
    public function setReport($report) {
@@ -42,23 +44,23 @@ class VSStockCodeEntity extends VSEntity {
       return $this;
    }
 
-   public function getCurrentStock() {
-      return $this->__currentStock;
-   }
+   // public function getCurrentStock() {
+   //    return $this->__currentStock;
+   // }
 
-   public function setCurrentStock($currentStock = 0) {
-      $this->__currentStock = $currentStock;
-      return $this;
-   }
+   // public function setCurrentStock($currentStock = 0) {
+   //    $this->__currentStock = $currentStock;
+   //    return $this;
+   // }
 
-   public function getCurrentPrice() {
-      return $this->__currentPrice;
-   }
+   // public function getCurrentPrice() {
+   //    return $this->__currentPrice;
+   // }
 
-   public function setCurrentPrice($currentPrice = 0) {
-      $this->__currentPrice = $currentPrice;
-      return $this;
-   }
+   // public function setCurrentPrice($currentPrice = 0) {
+   //    $this->__currentPrice = $currentPrice;
+   //    return $this;
+   // }
 
    public function isNormal() {
       return $this->getFormat() == VSStockFinancialReportingFormat::NORMAL;
