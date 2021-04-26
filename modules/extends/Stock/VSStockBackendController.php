@@ -44,7 +44,7 @@ class VSStockBackendController extends VSControllerBackend
             $report = $modelReport->getYearByCode($code, 2019);
             $code->setReport($report)->setCurrentPrice($info->getCurrentPrice())
                 ->setCurrentStock($info->getCurrentStock());
-ddd($code->getCode(),$code->calculateEPS(),$code->calculatePE());
+            // ddd($code->getCode(),$code->calculateEPS(),$code->calculatePE());
             $modelCode->edit($code->getId(), [
                 'current_price' => $info->getCurrentPrice(),
                 'current_stock' => $info->getCurrentStock(),
