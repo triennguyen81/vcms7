@@ -48,6 +48,7 @@
         <div class="box-body table-responsive no-padding">
             <table class="table table-responsive table-hover table-striped">
                 <tr>
+                    <th>{% lang global_order_number = 'STT' %}</th>
                     <th style="width:15%">{% lang global_name = 'Tên' %}</th>
                     <th style="width:10%">{% lang business_service_group = 'Nhóm' %}</th>
                     <th>{% lang business_year_make = 'Năm phát hành' %}</th>
@@ -59,8 +60,10 @@
                     <th style="width: 20px">{% lang business_edit_action = 'Sửa' %}</th>
                     <th style="width: 20px">{% lang business_delete_action = 'Xoá' %}</th>
                 </tr>
+                {% set stt = (REQUEST.get('page'))*(PAGING.pageSize) %}
                 {% for row in services %}
                 <tr>
+                    <td><b>{{ stt + loop.index }}</b></td>
                     <td><b>{{ row.getName }}</b></td>
                     <td>{{ row.getGroup.getName }}</td>
                     <td>{{ row.getYear }}</td>

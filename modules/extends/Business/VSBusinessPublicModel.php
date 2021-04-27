@@ -123,8 +123,8 @@ class VSBusinessPublicModel extends VSModelPublic
         }
 
         if (!empty($filters['address'])) {
-            $conditions[] = 'MATCH(b.' . $this->_fieldPrefix . 'address) AGAINST(' .
-            $this->doQuote($filters['address']) . ' IN NATURAL LANGUAGE MODE)';
+            $conditions[] = 'b.' . $this->_fieldPrefix . 'address LIKE ' .
+            $this->doQuote("%{$filters['address']}%");
             $isSearch = true;
 
             unset($filters['address']);

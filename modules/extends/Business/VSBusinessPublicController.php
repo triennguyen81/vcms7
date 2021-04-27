@@ -132,7 +132,7 @@ class VSBusinessPublicController extends VSControllerPublic
             VSArray::shift($categories);
         }
         $modelAddress = VSModel::load($this->model, 'Address', true);
-        $address = $modelAddress->getAll(1);
+        $address = $modelAddress->getAll(['lang'=>$this->lang->getLanguage()->getCode(),'status'=>1]);
         $this->view->setTitleTag($this->lang->t('business_search_page_title_tag', 'Tìm doanh nghiệp'));
         $this->view->addNav($this->lang->t('business_search_page_title_tag', 'Tìm doanh nghiệp'));
         $this->view->addNav($title);
@@ -203,7 +203,7 @@ class VSBusinessPublicController extends VSControllerPublic
         }
         $address = [];
         $modelAddress = VSModel::load($this->model, 'Address', true);
-        $address = $modelAddress->getAll(1);
+        $address = $modelAddress->getAll(['lang'=>$this->lang->getLanguage()->getCode(),'status'=>1]);
         $this->view->setTitle($this->lang->t($moduleName . '_public_title', 'Doanh nghiệp'));
         $this->view->setTitleTag($this->lang->t($moduleName . '_public_title_tag', 'Doanh nghiệp'));
         $this->view->setMetaDescription($this->lang->t($moduleName . '_public_meta_description', 'Thông tin doanh nghiệp'));

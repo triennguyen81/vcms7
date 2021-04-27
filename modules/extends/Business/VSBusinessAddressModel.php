@@ -26,11 +26,17 @@ class VSBusinessAddressModel extends VSModelBackend
         $data['lang'] = $language->getCode();
         return parent::add($data);
     }
-    public function getAll($getActive = false, $setActive = false)
+    public function getAll($filters=[])
     {
-        $condition = [$this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode()];
-        if ($getActive) {
-            $condition += [$this->_fieldPrefix . 'status' => 1];
+        if (!empty($filters['lang'])) {
+            $lang = $filters['lang'];
+        }
+        else{
+            $lang = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+        }
+        $condition = [$this->_fieldPrefix . 'lang' => $lang];
+        if (!empty($filters['status'])) {
+            $condition += [$this->_fieldPrefix . 'status' => $filters['status']];
         }
         $list = $this->get([], $condition,
             'ORDER BY ' . $this->_fieldPrefix . 'address ASC,' . $this->_primaryKey . ' DESC');

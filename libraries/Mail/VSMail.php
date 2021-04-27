@@ -545,7 +545,7 @@ class VSMail
         if (empty($this->_to)) {
             throw new VSException('Unable to send, no recipients address has been set.');
         }
-
+        
         try {
             //echo "string";exit();
             // Add to address from array to
