@@ -35,7 +35,7 @@ class VSStockBackendController extends VSControllerBackend
         $inputCodeId = $this->request->vs(2);
 
         try {
-            $code = $this->__getCrawlingCode($inputCodeId, null, true);
+            $code = $this->__getCrawlingCode($inputCodeId, null);
             $info = VSStock::crawlStockGeneralInfo($code);
             // ddd(number_format($info->getCurrentPrice()), number_format($info->getCurrentStock()));
             $modelCode = VSModel::load($this->model, 'Code');
@@ -87,7 +87,7 @@ class VSStockBackendController extends VSControllerBackend
         $inputCodeId = $this->request->vs(2);
 
         try {
-            $code = $this->__getCrawlingCode($inputCodeId, null, true);
+            $code = $this->__getCrawlingCode($inputCodeId, null);
             $modelReport = VSModel::load($this->model,'AnnualReport');
             $reports = $modelReport->getAll(['code_id' => $code->getId()]);
             $modelRatio = VSModel::load($this->model,'AnnualRatio');
@@ -99,7 +99,7 @@ class VSStockBackendController extends VSControllerBackend
             ));
 
             $modelCode = VSModel::load($this->model,'Code');
-            $nextCode = $modelCode->getNextIdByFormat($code->getId(), null, true);
+            $nextCode = $modelCode->getNextIdByFormat($code->getId(), null);
             if(null === $nextCode) {
                 VSAlert::setInfo(
                     $this->lang->t('stock_build_ratio_over', 'Hiện tại không có mã để xử lý tiếp. Có thể toàn bộ mã đã được cập nhật.')
