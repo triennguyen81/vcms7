@@ -1105,8 +1105,8 @@ class VSStockBackendController extends VSControllerBackend
         $inputYear = intval($this->request->get('year'));
         
 
-        $crawlFromYear = 2004;
-        $maxCrawlYear = 2019;
+        $crawlFromYear = 2020;
+        $maxCrawlYear = 2020;
         
         try {
             $code = $this->__getCrawlingCode($inputId);
