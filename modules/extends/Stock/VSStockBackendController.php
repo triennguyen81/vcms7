@@ -958,7 +958,7 @@ class VSStockBackendController extends VSControllerBackend
     public function importBusinessReport() {
         $inputId = $this->request->vs(2);
         $inputYear = intval($this->request->get('year'));
-        
+        $inputForceYear = intval($this->request->get('forceyear'));
 
         $crawlFromYear = 2020;
         $maxCrawlYear = VSDateTime::create()->format('Y') - 1;
@@ -976,16 +976,21 @@ class VSStockBackendController extends VSControllerBackend
                 $this->__crawlNextCode($code,'importbusinessreport',null,true);
             }
 
-            if(empty($inputYear)) {
-                // Get the first year
-                $modelAnnualReport = VSModel::load($this->model, 'AnnualReport');
-                $firstYear = $modelAnnualReport->getFirstYear($code);
-                
-                if(null === $firstYear) $year = $crawlFromYear;
-                else $year = $firstYear->getYear();
+            if(!empty($inputForceYear)) {
+                $year = $inputForceYear;
             }
             else {
-                $year = $inputYear;
+                if(empty($inputYear)) {
+                    // Get the first year
+                    $modelAnnualReport = VSModel::load($this->model, 'AnnualReport');
+                    $firstYear = $modelAnnualReport->getFirstYear($code);
+                    
+                    if(null === $firstYear) $year = $crawlFromYear;
+                    else $year = $firstYear->getYear();
+                }
+                else {
+                    $year = $inputYear;
+                }
             }
 
             if($year > $maxCrawlYear) {
@@ -1056,7 +1061,7 @@ class VSStockBackendController extends VSControllerBackend
             }
 
             $toLocation = 'importbusinessreport/';
-            if($year < $maxCrawlYear) {
+            if($year < $maxCrawlYear && empty($inputForceYear)) {
                 VSAlert::setInfo(VSString::format(
                     $this->lang->t('stock_crawl_annual_report_info', 'Vui lòng chờ giây lát! Hệ thống sẽ <b>tiếp tục quét cho năm %d</b>'),
                     $year+1
