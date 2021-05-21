@@ -500,7 +500,8 @@ class VSStockBackendController extends VSControllerBackend
             $modelCode = VSModel::load($this->model, 'Code');
             $code = $modelCode->getItem($report->getCodeId());
 
-            $url = 'https://s.cafef.vn/bao-cao-tai-chinh/'.$code->getCode().'/CashFlow/'.$report->getYear().'/0/0/0/0/luu-chuyen-tien-te-gian-tiep-tap-doan-vingroup-cong-ty-co-phan.chn';
+            // $url = 'https://s.cafef.vn/bao-cao-tai-chinh/'.$code->getCode().'/CashFlow/'.$report->getYear().'/0/0/0/0/luu-chuyen-tien-te-gian-tiep-tap-doan-vingroup-cong-ty-co-phan.chn';
+            $url = 'https://s.cafef.vn/bao-cao-tai-chinh/'.$code->getCode().'/CashFlow/2020/0/0/0/0/luu-chuyen-tien-te-gian-tiep-tap-doan-vingroup-cong-ty-co-phan.chn';
             $rawData = VSRequest::doGet($url);
             $domHTML = VSHTML::domLoad($rawData->body);
             $nodeTableContent = $domHTML->getElementById('tableContent');
@@ -959,7 +960,7 @@ class VSStockBackendController extends VSControllerBackend
         $inputYear = intval($this->request->get('year'));
         
 
-        $crawlFromYear = 2004;
+        $crawlFromYear = 2020;
         $maxCrawlYear = VSDateTime::create()->format('Y') - 1;
         
         try {
