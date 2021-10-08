@@ -2,7 +2,7 @@
 <script>
 // Trigger select files to uploads
 $('#file-upload').change(function(){
-	var $input = document.getElementById("file-upload");
+	var $input = document.getElementById('file-upload');
 	var $list = $("#file-upload-container tbody");
 
 	// Reset list
