@@ -339,7 +339,7 @@ class VSArray
                 continue;
             }
 
-            if (is_null($element) || $element == '') {
+            if (is_null($element) || $element === '') {
                 self::remove($key, $array);
             }
 

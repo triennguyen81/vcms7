@@ -4,6 +4,15 @@ require_once __DIR__.DS.'VSEnvironmentAPIController'.PHP_EXT;
 require_once __DIR__.DS.'VSEnvironmentObject'.PHP_EXT;
 require_once __DIR__.DS.'VSEnvironmentObjectRecord'.PHP_EXT;
 
+require_once __DIR__.DS.'VSEnvironmentGroundWaterFactor'.PHP_EXT;
+// require_once __DIR__.DS.'VSEnvironmentGroundWaterFactorRecord'.PHP_EXT;
+
+require_once __DIR__.DS.'VSEnvironmentAirQualityFactor'.PHP_EXT;
+// require_once __DIR__.DS.'VSEnvironmentAirQualityFactorRecord'.PHP_EXT;
+
+require_once __DIR__.DS.'VSEnvironmentSupplyWaterFactor'.PHP_EXT;
+require_once __DIR__.DS.'VSEnvironmentSupplyWaterFactorRecord'.PHP_EXT;
+
 require_once __DIR__.DS.'VSEnvironmentWasteWaterFactor'.PHP_EXT;
 require_once __DIR__.DS.'VSEnvironmentWasteWaterFactorRecord'.PHP_EXT;
 require_once __DIR__.DS.'VSEnvironmentStatistic'.PHP_EXT;
