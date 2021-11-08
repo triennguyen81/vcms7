@@ -994,7 +994,13 @@ class VSQtscAPI extends VSEnvironmentAPI
     public static function getCurrentAirQualityStats()
     {
         $responseData = VSJson::decode(self::get('api/aqi/history/'));
-        $data         = $responseData['results'];
+        $data = [];
+        foreach($responseData['results'] as $row) {
+            $data[$row['cnlnum']] = $row;
+        }
+        
+        ksort($data);
+        // $data         = $responseData['results'];
         // ddd($responseData, $data);
         return $data;
     }

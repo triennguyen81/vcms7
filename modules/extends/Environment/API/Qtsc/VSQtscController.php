@@ -395,6 +395,16 @@ class VSQtscController extends VSEnvironmentAPIController
         VSJson::response($data);
     }
 
+    // public function airQualityCurrent() {
+    //     VSJson::process(function () {
+    //         $result['data'] = VSQtscAPI::getCurrentAirQualityStats();
+    //         // krsort($result['data']);
+    //         // !ddd($result['data']);
+
+    //         return $result;
+    //     });
+    // }
+
     public function postAirQualityCurrent()
     {
         VSJson::process(function () {
