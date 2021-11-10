@@ -214,18 +214,18 @@ class VSQtscController extends VSEnvironmentAPIController
 
         $filters       = $this->request->get();
         // Making default time range 7 days
-        if (empty($filters['start_time'])) {
+        if (empty($filters['from'])) {
             $startTime             = VSDateTime::create();//->sub(new DateInterval('P1D'));
             $filters['start_time'] = $startTime->format('U');
         } else {
-            $startTime = VSDateTime::createFromFormat('U', $filters['start_time']);
+            $startTime = VSDateTime::createFromFormat('Y-m-d', $filters['from']);
         }
 
-        if (empty($filters['end_time'])) {
+        if (empty($filters['to'])) {
             $endTime             = VSDateTime::create();
             $filters['end_time'] = $endTime->format('U');
         } else {
-            $endTime = VSDateTime::createFromFormat('U', $filters['end_time']);
+            $endTime = VSDateTime::createFromFormat('Y-m-d', $filters['to']);
         }
 
         //
@@ -321,18 +321,18 @@ class VSQtscController extends VSEnvironmentAPIController
 
         $filters       = $this->request->get();
         // Making default time range 7 days
-        if (empty($filters['start_time'])) {
+        if (empty($filters['from'])) {
             $startTime             = VSDateTime::create();//->sub(new DateInterval('P1D'));
             $filters['start_time'] = $startTime->format('U');
         } else {
-            $startTime = VSDateTime::createFromFormat('U', $filters['start_time']);
+            $startTime = VSDateTime::createFromFormat('Y-m-d', $filters['from']);
         }
 
-        if (empty($filters['end_time'])) {
+        if (empty($filters['to'])) {
             $endTime             = VSDateTime::create();
             $filters['end_time'] = $endTime->format('U');
         } else {
-            $endTime = VSDateTime::createFromFormat('U', $filters['end_time']);
+            $endTime = VSDateTime::createFromFormat('Y-m-d', $filters['to']);
         }
 
         //
@@ -478,18 +478,18 @@ class VSQtscController extends VSEnvironmentAPIController
 
         $filters       = $this->request->get();
         // Making default time range 7 days
-        if (empty($filters['start_time'])) {
+        if (empty($filters['from'])) {
             $startTime             = VSDateTime::create();//->sub(new DateInterval('P1D'));
             $filters['start_time'] = $startTime->format('U');
         } else {
-            $startTime = VSDateTime::createFromFormat('U', $filters['start_time']);
+            $startTime = VSDateTime::createFromFormat('Y-m-d', $filters['from']);
         }
 
-        if (empty($filters['end_time'])) {
+        if (empty($filters['to'])) {
             $endTime             = VSDateTime::create();
             $filters['end_time'] = $endTime->format('U');
         } else {
-            $endTime = VSDateTime::createFromFormat('U', $filters['end_time']);
+            $endTime = VSDateTime::createFromFormat('Y-m-d', $filters['to']);
         }
 
         //
@@ -622,22 +622,22 @@ class VSQtscController extends VSEnvironmentAPIController
 
     public function wasteWaterHistory()
     {
-        $this->view->addNav($this->lang->t('environment_wastewater_history_nav_qtsc', 'Lịch sử'), 'environment/history');
+        $this->view->addNav($this->lang->t('environment_wastewater_history_nav_qtsc', 'Lịch sử'), 'environment/wastewater/history');
 
         $filters       = $this->request->get();
         // Making default time range 7 days
-        if (empty($filters['start_time'])) {
+        if (empty($filters['from'])) {
             $startTime             = VSDateTime::create()->sub(new DateInterval('P1D'));
             $filters['start_time'] = $startTime->format('U');
         } else {
-            $startTime = VSDateTime::createFromFormat('U', $filters['start_time']);
+            $startTime = VSDateTime::createFromFormat('Y-m-d', $filters['from']);
         }
 
-        if (empty($filters['end_time'])) {
+        if (empty($filters['to'])) {
             $endTime             = VSDateTime::create();
             $filters['end_time'] = $endTime->format('U');
         } else {
-            $endTime = VSDateTime::createFromFormat('U', $filters['end_time']);
+            $endTime = VSDateTime::createFromFormat('Y-m-d', $filters['to']);
         }
 
         //

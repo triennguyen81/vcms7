@@ -921,7 +921,7 @@ class VSQtscAPI extends VSEnvironmentAPI
         if (!empty($filters['page'])) {
             $params['page'] = intval($filters['page']);
         }
-
+        // !ddd($params);
         $response = self::get('api/wastewater/history/all', $params);
         
         switch ($filters['data_type']) {
