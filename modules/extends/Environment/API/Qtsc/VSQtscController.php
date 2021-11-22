@@ -646,13 +646,15 @@ class VSQtscController extends VSEnvironmentAPIController
         //     'start_time' => $filters['start_time'],
         //     'limit' => -1
         // ];
+        // ddd($filters);
         $factors = VSQtscAPI::getWasteWaterFactors(true);
-        // if (!empty($filters['factor']) && !isset($factors[$filters['factor']])) {
-        //     $factorFilters['factor'] = $filters['factor'];
-        // } else {
-        //     $factorFilters['factor'] = VSArray::first($factors)->getId();
-        // }
-        // ddd($factorFilters);
+        if (!empty($filters['factor']) && isset($factors[$filters['factor']])) {
+            $factorFilterId = $filters['factor'];
+        } else {
+            $factorFilterId = VSArray::first($factors)->getId();
+        }
+        
+        // ddd($factorFilterId, $filters);
         // Get factor history
         // $factorHistory = VSQtscAPI::getWasteWaterHistory($factorFilters);
         // ddd($factorHistory);
@@ -663,6 +665,7 @@ class VSQtscController extends VSEnvironmentAPIController
             'factors'   => $factors,
             'startTime' => $startTime,
             'endTime'   => $endTime,
+            'factorFilterId' => $factorFilterId
         ]);
     }
 
