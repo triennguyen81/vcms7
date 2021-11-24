@@ -617,7 +617,7 @@ class VSQtscAPI extends VSEnvironmentAPI
         $history->addObjects(self::getGroundWaterFactors(true));
 
         $params = [];
-        $params['option'] = 0;
+        // $params['option'] = 0;
         // ddd(VSDateTime::createFromFormat('U', 1526058000));
         // ddd(VSDateTime::createFromFormat('U', 1528650000));
 
@@ -652,6 +652,10 @@ class VSQtscAPI extends VSEnvironmentAPI
         if (!empty($filters['page'])) {
             $params['page'] = intval($filters['page']);
         }
+
+        $params['option'] = 0;
+        if(!empty($filters['well'])) $params['option'] = 1;
+        
 
         $response = self::get('api/groundwater/history/', $params);
         
@@ -969,7 +973,7 @@ class VSQtscAPI extends VSEnvironmentAPI
         return $history;
     }
 
-    public static function getCurrentGroundWaterStats() {
+    public static function getCurrentGroundWaterStats($well = 0) {
         $factors = self::getGroundWaterFactors();
         $time = VSDateTime::create();
         $responseData = VSJson::decode(self::get('api/groundwater/history/', [
@@ -977,7 +981,7 @@ class VSQtscAPI extends VSEnvironmentAPI
             'starttime' => $time->sub(new DateInterval('P1D'))->format('Y-m-d'),
             'page' => 1,
             'limit' => count($factors),
-            'option'=> 0
+            'option'=> $well
         ]));
         // !ddd($responseData);
         $data         = [];

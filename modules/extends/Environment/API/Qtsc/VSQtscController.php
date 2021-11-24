@@ -235,22 +235,26 @@ class VSQtscController extends VSEnvironmentAPIController
         //     'limit' => -1
         // ];
         $factors = VSQtscAPI::getGroundWaterFactors(true);
-        // if (!empty($filters['factor']) && !isset($factors[$filters['factor']])) {
-        //     $factorFilters['factor'] = $filters['factor'];
-        // } else {
-        //     $factorFilters['factor'] = VSArray::first($factors)->getId();
-        // }
-        // ddd($factorFilters);
-        // Get factor history
-        // $factorHistory = VSQtscAPI::getWasteWaterHistory($factorFilters);
-        // ddd($factorHistory);
-        // $history = VSQtscAPI::getWasteWaterHistory($filters);
-        // ddd($factors);
-        // ddd($startTime, $endTime);
+        if (!empty($filters['factor']) && isset($factors[$filters['factor']])) {
+            $factorFilterId = $filters['factor'];
+        } else {
+            foreach($factors as $factorId => $factor) {
+                if(!$factor->isIgnore()) {
+                    $factorFilterId = $factorId;
+                    break;
+                }
+            }
+        }
+
+        $well = 0;
+        if(!empty($this->request->get('well'))) $well = 1;
+
         $this->view->render('Environment/groundwater.history', [
             'factors'   => $factors,
             'startTime' => $startTime,
             'endTime'   => $endTime,
+            'factorFilterId' => $factorFilterId,
+            'well' => $well
         ]);
     }
 
@@ -272,7 +276,8 @@ class VSQtscController extends VSEnvironmentAPIController
 
     public function groundWaterCurrent() {
         VSJson::process(function () {
-            $result['data'] = VSQtscAPI::getCurrentGroundWaterStats();
+            $well = $this->request->post('well');ddd($well);
+            $result['data'] = VSQtscAPI::getCurrentGroundWaterStats($well);
             // krsort($result['data']);
             // !ddd($result['data']);
 
@@ -283,7 +288,8 @@ class VSQtscController extends VSEnvironmentAPIController
     public function postGroundWaterCurrent()
     {
         VSJson::process(function () {
-            $result['data'] = VSQtscAPI::getCurrentGroundWaterStats();
+            $well = $this->request->post('well');
+            $result['data'] = VSQtscAPI::getCurrentGroundWaterStats($well);
             // krsort($result['data']);
             // !ddd($result['data']);
 
@@ -342,22 +348,17 @@ class VSQtscController extends VSEnvironmentAPIController
         //     'limit' => -1
         // ];
         $factors = VSQtscAPI::getAirQualityFactors(true);
-        // if (!empty($filters['factor']) && !isset($factors[$filters['factor']])) {
-        //     $factorFilters['factor'] = $filters['factor'];
-        // } else {
-        //     $factorFilters['factor'] = VSArray::first($factors)->getId();
-        // }
-        // ddd($factorFilters);
-        // Get factor history
-        // $factorHistory = VSQtscAPI::getWasteWaterHistory($factorFilters);
-        // ddd($factorHistory);
-        // $history = VSQtscAPI::getWasteWaterHistory($filters);
-        // ddd($factors);
-        // ddd($startTime, $endTime);
+        if (!empty($filters['factor']) && isset($factors[$filters['factor']])) {
+            $factorFilterId = $filters['factor'];
+        } else {
+            $factorFilterId = VSArray::first($factors)->getId();
+        }
+
         $this->view->render('Environment/airquality.history', [
             'factors'   => $factors,
             'startTime' => $startTime,
             'endTime'   => $endTime,
+            'factorFilterId' => $factorFilterId
         ]);
     }
 
@@ -499,22 +500,17 @@ class VSQtscController extends VSEnvironmentAPIController
         //     'limit' => -1
         // ];
         $factors = VSQtscAPI::getSupplyWaterFactors(true);
-        // if (!empty($filters['factor']) && !isset($factors[$filters['factor']])) {
-        //     $factorFilters['factor'] = $filters['factor'];
-        // } else {
-        //     $factorFilters['factor'] = VSArray::first($factors)->getId();
-        // }
-        // ddd($factorFilters);
-        // Get factor history
-        // $factorHistory = VSQtscAPI::getWasteWaterHistory($factorFilters);
-        // ddd($factorHistory);
-        // $history = VSQtscAPI::getWasteWaterHistory($filters);
-        // ddd($factors);
-        // ddd($startTime, $endTime);
+        if (!empty($filters['factor']) && isset($factors[$filters['factor']])) {
+            $factorFilterId = $filters['factor'];
+        } else {
+            $factorFilterId = VSArray::first($factors)->getId();
+        }
+
         $this->view->render('Environment/supplywater.history', [
             'factors'   => $factors,
             'startTime' => $startTime,
             'endTime'   => $endTime,
+            'factorFilterId' => $factorFilterId
         ]);
     }
     
