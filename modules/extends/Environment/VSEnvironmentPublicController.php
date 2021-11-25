@@ -23,7 +23,10 @@ class VSEnvironmentPublicController extends VSControllerPublic
             $moduleName = VSString::toLower(VSSetting::s('global_public_default_module', 'Contact'));
         }
 
-        $this->view->addNav($this->lang->t($moduleName . '_nav', ucfirst($moduleName)), $moduleName);
+        // Module breadcrumb
+        if (!empty(VSRequest::vs(0)) && VSSetting::s(VSRequest::vs(0) . '_show_module_breadcrumb', 1)) {
+            $this->view->addNav($this->lang->t($moduleName . '_nav', ucfirst($moduleName)), $moduleName);
+        }
     }
 
     public function postGroundWater() {
