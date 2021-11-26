@@ -80,4 +80,5 @@ define('VS_GLOBAL_THEME_JS_URL', VS_GLOBAL_THEME_URL . 'js/'); // Global theme a
 define('VS_NO_IMG_AVAILABLE', VS_GLOBAL_THEME_IMG_URL . 'no-image-available.gif');
 define('VS_VENDOR_THEME_PATH', VS_THEME_PATH . 'vendor' . DS); // Vendor theme path constant
 
-require_once 'site.constants' . PHP_EXT;
+if(file_exists(VS_CONFIG_PATH.'site.constants'.PHP_EXT)) require_once 'site.constants' . PHP_EXT;
+else die('Site configuration file not found. This VCMS may not be finished installing.');

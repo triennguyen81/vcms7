@@ -14,7 +14,7 @@ require_once VS_VENDOR_PATH . 'Config_Lite' . DS . 'Config' . DS . 'Lite' . PHP_
 class VSConfig
 {
     private static $__instance = null;
-    private static $__configs  = array();
+    private static $__configs  = [];
 
     /**
      * GetInstance
@@ -49,6 +49,8 @@ class VSConfig
         // Added by Tony Nguyen
         $property = strtolower(substr($method, 3));
         $path     = VS_CONFIG_PATH . strtolower($property) . INI_EXT;
+
+        if(!file_exists($path)) die('Database configuration is not found. This VCMS may not be finished installing.');
 
         if (substr($method, 0, 3) == 'get') {
             try {
