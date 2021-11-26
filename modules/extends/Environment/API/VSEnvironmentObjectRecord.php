@@ -7,7 +7,12 @@ class VSEnvironmentObjectRecord
     private $__value        = 0;
     private $__color        = '';
     private $__time         = null;
+    private $__status = null;
 
+    public function getStatus() {
+        return $this->__status;
+    }
+    
     public function getTextWithUnit()
     {
         return $this->__textWithUnit;
@@ -36,5 +41,6 @@ class VSEnvironmentObjectRecord
         $this->__value        = $data['value'];
         $this->__color        = $data['color'];
         $this->__time         = $data['time'];
+        $this->__status = $data['status'];
     }
 }

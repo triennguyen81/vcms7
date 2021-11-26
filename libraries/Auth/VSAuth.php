@@ -49,7 +49,9 @@ class VSAuth
             
             $result = VSJson::decode($response->body, true);
             if($result['status'] === true) return $result['data'];
-        } catch (VSException $e) {}
+        } catch (VSException $e) {
+            // ddd($response, $e->message());
+        }
 
         return false;
     }

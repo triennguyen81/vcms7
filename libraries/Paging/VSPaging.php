@@ -57,6 +57,12 @@ class VSPaging
         return $this;
     }
 
+    public function setHasBuilt() {
+        self::$__hasBuilt = true;
+        
+        return self::getInstance();        
+    }
+
     public function hasBuilt() {
         return self::$__hasBuilt;
     }
@@ -71,6 +77,14 @@ class VSPaging
 
     public function getPageSize() {
         return self::$__pageSize;
+    }
+
+    public function setCurrentPage($currentPage = 1) {
+        $currentPage = intval($currentPage);
+        if($currentPage < 1) $currentPage = 1;
+        self::$__currentPage = $currentPage;
+
+        return self::getInstance();
     }
 
     public function getCurrentPage() {

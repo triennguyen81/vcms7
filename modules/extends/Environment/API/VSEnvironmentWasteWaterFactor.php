@@ -19,7 +19,8 @@ class VSEnvironmentWasteWaterFactor extends VSEnvironmentObject {
 
     public function getGaugeStep()
     {
-        return $this->__gaugeStep;
+        // return $this->__gaugeStep;
+        return ($this->__maxValue - $this->__minValue)/5;
     }
 
     public function getMaxRange()
@@ -55,6 +56,6 @@ class VSEnvironmentWasteWaterFactor extends VSEnvironmentObject {
         $this->__maxValue    = $data['max_value'];
         $this->__minRange    = $data['min_range'];
         $this->__maxRange    = $data['max_range'];
-        $this->__gaugeStep   = $data['gauge_step'];
+        // $this->__gaugeStep   = $data['gauge_step'];
     }
 }

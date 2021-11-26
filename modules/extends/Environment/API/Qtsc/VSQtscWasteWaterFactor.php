@@ -9,11 +9,16 @@ class VSQtscWasteWaterFactor extends VSEnvironmentWasteWaterFactor
     ];
 
     private $__unit = '';
+    private $__isIgnore = false;
 
     public function getUnit() {
         return $this->__unit;
     }
 
+    public function isIgnore() {
+        return $this->__isIgnore;
+    }
+    
     public function __construct($data = [])
     {
         // Tranlaste some array key
@@ -24,5 +29,6 @@ class VSQtscWasteWaterFactor extends VSEnvironmentWasteWaterFactor
         parent::__construct($data);
 
         $this->__unit = self::MAP_UNITS[$this->getId()-1];
+        $this->__isIgnore = $data['is_ignore'];
     }
 }
