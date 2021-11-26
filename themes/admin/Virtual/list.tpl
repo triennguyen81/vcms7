@@ -14,14 +14,17 @@
                 <th style="width: 40px;">{% lang virtual_id = 'ID' %}</th>
                 <th>{% lang virtual_name %}</th>
                 <th>{% lang virtual_class %}</th>
-                <th>{% lang virtual_parent_class %}</th>
+                <th style="width: 150px">{% lang virtual_parent_class %}</th>
                 <th>{% lang virtual_status %}</th>
                 <th style="width: 40px">{% lang virtual_edit_action = 'Sửa' %}</th>
                 <th style="width: 40px">{% lang virtual_delete_action = 'Xoá' %}</th>
             </tr>
             {% for item in list %}<tr>
                 <td>{{ item.getId }}</td>
-                <td>{{ item.getName }}</td>
+                <td>
+                    {{ item.getName }}
+                    <p class="help-block">{{ item.getIntro }}</p>
+                </td>
                 <td>{{ item.getClass }}</td>
                 <td>{{ item.getParentClass }}</td>
                 <td><a class="vs-status" data-id="{{ item.getId }}" data-status={{ item.getStatus?'true':'false' }} href="#" title="{% if item.getStatus %}{% lang global_btn_status_enable = 'Trạng thái đang được bật, bấm vào đây để TẮT' %}{% else %}{% lang global_btn_status_disable = 'Trạng thái đang được tắt, bấm vào đây để BẬT' %}{% endif %}"><i class="fa fa-2x fa-toggle-{{ item.getStatus?'on':'off' }}"></i></a></td>

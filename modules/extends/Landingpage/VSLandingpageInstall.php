@@ -36,7 +36,7 @@ class VSLandingpageInstall extends VSInstaller implements VSInstallerInterface
         $this->_setDescription('Module quản lý các site vận hành Landing page');
         $this->_setClass($this);
         $this->_setVersion('1.0'); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion('7.5.1'); // Compatible version of CMS
+        $this->_setCMSVersion('7.5.4'); // Compatible version of CMS
         // $this->_setDependencies('File');
         // ->_setParentClass('SampleClass');
         // ->_setDependencies(['dep1','dep2']);
