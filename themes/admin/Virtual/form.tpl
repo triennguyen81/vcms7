@@ -22,7 +22,7 @@
             </div>
             <div class="form-group">
                 <label>{% lang virtual_description = 'Mô tả' %}</label>
-                <textarea class="form-control" name="description">{{ data.getDescription }}</textarea>
+                <textarea class="form-control" name="intro">{{ data.getIntro }}</textarea>
                 <p class="help-block">{% lang virtual_description_help = 'Mô tả ngắn gọn để gợi nhớ.' %}</p>
             </div>
             <div class="form-group">
