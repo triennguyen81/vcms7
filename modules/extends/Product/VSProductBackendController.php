@@ -218,7 +218,11 @@ class VSProductBackendController extends VSControllerBackend
         $file = $this->request->files('import_file');
 
         try {
-            $excel          = VSFile::loadExcel($file['tmp_name']);
+            $excel = VSFileTypeSpreadsheet::read($file['tmp_name']);
+            // Remove temporary file
+            VSFile::unlink($file['tmp_name']);
+            $excel->setActiveSheetIndex(0);
+            
             $modelAttribute = VSModel::load('Attribute');
 
             $fields     = [];

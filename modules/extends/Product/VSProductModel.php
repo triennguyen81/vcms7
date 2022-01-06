@@ -175,7 +175,7 @@ class VSProductModel extends VSModelBackend
             LEFT JOIN ' . TABLE_PREFIX . 'attributes a
             ON a.attributes_id = ao.attributes_objects_attribute_id
             WHERE ao.attributes_objects_object_type=' . $this->doQuote('Product') . '
-            AND a.attributes_key IN (' . VSString::iadmplode(',', $aFields, '\'%s\'') . ')';
+            AND a.attributes_key IN (' . VSString::implode(',', $aFields, '\'%s\'') . ')';
         $attributeValueData = $this->query($sqlAttributeValue);
 
         $products = [];
