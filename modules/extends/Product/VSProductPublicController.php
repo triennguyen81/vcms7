@@ -476,10 +476,11 @@ class VSProductPublicController extends VSControllerPublic
         // Get attribute
         if (VSModule::checkInstall('Attribute')) {
             $modelAttribute = VSModel::load('Attribute');
-            $modelAttributeItem  = VSModel::load($modelAttribute, 'Item');
+            // $modelAttributeItem  = VSModel::load($modelAttribute, 'Item');
             $modelAttribute->loadByObjects($products);
             $modelAttribute->loadByObjects([$category->getId() => $category]);
-            
+            // Added by Truyen for market place
+            // Commented by Tony Nguyen
             // $colorAttribute = $modelAttribute->getByKey('color');
             // $colorAttributeItems = $modelAttributeItem->getByAttributeId($colorAttribute->getId());
             // $colorAttribute->addItems($colorAttributeItems);
@@ -874,18 +875,24 @@ class VSProductPublicController extends VSControllerPublic
 
         // Get attributes that allow filters
         $attributes = [];
-        //if (isset($this->modelAttribute) && VSSetting::s(VSRequest::vs(0) . '_public_filter_load_attributes', 1)) {
-            //$this->modelAttribute->loadByObjects($products);
-            //$attributes = $this->modelAttribute->getByFilter();
-            $modelAttribute = VSModel::load('Attribute');
-            $modelAttributeItem  = VSModel::load($modelAttribute, 'Item');
-            $colorAttribute = $modelAttribute->getByKey('color');
-            $colorAttributeItems = $modelAttributeItem->getByAttributeId($colorAttribute->getId());
-            $colorAttribute->addItems($colorAttributeItems);
-            $sizeAttribute = $modelAttribute->getByKey('shirt-size');
-            $sizeAttributeItems = $modelAttributeItem->getByAttributeId($sizeAttribute->getId());
-            $sizeAttribute->addItems($sizeAttributeItems);
-        //}
+        if (isset($this->modelAttribute) && VSSetting::s(VSRequest::vs(0) . '_public_filter_load_attributes', 1)) {
+            $this->modelAttribute->loadByObjects($products);
+            $attributes = $this->modelAttribute->getByFilter();
+            // Added by Truyen for market place project
+            // Comment by Tony Nguyen
+            // $modelAttribute = VSModel::load('Attribute');
+            // $modelAttributeItem  = VSModel::load($modelAttribute, 'Item');
+            // $colorAttribute = $modelAttribute->getByKey('color');
+            // $colorAttributeItems = $modelAttributeItem->getByAttributeId($colorAttribute->getId());
+            // $colorAttribute->addItems($colorAttributeItems);
+            // $sizeAttribute = $modelAttribute->getByKey('shirt-size');
+
+            // if(null !== $sizeAttribute) {
+            //     $sizeAttributeItems = $modelAttributeItem->getByAttributeId($sizeAttribute->getId());
+            //     $sizeAttribute->addItems($sizeAttributeItems);
+            // }
+        }
+
         // Load categories
         if (VSSetting::s(VSRequest::vs(0) . '_public_filter_load_categories', 0)) {
             $categories = $this->modelCategory->getByModule(VSRequest::vs(0));
@@ -932,8 +939,8 @@ class VSProductPublicController extends VSControllerPublic
             'filterPath'  => $filterPath,
             'totalRows'   => $this->model->getTotalRows(),
             'tags'        => $tags,
-            'colorItems' => $colorAttribute->getItems(),
-            'sizeItems' => $sizeAttribute->getItems(),
+            // 'colorItems' => $colorAttribute->getItems(),
+            // 'sizeItems' => $sizeAttribute->getItems(),
         ));
     }
 

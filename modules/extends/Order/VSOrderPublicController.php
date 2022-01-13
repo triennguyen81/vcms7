@@ -867,16 +867,16 @@ class VSOrderPublicController extends VSControllerPublic
             $modelSubItem = VSModel::load($this->model, 'SubItem');
             $modelSubItem->loadSubItems($items);
             $order->addItems($items);
-            $modelOrderAddress=VSModel::load($this->model, 'Address');
-            $address = $modelOrderAddress->loadByOrder($order);
-            foreach ($address as $value) {
-                if ($value->getType()==1) {
-                    $shippingAddress = $value;
-                }
-                else{
-                    $billingAddress=$value;
-                }
-            }
+            // $modelOrderAddress=VSModel::load($this->model, 'Address');
+            // $address = $modelOrderAddress->loadByOrder($order);
+            // foreach ($address as $value) {
+            //     if ($value->getType()==1) {
+            //         $shippingAddress = $value;
+            //     }
+            //     else{
+            //         $billingAddress=$value;
+            //     }
+            // }
             // Adding promotion logs
             $cart = $this->modelCart->get();
             VSEvent::trigger('order/paymentreturn', $order, $user, $cart);
@@ -941,8 +941,8 @@ class VSOrderPublicController extends VSControllerPublic
             'userLoggedIn'     => $user,
             'cart'             => $cart,
             'promotionHandler' => VSModule::checkInstall('Promotion') ? VSPromotionHandler::getInstance() : '',
-            'billing' => $billingAddress,
-            'shipping' => $shippingAddress,
+            // 'billing' => $billingAddress,
+            // 'shipping' => $shippingAddress,
         ));
     }
 

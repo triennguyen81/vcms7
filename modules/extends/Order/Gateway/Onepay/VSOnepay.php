@@ -547,11 +547,20 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
         return $URL;
     }
 
-    private function __init($type = '')
+    private function __init($type = '', VSOrderEntity $order = null)
     {
-        $this->__secureSecret = VSSetting::s('payment_gateway_onepay_secret_' . $type, '6D0870CDE5F24F34F3915FB0045120DB');
-        $this->__merchantId   = VSSetting::s('payment_gateway_onepay_merchant_' . $type, 'TESTONEPAY');
-        $this->__accessCode   = VSSetting::s('payment_gateway_onepay_accesscode_' . $type, '6BEB2546');
+        if(VSSetting::s('payment_gateway_single', 1)) {
+            $this->__secureSecret = VSSetting::s('payment_gateway_onepay_secret_' . $type, '6D0870CDE5F24F34F3915FB0045120DB');
+            $this->__merchantId   = VSSetting::s('payment_gateway_onepay_merchant_' . $type, 'TESTONEPAY');
+            $this->__accessCode   = VSSetting::s('payment_gateway_onepay_accesscode_' . $type, '6BEB2546');
+        }
+        elseif(null !== $order) {
+
+        }
+        else {
+            throw new VSException('Order payment settings is invalid!');
+        }
+        
     }
 
     /**
