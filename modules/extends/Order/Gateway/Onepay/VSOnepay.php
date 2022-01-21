@@ -108,38 +108,13 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
      * @param  VSOrderPublicController $controller
      * @return VSOrderEntity
      */
-    private function __processResponse(VSOrderPublicController $controller, $type)
+    private function __processResponse(VSOrderPublicController $controller, $type, $responseData, $order)
     {
         // Secure secret checking
         if (empty($this->__secureSecret)) {
             throw new VSException(__METHOD__ . ' - Secure secret is empty');
         }
 
-        if (empty($type)) {
-            throw new VSException(__METHOD__ . ' - Onepay payment type is empty');
-        }
-
-        // Get response data
-        $responseData = $controller->request->get();
-        // If response code not returned
-        $txnResponseCode = $this->null2unknown($responseData['vpc_TxnResponseCode']);
-        if ($txnResponseCode == 'No Value Returned') {
-            $lang    = VSLanguagePublic::getInstance();
-            $message = $lang->t('onepay_no_value_return', 'Không có giá trị nào được trả về')
-            . ': ' . $this->null2unknown($responseData['vpc_Message']);
-            throw new VSException($message);
-        }
-
-        // Transaction fail
-        if ($txnResponseCode !== '0') {
-            // Message from payment gateway
-            $message = $this->null2unknown($responseData['vpc_Message']);
-            throw new VSException($this->__getResponseDescription($type, $txnResponseCode) . ': ' . $message);
-        }
-
-        $orderInfo = $this->null2unknown($responseData['vpc_OrderInfo']);
-        // $orderId   = VSString::replace($orderInfo, VSSetting::s('order_code_prefix', 'VSO'));
-        $order = $this->checkOrder($controller, $orderInfo);
         // Define Variables
         // ----------------
         // Extract the available receipt fields from the VPC Response
@@ -273,6 +248,30 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
         exit();
     }
 
+    private function __validateResponseCode($controller, $type, $responseData = []) {
+        // If response code not returned
+        $txnResponseCode = $this->null2unknown($responseData['vpc_TxnResponseCode']);
+        if ($txnResponseCode == 'No Value Returned') {
+            $lang    = VSLanguagePublic::getInstance();
+            $message = $lang->t('onepay_no_value_return', 'Không có giá trị nào được trả về')
+            . ': ' . $this->null2unknown($responseData['vpc_Message']);
+            throw new VSException($message);
+        }
+
+        // Transaction fail
+        if ($txnResponseCode !== '0') {
+            // Message from payment gateway
+            $message = $this->null2unknown($responseData['vpc_Message']);
+            throw new VSException($this->__getResponseDescription($type, $txnResponseCode) . ': ' . $message);
+        }
+
+        $orderInfo = $this->null2unknown($responseData['vpc_OrderInfo']);
+        // $orderId   = VSString::replace($orderInfo, VSSetting::s('order_code_prefix', 'VSO'));
+        $order = $this->checkOrder($controller, $orderInfo);
+
+        return $order;
+    }
+
     /**
      * IPN response data process from payment gateway.
      * @param  VSOrderPublicController $controller
@@ -281,8 +280,16 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
     public function ipnProcess(VSOrderPublicController $controller)
     {
         $type = $controller->request->vs(3);
-        $this->__init($type);
-        $order = $this->__processResponse($controller, $type);
+        if (empty($type)) {
+            throw new VSException(__METHOD__ . ' - Onepay payment type is empty');
+        }
+
+        // Get response data
+        $responseData = $controller->request->get();
+
+        $order = $this->__validateResponseCode($controller, $type, $responseData);
+        $this->__init($controller, $type, $order);
+        $order = $this->__processResponse($controller, $type, $responseData, $order);
 
         $data = [];
         foreach ($order->getMappingData() as $k => $v) {
@@ -319,10 +326,13 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
                 break;
         }
 
-        $this->__init($type);
+        // Get response data
+        $responseData = $controller->request->get();
+        $order = $this->__validateResponseCode($controller, $type, $responseData);
+        $this->__init($controller, $type, $order);
 
         // Processing response data and return order if success
-        $order                = $this->__processResponse($controller, $type);
+        $order = $this->__processResponse($controller, $type, $responseData, $order);
         $data                 = [];
         $data                 = $order->toArray(true);
         $data['payment_type'] = $paymentType;
@@ -367,12 +377,8 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
      * @param  string                  $vpcURL     - Onepay root URL.
      * @return string - Built URL.
      */
-    private function __buildURL(VSOrderPublicController $controller, $type = '', $vpcURL = '')
+    private function __buildURL(VSOrderPublicController $controller, VSOrderEntity $order, $type = '', $vpcURL = '')
     {
-        // Get order
-        // Get order id from url
-        $orderId = intval($controller->request->vs(2));
-        $order   = $controller->model->getLastCheckingOut($orderId);
         //Version 2.0
 
         // *********************
@@ -509,10 +515,15 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
     {
         $type = $controller->request->post('type');
 
-        $this->__init($type);
+        // Get order
+        // Get order id from url
+        $orderId = intval($controller->request->vs(2));
+        $order   = $controller->model->getLastCheckingOut($orderId);
+
+        $this->__init($controller, $type, $order);
 
         $URL    = $this->__getURL($type);
-        $vpcURL = $this->__buildURL($controller, $type, $URL);
+        $vpcURL = $this->__buildURL($controller, $order, $type, $URL);
         // ddd($vpcURL);
         VSRedirect::to($vpcURL);
     }
@@ -520,7 +531,9 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
     public function queryDR($controller)
     {
         $type = $controller->request->post('type');
-        $this->__init($type);
+        $this->__init($controller, $type, $order);
+
+        // This function is not complete yet
     }
 
     private function __getURL($type = '')
@@ -547,20 +560,34 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
         return $URL;
     }
 
-    private function __init($type = '', VSOrderEntity $order = null)
+    private function __init(VSOrderPublicController $controller, $type = '', VSOrderEntity $order = null)
     {
         if(VSSetting::s('payment_gateway_single', 1)) {
             $this->__secureSecret = VSSetting::s('payment_gateway_onepay_secret_' . $type, '6D0870CDE5F24F34F3915FB0045120DB');
             $this->__merchantId   = VSSetting::s('payment_gateway_onepay_merchant_' . $type, 'TESTONEPAY');
             $this->__accessCode   = VSSetting::s('payment_gateway_onepay_accesscode_' . $type, '6BEB2546');
+            
+            return;
         }
-        elseif(null !== $order) {
 
+        if(null !== $order) {
+            // Get last area
+            $lastArea = $controller->getLastArea($order->getReceiverProvince());
+            // ddd($lastArea);
+            if (null !== $lastArea) {
+                $this->__merchantId   = VSSetting::s('payment_gateway_onepay_merchant_' . $lastArea->getId(), 'TESTONEPAY');
+                $this->__accessCode   = VSSetting::s('payment_gateway_onepay_accesscode_' . $lastArea->getId(), '6BEB2546');
+                $this->__secureSecret = VSSetting::s('payment_gateway_onepay_secure_' . $lastArea->getId(), '6D0870CDE5F24F34F3915FB0045120DB');
+                
+                return;
+            }
+
+            throw new VSException('Cannot indentify area number!');
+
+            return;
         }
-        else {
-            throw new VSException('Order payment settings is invalid!');
-        }
-        
+
+        throw new VSException('Order payment settings is invalid!');
     }
 
     /**

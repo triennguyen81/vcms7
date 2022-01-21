@@ -443,7 +443,7 @@ class VSOrderPublicController extends VSControllerPublic
             return $code;
         }
 
-        $lastArea = $this->__getLastArea($data['province']);
+        $lastArea = $this->getLastArea($data['province']);
         if (null !== $lastArea) {
             $areaCode = VSSetting::s('order_area_code_' . $lastArea->getId(), $lastArea->getId());
         } else {
@@ -867,6 +867,8 @@ class VSOrderPublicController extends VSControllerPublic
             $modelSubItem = VSModel::load($this->model, 'SubItem');
             $modelSubItem->loadSubItems($items);
             $order->addItems($items);
+            // Added by Truyen for market place
+            // Commented by Tony Nguyen
             // $modelOrderAddress=VSModel::load($this->model, 'Address');
             // $address = $modelOrderAddress->loadByOrder($order);
             // foreach ($address as $value) {
@@ -877,6 +879,7 @@ class VSOrderPublicController extends VSControllerPublic
             //         $billingAddress=$value;
             //     }
             // }
+            
             // Adding promotion logs
             $cart = $this->modelCart->get();
             VSEvent::trigger('order/paymentreturn', $order, $user, $cart);
@@ -916,7 +919,7 @@ class VSOrderPublicController extends VSControllerPublic
             // Send by area
             if (VSSetting::s('order_mail_area_admin', 0)) {
                 // Get last area
-                $lastArea = $this->__getLastArea($order->getReceiverProvince());
+                $lastArea = $this->getLastArea($order->getReceiverProvince());
 
                 $areaEmail = VSSetting::s('order_default_area_email', 'tuananh@vietsol.net');
                 if (null !== $lastArea) {
@@ -951,7 +954,7 @@ class VSOrderPublicController extends VSControllerPublic
      * @param  int $areaId - Id of area to get last area.
      * @return VSLocationAreaEntity
      */
-    private function __getLastArea($areaId = 0)
+    public function getLastArea($areaId = 0)
     {
         if (empty($areaId)) {
             return null;
@@ -966,6 +969,7 @@ class VSOrderPublicController extends VSControllerPublic
 
         return $lastArea;
     }
+
     /**
      * Get payment getway.
      * @param  string $gatewayName - Gateway name.
