@@ -192,11 +192,17 @@ class VSUserPublicController extends VSControllerPublic
                 $token = VSString::random(64);
                 $user = $this->model->getByEmail($data['email']);
 
-                $resetData = array(
+                if(null === $user) {
+                    throw new VSException(VSString::format(
+                        $this->lang->t('user_forgotpassword_noemail', 'Không tìm thấy người dùng với email <b>%s</b>. Email này có thể chưa được đăng ký.'),
+                        $data['email']
+                    ));
+                }
+                $resetData = [
                     'user_id' => $user->getId(),
                     'email' => $user->getEmail(),
                     'token' => VSPassword::hash($token),
-                );
+                ];
 
                 $modelPasswordReset = VSModel::load($this->model, 'PasswordReset');
                 $modelPasswordReset->add($resetData);
@@ -208,10 +214,10 @@ class VSUserPublicController extends VSControllerPublic
                     $this->lang->t('user_forgot_password_email_title', 'Phục hồi mật khẩu')
                 );
 
-                $mail->setMessage($this->view->render('user/password.forgot.email', array(
+                $mail->setMessage($this->view->render('user/password.forgot.email', [
                     'user' => $user,
                     'token' => $token,
-                ), false));
+                ], false));
                 $mail->send();
 
                 $this->view->render('user/password.forgot.success', [
@@ -221,7 +227,7 @@ class VSUserPublicController extends VSControllerPublic
                 $errors[] = $e->message();
             }
         }
-
+        
         if (VSSetting::s('user_use_modal_forgot', 0)) {
             VSSessionFlash::set('forgot_error_messages', $errors);
             VSRedirect::to(VSRequest::referrer());
@@ -795,7 +801,8 @@ class VSUserPublicController extends VSControllerPublic
                 $userId = $user->getId();
             }
 
-            $this->model->createLoggedInSession($userId);
+            // $this->model->createLoggedInSession($userId);
+            VSUserLoginHandler::createLogin($userId, true);
             VSAlert::setSuccess($this->lang->t('user_login_gl_success', 'Bạn đã đăng nhập thành công thông qua Google'));
 
             if ($returnURL = VSSessionFlash::get('login_return')) {
