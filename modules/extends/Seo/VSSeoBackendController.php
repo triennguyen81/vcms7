@@ -192,13 +192,24 @@ class VSSeoBackendController extends VSControllerBackend
                     }
 
                 }
-
-                if ($fromParts[1] == 'category') {
+                elseif ($fromParts[1] == 'category') {
                     $modelCategory = VSModel::load('Category');
                     $category      = $modelCategory->getItem($fromParts[2]);
                     $modelCategory->updateField($category->getId(), 'title_tag', $title);
                     $modelCategory->updateField($category->getId(), 'keyword', $keywords);
                     $modelCategory->updateField($category->getId(), 'description', $description);
+                }
+                else {
+                    if (empty($from)) {
+                        $key = 'home';
+                    } else {
+                        $key = $fromParts[0] . '_'.$fromParts[1].'_public';
+                    }
+    
+                    $lang = VSLanguagePublic::getInstance($langCode);
+                    $lang->set($key . '_title_tag', $title);
+                    $lang->set($key . '_meta_keyword', $keywords);
+                    $lang->set($key . '_meta_description', $description);
                 }
             }
         } catch (VSException $e) {

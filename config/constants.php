@@ -59,7 +59,7 @@ if (defined('VS_INSTALL')) {
     define('LOCAL_URL', (defined('VS_ADMIN') ? str_replace(BASE_ADMIN, '', $_SERVER['SCRIPT_NAME']) : str_replace(BASE_INDEX, '', $_SERVER['SCRIPT_NAME'])));
 }
 
-define('BASE_URL', ($_SERVER['HTTPS']?'https':'http') . '://' . $_SERVER['HTTP_HOST'] . LOCAL_URL); // Base URL
+define('BASE_URL', '//' . $_SERVER['HTTP_HOST'] . LOCAL_URL); // Base URL
 define('BASE_ADMIN_URL', BASE_URL . BASE_ADMIN); // Base Admin Url
 define('VS_VENDOR_PATH', VS_ROOT_PATH . 'vendor' . DS); // Vendor path constant
 define('VS_LIBS_PATH', VS_ROOT_PATH . 'libraries' . DS); // VCMS Library path

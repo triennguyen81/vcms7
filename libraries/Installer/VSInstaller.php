@@ -54,7 +54,7 @@ class VSInstaller
      * Dependent modules that this module depend on.
      * @var array
      */
-    private $__dependencies = array();
+    private $__dependencies = [];
 
     private static $__instance = null;
 
@@ -68,13 +68,13 @@ class VSInstaller
      * List menus of this module.
      * @var array
      */
-    private $__menuItems   = array();
+    private $__menuItems   = [];
 
     /**
      * Caching array to store loaded class. Just for better performance.
      * @var array
      */
-    private $__loadedClass = array();
+    private $__loadedClass = [];
 
     /**
      * Get the installer class of module.

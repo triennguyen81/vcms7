@@ -230,8 +230,7 @@ class VSAdminBackendController extends VSControllerBackend
                         $seo['description'] = $item->getMetaDescription();
                     }
                 }
-
-                if ($pathParts[1] == 'category') {
+                elseif ($pathParts[1] == 'category') {
                     $modelCategory = VSModel::load('Category');
                     $category      = $modelCategory->getItem($pathParts[2]);
 
@@ -239,6 +238,25 @@ class VSAdminBackendController extends VSControllerBackend
                     $seo['title']       = empty($category->getTitleTag()) ? $category->getTitle() : $category->getTitleTag();
                     $seo['keywords']    = $category->getKeyword();
                     $seo['description'] = empty($category->getDescription()) ? VSString::stripTags($category->getIntro()) : $category->getDescription();
+                }
+                else {
+                    // Identify key to generate language key from requested path
+                    if (empty($path)) {
+                        $key = 'home';
+                    } elseif(VSModule::checkInstall($pathParts[0])
+                    || VSVirtual::publicCheck($pathParts[0])) {
+                        $key = $pathParts[0] . '_'.$pathParts[1].'_public';
+                    }
+
+                    if(!empty($key)) {
+                        // Load public language because we are currently in Admin environment
+                        $lang = VSLanguagePublic::getInstance($langCode);
+                        $seo  = [
+                            'title'       => $lang->t($key . '_title_tag'),
+                            'keywords'    => $lang->t($key . '_meta_keyword'),
+                            'description' => $lang->t($key . '_meta_description'),
+                        ];
+                    }
                 }
             }
 
@@ -251,7 +269,7 @@ class VSAdminBackendController extends VSControllerBackend
                 $hasSEO = true;
             }
 
-            $result['html'] = $this->view->render('Admin/public.bar.html', array(
+            $result['html'] = $this->view->render('Admin/public.bar.html', [
                 'seo'            => $seo,
                 'hasSEO'         => $hasSEO,
                 'langCode'       => $langCode,
@@ -260,7 +278,7 @@ class VSAdminBackendController extends VSControllerBackend
                 'paths'          => $pathParts,
                 'virtualModules' => $virtualModules,
                 'ADMIN_URL'      => BASE_URL . BASE_ADMIN . '?vs=',
-            ), false);
+            ], false);
 
             return $result;
         });
