@@ -41,12 +41,14 @@ $defaultAction  = VSSetting::s('global_public_default_action', 'home');
 $controllerName = $controllerName ? $controllerName : $defaultModule;
 $actionName     = $actionName ? $actionName : $defaultAction;
 
-// Check admin login
-VSAdmin::getInstance()->authenticate();
-$admin = VSAdmin::getAuthenticated();
-if (VSSetting::s('global_site_maintenance_mode', 0) == 1
-    && null === $admin && VSFile::exists('maintenance.php')) {
-    VSSystem::maintenance();
+
+if (VSSetting::s('global_site_maintenance_mode', 0)) {
+    // Check admin login
+    VSAdmin::getInstance()->authenticate();
+    $admin = VSAdmin::getAuthenticated();
+    if(null === $admin && VSFile::exists('maintenance.php')) {
+        VSSystem::maintenance();
+    }
 }
 
 // Check if module is installed

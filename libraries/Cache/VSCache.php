@@ -129,7 +129,8 @@ class VSCache
 
     public function load()
     {
-        if (null === VSAdmin::getAuthenticated()
+        // Case that not load cache, return to normal process
+        if (null !== VSAdmin::getAuthenticated()
         || $this->__liveTime < 1 || VSRequest::isPOST() || empty(VSSetting::s('cache_html_enable', 0))) {
             return;
         }
