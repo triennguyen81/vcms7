@@ -10,7 +10,7 @@
 
 class VSCache
 {
-    const PATH           = VS_CACHE_PATH . "html" . DS;
+    const PATH           = VS_CACHE_PATH . 'html' . DS;
     const FILE_EXTENSION = '.vsc';
 
     private static $__instance = null;
@@ -65,7 +65,7 @@ class VSCache
         $keyName = empty($keyName) ? 'home' : $keyName;
         $page    = intval(VSRequest::get('page'));
         if ($page > 1) {
-            $keyName .= "-p-" . $page;
+            $keyName .= '-p-' . $page;
         }
 
         $path = $keyName . self::FILE_EXTENSION;
@@ -114,7 +114,7 @@ class VSCache
 
         $savePath = self::PATH.VSTheme::get().DS.$filePath;
 
-        $dir = VSString::removeLast($savePath, "/");
+        $dir = VSString::removeLast($savePath, '/');
         if (!VSDir::exists($dir)) {
             VSDir::create($dir);
         }
@@ -152,6 +152,7 @@ class VSCache
             return;
         }
 
+        // Cache loading
         $output = file_get_contents($cachePath);
         $output = gzuncompress($output);
 
