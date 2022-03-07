@@ -38,7 +38,7 @@ class VSAdmin extends VSModelBackend
      * Authenticated admin
      * @var VSAdminEntity or null
      */
-    private $_authenticated = null;
+    private static $_authenticated = null;
 
     /**
      * Clear all cookie and session related to login.
@@ -55,6 +55,8 @@ class VSAdmin extends VSModelBackend
         VSCookie::destroy('admin_login_token');
         VSCookie::destroyAll();
         
+        self::$_authenticated = null;
+
         return true;
     }
 
@@ -87,7 +89,7 @@ class VSAdmin extends VSModelBackend
         $admin = self::getInstance();
 
         if (null === $admin->_authenticated
-            || VSSetting::s('admin_public_bar_disable', 0)
+            || !empty(VSSetting::s('admin_public_bar_disable', 0))
             || VSGoogleAmp::isValid()) {
             return '';
         }
@@ -187,7 +189,6 @@ class VSAdmin extends VSModelBackend
      */
     public function authenticate():bool
     {
-        // ddd('here');
         // Check if remember have been flagged
         // If not get admin login from session
         $remember = VSCookie::get('admin_login_remember');

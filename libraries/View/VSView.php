@@ -371,7 +371,8 @@ class VSView
                     $result = VSHTML::minify($result);
                 }
 
-                if (empty(VSSetting::s('cache_html_enable', 0))) {
+                if (empty(VSSetting::s('cache_html_enable', 0))
+                || null !== VSAdmin::getAuthenticated()) {
                     $result .= VSAdmin::getPublicBarHTML();
                 }
             }

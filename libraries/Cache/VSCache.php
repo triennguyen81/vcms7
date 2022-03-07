@@ -82,12 +82,11 @@ class VSCache
      */
     public function save()
     {
-        if (null === VSAdmin::getAuthenticated()
-        || $this->__ignore || $this->__liveTime < 1 || VSRequest::isPOST() 
+        if ($this->__ignore || $this->__liveTime < 1 || VSRequest::isPOST() 
         || empty(VSSetting::s('cache_html_enable', 0))) {
             return;
         }
-
+        
         // Global ingore configuration
         $cacheConfigPath = VS_LIBS_PATH.'Cache'.DS.'global.json';
         if(VSFile::exists($cacheConfigPath)) {
@@ -129,12 +128,13 @@ class VSCache
 
     public function load()
     {
+        // ddd(null !== VSAdmin::getAuthenticated(), $this->__liveTime < 1 , VSRequest::isPOST() , empty(VSSetting::s('cache_html_enable', 0)));
         // Case that not load cache, return to normal process
         if (null !== VSAdmin::getAuthenticated()
         || $this->__liveTime < 1 || VSRequest::isPOST() || empty(VSSetting::s('cache_html_enable', 0))) {
             return;
         }
-
+        
         $filePath  = $this->getFilePath();
         // if(VSGoogleAmp::isValid()) {
         //     $filePath = 'amp'.DS.$filePath;
