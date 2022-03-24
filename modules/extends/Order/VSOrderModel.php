@@ -172,6 +172,7 @@ class VSOrderModel extends VSModelBackend
     public function getLastCheckingOut($orderId = 0)
     {
         $token = VSCookie::system();
+        
         if (empty($token)) {
             throw new VSException(
                 'Không xác định được đơn hàng để xử lý giao dịch',
@@ -193,8 +194,8 @@ class VSOrderModel extends VSModelBackend
 
         if (empty($data)) {
             throw new VSException(
-                'Không xác định được đơn hàng để xử lý giao dịch',
-                'order_checking_out_token_empty'
+                'Không xác định được đơn hàng với dữ liệu của bạn',
+                'order_checking_out_token_nodata'
             );
         }
 

@@ -110,7 +110,7 @@ class VSGoogle {
      * @param  string $callback - Callback module when login successfully.
      * @return string - Google login URL or empty string if there is error.
      */
-    public function loginURL($callback='user') {
+    public static function loginURL($callback='user') {
         // Make sure to ignore this process if the requested page isn't fblogin
         if (VSString::getLast(VSRequest::vs()) == 'glogin') {
             return;
@@ -119,6 +119,8 @@ class VSGoogle {
         try {
             $instance = self::getInstance();
             $redirectURI = VSURL::base() . $callback . '/glogin';
+            if(!VSString::has('https:')) $redirectURI = 'https:'.$redirectURI;
+            
             $instance->__setRedirectUri($redirectURI);
             $instance->__google->setScopes(array('email','profile'));
 
