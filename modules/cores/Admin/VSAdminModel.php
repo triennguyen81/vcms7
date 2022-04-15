@@ -584,10 +584,6 @@ class VSAdminModel extends VSAdmin
             throw new VSException('Địa chỉ email mà bạn thay đổi trùng với một Admin khác đã tồn tại', 'admin_update_duplicate_email');
         }
 
-        if ($this->existEmail($data['profile_id'], $id)) {
-            throw new VSException('Profile mà bạn thay đổi trùng với một Admin khác đã tồn tại', 'admin_update_duplicate_profile');
-        }
-        
         if(!empty($data['admin_profile']['profile_id'])) {
             $admin = $this->getItem($id);
             $this->modelProfile->linkToAdmin($admin, $data['admin_profile']['profile_id']);
