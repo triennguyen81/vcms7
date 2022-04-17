@@ -584,10 +584,10 @@ class VSAdminModel extends VSAdmin
             throw new VSException('Địa chỉ email mà bạn thay đổi trùng với một Admin khác đã tồn tại', 'admin_update_duplicate_email');
         }
 
-        if(!empty($data['admin_profile']['profile_id'])) {
-            $admin = $this->getItem($id);
-            $this->modelProfile->linkToAdmin($admin, $data['admin_profile']['profile_id']);
-        }
+        // if(!empty($data['admin_profile']['profile_id'])) {
+        //     $admin = $this->getItem($id);
+        //     $this->modelProfile->linkToAdmin($admin, $data['admin_profile']['profile_id']);
+        // }
 
         if (!empty($data['password'])) {
             $data['password'] = VSPassword::hash($data['password']);
