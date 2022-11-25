@@ -62,23 +62,33 @@ class VSLandingpageBackendController extends VSControllerBackend
         }
     }
 
-    public function edit()
-    {
+    // public function edit()
+    // {
+    //     $landingpage = $this->_checkRequestId();
+
+    //     // Checking permission
+    //     if (!$this->model->checkEditPermission($this->user, $landingpage)) {
+    //         VSAlert::setError($this->lang->t('landingpage_cannot_edit', 'Bạn không có quyền chỉnh sửa landing page này'));
+    //         VSRedirect::to('landingpage');
+    //     }
+
+    //     $landingpages = $this->model->getAll();
+    //     $shares      = $this->modelShare->getUsersByLandingpage($landingpage);
+
+    //     $this->view->render('Landingpage/index', array(
+    //         'shares'      => $shares,
+    //         'landingpage'  => $landingpage,
+    //         'landingpages' => $landingpages,
+    //     ));
+    // }
+
+    public function edit() {
         $landingpage = $this->_checkRequestId();
-
-        // Checking permission
-        if (!$this->model->checkEditPermission($this->user, $landingpage)) {
-            VSAlert::setError($this->lang->t('landingpage_cannot_edit', 'Bạn không có quyền chỉnh sửa landing page này'));
-            VSRedirect::to('landingpage');
-        }
-
         $landingpages = $this->model->getAll();
-        $shares      = $this->modelShare->getUsersByLandingpage($landingpage);
 
-        $this->view->render('Landingpage/index', array(
-            'shares'      => $shares,
-            'landingpage'  => $landingpage,
-            'landingpages' => $landingpages,
+        $this->view->render('landingpage/index', array(
+            'landingpage' => $landingpage,
+            'landingpages' => $landingpages
         ));
     }
 

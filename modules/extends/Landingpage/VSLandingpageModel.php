@@ -39,23 +39,25 @@ class VSLandingpageModel extends VSModelBackend {
 
      public function getAll($active = false)
      {
-         // $elements = [];
-         // $where    = [$this->_fieldPrefix . '' => ];
-         // if ($active) {
-         //     $where = array_merge($where, [$this->_fieldPrefix . 'status' => 1]);
-         // }
-         // $elements['where'] = $where;
-         // $elements['pagesize'] = ;
-         //
-         // $data     = $this->getPagingData($elements);
-         // $items = [];
-         // foreach ($data as $k => $v) {
-         //     $item                     = clone $this->_entity->init($v);
-         //     $items[$item->getId()] = $item;
-         // }
-         //
-         // $this->_items = array_merge($items, $this->_items);
-         //
-         // return $items;
+         $elements = [];
+        //  $where    = [$this->_fieldPrefix . '' => 'landing_pages'];
+        //  if ($active) {
+        //      $where = array_merge($where, [$this->_fieldPrefix . 'status' => 1]);
+        //  }
+        //  $elements['where'] = $where;
+        //  $elements['pagesize'] = 10;
+        //  ddd($elements);
+         
+         $data     = $this->getPagingData($elements);
+         $items = [];
+         foreach ($data as $k => $v) {
+             $item                     = clone $this->_entity->init($v);
+             $items[$item->getId()] = $item;
+         }
+         
+         $this->_items = array_merge($items, $this->_items);
+
+         return $items;
      }
+     
 }

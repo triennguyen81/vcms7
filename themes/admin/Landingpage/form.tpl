@@ -4,23 +4,23 @@
         {% if not edit %}<i class="fa fa-plus-circle text-light-blue"></i>
         {% else %}<i class="fa fa-edit text-light-blue"></i>{% endif %}
         <h3 class="box-title">{% if not landingpage.getId %}{% lang landingpage_create = 'Tạo landing page mới' %}
-            {% else %}{% lang landingpage_edit = 'Sửa landing page: ' %}<b>{{ landingpage.getName }}</b>{% endif %}
+            {% else %}{% lang landingpage_edit = 'Sửa landing page: ' %}<b>{{ landingpage.getTitle }}</b>{% endif %}
         </h3>
     </div>
     <div class="box-body">
         <div class="form-group">
             <label>{% lang landingpage_name = 'Tên' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
-            <input type="text" class="form-control" name="title" value="{{ landingpage.getName }}" />
+            <input type="text" class="form-control" name="title" value="{{ landingpage.getTitle }}" />
             <p class="help-block">{% lang landingpage_name_help = 'Nhập vào tên để dễ phân biệt và ghi nhớ' %}.
         </div>
         <div class="form-group">
             <label>{% lang landingpage_domain = 'Domain' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
-            <input type="text" class="form-control" name="domain" value="{{ landingpage.getLocation }}" />
+            <input type="text" class="form-control" name="domain" value="{{ landingpage.getDomain }}" />
             <p class="help-block">{% lang landingpage_location_help = 'Tên miền vận hành landing page. Ví dụ: landingpage.vietsol.net' %}</p>
         </div>
         <div class="form-group">
             <label>{% lang landingpage_theme = 'Giao diện' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
-            <input type="text" class="form-control" name="theme" value="{{ landingpage.getUsername }}" />
+            <input type="text" class="form-control" name="theme" value="{{ landingpage.getTheme }}" />
             <p class="help-block">{% lang landingpage_theme_help = 'Giao diện sử dụng cho landing page.' %}</p>
         </div>
         <div class="form-group">
