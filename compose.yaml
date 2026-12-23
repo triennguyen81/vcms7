@@ -1,0 +1,41 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: vcms7-app
+    ports:
+      - "8081:80"
+    volumes:
+      - ./:/var/www/html
+      - vcms_uploads:/var/www/html/uploads
+      - vcms_logs:/var/www/html/logs
+      - vcms_cache:/var/www/html/cache
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: mariadb:10.11
+    container_name: vcms7-db
+    environment:
+      MARIADB_DATABASE: ${MYSQL_DATABASE:-vcms}
+      MARIADB_USER: ${MYSQL_USER:-vcms}
+      MARIADB_PASSWORD: ${MYSQL_PASSWORD:-vcms_password}
+      MARIADB_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_password}
+    volumes:
+      - vcms_db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  vcms_db:
+  vcms_uploads:
+  vcms_logs:
+  vcms_cache:

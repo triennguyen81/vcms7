@@ -1,4 +1,5 @@
-<script type="text/javascript" src="{{ PUBLIC_ASSETS_URL }}js/global.js"></script>
+<script type="text/javascript" src="{{ VENDOR_THEME_URL }}jquery/jquery-3.3.1.min.js"></script>
+<script type="text/javascript" src="{{ PUBLIC_ASSETS_URL }}bootstrap/js/bootstrap.bundle.min.js"></script>
 <script type="text/javascript" src="{{ GLOBAL_ASSETS_URL }}js/vcms.js"></script>
 
 {% if SESSION.get('email_subscribe_success_message') is not empty %}

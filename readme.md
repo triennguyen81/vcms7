@@ -28,6 +28,38 @@ Please keep in mind that this project is licensed by [Viet Solution](https://www
 
 Any other cases of uses not mentioned above is prohibited. If you have illegal copy of this project, please kindly to contact us for our further supporting.
 
+Docker development
+----------------
+
+The project includes a PHP 7.4 + Apache container and a MariaDB 10.11 container.
+
+1. Copy the environment template:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Change the database passwords in `.env` and start the containers:
+
+   ```bash
+   docker compose up --build -d
+   ```
+
+3. Open `http://localhost:8081/install/vsindex.php` and enter the database details:
+
+   - Host: `db`
+   - Database: value of `MYSQL_DATABASE` (default `vcms`)
+   - Username: value of `MYSQL_USER` (default `vcms`)
+   - Password: value of `MYSQL_PASSWORD`
+
+4. Stop the containers:
+
+   ```bash
+   docker compose down
+   ```
+
+To remove the database and uploaded-file volumes, use `docker compose down -v`.
+
 VCMS Team
 =========
 

@@ -182,7 +182,7 @@ class VSContactPublicController extends VSControllerPublic
             $errors = $this->validate->getErrors($this);
         }
 
-        if (VSSetting::s(VSRequest::vs(0) . '_require_captcha', 1)) {
+        if (!$isAjax && VSSetting::s(VSRequest::vs(0) . '_require_captcha', 1)) {
             if (!VSCaptcha::verify($data['captcha'])) {
                 $errors[] = $this->lang->t('error_wrong_captcha', 'Mã bảo mật bạn nhập không đúng');
             }

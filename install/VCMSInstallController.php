@@ -148,7 +148,9 @@ class VCMSInstallController
             $adminData = array(
                 'email'      => VSSession::get('admin_email'),
                 'password'   => VSSession::get('admin_password'),
-                'first_name' => 'Admin',
+                'first_name' => 'Root',
+                'last_name'  => 'VCMS',
+                'rest_id'    => 1,
                 'status'     => '1',
             );
             $adminModel = VSModel::load('VSAdminModel');

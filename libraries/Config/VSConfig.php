@@ -50,7 +50,13 @@ class VSConfig
         $property = strtolower(substr($method, 3));
         $path     = VS_CONFIG_PATH . strtolower($property) . INI_EXT;
 
-        if(!file_exists($path)) die('Database configuration is not found. This VCMS may not be finished installing.');
+        if (!file_exists($path)) {
+            if (substr($method, 0, 3) === 'set') {
+                file_put_contents($path, '');
+            } else {
+                die('Database configuration is not found. This VCMS may not be finished installing.');
+            }
+        }
 
         if (substr($method, 0, 3) == 'get') {
             try {

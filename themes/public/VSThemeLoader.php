@@ -31,7 +31,13 @@ class VSThemeLoader {
 	}
 
 	public function home($controller) {
-		//
+		$page = VS_THEME_PATH . 'public' . DS . 'Frontpage' . DS . 'index.html';
+		if (is_file($page) && is_readable($page)) {
+			header('Content-Type: text/html; charset=UTF-8');
+			echo file_get_contents($page);
+			return;
+		}
+
 		$controller->view->render('Frontpage/index');
 	}
 

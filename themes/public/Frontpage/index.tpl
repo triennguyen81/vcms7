@@ -11,8 +11,7 @@
 {% block breadcrumb %}
 {% endblock breadcrumb %}
 {% block body %}
-<h1>Homepage body content</h1>
-<p>VCMS 7.5 has been installed successfully. This is the just sample render of homepage. If you want to change theme, login to Admin Settings > Global Configuration, then find theme setting key and change value to your folder name that contain theme.
+{% include 'Frontpage/index.html' %}
 {% endblock body %}
 
 {% block custom_js %}
